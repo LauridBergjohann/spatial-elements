@@ -37,6 +37,7 @@ for (const file of program.getSourceFiles()) {
 }
 const names = [
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
+ 'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',
  'SpatialElementFeature', 'SpatialElementAction', 'SpatialElementBreadcrumb', 'SpatialElementMediaItem',
  'SpatialCollectionPose', 'SpatialElementSectionDefinition', 'SpatialElementSectionStyle', 'SpatialCardGridOptions', 'CarouselPresentation',
  'SpatialTheme', 'SpatialThemeOptions', 'SpatialThemeRadii', 'SpatialSectionBackgrounds', 'SpatialSectionTheme', 'SpatialDockedPanelTheme', 'SpatialMinimapTheme',
@@ -96,7 +97,7 @@ for (const [i, path] of [...virtual.keys()].entries()) {
  item.declaration = componentNames[i] + ' component properties';
  entries.push(item);
 }
-const external = ['SectionDefinition','SectionBackground','SectionBackgroundColor','ContentSpan','CardSize','CardMediaAspect','CardMediaFit','SurfaceTone','MenuItem','PageTheme','ImageData','ContentAction','Breadcrumb','HeadingLevel','HeadingSize'];
+const external = ['SectionDefinition','SectionBackground','SectionBackgroundColor','ContentSpan','CardSize','CardMediaAspect','CardMediaFit','SurfaceTone','MenuItem','PageTheme','ImageData','ContentAction','Breadcrumb','HeadingLevel','HeadingSize','HeadingAlign'];
 const targets = Object.fromEntries(entries.map(item => [item.name, `/docs/reference/${item.kind === 'component' ? 'components' : 'types'}/#${item.id}`]));
 for (const name of external) targets[name] = 'https://page-sections.bergjohann.com/docs/reference/types/#' + anchor(name);
 targets.PageContentData = 'https://page-sections.bergjohann.com/docs/reference/types/#content-page-data';

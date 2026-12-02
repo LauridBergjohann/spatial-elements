@@ -36,7 +36,7 @@ for (const destination of ['hero', 'dock']) for (const activation of ['pointer',
 				const properties = ['transform', 'text-shadow', 'outline-color', 'outline-style', 'outline-width', 'outline-offset',
 					'box-shadow', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
 					'transition-property', 'transition-duration', 'transition-timing-function', 'transition-delay', 'transition-behavior',
-					'--spatial-card-frozen-after-opacity'];
+					'--spatial-card-frozen-after-opacity', '--spatial-card-frozen-after-border'];
 				const inline = () => nodes.map(node => properties.map(name => [name, node.style.getPropertyValue(name), node.style.getPropertyPriority(name)]));
 				const original = inline();
 				// Sample genuine CSS transitions deterministically even on a busy GPU runner.
@@ -46,7 +46,7 @@ for (const destination of ['hero', 'dock']) for (const activation of ['pointer',
 					}
 				};
 				card.addEventListener('transitionrun', sampleTransition, true);
-				const paint = () => ({ titleShadow: getComputedStyle(title).textShadow,
+				const paint = () => ({ cardBorder: getComputedStyle(card, '::after').borderColor, titleShadow: getComputedStyle(title).textShadow,
 					eyebrowShadow: eyebrow ? getComputedStyle(eyebrow).textShadow : null,
 					titleTransform: destination === 'hero' ? getComputedStyle(title).transform : null,
 					eyebrowTransform: destination === 'hero' && eyebrow ? getComputedStyle(eyebrow).transform : null,

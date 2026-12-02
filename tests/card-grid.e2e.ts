@@ -31,6 +31,23 @@ test('shared card tone and shadow update the native grid and retain real links',
 	await expect(page).toHaveURL(/\/demo\/elements\//);
 });
 
+test('spatial hover keeps the measured media inset stable and preserves poster depth', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.goto('/demo/layout-cards');
+	const card = page.locator('#cards-medium [data-catalog-card]').first();
+	await card.scrollIntoViewIfNeeded();
+	await expect(card).toHaveAttribute('data-media-hover-zoom', 'false');
+	const media = card.locator('[data-ps-card-part="media"]');
+	await expect(media).toHaveCSS('left', '12px');
+	await card.hover();
+	await expect(card).toHaveAttribute('data-mouse-hover');
+	await expect(card.locator('.title-label')).toHaveCSS('transform', 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 64, 1)');
+	await expect(media).toHaveCSS('left', '12px');
+	await expect(media).toHaveCSS('transform', 'none');
+	await expect(card.locator('.media-viewport')).toHaveCSS('overflow', 'visible');
+	await expect(card.locator('.media-viewport')).toHaveCSS('transform-style', 'preserve-3d');
+});
+
 async function listMetrics(page: Page, id: string) {
 	return page.locator(`#${id}`).evaluate((section) => {
 		const catalog = section.querySelector<HTMLElement>('.catalog')!;

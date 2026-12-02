@@ -7,6 +7,8 @@
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
 	import { showcaseProducts } from './products';
 	import ShowcaseOrder from './ShowcaseOrder.svelte';
+	import BrickSummary from './BrickSummary.svelte';
+	import { brickModels } from './bricks';
 	import type { ShowcaseOrders } from './showcaseOrders.svelte';
 	let {
 		appearance,
@@ -34,7 +36,9 @@
 		</div>{/if}
 {/snippet}
 
-{#if product}
+{#if brickModels.some((model) => model.id === context.spatialElement.id)}
+	<BrickSummary {...context} />
+{:else if product}
 	<SpatialElementSummaryContent {...context} leading={brand ? manufacturerLogo : undefined}>
 		{#snippet beforeAction()}
 			<ShowcaseOrder {product} {orders} />

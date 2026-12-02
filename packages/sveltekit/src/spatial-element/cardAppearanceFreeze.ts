@@ -1,5 +1,6 @@
 const FROZEN = 'data-spatial-card-appearance-frozen';
 const AFTER_OPACITY = '--spatial-card-frozen-after-opacity';
+const AFTER_BORDER = '--spatial-card-frozen-after-border';
 const TRANSITION = 'transition-property';
 const TRANSITION_LONGHANDS = ['transition-duration', 'transition-timing-function', 'transition-delay', 'transition-behavior'];
 
@@ -34,7 +35,8 @@ export function freezeCardAppearance(card: HTMLElement): () => void {
 			for (const name of TRANSITION_LONGHANDS) snapshot(element, name);
 		}
 	}
-	const previousMarker = surface?.getAttribute(FROZEN);
+	const markers = [card, ...(surface ? [surface] : [])].map(element => ({ element, previous: element.getAttribute(FROZEN) }));
+	snapshot(card, AFTER_BORDER, getComputedStyle(card, '::after').borderColor);
 	if (surface) snapshot(surface, AFTER_OPACITY, getComputedStyle(surface, '::after').opacity);
 	let restored = false;
 	const restore = () => {
@@ -44,14 +46,14 @@ export function freezeCardAppearance(card: HTMLElement): () => void {
 			if (original) element.style.setProperty(name, original, priority);
 			else element.style.removeProperty(name);
 		}
-		if (surface) {
-			if (previousMarker === null) surface.removeAttribute(FROZEN);
-			else if (previousMarker !== undefined) surface.setAttribute(FROZEN, previousMarker);
+		for (const { element, previous } of markers) {
+			if (previous === null) element.removeAttribute(FROZEN);
+			else element.setAttribute(FROZEN, previous);
 		}
 	};
 	try {
 		for (const { element, name, frozen } of writes) if (frozen !== undefined) element.style.setProperty(name, frozen, 'important');
-		surface?.setAttribute(FROZEN, '');
+		for (const { element } of markers) element.setAttribute(FROZEN, '');
 	} catch (error) { restore(); throw error; }
 	return restore;
 }

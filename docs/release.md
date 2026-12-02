@@ -2,7 +2,9 @@
 
 ## Prepared correction release
 
-Both public packages are prepared as `1.0.0-beta.18`, adopting Page Sections 0.6.0, Three.js 0.187 and SvelteKit 3. Spatial cards use `cardShadow` instead of `cardVariant`, retain full-card links and equal heights, and preserve their 3D transitions. Carousel and detail property panels now share identical compact spacing; viewport-based carousel sizing provides more room for full panels. Compact panels, model spacing and poses, detail navigation boundaries, media/control borders and panel shadows are included in this release. See [development](development.md) for migration details and supported tooling. Commit and merge the prepared branch without running `changeset` or `release:version` again. The release workflow publishes this version under **beta**; it does not move **latest**. Consumers can explicitly install it with:
+The same prepared release also includes optional cumulative model sequences and reactive detail-summary controls. The website demonstrates them with three locally hosted Brick Playground builds and their building-step sliders. Source provenance, conversion commands and the runtime contract are documented in [development](development.md#brick-playground-assets-and-model-controls).
+
+Both public packages are prepared as `1.0.0-beta.19`, adopting Page Sections 0.9.3. The update includes the new medium-card spans and media inset, stable spatial hover geometry and transition borders, shared panel tint/blur, base-aware Home breadcrumbs and mobile-search keyboard handling. Three.js 0.187 and SvelteKit 3 remain the supported runtime stack. See [development](development.md#page-sections-060-to-093) for the upstream analysis and migration details. Commit and merge the prepared branch without running `changeset` or `release:version` again. The release workflow publishes this version under **beta**; it does not move **latest**. Consumers can explicitly install it with:
 
 ```sh
 npm install @spatial-elements/core@beta @spatial-elements/sveltekit@beta

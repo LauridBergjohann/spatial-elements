@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
 import { MINIMAP_MODEL_RENDER_ORDER } from '../stageConstants.js';
 import {
-	addMinimapBlurLights,
+	configureMinimapCaptureLighting,
 	disposeMinimapModelMaterials,
 	prepareMinimapModel
 } from './MinimapModel.js';
@@ -89,19 +89,12 @@ describe('minimap model preparation', () => {
 		source.forEach(material => material.dispose());
 	});
 
-	it('adds stable neutral lighting to the isolated capture scene', () => {
+	it('uses the live environment lighting without additional capture-only lights', () => {
 		const scene = new THREE.Scene();
 
-		addMinimapBlurLights(scene);
+		configureMinimapCaptureLighting(scene);
 
-		const directional = scene.children.find(
-			(child): child is THREE.DirectionalLight => child instanceof THREE.DirectionalLight
-		);
-		const ambient = scene.children.find(
-			(child): child is THREE.AmbientLight => child instanceof THREE.AmbientLight
-		);
-		expect(directional?.intensity).toBeCloseTo(2.2);
-		expect(directional?.position.toArray()).toEqual([-2, 3, 8]);
-		expect(ambient?.intensity).toBeCloseTo(0.7);
+		expect(scene.children.filter(child => child instanceof THREE.Light)).toHaveLength(0);
+		expect(scene.environmentIntensity).toBe(0.5);
 	});
 });

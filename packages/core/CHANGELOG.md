@@ -1,5 +1,15 @@
 # @spatial-elements/core
 
+## 1.0.0-beta.19
+
+### Patch Changes
+
+- Match minimap and isolated capture HDR intensity to the environment-lit detail model. Remove capture-only fill/key lights to avoid overexposed previews and brightness changes during minimap transitions.
+
+- Add optional cumulative model sequences with instance-scoped controls. Synchronize building steps across detail LODs and minimaps, preserve camera framing and reset state on navigation.
+
+- Upgrade Page Sections to 0.9.3. Medium cards use three-column spans on the L container grid and contained media uses a 12px inset. Keep spatial hover geometry stable, preserve poster depth and freeze the foreground card border during staged navigation. Share spatial panel tint/blur with Page Sections popups and sidebars, resolve breadcrumb Home links against the application base and expose content-page Home overrides.
+
 ## 1.0.0-beta.18
 
 ### Patch Changes

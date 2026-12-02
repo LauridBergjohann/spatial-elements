@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
-	import { onMount } from 'svelte';
+	import { onMount, getContext } from 'svelte';
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import SpatialSummarySlot from './SpatialSummarySlot.svelte';
 	import Panel from '../stage/Panel.svelte';
 	import { useSpatialTheme } from './brandContext.js';
@@ -10,6 +11,19 @@
 	let { spatialElement, nativeContent = false }: { spatialElement: SpatialElementData; nativeContent?: boolean } = $props();
 	const readTheme = useSpatialTheme();
 	const theme = $derived(readTheme());
+	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	const sequenceKey = $derived(`${theme.id}:${spatialElement.id}`);
+	const sequenceState = $derived(stage?.getModelSequence?.(sequenceKey));
+	const model = $derived.by(() => {
+		if (!spatialElement.modelSequence) return undefined;
+		const key = sequenceKey;
+		return { sequence: {
+			step: sequenceState?.step ?? spatialElement.modelSequence.steps,
+			steps: spatialElement.modelSequence.steps,
+			ready: Boolean(sequenceState?.ready && stage?.isEnhanced?.()),
+			setStep: (step: number) => stage?.setModelSequenceStep?.(key, step) ?? false
+		} };
+	});
 	const radii = $derived(resolveSpatialThemeRadii(theme));
 	const contentInset = $derived(theme.panelShape.contentInset ?? Math.max(16, Math.round(theme.panelShape.radius * 0.7)));
 	let presentation = $state<HTMLDivElement>(null!);
@@ -60,7 +74,7 @@
 		data-spatial-element-id={spatialElement.id}
 	>
 		<SpatialSummarySlot instanceKey={`detail:${theme.id}:${spatialElement.id}`} bind:element={presentation}
-			context={{ spatialElement, contentInset, heading: 'h1', mode: 'detail', detailHref: page.url.pathname,
+			context={{ spatialElement, model, contentInset, heading: 'h1', mode: 'detail', detailHref: page.url.pathname,
 				address: (role) => ({ brandId: theme.id, spatialElementId: spatialElement.id, slot: 'detail.summary', role }) }} />
 	</Panel>
 </div>

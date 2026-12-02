@@ -4,6 +4,9 @@ export const referenceTargets: Record<string, string> = {
 	SpatialListItem: '/docs/reference/types/#spatial-list-item',
 	ContentPageData: '/docs/reference/types/#content-page-data',
 	SpatialElementGeometry: '/docs/reference/types/#spatial-element-geometry',
+	SpatialModelSequence: '/docs/reference/types/#spatial-model-sequence',
+	SpatialModelSequenceState: '/docs/reference/types/#spatial-model-sequence-state',
+	SpatialModelSequenceControls: '/docs/reference/types/#spatial-model-sequence-controls',
 	SpatialElementFeature: '/docs/reference/types/#spatial-element-feature',
 	SpatialElementAction: '/docs/reference/types/#spatial-element-action',
 	SpatialElementBreadcrumb: '/docs/reference/types/#spatial-element-breadcrumb',
@@ -74,6 +77,7 @@ export const referenceTargets: Record<string, string> = {
 	Breadcrumb: 'https://page-sections.bergjohann.com/docs/reference/types/#breadcrumb',
 	HeadingLevel: 'https://page-sections.bergjohann.com/docs/reference/types/#heading-level',
 	HeadingSize: 'https://page-sections.bergjohann.com/docs/reference/types/#heading-size',
+	HeadingAlign: 'https://page-sections.bergjohann.com/docs/reference/types/#heading-align',
 	PageContentData: 'https://page-sections.bergjohann.com/docs/reference/types/#content-page-data'
 };
 export const referenceDocuments = [
@@ -101,6 +105,25 @@ export const referenceDocuments = [
 		title: 'SpatialElementGeometry',
 		href: '/docs/reference/types/#spatial-element-geometry',
 		description: 'Two required representations in the same authored coordinate frame.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialModelSequence',
+		href: '/docs/reference/types/#spatial-model-sequence',
+		description:
+			'Cumulative, one-based model states authored as glTF node extras.spatialSequenceStep.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialModelSequenceState',
+		href: '/docs/reference/types/#spatial-model-sequence-state',
+		description: 'Fields and declaration of SpatialModelSequenceState',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialModelSequenceControls',
+		href: '/docs/reference/types/#spatial-model-sequence-controls',
+		description: 'Framework-neutral commands for the active detail presentation.',
 		group: 'Reference'
 	},
 	{

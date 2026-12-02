@@ -39,6 +39,29 @@ test('Page Sections palette reaches content, spatial surfaces and the footer in 
 	}
 });
 
+test('shared floating panels inherit the spatial tint and blur in both color modes', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.setViewportSize({ width: 390, height: 900 });
+	await page.goto('/docs/');
+	for (const mode of ['Dark', 'Light']) {
+		const settings = page.locator('.settings > summary');
+		await settings.click();
+		await page.getByRole('button', { name: mode, exact: true }).filter({ visible: true }).click();
+		await expect(page.locator('.settings[open]')).toHaveCount(0);
+		await settings.click();
+		const panel = page.locator('.settings > :popover-open');
+		await expect(panel).toBeVisible();
+		await expect.poll(() => panel.evaluate(node => {
+			const style = getComputedStyle(node);
+			return ['--ps-panel-background', '--ps-panel-tint-opacity', '--ps-panel-backdrop-blur']
+				.map(name => style.getPropertyValue(name).trim());
+		})).toEqual([mode === 'Dark' ? 'rgb(31 33 38)' : 'rgb(255 255 255)', '0.8', '16px']);
+		await expect(panel).toHaveCSS('backdrop-filter', 'blur(16px)');
+		await expect(panel).toHaveCSS('color-scheme', mode.toLowerCase());
+		await page.keyboard.press('Escape');
+	}
+});
+
 for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 	test(`Exclusive scopes the Watches theme and preserves navigation (enhanced: ${enhanced})`, async ({ page }, info) => {
 		const errors: string[] = [];

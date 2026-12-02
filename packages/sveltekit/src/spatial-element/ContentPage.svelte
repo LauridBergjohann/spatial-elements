@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { setContext, onMount } from 'svelte';
 	import { attachContentSidebars } from './contentSidebars.js';
 	import { ContentPage as PageContent } from '@page-sections/svelte';
@@ -26,8 +27,13 @@
 		footer?: Snippet;
 		showContentMenu?: boolean;
 		contentMenuLabel?: string;
+		/** Home destination for the shared breadcrumb; defaults to the application's base route. */
+		breadcrumbHomeHref?: string;
+		/** Accessible label for the icon-only Home link. */
+		breadcrumbHomeLabel?: string;
 	}
-	let { page, hdr, background, children, leftSidebar, pageEnd, footer, showContentMenu = false, contentMenuLabel }: Props = $props();
+	// Libraries cannot assume the consuming application's generated route union.
+	let { page, hdr, background, children, leftSidebar, pageEnd, footer, showContentMenu = false, contentMenuLabel, breadcrumbHomeHref = resolve(...(['/'] as unknown as Parameters<typeof resolve>)), breadcrumbHomeLabel }: Props = $props();
 	const backgroundId = $props.id();
 	const backgroundScope = backgroundId.replace(/[^a-zA-Z0-9_-]/g, '_');
 	onMount(() => {
@@ -48,7 +54,7 @@
 </script>
 
 {#if background}<svelte:element this={'style'}>{backgroundRules}</svelte:element>{/if}
-<PageContent {page} {leftSidebar} pageEnd={pageEnd ?? footer} {showContentMenu} {contentMenuLabel} class="content-page" data-catalog-list data-brand-id={brand.id}
+<PageContent {page} {leftSidebar} pageEnd={pageEnd ?? footer} {showContentMenu} {contentMenuLabel} {breadcrumbHomeHref} {breadcrumbHomeLabel} class="content-page" data-catalog-list data-brand-id={brand.id}
  data-spatial-content-page={backgroundScope} data-spatial-page-background={background ? backgroundScope : undefined}>
  {@render children?.()}
 </PageContent>

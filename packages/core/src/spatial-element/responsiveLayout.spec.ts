@@ -57,13 +57,26 @@ describe('responsive layout contract', () => {
 		expect(medium.width).toBe(142);
 		expect(medium.height).toBe(206);
 		expect(medium.textHeight).toBe(64);
-		expect(medium.media.height).toBe(126);
+		expect(medium.media.height).toBe(118);
+		expect(medium.media.x).toBe(12);
 		expect(medium.media.width / medium.media.height).toBeCloseTo(1);
 		expect(resolveCardLayout(320, 's').textHeight).toBe(60);
 		expect(resolveCardLayout(320, 'm', { reserveEyebrow: true }).height).toBe(226);
 		const landscape = resolveCardLayout(320, 'm', { mediaAspect: '3/2', mediaFit: 'cover' });
 		expect(landscape.media.width / landscape.media.height).toBeCloseTo(3 / 2);
 		expect(landscape.height).toBeCloseTo(142 * 2 / 3 + 64);
+	});
+
+	it('uses four medium cards on the twelve-column L container grid', () => {
+		expect(resolveCardLayout(1199, 'm').span).toBe(2);
+		for (const width of [1200, 1440, 1536]) {
+			const card = resolveCardLayout(width, 'm');
+			const grid = resolveContentGrid(width);
+			expect(card.span).toBe(3);
+			expect(card.width * 4 + grid.gap * 5).toBeCloseTo(width);
+			expect(resolveCardLayout(width, 's').span).toBe(2);
+			expect(resolveCardLayout(width, 'l').span).toBe(4);
+		}
 	});
 
 	it('caps L content and retains the intended XL composition', () => {

@@ -1,1 +1,6 @@
 * text=auto eol=lf
+
+# Preserve the exact upstream bytes referenced by the Brick asset provenance hashes.
+tooling/asset-pipeline/bricks/library/** -text
+tooling/asset-pipeline/bricks/models/** -text
+apps/website/static/assets/playground/CA*.txt -text

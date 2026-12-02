@@ -7,6 +7,8 @@ import type { SpatialListItem } from '@spatial-elements/core/spatial-element/typ
 import type { SpatialCardSize } from '@spatial-elements/core/spatial-element/responsiveLayout';
 
 export interface SpatialSummaryContext {
+	/** Optional controls for this detail instance. Not supplied in collections. */
+	model?: { sequence: import('@spatial-elements/core').SpatialModelSequenceControls };
 	spatialElement: Pick<ResolvedSpatialElementData, 'id' | 'brandId' | 'title' | 'eyebrow' | 'features' | 'action'>;
 	/** Canonical detail link, retained when the live summary moves between placements. */
 	detailHref?: string;

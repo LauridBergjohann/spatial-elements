@@ -2,25 +2,38 @@
 	import { ContentPage, SpatialCarouselSection } from '@spatial-elements/sveltekit';
 	import { HeadingSection, CardGridSection } from '@page-sections/svelte';
 	import { showcaseSegments } from '#lib/showcase/segments.ts';
-	import { showcaseProducts } from '#lib/showcase/products.ts';
 	import { featuredItems } from '#lib/showcase/collection.ts';
 	import { showcaseHdr } from '#lib/showcase/optimized.ts';
-	const areas = showcaseSegments.map((segment) => {
-		const product = showcaseProducts.find((product) => product.segment.id === segment.id)!;
-		return {
-			id: segment.id,
-			title: segment.title,
-			eyebrow: segment.eyebrow,
-			description: segment.description,
-			href: '/showcase/' + segment.id + '/',
+	const areas = [
+		...showcaseSegments.map((segment) => {
+			return {
+				id: segment.id,
+				title: segment.title,
+				eyebrow: segment.eyebrow,
+				description: segment.description,
+				href: '/showcase/' + segment.id + '/',
+				image: {
+					src: '/assets/showcase/' + segment.image,
+					alt: segment.title + ' collection',
+					width: 1024,
+					height: 1024
+				}
+			};
+		}),
+		{
+			id: 'playground',
+			title: 'Playground',
+			eyebrow: 'BRICK BUILDS · PLAY · DISCOVERY',
+			description: 'Take original brick models apart and put them together, one step at a time.',
+			href: '/showcase/playground/',
 			image: {
-				src: '/assets/showcase/' + segment.image,
-				alt: segment.title + ' collection',
+				src: '/assets/playground/brick-police-maxi-poster.webp',
+				alt: 'An original brick patrol car',
 				width: 1024,
 				height: 1024
 			}
-		};
-	});
+		}
+	];
 </script>
 
 <ContentPage page={{ title: 'Showcase', breadcrumbs: [] }} hdr={showcaseHdr}>
@@ -30,7 +43,7 @@
 			title: 'Showcase',
 			headingLevel: 1,
 			introduction:
-				'Explore spatial experiences for everyday technology, tools, industry and luxury. These collections are demonstrations, not shops.'
+				'Explore spatial experiences for everyday technology, tools, industry, luxury and playful brick builds. These collections demonstrate what you can create with Spatial Elements.'
 		}}
 	/>
 	<CardGridSection

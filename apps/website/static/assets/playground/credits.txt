@@ -1,0 +1,2937 @@
+Brick models designed by Laurid Bergjohann.
+
+Geometry derived from the LDraw.org Parts Library: https://ldraw.org/
+Converted to GLB, materials adapted, meshes merged within building steps; Low geometry simplified.
+Parts receive small geometric bevels and clearances in Blender 4.5.3 LTS; broad-face normals remain planar. Local contact occlusion is baked into bevels between opaque neighbours. Transparent shells use volume transmission and scale-independent colour tint.
+Studio-specific prints replaced with plain tiles; dome-lid cup replaced with standard cup.
+The local brick-studio.hdr is procedurally authored by this project's asset pipeline; it contains no third-party imagery.
+
+Individual sources, authors, licenses and SHA-256 hashes:
+{
+  "source": "https://library.ldraw.org/library/official/",
+  "replacements": {
+    "bl_98138pb182.dat": "98138.dat",
+    "3068bptd.dat": "3068b.dat",
+    "20398c01.dat": "3899.dat"
+  },
+  "configuration": {
+    "file": "LDConfig.ldr",
+    "source": "https://library.ldraw.org/library/official/LDConfig.ldr",
+    "sha256": "fb7c02d8f4fbb49ff6f4f5c85c70ca60b945e80365ca8bd12bea6b70d6d2f96b"
+  },
+  "files": [
+    {
+      "file": "p/1-16chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16chrd.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e429dd760eb6f0cf460a74e6ebf52c023bedbdea82de7801efa1694b5a1a82e8"
+    },
+    {
+      "file": "p/1-16cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16cyli.dat",
+      "author": "Marc Klein [marckl]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b60f031d9dfd0995c1741992a5695ee3789419886e8189dead961d05f75f7bfc"
+    },
+    {
+      "file": "p/1-16cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16cylo.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6cef884c4f96ec15f5bd1428264af2efba4443cb1e47ead116a8a094febefc67"
+    },
+    {
+      "file": "p/1-16edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16edge.dat",
+      "author": "Marc Klein [marckl]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "42fc4d69af1281b71cb2eb9546e99e8bca2fc231d05a0379e71d4e1c9a60c95c"
+    },
+    {
+      "file": "p/1-16ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16ndis.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "80fe13f5d5458143a68a5fa9e4cf4eba0d22b3df7cf3c255630276d1687c53a5"
+    },
+    {
+      "file": "p/1-16ring19.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16ring19.dat",
+      "author": "Alex Taylor [anathema]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "85335184888f902f5b4ebe51289ccb3305f08cae028d684d20aea5ff19d7031f"
+    },
+    {
+      "file": "p/1-16tang.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16tang.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3bf6430f99195afabdaaab755a660c0978080851fd6f514f50ef0e578e6f82e2"
+    },
+    {
+      "file": "p/1-16tndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-16tndis.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "98bf2c3ef480d10f1fb8aac9af0240a0a0704b395b9fb61373c719648ae782d2"
+    },
+    {
+      "file": "p/1-4chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4chrd.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ccba3a97b5cc358754e476b78b4ce61cce5f404cd15e37471b73df3e81784aec"
+    },
+    {
+      "file": "p/1-4con5.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4con5.dat",
+      "author": "Franklin W. Cain [fwcain]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3d0c897cdaf1bfd1c361a5782a64201712f5d83910c4ab954fc9a645120e5c26"
+    },
+    {
+      "file": "p/1-4cylc.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4cylc.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "fdcb54ba2e2731cbb86ea6b2fddb25c7dda060a7780629a72003e0278805dd30"
+    },
+    {
+      "file": "p/1-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4cyli.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5a7168952a5a3570327873b9a5802fa7b3be40967ab78c03b6a2bfd4419a1f10"
+    },
+    {
+      "file": "p/1-4cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4cylo.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "792a01362608c3f385dd7f01a1bd7d19cf9ed8a40f793266345cc86d1d98f3af"
+    },
+    {
+      "file": "p/1-4cyls.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4cyls.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "aaee6ffe6e4a191d6cad4496677132eb0349303d6e48c13c7a2240dcea1db621"
+    },
+    {
+      "file": "p/1-4cyls2.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4cyls2.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "77a3bf3859fa972a5d047721ef18603694f1a6f83543f955240990be9c9ee9bd"
+    },
+    {
+      "file": "p/1-4disc.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4disc.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3b8faa77185c576085c38f37b13c6a04e2e889eea6a7dc8c4db2d1699a33bcda"
+    },
+    {
+      "file": "p/1-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4edge.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9ce2de7e67bbac575d52cfdc771b9d00856efc9b88002d97db8e665e50f4d467"
+    },
+    {
+      "file": "p/1-4ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4ndis.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ff6685838636e7ab6152356d8f09e4f00a38af0d878b0881423f5c45fb868f0c"
+    },
+    {
+      "file": "p/1-4ring3.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4ring3.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4048b121d53509363cfaa7422648dd29b2eeb93074279feb0bcc7a45bbb7c2e1"
+    },
+    {
+      "file": "p/1-4ring4.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-4ring4.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6fed0ef17eaca407c7b17efc82bb7dc8860324b79817da345ebf32f7911dbbba"
+    },
+    {
+      "file": "p/1-8chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8chrd.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7694157b725563188a6efd69b3f558b00533b375b8a4e82f469497a03e471e74"
+    },
+    {
+      "file": "p/1-8cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8cyli.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "46def63dc8293ad9a2dd1d1a5cb720b9ba883850e65d3280d2093c664a6140c4"
+    },
+    {
+      "file": "p/1-8cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8cylo.dat",
+      "author": "Tim Gould [timgould]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "870bbbf6052e075598de7dce7efe7a139ea5189820e7a296442fe2b3318c18bf"
+    },
+    {
+      "file": "p/1-8cyls.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8cyls.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "95945719c0c6075f3f1222f77ba390d7e5c59f99933ffafda039808a6fcd4522"
+    },
+    {
+      "file": "p/1-8edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8edge.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "50436a0bce461198c342dccbccb658a1bffae13e44b7c48689b158c946c2c2ab"
+    },
+    {
+      "file": "p/1-8ring4.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8ring4.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "08954a02988b658890a539ae61db3e6225a587bd52b2e160c4f292d37629cc3d"
+    },
+    {
+      "file": "p/1-8sphe.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8sphe.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c38f9b8df6f260a26e920d8bbfb2d6b11667026e0675733d7fc2d3653ef92c53"
+    },
+    {
+      "file": "p/1-8tndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/1-8tndis.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5e3bd48d2e7565fc97a8936255339d9682897b43a38f69da43571f42a4a2248e"
+    },
+    {
+      "file": "p/2-4chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4chrd.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3b0dfcf2cb881fae0acfe1e53b703104768878636477e540d0c893fc3fd87f8f"
+    },
+    {
+      "file": "p/2-4con0.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4con0.dat",
+      "author": "Michael Heidemann [mikeheide]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a74d82aec7f856cc294d7707dd69ebd68f1d1947fc9b0f9801003a70a7e57c82"
+    },
+    {
+      "file": "p/2-4cylc.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4cylc.dat",
+      "author": "Alex Taylor [anathema]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a5b68e5d662209f4139803034f45330ba677b1aff449fb609d95a6f27ddc5469"
+    },
+    {
+      "file": "p/2-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4cyli.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d486780f0f84893899d9eadcd13150f13a42e15e77a3cda38cdf24ded98862c6"
+    },
+    {
+      "file": "p/2-4cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4cylo.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4fa9f597d775c7f15e3fc66f60e20d914134d13004b485488b7dbff684776232"
+    },
+    {
+      "file": "p/2-4disc.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4disc.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1d4662b73e3196fadeb5ecf2fd27f3dbf7cecce0802cf3d7108ab67bb380eb15"
+    },
+    {
+      "file": "p/2-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4edge.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "665400f76566b161c28303cdadce40d17d979a8ff9a8a133675af2d17fbe6763"
+    },
+    {
+      "file": "p/2-4ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4ndis.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7557eae598be3f530b840471535198e6b07b03486ffbcc18a00e862c3d25d925"
+    },
+    {
+      "file": "p/2-4ring1.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4ring1.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a04bfc7ffeeb56f92a83aaa60429939e896facb5a407f93a50f24fd1b2b1706d"
+    },
+    {
+      "file": "p/2-4ring2.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4ring2.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "dc1748fff34bb0cae3ba1d480921c2f73de4ea1d0532799356b2014a28c8f393"
+    },
+    {
+      "file": "p/2-4ring3.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4ring3.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "045613f5bb90e0c283211b1fa261cc66f8ee8ab968dc9763222e7e592cbf83fc"
+    },
+    {
+      "file": "p/2-4ring4.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4ring4.dat",
+      "author": "Paul Easter [pneaster]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "55bd36c735c720ee8160709a3b6a3a02d828ec12ef56bcbbaf2eafa066de99b6"
+    },
+    {
+      "file": "p/2-4ring8.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-4ring8.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e8f7ef17c0d9a9aa11b3ee09f46113f0e0c6d529fd6c24df2b2c74e8eaad6a9c"
+    },
+    {
+      "file": "p/2-8sphe.dat",
+      "source": "https://library.ldraw.org/library/official/p/2-8sphe.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "63a1d64d6c27e64ace1fe6e5233aef04f7af15e39c6e1d36717dfe5c6d226c3a"
+    },
+    {
+      "file": "p/3-16chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16chrd.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2bb493e8b5b56a5d63bfa7356a0ed5d6403a68e5e9a983e13a57541783ad19c1"
+    },
+    {
+      "file": "p/3-16cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16cyli.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f50d12a37a22ae4a5f37a017b8e39d1e729577b0a4aa376ca685b210806b49c8"
+    },
+    {
+      "file": "p/3-16cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16cylo.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a5c8370842299035a9cc14308301614c6fb169fb873a7950c888928cd8d9181c"
+    },
+    {
+      "file": "p/3-16cys2.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16cys2.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "705ec7384e735a8e7a864403831e55cb1e62f88ec09126a8b379b7e27288607a"
+    },
+    {
+      "file": "p/3-16edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16edge.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c08dd83bb7fe90b61f7cd0b10ebef0d9a9ba33b497676dedd2e2e968cb8248f9"
+    },
+    {
+      "file": "p/3-16ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16ndis.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "abb7da370e72fe9e75faf5d10c637b476202dbd8ced9cb5b0f96433e1f72f529"
+    },
+    {
+      "file": "p/3-16ring2.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-16ring2.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "39481beacecc688590dff4d877e177657d133fbaee449ad60f346c18ccce3d3d"
+    },
+    {
+      "file": "p/3-4chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4chrd.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0d6ab4757a7825257f175b7eb5457897bb93487d3b1b938e1ca0ab760fb8ed9a"
+    },
+    {
+      "file": "p/3-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4cyli.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4a54732476cf4eaad2c9f7b40a3cef24db025132004328e4e84c0666cd217533"
+    },
+    {
+      "file": "p/3-4cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4cylo.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b7ff6f92e06cea3815be42f757f17cd28350f2a4ff18dd1a11de0db3626ec44b"
+    },
+    {
+      "file": "p/3-4disc.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4disc.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "86c45014c54ad4c82fcf8a96553942c756e39e6b2b109aeccb9f47873f5f3f52"
+    },
+    {
+      "file": "p/3-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4edge.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d7f5aff979bc227b601abbb8e0226d6055d08eafb5faaf507b3055f712cd4c04"
+    },
+    {
+      "file": "p/3-4ring3.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4ring3.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "540acda3cc2567820cbba2ea67320bab8c80a99cc94d974cf70b58c1c32573cd"
+    },
+    {
+      "file": "p/3-4ring4.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-4ring4.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b858e5bbfe2b86e35d3fa077e02034e4f0378b69d5c13a68c83fcc22be440ad1"
+    },
+    {
+      "file": "p/3-8chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8chrd.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "dd829916e86c0c8e9a1d9d87d04d93d013d074402a43de210d399f9f4b9c58ce"
+    },
+    {
+      "file": "p/3-8con12.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8con12.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "dfb2d7be6cb918bd659f35459938629d9155c5b8decde4ff0eb2f363553e3651"
+    },
+    {
+      "file": "p/3-8con3.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8con3.dat",
+      "author": "Ulrich Röder [UR]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "986781a1289b9f2b3fdd91ca6f0f8d7056955dd88a4a4e7e70803e2946815de1"
+    },
+    {
+      "file": "p/3-8cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8cyli.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9224d4e5edc6f5b0f75f6fa358fd1368a4fd65f676b74fe1bb6e3bbb05046206"
+    },
+    {
+      "file": "p/3-8cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8cylo.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f5e90ea29201b4cea569e2effe32eee5fe95146e3eadcddc054a881ef4f839bd"
+    },
+    {
+      "file": "p/3-8edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8edge.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a590f230678d592d514a9c5e307c6a30945e50e4c529fc06accf37530d0e0ed5"
+    },
+    {
+      "file": "p/3-8ring12.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8ring12.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3480b87412d6592fcbcfbbea7e1c1120c63b13b96a88bf64a0cbc689ce2aec00"
+    },
+    {
+      "file": "p/3-8ring3.dat",
+      "source": "https://library.ldraw.org/library/official/p/3-8ring3.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c44e0a5db0b1fc228aa513880a7717cab472194b576a75a89fd71e4059d6d8a2"
+    },
+    {
+      "file": "p/4-4con0.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con0.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b9e568215ff9786203c7d8e7ee4b7f99b72222a097c7663c732c4ecae77eaf9c"
+    },
+    {
+      "file": "p/4-4con10.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con10.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2969069d935f59bfb22dfcd16d4391b315f4cbe5bcdac4fabdefca654e101ba3"
+    },
+    {
+      "file": "p/4-4con12.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con12.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d3f7bf504ebed748c6c161bb2f7b128a5a95c33dec54ed7c506ee02ea0097b05"
+    },
+    {
+      "file": "p/4-4con19.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con19.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2288ad723eb420d6e4a55b4e9e49aab16201167b2b33efaad17e9eee5cf5e1a5"
+    },
+    {
+      "file": "p/4-4con2.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con2.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bffa14c6bfbe2ae9c61fd76bd1edde9db5997ec911d8dfa21106043f4a12fbc2"
+    },
+    {
+      "file": "p/4-4con20.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con20.dat",
+      "author": "Michael Heidemann [mikeheide]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "624a6fb360ada4c44778199c0e9f3c81edfcb78fa94c6c14234be7ec0c12ee1d"
+    },
+    {
+      "file": "p/4-4con25.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con25.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3fce703c5334956e7e2343a8f4a4ff6eb48b4b320728defd04f5de698e309967"
+    },
+    {
+      "file": "p/4-4con3.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con3.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1aed96f9d90a36758bb299c01db21f8fd795a4734bcd605171c76ea61116697e"
+    },
+    {
+      "file": "p/4-4con4.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con4.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7c49737dec9819a49e43d7af5926c05d8a1a1226bc0f2cb15cbe7cddb035f00b"
+    },
+    {
+      "file": "p/4-4con5.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con5.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b2d6eb9f4a94b4440d5bbe4793a9f8f1b06a9d5e3bd0df8ea04260e808ae8798"
+    },
+    {
+      "file": "p/4-4con6.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4con6.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f1aebd7f8392303233d70be2d74800008e58069c3b5c9c198b790a22bcd1a925"
+    },
+    {
+      "file": "p/4-4cylc.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4cylc.dat",
+      "author": "Alex Taylor [anathema]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0183cffc7f56a2f3e5e3511f0d07ac484d3039c2d41bee802a94344ec95ec8bd"
+    },
+    {
+      "file": "p/4-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4cyli.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4a742c2765b6ebf98245baaf8a160a4ff587fc93d36c8ee2b9074712a2f968c4"
+    },
+    {
+      "file": "p/4-4cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4cylo.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d6ca97ee2e75918b3309a5c88aafcd2455b3a316f7cef8963517c19f1d86b38f"
+    },
+    {
+      "file": "p/4-4cyls.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4cyls.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "eb26a554261899f82fda150ee70827a010b7d29206b5b577b2ee5831851d8f29"
+    },
+    {
+      "file": "p/4-4cylse.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4cylse.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3c2c53a4ffd03dba04d3410b11763a020c603eefaf5ab425c282fb18744692c8"
+    },
+    {
+      "file": "p/4-4disc.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4disc.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a00b5547776f61a7389d303616987c76b3c4de86ad8ec32f22857e1bd5e5e40f"
+    },
+    {
+      "file": "p/4-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4edge.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "54a52196e421fd1717d291ff52ea57553b1fb238907c1678cc1f1a84c698b1da"
+    },
+    {
+      "file": "p/4-4ering.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ering.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "115b0158afebc9307ba47cb35673b26d97a1fa1a2d362f9b389d89aea703b72d"
+    },
+    {
+      "file": "p/4-4ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ndis.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "21202dc15823f4336bc2544244d0b539b76745c89f7a59ad18cdd03ad45cc543"
+    },
+    {
+      "file": "p/4-4ring1.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring1.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4ae21061a6d0c9c80c608decb750f16fe1d113d84e08ef2f6082bcbb0f55194c"
+    },
+    {
+      "file": "p/4-4ring10.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring10.dat",
+      "author": "Paul Easter [pneaster]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "878ba35f655e8a90bf05283e9f7ee0840c19c559cf02b1d113d83dd6e793789f"
+    },
+    {
+      "file": "p/4-4ring11.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring11.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "325dd90eb9b86d9e94ea2fb9bdd766dad0275b10a1fe22f014f2c8ad2a3ac7cd"
+    },
+    {
+      "file": "p/4-4ring12.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring12.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3308fbae0dbb0ac056ed5322a416e37ef39ae9200201cc71cbe6e81ec504a1b4"
+    },
+    {
+      "file": "p/4-4ring13.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring13.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b108a3a9ccd1228e82c59ce2025b61620ade4edd086ae50340546a05ac9825eb"
+    },
+    {
+      "file": "p/4-4ring14.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring14.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a5aacac2f371b96a84694d73344a5a33cf792c8ae1e042eaa024ee8b2ed7a8cd"
+    },
+    {
+      "file": "p/4-4ring15.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring15.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d0eafd1cabc3eaf0d254f590d1ab5dfa9eaafed9719f6257d1ab3fb181f2bd8f"
+    },
+    {
+      "file": "p/4-4ring18.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring18.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1edf4b9ee669e0e34c60813a924d18c6cff36a4bbc6e81ba5c65cb0b1cd4a919"
+    },
+    {
+      "file": "p/4-4ring19.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring19.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "14a3ee34921be31b2ab5153fa022413af5fec6dc16ecae7e93fcd4eafb1a696f"
+    },
+    {
+      "file": "p/4-4ring2.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring2.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6fb38804b1f5e9bee8c0b80caf1397b09454fc58b048dc19045b6f37c8762ab0"
+    },
+    {
+      "file": "p/4-4ring20.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring20.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "11763615e72f0f172d31aa11c27c33fc8e775f46b57dcb4b9e982e9aea38ae62"
+    },
+    {
+      "file": "p/4-4ring3.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring3.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1f2835ac308154edc2d6f479d8e742a55be981f6167b20bfa100c195bc0731dd"
+    },
+    {
+      "file": "p/4-4ring4.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring4.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e046737f05ca843c7fc32bbfe9f5b26f3409c5b42b786d8809aa789faf761154"
+    },
+    {
+      "file": "p/4-4ring5.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring5.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ca5a04efffaad8671c935fed492ee397b1b91f854079257b033e87fcca3580b1"
+    },
+    {
+      "file": "p/4-4ring6.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring6.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d47607450c3e7c3efb472d11ab9a4fc0941982c7eacd152a3f1988fa536574c8"
+    },
+    {
+      "file": "p/4-4ring7.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring7.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "67b27c082eec7286888ac427f11db06c5eca6c9bcec76c7e2b2014841afa83f3"
+    },
+    {
+      "file": "p/4-4ring8.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring8.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4d7ae146c56385df78fb08391c29f72a106355ffe4b7be472461899ebff840ca"
+    },
+    {
+      "file": "p/4-4ring9.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-4ring9.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f1b98f891616369b58e4ff5d25ba9598ff7ef71b63e72cf3c500e72540390efb"
+    },
+    {
+      "file": "p/4-8sphe.dat",
+      "source": "https://library.ldraw.org/library/official/p/4-8sphe.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "37fa33d0b13605e0e1a84b8e0917953d42beebee08dc444e1bd44015acd64d9e"
+    },
+    {
+      "file": "p/48/1-16cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-16cyli.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b6fb5e76f958a18c4cc88866d5e6a0502b62d3abda1a72450663b82502645330"
+    },
+    {
+      "file": "p/48/1-3chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-3chrd.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e38529f9bcc9cebcdf48cbe5dfd95da2d6d5df9f13507a09a8f366854a3e19ad"
+    },
+    {
+      "file": "p/48/1-3edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-3edge.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "aa896d936c40dad7e8a5bbd68596e15851e192ce2841eb492dc059bba7ac8e09"
+    },
+    {
+      "file": "p/48/1-4aring.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-4aring.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8d67989822c019531862f5c2d5cc724145f5e81e00121433065d3fce3b52dac2"
+    },
+    {
+      "file": "p/48/1-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-4cyli.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e2ed297feaf608b7319c2e54cd81dcb653fbb3d87b5a8e48ab2f54b32953fc6b"
+    },
+    {
+      "file": "p/48/1-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-4edge.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e4ebabd21711f16411b3c8b8b278995a56c5f25919cd424976357da5b19943c6"
+    },
+    {
+      "file": "p/48/1-6cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-6cyli.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e6acc0794a9b5e6bd2a0e59fa408903077d97179e8bb5dbd7f57c2dc30042e9c"
+    },
+    {
+      "file": "p/48/1-8chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-8chrd.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "282b0d7dd4e73d273b9cbcce88e30889cce3b44aa8574a25382fe526248d5426"
+    },
+    {
+      "file": "p/48/1-8cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-8cyli.dat",
+      "author": "Steve Bliss [sbliss]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "494069ca353e41885bf8f5b6b3ddc9b62aabeca3eedfe6aa5597ac8f12ca12b9"
+    },
+    {
+      "file": "p/48/1-8cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-8cylo.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bc5df94184d568c4b032959d7ec8fb138adc17acf14d8f9b4d41b69e96bc9f5f"
+    },
+    {
+      "file": "p/48/1-8edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/1-8edge.dat",
+      "author": "[PTadmin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "eec30153f06bac336ca71ae16b31c5d0c7ae432acb5e91befe37fdb7b6bb1c8e"
+    },
+    {
+      "file": "p/48/2-4aring.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/2-4aring.dat",
+      "author": "Santeri Piippo [arezey]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1a382ccd6762b08b72ff0a471e98f3fb93cc0607c8fbb979a977281bc237c01e"
+    },
+    {
+      "file": "p/48/2-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/2-4cyli.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "685652b02ba31d357cb53ab845f0256a3d1580f530d28e57e9a34fe00e82111b"
+    },
+    {
+      "file": "p/48/3-16cyli2.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/3-16cyli2.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "cea378b9df79501d40fbf0e19ea7a643c78ecd5725f3cc923726794eba6b9a67"
+    },
+    {
+      "file": "p/48/3-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/3-4edge.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e720a75d70002ace6969324fbb9e68e29a92c2a94a4a3233f036b11c092f72ca"
+    },
+    {
+      "file": "p/48/4-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/4-4cyli.dat",
+      "author": "Paul Easter [pneaster]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6c466cd94f69ecdb3a5a83faee52ad2e5ecd9d1560975feaf854c3433de6e6a2"
+    },
+    {
+      "file": "p/48/4-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/4-4edge.dat",
+      "author": "Paul Easter [pneaster]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "db8fd751c8c6b1f72211903adbff3aa90be6808cc4fcff391f1c320adced5da7"
+    },
+    {
+      "file": "p/48/4-4ring2.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/4-4ring2.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bd89c3e763a34c598455330647ae0c5c16ad4a031e1c72408be7f6eebb4133a9"
+    },
+    {
+      "file": "p/48/4-4ring6.dat",
+      "source": "https://library.ldraw.org/library/official/p/48/4-4ring6.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "58a64c659a70b3c371b5b8e8b3716fdf954139e97ce2fa09518b950e59559e34"
+    },
+    {
+      "file": "p/5-16cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-16cyli.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3a46e175cd13f2343645b5ba1be54f1f2fdf446cf28392383d511d85eaa7665a"
+    },
+    {
+      "file": "p/5-16cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-16cylo.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3468b4f9bf29026d7266da964f4298eea5d4bfa30f09d80e11abfb39cc9df797"
+    },
+    {
+      "file": "p/5-16disc.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-16disc.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "83c078b86a4c86672037619dc5c4724f2bb72076ab954c08b4b7e3dfe1499853"
+    },
+    {
+      "file": "p/5-16edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-16edge.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "17a9ae47e68e98286d27fc7be4a48e1110d1cae0d3abff658f3378a552857fc3"
+    },
+    {
+      "file": "p/5-16ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-16ndis.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e804ca14b6bdfb07ce83094b72434614ac485682e753708e7b71537c87730c88"
+    },
+    {
+      "file": "p/5-16ring5.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-16ring5.dat",
+      "author": "Alex Taylor [anathema]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5280bba84527934ec71cd8e5ecf9dbbb5d9802acef1fd3023a73c027bf1b27ec"
+    },
+    {
+      "file": "p/5-8cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-8cyli.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "91679da1ed677f4273989f784e212d4a3f332cb4bee317617682b216f6aaf284"
+    },
+    {
+      "file": "p/5-8edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/5-8edge.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ecac980b3e5486dda1363611cd2cbba5e3309b2fccc255363b6d9858f00ce583"
+    },
+    {
+      "file": "p/8/1-4chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-4chrd.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "dc080d295da1d9732d9346882608078f6b32c4cf75d2a6174ecc16fdcf1e20c9"
+    },
+    {
+      "file": "p/8/1-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-4cyli.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a9e8266ebf4bdb75f8ac643596e29e3069cc88697a379e4b116fa59b1c138bbf"
+    },
+    {
+      "file": "p/8/1-4cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-4cylo.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d0b0c3568d1ec7160378aec8e90a9ac101c6bd4398ea9d70c15feeb6f2574211"
+    },
+    {
+      "file": "p/8/1-4cyls.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-4cyls.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c4cb59937f09c2c106bafd2c971302d8319247180e1dd0e9a010e1b34cfc4ada"
+    },
+    {
+      "file": "p/8/1-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-4edge.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "841b1c8c1e48553b010ba25fde8e9ef1ea959c1ac83c7c7b6dae7277fbee4a35"
+    },
+    {
+      "file": "p/8/1-4ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-4ndis.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c47a4b0165bfffb084112a6703f4dc1641fdea7c3c68337a4b745223cf400ce2"
+    },
+    {
+      "file": "p/8/1-8sphe.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/1-8sphe.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e3227b1d5255603bae9963eb4f5c464063743d62f78acccb712008358b47f6f7"
+    },
+    {
+      "file": "p/8/2-4chrd.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/2-4chrd.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2caebc5de687f190e7ef2f25724665284bf0139e4db42844d0e2691128b9c0ea"
+    },
+    {
+      "file": "p/8/2-4cyli.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/2-4cyli.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9e5869a3bf444fcda1cc9908ef96ce782b53fc68f94eaf6903a0dbca6c582215"
+    },
+    {
+      "file": "p/8/2-4cylo.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/2-4cylo.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "cf7a9969c8d7396d17966b65c8ea48ea36445e98580dc76d18e5aa1fc5afd54f"
+    },
+    {
+      "file": "p/8/2-4edge.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/2-4edge.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3154ed3f142d644552b2533457c13c56ef326b0f7d31ea425585d6cdde2a3129"
+    },
+    {
+      "file": "p/8/2-4ndis.dat",
+      "source": "https://library.ldraw.org/library/official/p/8/2-4ndis.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4f646d4ca8dd67205faf9b0e233c4921b85d3b30a9283090b0482397aad1a487"
+    },
+    {
+      "file": "p/axl5ho10.dat",
+      "source": "https://library.ldraw.org/library/official/p/axl5ho10.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5658b3df4183184a5d5104624ff85b3048a658972991b1dfc489dc05728278ba"
+    },
+    {
+      "file": "p/axl5hol8.dat",
+      "source": "https://library.ldraw.org/library/official/p/axl5hol8.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "95b2d384c0697cd5dd4ebcc9fd4ab2d005307af5aa611bea20ce832a91f8bc68"
+    },
+    {
+      "file": "p/axl5hol9.dat",
+      "source": "https://library.ldraw.org/library/official/p/axl5hol9.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d46a457be819e6b46b7fc85f8610b8850e0d0a40556c65b74dbda04179b68a20"
+    },
+    {
+      "file": "p/axleend2.dat",
+      "source": "https://library.ldraw.org/library/official/p/axleend2.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "cedcec0918b69285f612c94d1f6532f7352a08f18b2749dde6f6a5235c1a0c73"
+    },
+    {
+      "file": "p/axleend20.dat",
+      "source": "https://library.ldraw.org/library/official/p/axleend20.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ab1e77729fa281549ece68f4ba918b7a673ab4b4678df930969ef1cd016f86c8"
+    },
+    {
+      "file": "p/axlehol2.dat",
+      "source": "https://library.ldraw.org/library/official/p/axlehol2.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9d3e161068b049c3a21fbb8c0970d8264215c08bfcefd3508b8bbff47974a319"
+    },
+    {
+      "file": "p/axlehol3.dat",
+      "source": "https://library.ldraw.org/library/official/p/axlehol3.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "81caa1e48cb356fd74575f2a37a4422d75cafb930fae19182783f48381e48d2f"
+    },
+    {
+      "file": "p/axlehol8.dat",
+      "source": "https://library.ldraw.org/library/official/p/axlehol8.dat",
+      "author": "Steve Bliss [sbliss]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e3cf8856c972ecaf486a344c171cb4ab601efcb08956bd7b6cfafa39b0439493"
+    },
+    {
+      "file": "p/axlehol9.dat",
+      "source": "https://library.ldraw.org/library/official/p/axlehol9.dat",
+      "author": "Steve Bliss [sbliss]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ac0d0c6e94427fc30f64e90f1efcbf6b46b36762510245dda7450b0c3ca8ebd1"
+    },
+    {
+      "file": "p/axlehole.dat",
+      "source": "https://library.ldraw.org/library/official/p/axlehole.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8dfcdd5058a66fba2ea4f59ddc7fd4510118baca9f745e5dfe341ccf0e24b49e"
+    },
+    {
+      "file": "p/box.dat",
+      "source": "https://library.ldraw.org/library/official/p/box.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a1dd11c88627c1a6bfe28119c235dcdad25471c5f8aa948ead850397b939a7c3"
+    },
+    {
+      "file": "p/box2-11.dat",
+      "source": "https://library.ldraw.org/library/official/p/box2-11.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7f29fb8601b419207b5c855af8fad8abb55a967ec73f3d8be841d370c360b97c"
+    },
+    {
+      "file": "p/box2-5.dat",
+      "source": "https://library.ldraw.org/library/official/p/box2-5.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8f297b754f87da1dbe19eec8704a5ce03a23b794ccd7cd015508e3758a206174"
+    },
+    {
+      "file": "p/box2-7.dat",
+      "source": "https://library.ldraw.org/library/official/p/box2-7.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e0474c5ad7fb9ff77b67883a5b1e327d028e3eb4e59921a626b4215632dd9f00"
+    },
+    {
+      "file": "p/box2-9.dat",
+      "source": "https://library.ldraw.org/library/official/p/box2-9.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4ebaa1a0a59a2e219b61d376e86cad06dbd36845a3c15bcde3e3d44cd3be473d"
+    },
+    {
+      "file": "p/box2-9p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box2-9p.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6c68301a34e42d105e716e5ae5edf02e3d58978db24619f0364887c339edd331"
+    },
+    {
+      "file": "p/box3-3.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3-3.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "41b7873e9102a898c6d89c22fc2b7e733ca1afb6bd0a4b5b5a9497b13a5a86e1"
+    },
+    {
+      "file": "p/box3u10p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u10p.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a9a9edde9b651aaae34a33728d30ad606e295e0257bca896a07c1b65864370b4"
+    },
+    {
+      "file": "p/box3u2p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u2p.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "df73118b95f23d693c3b7d25c57c483db3bf61ae017d757848119955d28d59e0"
+    },
+    {
+      "file": "p/box3u4a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u4a.dat",
+      "author": "Niels Karsdorp [nielsk]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "15463f41f9947dd75486dc7af3231b1037704f1b654c2555e3ba705817a2db75"
+    },
+    {
+      "file": "p/box3u4p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u4p.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1d63ff287fe62f8636cf59cfdfce5118e1017f66559aeb32abc642bacbacd361"
+    },
+    {
+      "file": "p/box3u5p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u5p.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0f52d5c372a303f508113ace2c7cba6d52b46171052e76a88266679a74f17ea5"
+    },
+    {
+      "file": "p/box3u6.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u6.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "362b5deba42781b7ec9b0616c62c242fc46a051edb3ad3e9c7d800d1929bc22c"
+    },
+    {
+      "file": "p/box3u7a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u7a.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3a5af83a6ab07628ca04494fee90617f459c9b88add044b1bbb96b7f386aeb0c"
+    },
+    {
+      "file": "p/box3u8p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box3u8p.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0f6187106f023d041dcfd2a24e9f5a2a0c37b5c41b0ff171267ae776a8f16760"
+    },
+    {
+      "file": "p/box4-1.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4-1.dat",
+      "author": "Tore Eriksson [Tore_Eriksson]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2ed58df5da841827dfc5f9ac11c0bd7ffd8a455e46f166638e635f61a014b44d"
+    },
+    {
+      "file": "p/box4-2p.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4-2p.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a4cb5395b3ec8bba18d81e36c32f43cb9349a55fe97729c367afaa5e1e8b7f0f"
+    },
+    {
+      "file": "p/box4-4a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4-4a.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "58c69e00462c0a74c1bd6d75d757d826ae13e98bd3928b0e685209003bfbee54"
+    },
+    {
+      "file": "p/box4-5a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4-5a.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a6e309efe429eb61ab822935ae437d322deb6fb1c80f292472d9de9f38992324"
+    },
+    {
+      "file": "p/box4-7a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4-7a.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "93ac5f1805fc4e785c9532c0b40851a9d03da37241f85d5513b059c4358839f4"
+    },
+    {
+      "file": "p/box4.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2cbfcf075ef5c87c6a5f543f837972a78d43274ac7771b92229b5fe5da797c1e"
+    },
+    {
+      "file": "p/box4o8a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4o8a.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2144edea417bbc55c261e3731ea86d52ac50c7cb651b4879f55ec39966fd0f5b"
+    },
+    {
+      "file": "p/box4t.dat",
+      "source": "https://library.ldraw.org/library/official/p/box4t.dat",
+      "author": "Tore Eriksson [Tore_Eriksson]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9e85c281fff9c33ce26931d772310c8faeeaba4dca1036acf1e6ac578dc50c00"
+    },
+    {
+      "file": "p/box5-1.dat",
+      "source": "https://library.ldraw.org/library/official/p/box5-1.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c23e2cb13761c0af92c930af610075d82370a7f2ea89194fa808f0c4cf877bf2"
+    },
+    {
+      "file": "p/box5-4a.dat",
+      "source": "https://library.ldraw.org/library/official/p/box5-4a.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "70d5f7f2d0720b84a06100b12b449b8ad37d66a02fc4650b31d556d7b1d0fe41"
+    },
+    {
+      "file": "p/box5.dat",
+      "source": "https://library.ldraw.org/library/official/p/box5.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ccb7b8a1d36692335b10ea6aa196849afcad4b15331683ed8112a10b50977318"
+    },
+    {
+      "file": "p/boxjcyl4.dat",
+      "source": "https://library.ldraw.org/library/official/p/boxjcyl4.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ceb4a5fd46fbff7d2e396afbc308379b914b99556b30a136cfb578a3dc360877"
+    },
+    {
+      "file": "p/clh6.dat",
+      "source": "https://library.ldraw.org/library/official/p/clh6.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d4b66d6adfec456775ca0c193d7a57f65a25a9c9a7342de0f819451ff2ee779e"
+    },
+    {
+      "file": "p/clh6c.dat",
+      "source": "https://library.ldraw.org/library/official/p/clh6c.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3cb91ca4b98cf1d0d639617e0eff946ee518835b98424c61ecdb1ac042be10a0"
+    },
+    {
+      "file": "p/clip3.dat",
+      "source": "https://library.ldraw.org/library/official/p/clip3.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bd84ea6387fa8003c4a42239d3f4382dc218a65adffbedb08c52d444d170c1ba"
+    },
+    {
+      "file": "p/clip5.dat",
+      "source": "https://library.ldraw.org/library/official/p/clip5.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6e332cc47c0ba00dccf63f2afd42c6a27ca2ac11e81f432981ded3689f646145"
+    },
+    {
+      "file": "p/clip6.dat",
+      "source": "https://library.ldraw.org/library/official/p/clip6.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "814e294097fc0ba433756469579d1267ccd88ff43ef1e5edd0f77e24037f628b"
+    },
+    {
+      "file": "p/confric4.dat",
+      "source": "https://library.ldraw.org/library/official/p/confric4.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "038addd6f853b704739ee4c9d9432a9557b02e2e6ab8ba874abb35bd9c90a56a"
+    },
+    {
+      "file": "p/connect8.dat",
+      "source": "https://library.ldraw.org/library/official/p/connect8.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0bc309d24dbf2b1bda1a0dde6a065d230e81c7d1f012c622ac0fafecf7f98529"
+    },
+    {
+      "file": "p/connhole.dat",
+      "source": "https://library.ldraw.org/library/official/p/connhole.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "577a734213f632d44646c02d5f9b0f7581df1572aff2f213791bc6172d623af4"
+    },
+    {
+      "file": "p/cylj4x6.dat",
+      "source": "https://library.ldraw.org/library/official/p/cylj4x6.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5b359de622365eade6270effe4f2b7927d6241a3121992834ddab68f1d388261"
+    },
+    {
+      "file": "p/empty.dat",
+      "source": "https://library.ldraw.org/library/official/p/empty.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "192c9b9ee2e425cfbc9e9b12ff61ee0f05ae1cb0c12dc37d5590adb6abb65128"
+    },
+    {
+      "file": "p/fric.dat",
+      "source": "https://library.ldraw.org/library/official/p/fric.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7d8e50de2144286e6028ea5c97d03b9c5ef50f8c3353527fc2f5d8d36ba4b85b"
+    },
+    {
+      "file": "p/joint8socket2.dat",
+      "source": "https://library.ldraw.org/library/official/p/joint8socket2.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1cf9b50691f1025de9cf27c08f73832d41e5882250f053fea024dce3bb81200f"
+    },
+    {
+      "file": "p/peghole.dat",
+      "source": "https://library.ldraw.org/library/official/p/peghole.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "90c6dba9e5bcdd63955b9a5208f377761850863be9ed26cac7cd2be61ab85c92"
+    },
+    {
+      "file": "p/phandle1.dat",
+      "source": "https://library.ldraw.org/library/official/p/phandle1.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3cd5c4eca20ef297d265e4ba7228b04a5fb7f332b89f923ead8366987021d6e2"
+    },
+    {
+      "file": "p/r08q1000.dat",
+      "source": "https://library.ldraw.org/library/official/p/r08q1000.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8d0bc9c7a68c22ba39def420a04465a2f978b21c637b7e16fce32fd1d391687e"
+    },
+    {
+      "file": "p/rect.dat",
+      "source": "https://library.ldraw.org/library/official/p/rect.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ffeb2dd3d9b83c38841f18f1f74800fbba9e90c5fb6badfff2a795f08a96cb71"
+    },
+    {
+      "file": "p/rect1.dat",
+      "source": "https://library.ldraw.org/library/official/p/rect1.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "48fdcd3181587b4bdc89d356a5aee21268688f3f2fcdd4d6f5c1a3d49b1a1ceb"
+    },
+    {
+      "file": "p/rect2a.dat",
+      "source": "https://library.ldraw.org/library/official/p/rect2a.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6d75ffb88e705a35f34e095ec0848a7bb70b577a376fdae05804da214b0d6369"
+    },
+    {
+      "file": "p/rect2p.dat",
+      "source": "https://library.ldraw.org/library/official/p/rect2p.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "faac2b36241a9de0c0108471e59c45734df6c79813332d9cacf97f6391886acc"
+    },
+    {
+      "file": "p/rect3.dat",
+      "source": "https://library.ldraw.org/library/official/p/rect3.dat",
+      "author": "Mark Kennedy [mkennedy]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "07ac46908b6668d993b6de0fb001a34cd996542106b80ebc7de63317d8dde865"
+    },
+    {
+      "file": "p/recte3.dat",
+      "source": "https://library.ldraw.org/library/official/p/recte3.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e7f5ccbb040191aaa4cd469a25b086299cba4a3eaa8d3b0fbf71240e3de0359a"
+    },
+    {
+      "file": "p/recte4.dat",
+      "source": "https://library.ldraw.org/library/official/p/recte4.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "183b28b7586ffce3049e9248301668b4e16a84671b0f423efd792fb84a969dfe"
+    },
+    {
+      "file": "p/st4jfil2.dat",
+      "source": "https://library.ldraw.org/library/official/p/st4jfil2.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "48173ab6312496de4ee5ecc33cc18cbe4fc29ed9c7e6096480d345713437f64d"
+    },
+    {
+      "file": "p/stud.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "db037d518d7c08bcdc1f0e7497f4f98e97d99850531dd62d602965520f3bf8f4"
+    },
+    {
+      "file": "p/stud2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud2.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5ed3702c7d7000bfac2906f12b74ae312c59194a8e3b504952820c826b51c810"
+    },
+    {
+      "file": "p/stud2a.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud2a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "61fbed54b085a30490045309778d1e2a6d95485e6558996b12674f848028d557"
+    },
+    {
+      "file": "p/stud2s.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud2s.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d58ac90a6b6e5cfa137c3236c73d49bef1957929edb96f229341bab84ec6fef7"
+    },
+    {
+      "file": "p/stud2s2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud2s2.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "47e7d97470e80b5f97ef78623db8fb8b03643fd2e1115c5d0b6c8b8f30ede983"
+    },
+    {
+      "file": "p/stud2s2e.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud2s2e.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "081b02709254de058a1877984c7f888741ba319be79db085297291a88c5b5188"
+    },
+    {
+      "file": "p/stud3.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud3.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d29e9160faeaf85b2b72a098e89a81f41e0082517a82065d7b1f149b5fd2addd"
+    },
+    {
+      "file": "p/stud3a.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud3a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "91b1f54ed55b2f57dd73225da3198b5198e31f7587a5e8b7d3351b1478c8881c"
+    },
+    {
+      "file": "p/stud4.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud4.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "871cdcab26e7f5113488a24c453d6fabda75b275b06de592e0bfaad4292c12a3"
+    },
+    {
+      "file": "p/stud4a.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud4a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "29e414ab757f2a79073aa0d5d10c4c925da1fc239d20019d7615c06db612e2f6"
+    },
+    {
+      "file": "p/stud4f2n.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud4f2n.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6023a07b49f259a845897b387f9717fdec8ab1dd9991fb72e6ad432d8d44f70b"
+    },
+    {
+      "file": "p/stud4o.dat",
+      "source": "https://library.ldraw.org/library/official/p/stud4o.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "827edfc93ece0c6898443bf247207e0a5182fcdaf30e1efb85285c9ab586e884"
+    },
+    {
+      "file": "p/stug-1x2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug-1x2.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5842fa1baf6ea7f18fe4e355238cd733ff9bdbdc3d722be5cf8988f1c5fce414"
+    },
+    {
+      "file": "p/stug-1x3.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug-1x3.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f24de368545aa96580b811daa6c25e18f5bfdbaca1d4b11addcfa7cbb625f4c9"
+    },
+    {
+      "file": "p/stug-1x4.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug-1x4.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e88852b15ca37121e12f7052a234e4a90dc99a8c6d22d45e041f47103c2fb71c"
+    },
+    {
+      "file": "p/stug-1x6.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug-1x6.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "907b74bad03688f6d2f22220db6ec4a6c922203a3e3001aa24f214c6ed48a226"
+    },
+    {
+      "file": "p/stug-2x1.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug-2x1.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "03d08cea230e892e1b6cbfe523c19b568a834c5888aac5c789d1fb8d6ee93d96"
+    },
+    {
+      "file": "p/stug-2x2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug-2x2.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "16114159ea25719341a852d5403dc9982a6211f2fcb23f5c4c3eac05a2ad43f7"
+    },
+    {
+      "file": "p/stug2-1x2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug2-1x2.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9cd034fe99c6efd6e158c73a8a95d7b0e6ff4f1671a7ee22e2323c74a43b7f1e"
+    },
+    {
+      "file": "p/stug2-2x1.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug2-2x1.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bebdd1550d6572a47f57ebcff7369be1fd5aaad3db7cceb38548dbf9b63ef270"
+    },
+    {
+      "file": "p/stug2-2x2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug2-2x2.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7598876867b19a9dd40e058188967a0ea0250e1ec07cdb4aae338ad782ae8097"
+    },
+    {
+      "file": "p/stug2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug2.dat",
+      "author": "[PTadmin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e1dfe5f5e0c433cd406467d366d278518cde9d7e83cc5d4229c451adf52fcc71"
+    },
+    {
+      "file": "p/stug3-1x2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug3-1x2.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e78926d1494fa67b984f390aa1c05d01c35eff99030209e9bbee4e15bfcc0ecb"
+    },
+    {
+      "file": "p/stug3-1x3.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug3-1x3.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "80f86a2ea87dfabc79c3daf963a14c7757caceea6b402ac4f2178a6088de08ac"
+    },
+    {
+      "file": "p/stug3-1x5.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug3-1x5.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "85d37bfc3cbb90f12a55dfe2543f507c1763f0336962c712cbec327d688b5624"
+    },
+    {
+      "file": "p/stug4-1x2.dat",
+      "source": "https://library.ldraw.org/library/official/p/stug4-1x2.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "93d8fc1608ff1e899368c604ea42e18e60fb33a68a2e2ae31f2259fbc39deb99"
+    },
+    {
+      "file": "p/t04q4000.dat",
+      "source": "https://library.ldraw.org/library/official/p/t04q4000.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f8ef60398476c46e6d971529df81caa6eed03b18b8193d4bd427528bd9419263"
+    },
+    {
+      "file": "p/tri3a4.dat",
+      "source": "https://library.ldraw.org/library/official/p/tri3a4.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8c1cf47d85e2d2b429c0ac404108a9e91048fe7c9501b527dda55e75ad11bc4e"
+    },
+    {
+      "file": "p/wpin.dat",
+      "source": "https://library.ldraw.org/library/official/p/wpin.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "acdd44a3332c3e8fa0f2d046f892b9725c9bf678ffe0e6cc5284327a7012650d"
+    },
+    {
+      "file": "p/wpin2a.dat",
+      "source": "https://library.ldraw.org/library/official/p/wpin2a.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3555ddae34c3678ee4c106c268956224cfd309b771a9293e008b53cb41149b95"
+    },
+    {
+      "file": "p/wpinhol2.dat",
+      "source": "https://library.ldraw.org/library/official/p/wpinhol2.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d1f3e812d289faba8ef46864884c03ff47e1a2d5c6da37d9659ac42e67f59702"
+    },
+    {
+      "file": "parts/11090.dat",
+      "source": "https://library.ldraw.org/library/official/parts/11090.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "aba9107a06f8d326c3dfe40320d5b661766223425d606b1232b5c85e4a35887d"
+    },
+    {
+      "file": "parts/11211.dat",
+      "source": "https://library.ldraw.org/library/official/parts/11211.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a88c76a8936395abe5554aa2273c92271cc3c595e800a6ecfb479d2a9670f532"
+    },
+    {
+      "file": "parts/11477.dat",
+      "source": "https://library.ldraw.org/library/official/parts/11477.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "fed74af9f56bcb149a7f67af4b427c261b41d24d15ed7a3466e24170377a0ba6"
+    },
+    {
+      "file": "parts/14520.dat",
+      "source": "https://library.ldraw.org/library/official/parts/14520.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d1d260fa6848d3b9d1dc2307b033a2d7e3e9464692f3295fe93299f3a7705cd1"
+    },
+    {
+      "file": "parts/15068.dat",
+      "source": "https://library.ldraw.org/library/official/parts/15068.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "511c620c73d116a9564248a4adb0f564b90f12f1428a4a9276b4bae4f9bd7e4c"
+    },
+    {
+      "file": "parts/15207.dat",
+      "source": "https://library.ldraw.org/library/official/parts/15207.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f6b616618abbe121811680930f500f30d48a008e97eaeb051c183552193d7919"
+    },
+    {
+      "file": "parts/15646.dat",
+      "source": "https://library.ldraw.org/library/official/parts/15646.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1045e755dc3c42d6ca26205b1d2d71415cb8e3ed657fe4116e97b96eac5fcf26"
+    },
+    {
+      "file": "parts/1748.dat",
+      "source": "https://library.ldraw.org/library/official/parts/1748.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d194c62844fbaed08be5faada35cb4ed45a6150ea7d06bb57b0874413cd90e7d"
+    },
+    {
+      "file": "parts/21445.dat",
+      "source": "https://library.ldraw.org/library/official/parts/21445.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7de045a971cea67013ee960824f27e5ff7290bf26dcf6ed75b2e6e409f13bd58"
+    },
+    {
+      "file": "parts/2310.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2310.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7b99197eb639aa9c527ff3f1283cac652230323847febd0174bd19630b8df0e9"
+    },
+    {
+      "file": "parts/23443.dat",
+      "source": "https://library.ldraw.org/library/official/parts/23443.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5bd2a9ce300b07802e4f5b63efbe51a5b0f84e4f2195ff37ef8309fce9e332c2"
+    },
+    {
+      "file": "parts/2357.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2357.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9a398ede6ad8392cd9d07302e6d8e7d19894c4c67ca9f943c1920be0b61d2bae"
+    },
+    {
+      "file": "parts/2362b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2362b.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6636ebe5c368442e7957b14c796563719485234bdffeeadc2b86bf857cb02586"
+    },
+    {
+      "file": "parts/2412b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2412b.dat",
+      "author": "Guy Vivan [guyvivan]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a7e7b03fc76cad9d94eb7199721b929f95227b1f8a35add5b7c66ee1ba6dca57"
+    },
+    {
+      "file": "parts/2420.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2420.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ded452d47f31f69b4c3128674ee851f7ae05205230c4e414ce2823b3b014d384"
+    },
+    {
+      "file": "parts/24201.dat",
+      "source": "https://library.ldraw.org/library/official/parts/24201.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "53fe42324d928c32876373ca38c8ba1bc85c5d3d97261f7f18f513e4105fb118"
+    },
+    {
+      "file": "parts/2444.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2444.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4245011f04191f8215758939bdbb81c199b04cd80156746a0465e460a52ed98d"
+    },
+    {
+      "file": "parts/25269.dat",
+      "source": "https://library.ldraw.org/library/official/parts/25269.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "27d965f14caa2c9ebb13c07190f5683da8aca2471671e469e923b623e7978e6c"
+    },
+    {
+      "file": "parts/2555.dat",
+      "source": "https://library.ldraw.org/library/official/parts/2555.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bddb2b835515f98d6c53bfc232d1fcd00989b890d21c802345fa06fecd2c4560"
+    },
+    {
+      "file": "parts/26603.dat",
+      "source": "https://library.ldraw.org/library/official/parts/26603.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "74bc4947791435f65463427b1a0c187ed5861256256698b45696d2148daa67eb"
+    },
+    {
+      "file": "parts/3003.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3003.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d86f89e16e9ce3ec687b96942de879877cfd6d4f17c82d73dee3cef873db23b0"
+    },
+    {
+      "file": "parts/3004.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3004.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6e1f7ab7617ba6dd10423ffe5d44dd41d2a8ac3d4faab194310b1c5c5e3c99a1"
+    },
+    {
+      "file": "parts/3005.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3005.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6be5043d0c10b94fc88dabc593e1f8b8f6229a8f06ef287fd546ff859724bec2"
+    },
+    {
+      "file": "parts/3009.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3009.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4037ede2ca873cfcbf57a5914b6059986a56af8927e4045c3164249df47762aa"
+    },
+    {
+      "file": "parts/3010.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3010.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7d35e96ae02686571fa59fe3a3ccc8fe7fb2fe79cbc127c736f1751f8468a13f"
+    },
+    {
+      "file": "parts/30150.dat",
+      "source": "https://library.ldraw.org/library/official/parts/30150.dat",
+      "author": "Jaco van der Molen [Jaco]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2fbce476e5dbbf973441f4a7747f9216d3d32438ff0f7cc23ecbc0a6de79396e"
+    },
+    {
+      "file": "parts/3020.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3020.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8d9d37848864f704d21c35701697024bd22194d1b06dc1ffa1b309e3cd0e8af0"
+    },
+    {
+      "file": "parts/3021.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3021.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "92b11a057dc5e89da217954d5ce32d26d39c0968a0099486683774dda5a6f6d3"
+    },
+    {
+      "file": "parts/3022.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3022.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2816f0d0ad004a9f1b2d1e16e25520b3a29c89ad2b0906378b43f86122226ad1"
+    },
+    {
+      "file": "parts/3023.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3023.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "fa3eeab92b077488bae3dbc0fe974ef3327a77f130776d2965f13d3ebc22ab57"
+    },
+    {
+      "file": "parts/3023b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3023b.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b2f4546eb9f45f7426501445056ec198dd703968f552fa7444e950519362b4cf"
+    },
+    {
+      "file": "parts/3024.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3024.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "98c1369a1e9f4011a1f96d0d92084550f4061553bd42ef8df669cb2f5074c74e"
+    },
+    {
+      "file": "parts/3029.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3029.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "047edcefe9187c6797bad83885713362719d328d8479e6fedcd1e6e9f7edd67a"
+    },
+    {
+      "file": "parts/3031.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3031.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d6fc73e3b142b6323d76ce52adb3b6442c8a1e34d8fdfc53df924c518da7cde7"
+    },
+    {
+      "file": "parts/30374.dat",
+      "source": "https://library.ldraw.org/library/official/parts/30374.dat",
+      "author": "Steve Bliss [sbliss]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "db69ea3eecc2a6f2731aaad6ac8fb072c5ecbe136d1ea8a03de593014fe2e9c0"
+    },
+    {
+      "file": "parts/30602.dat",
+      "source": "https://library.ldraw.org/library/official/parts/30602.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e355769e0ddf538cc499bfe690e6e823464b7a57316368ec2ea75875cbd6fb3f"
+    },
+    {
+      "file": "parts/3068b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3068b.dat",
+      "author": "Takeshi Takahashi [RainbowDolphin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "57179cd9dc0ee31742b9947157636b1b5eafc8d98a283fbd99e9abf8fda977ec"
+    },
+    {
+      "file": "parts/3069b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3069b.dat",
+      "author": "Santeri Piippo [arezey]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "31203056de061c115b007f68a564bb2383761844b9373098df0c94cc4b18046a"
+    },
+    {
+      "file": "parts/3070a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3070a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "192dc04dc3c34794b367869e1c4cfaf1b91b624b3d4d773411521475f3334549"
+    },
+    {
+      "file": "parts/3070b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3070b.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c7608c7e9f40c61747fb46c7107ef141b0a441e381768d2cdac0129f8ad03752"
+    },
+    {
+      "file": "parts/32803.dat",
+      "source": "https://library.ldraw.org/library/official/parts/32803.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0814f31a00ee30b41631f8451d4d84a3bec81517636ea3b1c324a99ffaa39d89"
+    },
+    {
+      "file": "parts/32828.dat",
+      "source": "https://library.ldraw.org/library/official/parts/32828.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e99657afb143d632ad94088246cca208c6d16bf9b7439a8a1d5c4f0f310b03ce"
+    },
+    {
+      "file": "parts/32952.dat",
+      "source": "https://library.ldraw.org/library/official/parts/32952.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "75845fb18bc640a880033b8933f94da7a71c426cce7011a47ed80cd43663cde5"
+    },
+    {
+      "file": "parts/33909.dat",
+      "source": "https://library.ldraw.org/library/official/parts/33909.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8da6789db82746f179997ed4b917d00d34d03a6486d6aa27c76d17c9b21d8609"
+    },
+    {
+      "file": "parts/35654.dat",
+      "source": "https://library.ldraw.org/library/official/parts/35654.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9999a5d8eda4cd99743425355193f8acaeb615605e8085a94e6eb718b6f7a1bc"
+    },
+    {
+      "file": "parts/35700.dat",
+      "source": "https://library.ldraw.org/library/official/parts/35700.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3f18cf7936bd4aa82f6ffec7fa447287a3e1a4b7a4035fe76ecfd75cc4795140"
+    },
+    {
+      "file": "parts/3623.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3623.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "08f74845fceb4b39976d8ba56c0d59970483b8956cc59eb08e9f01ca579467e2"
+    },
+    {
+      "file": "parts/3665.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3665.dat",
+      "author": "[PTadmin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f2aab885f641bf17707c020d5962660977d3c6a838d372bdb71ff0aefc640a4d"
+    },
+    {
+      "file": "parts/3665a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3665a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5e0b6473a41e98abfa96f4842fe43c28d6e2702a9040f1bdb775de9c49f6e413"
+    },
+    {
+      "file": "parts/3666.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3666.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f4fc83d8c3fc1df32c1a217dc09775a99fad1ced348cffc5167f9c6a69aa9bca"
+    },
+    {
+      "file": "parts/36840.dat",
+      "source": "https://library.ldraw.org/library/official/parts/36840.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "292173cc2f450be1dd7a155140545a023e48fdb9b6594e8ed0d7fed8cbad681c"
+    },
+    {
+      "file": "parts/36841.dat",
+      "source": "https://library.ldraw.org/library/official/parts/36841.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4cb6480708e17c8ccc9dd80047f4c72ff46c1d187e8a5995ddec0b08ec714c58"
+    },
+    {
+      "file": "parts/3710.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3710.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1a2d17e3e35750ccf02a54c7aee0cf7485c1c8596492746fc798d341399a3a6e"
+    },
+    {
+      "file": "parts/3794b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3794b.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "839a2f23443b9442a32c099afad7411750438ea6cd234ef0b9831722c7f4b16d"
+    },
+    {
+      "file": "parts/3795.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3795.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3a18cdb8f18fe9dba6fae79b525aee17be8bee71ea75fce3a794724d2a9b672f"
+    },
+    {
+      "file": "parts/3821.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3821.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1b463993f240b16d98cbbdd3eaada8dd3ba3118c3698cab3a72c352c97f658a9"
+    },
+    {
+      "file": "parts/3822.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3822.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d08b2f5d3512dacb2138066c59cb0453828b63fb6acd58e7335dc792aaaf3281"
+    },
+    {
+      "file": "parts/3823.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3823.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0dd7f787b17c183150eaf6b9536a0c4671b98e4df9c6a556f667557bb2c2a7d0"
+    },
+    {
+      "file": "parts/3828.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3828.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4414834f8bf573d4369325448a65c38332aac392bb4ab868b48f8cf74dee0e7e"
+    },
+    {
+      "file": "parts/3829a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3829a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d55b794eaef00822478da85273c406406704767f0adc77bbd69be92f785c8e9b"
+    },
+    {
+      "file": "parts/3829c01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3829c01.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c4efe9f2b3ed960b822aaee6bea9dec4db3c7315afa3ca0d5b1496eed35433fa"
+    },
+    {
+      "file": "parts/3832.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3832.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4928810faf064116f14126735c7a273df15c662fe1d648991c3a3c4cc79b0d49"
+    },
+    {
+      "file": "parts/3899.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3899.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c51265e779f13702e9f6397a2d3b4102181a502495ad08d67fbc92f5ecd1ceb8"
+    },
+    {
+      "file": "parts/3962a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/3962a.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b9349ac4e68348843b962b120c768508bfed08b84059401951fc0e26e28403f4"
+    },
+    {
+      "file": "parts/40359a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/40359a.dat",
+      "author": "Andy Westrate [westrate]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1d84cb4c1e7438fecf77b5647016a7b217bd66039d6f68752d5701dc56f22073"
+    },
+    {
+      "file": "parts/4070.dat",
+      "source": "https://library.ldraw.org/library/official/parts/4070.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bf1878c02423294b3c0b82db4c416e1d77608bbfb3a2b2b569b42d8a10c75e6c"
+    },
+    {
+      "file": "parts/4079.dat",
+      "source": "https://library.ldraw.org/library/official/parts/4079.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f6b033456e18f57d9b06f108d26e19850716aa911c97a4ca0bcae42afbed5967"
+    },
+    {
+      "file": "parts/4083.dat",
+      "source": "https://library.ldraw.org/library/official/parts/4083.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e361125fba3a327bb86011a4e74a116d2cc5762c359416bac1f3bff35bcc3360"
+    },
+    {
+      "file": "parts/41740.dat",
+      "source": "https://library.ldraw.org/library/official/parts/41740.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "c58230d99e4d72a0948d37fd0e0019d97d12ed05813031bf6aa50fb585614795"
+    },
+    {
+      "file": "parts/4215b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/4215b.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2f26786f485471d391de739af44a4ced0161fff91f85c6eccf070864b88cba2e"
+    },
+    {
+      "file": "parts/43093.dat",
+      "source": "https://library.ldraw.org/library/official/parts/43093.dat",
+      "author": "Donald Sutter [technog]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6ff7c720e1492cf27e8a10a79ffb2eda93608ffea43dc3f40670f399141311b2"
+    },
+    {
+      "file": "parts/44301b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/44301b.dat",
+      "author": "Vincent Messenet [Cheenzo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "81afd34966087c870b52f3a0958cb05250476912cd97f8ee8b4c9941952cb603"
+    },
+    {
+      "file": "parts/44728.dat",
+      "source": "https://library.ldraw.org/library/official/parts/44728.dat",
+      "author": "Brent Jackson [bjackson]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "725b98aa6be8e10bff785d6d29308401d05bee8dbd48d54eda11ece2d79a2dda"
+    },
+    {
+      "file": "parts/45677.dat",
+      "source": "https://library.ldraw.org/library/official/parts/45677.dat",
+      "author": "Guy Vivan [guyvivan]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f274ff8ac1a468d4da21809617e4184beeea2b41a070aed7144f4ea0b341ed66"
+    },
+    {
+      "file": "parts/48336.dat",
+      "source": "https://library.ldraw.org/library/official/parts/48336.dat",
+      "author": "Guy Vivan [guyvivan]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "489efe3590aa45106913d2e2fa1fd89cf6dd4a55c4f89c20e07f9a5dc729a24a"
+    },
+    {
+      "file": "parts/4865a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/4865a.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ac9bde4e98333ed1ece5e583fa0bfd59b23cfef94758b1e4e59c339e2e2c98da"
+    },
+    {
+      "file": "parts/48729b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/48729b.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "37612ae6ff820fedbd91c68d678979349dca0cab75d307f560861729ff3ce06a"
+    },
+    {
+      "file": "parts/5091.dat",
+      "source": "https://library.ldraw.org/library/official/parts/5091.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4d291aceb9e9b24a1515c988d50d2645ff7d77822a22e6e7cda626550a444c71"
+    },
+    {
+      "file": "parts/5092.dat",
+      "source": "https://library.ldraw.org/library/official/parts/5092.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5a8818232b3f361a9a6fb2f774700fa29c488c182c6d4dd2387b41ca29c888f2"
+    },
+    {
+      "file": "parts/52031.dat",
+      "source": "https://library.ldraw.org/library/official/parts/52031.dat",
+      "author": "Guy Vivan [guyvivan]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "131120e0037393dd3768897ba1a221cd492f86df1e81aa18d5bc501b4f99bc52"
+    },
+    {
+      "file": "parts/54200.dat",
+      "source": "https://library.ldraw.org/library/official/parts/54200.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3f0c25da3dac0600209a032c53c040b8668e617374997546d5449528eb7099c9"
+    },
+    {
+      "file": "parts/55982.dat",
+      "source": "https://library.ldraw.org/library/official/parts/55982.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f09774d30e680c06ab025f5b3848a3f41eb89b67988c4c84cec3341708130656"
+    },
+    {
+      "file": "parts/56890.dat",
+      "source": "https://library.ldraw.org/library/official/parts/56890.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d7fdec95ce1036a213afe40db189c7457f031ba8ac258c34bd035678b2e53e70"
+    },
+    {
+      "file": "parts/57783.dat",
+      "source": "https://library.ldraw.org/library/official/parts/57783.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9484671eecc565ff0a6f8eae242efaac92a7234b75dc529d6269170dca2d3419"
+    },
+    {
+      "file": "parts/6014b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/6014b.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "599027d23595722157bff6053e4864f8aba4d55547138c68891367f9e1c08d80"
+    },
+    {
+      "file": "parts/6019.dat",
+      "source": "https://library.ldraw.org/library/official/parts/6019.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d22ab747ee557c0127dc409e84b07db97ec25d255b51ba9114d450109385b04e"
+    },
+    {
+      "file": "parts/60470b.dat",
+      "source": "https://library.ldraw.org/library/official/parts/60470b.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "04cb0b662f4d4f9fbe0a5d50a4c285ee318944ff95d9cf02d017fba5360fe31b"
+    },
+    {
+      "file": "parts/60481.dat",
+      "source": "https://library.ldraw.org/library/official/parts/60481.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "aad0c3202caa2b488b2ca9fd082a4edd0cac2e2ed37230a2e5b3dedaab88a085"
+    },
+    {
+      "file": "parts/60481a.dat",
+      "source": "https://library.ldraw.org/library/official/parts/60481a.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "89421a04fef0f383025a58a4b014fd006cc9ae0c5c73b14108bc4d3b9be53f89"
+    },
+    {
+      "file": "parts/60897.dat",
+      "source": "https://library.ldraw.org/library/official/parts/60897.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5a55863184489f1ece294b75a5d51ccee2e2c8ebade1f269968ee1e768c41ebb"
+    },
+    {
+      "file": "parts/61252.dat",
+      "source": "https://library.ldraw.org/library/official/parts/61252.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "96dd4ae7136867f36e3396d672139dd185e7b01bca4a905f9c266b9947818a0d"
+    },
+    {
+      "file": "parts/6141.dat",
+      "source": "https://library.ldraw.org/library/official/parts/6141.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "fb2cd4fad207392508bd2ca8b5469b1c351b692e111aa06b55da55d53fd44dd7"
+    },
+    {
+      "file": "parts/61482.dat",
+      "source": "https://library.ldraw.org/library/official/parts/61482.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "909a0e924678e399ffe2ebeae58b1ea88ed24208048a6bf624aa736aa503886b"
+    },
+    {
+      "file": "parts/6157.dat",
+      "source": "https://library.ldraw.org/library/official/parts/6157.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a557541b40647682b24117deaaf57005a862f947ce08aa717eb7d0a09c27fc9c"
+    },
+    {
+      "file": "parts/6231.dat",
+      "source": "https://library.ldraw.org/library/official/parts/6231.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4b78217c262c296782f5deace408b763154fe8961704279ad0ff69fa9772949e"
+    },
+    {
+      "file": "parts/62808.dat",
+      "source": "https://library.ldraw.org/library/official/parts/62808.dat",
+      "author": "[PTadmin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "557c9e8251a59e18110b0ccab68d84ba541df77a9e05ee97e8723280190e05ca"
+    },
+    {
+      "file": "parts/63082.dat",
+      "source": "https://library.ldraw.org/library/official/parts/63082.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7594e219875f5c902302c7172351c59cc82bf8e17e0d06176136db761bba92a2"
+    },
+    {
+      "file": "parts/63864.dat",
+      "source": "https://library.ldraw.org/library/official/parts/63864.dat",
+      "author": "Tim Gould [timgould]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "040f04315bec9f44a0250220303aa74c9661e6a8f26c2539a80effee0a27887d"
+    },
+    {
+      "file": "parts/63965.dat",
+      "source": "https://library.ldraw.org/library/official/parts/63965.dat",
+      "author": "El'dar Ismagilov [Eldar]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1f9fde9d5987f1bcf2e5e3a8989bb262ca2178b97848b5fae4ab85304194f4ca"
+    },
+    {
+      "file": "parts/65578.dat",
+      "source": "https://library.ldraw.org/library/official/parts/65578.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "900cf2898f67367470631c29b33eb15cbe3c1a4d16249a28a2494e39740c903f"
+    },
+    {
+      "file": "parts/6636.dat",
+      "source": "https://library.ldraw.org/library/official/parts/6636.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e4bd77135a542e0953fd9d6e08e050911ce920582f0e1020f02bedcd9cbee84d"
+    },
+    {
+      "file": "parts/73825.dat",
+      "source": "https://library.ldraw.org/library/official/parts/73825.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0b54a78bc58b9adc3ade5bb9255082c1e30153f22a6dce379e9aa6ea87c89586"
+    },
+    {
+      "file": "parts/77844.dat",
+      "source": "https://library.ldraw.org/library/official/parts/77844.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3a1abf0ad321a6ac2b57c242c23d076f9e1abcfb976931a29fbef8192917dea0"
+    },
+    {
+      "file": "parts/77845.dat",
+      "source": "https://library.ldraw.org/library/official/parts/77845.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6629e4a54e7f2fe61147ae61e0c15a47f8c366f5c4b1bf2a42976907fa3d1837"
+    },
+    {
+      "file": "parts/85984.dat",
+      "source": "https://library.ldraw.org/library/official/parts/85984.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4ec471415207722114f48abb384626d3dbda59796803cafc7feaf824ed88d426"
+    },
+    {
+      "file": "parts/85984pc2.dat",
+      "source": "https://library.ldraw.org/library/official/parts/85984pc2.dat",
+      "author": "Ulrich Röder [UR]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "82a95d8e92b58b981de8a4082a75673eada3baf38231afe290b34ee4c3540714"
+    },
+    {
+      "file": "parts/87079.dat",
+      "source": "https://library.ldraw.org/library/official/parts/87079.dat",
+      "author": "Tim Gould [timgould]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bb9846478e000ce54f7ffad0ea82cb9e4a3e98e1a1b8d04799d4b26a2ac52eeb"
+    },
+    {
+      "file": "parts/87087.dat",
+      "source": "https://library.ldraw.org/library/official/parts/87087.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0d170f4222bc555c4c0f85de872f3481715d4e2557a0359448d95352df1b2ac9"
+    },
+    {
+      "file": "parts/87580.dat",
+      "source": "https://library.ldraw.org/library/official/parts/87580.dat",
+      "author": "Joerg Sommerer [Brickaneer]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9f1fee81902d00778bb6e91d6239d83ac6e3fca788954f30bbaab149abff6d54"
+    },
+    {
+      "file": "parts/87994.dat",
+      "source": "https://library.ldraw.org/library/official/parts/87994.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1a6c0cb9de6da1175fbdf0bd4b7218c1a39e6dc1ff5e53b5d6080267267ee2e8"
+    },
+    {
+      "file": "parts/92262.dat",
+      "source": "https://library.ldraw.org/library/official/parts/92262.dat",
+      "author": "Rolf Osterthun [Rolf]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f3be565fc3312af508f7b87811e17d481ff64293a5ece85244e7d9fe99cb6cf4"
+    },
+    {
+      "file": "parts/92263.dat",
+      "source": "https://library.ldraw.org/library/official/parts/92263.dat",
+      "author": "Rolf Osterthun [Rolf]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "494b3e5e6c6622a24991f9e8f2252833d686b9a07024a6c92a4909c1f53bcbcc"
+    },
+    {
+      "file": "parts/92402.dat",
+      "source": "https://library.ldraw.org/library/official/parts/92402.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "cd74417615d47b0b9027ef52e7b82fe4dbd146d7ac5fff451d0b711eecd8ea9b"
+    },
+    {
+      "file": "parts/92583.dat",
+      "source": "https://library.ldraw.org/library/official/parts/92583.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ce626ab621c7946c355703d66c129705f79ecc024864924e7a2d01eed803b54c"
+    },
+    {
+      "file": "parts/93273.dat",
+      "source": "https://library.ldraw.org/library/official/parts/93273.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "14bec7745fd39abc663d276997724137dbe2c927d4658ea36730213b3df81eef"
+    },
+    {
+      "file": "parts/98138.dat",
+      "source": "https://library.ldraw.org/library/official/parts/98138.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "1d506f39ea2bf69757206009498025381bbf28d9fa0b79385a30f4c5fa37f111"
+    },
+    {
+      "file": "parts/98138p80.dat",
+      "source": "https://library.ldraw.org/library/official/parts/98138p80.dat",
+      "author": "Damien Roux [Darats]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "594fc455d41b28dfb6d8bc00e5d3fc70926b9f483943c951c91b047f0c9fb891"
+    },
+    {
+      "file": "parts/98138pd11.dat",
+      "source": "https://library.ldraw.org/library/official/parts/98138pd11.dat",
+      "author": "[PTadmin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e86e243a53d18601effbed3742bf76bd4b764907c8dd7af7aaee7f9d3404b2da"
+    },
+    {
+      "file": "parts/98282.dat",
+      "source": "https://library.ldraw.org/library/official/parts/98282.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ba78c026568ad8a137cc7d5da79d30f651aa83a180d7c977f71ad50b667991f6"
+    },
+    {
+      "file": "parts/99206.dat",
+      "source": "https://library.ldraw.org/library/official/parts/99206.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4c41188654829d29b21be192a8e8c6eeb6b37cdea8aad21a5a6d19268a9382e4"
+    },
+    {
+      "file": "parts/99780.dat",
+      "source": "https://library.ldraw.org/library/official/parts/99780.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "68108030d27c159a11ae1a53728b67e1091ac9406c8bb770ae38a6f1c29c031e"
+    },
+    {
+      "file": "parts/99781.dat",
+      "source": "https://library.ldraw.org/library/official/parts/99781.dat",
+      "author": "Tim Gould [timgould]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0fc22c8ef47c4e3c7d19a8d34921acea5559d7ffd2cf508fca2a212bbd0e27c6"
+    },
+    {
+      "file": "parts/s/11477s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/11477s01.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "bc00e46f3d79f0569d3952eb20b91ae2402121d483945fce7e51f3322fdaea21"
+    },
+    {
+      "file": "parts/s/15068s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/15068s01.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "41456734d1b26b9b448eb2fde7f0d4df463c1e2085b79ca9731a0a35554b3c58"
+    },
+    {
+      "file": "parts/s/1748s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/1748s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "29e1d493ac9b7a479a3add8f460fb416e6e7a903b1fd3c6734b0b249d8bdbd6a"
+    },
+    {
+      "file": "parts/s/2362s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/2362s01.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f1ae9dc959c24834bfa085e5ea880cdd82c886d7e38a44db62786b2dd06fd51f"
+    },
+    {
+      "file": "parts/s/25269s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/25269s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "104059a3b2702cce52f7626190f0876ae91972c9d9751c0bed4a0f686d6378fe"
+    },
+    {
+      "file": "parts/s/26603s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/26603s01.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0be779a6b9a8be93836a339dfd0a07ea40ad79cb2a5d64ce7774397f71aff2a2"
+    },
+    {
+      "file": "parts/s/3003s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3003s01.dat",
+      "author": "Steffen [Steffen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "58f0af5b23ccd2bf3b7569a1b6de0b62cb1ae95520994ba7aa0b37c35b2a8744"
+    },
+    {
+      "file": "parts/s/3003s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3003s02.dat",
+      "author": "Owen Burgoyne [C3POwen]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ceb77e4263964fc1658630d9533118d8feeddf2aeb7d0a1116c6e5bc2318a92f"
+    },
+    {
+      "file": "parts/s/3004s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3004s01.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e05db7f7baead09713c4296b4e4e215b3fa5ccbf526e3431cb66a3ce19e321b5"
+    },
+    {
+      "file": "parts/s/3005s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3005s01.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ed6218c566690622fed39b8fb3dac9ae9a36df66cac106e2e1d4b5862567841a"
+    },
+    {
+      "file": "parts/s/3009s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3009s01.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "889704b3896146872fdfd6b0f759ec00c90495d94cdd4bb1bed07875024efc47"
+    },
+    {
+      "file": "parts/s/3010s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3010s01.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f4616eee36d2474da47fae07a5e1ca59888e580854be17a1a9220d0f88c75333"
+    },
+    {
+      "file": "parts/s/3023bs01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3023bs01.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d5d511e8fce3653ea9c0c8662952006394725f4f7a2234842946c417a737ecad"
+    },
+    {
+      "file": "parts/s/3024s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3024s01.dat",
+      "author": "Tore Eriksson [Tore_Eriksson]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a706692e2c838f20f3b3e4bd5ff03c4ab6c5c0d5816b0944ac39d6100fd85275"
+    },
+    {
+      "file": "parts/s/30391s03.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/30391s03.dat",
+      "author": "Rene Rechthaler [Blechtaler]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "cc19aa86ad896abcfa82bd960c5356d7660b5b0ccad90d21b00ab7ed95d26eca"
+    },
+    {
+      "file": "parts/s/30391s04.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/30391s04.dat",
+      "author": "Rene Rechthaler [Blechtaler]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f3e89dfdccd0ad35cdbf2fc4c812d471cf629b96a708effe38f3c838a60f5a12"
+    },
+    {
+      "file": "parts/s/3068bs01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3068bs01.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b49ecb2e8e57d8ae4a64aa5e71713d769c2a5dc91f4611fbd3157fbc30a4c6c3"
+    },
+    {
+      "file": "parts/s/3069bs01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3069bs01.dat",
+      "author": "Santeri Piippo [arezey]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e910d77b65118a7fc941e846f05b46d8c5a7aa3cf5706d5479533a35423c9498"
+    },
+    {
+      "file": "parts/s/3070bs01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3070bs01.dat",
+      "author": "Chris Dee [cwdee]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "34d2f42bf42b1c22a184fbbfea6f51412a0f49def10157b2d472f3f6faf1a304"
+    },
+    {
+      "file": "parts/s/35654s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/35654s01.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "177435959f9fefe1e58137c123cdaea15f6bce8e176026b209b15ac147d1e55d"
+    },
+    {
+      "file": "parts/s/35700s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/35700s01.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "0f41743c7d60a1cbb61d2d2c358067adc444951b5152bd6a4128dcc9b2938d4d"
+    },
+    {
+      "file": "parts/s/35700s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/35700s02.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "3dab291231c993e954aba34529a21965cd349210edf3f4ac76785bf8840e9fa2"
+    },
+    {
+      "file": "parts/s/3623s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3623s01.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "87c2404623acb5ab59cdebe1d0c4a16b471855380a1715ab831b8f1bb2e769f8"
+    },
+    {
+      "file": "parts/s/3665as01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3665as01.dat",
+      "author": "Michael Heidemann [mikeheide]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "4d6a5b3124fa3e0b2edbf8fe262ad420b6bfc816704d7028d433f23accf6a709"
+    },
+    {
+      "file": "parts/s/3666s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3666s01.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "71aefa629ca2df065d9cde349bb46a51a8e59265ad4d74e55da24611095d5538"
+    },
+    {
+      "file": "parts/s/3710s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3710s01.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "57df307f7e3843f4c702311b82e93988bab6d688cbb8ab82bb4338184696780e"
+    },
+    {
+      "file": "parts/s/3822s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3822s01.dat",
+      "author": "Thomas Burger [grapeape]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "d5f67e19d55e4f13535b470021298f50848e85ac2372f6615ec952194a268436"
+    },
+    {
+      "file": "parts/s/3899s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/3899s01.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6b10f2289992e88848761955e4e5abed1ab47820a11b2e23c85d51de6986ab6f"
+    },
+    {
+      "file": "parts/s/4215bs01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/4215bs01.dat",
+      "author": "Andrew Ananjev [woozle]",
+      "license": "Licensed under CC BY 2.0 and CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ab4e2d3c806c976ecc53cc3088e91a6d5caff05a46f1eaad42e39c8a3783bdc0"
+    },
+    {
+      "file": "parts/s/44301s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/44301s01.dat",
+      "author": "Vincent Messenet [Cheenzo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "a15b16bdf7142e7f951dc1d8fdba85876d40ca61dfabb0729b9b38e80a8dfd0f"
+    },
+    {
+      "file": "parts/s/4865as01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/4865as01.dat",
+      "author": "James Jessiman",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e19bfdcd4d2401c6b8278593354d88e39ddf3f4f5f52210d4a718fc8986a2c5c"
+    },
+    {
+      "file": "parts/s/5092s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/5092s01.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "02161d4d43cf5d1a4ceb1d3c7440d75bd6789eb2b032a420750ee8363fdc6d81"
+    },
+    {
+      "file": "parts/s/54200s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/54200s01.dat",
+      "author": "Orion Pobursky [OrionP]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "cf96613781f9e09ef1e12bf1be127a99b1a8f18a5e8ee9af434ef4e757696cc7"
+    },
+    {
+      "file": "parts/s/55981s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/55981s01.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "b344d3d04127f14285bf6eeabc1c797966194838cd1568487692e1e469e85bd9"
+    },
+    {
+      "file": "parts/s/55981s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/55981s02.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "6828c619dd97bbbbd2b109f384dc78e1f77f2c73e8a0ab6b741d49e8a15ec3c3"
+    },
+    {
+      "file": "parts/s/56890s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/56890s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "df8a97594ac0c4cd7c218d92bf1bdf54b639657062a099378cad079edeec00c3"
+    },
+    {
+      "file": "parts/s/57783s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/57783s01.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f50a25ca9147bb3b5dc7c7ed85ced75a12671ca78a278c4f1708a1fa1fbfc01d"
+    },
+    {
+      "file": "parts/s/57783s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/57783s02.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "617a6f44cc60aaef5750729bd5a9803e0dfadb5e4dbde4e45075c157c0a68d30"
+    },
+    {
+      "file": "parts/s/58381s04.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/58381s04.dat",
+      "author": "Rolf Osterthun [Rolf]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "e887fbf40959931a6900e96e9d36f1f3a2a9ad66492d1d578d37319334cecfd5"
+    },
+    {
+      "file": "parts/s/6014s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/6014s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "9a67da2196e5fbb62fd2c218886a9e102b0b8f7b08d0898c35103a0d3cff0178"
+    },
+    {
+      "file": "parts/s/60481as01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/60481as01.dat",
+      "author": "J.C. Tchang [tchang]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2eebdc50ac5700cc2b525abbff5471a4cf2708f01428dd3a80da9473fb9c14af"
+    },
+    {
+      "file": "parts/s/62808s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/62808s01.dat",
+      "author": "Andy Westrate [westrate]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "2263e1a5ea5c5958aaf0bfd18d5fa2d6cb195fa5ddb4b40fdfa6259eea71b797"
+    },
+    {
+      "file": "parts/s/63082s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/63082s01.dat",
+      "author": "Willy Tschager [Holly-Wood]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "54aed8fbad4b73a7d8b8bcc8558d398c7b0218de6ec5435ecb27e97e235b3e07"
+    },
+    {
+      "file": "parts/s/63864s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/63864s01.dat",
+      "author": "Ulrich Röder [UR]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "f490f09b4057820d9efe750ca502ece3bd8c9efb149fda9ae46b83397274b9f7"
+    },
+    {
+      "file": "parts/s/6636s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/6636s01.dat",
+      "author": "Takeshi Takahashi [RainbowDolphin]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "ab03bda811375ed2edb0c165d7c0bb0936c7febdbd10428a707f9cc413cbb1c2"
+    },
+    {
+      "file": "parts/s/77850s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/77850s01.dat",
+      "author": "Gerald Lasser [GeraldLasser]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "dcb501a23e7a5108bc3085e43e142281805b8a6bfb3be783b102343da8980a65"
+    },
+    {
+      "file": "parts/s/85984s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/85984s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "be8c8a230e87f02663d9a985895d1342fe5246523609296e3d64862895bb8721"
+    },
+    {
+      "file": "parts/s/87079s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/87079s01.dat",
+      "author": "Philippe Hurbain [Philo]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8d73b808e1e1dd46bbca13104de8779c6da6270131e65c7028a84ac41f198506"
+    },
+    {
+      "file": "parts/s/92262s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/92262s01.dat",
+      "author": "Rolf Osterthun [Rolf]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "965b8ad24095e27b83828421d40f8d8288ac170b1ce8ff79fb4b0e5103cbc5dd"
+    },
+    {
+      "file": "parts/s/92262s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/92262s02.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "8ce9cb91057842327265a582dcfa86cf28fb651dd0f4fcb143b40c2bf90ddd48"
+    },
+    {
+      "file": "parts/s/92402s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/92402s02.dat",
+      "author": "Massimo Maso [Sirio]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "59f929186c6eb42a303d59087104ee48aeb4c8cf622398b9159b8c02d49105c4"
+    },
+    {
+      "file": "parts/s/93273s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/93273s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "95d97ee75937fa8baa4b0fca339143ed3a5d1b812e4b2e76ef20d2a4c4622489"
+    },
+    {
+      "file": "parts/s/98138s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/98138s01.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "dff4bf55eb5b4d6a8f3889fc208b5946a8f7b139e297a1edb67e2f976fc165b9"
+    },
+    {
+      "file": "parts/s/98138s02.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/98138s02.dat",
+      "author": "Magnus Forsberg [MagFors]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "5bda194e7fcb4eaac3211f712ec73a18988f4312fc94aade40722b1e9da00548"
+    },
+    {
+      "file": "parts/s/99206s01.dat",
+      "source": "https://library.ldraw.org/library/official/parts/s/99206s01.dat",
+      "author": "Max Martin Richter [MMR1988]",
+      "license": "Licensed under CC BY 4.0 : see CAreadme.txt",
+      "sha256": "7965cbc54454d09c7ae25b63cd45ec1cc843b578c5e5fc0426bab9555d502e09"
+    }
+  ]
+}
+
+Authors:
+Alex Taylor [anathema]
+Andrew Ananjev [woozle]
+Andy Westrate [westrate]
+Brent Jackson [bjackson]
+Chris Dee [cwdee]
+Damien Roux [Darats]
+Donald Sutter [technog]
+El'dar Ismagilov [Eldar]
+Franklin W. Cain [fwcain]
+Gerald Lasser [GeraldLasser]
+Guy Vivan [guyvivan]
+J.C. Tchang [tchang]
+Jaco van der Molen [Jaco]
+James Jessiman
+Joerg Sommerer [Brickaneer]
+Magnus Forsberg [MagFors]
+Marc Klein [marckl]
+Mark Kennedy [mkennedy]
+Massimo Maso [Sirio]
+Max Martin Richter [MMR1988]
+Michael Heidemann [mikeheide]
+Niels Karsdorp [nielsk]
+Orion Pobursky [OrionP]
+Owen Burgoyne [C3POwen]
+Paul Easter [pneaster]
+Philippe Hurbain [Philo]
+Rene Rechthaler [Blechtaler]
+Rolf Osterthun [Rolf]
+Santeri Piippo [arezey]
+Steffen [Steffen]
+Steve Bliss [sbliss]
+Takeshi Takahashi [RainbowDolphin]
+Thomas Burger [grapeape]
+Tim Gould [timgould]
+Tore Eriksson [Tore_Eriksson]
+Ulrich Röder [UR]
+Vincent Messenet [Cheenzo]
+Willy Tschager [Holly-Wood]
+[PTadmin]
+
+License texts: https://creativecommons.org/licenses/by/2.0/ and https://creativecommons.org/licenses/by/4.0/

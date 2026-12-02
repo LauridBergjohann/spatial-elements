@@ -87,6 +87,9 @@ export interface StageViewportRegistration {
 }
 
 export interface StageContext {
+	/** Reactive, detail-only model state. Unavailable during SSR or model preparation. */
+	getModelSequence?(key: string): import('./ModelSequenceController.js').SpatialModelSequenceState | undefined;
+	setModelSequenceStep?(key: string, step: number): boolean;
 	/** Detail-page ownership; stale route cleanup cannot reset a newer media selection. */
 	registerDetailMedia?(read: () => import('../spatial-element/types.js').SpatialElementMediaItem['kind']): () => void;
 	/** Cached browser layout metrics; unavailable during SSR. */
