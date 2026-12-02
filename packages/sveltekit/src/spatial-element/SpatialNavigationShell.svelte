@@ -100,7 +100,8 @@
   box-shadow: var(--ps-navigation-shadow, var(--ps-panel-shadow, var(--spatial-element-panel-box-shadow, var(--spatial-panel-default-shadow))));
  }
  .spatial-shell-rack :global(.header) { border-radius: var(--spatial-element-panel-radius); }
- .spatial-shell-rack :global(.satellite) { border-radius: var(--spatial-element-control-radius); }
+  .spatial-shell-rack :global(.satellite),
+  .spatial-shell-rack :global(.satellite .ps-button-group) { border-radius: var(--spatial-element-control-radius); }
  :global(.stage-virtual-scroll-active) .spatial-shell-rack { position: relative; transform: translateY(var(--spatial-shell-scroll-compensation, 0px)); }
  [data-spatial-navigation-glass] :global([data-stage-panel-bound]) { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 @media (width < 1600px) { .spatial-shell-rack :global(.header) { border-radius: 0; } }

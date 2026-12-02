@@ -79,8 +79,9 @@
 				<a href="/docs/reference/components/#spatial-card-grid-section-card-size">
 					<code>cardSize</code>
 				</a>
-				accepts <code>s</code>, <code>m</code> or <code>l</code>. The grid chooses suitable spans as
-				its container changes. Leave
+				accepts <code>s</code>, <code>m</code> or <code>l</code>. Medium cards occupy three columns
+				on the twelve-column L container grid, giving four cards per row. The grid chooses suitable
+				spans as its container changes. Leave
 				<a href="/docs/reference/components/#spatial-card-grid-section-item-span">
 					<code>itemSpan</code>
 				</a> unset unless you need explicit column allocation.

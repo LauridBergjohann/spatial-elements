@@ -14,12 +14,18 @@ const staticRoot = path.join(root, 'apps/website/static');
 const sourceRoot = path.resolve(
 	process.env.SHOWCASE_SOURCE_ROOT ?? path.join(root, '../assets/products')
 );
-const assets = JSON.parse(
+const bricks = process.argv.includes('--bricks');
+let assets = JSON.parse(
 	await readFile(path.join(root, 'tooling/asset-pipeline/showcase-geometry-report.json'), 'utf8')
 );
-const poses = JSON.parse(
+let poses = JSON.parse(
 	await readFile(path.join(root, 'apps/website/src/lib/showcase/presentation.json'), 'utf8')
 );
+if (bricks) {
+ const models = JSON.parse(await readFile(path.join(root, 'apps/website/src/lib/showcase/brick-assets.json'), 'utf8'));
+ assets = models.map(model => ({ spatialElementId: model.id, source: { sha256: model.sourceSha256 }, pair: { ...model.geometry, assetToFrame: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } }));
+ poses = Object.fromEntries(models.map(model => [model.id, { camera: { azimuth: 35, elevation: 25 } }]));
+}
 const selection = process.argv
 	.find((value) => value.startsWith('--only='))
 	?.slice(7)
@@ -27,7 +33,7 @@ const selection = process.argv
 const compare = process.argv.includes('--compare');
 const size = 1024;
 const reportDirectory = path.join(root, '.artifacts/showcase');
-const posterReportFile = path.join(root, 'tooling/asset-pipeline/showcase-poster-report.json');
+const posterReportFile = path.join(root, bricks ? 'tooling/asset-pipeline/bricks/poster-report.json' : 'tooling/asset-pipeline/showcase-poster-report.json');
 const posterReports = new Map();
 try {
 	for (const report of JSON.parse(await readFile(posterReportFile, 'utf8')))
@@ -98,7 +104,7 @@ try {
 		page.on('pageerror', (error) => errors.push(error.message));
 		await page.goto(`http://127.0.0.1:${server.address().port}`);
 		const result = await page.evaluate(
-			async ({ asset, pose, compare, size }) => {
+			async ({ asset, pose, compare, size, bricks }) => {
 				const T = await import('/node_modules/three/build/three.webgpu.js');
 				const { GLTFLoader } =
 					await import('/node_modules/three/examples/jsm/loaders/GLTFLoader.js');
@@ -120,16 +126,19 @@ try {
 				renderer.toneMapping = T.ACESFilmicToneMapping;
 				renderer.toneMappingExposure = 1.15;
 				const scene = new T.Scene();
-				const hdr = await new HDRLoader().loadAsync('/assets/environments/studio.hdr');
+				const hdr = await new HDRLoader().loadAsync(bricks ? '/assets/playground/brick-studio.hdr' : '/assets/environments/studio.hdr');
 				hdr.mapping = T.EquirectangularReflectionMapping;
 				scene.environment = hdr;
-				scene.add(new T.HemisphereLight(0xffffff, 0x20242d, 0.8));
-				const key = new T.DirectionalLight(0xffffff, 2.6);
-				key.position.set(4, 5, 3);
-				scene.add(key);
+				if (bricks) scene.environmentIntensity = 0.5;
+				if (!bricks) {
+					scene.add(new T.HemisphereLight(0xffffff, 0x20242d, 0.8));
+					const key = new T.DirectionalLight(0xffffff, 2.6);
+					key.position.set(4, 5, 3);
+					scene.add(key);
+				}
 				const urls = compare
 					? {
-							source: '/__source/' + asset.spatialElementId,
+							...(asset.source.file ? { source: '/__source/' + asset.spatialElementId } : {}),
 							high: asset.pair.high.url,
 							low: asset.pair.low.url
 						}
@@ -237,6 +246,7 @@ try {
 							['source', 'high'],
 							['high', 'low']
 						]) {
+							if (!pixels[from] || !pixels[to]) continue;
 							let union = 0,
 								intersection = 0,
 								error = 0;
@@ -272,10 +282,10 @@ try {
 				renderer.dispose();
 				return { poster, sheet: sheet.toDataURL('image/png').split(',')[1], comparisons };
 			},
-			{ asset, pose: poses[id] ?? {}, compare, size }
+			{ asset, pose: poses[id] ?? {}, compare, size, bricks }
 		);
 		if (errors.length) throw Error(errors.join('\n'));
-		const output = path.join(staticRoot, 'assets/showcase', id, `${id}-poster.webp`);
+		const output = bricks ? path.join(staticRoot, 'assets/playground', `${id}-poster.webp`) : path.join(staticRoot, 'assets/showcase', id, `${id}-poster.webp`);
 		await mkdir(path.dirname(output), { recursive: true });
 		await sharp(Buffer.from(result.poster, 'base64'))
 			.webp({ quality: 90, alphaQuality: 100, effort: 6 })
@@ -296,6 +306,7 @@ try {
 			height: size,
 			posterBytes: poster.length,
 			sha256: createHash('sha256').update(poster).digest('hex'),
+			...(bricks ? { environment: createHash('sha256').update(await readFile(path.join(staticRoot, 'assets/playground/brick-studio.hdr'))).digest('hex') } : {}),
 			comparisons: result.comparisons
 		};
 		await writeFile(

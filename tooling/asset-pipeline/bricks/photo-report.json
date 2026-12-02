@@ -1,0 +1,258 @@
+{
+  "recipe": "webp-1920-q88-thumbnail-320-q80",
+  "sharp": "0.35.5",
+  "images": [
+    {
+      "id": "brick-police-micro",
+      "source": "Police Car Micro.png",
+      "sourceBytes": 578128,
+      "sourceSha256": "e6c81e4d477e1166d53fa44bcd3be88a2b0764def744b07e30d471c1d3dd8722",
+      "full": {
+        "src": "/assets/playground/brick-police-micro-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 56250
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-micro-photo-studio-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 4688
+      }
+    },
+    {
+      "id": "brick-police-micro",
+      "source": "Police Car Micro_1.png",
+      "sourceBytes": 792542,
+      "sourceSha256": "2b4fa67a6c6f4fd7a7b213f62fa871930d044ad0b249ef5d57a07c5be60db312",
+      "full": {
+        "src": "/assets/playground/brick-police-micro-photo-front.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 67020
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-micro-photo-front-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 6110
+      }
+    },
+    {
+      "id": "brick-police-micro",
+      "source": "Police Car Micro_2.png",
+      "sourceBytes": 1041469,
+      "sourceSha256": "af846dcd7d68ec205671408db1ded4ba9eea7ccdf795cc13ea52195b1458e8a5",
+      "full": {
+        "src": "/assets/playground/brick-police-micro-photo-cabin.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 79340
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-micro-photo-cabin-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 6706
+      }
+    },
+    {
+      "id": "brick-police-micro",
+      "source": "Police Car Micro_3.png",
+      "sourceBytes": 890042,
+      "sourceSha256": "f005d288f0fa2e415adaade6f34cc415c4be795e4d9da72a5cfff9f9e3ccbeed",
+      "full": {
+        "src": "/assets/playground/brick-police-micro-photo-accessories.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 69344
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-micro-photo-accessories-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 6286
+      }
+    },
+    {
+      "id": "brick-police-micro",
+      "source": "Police Car Micro_Back.png",
+      "sourceBytes": 583786,
+      "sourceSha256": "00e6d84e599819b23d018e44fd69407f1571d54c1f0278efeb3adfb56d0fd5e2",
+      "full": {
+        "src": "/assets/playground/brick-police-micro-photo-rear.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 52034
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-micro-photo-rear-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 4572
+      }
+    },
+    {
+      "id": "brick-police-micro",
+      "source": "Police Car Micro_cover.png",
+      "sourceBytes": 1914668,
+      "sourceSha256": "20567badbc47ed25348f20e0f1e6f7dfd311b0d8efce03dbc21e591c53a226b4",
+      "full": {
+        "src": "/assets/playground/brick-police-micro-photo-diorama.webp",
+        "width": 1684,
+        "height": 1190,
+        "bytes": 159966
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-micro-photo-diorama-thumb.webp",
+        "width": 320,
+        "height": 226,
+        "bytes": 13736
+      }
+    },
+    {
+      "id": "brick-police-medi",
+      "source": "Police Car Medi.png",
+      "sourceBytes": 905722,
+      "sourceSha256": "d064b069a0504cff87a7fa6a5f744571edba6ae0ace8efff32074f9c5e4048ec",
+      "full": {
+        "src": "/assets/playground/brick-police-medi-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 74904
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-medi-photo-studio-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 7128
+      }
+    },
+    {
+      "id": "brick-police-medi",
+      "source": "Police Car Medi_2.png",
+      "sourceBytes": 1031992,
+      "sourceSha256": "679c2176a71e1270ec7c5f1636b7dc4d29b7f07bdd57c5cbce40c8fecf0cb5d1",
+      "full": {
+        "src": "/assets/playground/brick-police-medi-photo-cabin.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 80718
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-medi-photo-cabin-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 7262
+      }
+    },
+    {
+      "id": "brick-police-medi",
+      "source": "Police Car Medi_3.png",
+      "sourceBytes": 1100550,
+      "sourceSha256": "0335bb9f857a9259e2ba692768291f04df41d80022896486cc5545e87150c9c3",
+      "full": {
+        "src": "/assets/playground/brick-police-medi-photo-accessories.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 91038
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-medi-photo-accessories-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 7940
+      }
+    },
+    {
+      "id": "brick-police-medi",
+      "source": "Police Car Medi_cover.png",
+      "sourceBytes": 1899756,
+      "sourceSha256": "1b83f0745fdb3ae2e83cbb453e90faf552e1d6616cd1da267e507f09a7f629a4",
+      "full": {
+        "src": "/assets/playground/brick-police-medi-photo-diorama.webp",
+        "width": 1684,
+        "height": 1190,
+        "bytes": 170958
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-medi-photo-diorama-thumb.webp",
+        "width": 320,
+        "height": 226,
+        "bytes": 13992
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "Police Car Maxi.png",
+      "sourceBytes": 889844,
+      "sourceSha256": "d984b71bce93cd55644bedaa638772a109160f23e4eb35daf48836e52f034398",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 74464
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-studio-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 6852
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "Police Car Maxi_2.png",
+      "sourceBytes": 1073661,
+      "sourceSha256": "8469598ea3ab00fc0c0e6311ce7f3955f8f12f2718bc8837881f17b247e8157c",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-cabin.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 83062
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-cabin-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 7520
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "Police Car Maxi_3.png",
+      "sourceBytes": 1184984,
+      "sourceSha256": "5ed954b608db6ba56896cd3bb0af58c5e296311f33d00c9bdcfa2a23fddfb58c",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-accessories.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 100554
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-accessories-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 8538
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "Police Car Maxi_cover.png",
+      "sourceBytes": 2001665,
+      "sourceSha256": "e5a6151a694311f41ed8d1ea7f704b088a89a09398dcb3daac1375db7c45503a",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-diorama.webp",
+        "width": 1684,
+        "height": 1190,
+        "bytes": 175750
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-diorama-thumb.webp",
+        "width": 320,
+        "height": 226,
+        "bytes": 14250
+      }
+    }
+  ]
+}

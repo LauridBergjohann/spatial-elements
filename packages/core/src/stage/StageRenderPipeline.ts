@@ -1338,6 +1338,13 @@ export class StageRenderPipeline {
 				Math.max(height, 1)
 		);
 	}
+	/** Invalidate captures whose geometry changed without moving the scene root. */
+	invalidateModelContent() {
+		this.warmConfiguration++;
+		this.heldSceneCaptures = new WeakMap();
+		this.outlineMaskValid = false;
+		this.invalidateCatalogWarmOutput();
+	}
 	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;

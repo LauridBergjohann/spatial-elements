@@ -218,6 +218,8 @@ export type SpatialElementSectionNavigationItem = Pick<
  * Only id, title, geometry and hdr are required. Layout-wide appearance belongs in SpatialTheme.
  */
 export interface SpatialElementData {
+	/** Optional cumulative model states, controlled from the detail summary. */
+	modelSequence?: import('../stage/ModelSequenceController.js').SpatialModelSequence;
 	/** Stable element identity within the shell's theme namespace; also used by findSpatialElement. */
 	id: string;
 	/** Optional identity assertion. When supplied, must match the enclosing theme.id. */

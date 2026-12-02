@@ -1,0 +1,410 @@
+[
+  {
+    "id": "brick-police-micro",
+    "title": "Police Car Micro",
+    "bricks": 114,
+    "steps": 20,
+    "dimensions": [
+      0.048400603200000024,
+      0.06678404762939452,
+      0.11298711085939131
+    ],
+    "sourceSha256": "81ee0dd1ccd0d7465acd4ec5226743417c6adf587feda7bc8590f042d52f07e5",
+    "geometry": {
+      "low": {
+        "url": "/assets/playground/brick-police-micro-low.glb",
+        "format": "glb",
+        "revision": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
+          "transferBytes": 451304,
+          "triangleCount": 87479,
+          "vertexCount": 100572,
+          "drawCalls": 52,
+          "materialCount": 16,
+          "decodedGeometryBytes": 3743178,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189427495002747,
+              0.000018999999156221747,
+              -0.05647357180714607
+            ],
+            "max": [
+              0.02418014407157898,
+              0.06676417589187622,
+              0.05595800280570984
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-police-micro-high.glb",
+        "format": "glb",
+        "revision": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
+          "transferBytes": 990028,
+          "triangleCount": 219307,
+          "vertexCount": 210841,
+          "drawCalls": 52,
+          "materialCount": 16,
+          "decodedGeometryBytes": 8062754,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189427495002747,
+              0.000018999999156221747,
+              -0.05647357180714607
+            ],
+            "max": [
+              0.02418014407157898,
+              0.06676417589187622,
+              0.05595800280570984
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.024200301600000012,
+          0,
+          -0.056493555429695655
+        ],
+        "max": [
+          0.024200301600000012,
+          0.06678404762939452,
+          0.056493555429695655
+        ]
+      },
+      "revision": "e6d63d3c0c5ff59fd0c13766f93f22a714ceef0dc4e0b0bcdeb8f00e0f21dfab",
+      "status": "provisional-shared-frame"
+    }
+  },
+  {
+    "id": "brick-police-medi",
+    "title": "Police Car Medi",
+    "bricks": 164,
+    "steps": 37,
+    "dimensions": [
+      0.04840058240000006,
+      0.07485694362941453,
+      0.136000316800008
+    ],
+    "sourceSha256": "e4e3aca756c0ada17f426810cde59ce50259ae3aaed31fe53a3fd4b634933cca",
+    "geometry": {
+      "low": {
+        "url": "/assets/playground/brick-police-medi-low.glb",
+        "format": "glb",
+        "revision": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
+          "transferBytes": 630684,
+          "triangleCount": 123893,
+          "vertexCount": 143724,
+          "drawCalls": 72,
+          "materialCount": 20,
+          "decodedGeometryBytes": 5342526,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189481511712074,
+              0.000018999999156221747,
+              -0.06797999888658524
+            ],
+            "max": [
+              0.024180172011256218,
+              0.07483711838722229,
+              0.06797999888658524
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-police-medi-high.glb",
+        "format": "glb",
+        "revision": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
+          "transferBytes": 1361808,
+          "triangleCount": 299812,
+          "vertexCount": 302004,
+          "drawCalls": 72,
+          "materialCount": 20,
+          "decodedGeometryBytes": 11463000,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189481511712074,
+              0.000018999999156221747,
+              -0.06797999888658524
+            ],
+            "max": [
+              0.024180172011256218,
+              0.07483711838722229,
+              0.06797999888658524
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.02420029120000003,
+          0,
+          -0.068000158400004
+        ],
+        "max": [
+          0.02420029120000003,
+          0.07485694362941453,
+          0.068000158400004
+        ]
+      },
+      "revision": "d3613f9515dffd7a2492dfb647dbd4e60a6cdada9c1309338ebe4d455831fee6",
+      "status": "provisional-shared-frame"
+    }
+  },
+  {
+    "id": "brick-police-maxi",
+    "title": "Police Car Maxi",
+    "bricks": 254,
+    "steps": 44,
+    "dimensions": [
+      0.06367950750517275,
+      0.08533926720002341,
+      0.169599984
+    ],
+    "sourceSha256": "9cbb15a0361adad58c63e3ec44500a909b846c283b1f79015d438093ba4f1bc1",
+    "geometry": {
+      "low": {
+        "url": "/assets/playground/brick-police-maxi-low.glb",
+        "format": "glb",
+        "revision": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
+          "transferBytes": 955608,
+          "triangleCount": 199553,
+          "vertexCount": 234396,
+          "drawCalls": 98,
+          "materialCount": 20,
+          "decodedGeometryBytes": 8697990,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.03181999921798706,
+              0.000019999999494757503,
+              -0.0847800001502037
+            ],
+            "max": [
+              0.031819574534893036,
+              0.08531907200813293,
+              0.0847800001502037
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-police-maxi-high.glb",
+        "format": "glb",
+        "revision": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
+          "transferBytes": 2045636,
+          "triangleCount": 444461,
+          "vertexCount": 502266,
+          "drawCalls": 98,
+          "materialCount": 20,
+          "decodedGeometryBytes": 18739278,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.03181999921798706,
+              0.000019999999494757503,
+              -0.0847800001502037
+            ],
+            "max": [
+              0.031819574534893036,
+              0.08531907200813293,
+              0.0847800001502037
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.031839753752586374,
+          0,
+          -0.084799992
+        ],
+        "max": [
+          0.031839753752586374,
+          0.08533926720002341,
+          0.084799992
+        ]
+      },
+      "revision": "4358261c3cac5540a399c6be5743234a9c58d01499300dab37d6fb28fff6bc82",
+      "status": "provisional-shared-frame"
+    }
+  }
+]

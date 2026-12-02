@@ -22,11 +22,18 @@ export const reference: ReferenceEntry[] = [
 		description:
 			'Serializable element content AND its 3D presentation. Supply the same source data to\ngetSpatialListItems on a category page and SpatialElementPage on the detail page.\nOnly id, title, geometry and hdr are required. Layout-wide appearance belongs in SpatialTheme.',
 		declaration:
-			"interface SpatialElementData {\n\t/** Stable element identity within the shell's theme namespace; also used by findSpatialElement. */\n\tid: string;\n\t/** Optional identity assertion. When supplied, must match the enclosing theme.id. */\n\tbrandId?: string;\n\t/** Document title. Defaults to title. */\n\tpageTitle?: string;\n\t/** Short category/series label displayed above the title. Defaults to an empty string. */\n\teyebrow?: string;\n\t/** Visible element name. */\n\ttitle: string;\n\t/** Optional description used by the category card. */\n\tdescription?: string;\n\t/** Summary bullets. Defaults to an empty list. */\n\tfeatures?: SpatialElementFeature[];\n\t/** Optional primary action; omitted actions render no button. */\n\taction?: SpatialElementAction;\n\t/** Required Low/High model sources. Identical URLs share one load; both exports must share coordinates. */\n\tgeometry: SpatialElementGeometry;\n\t/** Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr. */\n\thdr: string;\n\t/** HDR background blur/tint. Does not change the theme's flat page background or model lighting. */\n\tbackground?: BackgroundSettings;\n\t/** Imported model pose, excluded meshes and material replacements. Rotations are in radians. */\n\tmodel?: StageModelSettings;\n\t/** Initial orbit in degrees and optional fit controls. Distance is fitted automatically. */\n\tcamera?: StageCameraSettings;\n\t/** Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1. */\n\tgridView?: SpatialCollectionPose;\n\t/** Independent Carousel model pose. Ground placement is fitted after applying this pose. */\n\tcarouselView?: SpatialCollectionPose;\n\t/** Advanced verified resource manifest. Omit for the normal GLB/LOD workflow. */\n\tassetManifest?: VerifiedSpatialElementAssetManifest;\n\t/** Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable. */\n\tfallbackImage?: string;\n\t/** Actual poster pixel dimensions [width, height], not physical model dimensions. */\n\tfallbackImageSize?: readonly [number, number];\n\t/** Navigation trail. Entries without href are plain text; defaults to an empty list. */\n\tbreadcrumbs?: SpatialElementBreadcrumb[];\n\t/** Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries. */\n\tmedia?: SpatialElementMediaItem[];\n\t/** Element-specific minimap fit/hover/docked pose. Colors come from the theme. */\n\tminimap?: Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>;\n}",
+			"interface SpatialElementData {\n\t/** Optional cumulative model states, controlled from the detail summary. */\n\tmodelSequence?: import('../stage/ModelSequenceController.js').SpatialModelSequence;\n\t/** Stable element identity within the shell's theme namespace; also used by findSpatialElement. */\n\tid: string;\n\t/** Optional identity assertion. When supplied, must match the enclosing theme.id. */\n\tbrandId?: string;\n\t/** Document title. Defaults to title. */\n\tpageTitle?: string;\n\t/** Short category/series label displayed above the title. Defaults to an empty string. */\n\teyebrow?: string;\n\t/** Visible element name. */\n\ttitle: string;\n\t/** Optional description used by the category card. */\n\tdescription?: string;\n\t/** Summary bullets. Defaults to an empty list. */\n\tfeatures?: SpatialElementFeature[];\n\t/** Optional primary action; omitted actions render no button. */\n\taction?: SpatialElementAction;\n\t/** Required Low/High model sources. Identical URLs share one load; both exports must share coordinates. */\n\tgeometry: SpatialElementGeometry;\n\t/** Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr. */\n\thdr: string;\n\t/** HDR background blur/tint. Does not change the theme's flat page background or model lighting. */\n\tbackground?: BackgroundSettings;\n\t/** Imported model pose, excluded meshes and material replacements. Rotations are in radians. */\n\tmodel?: StageModelSettings;\n\t/** Initial orbit in degrees and optional fit controls. Distance is fitted automatically. */\n\tcamera?: StageCameraSettings;\n\t/** Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1. */\n\tgridView?: SpatialCollectionPose;\n\t/** Independent Carousel model pose. Ground placement is fitted after applying this pose. */\n\tcarouselView?: SpatialCollectionPose;\n\t/** Advanced verified resource manifest. Omit for the normal GLB/LOD workflow. */\n\tassetManifest?: VerifiedSpatialElementAssetManifest;\n\t/** Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable. */\n\tfallbackImage?: string;\n\t/** Actual poster pixel dimensions [width, height], not physical model dimensions. */\n\tfallbackImageSize?: readonly [number, number];\n\t/** Navigation trail. Entries without href are plain text; defaults to an empty list. */\n\tbreadcrumbs?: SpatialElementBreadcrumb[];\n\t/** Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries. */\n\tmedia?: SpatialElementMediaItem[];\n\t/** Element-specific minimap fit/hover/docked pose. Colors come from the theme. */\n\tminimap?: Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'modelSequence',
+						id: 'spatial-element-data-model-sequence',
+						type: "import('../stage/ModelSequenceController.js').SpatialModelSequence",
+						optional: true,
+						description: 'Optional cumulative model states, controlled from the detail summary.'
+					},
 					{
 						name: 'id',
 						id: 'spatial-element-data-id',
@@ -535,6 +542,102 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialModelSequence',
+		id: 'spatial-model-sequence',
+		kind: 'type',
+		description:
+			'Cumulative, one-based model states authored as glTF node extras.spatialSequenceStep.',
+		declaration:
+			'interface SpatialModelSequence {\n\t/** Number of steps. Every representation must contain each step from 1 through steps. */\n\tsteps: number;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'steps',
+						id: 'spatial-model-sequence-steps',
+						type: 'number',
+						optional: false,
+						description:
+							'Number of steps. Every representation must contain each step from 1 through steps.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialModelSequenceState',
+		id: 'spatial-model-sequence-state',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialModelSequenceState {\n\treadonly step: number;\n\treadonly steps: number;\n\treadonly ready: boolean;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'step',
+						id: 'spatial-model-sequence-state-step',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'steps',
+						id: 'spatial-model-sequence-state-steps',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'ready',
+						id: 'spatial-model-sequence-state-ready',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialModelSequenceControls',
+		id: 'spatial-model-sequence-controls',
+		kind: 'type',
+		description: 'Framework-neutral commands for the active detail presentation.',
+		declaration:
+			'interface SpatialModelSequenceControls extends SpatialModelSequenceState {\n\t/** Returns false when unavailable, stale, or passed a non-finite value. */\n\tsetStep(step: number): boolean;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'step',
+						id: 'spatial-model-sequence-controls-step',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'steps',
+						id: 'spatial-model-sequence-controls-steps',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'ready',
+						id: 'spatial-model-sequence-controls-ready',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialElementFeature',
 		id: 'spatial-element-feature',
 		kind: 'type',
@@ -905,6 +1008,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'HeadingSize',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'headingAlign',
+						id: 'spatial-element-section-definition-heading-align',
+						type: 'HeadingAlign',
+						optional: true,
+						description:
+							'Align the headline, eyebrow and introduction. Default left; HeroSection ignores this option.'
 					},
 					{
 						name: 'layout',
@@ -2598,11 +2709,25 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialSummaryContext {\n\tspatialElement: Pick<ResolvedSpatialElementData, 'id' | 'brandId' | 'title' | 'eyebrow' | 'features' | 'action'>;\n\t/** Canonical detail link, retained when the live summary moves between placements. */\n\tdetailHref?: string;\n\tmode: 'detail' | 'carousel';\n\theading: 'h1' | 'h3';\n\tcontentInset: number;\n\taddress: (role: CatalogEndpointRole) => CatalogEndpointAddress | undefined;\n\t/** Framework-owned carousel chrome travels with the live summary. */\n\tcarousel?: { item: SpatialListItem; occurrence: string; compact: boolean };\n}",
+			"interface SpatialSummaryContext {\n\t/** Optional controls for this detail instance. Not supplied in collections. */\n\tmodel?: { sequence: import('@spatial-elements/core').SpatialModelSequenceControls };\n\tspatialElement: Pick<ResolvedSpatialElementData, 'id' | 'brandId' | 'title' | 'eyebrow' | 'features' | 'action'>;\n\t/** Canonical detail link, retained when the live summary moves between placements. */\n\tdetailHref?: string;\n\tmode: 'detail' | 'carousel';\n\theading: 'h1' | 'h3';\n\tcontentInset: number;\n\taddress: (role: CatalogEndpointRole) => CatalogEndpointAddress | undefined;\n\t/** Framework-owned carousel chrome travels with the live summary. */\n\tcarousel?: { item: SpatialListItem; occurrence: string; compact: boolean };\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'model',
+						id: 'spatial-summary-context-model',
+						type: "{ sequence: import('@spatial-elements/core').SpatialModelSequenceControls }",
+						optional: true,
+						description: 'Optional controls for this detail instance. Not supplied in collections.'
+					},
+					{
+						name: 'model.sequence',
+						id: 'spatial-summary-context-model-sequence',
+						type: "import('@spatial-elements/core').SpatialModelSequenceControls",
+						optional: false,
+						description: ''
+					},
 					{
 						name: 'spatialElement',
 						id: 'spatial-summary-context-spatial-element',
@@ -3148,6 +3273,13 @@ export const reference: ReferenceEntry[] = [
 				label: 'Fields',
 				fields: [
 					{
+						name: 'modelSequence',
+						id: 'resolved-spatial-element-data-model-sequence',
+						type: "import('../stage/ModelSequenceController.js').SpatialModelSequence",
+						optional: true,
+						description: 'Optional cumulative model states, controlled from the detail summary.'
+					},
+					{
 						name: 'id',
 						id: 'resolved-spatial-element-data-id',
 						type: 'string',
@@ -3590,6 +3722,21 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'breadcrumbHomeHref',
+						id: 'content-page-breadcrumb-home-href',
+						type: 'string',
+						optional: true,
+						description:
+							"Home destination for the shared breadcrumb; defaults to the application's base route."
+					},
+					{
+						name: 'breadcrumbHomeLabel',
+						id: 'content-page-breadcrumb-home-label',
+						type: 'string',
+						optional: true,
+						description: 'Accessible label for the icon-only Home link.'
 					}
 				]
 			}

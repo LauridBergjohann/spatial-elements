@@ -7,7 +7,7 @@ import { showcaseSegments } from '../../apps/website/src/lib/showcase/segments';
 test('showcase collections own their products, card sizes and breadcrumbs', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.goto('/showcase/');
-	await expect(page.locator('#areas .ps-card')).toHaveCount(4);
+	await expect(page.locator('#areas .ps-card')).toHaveCount(5);
 	await expect(page.locator('#featured-products [data-carousel-spatial-element]')).toHaveCount(4);
 	for (const segment of showcaseSegments) {
 		await page.goto('/showcase/' + segment.id + '/');
@@ -303,7 +303,7 @@ test('all products have a complete fallback image and identify the manufacturer'
 }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.goto('/showcase/');
-	await expect(page.locator('#areas .ps-card')).toHaveCount(4);
+	await expect(page.locator('#areas .ps-card')).toHaveCount(5);
 	for (const product of showcaseProducts) {
 		const response = await page.goto(product.href);
 		expect(response?.status()).toBe(200);

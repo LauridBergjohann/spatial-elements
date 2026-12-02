@@ -218,6 +218,7 @@
 	{textAlign}
 	{mediaAspect}
 	{mediaFit}
+	mediaHoverZoom={false}
 	{reserveEyebrow}
 	tone={cardTone}
 	shadow={cardShadow}
@@ -309,6 +310,13 @@
 	:global(.ps-card.spatial-element-card[data-catalog-card] [data-ps-card-part='media']) {
 		transform-style: preserve-3d;
 	}
+	/* Contained spatial posters share the model's depth and may leave the frame.
+	 * Page Sections' image viewport otherwise flattens and clips that 3D fallback. */
+	:global(.ps-card.spatial-element-card[data-catalog-card][data-media-fit='contain'] .media-viewport) {
+		overflow: visible;
+		isolation: auto;
+		transform-style: preserve-3d;
+	}
 	:global(
 		.ps-card.spatial-element-card[data-catalog-card]:is([data-mouse-hover], :has(:focus-visible))
 			[data-ps-card-part='surface']
@@ -335,6 +343,9 @@
 	:global([data-spatial-card-appearance-frozen]::after) {
 		opacity: var(--spatial-card-frozen-after-opacity) !important;
 		transition-property: none !important;
+	}
+	:global(.spatial-element-card[data-spatial-card-appearance-frozen]::after) {
+		border-color: var(--spatial-card-frozen-after-border) !important;
 	}
 	:global(
 		.ps-card.spatial-element-card[data-catalog-card] [data-ps-card-part='title'] .title-label

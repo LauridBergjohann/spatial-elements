@@ -99,6 +99,22 @@ for (const width of [390, 1250, 1700])
 		}
 	});
 
+test('mobile search survives keyboard height changes and dismisses on width changes', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.setViewportSize({ width: 390, height: 900 });
+	await page.goto(route);
+	await page.getByRole('button', { name: 'Open search', exact: true }).click();
+	const input = page.getByRole('combobox', { name: 'Search documentation' });
+	await input.fill('theme');
+	await expect(input).toBeFocused();
+	await page.setViewportSize({ width: 390, height: 550 });
+	await expect(page.locator('.search-surface:popover-open')).toBeVisible();
+	await expect(input).toBeFocused();
+	await expect(input).toHaveValue('theme');
+	await page.setViewportSize({ width: 430, height: 550 });
+	await expect(page.locator('.search-surface:popover-open')).toHaveCount(0);
+});
+
 test('dark theme popup follows tab and accent colors', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	await page.goto(route);
@@ -106,8 +122,8 @@ test('dark theme popup follows tab and accent colors', async ({ page }) => {
 	await page.locator('.settings > summary').click();
 	const dark = page.locator('.settings-panel').getByRole('button', { name: 'Dark', exact: true });
 	await dark.click();
-	await expect(dark).toHaveAttribute('aria-pressed', 'true');
-	await page.keyboard.press('Escape');
+	await expect(page.locator('.settings[open]')).toHaveCount(0);
+	await expect(page.locator('.brand-stage-shell')).toHaveAttribute('data-color-scheme', 'dark');
 	const search = page.getByRole('button', { name: 'Open search', exact: true });
 	await search.click();
 	const expected = await search.evaluate((node) => {

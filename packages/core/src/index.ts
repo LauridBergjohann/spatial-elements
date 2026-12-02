@@ -8,6 +8,7 @@ export type { CatalogPage } from './catalog/catalogPage.js';
 export type { CarouselPresentation } from './catalog/catalogPose.js';
 export { catalogViewLink } from './catalog/catalogViewLink.js';
 export * from './catalog/spatialElementAssets.js';
+export type { SpatialModelSequence, SpatialModelSequenceState, SpatialModelSequenceControls } from './stage/ModelSequenceController.js';
 export * from './catalog/spatialElementLodPair.js';
 export type { StageExperienceOptions, StageRenderSettings } from './stage/stageTypes.js';
 

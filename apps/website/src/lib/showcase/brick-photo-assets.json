@@ -1,0 +1,227 @@
+[
+  {
+    "id": "brick-police-micro",
+    "images": [
+      {
+        "id": "brick-police-micro-studio",
+        "label": "Studio view",
+        "alt": "Police Car Micro: front three-quarter studio rendering.",
+        "src": "/assets/playground/brick-police-micro-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 56250,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-micro-photo-studio-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 4688
+        }
+      },
+      {
+        "id": "brick-police-micro-front",
+        "label": "Front view",
+        "alt": "Police Car Micro: closer front three-quarter rendering.",
+        "src": "/assets/playground/brick-police-micro-photo-front.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 67020,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-micro-photo-front-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 6110
+        }
+      },
+      {
+        "id": "brick-police-micro-cabin",
+        "label": "Cabin and cargo",
+        "alt": "Police Car Micro: overhead rendering showing the cabin and cargo area.",
+        "src": "/assets/playground/brick-police-micro-photo-cabin.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 79340,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-micro-photo-cabin-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 6706
+        }
+      },
+      {
+        "id": "brick-police-micro-accessories",
+        "label": "Removable accessories",
+        "alt": "Police Car Micro: rear rendering with the cargo box open and accessories beside the car.",
+        "src": "/assets/playground/brick-police-micro-photo-accessories.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 69344,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-micro-photo-accessories-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 6286
+        }
+      },
+      {
+        "id": "brick-police-micro-rear",
+        "label": "Rear view",
+        "alt": "Police Car Micro: rear three-quarter studio rendering.",
+        "src": "/assets/playground/brick-police-micro-photo-rear.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 52034,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-micro-photo-rear-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 4572
+        }
+      },
+      {
+        "id": "brick-police-micro-diorama",
+        "label": "Diorama",
+        "alt": "Police Car Micro: rendering in a rocky brick-built landscape.",
+        "src": "/assets/playground/brick-police-micro-photo-diorama.webp",
+        "width": 1684,
+        "height": 1190,
+        "bytes": 159966,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-micro-photo-diorama-thumb.webp",
+          "width": 320,
+          "height": 226,
+          "bytes": 13736
+        }
+      }
+    ]
+  },
+  {
+    "id": "brick-police-medi",
+    "images": [
+      {
+        "id": "brick-police-medi-studio",
+        "label": "Studio view",
+        "alt": "Police Car Medi: front three-quarter studio rendering.",
+        "src": "/assets/playground/brick-police-medi-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 74904,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-medi-photo-studio-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 7128
+        }
+      },
+      {
+        "id": "brick-police-medi-cabin",
+        "label": "Cabin and cargo",
+        "alt": "Police Car Medi: overhead rendering showing the cabin and cargo area.",
+        "src": "/assets/playground/brick-police-medi-photo-cabin.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 80718,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-medi-photo-cabin-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 7262
+        }
+      },
+      {
+        "id": "brick-police-medi-accessories",
+        "label": "Removable accessories",
+        "alt": "Police Car Medi: rear rendering with the cargo box open and accessories beside the car.",
+        "src": "/assets/playground/brick-police-medi-photo-accessories.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 91038,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-medi-photo-accessories-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 7940
+        }
+      },
+      {
+        "id": "brick-police-medi-diorama",
+        "label": "Diorama",
+        "alt": "Police Car Medi: rendering in a rocky brick-built landscape.",
+        "src": "/assets/playground/brick-police-medi-photo-diorama.webp",
+        "width": 1684,
+        "height": 1190,
+        "bytes": 170958,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-medi-photo-diorama-thumb.webp",
+          "width": 320,
+          "height": 226,
+          "bytes": 13992
+        }
+      }
+    ]
+  },
+  {
+    "id": "brick-police-maxi",
+    "images": [
+      {
+        "id": "brick-police-maxi-studio",
+        "label": "Studio view",
+        "alt": "Police Car Maxi: front three-quarter studio rendering.",
+        "src": "/assets/playground/brick-police-maxi-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 74464,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-studio-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 6852
+        }
+      },
+      {
+        "id": "brick-police-maxi-cabin",
+        "label": "Cabin and cargo",
+        "alt": "Police Car Maxi: overhead rendering showing the cabin and cargo area.",
+        "src": "/assets/playground/brick-police-maxi-photo-cabin.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 83062,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-cabin-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 7520
+        }
+      },
+      {
+        "id": "brick-police-maxi-accessories",
+        "label": "Removable accessories",
+        "alt": "Police Car Maxi: rear rendering with the cargo box open and accessories beside the car.",
+        "src": "/assets/playground/brick-police-maxi-photo-accessories.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 100554,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-accessories-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 8538
+        }
+      },
+      {
+        "id": "brick-police-maxi-diorama",
+        "label": "Diorama",
+        "alt": "Police Car Maxi: rendering in a rocky brick-built landscape.",
+        "src": "/assets/playground/brick-police-maxi-photo-diorama.webp",
+        "width": 1684,
+        "height": 1190,
+        "bytes": 175750,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-diorama-thumb.webp",
+          "width": 320,
+          "height": 226,
+          "bytes": 14250
+        }
+      }
+    ]
+  }
+]

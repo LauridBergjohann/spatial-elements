@@ -6,10 +6,23 @@
 	import Search from '@lucide/svelte/icons/search';
 	import { showcaseSegments } from './showcase/segments';
 	import { showcaseProducts } from './showcase/products';
+	import { brickModels } from './showcase/bricks';
 	import { documents } from './catalog';
 	import { referenceDocuments } from './docs/referenceIndex';
 
 	const entries = [
+		{
+			title: 'Playground',
+			href: '/showcase/playground/',
+			group: 'Showcase',
+			description: 'Explore original brick models and interactive building steps.'
+		},
+		...brickModels.map((model) => ({
+			title: model.title,
+			href: model.href,
+			group: 'Playground',
+			description: model.description
+		})),
 		...documents,
 		...referenceDocuments,
 		{
@@ -45,6 +58,7 @@
 	let query = $state('');
 	let opened = $state(false);
 	let active = $state(-1);
+	let viewportWidth = 0;
 	const words = $derived(query.trim().toLowerCase().split(/\s+/).filter(Boolean));
 	function relevance(item: (typeof entries)[number]) {
 		const title = item.title.toLowerCase();
@@ -66,6 +80,7 @@
 	);
 	const matches = $derived(found.slice(0, 10));
 	onMount(() => {
+		viewportWidth = window.innerWidth;
 		const media = matchMedia(
 			'(max-width: 799.98px), (min-width: 1200px) and (max-width: 1599.98px)'
 		);
@@ -88,9 +103,15 @@
 	});
 
 	async function focusSearch() {
+		// In the native fallback the header can be above the viewport. Reveal it
+		// before the popup starts tracking scroll, so typing cannot dismiss it.
+		const bounds = root?.getBoundingClientRect();
+		if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
+			root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+		}
 		opened = true;
 		await tick();
-		input?.focus();
+		input?.focus({ preventScroll: true });
 		input?.select();
 	}
 	function dismiss(restoreFocus = false) {
@@ -133,7 +154,11 @@
 
 <svelte:window
 	onkeydown={shortcut}
-	onresize={() => dismiss()}
+	onresize={() => {
+		// The on-screen keyboard changes height without changing the search layout.
+		if (window.innerWidth !== viewportWidth) dismiss();
+		viewportWidth = window.innerWidth;
+	}}
 	onpointerdown={(event) => {
 		if (event.target instanceof Node && !root?.contains(event.target)) dismiss();
 	}}

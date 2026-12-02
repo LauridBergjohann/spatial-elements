@@ -1,4 +1,5 @@
 import { withRendererState } from './rendererState.js';
+import { restoreModelSequenceVisibility } from './ModelSequenceController.js';
 import { getMinimapMeasurementMode } from './minimapMeasurement.js';
 import * as THREE from 'three/webgpu';
 import {
@@ -56,7 +57,7 @@ import {
 	getMinimapTopAlignmentOffset, getMinimapDockAlignmentOffset, getMinimapLeftAlignmentOffset
 } from './minimap/MinimapModelGeometry.js';
 import {
-	addMinimapBlurLights,
+	configureMinimapCaptureLighting,
 	disposeMinimapModelMaterials,
 	prepareMinimapModel
 } from './minimap/MinimapModel.js';
@@ -198,6 +199,7 @@ export class MinimapController {
 
 		const resolved = this.resolveMinimapOptions(options, panel);
 		const modelRoot = (this.lowModel ?? this.model).clone(true);
+		restoreModelSequenceVisibility(modelRoot);
 		this.hideExcludedMeshes(modelRoot);
 		const bounds = getMeshBounds(modelRoot, (mesh) => this.isSpatialElementMesh(mesh));
 		// Low-LOD bounds can have a different center from the shared model frame.
@@ -255,9 +257,8 @@ export class MinimapController {
 		const environment = this.ports.environment();
 		if (environment) {
 			sourceScene.environment = environment.texture;
-			sourceScene.environmentIntensity = 1;
 		}
-		addMinimapBlurLights(sourceScene);
+		configureMinimapCaptureLighting(sourceScene);
 
 		const layer = new THREE.Group();
 		layer.position.copy(panel.group.position);
@@ -328,6 +329,7 @@ export class MinimapController {
 		);
 
 		const displayRoot = (this.lowModel ?? this.model).clone(true);
+		restoreModelSequenceVisibility(displayRoot);
 		this.hideExcludedMeshes(displayRoot);
 		const modelBoundsPoints = getMeshBoundsPoints(displayRoot, (mesh) => this.isSpatialElementMesh(mesh));
 		modelBoundsPoints.forEach((point) => point.sub(center));

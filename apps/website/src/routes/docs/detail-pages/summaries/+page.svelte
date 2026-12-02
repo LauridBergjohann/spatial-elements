@@ -7,6 +7,27 @@
 		{
 			language: 'svelte',
 			code: "\u003cscript lang=\"ts\">\n  import { createCatalogEndpointAction, type SpatialSummaryContext } from '@spatial-elements/sveltekit';\n  let { spatialElement, heading, address }: SpatialSummaryContext = $props();\n  const catalogEndpoint = createCatalogEndpointAction();\n\u003c/script>\n\n\u003cdiv class=\"custom-summary\">\n  \u003csvelte:element this={heading} use:catalogEndpoint={address('title')}\n    id={heading === 'h1' ? 'spatial-element-title' : undefined}\n    tabindex={heading === 'h1' ? -1 : undefined}>\n    {spatialElement.title}\n  \u003c/svelte:element>\n  \u003cp>Custom content for {spatialElement.title}.\u003c/p>\n\u003c/div>\n"
+		},
+		{
+			language: 'svelte',
+			code: `\u003cscript lang="ts">
+  import { SpatialElementSummaryContent, type SpatialSummaryContext } from '@spatial-elements/sveltekit';
+  let context: SpatialSummaryContext = $props();
+  const sequence = $derived(context.model?.sequence);
+\u003c/script>
+
+<SpatialElementSummaryContent {...context}>
+  {#snippet beforeAction()}
+    {#if context.mode === 'detail' && sequence}
+      <label>
+        Building step {sequence.step} of {sequence.steps}
+        <input type="range" min="1" max={sequence.steps} step="1"
+          value={sequence.step} disabled={!sequence.ready}
+          oninput={(event) => sequence?.setStep(event.currentTarget.valueAsNumber)} />
+      </label>
+    {/if}
+  {/snippet}
+</SpatialElementSummaryContent>`
 		}
 	];
 </script>
@@ -135,6 +156,43 @@
 				<code>id=&quot;spatial-element-title&quot;</code> so the surrounding panel's accessible label
 				resolves correctly.
 			</p>
+		</div>
+	</Section>
+	<Section
+		section={{
+			id: 'model-controls',
+			title: 'Control a model',
+			headline: 'Explore a model step by step',
+			background: { color: 'standard' }
+		}}
+	>
+		<div class="prose">
+			<p>
+				Declare <code>modelSequence: {'{ steps: 20 }'}</code> on your element data. Author each
+				cumulative group in both GLB representations with <code>extras.spatialSequenceStep</code>,
+				an integer from 1 through 20. Both representations must contain every step. Nodes without
+				this extra remain visible. At step N, groups 1 through N are visible.
+			</p>
+			<p>
+				The detail summary receives <code>context.model.sequence</code> with reactive
+				<code>step</code>, <code>steps</code> and <code>ready</code> values and a
+				<code>setStep(number)</code> command. Keep controls disabled until ready; fallback pages still
+				show the complete poster and metadata. Commands round and clamp finite input and return false
+				when unavailable. The application owns the controls and their labels.
+			</p>
+			<CodeBlock
+				code={examples[2].code}
+				language={examples[2].language}
+				highlighted={data.highlights[2]}
+			/>
+			<p>
+				The stage synchronizes the detail model, late-loading detail geometry and minimap without
+				changing camera framing or cached assets. Opening another detail page starts with its
+				complete model. Returning to a collection from a partial build uses the existing fade
+				transition; collection models always remain complete. This interface currently supports
+				cumulative steps, not animation clips.
+			</p>
+			<p>Try the <a href="/showcase/playground/">Brick Playground</a> for a complete example.</p>
 		</div>
 	</Section>
 	<Section

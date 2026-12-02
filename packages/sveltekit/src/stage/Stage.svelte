@@ -249,7 +249,11 @@
 		minimapFocus: 0
 	};
 
+	let modelSequenceState = $state<{ key?: string; state?: import('@spatial-elements/core').SpatialModelSequenceState }>({});
+	const sequenceOptions = () => activeElement?.modelSequence ? { ...activeElement.modelSequence, key: `${catalog?.brandId}:${activeElement.id}` } : undefined;
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
+		getModelSequence: (key) => modelSequenceState.key === key ? modelSequenceState.state : undefined,
+		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
 		registerDetailMedia(read) {
 			const owner = Symbol(); detailMediaOwner = owner; readDetailMedia = read;
 			return () => { if (detailMediaOwner === owner) { detailMediaOwner = undefined; readDetailMedia = undefined; } };
@@ -384,6 +388,7 @@
 				hdr,
 				glb,
 				lodPair,
+				modelSequence: sequenceOptions(),
 				model,
 				camera,
 				interactionTheme,
@@ -421,7 +426,8 @@
 				},
 				onZoomFocusChange: (focusState) => {
 					setZoomFocusState(focusState);
-				}
+				},
+				onModelSequenceChange: (key, state) => { modelSequenceState = { key, state }; }
 			});
 			experience = instance;
 			await instance.init();
@@ -713,6 +719,7 @@
 				hdr,
 				glb,
 				lodPair,
+				modelSequence: sequenceOptions(),
 				model,
 				camera,
 				interactionTheme,

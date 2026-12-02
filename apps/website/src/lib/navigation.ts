@@ -17,17 +17,20 @@ const navigationTree: MenuItem[] = [
 		label: 'Showcase',
 		icon: 'gallery-horizontal-end',
 		href: '/showcase/',
-		children: showcaseSegments.map((segment) => ({
-			id: segment.id,
-			label: segment.title,
-			icon: {
-				consumer: 'keyboard',
-				workbench: 'wrench',
-				industrial: 'robot-arm',
-				exclusive: 'gem'
-			}[segment.id],
-			href: '/showcase/' + segment.id + '/'
-		}))
+		children: [
+			{ id: 'playground', label: 'Playground', icon: 'blocks', href: '/showcase/playground/' },
+			...showcaseSegments.map((segment) => ({
+				id: segment.id,
+				label: segment.title,
+				icon: {
+					consumer: 'keyboard',
+					workbench: 'wrench',
+					industrial: 'robot-arm',
+					exclusive: 'gem'
+				}[segment.id],
+				href: '/showcase/' + segment.id + '/'
+			}))
+		]
 	},
 	{ id: 'start', label: 'Getting started', icon: 'rocket', href: '/getting-started/' },
 	{

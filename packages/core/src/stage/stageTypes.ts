@@ -184,6 +184,9 @@ export interface StageRenderSettings {
 
 /** Construction options for a {@link StageExperience}. */
 export interface StageExperienceOptions {
+	/** Instance-scoped model sequence; key identifies the owning detail element. */
+	modelSequence?: import('./ModelSequenceController.js').SpatialModelSequence & { key: string };
+	onModelSequenceChange?: (key: string | undefined, state: import('./ModelSequenceController.js').SpatialModelSequenceState | undefined) => void;
 	/** Transient detail selection. It never becomes part of route or asset identity. */
 	detailMedia?: import('../spatial-element/types.js').SpatialElementMediaItem['kind'];
 	/** Shared browser metrics supplied by the adapter; read without DOM measurements per frame. */

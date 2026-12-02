@@ -10,6 +10,7 @@ import { isDeviceOrientationPaused, getListDeviceYaw, getListDevicePitch, getLis
 import { StageRenderPipeline, type DeferredScrollWarmup } from './StageRenderPipeline.js';
 import { PanelPresentationController } from './PanelPresentationController.js';
 import { MinimapController } from './MinimapController.js';
+import { addModelLights, MODEL_ENVIRONMENT_INTENSITY } from './modelLighting.js';
 import type { StagePanelRuntime } from './StagePanelRuntime.js';
 import { SpatialElementInteractionController } from './SpatialElementInteractionController.js';
 
@@ -27,6 +28,7 @@ import { CatalogPreparation, type PreparedHigh } from '../catalog/CatalogPrepara
 import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
 import * as THREE from 'three/webgpu';
+import { ModelSequenceController } from './ModelSequenceController.js';
 import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
 import { SpatialElementEntityStore } from '../catalog/spatialElementAssets.js';
 import { CatalogSpatialElementLayer } from '../catalog/CatalogSpatialElementLayer.js';
@@ -133,6 +135,30 @@ const VIEWPORT_CULL_MARGIN = 96;
  * class remains the public lifecycle facade consumed by the Svelte component.
  */
 export class StageExperience {
+	private onModelSequenceChange?: StageExperienceOptions['onModelSequenceChange'];
+	private readonly modelSequence = new ModelSequenceController((key, state) => this.onModelSequenceChange?.(key, state));
+	/** Change only the active detail instance, preserving canonical camera bounds. */
+	setModelSequenceStep(key: string, step: number) {
+		if (this.disposed || this.catalogHandoff || this.spatialCapture || !this.pageModelReady || !this.modelSequence.setStep(key, step)) return false;
+		this.syncModelSequence(); this.requestRender(); return true;
+	}
+	private syncModelSequence() {
+		if (!this.modelSequence.state) return;
+		const roots = [this.assetInstance?.scene, this.highInstance?.scene,
+			...[...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])].filter((root): root is Object3D => Boolean(root));
+		if (!this.modelSequence.sync(roots, this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
+		this.presentation.invalidateSceneEndpoints();
+		this.pipeline.invalidateModelContent();
+		for (const view of this.minimaps.values()) {
+			view.overlayCaptureDirty = true; view.panelCaptureDirty = true;
+			view.overlayCaptureValid = false; view.panelCaptureValid = false;
+		}
+		const model = this.refinementState === 'high' && this.highPose ? this.highPose : this.model;
+		if (model) { this.collectModelPickTargets(model); this.pipeline.createModelOutline(model); }
+	}
+	private get hasPartialModelSequence() {
+		const state = this.modelSequence.state; return Boolean(state && state.step < state.steps);
+	}
 	captureGeometry(source: CatalogGeometryEndpoint) {
 		switch (source.slot) {
 			case 'detail.dock':
@@ -227,7 +253,7 @@ export class StageExperience {
 	}
 	setStagedDetailProgress(progress: number) {
 		if (!this.stagedDetailTarget) return;
-		this.catalogLayer?.setHandoffTarget({ ...this.stagedDetailTarget, progress, environmentIntensity: 0.5 });
+		this.catalogLayer?.setHandoffTarget({ ...this.stagedDetailTarget, progress, environmentIntensity: MODEL_ENVIRONMENT_INTENSITY });
 		this.requestRender();
 	}
 	setStagedDetailPanel(card: HTMLElement, corners: CssProjectionQuad, width: number, height: number) {
@@ -528,6 +554,8 @@ export class StageExperience {
 		options: StageExperienceOptions = {}
 	) {
 		this.readLayoutMetrics = options.readLayoutMetrics;
+		this.onModelSequenceChange = options.onModelSequenceChange;
+		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.detailMedia = options.detailMedia ?? 'minimap';
 		if (options.dracoDecoderPath) this.assets.setDracoDecoderPath(options.dracoDecoderPath);
 		this.deviceOrientationEnabled = options.deviceOrientation ?? false;
@@ -851,6 +879,7 @@ export class StageExperience {
 
 	/** Page DOM is a replaceable binding, not the owner of the device or element cache. */
 	releasePage() {
+		this.modelSequence.reset();
 		// Window-level driver focus belongs only to the mounted detail viewer.
 		this.interaction.disconnectSpaceMouse();
 		cancelAnimationFrame(this.zoomPreparationFrame);
@@ -1059,6 +1088,7 @@ export class StageExperience {
 		this.releasePage();
 		const generation = this.pageBinding.token;
 		const profile = resolveStageProfile(options, { glb: this.glb, hdr: this.hdr });
+		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.pageBinding.attach(options.panels, options.viewport);
 		this.hdr = profile.hdr;
 		this.backgroundSettings = profile.background;
@@ -1557,6 +1587,8 @@ export class StageExperience {
 
 	/** Transfer already prepared hero resources before releasePage/cancelHighRequest can dispose them. */
 	captureHeroPresentation() {
+		// Partial sequences use the existing fade transition; catalog instances remain complete.
+		if (this.hasPartialModelSequence) return false;
 		if (!this.model || !this.pageModelReady || !this.stageViewportVisible || this.spatialCapture)
 			return false;
 		const highWeight =
@@ -1644,6 +1676,7 @@ export class StageExperience {
 	}
 
 	private captureDockPresentation(spatialElementId: string) {
+		if (this.hasPartialModelSequence) return false;
 		if (this.spatialCapture || !this.assetInstance) return false;
 		const candidates = [...this.minimaps.values()].filter((minimap) => minimap.viewportVisible);
 		if (candidates.length !== 1) return false;
@@ -2356,9 +2389,10 @@ export class StageExperience {
 		this.backgroundScene.backgroundBlurriness = this.backgroundSettings.blurriness;
 		this.backgroundScene.backgroundIntensity = 1;
 		this.scene.environment = texture;
-		this.scene.environmentIntensity = 0.5;
+		this.scene.environmentIntensity = MODEL_ENVIRONMENT_INTENSITY;
 		this.panelScene.environment = this.minimapScene.environment = texture;
-		this.panelScene.environmentIntensity = this.minimapScene.environmentIntensity = 1;
+		this.panelScene.environmentIntensity = 1;
+		this.minimapScene.environmentIntensity = MODEL_ENVIRONMENT_INTENSITY;
 		for (const minimap of this.minimaps.values()) minimap.sourceScene.environment = texture;
 		if (this.tintMaterial) {
 			this.tintMaterial.color.set(this.backgroundSettings.tint);
@@ -2483,22 +2517,14 @@ export class StageExperience {
 	}
 
 	private createLights() {
-		const hemiLight = new THREE.HemisphereLight(0xffffff, 0x20242d, 0.8);
-		this.scene.add(hemiLight);
-
-		const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
-		keyLight.position.set(4, 5, 3);
-		this.scene.add(keyLight);
+		addModelLights(this.scene);
 
 		const panelKeyLight = new THREE.DirectionalLight(0xffffff, 2.2);
 		panelKeyLight.position.set(-2, 3, 8);
 		this.panelScene.add(panelKeyLight);
 		this.panelScene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
-		const minimapKeyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-		minimapKeyLight.position.copy(panelKeyLight.position);
-		this.minimapScene.add(minimapKeyLight);
-		this.minimapScene.add(new THREE.AmbientLight(0xffffff, 0.7));
+		addModelLights(this.minimapScene);
 	}
 
 	private startHighRequest() {
@@ -2603,6 +2629,8 @@ export class StageExperience {
 	}
 
 	private isInteractionMesh(mesh: Mesh) {
+		let node: Object3D | null = mesh;
+		while (node) { if (node.userData.spatialSequenceStep !== undefined && !node.visible) return false; node = node.parent; }
 		return this.isSpatialElementMesh(mesh) && isOutlineMesh(mesh, this.interactionTheme);
 	}
 
@@ -3198,6 +3226,7 @@ export class StageExperience {
 		const now = performance.now();
 		const delta = Math.min((now - this.lastFrameTime) / 1000, 0.05);
 		this.advancePreparedPage(now);
+		this.syncModelSequence();
 		this.lastFrameTime = now;
 		this.backgroundCanvas.style.visibility = '';
 		this.catalogLayerAnimating =

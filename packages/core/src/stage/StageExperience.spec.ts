@@ -1,7 +1,66 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
 import { StageExperience } from './StageExperience.js';
+import { ModelSequenceController } from './ModelSequenceController.js';
+import { configureMinimapCaptureLighting } from './minimap/MinimapModel.js';
 import type { SpatialElementInteractionController } from './SpatialElementInteractionController.js';
+
+test('detail, minimap and capture retain matching lighting after environment changes', () => {
+	const stage = Object.create(StageExperience.prototype);
+	const capture = new THREE.Scene();
+	configureMinimapCaptureLighting(capture);
+	const fields = {
+		scene: new THREE.Scene(), panelScene: new THREE.Scene(), minimapScene: new THREE.Scene(),
+		backgroundScene: new THREE.Scene(), backgroundSettings: { blurriness: 0.2 },
+		minimaps: new Map([[0, { sourceScene: capture }]]),
+		presentation: { retainEnvironment: vi.fn(), readiness: { markApplied: vi.fn() } }
+	};
+	for (const [name, value] of Object.entries(fields)) {
+		Object.defineProperty(stage, name, { value, writable: true, configurable: true });
+	}
+	const lights = (scene: THREE.Scene) => scene.children.map(child => {
+		const light = child as THREE.Light;
+		return [light.type, light.intensity, light.color.getHex(), light.position.toArray()];
+	});
+	for (let update = 0; update < 2; update++) {
+		const texture = new THREE.Texture();
+		stage.applyEnvironment({ target: { texture }, source: texture });
+		for (const scene of [stage.scene, stage.minimapScene, capture]) {
+			expect(scene.environment).toBe(texture);
+			expect(scene.environmentIntensity).toBe(0.5);
+			expect(lights(scene)).toEqual(lights(stage.scene));
+		}
+		texture.dispose();
+	}
+});
+
+test('model commands invalidate rendered captures and picking, preserve framing and reject transfers', () => {
+	const root = new THREE.Group();
+	for (let step=1; step<=2; step++) { const node = new THREE.Group(); node.userData.spatialSequenceStep = step; root.add(node); }
+	const sequence = new ModelSequenceController();
+	sequence.configure('brick', { steps: 2 });
+	const minimap = { sourceRoot: root.clone(true), spatialElementRoot: root.clone(true), overlayCaptureDirty: false, panelCaptureDirty: false, overlayCaptureValid: true, panelCaptureValid: true };
+	sequence.sync([root, minimap.sourceRoot, minimap.spatialElementRoot]);
+	const fields = {
+		modelSequence: sequence, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0,minimap]]),
+		presentation: { invalidateSceneEndpoints: vi.fn() },
+		pipeline: { invalidateModelContent: vi.fn(), createModelOutline: vi.fn() },
+		collectModelPickTargets: vi.fn(), requestRender: vi.fn(), catalogHandoff: false
+	};
+	const stage = Object.create(StageExperience.prototype) as StageExperience;
+	for (const [name,value] of Object.entries(fields)) Object.defineProperty(stage, name, { value, writable: true, configurable: true });
+	expect(stage.setModelSequenceStep('brick', 1)).toBe(true);
+	for (const model of [root, minimap.sourceRoot, minimap.spatialElementRoot]) expect(model.children.map(n=>n.visible)).toEqual([true,false]);
+	expect(fields.pipeline.invalidateModelContent).toHaveBeenCalledOnce();
+	expect(fields.collectModelPickTargets).toHaveBeenCalledWith(root);
+	expect(fields.requestRender).toHaveBeenCalledOnce();
+	expect(minimap.overlayCaptureValid).toBe(false); expect(minimap.panelCaptureValid).toBe(false);
+	expect(root.position.toArray()).toEqual([0,0,0]);
+	expect(stage.captureHeroPresentation()).toBe(false);
+	Object.assign(stage, { catalogHandoff: true });
+	expect(stage.setModelSequenceStep('brick', 2)).toBe(false);
+	expect(stage.setModelSequenceStep('old-brick', 2)).toBe(false);
+});
 
 vi.mock('three/webgpu', async (original) => ({
 	...(await original<typeof import('three/webgpu')>()),

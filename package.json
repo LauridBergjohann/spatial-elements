@@ -49,7 +49,10 @@
     "check:ci": "node scripts/check-ci.mjs",
     "verify:published": "node scripts/verify-packages.mjs --published",
     "docs:types": "node scripts/generate-doc-reference.mjs",
-    "check:docs": "node scripts/generate-doc-reference.mjs --check && node scripts/check-docs.mjs"
+    "check:docs": "node scripts/generate-doc-reference.mjs --check && node scripts/check-docs.mjs",
+    "assets:bricks": "node tooling/asset-pipeline/generate-brick-studio.mjs && node tooling/asset-pipeline/convert-bricks.mjs",
+    "assets:bricks:render": "node tooling/asset-pipeline/render-showcase.mjs --bricks --compare",
+    "assets:bricks:media": "node tooling/asset-pipeline/generate-brick-media.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "3.0.3",

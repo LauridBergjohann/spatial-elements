@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { Material, Mesh, Object3D } from 'three';
 import { MINIMAP_MODEL_RENDER_ORDER } from '../stageConstants.js';
 import { disposeMaterialOnly } from '../stageSceneUtils.js';
+import { MODEL_ENVIRONMENT_INTENSITY } from '../modelLighting.js';
 
 /** Original material state retained while a minimap fades between overlay and hover views. */
 export interface MinimapMaterialOpacityState {
@@ -56,12 +57,11 @@ export function prepareMinimapModel(model: Object3D) {
 	return materials;
 }
 
-/** Adds neutral lighting to the isolated minimap blur capture. */
-export function addMinimapBlurLights(scene: THREE.Scene) {
-	const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-	keyLight.position.set(-2, 3, 8);
-	scene.add(keyLight);
-	scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+/** Keeps the isolated capture's illumination identical to the detail model. */
+export function configureMinimapCaptureLighting(scene: THREE.Scene) {
+	// The live detail and catalog are environment-lit. Adding a separate key
+	// here overexposes the small model as it transitions to an isolated capture.
+	scene.environmentIntensity = MODEL_ENVIRONMENT_INTENSITY;
 }
 
 /** Disposes material clones owned by a minimap model. */
