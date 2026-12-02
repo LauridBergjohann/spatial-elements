@@ -39,6 +39,9 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
     await expect(search).toHaveAttribute('data-active', 'true');
     await expect(search).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await search.click();
+    await expect(search).toHaveAttribute('data-active', 'false');
+    // Page Sections 0.9.3 keeps a hover surface on the inactive icon button.
+    await page.mouse.move(5, 800);
     await expect(search).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   });
 }

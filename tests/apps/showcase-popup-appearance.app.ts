@@ -12,6 +12,10 @@ for (const width of [390, 1000, 1920]) {
     async function surface(selector: string, anchorBottom = headerBox.y + headerBox.height, headerPopup = true) {
       const popup = page.locator(selector + ':popover-open');
       await expect(popup).toBeVisible();
+      // Measure the settled surface, not the new scale-in animation.
+      await popup.evaluate(async node => {
+        await Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => {})));
+      });
       const box = (await popup.boundingBox())!;
       expect(Math.abs(box.y - anchorBottom - (headerPopup ? 0 : 8))).toBeLessThan(1);
       expect(box.x).toBeGreaterThanOrEqual(12);

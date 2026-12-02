@@ -103,6 +103,12 @@
 	});
 
 	async function focusSearch() {
+		// In the native fallback the header can be above the viewport. Reveal it
+		// before the popup starts tracking scroll, so typing cannot dismiss it.
+		const bounds = root?.getBoundingClientRect();
+		if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
+			root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+		}
 		opened = true;
 		await tick();
 		input?.focus({ preventScroll: true });
