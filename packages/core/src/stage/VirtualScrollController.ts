@@ -228,15 +228,15 @@ export class VirtualScrollController {
 	private readonly cancelAnchorScroll = () => {
 		if (this.anchorScrollFrame) cancelAnimationFrame(this.anchorScrollFrame);
 		this.anchorScrollFrame = 0;
-		this.completeAnchorNavigation();
+		this.completeAnchorNavigation(true);
 	};
 
-	private completeAnchorNavigation() {
+	private completeAnchorNavigation(cancelled = false) {
 		const targetId = this.anchorNavigationTargetId;
 		if (!targetId) return;
 		this.anchorNavigationTargetId = undefined;
 		window.dispatchEvent(
-			new CustomEvent(STAGE_ANCHOR_NAVIGATION_END_EVENT, { detail: { targetId } })
+			new CustomEvent(STAGE_ANCHOR_NAVIGATION_END_EVENT, { detail: { targetId, cancelled } })
 		);
 	}
 
@@ -277,6 +277,7 @@ export class VirtualScrollController {
 
 		event.preventDefault();
 		const animated =
+			element.hasAttribute('data-spatial-split-section') ||
 			target.hasAttribute('data-spatial-element-tab-id') ||
 			target.hasAttribute('data-spatial-element-section-navigation');
 		const navigationHash =
@@ -348,6 +349,9 @@ export class VirtualScrollController {
 		const scrollMarginTop = Number.parseFloat(style.scrollMarginTop) || 0;
 		const documentTop = rect.top + this.scrollY;
 		const viewport = this.getScrollViewport(element);
+		if (element.hasAttribute('data-spatial-split-section')) {
+			return Math.max(0, documentTop + rect.height / 2 - (Math.max(viewport.top, scrollMarginTop) + viewport.bottom) / 2);
+		}
 		return Math.max(
 			element.hasAttribute('data-stage-scroll-top')
 				? 0
@@ -369,14 +373,17 @@ export class VirtualScrollController {
 	}
 
 	private scrollElementIntoView(element: HTMLElement, center = false, animated = false) {
-		const targetY = this.getElementScrollTop(element, center);
+		// Split poses and authored anchors share the centre of the reading region.
+		const split = element.hasAttribute('data-spatial-split-section');
+		const requestedY = this.getElementScrollTop(element, center || split);
+		const targetY = animated ? Math.min(requestedY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight)) : requestedY;
 
 		this.cancelAnchorScroll();
 		if (animated) {
 			this.anchorNavigationTargetId = element.id;
 			window.dispatchEvent(
 				new CustomEvent(STAGE_ANCHOR_NAVIGATION_EVENT, {
-					detail: { targetId: element.id }
+					detail: { targetId: element.id, targetY }
 				})
 			);
 		}

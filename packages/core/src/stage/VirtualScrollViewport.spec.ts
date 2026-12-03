@@ -112,3 +112,20 @@ test('ordinary detail content retains the full-window anchor and focus rules', (
 	expect(scrollTo).toHaveBeenLastCalledWith({ top: 850, behavior: 'instant' });
 	controller.destroy();
 });
+
+
+test('split fragments centre their section in the unobstructed reading region', () => {
+	const { controller, container, region, scrollTo } = fixture();
+	const target = new TestElement(500, 600);
+	target.attributes.add('data-spatial-split-section');
+	target.scrollMarginTop = '150px';
+	container.children.set('#feature', target);
+	const token = {};
+	controller.beginNavigation(token);
+	controller.restoreTarget({ hash: '#feature' }, token);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 675, behavior: 'instant' });
+	target.region = region;
+	controller.restoreTarget({ hash: '#feature' }, token);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 689, behavior: 'instant' });
+	controller.destroy();
+});

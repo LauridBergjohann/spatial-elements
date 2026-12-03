@@ -20,6 +20,8 @@ export interface DetailSectionFrame {
 	readingHeight: number;
 	/** Layout/restoration notifications never resume a manually owned view. */
 	scrollIntent: number;
+	/** One direct camera leg while the document animates to an anchor. */
+	navigation?: { token: number; fromY: number; toY: number };
 	anchors: { id: string; scrollY: number; view?: SpatialSectionView }[];
 	modelArea?: HTMLElement;
 	modelFrame?: { left: number; top: number; width: number; height: number };

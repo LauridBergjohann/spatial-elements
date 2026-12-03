@@ -7,10 +7,13 @@ const pose = (distance: number) => ({ target: new Vector3(distance, 0, 0), direc
 const anchors = [0, 1000, 3000, 3200].map((scrollY, i) => ({ scrollY, pose: pose(i + 1) }));
 const frame = (scrollY: number, scrollIntent = 0): DetailSectionFrame => ({ scrollY, nativeScrollY: scrollY, scrollIntent, activeId: 'test', readingHeight: 800, anchors: [] });
 
-test('scroll position determines reversible transitions with stable reading intervals and an exact last pose', () => {
+test('scroll position determines reversible transitions with continuous centre-to-centre travel and an exact last pose', () => {
 	const timeline = new DetailSectionTimeline();
 	const at = (y: number) => timeline.sample(frame(y), anchors, pose(1), 0)!.pose;
-	expect(at(1500).distance).toBe(2);
+	expect(at(1500).distance).toBeGreaterThan(2);
+	expect(at(1500).distance).toBeLessThan(3);
+	expect(at(1000).distance).toBe(2);
+	expect(at(1001).distance).toBeGreaterThan(2);
 	const midpoint = at(900);
 	expect(midpoint.distance).toBeGreaterThan(1);
 	expect(midpoint.distance).toBeLessThan(2);
@@ -48,4 +51,27 @@ test('frame rate and event count cannot move the manual origin; a new manipulati
 	expect(t.sample(frame(2301, 2), anchors, pose(0.8), 0)!.pose.distance).toBeCloseTo(0.8, 2);
 	expect(t.sample(frame(3200, 3), anchors, pose(0.8), 0)!.pose.distance).toBe(4);
 	expect(t.sample(frame(3200, 3), anchors, pose(0.8), 0)!.pose.distance).toBe(4);
+});
+
+
+test('anchor navigation skips intermediate poses and starts at the visible manual pose', () => {
+	const timeline = new DetailSectionTimeline();
+	const visible = pose(0.5);
+	timeline.takeManual(0);
+	const navigation = { token: 1, fromY: 0, toY: 3200 };
+	const at = (y: number) => timeline.sample({ ...frame(y, 1), navigation }, anchors, visible, 1)!;
+	expect(at(0).pose).toEqual(visible);
+	expect(at(1600).pose).toEqual(interpolateDetailPose(visible, pose(4), 0.5));
+	expect(at(3200).pose.distance).toBe(4);
+	expect(at(3200).uiFocus).toBe(0);
+	expect(timeline.isManual).toBe(false);
+	expect(timeline.sample(frame(3200, 1), anchors, pose(4), 0)!.pose.distance).toBe(4);
+});
+
+test('interrupting an anchor leg preserves its visible pose and resumes with the next scroll', () => {
+	const timeline = new DetailSectionTimeline();
+	const halfway = timeline.sample({ ...frame(1600, 1), navigation: { token: 1, fromY: 0, toY: 3200 } }, anchors, pose(1), 0)!;
+	const cancelled = timeline.sample(frame(1600, 1), anchors, halfway.pose, 0)!;
+	expect(cancelled.pose).toEqual(halfway.pose);
+	expect(timeline.sample(frame(3000, 2), anchors, halfway.pose, 0)!.pose.distance).toBeCloseTo(3);
 });

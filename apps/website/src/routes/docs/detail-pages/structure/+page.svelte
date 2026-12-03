@@ -138,8 +138,11 @@
 			</p>
 			<CodeBlock {...examples[2]} highlighted={data.highlights[2]} />
 			<p>
-				<code>id</code> is a unique lowercase anchor, <code>title</code> labels the section and
-				menu, <code>contentSide</code> is left or right (default right), <code>view</code> is a
+				<code>id</code> is a unique lowercase anchor, <code>title</code> labels the section and menu
+				at <code>headingLevel={2}</code> (the default). Use level 3 for subfeatures; only h2
+				sections appear in the submenu. <code>contentSide</code> is left or right (default right),
+				<code>view</code>
+				is a
 				<a href="/docs/reference/types/#spatial-section-view"><code>SpatialSectionView</code></a>,
 				and the children snippet accepts arbitrary content.
 			</p>
@@ -156,9 +159,10 @@
 				Media can change the section height; content is never put into an additional text scroller.
 			</p>
 			<p>
-				The shared reading focus line selects one active section. Camera travel occupies at most 320
-				pixels before each view anchor, leaving long sections stable. Scroll position controls
-				progress in both directions. Ordinary sections restore the overview. No DOM focus is moved.
+				The model reaches each pose when its split section is centred in the reading region.
+				Scrolling onward immediately moves towards the next pose; after the last split section, the
+				pose stays in place. Ordinary sections do not reset it. Anchor links animate directly from
+				the visible pose to their destination, skipping intermediate poses. No DOM focus is moved.
 			</p>
 			<p>
 				Manual movement takes over immediately and persists when input ends. Only a changed document

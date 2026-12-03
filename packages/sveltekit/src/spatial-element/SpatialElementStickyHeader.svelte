@@ -1,4 +1,10 @@
 <script lang="ts">
+	import { getContext } from 'svelte';
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { getPanelFocusProgress, getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
+	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	const zoomFocus = $derived(stage?.getZoomUiFocus?.() ?? 0);
+	const zoomProgress = $derived(getPanelFocusProgress(zoomFocus));
 	import { getSharedPanelBoxShadow } from '@spatial-elements/core/stage/panelShadow';
 	import { useSpatialTheme } from './brandContext.js';
 	const readTheme = useSpatialTheme();
@@ -31,6 +37,9 @@
 
 <header
 	class="spatial-element-sticky-header"
+	style:--sticky-zoom-progress={zoomProgress}
+	style:opacity={getPanelFocusOpacity(zoomFocus)}
+	data-zoom-hidden={zoomProgress > 0.98 || undefined}
 	style:--spatial-docked-default-shadow={shadow}
 	data-spatial-element-sticky-header
 	data-spatial-element-handoff-header
@@ -132,6 +141,9 @@
 
 	<div
 		class="spatial-element-sticky-tabs"
+		style:--sticky-zoom-progress={zoomProgress}
+		style:--sticky-zoom-opacity={getPanelFocusOpacity(zoomFocus)}
+		data-zoom-hidden={zoomProgress > 0.98 || undefined}
 		style:--spatial-docked-default-shadow={shadow}
 		data-spatial-element-sticky-tabs
 		data-catalog-transition-dom="enter"
@@ -143,6 +155,18 @@
 </header>
 
 <style>
+	/* Animate the fixed children separately so their viewport containing block stays intact. */
+	.sticky-header-layout, .sticky-header-summary-surface,
+	.spatial-element-sticky-header::before, .spatial-element-sticky-header::after,
+	.spatial-element-sticky-tabs {
+		translate: 0 calc(-120px * var(--sticky-zoom-progress, 0));
+		filter: blur(calc(7px * var(--sticky-zoom-progress, 0)));
+	}
+	.spatial-element-sticky-tabs[data-zoom-hidden],
+	.spatial-element-sticky-tabs[data-zoom-hidden] :global(*),
+	.spatial-element-sticky-header[data-zoom-hidden],
+	.spatial-element-sticky-header[data-zoom-hidden] :global(*) { pointer-events: none !important; visibility: hidden !important; }
+
 	.sticky-header-summary-surface {
 		position: absolute;
 		inset: 0 88px 0 0;
@@ -273,7 +297,7 @@
 	}
 
 	.spatial-element-sticky-tabs:global([data-active]) {
-		opacity: 1;
+		opacity: var(--sticky-zoom-opacity, 1);
 		visibility: visible;
 		pointer-events: auto;
 	}

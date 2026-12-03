@@ -487,7 +487,7 @@ export class StageExperience {
 		const frame = this.readDetailSections?.();
 		if (!frame || !this.controls || !this.initialViewCaptured || this.catalogHandoff || this.spatialCapture) return;
 		const reference = this.controls.maxDistance;
-		const key = JSON.stringify([frame.scrollY, frame.scrollIntent, frame.anchors, reference]);
+		const key = JSON.stringify([frame.scrollY, frame.scrollIntent, frame.anchors, frame.navigation, reference]);
 		if (!this.detailTimeline.isManual && key === this.sectionSampleKey) return;
 		const visible = { target: this.controls.target.clone(), direction: this.camera.position.clone().sub(this.controls.target).normalize(), distance: this.getEffectiveCameraDistance() / reference };
 		const sample = this.detailTimeline.sample(frame, frame.anchors.map(anchor => ({ scrollY: anchor.scrollY, pose: this.sectionPose(anchor.view) })), visible, this.panelUiFocus);
@@ -2236,6 +2236,9 @@ export class StageExperience {
 		const minimap = this.minimaps.values().next().value as StageMinimapState | undefined;
 		return {
 			overlayCapturePasses: this.pipeline.minimapOverlayCapturePasses,
+			modelScale: minimap?.displayModel.scale.x ?? 0,
+			viewportRingVisible: minimap?.overlayRing.visible ?? false,
+			viewportRingOpacity: minimap?.overlayRing.material.opacity ?? 0,
 			depthNear: minimap?.screenCamera.near ?? 0,
 			depthFar: minimap?.screenCamera.far ?? 0,
 			viewportRingInForeground: minimap ? !minimap.overlayRing.material.depthTest : false

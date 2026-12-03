@@ -729,7 +729,7 @@ export class MinimapController {
 			2
 		);
 		const baseScale = getMinimapModelFitScale(panelWidth, panelHeight, minimap.modelRadius,
-			minimap.options, presentationScale);
+			minimap.options, THREE.MathUtils.lerp(presentationScale, 1, THREE.MathUtils.clamp(focus, 0, 1)));
 		const hoverModelScale = THREE.MathUtils.lerp(
 			minimap.options.hoverModelScale,
 			minimap.options.expandedHoverModelScale,
@@ -759,7 +759,7 @@ export class MinimapController {
 				baseQuaternion,
 				minimap.dockedQuaternion,
 				THREE.MathUtils.clamp(
-					this.ports.target(minimap.panelIndex)?.getMinimapDockProgress?.() ?? 0,
+					(this.ports.target(minimap.panelIndex)?.getMinimapDockProgress?.() ?? 0) * (1 - THREE.MathUtils.clamp(focus, 0, 1)),
 					0,
 					1
 				)
@@ -1071,7 +1071,7 @@ export class MinimapController {
 		);
 		const ringOpacity =
 			THREE.MathUtils.lerp(1, overlayFade, overlayProgress) *
-			surfaceOpacity *
+			THREE.MathUtils.lerp(surfaceOpacity, 1, overlayProgress) *
 			transitionOpacity;
 		const ringInForeground = overlayProgress > 0.001;
 		minimap.overlayRing.material = ringInForeground

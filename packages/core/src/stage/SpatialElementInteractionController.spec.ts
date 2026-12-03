@@ -180,15 +180,14 @@ test('fullscreen background input bypasses picking, disables hover and retains S
 	owner.dispose();
 });
 
-test('outline fades with the interface and remains absent in the split viewer', () => {
+test('detail interaction keeps the hover outline absent at every zoom level', () => {
 	const { owner, ports } = fixture();
 	const geometry = ports.readGeometry();
 	const detail = { media: 'minimap' as const, split: false, paneHidden: false, paneLeft: 60, uiFocus: 0 };
 	ports.readGeometry = () => ({ ...geometry, detail });
-	expect(owner.outlineOpacity).toBe(1);
+	expect(owner.outlineOpacity).toBe(0);
 	detail.uiFocus = 0.5;
-	expect(owner.outlineOpacity).toBeGreaterThan(0);
-	expect(owner.outlineOpacity).toBeLessThan(1);
+	expect(owner.outlineOpacity).toBe(0);
 	detail.uiFocus = 1;
 	expect(owner.outlineOpacity).toBe(0);
 	detail.uiFocus = 0;

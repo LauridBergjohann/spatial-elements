@@ -3,30 +3,34 @@
 	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext, type SpatialSectionView } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import { SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, type SpatialElementSectionRegistry } from '@spatial-elements/core/spatial-element/spatialElementSectionRegistry';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
-	import { getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
+	import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusBlur } from '@spatial-elements/core/stage/panelFocusMath';
 	interface Props {
 		/** Stable lowercase anchor, unique within this SpatialElementPage. */
 		id: string;
 		/** Accessible section name and navigation label. */
 		title: string;
 		contentSide?: 'left' | 'right';
+		/** Only level 2 appears in the detail submenu. Match the heading in children. */
+		headingLevel?: 2 | 3 | 4 | 5 | 6;
 		view: SpatialSectionView;
 		/** Unrestricted HTML/Svelte content, kept in normal document flow. */
 		children: Snippet;
 	}
-	let { id, title, contentSide = 'right', view, children }: Props = $props();
+	let { id, title, contentSide = 'right', headingLevel = 2, view, children }: Props = $props();
 	const context = getContext<SpatialSplitContext | undefined>(SPATIAL_SPLIT_CONTEXT);
 	if (!context) throw new Error('SpatialSplitSection requires a SpatialElementPage parent.');
 	const registry = getContext<SpatialElementSectionRegistry>(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY);
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
-	const registration = untrack(() => registry.register({ id, title }));
-	$effect(() => registration.update({ id, title }));
+	const registration = untrack(() => registry.register({ id, title, headingLevel }));
+	$effect(() => registration.update({ id, title, headingLevel }));
 	onDestroy(() => registration.unregister());
 	let element = $state<HTMLElement>();
 	let modelArea = $state<HTMLDivElement>();
 	const split = $derived(context.composition() === 'split');
 	const active = $derived(context.activeId() === id);
-	const opacity = $derived(split ? 1 : getPanelFocusOpacity(stage?.getZoomUiFocus?.() ?? 0));
+	const focus = $derived(split ? 0 : stage?.getZoomUiFocus?.() ?? 0);
+	const progress = $derived(getPanelFocusProgress(focus));
+	const opacity = $derived(getPanelFocusOpacity(focus));
 	$effect(() => {
 		// Re-register metadata updates; stale cleanup cannot remove another section.
 		id; JSON.stringify(view);
@@ -43,7 +47,9 @@
 		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
 	</div>
 	<div class="spatial-split-content" data-stage-dom-content data-spatial-split-content
-		style:opacity={opacity} style:visibility={opacity < 0.01 ? 'hidden' : 'visible'}>
+		style:opacity={opacity} style:filter={progress ? 'blur(' + getPanelFocusBlur(focus, { width: 440, height: 500 }) + 'px)' : undefined}
+		style:transform={progress ? 'perspective(1000px) translateX(' + (contentSide === 'left' ? -1 : 1) * 100 * progress + 'px) translateZ(' + 360 * progress + 'px)' : undefined}
+		style:visibility={opacity < 0.01 ? 'hidden' : 'visible'}>
 		{@render children()}
 	</div>
 </section>

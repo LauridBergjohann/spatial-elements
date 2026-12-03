@@ -643,7 +643,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A single line in the spatial-element-summary feature list.',
 		declaration:
-			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n}',
+			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional detail anchor or link explaining this feature. */\n\thref?: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -654,6 +654,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-element-feature-href',
+						type: 'string',
+						optional: true,
+						description: 'Optional detail anchor or link explaining this feature.'
 					},
 					{
 						name: 'marker',
@@ -3826,7 +3833,7 @@ export const reference: ReferenceEntry[] = [
 						type: 'Snippet',
 						optional: true,
 						description:
-							'Detail sections; Section components automatically populate the tab navigation.'
+							'Detail sections; sections with headingLevel 2 populate the tab navigation.'
 					}
 				]
 			}
@@ -3995,6 +4002,14 @@ export const reference: ReferenceEntry[] = [
 						type: "'left' | 'right'",
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'headingLevel',
+						id: 'spatial-split-section-heading-level',
+						type: '2 | 3 | 4 | 5 | 6',
+						optional: true,
+						description:
+							'Only level 2 appears in the detail submenu. Match the heading in children.'
 					},
 					{
 						name: 'view',

@@ -1278,7 +1278,7 @@ export class SpatialElementInteractionController {
 	}
 	get outlineOpacity() {
 		const detail = this.ports.readGeometry().detail;
-		return this.fullscreen || detail?.split ? 0 : getPanelFocusOpacity(detail?.uiFocus ?? 0);
+		return this.fullscreen || detail ? 0 : 1;
 	}
 	get controls() {
 		return this._controls;

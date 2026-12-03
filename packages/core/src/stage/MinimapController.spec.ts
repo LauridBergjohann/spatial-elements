@@ -61,7 +61,7 @@ test('minimap uses the independent Low representation and disposes local targets
 		panelCamera,
 		panelScene: new THREE.Scene(),
 		panel: () => panel,
-		target: () => undefined,
+		target: () => ({ getSurfaceOpacity: () => 0 }) as StagePanelTarget,
 		spatialElement: () => ({
 			model: high,
 			low,
@@ -105,6 +105,7 @@ test('minimap uses the independent Low representation and disposes local targets
 	const foregroundVersion = view.ringForegroundMaterial.version;
 	owner.updateMinimapOverlayVisibility(view);
 	expect(view.overlayRing.material).toBe(view.ringForegroundMaterial);
+	expect(view.overlayRing.material.opacity).toBe(1);
 	view.overlayProgress = 0;
 	owner.updateMinimapOverlayVisibility(view);
 	expect(view.overlayRing.material).toBe(view.ringRestMaterial);
@@ -150,4 +151,29 @@ test('minimap uses the independent Low representation and disposes local targets
 	capture.dispose();
 	lowMesh.geometry.dispose();
 	lowMesh.material.dispose();
+});
+
+
+test('zoom removes dock magnification and dock orientation from the minimap', () => {
+	let docked = false;
+	const model = new THREE.Group();
+	const camera = new THREE.PerspectiveCamera();
+	camera.rotation.y = 0.5;
+	camera.updateMatrixWorld();
+	const owner = new MinimapController({
+		camera,
+		frame: () => ({ hovering: false, interacting: false, scrolling: false }),
+		target: () => ({ getMinimapModelScale: () => docked ? 2 : 1, getMinimapDockProgress: () => docked ? 1 : 0 }),
+		spatialElement: () => ({ model })
+	} as unknown as MinimapPorts);
+	const view = { panelIndex: 0, displayModel: new THREE.Group(), modelRadius: 1,
+		pointerReveal: 0, restQuaternion: new THREE.Quaternion(), dockedQuaternion: new THREE.Quaternion(),
+		options: { inset: 8, modelScale: 1, hoverModelScale: 1, expandedHoverModelScale: 1 }
+	} as unknown as StageMinimapState;
+	owner.updateMinimapDisplayModel(view, 240, 240, 1);
+	const heroScale = view.displayModel.scale.clone(), heroOrientation = view.displayModel.quaternion.clone();
+	docked = true;
+	owner.updateMinimapDisplayModel(view, 240, 240, 1);
+	expect(view.displayModel.scale).toEqual(heroScale);
+	expect(view.displayModel.quaternion.toArray()).toEqual(heroOrientation.toArray());
 });

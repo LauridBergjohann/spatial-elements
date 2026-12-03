@@ -6,6 +6,8 @@ export const STAGE_ANCHOR_NAVIGATION_END_EVENT = 'stage-anchor-navigation-end';
 
 export interface StageAnchorNavigationDetail {
 	targetId: string;
+	targetY?: number;
+	cancelled?: boolean;
 }
 
 /** Ease-out cubic used by the scroll timeline; the tab indicator shares its duration and curve. */

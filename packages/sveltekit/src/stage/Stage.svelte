@@ -858,6 +858,9 @@
 			getMinimapRenderStats: () =>
 				experience?.getVisualTestMinimapRenderStats() ?? {
 					overlayCapturePasses: 0,
+					modelScale: 0,
+					viewportRingVisible: false,
+					viewportRingOpacity: 0,
 					depthNear: 0,
 					depthFar: 0,
 					viewportRingInForeground: false

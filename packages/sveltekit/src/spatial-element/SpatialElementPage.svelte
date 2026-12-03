@@ -7,7 +7,7 @@
 	import { SpatialElementHeaderFields } from '@spatial-elements/core/spatial-element/SpatialElementHeaderFields';
 	import './headerFields.css';
 	import { detailSectionSegment } from '@spatial-elements/core/stage/DetailSectionTimeline';
-	import { resolveActiveDetailSection, detailSectionFocusLine } from '@spatial-elements/core/spatial-element/activeDetailSection';
+	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
@@ -52,7 +52,7 @@
 		headerDetails?: Snippet;
 		/** Shared header action icon. Use the same snippet as the summary actionIcon. */
 		actionIcon?: Snippet;
-		/** Detail sections; Section components automatically populate the tab navigation. */
+		/** Detail sections; sections with headingLevel 2 populate the tab navigation. */
 		children?: Snippet;
 	}
 	let { spatialElement: element, children, headerDetails, actionIcon }: Props = $props();
@@ -102,16 +102,28 @@
 		composition: () => splitPane ? 'split' : 'flow'
 	});
 	let navigationTargetId: string | undefined;
+	let navigation: DetailSectionFrame['navigation'];
+	let navigationToken = 0;
+	let navigationFinished = false;
+	let navigationModelFrame: DetailSectionFrame['modelFrame'];
 	let scrollSpyFrame = 0;
-	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections]);
+	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections.filter(section => section.headingLevel === 2)]);
 
+	const activeNavigationId = $derived.by(() => {
+		let parent = 'overview';
+		for (const section of sections) {
+			if (section.headingLevel === 2) parent = section.id;
+			if (section.id === activeSectionId) return parent;
+		}
+		return 'overview';
+	});
 	const sectionRegistry = new SpatialElementSectionRegistry((nextSections) => {
 		sections = nextSections;
 	});
 	setContext(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, sectionRegistry);
 
 	$effect(() => {
-		if (!navigationSections.some(({ id }) => id === activeSectionId)) {
+		if (activeSectionId !== 'overview' && !sections.some(({ id }) => id === activeSectionId)) {
 			activeSectionId = SPATIAL_ELEMENT_OVERVIEW_SECTION.id;
 		}
 	});
@@ -154,43 +166,68 @@
 		if (views.has(nextActiveId) && selectedMedia.kind !== 'minimap') selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
 		const y = getStageVisualScrollPosition().scrollY;
 		const maxY = Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight);
-		const focusLine = detailSectionFocusLine(offset, readingBottom);
+		const focusLine = (offset + readingBottom) / 2;
+		if (navigationFinished && navigation && Math.abs(y - navigation.toY) < 1) {
+			navigation = undefined; navigationFinished = false;
+		}
+		const spatialBounds = bounds.filter(bound => views.has(bound.id));
+		const first = spatialBounds[0];
+		// Hold the overview through the introduction, then approach the first feature.
+		const overviewEnd = first ? Math.max(0, first.top + y - readingBottom) : 0;
 		detailFrame = registrations.length ? {
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
-			readingHeight: Math.max(1, readingBottom - offset),
-			anchors: [{ id: 'overview', scrollY: 0 }, ...bounds.map(bound => ({
-				id: bound.id, scrollY: Math.min(maxY, Math.max(0, bound.top + y - focusLine)), view: views.get(bound.id)?.view
+			readingHeight: Math.max(1, readingBottom - offset), navigation,
+			anchors: [{ id: 'overview', scrollY: 0 }, ...(overviewEnd > 0 ? [{ id: 'overview', scrollY: overviewEnd }] : []), ...spatialBounds.map(bound => ({
+				id: bound.id, scrollY: Math.min(maxY, Math.max(0, (bound.top + bound.bottom) / 2 + y - focusLine)), view: views.get(bound.id)?.view
 			}))],
 			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
 		} : undefined;
-		if (detailFrame && !pane) {
-			const segment = detailSectionSegment(detailFrame.anchors, y, detailFrame.readingHeight);
-			const from = views.get(detailFrame.anchors[segment.from].id)?.modelArea;
-			const to = views.get(detailFrame.anchors[segment.to].id)?.modelArea;
-			if (from && to) {
-				const rect = (node: HTMLElement) => {
-					const r = node.getBoundingClientRect();
-					const height = Math.min(r.height, window.innerHeight - offset - 20);
-					return { left: r.left, width: r.width, height, top: Math.max(offset, Math.min(r.top, window.innerHeight - height - 20)) };
-				};
-				const a = rect(from), b = rect(to), t = segment.progress;
-				detailFrame.modelFrame = { left: a.left + (b.left-a.left)*t, top: a.top+(b.top-a.top)*t,
-					width: a.width+(b.width-a.width)*t, height: a.height+(b.height-a.height)*t };
-			}
+		if (detailFrame && !pane && layout) {
+			const mix = (a: NonNullable<DetailSectionFrame['modelFrame']>, b: NonNullable<DetailSectionFrame['modelFrame']>, t: number) => ({
+				left: a.left + (b.left - a.left) * t, top: a.top + (b.top - a.top) * t,
+				width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t
+			});
+			const rectAt = (index: number, atY: number) => {
+				const node = views.get(detailFrame!.anchors[index].id)?.modelArea;
+				if (!node) {
+					const { x: left, y: top, width, height } = layout.mediaFit;
+					return { left, top, width, height };
+				}
+				const r = node.getBoundingClientRect();
+				const height = Math.max(1, Math.min(r.height, window.innerHeight - offset - 20));
+				return { left: r.left, width: r.width, height,
+					top: Math.max(offset, Math.min(r.top + y - atY, window.innerHeight - height - 20)) };
+			};
+			const frameAt = (atY: number) => {
+				const segment = detailSectionSegment(detailFrame!.anchors, atY);
+				return mix(rectAt(segment.from, atY), rectAt(segment.to, atY), segment.progress);
+			};
+			detailFrame.modelFrame = navigation && navigationModelFrame
+				? mix(navigationModelFrame, frameAt(navigation.toY), Math.abs(navigation.toY - navigation.fromY) < 1 ? 1
+					: Math.max(0, Math.min(1, (y - navigation.fromY) / (navigation.toY - navigation.fromY))))
+				: frameAt(y);
 		}
 		if (!frame) stageContext?.refreshDetailSections?.();
 	}
 
-	function handleSectionNavigation(sectionId: string) {
-		if (!navigationSections.some(({ id }) => id === sectionId)) return;
+	function handleSectionNavigation(sectionId: string, targetY?: number) {
+		if (sectionId !== 'overview' && !sections.some(({ id }) => id === sectionId)) return;
+		if (targetY !== undefined) {
+			navigation = { token: ++navigationToken, fromY: getStageVisualScrollPosition().scrollY, toY: targetY };
+			navigationFinished = false;
+			navigationModelFrame = detailFrame?.modelFrame;
+		}
 		activeSectionId = sectionId;
 		navigationTargetId = sectionId;
 		mainElement.toggleAttribute('data-spatial-element-tab-navigation-active', true);
+		updateActiveSection();
 	}
 
-	function completeSectionNavigation(sectionId: string) {
+	function completeSectionNavigation(sectionId: string, cancelled = false) {
 		if (navigationTargetId !== sectionId) return;
 		navigationTargetId = undefined;
+		navigationFinished = true;
+		if (cancelled) navigation = undefined;
 		mainElement.removeAttribute('data-spatial-element-tab-navigation-active');
 		scheduleScrollSpy();
 	}
@@ -221,11 +258,13 @@
 			() => dock.getPresentation().composition
 		);
 		const handleAnchorNavigation = (event: Event) => {
-			handleSectionNavigation((event as CustomEvent<StageAnchorNavigationDetail>).detail.targetId);
+			const detail = (event as CustomEvent<StageAnchorNavigationDetail>).detail;
+			handleSectionNavigation(detail.targetId, detail.targetY);
 		};
 		const handleAnchorNavigationEnd = (event: Event) => {
 			completeSectionNavigation(
-				(event as CustomEvent<StageAnchorNavigationDetail>).detail.targetId
+				(event as CustomEvent<StageAnchorNavigationDetail>).detail.targetId,
+				(event as CustomEvent<StageAnchorNavigationDetail>).detail.cancelled
 			);
 		};
 		window.addEventListener(STAGE_ANCHOR_NAVIGATION_EVENT, handleAnchorNavigation);
@@ -338,7 +377,8 @@
 		</div>
 		</div>
 		<!-- Read after the section snippet has registered its metadata during SSR. -->
-		<SpatialElementTabs bind:tabList {activeSectionId} sections={[SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections]} />
+		<SpatialElementTabs bind:tabList activeSectionId={activeNavigationId}
+			sections={[SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections.filter(section => section.headingLevel === 2)]} />
 	</div>
 	</div>
 	</div>

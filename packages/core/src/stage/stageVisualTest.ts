@@ -10,6 +10,9 @@ export interface StageVisualTestRect {
 
 export interface StageVisualTestMinimapRenderStats {
 	overlayCapturePasses: number;
+	modelScale: number;
+	viewportRingVisible: boolean;
+	viewportRingOpacity: number;
 	depthNear: number;
 	depthFar: number;
 	viewportRingInForeground: boolean;
