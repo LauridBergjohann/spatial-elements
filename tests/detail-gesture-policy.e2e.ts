@@ -93,7 +93,7 @@ for (const width of [430, 700, 1700, 2400]) {
 	});
 }
 
-test('trackpad pinch above the sections zooms through UI and reveals the page top', async ({ page }) => {
+test('trackpad pinch above the sections zooms through UI without moving the document', async ({ page }) => {
 	await page.setViewportSize({ width: 700, height: 900 });
 	await open(page);
 	await page.evaluate(() => scrollTo(0, 160));
@@ -106,7 +106,7 @@ test('trackpad pinch above the sections zooms through UI and reveals the page to
 			clientX: box.x + 20, clientY: box.y + 20 }));
 	});
 	await expect.poll(() => focus(page)).toBeGreaterThan(0.1);
-	await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(initialScroll - 30);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBe(initialScroll);
 	expect(await page.evaluate(() => visualViewport!.scale)).toBe(1);
 });
 

@@ -3,7 +3,7 @@ import type {} from '@spatial-elements/core/stage/stageVisualTest';
 import { resolveZoomLayout } from '../packages/core/src/spatial-element/responsiveLayout';
 
 // Exercise the same viewport gutter as desktop Chrome, including the help corner control.
-test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'], args: process.env.SPATIAL_GPU ? ['--enable-unsafe-webgpu'] : undefined } });
 
 const help = (page: Page) => page.locator('[data-spatial-element-help]');
 const button = (page: Page) => page.getByRole('button', { name: '3D controls', exact: true });
@@ -132,7 +132,9 @@ test('preview settles, transfers its visible pose to dragging and stops after le
 
 test('a quick wheel gesture skips the introduction and help remains usable in close-up', async ({ page }) => {
 	const point = await open(page);
-	await page.mouse.move(point.x, point.y); await page.mouse.wheel(0, -220);
+	await page.mouse.move(point.x, point.y); await page.keyboard.down('Control');
+	await page.mouse.wheel(0, -220);
+	await page.keyboard.up('Control');
 	await page.waitForTimeout(850);
 	await expect(help(page)).not.toBeVisible();
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.9 }));
@@ -190,8 +192,8 @@ test('help surfaces match their DOM in each zoom frame and stay clear of the scr
 			const api = window.__stageVisualTest!;
 			const frame = document.querySelector<HTMLElement>('[data-spatial-control="3D controls"] .spatial-icon-panel')!;
 			const control = document.querySelector<HTMLElement>('.spatial-icon-button[aria-label="3D controls"]')!;
-			const spaceMouseFrame = document.querySelector<HTMLElement>('[data-spatial-control="SpaceMouse"] .spatial-icon-panel')!;
-			const spaceMouseControl = document.querySelector<HTMLElement>('.spatial-icon-button[aria-label="SpaceMouse"]')!;
+			const spaceMouseFrame = document.querySelector<HTMLElement>('[data-spatial-control*="spacemouse" i] .spatial-icon-panel')!;
+			const spaceMouseControl = document.querySelector<HTMLElement>('.spatial-icon-button[aria-label*="spacemouse" i]')!;
 			const popup = document.querySelector<HTMLElement>('[data-spatial-element-help]')!;
 			const popupFrame = popup.querySelector<HTMLElement>('[data-stage-panel-native-content]')!;
 			let maxError = 0, minRightInset = Infinity, minTopInset = Infinity;
@@ -210,14 +212,15 @@ test('help surfaces match their DOM in each zoom frame and stay clear of the scr
 				minTopInset = Math.min(minTopInset, rect.top);
 				if (step === 40) finalInset = inset;
 			}
-			return { maxError, minRightInset, minTopInset, finalInset, gutter: innerWidth - document.documentElement.clientWidth };
+			return { maxError, minRightInset, minTopInset, finalInset, extraControlWidth: spaceMouseControl.getBoundingClientRect().width + 8, gutter: innerWidth - document.documentElement.clientWidth };
 		});
 		expect(metrics.gutter).toBeGreaterThan(0);
 		expect(metrics.maxError).toBeLessThan(0.6);
 		const zoom = resolveZoomLayout({ width, height: 900, scrollbarWidth: metrics.gutter });
 		expect(metrics.minRightInset).toBeGreaterThanOrEqual(zoom.base.available.width - zoom.controls.help.x - zoom.controls.help.width - 0.5);
 		expect(metrics.minTopInset).toBeGreaterThanOrEqual(zoom.controls.help.y - 0.5);
-		expect(metrics.finalInset).toBeCloseTo(zoom.base.available.width - zoom.controls.help.x - zoom.controls.help.width, 0);
+		// The optional SpaceMouse button adds one 40px control and its 8px gap.
+		expect(metrics.finalInset).toBeCloseTo(zoom.base.available.width - zoom.controls.help.x - zoom.controls.help.width + metrics.extraControlWidth, 0);
 		await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.5 }, 1));
 		await page.screenshot({ path: info.outputPath(`aligned-help-${width}.png`) });
 	}
@@ -226,6 +229,7 @@ test('help surfaces match their DOM in each zoom frame and stay clear of the scr
 test.describe('touch help', () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 430, height: 900 } });
 	test('a small hint precedes interaction, the card stays in the viewport, and the first drag works', async ({ page }, info) => {
+		await page.addInitScript(() => Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Android', mobile: true } }));
 		const point = await open(page);
 		await expect(page.locator('[data-spatial-element-touch-hint]')).toBeVisible();
 		await expect(help(page)).not.toBeVisible();

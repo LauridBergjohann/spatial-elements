@@ -1026,6 +1026,13 @@
 		visibility: hidden !important;
 		pointer-events: none !important;
 	}
+	/* Docked document overlays live outside the virtual viewport. Scrolling
+	   fullscreen must not let them cover the persistent viewer controls. */
+	.stage:global([data-stage-fullscreen]) :global([data-stage-fixed-overlay]),
+	.stage:global([data-stage-fullscreen]) :global([data-stage-fixed-overlay] *) {
+		visibility: hidden !important;
+		pointer-events: none !important;
+	}
 
 	.stage-virtual-scroll-spacer {
 		display: none;

@@ -92,7 +92,10 @@
 	setContext(SPATIAL_SPLIT_CONTEXT, {
 		register(read: () => SpatialSplitRegistration) {
 			spatialSections.add(read); scheduleScrollSpy();
-			return () => { spatialSections.delete(read); scheduleScrollSpy(); };
+			const resize = new ResizeObserver(scheduleScrollSpy);
+			resize.observe(read().element);
+			resize.observe(read().modelArea);
+			return () => { resize.disconnect(); spatialSections.delete(read); scheduleScrollSpy(); };
 		},
 		activeId: () => activeSectionId,
 		fallback: () => spatialElement.fallbackImage,
@@ -123,7 +126,9 @@
 	function updateActiveSection(frame?: StageScrollFrame) {
 		if (!mainElement?.isConnected) return;
 		const nativeY = frame?.targetScrollY ?? window.scrollY;
-		if (frame && nativeY !== lastNativeScrollY && frame.inputSource !== 'navigation') scrollIntent++;
+		// Anchor navigation is intentional scrolling; layout restoration uses the
+		// same source marker but has no active navigation target.
+		if (frame && nativeY !== lastNativeScrollY && (frame.inputSource !== 'navigation' || navigationTargetId)) scrollIntent++;
 		lastNativeScrollY = nativeY;
 		const metrics = stageContext?.getLayoutMetrics?.('stable');
 		const layout = metrics ? resolveDetailLayout(metrics) : undefined;

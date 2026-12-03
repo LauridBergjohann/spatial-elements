@@ -439,6 +439,12 @@ test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers, including takeover of back
 	owner.handleTouchEnd(touches([], 'touchend'));
 	const click = { detail: 1, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as MouseEvent;
 	owner.handleClick(click); expect(click.preventDefault).toHaveBeenCalledOnce();
+	vi.mocked(owner.isPointerOccludedByHtml).mockReturnValue(true);
+	owner.handleTouchStart(touches([[4, 20, 30]], 'touchstart'));
+	owner.handleTouchEnd(touches([], 'touchend'));
+	const deliberateClick = { detail: 1, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as MouseEvent;
+	owner.handleClick(deliberateClick);
+	expect(deliberateClick.preventDefault).not.toHaveBeenCalled();
 	owner.dispose();
 });
 

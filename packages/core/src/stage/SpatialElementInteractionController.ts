@@ -550,7 +550,12 @@ export class SpatialElementInteractionController {
 		this.requestRender();
 	}
 	handleTouchStart(event: TouchEvent) {
-		if (this.ports.readGeometry().detail) { this.beginDetailTouch(event); return; }
+		if (this.ports.readGeometry().detail) {
+			// Suppress the old gesture's compatibility click, not a deliberate new
+			// contact on a button after every previous finger has lifted.
+			if (!this.detailTouch && event.touches.length === 1) this.suppressTouchClickUntil = 0;
+			this.beginDetailTouch(event); return;
+		}
 		if (event.touches?.length >= 2 && !this.pinch) {
 			this.cancelledWheelUntil = -Infinity;
 			this.tap = undefined;

@@ -26,13 +26,13 @@ The rail may scroll horizontally or vertically. Revealing the selected item adju
 
 | Context | Free area behavior | Controls |
 | --- | --- | --- |
-| Flow detail, 3D selected | A contact on the model rotates; outside it scrolls the document | Native UI keeps its input |
+| Flow detail, 3D selected | Mouse: free background rotates/pans. One touch: geometry rotates, background scrolls. Two or more touches: model pan/pinch | Native UI keeps single-pointer input |
 | 3XL split, 3D selected | The free area left of the pane controls the model | Rail, menu, pane and player UI take priority |
 | 3XL zoom with hidden pane | The entire free viewport can control the model | Visible 3D controls take priority |
 | Image/video selected | Free areas scroll the document | Native player controls retain playback input |
 | Inside YouTube iframe | The embedded document owns the interaction | Host cannot reliably redirect cross-origin wheel/touch events |
 
-The owner is chosen at gesture start and remains fixed until release. Crossing the pane boundary mid-drag does not switch the gesture from rotation to scroll. There is no transparent event-catching layer over a player.
+Wheel routing is global on detail pages: ordinary wheel scrolls the document and Ctrl+wheel zooms the model, including over HTML and in fullscreen. Pointer ownership is chosen at gesture start and remains fixed until release; touch membership changes start a new phase. Crossing the pane boundary mid-drag does not switch the gesture from rotation to scroll. There is no transparent event-catching layer over a player.
 
 ## Verification and limits
 

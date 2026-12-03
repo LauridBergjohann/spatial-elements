@@ -57,7 +57,7 @@
 	.spatial-split-content :global(img), .spatial-split-content :global(video) { max-width: 100%; height: auto; }
 	@container ps-content (min-width: 720px) {
 		[data-composition='flow'] { grid-template-columns: minmax(0, 1fr) minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))); align-items: center; min-height: min(660px, calc(100svh - 140px)); }
-		[data-composition='flow'][data-content-side='left'] { grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); }
+		[data-composition='flow'][data-content-side='left'] { grid-template-columns: minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))) minmax(0, 1fr); }
 		[data-composition='flow'][data-content-side='left'] .spatial-split-content { grid-column: 1; grid-row: 1; }
 		[data-composition='flow'][data-content-side='left'] .spatial-split-model { grid-column: 2; grid-row: 1; }
 	}

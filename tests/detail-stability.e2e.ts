@@ -24,43 +24,19 @@ test('GPU unavailable: section changes preserve document height and requested sc
 	}
 });
 
-for (const mode of ['immersive', 'fullscreen', '3XL'] as const) test(`trackpad pans the ${mode} stage in both screen axes`, async ({ page }) => {
-	if (mode === '3XL') await page.setViewportSize({ width: 2400, height: 900 });
-	await page.goto('/demo/elements/cube?stage-test=1');
-	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
-	if (mode === 'fullscreen') {
-		await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
-		await expect(page.locator('.stage')).toHaveAttribute('data-stage-fullscreen', '');
-	}
-	if (mode === 'immersive') {
-		const rect = await page.evaluate(() => window.__stageVisualTest!.getModelRect()!);
-		await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
-		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiOpacity)).toBeLessThan(0.001);
-		await page.mouse.move(2, 450);
-	}
-	const result = await page.evaluate(async () => {
-		const api = window.__stageVisualTest!;
-		await api.settle(120);
-		const canvas = document.querySelector('.stage-webgpu-background')!;
-		const send = (deltaX: number, deltaY: number, ctrlKey = false) => canvas.dispatchEvent(new WheelEvent('wheel', {
-			clientX: 2, clientY: innerHeight / 2,
-			deltaX, deltaY, ctrlKey, bubbles: true, cancelable: true
-		}));
-		const before = api.getModelRect()!;
-		const focusBefore = api.getState().focus;
-		send(32, 12);
-		await api.settle(8);
-		const after = api.getModelRect()!;
-		return { before, after, focusBefore, focusAfter: api.getState().focus };
-	});
-	// The pan plane passes through Orbit's target; nearer corners of a 3D box
-	// travel farther on screen. Both axes must move without another dolly.
-	expect(result.before.x - result.after.x).toBeGreaterThan(15);
-	expect(result.before.x - result.after.x).toBeLessThan(100);
-	expect(result.before.y - result.after.y).toBeGreaterThan(10);
-	expect(result.before.y - result.after.y).toBeLessThan(100);
-	expect(result.focusAfter).toBeCloseTo(result.focusBefore, 5);
-	expect(Math.abs(result.after.width / result.before.width - 1)).toBeLessThan(0.03);
+for (const mode of ['immersive', 'fullscreen', '3XL'] as const) test(`ordinary trackpad input scrolls the document in ${mode}`, async ({ page }) => {
+ if (mode === '3XL') await page.setViewportSize({ width: 2400, height: 900 });
+ await page.goto('/demo/layout-pane?stage-test=1');
+ await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
+ if (mode === 'fullscreen') await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
+ if (mode === 'immersive') await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
+ const before = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.live);
+ await page.mouse.move(2, 450);
+ await page.mouse.wheel(32, 120);
+ await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+ const after = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.live);
+ expect(Math.max(...after.map((n, i) => Math.abs(n - before[i])))).toBeLessThan(0.001);
+ if (mode === 'fullscreen') await expect(page.locator('.stage')).toHaveAttribute('data-stage-fullscreen', '');
 });
 
 test('vertical trackpad input scrolls immediately outside a shallow model', async ({ page }) => {
@@ -73,7 +49,7 @@ test('vertical trackpad input scrolls immediately outside a shallow model', asyn
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
 });
 
-test('trackpad pinch and horizontal pan never disable subsequent vertical wheel zoom', async ({ page }) => {
+test('Ctrl alone selects zoom after ordinary horizontal and vertical wheel input', async ({ page }) => {
 	await page.goto('/demo/elements/cube?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
 	const result = await page.evaluate(async () => {
@@ -105,15 +81,15 @@ test('trackpad pinch and horizontal pan never disable subsequent vertical wheel 
 		const overview = api.getState();
 		const rect = api.getModelRect()!;
 		const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true,
-			clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2, deltaY: -20 });
+			clientX: rect.x + rect.width / 2, clientY: rect.y + rect.height / 2, deltaY: -20, ctrlKey: true });
 		canvas.dispatchEvent(wheel);
 		await api.settle(8);
 		return { zoomed, panned, beforePan, afterPan, panFocus, overview, wheelPrevented: wheel.defaultPrevented,
 			beforeWheel: rect, afterWheel: api.getModelRect()! };
 	});
 	expect(result.zoomed.uiOpacity).toBeLessThan(0.001);
-	expect(result.panned).toBe(true);
-	expect(Math.abs(result.afterPan.x - result.beforePan.x)).toBeGreaterThan(10);
+	expect(result.panned).toBe(false);
+	expect(Math.abs(result.afterPan.x - result.beforePan.x)).toBeLessThan(1);
 	expect(result.panFocus).toBeCloseTo(result.zoomed.focus, 5);
 	expect(result.overview.focus).toBeLessThan(0.001);
 	expect(result.overview.uiOpacity).toBeGreaterThan(0.999);
@@ -123,7 +99,7 @@ test('trackpad pinch and horizontal pan never disable subsequent vertical wheel 
 	expect(result.afterWheel.width).toBeGreaterThan(result.beforeWheel.width * 1.001);
 });
 
-for (const native of [true, false]) test(`fresh wheel input replaces document inertia without waiting (${native ? 'native momentum' : 'fallback'})`, async ({ page }) => {
+for (const native of [true, false]) test(`ordinary wheel remains document input regardless of inertia metadata (${native ? 'native momentum' : 'fallback'})`, async ({ page }) => {
 	await page.goto('/demo/elements/cube?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
 	const result = await page.evaluate(async native => {
@@ -146,7 +122,7 @@ for (const native of [true, false]) test(`fresh wheel input replaces document in
 	}, native);
 	expect(result.first).toBe(false);
 	expect(result.tail.every(prevented => !prevented)).toBe(true);
-	expect(result.fresh).toBe(true);
+	expect(result.fresh).toBe(false);
 });
 
 for (const width of [390, 1200, 1920]) test(`minimap docks continuously in both directions at ${width}px`, async ({ page }) => {

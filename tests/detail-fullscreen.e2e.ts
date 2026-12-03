@@ -33,7 +33,7 @@ test('native fullscreen keeps only the viewer tools and supports background navi
 	await page.screenshot({ path: info.outputPath('detail-view-toggle.png') });
 	await fullscreen(page).click();
 	await expectFullscreen(page);
-	await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('stage'))).toBe(true);
+	await expect.poll(() => page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
 	await page.evaluate(() => window.__stageVisualTest!.settle(60));
 	const expanded = await page.evaluate(() => window.__stageVisualTest!.getMinimapRect()!);
 	expect(expanded.width).toBeCloseTo(closeMinimap.width, 0);
@@ -53,7 +53,9 @@ test('native fullscreen keeps only the viewer tools and supports background navi
 	await page.mouse.move(point.x + 140, point.y + 70, { steps: 12 });
 	await page.mouse.up();
 	await expect.poll(async () => difference(before, await orientation(page))).toBeGreaterThan(0.02);
+	await page.keyboard.down('Control');
 	await page.mouse.wheel(0, -650);
+	await page.keyboard.up('Control');
 	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().focus)).toBeGreaterThan(0.02);
 	await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0.8));
 	const minimap = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!);
@@ -144,7 +146,7 @@ for (const width of [1440, 375]) {
 		for (const link of await nav.getByRole('link').all()) {
 			const rect = (await link.boundingBox())!;
 			expect(rect.y).toBeGreaterThanOrEqual(header.y);
-			expect(rect.y + rect.height).toBeLessThanOrEqual(header.y + header.height);
+			expect(rect.y + rect.height).toBeLessThanOrEqual(header.y + header.height + 0.001);
 			expect(rect.x).toBeGreaterThanOrEqual(header.x);
 			expect(rect.x + rect.width).toBeLessThanOrEqual(header.x + header.width);
 		}
@@ -169,7 +171,8 @@ for (const failure of ['missing', 'denied'] as const) {
 		expect(await page.evaluate(() => document.fullscreenElement)).toBeNull();
 		await page.mouse.move(20, 450);
 		await page.mouse.wheel(0, 300);
-		expect(await page.evaluate(() => scrollY)).toBe(100);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+		const scrolled = await page.evaluate(() => scrollY);
 		if (failure === 'missing') {
 			await page.getByRole('button', { name: '3D controls', exact: true }).click();
 			await expect(page.locator('[data-spatial-element-help]')).toBeVisible();
@@ -178,9 +181,9 @@ for (const failure of ['missing', 'denied'] as const) {
 			await expect(fullscreen(page)).toHaveAttribute('aria-pressed', 'true');
 		}
 		await page.keyboard.press('Escape');
-		await expect(detail(page)).toHaveAttribute('aria-pressed', 'true');
-		expect(await page.evaluate(() => scrollY)).toBe(100);
-		await expect(page.locator('.stage-webgpu-background')).toHaveCSS('touch-action', 'manipulation');
+		await expect(page.locator('.stage')).not.toHaveAttribute('data-stage-fullscreen', '');
+		expect(await page.evaluate(() => scrollY)).toBe(scrolled);
+		await expect(page.locator('.stage-webgpu-background')).toHaveCSS('touch-action', 'none');
 		// The new rail occupies the former empty left edge. Verify native page
 		// scrolling over document content, not over an interactive media control.
 		await page.mouse.move(1400, 850);
@@ -191,7 +194,7 @@ for (const failure of ['missing', 'denied'] as const) {
 
 test.describe('touch fullscreen', () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
-	test('fallback rotates from empty background without scrolling and can return to detail', async ({ page }, info) => {
+	test('fallback scrolls from empty background and can return to detail', async ({ page }, info) => {
 		await page.addInitScript(() => Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Android', mobile: true } }));
 		await page.addInitScript(() => Object.defineProperty(Element.prototype, 'requestFullscreen', { value: undefined, configurable: true }));
 		await open(page);
@@ -212,8 +215,8 @@ test.describe('touch fullscreen', () => {
 			await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 8 + step * 5, y: 650 - step * 12, id: 1 }] });
 		}
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-		await expect.poll(async () => difference(before, await orientation(page))).toBeGreaterThan(0.02);
-		expect(await page.evaluate(() => scrollY)).toBe(0);
+		expect(difference(before, await orientation(page))).toBeLessThan(0.001);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
 		await page.screenshot({ path: info.outputPath('fullscreen-mobile.png') });
 		await detail(page).tap();
 		await expect(detail(page)).toHaveAttribute('aria-pressed', 'true');

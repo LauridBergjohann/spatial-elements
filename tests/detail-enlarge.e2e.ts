@@ -12,9 +12,14 @@ async function modelPoint(page: Page) {
 	return { x: (Math.max(0, r.x) + Math.min(viewport.width, r.x + r.width)) / 2,
 		y: (Math.max(0, r.y) + Math.min(viewport.height, r.y + r.height)) / 2 };
 }
+async function zoomWheel(page: Page, delta: number) {
+ await page.keyboard.down('Control');
+ await page.mouse.wheel(0, delta);
+ await page.keyboard.up('Control');
+}
 const state = (page: Page) => page.evaluate(() => window.__stageVisualTest!.getState());
 
-test('shallow zoom releases the wheel immediately outside the geometry', async ({ page }) => {
+test('ordinary wheel scrolls both on and outside geometry', async ({ page }) => {
 	await open(page);
 	const point = await modelPoint(page);
 	const ownership = await page.evaluate(({ x, y }) => {
@@ -25,18 +30,18 @@ test('shallow zoom releases the wheel immediately outside the geometry', async (
 		};
 		return [send(x, y, -12), send(2, 700, 50)];
 	}, point);
-	expect(ownership).toEqual([true, false]);
+	expect(ownership).toEqual([false, false]);
 });
 
 test('wheel zoom-out recenters the model even when the pointer changes sides', async ({ page }) => {
 	await open(page);
 	const initial = await modelPoint(page);
 	await page.mouse.move(initial.x + 30, initial.y);
-	await page.mouse.wheel(0, -700);
+	await zoomWheel(page, -700);
 	await expect.poll(async () => (await state(page)).focus).toBeGreaterThan(0.01);
 	const zoomed = await modelPoint(page);
 	await page.mouse.move(zoomed.x - 30, zoomed.y);
-	await page.mouse.wheel(0, 5000);
+	await zoomWheel(page, 5000);
 	await expect.poll(async () => (await state(page)).focus).toBeLessThan(0.001);
 	await expect.poll(async () => Math.hypot((await modelPoint(page)).x - initial.x, (await modelPoint(page)).y - initial.y)).toBeLessThan(2);
 });
@@ -59,7 +64,7 @@ for (const width of [430, 1700, 2400]) {
 	});
 }
 
-test('3XL scrolling does not reset zoom and wheel input switches areas without an idle delay', async ({ page }) => {
+test('3XL document wheel ownership is independent of pointer position', async ({ page }) => {
 	await page.setViewportSize({ width: 2400, height: 900 });
 	await open(page);
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.2 }));
@@ -76,27 +81,27 @@ test('3XL scrolling does not reset zoom and wheel input switches areas without a
 		};
 		return [dispatch(2100, 40), dispatch(800, -40), dispatch(2100, 40), dispatch(800, 40)];
 	});
-	expect(ownership).toEqual([false, true, false, true]);
+	expect(ownership).toEqual([false, false, false, false]);
 });
 
 test('a real pointer click resets a still-moving wheel zoom without waiting for idle', async ({ page }) => {
 	await open(page);
 	const point = await modelPoint(page);
 	await page.mouse.move(point.x, point.y);
-	await page.mouse.wheel(0, -700);
+	await zoomWheel(page, -700);
 	await page.mouse.click(point.x, point.y);
 	await page.evaluate(() => window.__stageVisualTest!.settle(30));
 	await expect.poll(async () => (await state(page)).focus).toBeLessThan(0.001);
 	await expect.poll(async () => Math.hypot((await modelPoint(page)).x - point.x, (await modelPoint(page)).y - point.y)).toBeLessThan(2);
 });
 
-test('one click completes the reset while the previous wheel burst is still delivering events', async ({ page }) => {
+test('ordinary wheel after a click reset continues scrolling without zooming', async ({ page }) => {
 	await open(page);
 	const initial = await page.evaluate(() => window.__stageVisualTest!.getModelRect()!);
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.3 }));
 	const point = await modelPoint(page);
 	await page.mouse.move(point.x, point.y);
-	await page.mouse.wheel(0, -300);
+	await zoomWheel(page, -300);
 	await page.mouse.click(point.x, point.y);
 	// Physical wheels/trackpads can finish their inertial stream after pointerup.
 	await page.evaluate(({ x, y }) => {
@@ -149,7 +154,7 @@ test('3XL pane corner keeps its distance to the projected control row', async ({
 });
 
 for (const phase of ['partial', 'complete']) {
-	test(`zoom-out during ${phase} panel clearance keeps the empty-background gesture until the 380ms idle boundary`, async ({ page }) => {
+	test(`Ctrl zoom-out during ${phase} panel clearance works on empty background`, async ({ page }) => {
 		await open(page);
 		await page.evaluate(async phase => {
 			const stage = window.__stageVisualTest!;
@@ -170,7 +175,7 @@ for (const phase of ['partial', 'complete']) {
 		const prevented = await page.evaluate(() => {
 			const canvas = document.querySelector('.stage-webgpu-background')!;
 			// Even a fresh burst on the empty stage zooms from the start of fading.
-			const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: 5, clientY: 600, deltaY: 5000 });
+			const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, clientX: 5, clientY: 600, deltaY: 5000, ctrlKey: true });
 			canvas.dispatchEvent(event); return event.defaultPrevented;
 		});
 		expect(prevented).toBe(true);
@@ -182,20 +187,18 @@ for (const phase of ['partial', 'complete']) {
 	});
 }
 
-test.describe('touch enlargement', () => {
-	test.use({ hasTouch: true, isMobile: true, viewport: { width: 430, height: 900 } });
-	test('tap from a scrolled page clears UI and returns to the centered overview', async ({ page }) => {
-		await open(page);
-		await page.evaluate(() => scrollTo(0, 80));
-		await page.evaluate(() => window.__stageVisualTest!.settle(30));
-		const point = await modelPoint(page);
-		await page.touchscreen.tap(point.x, point.y);
-		await expect.poll(async () => (await state(page)).uiOpacity).toBeLessThan(0.001);
-		await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(1);
-		const enlarged = await modelPoint(page);
-		await page.touchscreen.tap(enlarged.x, enlarged.y);
-		await expect.poll(async () => (await state(page)).focus).toBeLessThan(0.001);
-	});
+test.describe('touch contact', () => {
+ test.use({ hasTouch: true, isMobile: true, viewport: { width: 430, height: 900 } });
+ test('a tap does not navigate away from the current reading position', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => scrollTo(0, 80));
+  await page.evaluate(() => window.__stageVisualTest!.settle(30));
+  const y = await page.evaluate(() => scrollY);
+  const point = await modelPoint(page);
+  await page.touchscreen.tap(point.x, point.y);
+  await page.evaluate(() => window.__stageVisualTest!.settle(30));
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+ });
 });
 
 test('stacked sections move down and nearby content and breadcrumbs blur with zoom', async ({ page }) => {
