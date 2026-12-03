@@ -21,8 +21,8 @@
 	<Section
 		section={{
 			id: 'product',
-			title: 'About the product',
-			headline: data.product.title,
+			title: data.element.id === 'zyklop-speed' ? 'Features' : 'About the product',
+			headline: data.element.id === 'zyklop-speed' ? 'Features' : data.product.title,
 			background: { color: 'standard', size: 'standard' }
 		}}
 	>
@@ -41,12 +41,13 @@
 			<SpatialSplitSection
 				id={feature.id}
 				title={feature.title}
+				headingLevel={3}
 				view={feature.view}
 				contentSide={index % 2 === 0 ? 'right' : 'left'}
 			>
 				<div class="zyklop-feature">
 					<div>
-						<h2>{feature.title}</h2>
+						<h3>{feature.title}</h3>
 						<p>{feature.description}</p>
 					</div>
 					<picture>
@@ -58,7 +59,7 @@
 							src={feature.image}
 							width={feature.width}
 							height={feature.height}
-							alt={feature.title + ' - Anwendung der Zyklop Speed'}
+							alt={feature.title + ' - Zyklop Speed in action'}
 							loading="lazy"
 							decoding="async"
 						/>
@@ -156,7 +157,7 @@
 	<Section
 		section={{
 			id: 'demo-notice',
-			title: 'About this demonstration',
+			title: 'About',
 			headline: 'A demonstration, not a shop',
 			background: { color: 'standard', size: 'standard' }
 		}}
@@ -191,7 +192,7 @@
 		gap: 20px;
 		min-width: 0;
 	}
-	.zyklop-feature h2 {
+	.zyklop-feature h3 {
 		margin: 0 0 16px;
 	}
 	.zyklop-feature p {

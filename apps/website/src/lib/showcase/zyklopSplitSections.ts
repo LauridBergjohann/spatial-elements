@@ -5,9 +5,9 @@ import type { SpatialSectionView } from '@spatial-elements/sveltekit';
 export const zyklopSplitSections = [
 	{
 		id: 'zyklop-kugelarretierung',
-		title: 'Kugelarretierung',
+		title: 'Secure hold. Quick release.',
 		description:
-			'Die Kugelarretierung sorgt für sicheren Sitz der Nüsse und des Zubehörs und damit auch für verlässliche Sicherheit während des Verschraubens. Ein kurzer Druck auf den Auslöseknopf und der Wechsel ist in allen definierten Stellungen garantiert.',
+			'The ball lock holds sockets and accessories securely in place while you work. Press the release button to change attachments quickly in any locked head position.',
 		image: '/assets/showcase/zyklop-speed/features/zyklop_kugelarretierung.avif',
 		width: 832,
 		height: 832,
@@ -20,9 +20,9 @@ export const zyklopSplitSections = [
 	},
 	{
 		id: 'zyklop-schnelldreher',
-		title: 'Schnelldreher',
+		title: 'Spin faster. Finish sooner.',
 		description:
-			'Die Zyklop Speed-Knarren sind echte Schnelldreher: Die Schwungmassen-Konstruktion sorgt für die Beschleunigung des Schraubprozesses. Der rotationssymmetrische Aufbau des Kraftform-Griffs und die Freilaufhülse unterstützen das rasante Zwirbeln. Insbesondere dann, wenn durch ein zu leichtgängiges Gewinde die Knarre noch nicht greift.',
+			'The flywheel design accelerates screwdriving. The symmetrical Kraftform handle and free-turning sleeve make fast spinning effortless, even when a loose thread offers too little resistance to engage the ratchet.',
 		image: '/assets/showcase/zyklop-speed/features/zyklop_schnelldreher.avif',
 		width: 832,
 		height: 832,
@@ -35,9 +35,9 @@ export const zyklopSplitSections = [
 	},
 	{
 		id: 'zyklop-schraubendreher',
-		title: 'Schraubendreher',
+		title: 'A screwdriver in a twist.',
 		description:
-			'In der 0°-Position sind die Knarren mit Adapter und Bit wie ein herkömmlicher Schraubendreher einsetzbar.',
+			'Lock the head in the 0° position and add an adapter and bit to use the ratchet like a conventional screwdriver.',
 		image: '/assets/showcase/zyklop-speed/features/zyklop_schraubendreher.webp',
 		width: 416,
 		height: 416,
@@ -50,9 +50,9 @@ export const zyklopSplitSections = [
 	},
 	{
 		id: 'zyklop-frei-schwenkbar',
-		title: 'Frei schwenkbar',
+		title: 'Reach every angle.',
 		description:
-			'Der Knarrenkopf ist frei schwenkbar und kann durch den beidseitig angebrachten Schiebeschalter in jeder Fixierungsposition verriegelt werden. Problemloses Arbeiten mit großem Handfreiraum ist selbst in sehr engen oder schwer zu erreichenden Einbausituationen möglich. Die definierte Fixierung bei 0°, 15° und 90° nach links und rechts garantiert sicheres Arbeiten ohne Verrutschen des Knarrenkopfes.',
+			'The freely swivelling head gives your hand room to move, even in tight or hard-to-reach spaces. A sliding switch on either side locks the head securely at 0°, or at 15° and 90° to the left and right.',
 		image: '/assets/showcase/zyklop-speed/features/zyklop_frei_schwenkbar.avif',
 		width: 832,
 		height: 832,
@@ -65,9 +65,9 @@ export const zyklopSplitSections = [
 	},
 	{
 		id: 'zyklop-umschaltbar',
-		title: 'Umschaltbar',
+		title: 'Reverse in an instant.',
 		description:
-			'Alle Zyklop Speed-Knarren sind über das Rändelrad in jeder Position schnell und leicht für Rechts-/Linksgang umschaltbar. Keine umständliche Handhabung, kein Zeitverlust!',
+			'Switch between clockwise and anticlockwise rotation quickly and easily with the thumbwheel, whatever the head position. Less fiddling, more progress.',
 		image: '/assets/showcase/zyklop-speed/features/zyklop_umschaltbar.avif',
 		width: 832,
 		height: 832,
@@ -80,9 +80,9 @@ export const zyklopSplitSections = [
 	},
 	{
 		id: 'zyklop-niedriger-rueckschwenkwinkel',
-		title: 'Niedriger Rückschwenkwinkel',
+		title: 'Turn in just 5°.',
 		description:
-			'Die mit 72 Zähnen feinverzahnten Umschaltknarren haben einen niedrigen Rückschwenkwinkel von nur 5°. Der kleine Hub ermöglicht schnelles und präzises Arbeiten in allen Einbaulagen.',
+			'The fine 72-tooth mechanism needs a return angle of just 5°. Short strokes make precise, efficient work possible even where space is limited.',
 		image: '/assets/showcase/zyklop-speed/features/zyklop_niedriger_rueckschwenkwinkel.avif',
 		width: 832,
 		height: 832,

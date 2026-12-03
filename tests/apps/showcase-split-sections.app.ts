@@ -324,11 +324,14 @@ test('late long content updates anchors and menu navigation resumes a manual pos
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getDetailPose()?.manual))
 		.toBe(true);
-	await page.locator('[data-spatial-element-tab-list] [href="#' + ids[3] + '"]').click();
+	await page.locator('#' + ids[1] + ' .spatial-split-content').evaluate((node, id) => {
+		const link = document.createElement('a'); link.href = '#' + id; link.textContent = 'Next feature'; node.prepend(link); link.click();
+	}, ids[3]);
 	await expect(page.locator('#' + ids[3])).toHaveAttribute('data-active', 'true');
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getDetailPose()?.manual))
 		.toBe(false);
+	await expect(page.locator('[data-spatial-element-tab-navigation-active]')).toHaveCount(0);
 	await page.evaluate(() => scrollTo(0, 0));
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getDetailPose()?.activeId))
@@ -410,4 +413,100 @@ test('panel drags stay native, background right drag pans and nested wheel scrol
 	expect(forwarded.prevented).toBe(true);
 	expect(forwarded.nested).toBe(0);
 	expect(forwarded.after - forwarded.y).toBe(48);
+});
+
+
+test('h2 navigation and feature links animate directly between distant split poses', async ({ page }) => {
+	test.slow();
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await page.goto(path);
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	await expect(page.locator('[data-spatial-split-section] h3')).toHaveCount(6);
+	const tabs = page.locator('[data-spatial-element-tab-list]');
+	await expect(tabs.locator('a')).toHaveCount(5);
+	await expect(tabs.locator('[href^="#zyklop-"]')).toHaveCount(0);
+	await expect(page.locator('.feature-list a[href^="#zyklop-"]')).toHaveCount(6);
+	await page.locator('.feature-list a[href="#' + ids[0] + '"]').click();
+	await page.waitForTimeout(1000);
+	await expect(tabs.locator('[href="#product"]')).toHaveAttribute('aria-current', 'location');
+	const samples = await page.evaluate(async (id) => {
+		const link = document.createElement('a'); link.href = '#' + id; document.getElementById('zyklop-kugelarretierung')!.append(link);
+		const positions: number[][] = [];
+		const begin = performance.now();
+		const done = new Promise<number[][]>(resolve => {
+			const read = () => {
+				const target = window.__stageVisualTest!.getDetailPose()!.target;
+				if (target) positions.push(target);
+				if (performance.now() - begin < 1000) requestAnimationFrame(read); else resolve(positions);
+			}; read();
+		});
+		link.click(); link.remove(); return done;
+	}, ids[4]);
+	expect(samples.length).toBeGreaterThan(3);
+	const first = samples[0], last = samples.at(-1)!;
+	for (const sample of samples) for (let axis = 0; axis < 3; axis++) {
+		expect(sample[axis]).toBeGreaterThanOrEqual(Math.min(first[axis], last[axis]) - 0.0001);
+		expect(sample[axis]).toBeLessThanOrEqual(Math.max(first[axis], last[axis]) + 0.0001);
+	}
+	await expect(page.locator('#' + ids[4])).toHaveAttribute('data-active', 'true');
+	// The final pose survives ordinary media/about sections.
+	await scrollSection(page, ids[5]);
+	await page.evaluate(() => scrollBy(0, 1000));
+	await page.waitForTimeout(700);
+	const before = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
+	await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+	await page.waitForTimeout(700);
+	const after = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
+	expect(after.target).toEqual(before.target);
+	expect(after.position).toEqual(before.position);
+});
+
+test('split zoom clears chrome and keeps the hero minimap scale and viewport ring', async ({ page }, info) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+	test.slow();
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await page.goto(path);
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const zoom = async () => {
+		await page.mouse.move(900, 600);
+		await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -240, clientX: 900, clientY: 600, cancelable: true })));
+		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus)).toBe(1);
+		await page.waitForTimeout(600);
+	};
+	await zoom();
+	const hero = await page.evaluate(() => window.__stageVisualTest!.getMinimapRenderStats());
+	await scrollSection(page, ids[4]);
+	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus)).toBe(0);
+	await zoom();
+	const split = await page.evaluate(() => window.__stageVisualTest!.getMinimapRenderStats());
+	expect(split.modelScale).toBeCloseTo(hero.modelScale, 4);
+	expect(split.viewportRingVisible).toBe(true);
+	expect(split.viewportRingOpacity).toBeGreaterThan(0.9);
+	const chrome = page.locator('[data-spatial-element-sticky-header]');
+	await expect(chrome).toHaveCSS('opacity', '0');
+	await expect(page.locator('[data-spatial-element-sticky-tabs]')).toHaveCSS('visibility', 'hidden');
+	const panel = page.locator('#' + ids[4] + ' .spatial-split-content');
+	await expect(panel).toHaveCSS('visibility', 'hidden');
+	expect(await panel.evaluate(e => getComputedStyle(e).filter)).not.toBe('none');
+	expect(await panel.evaluate(e => getComputedStyle(e).transform)).not.toBe('none');
+	const mini = await page.evaluate(() => ({ panel: window.__stageVisualTest!.getMinimapRect()!, model: window.__stageVisualTest!.getMinimapModelRect()! }));
+	expect(mini.model.width).toBeLessThan(mini.panel.width);
+	expect(mini.model.height).toBeLessThan(mini.panel.height);
+	await page.screenshot({ path: info.outputPath('split-zoom.png') });
+});
+
+
+test('server HTML contains h2 navigation and all six linked subfeatures without JavaScript', async ({ browser, baseURL }) => {
+	const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+	try {
+		const page = await context.newPage();
+		await page.goto(path);
+		const tabs = page.locator('[data-spatial-element-tab-list]');
+		await expect(tabs.locator('a')).toHaveCount(5);
+		await expect(tabs.locator('[href="#product"]')).toHaveText('Features');
+		await expect(tabs.locator('[href^="#zyklop-"]')).toHaveCount(0);
+		await expect(page.locator('[data-spatial-split-section] h3')).toHaveCount(6);
+		await expect(page.locator('.feature-list a[href^="#zyklop-"]')).toHaveCount(6);
+	} finally { await context.close(); }
 });
