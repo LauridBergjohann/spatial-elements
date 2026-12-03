@@ -102,7 +102,7 @@ test('trackpad pinch above the sections zooms through UI without moving the docu
 	expect(initialScroll).toBeGreaterThan(100);
 	await page.locator('[data-spatial-summary-root]').first().evaluate(node => {
 		const box = node.getBoundingClientRect();
-		node.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -100,
+		node.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: -1000,
 			clientX: box.x + 20, clientY: box.y + 20 }));
 	});
 	await expect.poll(() => focus(page)).toBeGreaterThan(0.1);

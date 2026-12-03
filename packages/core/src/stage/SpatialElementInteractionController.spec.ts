@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
 import { getInteractionGuidance } from './interactionGuidance.js';
 import { getPanelFocusOpacity } from './panelFocusMath.js';
+import { getWheelZoomTargetDistance, normalizeWheelZoomDelta } from './stageMath.js';
 import { SpaceMouseAdapter, type SpaceMouseAdapterOptions } from './SpaceMouseAdapter.js';
 import {
 	SpatialElementInteractionController,
@@ -407,6 +408,81 @@ test('section zoom reference survives separate wheel bursts and pure rotation/pa
 	expect(owner.getUiFocus(1)).toBe(1);
 	owner.setSectionZoomReference(1);
 	expect(owner.getUiFocus(1)).toBe(0);
+	owner.dispose();
+});
+
+test.each([0, 1, 2])('detail Ctrl wheel preserves the former ordinary-wheel gain (deltaMode=%s)', deltaMode => {
+	const { owner } = detailFixture();
+	owner.setCameraDistance(5);
+	for (const deltaY of [-3, 3, -120, 120]) {
+		owner.clearWheelZoom();
+		owner.handleWheel({ ...wheel(80, deltaY), deltaMode, ctrlKey: true } as WheelEvent);
+		const legacy = getWheelZoomTargetDistance(5, normalizeWheelZoomDelta(deltaY, deltaMode, false), 1, 1, 10);
+		expect(owner.wheelZoomTargetDistance).toBeCloseTo(legacy);
+	}
+	owner.dispose();
+});
+
+test.each([10, 4])('SpaceMouse dolly shares UI zoom and orbit focus with the mouse (section distance=%s)', distance => {
+	const { owner, camera, ports } = detailFixture();
+	ports.onManualMovement = vi.fn();
+	owner.setCameraDistance(distance); owner.setSectionZoomReference(distance);
+	const move = (delta: number, target = true) => {
+		camera.updateMatrixWorld(true);
+		const translation = camera.position.clone().sub(owner.controls!.target).normalize().multiplyScalar(delta);
+		const matrix = camera.matrixWorld.clone(); matrix.setPosition(camera.position.clone().add(translation));
+		owner.applySpaceMouseNavigationUpdate({ viewMatrix: matrix.toArray(),
+			...(target ? { target: owner.controls!.target.clone().add(translation).toArray() } : {}) });
+	};
+	move(-distance / 2);
+	expect(owner.getUiFocus(0)).toBeCloseTo(1);
+	expect(owner.controls!.target.length()).toBeCloseTo(0);
+	expect(camera.position.z).toBeCloseTo(distance / 2);
+	move(distance / 2, false); // SDK transactions may omit the target.
+	expect(owner.getUiFocus(1)).toBeCloseTo(0);
+	expect(owner.controls!.target.length()).toBeCloseTo(0);
+	// Start with an ordinary mouse dolly, then reveal UI with SpaceMouse.
+	owner.handleWheel({ ...wheel(80, -1500), ctrlKey: true } as WheelEvent);
+	owner.applyWheelZoom(10);
+	expect(owner.getUiFocus(0)).toBeCloseTo(1);
+	move(distance - owner.getEffectiveCameraDistance());
+	expect(owner.getUiFocus(1)).toBeCloseTo(0);
+	expect(ports.onManualMovement).toHaveBeenCalled();
+	const focusTarget = owner.controls!.target.clone();
+	move(-distance * 3);
+	expect(owner.getEffectiveCameraDistance()).toBeCloseTo(owner.controls!.minDistance);
+	expect(owner.controls!.target.distanceTo(focusTarget)).toBeCloseTo(0);
+	expect(window.scrollTo).not.toHaveBeenCalled();
+	owner.dispose();
+});
+
+test('SpaceMouse pan, rotation and FOV preserve the section-relative zoom contract', () => {
+	const { owner, camera } = detailFixture();
+	owner.setCameraDistance(4); owner.setSectionZoomReference(4);
+	owner.applySpaceMouseNavigationUpdate({ viewMatrix: new THREE.Matrix4().makeTranslation(3, 0, 4).toArray(), target: [3, 0, 0] });
+	expect(owner.getUiFocus(1)).toBe(0);
+	expect(owner.controls!.target.toArray()).toEqual([3, 0, 0]);
+	const position = camera.position.clone();
+	const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 3);
+	owner.applySpaceMouseNavigationUpdate({ viewMatrix: new THREE.Matrix4().compose(position, rotation, new THREE.Vector3(1, 1, 1)).toArray() });
+	expect(owner.getUiFocus(1)).toBeCloseTo(0);
+	expect(camera.position.toArray()).toEqual(position.toArray());
+	const closeFov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(50 / 2)) / 2);
+	owner.applySpaceMouseNavigationUpdate({ fov: closeFov });
+	expect(owner.getUiFocus(0)).toBeCloseTo(1);
+	owner.applySpaceMouseNavigationUpdate({ fov: THREE.MathUtils.degToRad(50) });
+	expect(owner.getUiFocus(1)).toBeCloseTo(0);
+	owner.dispose();
+});
+
+test('SpaceMouse also restores UI after mouse zoom on detail pages without split poses', () => {
+	const { owner, camera } = detailFixture();
+	owner.setCameraDistance(3);
+	expect(owner.getUiFocus(owner.getZoomFocusFactor())).toBeGreaterThan(0.5);
+	owner.applySpaceMouseNavigationUpdate({ viewMatrix: new THREE.Matrix4().makeTranslation(0, 0, 10).toArray(), target: [0, 0, 7] });
+	expect(camera.position.z).toBe(10);
+	expect(owner.controls!.target.z).toBe(0);
+	expect(owner.getUiFocus(owner.getZoomFocusFactor())).toBe(0);
 	owner.dispose();
 });
 

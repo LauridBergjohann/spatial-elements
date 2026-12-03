@@ -2060,11 +2060,14 @@ export class StageExperience {
 			this.controls.minDistance,
 			normalizedZoom
 		);
+		// Detail views use the active focus, including a cursor-centred mouse pan.
+		// Legacy viewers still measure a driver dolly against the product centre.
+		const zoomTarget = this.readDetailInteractionLayout() ? this.controls.target : this.initialControlsTarget;
 		const nextPosition = this.camera.position
 			.clone()
-			.sub(this.initialControlsTarget)
+			.sub(zoomTarget)
 			.setLength(spatialElementDistance)
-			.add(this.initialControlsTarget);
+			.add(zoomTarget);
 		const translation = nextPosition.clone().sub(this.camera.position);
 		const nextTarget = this.controls.target.clone().add(translation);
 		const rotation = new THREE.Quaternion().setFromRotationMatrix(

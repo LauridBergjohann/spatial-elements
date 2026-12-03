@@ -269,7 +269,7 @@ test('direct 3XL entry retains its product minimap and reveals content after add
 	}));
 	await panel.dispatchEvent('wheel', {
 		ctrlKey: true,
-		deltaY: -120,
+		deltaY: -1200,
 		clientX: 1800,
 		clientY: 400,
 		bubbles: true,
@@ -542,7 +542,7 @@ test('split zoom clears chrome and keeps the hero minimap scale and viewport rin
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	const zoom = async () => {
 		await page.mouse.move(900, 600);
-		await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -240, clientX: 900, clientY: 600, cancelable: true })));
+		await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -2400, clientX: 900, clientY: 600, cancelable: true })));
 		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus)).toBe(1);
 		await page.waitForTimeout(600);
 	};
@@ -568,6 +568,42 @@ test('split zoom clears chrome and keeps the hero minimap scale and viewport rin
 	await page.screenshot({ path: info.outputPath('split-zoom.png') });
 });
 
+
+for (const width of [1440, 2456]) test(`SpaceMouse and mouse zoom share UI clearance at ${width}px`, async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU; SpaceMouse transactions are simulated.');
+	test.slow();
+	await page.setViewportSize({ width, height: 1000 });
+	await page.goto(path);
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const focus = () => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus);
+	for (const feature of [undefined, ids[4]]) {
+		if (feature) await scrollSection(page, feature);
+		await expect.poll(focus).toBe(0);
+		const y = await page.evaluate(() => scrollY);
+		await page.evaluate(() => {
+			window.__stageVisualTest!.driveSpaceMouseZoom(0.99, 2);
+			window.__stageVisualTest!.stopSpaceMouse();
+		});
+		await expect.poll(focus).toBe(1);
+		if (width >= 2300) await expect(page.locator('[data-spatial-detail-pane-body]')).toHaveAttribute('inert', '');
+		else if (feature) await expect(page.locator('#' + feature + ' .spatial-split-content')).toHaveCSS('visibility', 'hidden');
+		await page.evaluate(() => {
+			window.__stageVisualTest!.driveSpaceMouseZoom(0, 2);
+			window.__stageVisualTest!.stopSpaceMouse();
+		});
+		await expect.poll(focus).toBeLessThan(0.001);
+		if (feature) await expect(page.locator('#' + feature + ' .spatial-split-content')).toHaveCSS('visibility', 'visible');
+		await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -5000, clientX: 500, clientY: 400, cancelable: true })));
+		await expect.poll(focus).toBe(1);
+		await page.waitForTimeout(500);
+		await page.evaluate(() => {
+			window.__stageVisualTest!.driveSpaceMouseZoom(0, 2);
+			window.__stageVisualTest!.stopSpaceMouse();
+		});
+		await expect.poll(focus).toBeLessThan(0.001);
+		expect(await page.evaluate(() => scrollY)).toBe(y);
+	}
+});
 
 test('server HTML contains h2 navigation and all six linked subfeatures without JavaScript', async ({ browser, baseURL }) => {
 	const context = await browser.newContext({ baseURL, javaScriptEnabled: false });

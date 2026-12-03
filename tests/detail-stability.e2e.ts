@@ -63,7 +63,7 @@ test('Ctrl alone selects zoom after ordinary horizontal and vertical wheel input
 			return event.defaultPrevented;
 		};
 		for (let i = 0; i < 12; i++) {
-			send(i % 2 ? -26 : -24, true);
+			send(i % 2 ? -260 : -240, true);
 			await new Promise(resolve => setTimeout(resolve, 16));
 		}
 		await api.settle(100);
@@ -74,7 +74,7 @@ test('Ctrl alone selects zoom after ordinary horizontal and vertical wheel input
 		const afterPan = api.getModelRect()!;
 		const panFocus = api.getState().focus;
 		for (let i = 0; i < 12; i++) {
-			send(i % 2 ? 30 : 28, true);
+			send(i % 2 ? 300 : 280, true);
 			await new Promise(resolve => setTimeout(resolve, 16));
 		}
 		await api.settle(100);

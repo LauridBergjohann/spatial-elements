@@ -10,3 +10,5 @@ Detail pages now consistently scroll with ordinary wheel input and zoom only wit
 Split poses use cubic easing between section centres, persist through ordinary content and animate directly to linked features. A manually adjusted hero view stays in place until the first split section enters the reading region, then approaches that pose directly. Detail navigation lists h2 sections; nested feature headings and summary links remain addressable. Zoom clears the sticky header, submenu and split content, and restores a consistently sized minimap with a visible viewport ring. Detail geometry keeps the cursor hint without a hover outline.
 
 Split content uses the standard section background in 3XL. Normal section runs close with rounded corners around split sections when inset from the viewport.
+
+Restore ordinary-wheel zoom sensitivity behind Ctrl and couple SpaceMouse dolly to the same section-relative UI zoom as mouse input.

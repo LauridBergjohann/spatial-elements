@@ -394,6 +394,8 @@ export class SpatialElementInteractionController {
 		this.clearZoomReset();
 		this._viewResetActive = false;
 		const previousTargetDistance = this.camera.position.distanceTo(this._controls.target);
+		const previousTarget = this._controls.target.clone();
+		const previousDirection = this.camera.position.clone().sub(previousTarget).normalize();
 
 		if (update.viewMatrix) {
 			this._spaceMouseMatrix.fromArray(update.viewMatrix);
@@ -416,6 +418,20 @@ export class SpatialElementInteractionController {
 
 		if (update.fov !== undefined) {
 			this.camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(update.fov), 1, 179);
+		}
+
+		if (this.ports.readGeometry().detail && (update.viewMatrix || update.target)) {
+			// 3DxWare can dolly camera and target together. Keep the orbit focus at
+			// its depth instead of carrying it along the view axis: the camera pose
+			// stays unchanged, while wheel and SpaceMouse share the same zoom distance.
+			// The mean view axis cancels pure rotation; lateral pan remains untouched.
+			const direction = this.camera.position.clone().sub(this._controls.target).normalize();
+			const axis = previousDirection.add(direction).multiplyScalar(0.5);
+			const dolly = this._controls.target.clone().sub(previousTarget).dot(axis);
+			const distance = this.camera.position.distanceTo(this._controls.target) + dolly;
+			this._controls.target.copy(this.camera.position).addScaledVector(direction, -distance);
+			// A large driver step must stop before crossing the focus plane.
+			if (distance < this._controls.minDistance) this.camera.position.copy(this._controls.target).addScaledVector(direction, this._controls.minDistance);
 		}
 
 		const distance = this.camera.position.distanceTo(this._controls.target);
@@ -715,7 +731,8 @@ export class SpatialElementInteractionController {
 			event.preventDefault();
 			if (event.deltaY !== 0) {
 				this.guidance.interact();
-				this.queueDolly(normalizeWheelZoomDelta(event.deltaY, event.deltaMode, true), event.clientX, event.clientY);
+				// Ctrl selects model zoom here; it must not apply Orbit's 10x pinch gain.
+				this.queueDolly(normalizeWheelZoomDelta(event.deltaY, event.deltaMode, false), event.clientX, event.clientY);
 			}
 			return;
 		}
