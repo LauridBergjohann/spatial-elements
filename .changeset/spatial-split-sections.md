@@ -8,3 +8,5 @@ Add detail-only SpatialSplitSection with shared scroll-position camera views, ar
 Detail pages now consistently scroll with ordinary wheel input and zoom only with Ctrl+wheel, including HTML panels, trackpad pinch and fullscreen. Mouse drags include empty model background; multi-touch uses stable contact membership and rebaselines on contact changes. SpaceMouse navigation no longer scrolls detail pages back to the hero.
 
 Split poses use cubic easing between section centres, persist through ordinary content and animate directly to linked features. A manually adjusted hero view stays in place until the first split section enters the reading region, then approaches that pose directly. Detail navigation lists h2 sections; nested feature headings and summary links remain addressable. Zoom clears the sticky header, submenu and split content, and restores a consistently sized minimap with a visible viewport ring. Detail geometry keeps the cursor hint without a hover outline.
+
+Split content uses the standard section background in 3XL. Normal section runs close with rounded corners around split sections when inset from the viewport.

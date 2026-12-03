@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { getContext, onDestroy, untrack, type Snippet } from 'svelte';
+	import { SECTION_SURFACES, type SectionSurfaceRegistry } from '@page-sections/core';
+	import SectionSurfaceGroup from './SectionSurfaceGroup.svelte';
 	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext, type SpatialSectionView } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import { SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, type SpatialElementSectionRegistry } from '@spatial-elements/core/spatial-element/spatialElementSectionRegistry';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
@@ -22,8 +24,12 @@
 	const registry = getContext<SpatialElementSectionRegistry>(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY);
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const registration = untrack(() => registry.register({ id, title, headingLevel }));
+	// The open model area interrupts the surrounding section surfaces. Register
+	// its place in the shared run so page-sections owns corners, borders and shadows.
+	const surfaces = getContext<SectionSurfaceRegistry | undefined>(SECTION_SURFACES);
+	const surface = surfaces?.register({ color: 'transparent', size: 'standard' });
 	$effect(() => registration.update({ id, title, headingLevel }));
-	onDestroy(() => registration.unregister());
+	onDestroy(() => { registration.unregister(); surface?.unregister(); });
 	let element = $state<HTMLElement>();
 	let modelArea = $state<HTMLDivElement>();
 	const split = $derived(context.composition() === 'split');
@@ -41,7 +47,7 @@
 </script>
 
 <section bind:this={element} {id} aria-label={title} class="spatial-split-section"
-	data-ps-section data-spatial-element-tab-target data-spatial-split-section
+	data-ps-section data-ps-section-surface={surface?.id} data-spatial-element-tab-target data-spatial-split-section
 	data-content-side={contentSide} data-active={active || undefined} data-composition={split ? 'split' : 'flow'}>
 	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
 		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
@@ -50,7 +56,7 @@
 		style:opacity={opacity} style:filter={progress ? 'blur(' + getPanelFocusBlur(focus, { width: 440, height: 500 }) + 'px)' : undefined}
 		style:transform={progress ? 'perspective(1000px) translateX(' + (contentSide === 'left' ? -1 : 1) * 100 * progress + 'px) translateZ(' + 360 * progress + 'px)' : undefined}
 		style:visibility={opacity < 0.01 ? 'hidden' : 'visible'}>
-		{@render children()}
+		<SectionSurfaceGroup>{@render children()}</SectionSurfaceGroup>
 	</div>
 </section>
 
@@ -69,5 +75,5 @@
 	}
 	[data-composition='split'] { display: block; padding-inline: 0; margin-block: 32px; }
 	[data-composition='split'] .spatial-split-model { display: none; }
-	[data-composition='split'] .spatial-split-content { padding: 16px 0; border-radius: 0; background: none; backdrop-filter: none; }
+	[data-composition='split'] .spatial-split-content { padding: 16px var(--ps-grid-gap, 24px); border-radius: 0; background: color-mix(in srgb, var(--ps-section-standard) var(--spatial-pane-tint-opacity, 85%), transparent); backdrop-filter: none; }
 </style>

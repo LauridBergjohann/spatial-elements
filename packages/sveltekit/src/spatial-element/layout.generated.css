@@ -390,6 +390,17 @@
 	.stage [data-spatial-element-root]:not([data-spatial-detail-flow]) .spatial-element-pane-submenu-shell { transition: none; }
 }
 
+/* Split sections break surface runs even inside the inset 3XL reading pane.
+ * Read the shared registry's edge markers; full-bleed sections stay square. */
+@media (min-width: 1537px) {
+	.stage [data-spatial-element-root]:has([data-spatial-split-section]) .content-section[data-section-background-size='standard'] > .ps-section-surface {
+		border-top-left-radius: clamp(0px, calc(var(--ps-shadow-top-clip, 0px) * -100), var(--ps-radius));
+		border-top-right-radius: clamp(0px, calc(var(--ps-shadow-top-clip, 0px) * -100), var(--ps-radius));
+		border-bottom-left-radius: clamp(0px, calc(var(--ps-shadow-bottom-clip, 0px) * -100), var(--ps-radius));
+		border-bottom-right-radius: clamp(0px, calc(var(--ps-shadow-bottom-clip, 0px) * -100), var(--ps-radius));
+	}
+}
+
 .ps-grid-scope {
 	--spatial-grid-columns: var(--ps-grid-columns);
 	--spatial-grid-gap: var(--ps-grid-gap);
