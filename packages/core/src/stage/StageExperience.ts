@@ -490,7 +490,7 @@ export class StageExperience {
 		const key = JSON.stringify([frame.scrollY, frame.scrollIntent, frame.anchors, frame.navigation, reference]);
 		if (!this.detailTimeline.isManual && key === this.sectionSampleKey) return;
 		const visible = { target: this.controls.target.clone(), direction: this.camera.position.clone().sub(this.controls.target).normalize(), distance: this.getEffectiveCameraDistance() / reference };
-		const sample = this.detailTimeline.sample(frame, frame.anchors.map(anchor => ({ scrollY: anchor.scrollY, pose: this.sectionPose(anchor.view) })), visible, this.panelUiFocus);
+		const sample = this.detailTimeline.sample(frame, frame.anchors.map(anchor => ({ scrollY: anchor.scrollY, transitionStart: anchor.transitionStart, pose: this.sectionPose(anchor.view) })), visible, this.panelUiFocus);
 		if (!sample) return;
 		this.sectionSampleKey = key;
 		this.interaction.stopExternalMotion();

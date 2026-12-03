@@ -177,8 +177,9 @@
 		detailFrame = registrations.length ? {
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			readingHeight: Math.max(1, readingBottom - offset), navigation,
-			anchors: [{ id: 'overview', scrollY: 0 }, ...(overviewEnd > 0 ? [{ id: 'overview', scrollY: overviewEnd }] : []), ...spatialBounds.map(bound => ({
-				id: bound.id, scrollY: Math.min(maxY, Math.max(0, (bound.top + bound.bottom) / 2 + y - focusLine)), view: views.get(bound.id)?.view
+			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
+				id: bound.id, scrollY: Math.min(maxY, Math.max(0, (bound.top + bound.bottom) / 2 + y - focusLine)),
+				transitionStart: index === 0 ? overviewEnd : undefined, view: views.get(bound.id)?.view
 			}))],
 			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
 		} : undefined;

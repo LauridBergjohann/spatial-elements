@@ -159,17 +159,20 @@
 				Media can change the section height; content is never put into an additional text scroller.
 			</p>
 			<p>
-				The model reaches each pose when its split section is centred in the reading region.
-				Scrolling onward immediately moves towards the next pose; after the last split section, the
-				pose stays in place. Ordinary sections do not reset it. Anchor links animate directly from
-				the visible pose to their destination, skipping intermediate poses. No DOM focus is moved.
+				The model reaches each pose when its split section is centred in the reading region. Cubic
+				easing slows the movement near each pose without a stationary scroll interval. Scrolling
+				onward immediately moves towards the next pose; after the last split section, the pose stays
+				in place. Ordinary sections do not reset it. Anchor links animate directly from the visible
+				pose to their destination, skipping intermediate poses. No DOM focus is moved.
 			</p>
 			<p>
 				Manual movement takes over immediately and persists when input ends. Only a changed document
-				scroll position resumes the story, starting at that visible manual view. Ctrl + wheel zooms
-				anywhere on the detail page; ordinary wheel always scrolls, including fullscreen. A section
-				close-up keeps its explanation visible. Additional manual zoom uses a persistent relative
-				distance reference to clear UI; scrolling restores the content within 160 pixels.
+				scroll position resumes the story, starting at that visible manual view. In the
+				introduction, the current view stays in place until the first split section enters the
+				reading region, then approaches its pose directly. Ctrl + wheel zooms anywhere on the detail
+				page; ordinary wheel always scrolls, including fullscreen. A section close-up keeps its
+				explanation visible. Additional manual zoom uses a persistent relative distance reference to
+				clear UI; scrolling restores the content within 160 pixels.
 			</p>
 			<p>
 				<a href="/showcase/workbench/zyklop-speed/">Explore all six Zyklop Speed views</a>. Their

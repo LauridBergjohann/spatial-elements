@@ -27,6 +27,78 @@ async function scrollSection(page: Page, id: string, top = 170) {
 	await expect(page.locator('#' + id)).toHaveAttribute('data-active', 'true');
 }
 
+test('manual hero pose holds through the introduction and eases directly into the first split pose', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+	test.slow();
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await page.goto(path);
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
+	// Exercise a long introduction, so the first split is well outside the viewport.
+	await page.locator('#product').evaluate((node) => {
+		node.style.minHeight = '900px';
+	});
+	const read = () => page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
+	await page.waitForTimeout(600);
+	const initial = await read();
+	// Rotate and pan on the unobstructed hero background.
+	await page.mouse.move(100, 300);
+	await page.mouse.down();
+	await page.mouse.move(300, 480, { steps: 10 });
+	await page.mouse.up();
+	await page.mouse.move(100, 300);
+	await page.mouse.down({ button: 'right' });
+	await page.mouse.move(170, 340, { steps: 10 });
+	await page.mouse.up({ button: 'right' });
+	await expect.poll(async () => (await read()).manual).toBe(true);
+	await page.waitForTimeout(600);
+	const manual = await read();
+	expect(manual.position).not.toEqual(initial.position);
+	expect(manual.target).not.toEqual(initial.target);
+	const { start, end } = await page.evaluate((id) => {
+		const section = document.getElementById(id)!.getBoundingClientRect();
+		const root = document.querySelector('[data-spatial-element-root]')!;
+		const offset =
+			Number.parseFloat(
+				getComputedStyle(root).getPropertyValue('--spatial-element-section-scroll-offset')
+			) || 24;
+		return {
+			start: section.top + scrollY - innerHeight,
+			end: (section.top + section.bottom) / 2 + scrollY - (offset + innerHeight) / 2
+		};
+	}, ids[0]);
+	expect(start).toBeGreaterThan(200);
+	const at = async (y: number) => {
+		const top = Math.round(y);
+		await page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
+		await expect.poll(async () => Math.abs((await read()).scrollY - top)).toBeLessThan(0.1);
+		return read();
+	};
+	for (const y of [start / 4, start * 0.75, 0, start - 1]) {
+		const held = await at(y);
+		for (let axis = 0; axis < 3; axis++) {
+			expect(held.position[axis]).toBeCloseTo(manual.position[axis], 5);
+			expect(held.target![axis]).toBeCloseTo(manual.target![axis], 5);
+		}
+	}
+	const samples = [];
+	for (const fraction of [0.25, 0.5, 0.75])
+		samples.push(await at(start + (end - start) * fraction));
+	const destination = await at(end);
+	for (const sample of samples) {
+		const t = (sample.scrollY - start) / (end - start);
+		const progress = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+		for (let axis = 0; axis < 3; axis++) {
+			const expected =
+				manual.target![axis] + (destination.target![axis] - manual.target![axis]) * progress;
+			expect(sample.target![axis]).toBeCloseTo(expected, 4);
+		}
+	}
+});
+
 test('split content stays readable in fallback, both sides, 3XL and short-height flow', async ({
 	page
 }, info) => {
