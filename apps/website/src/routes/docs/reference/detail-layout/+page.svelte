@@ -317,24 +317,20 @@
 				returns without discarding the page's scroll position.
 			</p>
 			<p>
-				Outside 3XL, wheel gestures retain their owner for 500ms after the last event. A gesture
-				that starts scrolling the document continues scrolling even if the model moves under the
-				pointer. At the fitted overview, scrolling down over the model also scrolls the document,
-				unless the same gesture was still zooming out. After immersive zoom has hidden the
-				interface, that gesture also keeps zooming over empty canvas as the interface returns. A
-				shallow zoom yields to scrolling immediately when the pointer leaves the model. Outward
-				wheel zoom returns the model to the fitted center, independently of pointer position. In
-				3XL, the viewer and reading pane are independent: the wheel immediately controls the area
-				under the pointer, and reading never resets zoom.
+				On every detail page, ordinary wheel input scrolls the document. Ctrl + wheel zooms the
+				model over geometry, empty canvas and HTML controls. Trackpad pinch delivered as Ctrl +
+				wheel works without a preceding keypress. The same rules apply in 3XL and fullscreen; there
+				is no geometry, inertia or zoom-level exception. Browser keyboard zoom is unchanged.
 			</p>
 			<p>
-				Touch and trackpad pinch above the content sections zoom the model, including gestures over
-				the media rail and summary. In 3XL this applies to the left-hand viewer. Page pinch
-				magnification is suppressed throughout the shell; keyboard and browser-menu zoom remain
-				available. Outside 3XL, zooming from a scrolled position reveals the page top and clears the
-				interface together on one reversible timeline. The model point under the cursor or pinch
-				midpoint stays anchored while the stage moves, so scrolling does not add a second zoom or
-				pan gesture.
+				Left mouse drag rotates around the current focus; right drag pans, including empty model
+				background. HTML controls retain their pointer gestures. One finger on visible geometry
+				rotates; one finger outside it scrolls. Two or more fingers zoom and pan the model. Zooming
+				and SpaceMouse navigation never scroll a detail page back to its beginning. See <a
+					href="/docs/detail-pages/structure/#split-sections"
+				>
+					split sections
+				</a> for authored close-ups and scroll-controlled transitions.
 			</p>
 			<p>
 				In stacked layouts, sections move down with zoom while nearby sections and breadcrumbs gain

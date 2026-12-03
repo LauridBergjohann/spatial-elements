@@ -887,6 +887,50 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialSectionView',
+		id: 'spatial-section-view',
+		kind: 'type',
+		description: 'Camera angles follow StageCameraSettings; focus uses the fitted world bounds.',
+		declaration:
+			"interface SpatialSectionView extends Pick<StageCameraSettings, 'azimuth' | 'elevation'> {\n\t/** Fractions of the model's post-rotation bounding box: [0.5, 0.5, 0.5] is its centre. */\n\tfocus?: readonly [number, number, number];\n\t/** Magnification relative to the fitted overview. Must be positive. */\n\tzoom?: number;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'focus',
+						id: 'spatial-section-view-focus',
+						type: 'readonly [number, number, number]',
+						optional: true,
+						description:
+							"Fractions of the model's post-rotation bounding box: [0.5, 0.5, 0.5] is its centre."
+					},
+					{
+						name: 'zoom',
+						id: 'spatial-section-view-zoom',
+						type: 'number',
+						optional: true,
+						description: 'Magnification relative to the fitted overview. Must be positive.'
+					},
+					{
+						name: 'azimuth',
+						id: 'spatial-section-view-azimuth',
+						type: 'number',
+						optional: true,
+						description: 'Horizontal viewing angle in degrees. Positive values view from the right.'
+					},
+					{
+						name: 'elevation',
+						id: 'spatial-section-view-elevation',
+						type: 'number',
+						optional: true,
+						description: 'Vertical viewing angle in degrees. Positive values view from above.'
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialCollectionPose',
 		id: 'spatial-collection-pose',
 		kind: 'type',
@@ -3916,6 +3960,55 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Reports the selected occurrence key and original element ID after a selection changes.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialSplitSection',
+		id: 'spatial-split-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialSplitSection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-split-section-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-split-section-title',
+						type: 'string',
+						optional: false,
+						description: 'Accessible section name and navigation label.'
+					},
+					{
+						name: 'contentSide',
+						id: 'spatial-split-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'view',
+						id: 'spatial-split-section-view',
+						type: 'SpatialSectionView',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'children',
+						id: 'spatial-split-section-children',
+						type: 'Snippet',
+						optional: false,
+						description: 'Unrestricted HTML/Svelte content, kept in normal document flow.'
 					}
 				]
 			}

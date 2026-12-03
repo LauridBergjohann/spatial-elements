@@ -7,6 +7,10 @@
 		{
 			language: 'svelte',
 			code: "\u003cscript lang=\"ts\">\n  import { SpatialElementPage, Section } from '@spatial-elements/sveltekit';\n  let { data } = $props();\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSection section={{ id: 'story', title: 'The story', headline: 'A closer look', background: { color: 'standard' } }}>\n    \u003cp>Explain what makes this object useful or interesting.\u003c/p>\n  \u003c/Section>\n  \u003cSection section={{ id: 'materials', title: 'Materials', headline: 'Made to last', background: { color: 'muted' } }}>\n    \u003cp>Add materials, images or other ordinary content.\u003c/p>\n  \u003c/Section>\n\u003c/SpatialElementPage>"
+		},
+		{
+			language: 'svelte',
+			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialSplitSection, type SpatialSectionView } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n  const view = { azimuth: 25, elevation: 45, focus: [0.2, 0.5, 0.5], zoom: 2 } satisfies SpatialSectionView;\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialSplitSection id="head" title="The head" contentSide="right" {view}>\n    \u003ch2>Look closer\u003c/h2>\n    \u003cp>Combine any HTML, images, tables or existing content components here.\u003c/p>\n    \u003ca href="#materials">Continue to materials\u003c/a>\n  \u003c/SpatialSplitSection>\n\u003c/SpatialElementPage>'
 		}
 	];
 </script>
@@ -113,6 +117,59 @@
 			</p>
 			<p>
 				<a href="/showcase/consumer/logitech-brio-500/">Follow the section links on Brio 500 →</a>
+			</p>
+		</div>
+	</Section>
+	<Section
+		section={{
+			id: 'split-sections',
+			title: 'Spatial split sections',
+			headline: 'Connect a detail to its explanation',
+			background: { color: 'standard' }
+		}}
+	>
+		<div class="prose">
+			<p>
+				<a href="/docs/reference/components/#spatial-split-section">
+					<code>SpatialSplitSection</code>
+				</a>
+				belongs inside <code>SpatialElementPage</code>. It registers an anchor and a camera view on
+				the existing stage; it creates no additional renderer or model.
+			</p>
+			<CodeBlock {...examples[2]} highlighted={data.highlights[2]} />
+			<p>
+				<code>id</code> is a unique lowercase anchor, <code>title</code> labels the section and
+				menu, <code>contentSide</code> is left or right (default right), <code>view</code> is a
+				<a href="/docs/reference/types/#spatial-section-view"><code>SpatialSectionView</code></a>,
+				and the children snippet accepts arbitrary content.
+			</p>
+			<p>
+				Angles use the existing camera convention in degrees. <code>focus</code> is a fraction of
+				the post-rotation product bounding box (the centre is [0.5, 0.5, 0.5]). <code>zoom</code> is a
+				positive magnification relative to the fitted overview. These are independent of screen pixels.
+				The global product centre and minimap reference stay unchanged.
+			</p>
+			<p>
+				XS/S stack the model above natural-height content. Wider flow layouts place content on the
+				chosen side. The actual 3XL split composition keeps the model on the left and integrates
+				content into the existing right pane. A short viewport uses the existing flow fallback.
+				Media can change the section height; content is never put into an additional text scroller.
+			</p>
+			<p>
+				The shared reading focus line selects one active section. Camera travel occupies at most 320
+				pixels before each view anchor, leaving long sections stable. Scroll position controls
+				progress in both directions. Ordinary sections restore the overview. No DOM focus is moved.
+			</p>
+			<p>
+				Manual movement takes over immediately and persists when input ends. Only a changed document
+				scroll position resumes the story, starting at that visible manual view. Ctrl + wheel zooms
+				anywhere on the detail page; ordinary wheel always scrolls, including fullscreen. A section
+				close-up keeps its explanation visible. Additional manual zoom uses a persistent relative
+				distance reference to clear UI; scrolling restores the content within 160 pixels.
+			</p>
+			<p>
+				<a href="/showcase/workbench/zyklop-speed/">Explore all six Zyklop Speed views</a>. Their
+				source values live in <code>apps/website/src/lib/showcase/zyklopSplitSections.ts</code>.
 			</p>
 		</div>
 	</Section>

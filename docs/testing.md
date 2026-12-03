@@ -1,5 +1,11 @@
 # Testing
 
+`showcase-split-sections.app.ts` covers fallback content, all six Wera views, both content sides, XS through 3XL and the 480px-high flow fallback. With `SPATIAL_GPU=1` it additionally checks Ctrl+wheel over content without keydown, manual pose retention/resumption, fullscreen document scrolling, scroll boundaries, direct section entry, minimap reference stability and Chromium's touch dispatch pipeline. It also checks late long content, anchor navigation after manual input, native panel drags/context menus, right-button background panning and forwarding from nested scroll containers. The camera diagnostics are available only with the existing `?stage-test=1` gate. The original stage has two canvas surfaces; the test compares its count before/after sections and requires zero canvases inside a split section.
+
+Unit regressions cover wheel modifier routing/delta modes, stable reading intervals, reverse scroll, fast skips, frame-independent manual origins, a separate UI reveal distance, persistent relative zoom and the touch sequence 1 → 2 → 3 → 2 → 1 → 0 including cancellation. Legacy geometry/inertia wheel heuristics remain confined to standalone viewer paths; their previous detail expectations have been replaced by the explicit modifier contract.
+
+Chromium/CDP touch dispatch and synthetic SpaceMouse matrix updates do not replace device testing. Before device acceptance, check physical mouse and trackpad pinch, iOS Safari and Android Chrome (especially a second finger added after native HTML scrolling has started), native fullscreen/Escape, touchcancel/pointercancel, and a real SpaceMouse with its local driver. No SpaceMouse hardware or physical multitouch certification is implied by these automated suites.
+
 - npm run check:ci checks exact Playwright dependency/container alignment.
 - npm run check:release checks the reviewed package versions, lockfile and consumed changesets.
 - npm run check runs the shared layout check, package builds and Svelte/TypeScript checks for all apps.
