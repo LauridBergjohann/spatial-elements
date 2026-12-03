@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { getContext, onMount, setContext } from 'svelte';
+	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitRegistration, type DetailSectionFrame } from '@spatial-elements/core/spatial-element/spatialSplitSection';
+	import type { StageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
 	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
 	import { SpatialElementPaneController } from '@spatial-elements/core/spatial-element/SpatialElementPaneController';
 	import { SpatialElementHeaderFields } from '@spatial-elements/core/spatial-element/SpatialElementHeaderFields';
 	import './headerFields.css';
-	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
+	import { detailSectionSegment } from '@spatial-elements/core/stage/DetailSectionTimeline';
+	import { resolveActiveDetailSection, detailSectionFocusLine } from '@spatial-elements/core/spatial-element/activeDetailSection';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
@@ -82,6 +85,19 @@
 		? `#${brand.panelTheme.tint.toString(16).padStart(6, '0')}`
 		: typeof brand.panelTheme.tint === 'object' ? brand.panelTheme.tint.getStyle()
 			: brand.panelTheme.tint ?? '#ffffff');
+	const spatialSections = new Set<() => SpatialSplitRegistration>();
+	let detailFrame: DetailSectionFrame | undefined;
+	let scrollIntent = 0;
+	let lastNativeScrollY = 0;
+	setContext(SPATIAL_SPLIT_CONTEXT, {
+		register(read: () => SpatialSplitRegistration) {
+			spatialSections.add(read); scheduleScrollSpy();
+			return () => { spatialSections.delete(read); scheduleScrollSpy(); };
+		},
+		activeId: () => activeSectionId,
+		fallback: () => spatialElement.fallbackImage,
+		composition: () => splitPane ? 'split' : 'flow'
+	});
 	let navigationTargetId: string | undefined;
 	let scrollSpyFrame = 0;
 	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections]);
@@ -104,10 +120,15 @@
 		mainElement.querySelector<HTMLElement>('[data-spatial-detail-pane-body] [data-catalog-rich-shared="primary-action"]')?.click();
 	}
 
-	function updateActiveSection() {
-		if (navigationTargetId || !mainElement?.isConnected) return;
+	function updateActiveSection(frame?: StageScrollFrame) {
+		if (!mainElement?.isConnected) return;
+		const nativeY = frame?.targetScrollY ?? window.scrollY;
+		if (frame && nativeY !== lastNativeScrollY && frame.inputSource !== 'navigation') scrollIntent++;
+		lastNativeScrollY = nativeY;
 		const metrics = stageContext?.getLayoutMetrics?.('stable');
-		const pane = metrics ? resolveDetailLayout(metrics).pane : undefined;
+		const layout = metrics ? resolveDetailLayout(metrics) : undefined;
+		const pane = layout?.pane;
+		if (layout) mainElement.style.setProperty('--spatial-split-panel-width', layout.summary.width + 'px');
 		const offset = pane?.body.y ?? (
 			Number.parseFloat(
 				getComputedStyle(mainElement).getPropertyValue('--spatial-element-section-scroll-offset')
@@ -115,14 +136,44 @@
 		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
 		const bounds = sections.flatMap(section => {
 			const rect = document.getElementById(section.id)?.getBoundingClientRect();
-			return rect ? [{ id: section.id, top: rect.top, bottom: rect.bottom }] : [];
+			return rect ? [{ id: section.id, top: paneController?.neutralY(rect.top) ?? rect.top, bottom: paneController?.neutralY(rect.bottom) ?? rect.bottom }] : [];
 		});
 		const scrollOwner = document.scrollingElement ?? document.documentElement;
 		const nextActiveId = resolveActiveDetailSection(bounds, offset, readingBottom,
 			getStageVisualScrollPosition().scrollY,
 			Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight),
 			SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
-		if (nextActiveId !== activeSectionId) activeSectionId = nextActiveId;
+		if (!navigationTargetId && nextActiveId !== activeSectionId) activeSectionId = nextActiveId;
+		const registrations = [...spatialSections].map(read => read());
+		const views = new Map(registrations.map(item => [item.id, item]));
+		if (views.has(nextActiveId) && selectedMedia.kind !== 'minimap') selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
+		const y = getStageVisualScrollPosition().scrollY;
+		const maxY = Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight);
+		const focusLine = detailSectionFocusLine(offset, readingBottom);
+		detailFrame = registrations.length ? {
+			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
+			readingHeight: Math.max(1, readingBottom - offset),
+			anchors: [{ id: 'overview', scrollY: 0 }, ...bounds.map(bound => ({
+				id: bound.id, scrollY: Math.min(maxY, Math.max(0, bound.top + y - focusLine)), view: views.get(bound.id)?.view
+			}))],
+			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
+		} : undefined;
+		if (detailFrame && !pane) {
+			const segment = detailSectionSegment(detailFrame.anchors, y, detailFrame.readingHeight);
+			const from = views.get(detailFrame.anchors[segment.from].id)?.modelArea;
+			const to = views.get(detailFrame.anchors[segment.to].id)?.modelArea;
+			if (from && to) {
+				const rect = (node: HTMLElement) => {
+					const r = node.getBoundingClientRect();
+					const height = Math.min(r.height, window.innerHeight - offset - 20);
+					return { left: r.left, width: r.width, height, top: Math.max(offset, Math.min(r.top, window.innerHeight - height - 20)) };
+				};
+				const a = rect(from), b = rect(to), t = segment.progress;
+				detailFrame.modelFrame = { left: a.left + (b.left-a.left)*t, top: a.top+(b.top-a.top)*t,
+					width: a.width+(b.width-a.width)*t, height: a.height+(b.height-a.height)*t };
+			}
+		}
+		if (!frame) stageContext?.refreshDetailSections?.();
 	}
 
 	function handleSectionNavigation(sectionId: string) {
@@ -140,10 +191,14 @@
 	}
 	function scheduleScrollSpy() {
 		cancelAnimationFrame(scrollSpyFrame);
-		scrollSpyFrame = requestAnimationFrame(updateActiveSection);
+		scrollSpyFrame = requestAnimationFrame(() => updateActiveSection());
 	}
 
 	onMount(() => {
+		lastNativeScrollY = window.scrollY;
+		const unregisterSections = stageContext?.registerDetailSections?.(() => detailFrame);
+		const sectionResize = new ResizeObserver(scheduleScrollSpy);
+		sectionResize.observe(mainElement);
 		const headerFields = new SpatialElementHeaderFields(mainElement);
 		headerFields.start();
         const orderSections = () => sectionRegistry.order([...mainElement.querySelectorAll<HTMLElement>('[data-ps-section]')].map(node => node.id));
@@ -182,6 +237,7 @@
 		return () => {
 			headerFields.destroy();
 			sectionOrder.disconnect();
+			sectionResize.disconnect(); unregisterSections?.(); spatialSections.clear();
 			unregisterMedia?.();
 			paneController?.destroy();
 			cancelAnimationFrame(scrollSpyFrame);
@@ -205,6 +261,7 @@
 	data-spatial-element-root
 	data-spatial-element-id={spatialElement.id}
 	data-brand-id={spatialElement.brandId}
+	data-spatial-split-context={spatialSections.size > 0 || undefined}
 	data-spatial-selected-media={selectedMedia.kind}
 	data-spatial-content-zooming={contentFocus > 0 || undefined}
 	style:--spatial-pane-tint={paneTint}
@@ -286,6 +343,7 @@
 </main>
 
 <style>
+	.spatial-element-main:has(:global([data-spatial-split-section])) { --spatial-detail-content-travel: 0px !important; --spatial-detail-content-fallback-travel: 0px !important; }
 	.spatial-element-main {
 		--spatial-element-section-scroll-offset: 150px;
 		width: 100%;

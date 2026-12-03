@@ -4,6 +4,10 @@ export interface DetailSectionBounds {
 	bottom: number;
 }
 
+export function detailSectionFocusLine(readingTop: number, readingBottom: number) {
+	return readingTop + Math.max(readingBottom - readingTop, 0) * 0.25;
+}
+
 /** Both flow detail and the clipped 3XL pane use the document's scroll clock. */
 export function resolveActiveDetailSection(
 	sections: readonly DetailSectionBounds[],
@@ -13,7 +17,7 @@ export function resolveActiveDetailSection(
 	maxScrollY: number,
 	overviewId = 'overview'
 ) {
-	const activationLine = readingTop + Math.max(readingBottom - readingTop, 0) * 0.25;
+	const activationLine = detailSectionFocusLine(readingTop, readingBottom);
 	let activeId = overviewId;
 	for (const section of sections) {
 		if (section.top > activationLine + 1) break;

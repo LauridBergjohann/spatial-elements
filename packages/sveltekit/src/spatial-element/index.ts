@@ -49,3 +49,6 @@ export { default as ListSection } from './SpatialCardGridSection.svelte';
 /** @deprecated Use SpatialCarouselSection. */
 export { default as CarouselSection } from './SpatialCarouselSection.svelte';
 export type { SpatialCardGridOptions } from './spatialCardGrid.js';
+
+export { default as SpatialSplitSection } from './SpatialSplitSection.svelte';
+export type { SpatialSectionView } from '@spatial-elements/core/spatial-element/spatialSplitSection';

@@ -5,7 +5,9 @@ export class StageFullscreenController {
 	private disposed = false;
 	private restore?: () => void;
 	private returnFocus?: HTMLElement;
-	constructor(private readonly element: HTMLElement, private readonly changed: (active: boolean) => void) {
+	private fullscreenTarget: HTMLElement;
+	constructor(private readonly element: HTMLElement, private readonly changed: (active: boolean) => void, private readonly scrollDocument = () => true) {
+		this.fullscreenTarget = element;
 		document.addEventListener('fullscreenchange', this.fullscreenChanged);
 		window.addEventListener('keydown', this.keydown);
 	}
@@ -16,31 +18,34 @@ export class StageFullscreenController {
 			return;
 		}
 		this.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
-		const scroll = { left: window.scrollX, top: window.scrollY, behavior: 'instant' as const };
-		const roots = [document.documentElement, document.body];
-		const styles = roots.map((root) => [root.style.getPropertyValue('overflow'), root.style.getPropertyPriority('overflow')]);
-		roots.forEach((root) => root.style.setProperty('overflow', 'hidden', 'important'));
-		this.restore = () => {
-			roots.forEach((root, index) => {
-				const [value, priority] = styles[index];
-				if (value) root.style.setProperty('overflow', value, priority);
-				else root.style.removeProperty('overflow');
-			});
-			window.scrollTo(scroll);
-		};
+		if (!this.scrollDocument()) {
+			const scroll = { left: window.scrollX, top: window.scrollY, behavior: 'instant' as const };
+			const roots = [document.documentElement, document.body];
+			const styles = roots.map(root => [root.style.getPropertyValue('overflow'), root.style.getPropertyPriority('overflow')]);
+			roots.forEach(root => root.style.setProperty('overflow', 'hidden', 'important'));
+			this.restore = () => {
+				roots.forEach((root, index) => {
+					const [value, priority] = styles[index];
+					if (value) root.style.setProperty('overflow', value, priority); else root.style.removeProperty('overflow');
+				});
+				window.scrollTo(scroll);
+			};
+		}
 		this.active = true;
 		this.element.setAttribute('data-stage-fullscreen', '');
 		this.changed(true);
+		// Fullscreen the document on detail pages so its native scroll extent remains intact.
+		this.fullscreenTarget = this.scrollDocument() && typeof document.documentElement.requestFullscreen === 'function' ? document.documentElement : this.element;
 		// Call within the click's user activation. Missing/denied APIs retain the
 		// same renderer and controls in the viewport fallback.
 		try {
-			if (!this.element.requestFullscreen || document.fullscreenEnabled === false) return;
-			void this.element.requestFullscreen().then(() => {
+			if (!this.fullscreenTarget.requestFullscreen || document.fullscreenEnabled === false) return;
+			void this.fullscreenTarget.requestFullscreen().then(() => {
 				if (this.disposed || !this.active) {
-					if (document.fullscreenElement === this.element) void document.exitFullscreen().catch(() => {});
+					if (document.fullscreenElement === this.fullscreenTarget) void document.exitFullscreen().catch(() => {});
 					return;
 				}
-				this.native = document.fullscreenElement === this.element;
+				this.native = document.fullscreenElement === this.fullscreenTarget;
 			}).catch(() => { /* Keep the viewport fallback. */ });
 		} catch { /* Older implementations may throw synchronously. */ }
 	}
@@ -52,11 +57,11 @@ export class StageFullscreenController {
 		this.restore?.();
 		this.restore = undefined;
 		this.changed(false);
-		if (document.fullscreenElement === this.element) void document.exitFullscreen().catch(() => {});
+		if (document.fullscreenElement === this.fullscreenTarget) void document.exitFullscreen().catch(() => {});
 		if (!this.disposed && this.returnFocus?.isConnected) this.returnFocus.focus({ preventScroll: true });
 	}
 	private readonly fullscreenChanged = () => {
-		if (document.fullscreenElement === this.element) this.native = true;
+		if (document.fullscreenElement === this.fullscreenTarget) this.native = true;
 		else if (this.native) this.setFullscreen(false);
 	};
 	private readonly keydown = (event: KeyboardEvent) => {

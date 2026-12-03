@@ -87,6 +87,8 @@ export interface StageViewportRegistration {
 }
 
 export interface StageContext {
+	refreshDetailSections?(): void;
+	registerDetailSections?(read: () => import('../spatial-element/spatialSplitSection.js').DetailSectionFrame | undefined): () => void;
 	/** Reactive, detail-only model state. Unavailable during SSR or model preparation. */
 	getModelSequence?(key: string): import('./ModelSequenceController.js').SpatialModelSequenceState | undefined;
 	setModelSequenceStep?(key: string, step: number): boolean;

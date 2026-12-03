@@ -1,0 +1,33 @@
+import type { StageCameraSettings } from '../stage/stageTypes.js';
+
+/** Camera angles follow StageCameraSettings; focus uses the fitted world bounds. */
+export interface SpatialSectionView extends Pick<StageCameraSettings, 'azimuth' | 'elevation'> {
+	/** Fractions of the model's post-rotation bounding box: [0.5, 0.5, 0.5] is its centre. */
+	focus?: readonly [number, number, number];
+	/** Magnification relative to the fitted overview. Must be positive. */
+	zoom?: number;
+}
+export interface SpatialSplitRegistration {
+	id: string;
+	view: SpatialSectionView;
+	element: HTMLElement;
+	modelArea: HTMLElement;
+}
+export interface DetailSectionFrame {
+	activeId: string;
+	scrollY: number;
+	nativeScrollY: number;
+	readingHeight: number;
+	/** Layout/restoration notifications never resume a manually owned view. */
+	scrollIntent: number;
+	anchors: { id: string; scrollY: number; view?: SpatialSectionView }[];
+	modelArea?: HTMLElement;
+	modelFrame?: { left: number; top: number; width: number; height: number };
+}
+export const SPATIAL_SPLIT_CONTEXT = Symbol('spatial-split-section');
+export interface SpatialSplitContext {
+	register(read: () => SpatialSplitRegistration): () => void;
+	activeId(): string | undefined;
+	composition(): 'flow' | 'split';
+	fallback(): string | undefined;
+}

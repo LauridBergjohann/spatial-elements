@@ -163,6 +163,8 @@
 	// The device survives navigation; the destination still needs its own first
 	// submitted frame before its detail and minimap posters can fade away.
 	let isPageReady = $state(false);
+	let readDetailSections: (() => import('@spatial-elements/core/spatial-element/spatialSplitSection').DetailSectionFrame | undefined) | undefined;
+	$effect(() => { experience?.setDetailSectionsReader(() => readDetailSections?.()); });
 	let fullscreen = $state(false);
 	let fullscreenController: StageFullscreenController | undefined;
 	let isFallback = $state(true);
@@ -254,6 +256,12 @@
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
 		getModelSequence: (key) => modelSequenceState.key === key ? modelSequenceState.state : undefined,
 		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
+		refreshDetailSections: () => experience?.refreshDetailSections(),
+		registerDetailSections(read) {
+			const release = () => { if (readDetailSections === read) readDetailSections = undefined; };
+			readDetailSections = read;
+			return release;
+		},
 		registerDetailMedia(read) {
 			const owner = Symbol(); detailMediaOwner = owner; readDetailMedia = read;
 			return () => { if (detailMediaOwner === owner) { detailMediaOwner = undefined; readDetailMedia = undefined; } };
@@ -309,7 +317,7 @@
 		fullscreenController = new StageFullscreenController(stage, (active) => {
 			fullscreen = active;
 			experience?.setFullscreen(active);
-		});
+		}, () => catalog?.view === 'detail');
 		document.documentElement.classList.add('stage-route');
 		document.body.classList.add('stage-route');
 		virtualScroll = new VirtualScrollController(stage, domLayer, virtualScrollSpacer);
@@ -819,6 +827,7 @@
 			captureHeroPresentation: () => experience?.captureHeroPresentation() ?? false,
 			getSpatialCapture: () => experience?.getSpatialCapture() ?? null,
 			getDetailProjection: kind => experience?.getVisualTestDetailProjection(kind) ?? null,
+			getDetailPose: () => experience?.getVisualTestDetailPose(),
 			getOutlinePose: () => experience?.getVisualTestOutlinePose() ?? null,
 			releaseSpatialCapture: () => experience?.releaseSpatialCapture(),
 			registerCatalogEndpoint: (address, element) => catalogEndpoints.register(address, element),

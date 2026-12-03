@@ -3,7 +3,7 @@ export function isStageUiTarget(target: EventTarget | null) {
 	if (!(target instanceof Element)) return false;
 	return Boolean(
 		target.closest(
-			'[data-stage-panel-content], [data-stage-panel-css-surface], [data-stage-panel-fallback], button, a, input, textarea, select, summary'
+			'[data-spatial-split-content], [data-stage-panel-content], [data-stage-panel-css-surface], [data-stage-panel-fallback], button, a, input, textarea, select, summary'
 		)
 	);
 }

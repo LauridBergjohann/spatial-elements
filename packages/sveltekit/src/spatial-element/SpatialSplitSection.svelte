@@ -1,0 +1,67 @@
+<script lang="ts">
+	import { getContext, onDestroy, untrack, type Snippet } from 'svelte';
+	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext, type SpatialSectionView } from '@spatial-elements/core/spatial-element/spatialSplitSection';
+	import { SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, type SpatialElementSectionRegistry } from '@spatial-elements/core/spatial-element/spatialElementSectionRegistry';
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
+	interface Props {
+		/** Stable lowercase anchor, unique within this SpatialElementPage. */
+		id: string;
+		/** Accessible section name and navigation label. */
+		title: string;
+		contentSide?: 'left' | 'right';
+		view: SpatialSectionView;
+		/** Unrestricted HTML/Svelte content, kept in normal document flow. */
+		children: Snippet;
+	}
+	let { id, title, contentSide = 'right', view, children }: Props = $props();
+	const context = getContext<SpatialSplitContext | undefined>(SPATIAL_SPLIT_CONTEXT);
+	if (!context) throw new Error('SpatialSplitSection requires a SpatialElementPage parent.');
+	const registry = getContext<SpatialElementSectionRegistry>(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY);
+	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	const registration = untrack(() => registry.register({ id, title }));
+	$effect(() => registration.update({ id, title }));
+	onDestroy(() => registration.unregister());
+	let element = $state<HTMLElement>();
+	let modelArea = $state<HTMLDivElement>();
+	const split = $derived(context.composition() === 'split');
+	const active = $derived(context.activeId() === id);
+	const opacity = $derived(split ? 1 : getPanelFocusOpacity(stage?.getZoomUiFocus?.() ?? 0));
+	$effect(() => {
+		// Re-register metadata updates; stale cleanup cannot remove another section.
+		id; JSON.stringify(view);
+		if (view.zoom !== undefined && (!Number.isFinite(view.zoom) || view.zoom <= 0)) throw new Error('SpatialSectionView.zoom must be finite and positive.');
+		if (element && modelArea) return context.register(() => ({ id, view, element: element!, modelArea: modelArea! }));
+	});
+
+</script>
+
+<section bind:this={element} {id} aria-label={title} class="spatial-split-section"
+	data-ps-section data-spatial-element-tab-target data-spatial-split-section
+	data-content-side={contentSide} data-active={active || undefined} data-composition={split ? 'split' : 'flow'}>
+	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
+		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
+	</div>
+	<div class="spatial-split-content" data-stage-dom-content data-spatial-split-content
+		style:opacity={opacity} style:visibility={opacity < 0.01 ? 'hidden' : 'visible'}>
+		{@render children()}
+	</div>
+</section>
+
+<style>
+	.spatial-split-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; box-sizing: border-box; padding-inline: 16px; width: 100%; min-width: 0; margin-block: 24px; scroll-margin-top: var(--spatial-element-section-scroll-offset, 150px); pointer-events: none; }
+	.spatial-split-model { min-width: 0; height: clamp(150px, calc(70svh - 120px), 500px); pointer-events: none; }
+	.spatial-split-poster { width: 100%; height: 100%; object-fit: contain; }
+	.spatial-split-content { box-sizing: border-box; min-width: 0; padding: 24px; border-radius: var(--ps-radius, 16px); background: color-mix(in srgb, var(--spatial-pane-tint, #fff) var(--spatial-pane-tint-opacity, 85%), transparent); backdrop-filter: blur(var(--spatial-pane-blur, 8px)); color: var(--ps-body); pointer-events: auto; overflow-wrap: anywhere; outline: 2px solid transparent; outline-offset: -2px; }
+	[data-active] .spatial-split-content { outline-color: color-mix(in srgb, var(--ps-primary, currentColor) 35%, transparent); }
+	.spatial-split-content :global(img), .spatial-split-content :global(video) { max-width: 100%; height: auto; }
+	@container ps-content (min-width: 720px) {
+		[data-composition='flow'] { grid-template-columns: minmax(0, 1fr) minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))); align-items: center; min-height: min(660px, calc(100svh - 140px)); }
+		[data-composition='flow'][data-content-side='left'] { grid-template-columns: minmax(280px, 40%) minmax(0, 1fr); }
+		[data-composition='flow'][data-content-side='left'] .spatial-split-content { grid-column: 1; grid-row: 1; }
+		[data-composition='flow'][data-content-side='left'] .spatial-split-model { grid-column: 2; grid-row: 1; }
+	}
+	[data-composition='split'] { display: block; padding-inline: 0; margin-block: 32px; }
+	[data-composition='split'] .spatial-split-model { display: none; }
+	[data-composition='split'] .spatial-split-content { padding: 16px 0; border-radius: 0; background: none; backdrop-filter: none; }
+</style>
