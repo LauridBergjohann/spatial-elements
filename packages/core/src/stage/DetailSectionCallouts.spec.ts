@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { Box3, Matrix4, Object3D, Vector3 } from 'three';
-import { detailCalloutActivation, detailCalloutLocalPoint, detailCalloutOpacity } from './DetailSectionCallouts.js';
+import { detailCalloutEnvelope, detailCalloutLocalPoint } from './DetailSectionCallouts.js';
 
 test('a feature stays in model space through rotation, translation and scale', () => {
 	const model = new Object3D();
@@ -20,22 +20,39 @@ test('a feature stays in model space through rotation, translation and scale', (
 	expect(captured.applyMatrix4(model.matrixWorld).distanceTo(local.applyMatrix4(model.matrixWorld))).toBeLessThan(1e-10);
 });
 
-test('scroll fading peaks at the reading focus and tapers symmetrically to zero', () => {
-	expect(detailCalloutOpacity(500, 500, 400)).toBe(1);
-	expect(detailCalloutOpacity(100, 500, 400)).toBe(0);
-	expect(detailCalloutOpacity(900, 500, 400)).toBe(0);
-	expect(detailCalloutOpacity(950, 500, 400)).toBe(0);
-	expect(detailCalloutOpacity(300, 500, 400)).toBe(0.5);
-	expect(detailCalloutOpacity(700, 500, 400)).toBe(0.5);
-	expect(detailCalloutOpacity(499, 500, 400)).toBeGreaterThan(0.999);
+const anchors = [0, 600, 1000, 1400, 1800].map((scrollY, i) => ({ id: String(i), scrollY }));
+test('short sections stay clearly highlighted around their pose, with long reversible fades', () => {
+	for (let y = 870; y <= 1130; y += 10) {
+		const state = detailCalloutEnvelope(anchors, y, 1500)!;
+		expect(state.id).toBe('2');
+		expect(state.opacity).toBeGreaterThan(0.5);
+		expect(state.opacity).toBe(detailCalloutEnvelope(anchors, 2000 - y, 1500)!.opacity);
+	}
+	expect(detailCalloutEnvelope(anchors, 1000, 1500)?.opacity).toBe(1);
+	expect(detailCalloutEnvelope(anchors, 950, 1500)?.opacity).toBe(1);
+	expect(detailCalloutEnvelope(anchors, 1050, 1500)?.opacity).toBe(1);
+	// Both fades span 130 px, instead of the previous 80 px cap.
+	expect(detailCalloutEnvelope(anchors, 865, 1500)?.opacity).toBeCloseTo(0.5);
+	expect(detailCalloutEnvelope(anchors, 1135, 1500)?.opacity).toBeCloseTo(0.5);
 });
 
-test('adjacent activation intervals fade through zero instead of overlapping', () => {
-	for (let focus = 0; focus <= 800; focus += 10) {
-		const opacities = [detailCalloutActivation(0, 400, focus), detailCalloutActivation(400, 800, focus)];
-		expect(opacities.filter(opacity => opacity > 0).length).toBeLessThanOrEqual(1);
+test('ownership changes between poses at zero opacity without gaps or overlap', () => {
+	for (const boundary of [800, 1200, 1600]) {
+		expect(detailCalloutEnvelope(anchors, boundary, 1500)?.opacity).toBe(0);
+		const before = detailCalloutEnvelope(anchors, boundary - 1, 1500)!;
+		const after = detailCalloutEnvelope(anchors, boundary + 1, 1500)!;
+		expect(before.id).not.toBe(after.id);
+		expect(before.opacity).toBeGreaterThan(0);
+		expect(after.opacity).toBeCloseTo(before.opacity);
 	}
-	expect(detailCalloutActivation(0, 400, 200)).toBe(1);
-	expect(detailCalloutActivation(0, 400, 400)).toBe(0);
-	expect(detailCalloutActivation(400, 800, 400)).toBe(0);
+	expect(detailCalloutEnvelope(anchors, 3000, 1500)?.opacity).toBe(0);
+});
+
+test('the first callout respects the hero hold and collapsed anchors remain finite', () => {
+	const intro = [{ id: 'hero', scrollY: 0 }, { id: 'feature', scrollY: 2000, transitionStart: 1000 }];
+	expect(detailCalloutEnvelope(intro, 1400, 1000)?.id).toBe('hero');
+	expect(detailCalloutEnvelope(intro, 1500, 1000)).toEqual({ id: 'feature', opacity: 0 });
+	expect(detailCalloutEnvelope(intro, 2000, 1000)).toEqual({ id: 'feature', opacity: 1 });
+	expect(detailCalloutEnvelope([{ id: 'hero', scrollY: 0 }, { id: 'feature', scrollY: 0 }], 0, 1000)).toEqual({ id: 'feature', opacity: 1 });
+	expect(detailCalloutEnvelope([], 0, 1000)).toBeUndefined();
 });

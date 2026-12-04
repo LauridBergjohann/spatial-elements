@@ -11,21 +11,20 @@ const ids = [
 	'niedriger-rueckschwenkwinkel'
 ].map((id) => 'zyklop-' + id);
 
-test('only the active feature is highlighted and its line is below document surfaces', async ({ page }, info) => {
+test('only the dominant pose is highlighted and its line is below document surfaces', async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
 	test.slow();
 	await page.setViewportSize({ width: 2754, height: 1554 });
 	await page.goto(path);
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	const inspect = () => page.evaluate(() => {
-		const active = window.__stageVisualTest!.getDetailPose()!.activeId;
 		const visible = [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')]
 			.filter(node => Number(node.style.opacity) > 0).map(node => node.dataset.spatialCallout);
 		const highlighted = [...document.querySelectorAll<HTMLElement>('[data-spatial-split-section]')]
 			.filter(node => Number(node.style.getPropertyValue('--spatial-callout-opacity')) > 0).map(node => node.id);
-		return { active, visible, highlighted };
+		return { visible, highlighted };
 	});
-	await scrollSection(page, ids[1], 300);
+	await scrollCalloutPose(page, ids[1]);
 	await expect.poll(async () => (await inspect()).visible).toEqual([ids[1]]);
 	const start = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
 	for (let offset = -150; offset <= 800; offset += 40) {
@@ -34,9 +33,8 @@ test('only the active feature is highlighted and its line is below document surf
 		const state = await inspect();
 		expect(state.visible.length).toBeLessThanOrEqual(1);
 		expect(state.highlighted).toEqual(state.visible);
-		if (state.visible.length) expect(state.visible[0]).toBe(state.active);
 	}
-	await scrollSection(page, ids[1], 300);
+	await scrollCalloutPose(page, ids[1]);
 	await page.screenshot({ path: info.outputPath('single-3xl-callout.png') });
 	for (const width of [1440, 2754]) {
 		await page.setViewportSize({ width, height: 1554 });
@@ -70,7 +68,7 @@ for (const width of [1440, 2456]) test(`model callouts follow rotation, fade wit
 	await page.setViewportSize({ width, height: 1000 });
 	await page.goto(path);
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
-	await scrollSection(page, ids[0], 190);
+	await scrollCalloutPose(page, ids[0]);
 	const group = page.locator(`[data-spatial-callout="${ids[0]}"]`);
 	await expect.poll(() => group.evaluate(node => Number((node as SVGElement).style.opacity))).toBeGreaterThan(0.5);
 	const measure = () => group.evaluate((node, id) => {
@@ -119,6 +117,45 @@ for (const width of [1440, 2456]) test(`model callouts follow rotation, fade wit
 	await scrollSection(page, ids[4], 190);
 	await expect.poll(() => group.evaluate(node => Number((node as SVGElement).style.opacity))).toBe(0);
 });
+
+for (const viewport of [{ width: 2456, height: 1000 }, { width: 2754, height: 1554 }]) {
+	test(`all six callouts have a sustained visible span in 3XL at ${viewport.width}px`, async ({ page }, info) => {
+		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+		test.slow();
+		await page.setViewportSize(viewport);
+		await page.goto(path);
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+		for (const id of ids) {
+			// Check both directions around the authored pose, not just a single lucky frame.
+			// The first pose can sit at the document start in a tall 3XL viewport.
+			for (const fraction of id === ids[0] ? [0, 0.15, 0] : [-0.15, 0, 0.15, 0]) {
+				await scrollCalloutPose(page, id, fraction);
+				await expect.poll(() => page.locator(`[data-spatial-callout="${id}"]`).evaluate(node => Number((node as SVGElement).style.opacity)), { message: `${id} at ${fraction} section heights from its pose` }).toBeGreaterThan(fraction === 0 ? 0.9 : 0.5);
+				const visible = await page.evaluate(() => ({
+					lines: [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')].filter(n => Number(n.style.opacity) > 0).map(n => n.dataset.spatialCallout),
+					panels: [...document.querySelectorAll<HTMLElement>('[data-spatial-split-section]')].filter(n => Number(n.style.getPropertyValue('--spatial-callout-opacity')) > 0).map(n => n.id)
+				}));
+				expect(visible).toEqual({ lines: [id], panels: [id] });
+			}
+			if (id === ids[2]) await page.screenshot({ path: info.outputPath('screwdriver-callout.png') });
+		}
+	});
+}
+
+async function scrollCalloutPose(page: Page, id: string, fraction = 0) {
+	await page.evaluate(({ id, fraction }) => {
+		const section = document.getElementById(id)!;
+		const rect = section.getBoundingClientRect();
+		const split = section.dataset.composition === 'split';
+		const pane = getComputedStyle(document.querySelector('[data-spatial-detail-pane-body]')!);
+		const root = document.querySelector('[data-spatial-element-root]')!;
+		const top = split ? parseFloat(pane.paddingTop) : parseFloat(getComputedStyle(root).getPropertyValue('--spatial-element-section-scroll-offset')) || 24;
+		const bottom = split ? innerHeight - parseFloat(getComputedStyle(document.querySelector('.spatial-element-pane-cover-bottom')!).height) : innerHeight;
+		scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + rect.top + rect.height * (0.5 + fraction) - (top + bottom) / 2, behavior: 'instant' });
+	}, { id, fraction });
+	await expect.poll(() => page.evaluate(() => Math.abs(window.__stageVisualTest!.getDetailPose()!.scrollY - scrollY))).toBeLessThan(1);
+	await page.evaluate(() => window.__stageVisualTest!.settle(2));
+}
 
 test('fallback header poster is loaded and painted above the sticky header', async ({ page }, info) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));

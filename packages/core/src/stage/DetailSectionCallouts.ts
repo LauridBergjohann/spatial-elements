@@ -1,19 +1,27 @@
 import { Box3, Matrix4, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import type { DetailSectionFrame, SpatialSplitRegistration } from '../spatial-element/spatialSplitSection.js';
-import { detailSectionFocusLine } from '../spatial-element/activeDetailSection.js';
+import { detailSectionSegment } from './DetailSectionTimeline.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** Smooth scroll envelope with no time-based lag behind the model or document. */
-export function detailCalloutOpacity(center: number, focus: number, reach: number) {
-	const t = Math.max(0, Math.min(1, 1 - Math.abs(center - focus) / Math.max(1, reach)));
-	return t * t * (3 - 2 * t);
+/** One owner, centred on the camera's pose rather than the submenu's reading line. */
+export function detailCalloutEnvelope(anchors: DetailSectionFrame['anchors'], scrollY: number, readingHeight: number) {
+	if (!anchors.length) return undefined;
+	const segment = detailSectionSegment(anchors, scrollY);
+	const index = segment.progress < 0.5 ? segment.from : segment.to;
+	const anchor = anchors[index], previous = anchors[index - 1], next = anchors[index + 1];
+	const start = previous ? (Math.max(previous.scrollY, anchor.transitionStart ?? previous.scrollY) + anchor.scrollY) / 2 : anchor.scrollY - readingHeight / 2;
+	const end = next ? (Math.max(anchor.scrollY, next.transitionStart ?? anchor.scrollY) + next.scrollY) / 2 : anchor.scrollY + readingHeight * 0.65;
+	// Each fade takes 65% of its half-window, leaving a broad, fully visible centre.
+	// Adjacent windows meet at zero: no overlapping highlights or timed fade queues.
+	const entering = anchor.scrollY > start ? (scrollY - start) / ((anchor.scrollY - start) * 0.65) : 1;
+	const leaving = end > anchor.scrollY ? (end - scrollY) / ((end - anchor.scrollY) * 0.65) : 1;
+	const t = Math.max(0, Math.min(1, entering, leaving));
+	return { id: anchor.id, opacity: t * t * (3 - 2 * t) };
 }
 
-/** Fade within the active section's interval, never across two sections at once. */
-export function detailCalloutActivation(top: number, bottom: number, focus: number) {
-	const ramp = Math.min(80, Math.max(1, (bottom - top) * 0.2));
-	const t = Math.max(0, Math.min(1, (focus - top) / ramp, (bottom - focus) / ramp));
+function edgeOpacity(distance: number) {
+	const t = Math.max(0, Math.min(1, distance / 96));
 	return t * t * (3 - 2 * t);
 }
 
@@ -82,7 +90,7 @@ export class DetailSectionCallouts {
 		camera.updateMatrixWorld(true);
 		const width = window.innerWidth, height = window.innerHeight;
 		const top = frame.readingTop ?? 0, bottom = frame.readingBottom ?? height;
-		const focus = (top + bottom) / 2;
+		const envelope = detailCalloutEnvelope(frame.anchors, frame.scrollY, frame.readingHeight);
 		const panels = (frame.callouts ?? []).map(section => section.element.querySelector<HTMLElement>('[data-spatial-split-content]')?.getBoundingClientRect()).filter(rect => !!rect);
 		const nearest = (y: number) => frame.anchors.reduce((best, anchor) => Math.abs(anchor.scrollY - y) < Math.abs(best.scrollY - y) ? anchor : best).id;
 		const navigationIds = frame.navigation && frame.anchors.length ? [nearest(frame.navigation.fromY), nearest(frame.navigation.toY)] : undefined;
@@ -92,19 +100,21 @@ export class DetailSectionCallouts {
 			const panel = section.element.querySelector<HTMLElement>('[data-spatial-split-content]');
 			const heading = panel?.querySelector<HTMLElement>('[data-spatial-callout-heading]') ?? panel?.querySelector<HTMLElement>('h2,h3,h4,h5,h6');
 			let opacity = 0;
-			if (section.id === frame.activeId && panel && heading && uiOpacity > 0 && (!navigationIds || navigationIds.includes(section.id))) {
-				const rect = section.element.getBoundingClientRect();
+			if (section.id === envelope?.id && panel && heading && uiOpacity > 0 && (!navigationIds || navigationIds.includes(section.id))) {
 				const panelRect = panel.getBoundingClientRect(), headingRect = heading.getBoundingClientRect();
 				const y = headingRect.top + headingRect.height / 2;
 				const point = detailCalloutLocalPoint(section.callout!.anchor, this.bounds, this.inverse).applyMatrix4(model.matrixWorld);
 				const inFront = point.clone().applyMatrix4(camera.matrixWorldInverse).z < 0;
 				point.project(camera);
 				const modelX = (point.x + 1) * width / 2, modelY = (1 - point.y) * height / 2;
-				const covered = panels.some(rect => modelX >= rect.left && modelX <= rect.right && modelY >= rect.top && modelY <= rect.bottom);
-				if (!covered && inFront && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1 && y >= top && y <= bottom) {
-					opacity = uiOpacity * detailCalloutOpacity(rect.top + rect.height / 2, focus, Math.max(frame.readingHeight * 0.65, rect.height * 0.7));
-					opacity *= detailCalloutActivation(rect.top, rect.bottom, detailSectionFocusLine(top, bottom));
-					opacity *= Math.min(1, (y - top) / 24, (bottom - y) / 24);
+				// Fade before the model endpoint enters a panel or leaves the viewport,
+				// rather than cutting a still-bright line off at that boundary.
+				const clearance = Math.min(modelX, width - modelX, modelY, height - modelY, ...panels.map(rect => Math.hypot(
+					Math.max(rect.left - modelX, 0, modelX - rect.right),
+					Math.max(rect.top - modelY, 0, modelY - rect.bottom)
+				)));
+				if (inFront && Math.abs(point.z) <= 1) {
+					opacity = uiOpacity * Math.min(envelope.opacity, edgeOpacity(Math.min(y - top, bottom - y, clearance)));
 					const x = section.element.dataset.composition === 'split' || section.element.dataset.contentSide !== 'left' ? panelRect.left : panelRect.right;
 					entry.line.setAttribute('x1', String(modelX));
 					entry.line.setAttribute('y1', String(modelY));

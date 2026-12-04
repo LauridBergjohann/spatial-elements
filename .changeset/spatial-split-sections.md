@@ -20,3 +20,5 @@ Unify detail hero scrolling with bounded upward parallax and a subtle camera orb
 Add optional model-anchored split-section callouts, scroll-faded accent outlines and a left-edge highlight in 3XL. Join 3XL section spacing into the standard document surface. Keep fallback header posters above the header and remember explicit help dismissal for the tab session.
 
 Limit callouts to the active section, paint leader lines behind document surfaces, and make hero parallax visibly stronger while retaining the bounded, reversible handoff to authored split poses.
+
+Align callout ownership with the dominant camera pose and extend the shared line/highlight envelope with longer fades and a fully visible centre. Keep short 3XL features visible, including the screwdriver view, and soften fading at panel and viewport boundaries.
