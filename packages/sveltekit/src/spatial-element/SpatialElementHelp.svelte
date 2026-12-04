@@ -243,9 +243,9 @@
 						<X size={19} aria-hidden="true" />
 					</button>
 				</div>
-				<dl>
+				<dl class:mouse-input={!touchInput}>
 					<div><InteractionGesture action="rotate" touch={touchInput} /><dt>{help.rotate}</dt><dd>{touchInput ? help.touchRotate : help.mouseRotate}</dd></div>
-					<div><InteractionGesture action="zoom" touch={touchInput} /><dt>{help.zoom}</dt><dd>{touchInput ? help.touchZoom : help.mouseZoom}</dd></div>
+					<div><span class="zoom-gesture" aria-hidden="true">{#if !touchInput}<kbd>Ctrl</kbd><span>+</span>{/if}<InteractionGesture action="zoom" touch={touchInput} /></span><dt>{help.zoom}</dt><dd>{touchInput ? help.touchZoom : help.mouseZoom}</dd></div>
 					<div><InteractionGesture action="pan" touch={touchInput} /><dt>{help.pan}</dt><dd>{touchInput ? help.touchPan : help.mousePan}</dd></div>
 				</dl>
 				{#if touchInput && !fullscreen}<p class="navigation-hint">{help.touchScrollHint}</p>{/if}
@@ -292,6 +292,10 @@
 	.close-help:focus-visible { outline: 2px solid var(--spatial-element-accent); }
 	dl { display: grid; gap: 8px; margin: 8px 0 0; }
 	dl > div { display: grid; grid-template-columns: 48px 1fr; column-gap: 14px; align-items: center; }
+	dl.mouse-input > div { grid-template-columns: 96px 1fr; }
+	dl.mouse-input > div > :global(svg) { justify-self: end; }
+	.zoom-gesture { display: flex; align-items: center; gap: 4px; }
+	kbd { box-sizing: border-box; min-width: 32px; padding: 2px 3px; border: 1px solid currentColor; border-radius: 4px; font: inherit; font-size: 11px; line-height: 18px; text-align: center; }
 	dt { font-weight: 650; }
 	/* Keep complete host-localized instructions available to assistive technology. */
 	dd { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

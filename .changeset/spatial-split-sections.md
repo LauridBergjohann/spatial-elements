@@ -12,3 +12,5 @@ Split poses use cubic easing between section centres, persist through ordinary c
 Split content uses the standard section background in 3XL. Normal section runs close with rounded corners around split sections when inset from the viewport.
 
 Restore ordinary-wheel zoom sensitivity behind Ctrl and couple SpaceMouse dolly to the same section-relative UI zoom as mouse input.
+
+Show the Ctrl key alongside the mouse-wheel gesture in the detail interaction help.
