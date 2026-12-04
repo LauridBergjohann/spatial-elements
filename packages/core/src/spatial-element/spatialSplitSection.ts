@@ -12,12 +12,20 @@ export interface SpatialSplitRegistration {
 	view: SpatialSectionView;
 	element: HTMLElement;
 	modelArea: HTMLElement;
+	callout?: SpatialSectionCallout;
+}
+export interface SpatialSectionCallout {
+	/** Fixed point in the model's post-rotation bounding box, as fractions [x, y, z]. */
+	anchor: readonly [number, number, number];
 }
 export interface DetailSectionFrame {
 	activeId: string;
 	scrollY: number;
 	nativeScrollY: number;
 	readingHeight: number;
+	readingTop?: number;
+	readingBottom?: number;
+	callouts?: readonly SpatialSplitRegistration[];
 	/** Layout/restoration notifications never resume a manually owned view. */
 	scrollIntent: number;
 	/** One direct camera leg while the document animates to an anchor. */

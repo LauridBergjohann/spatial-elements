@@ -1,4 +1,5 @@
 import { DetailSectionTimeline, type DetailCameraPose } from './DetailSectionTimeline.js';
+import { DetailSectionCallouts } from './DetailSectionCallouts.js';
 import { DetailHeroParallax, sampleDetailHeroParallax } from './DetailHeroParallax.js';
 import type { DetailSectionFrame, SpatialSectionView } from '../spatial-element/spatialSplitSection.js';
 import { initializeDeviceOrientationMath } from '../catalog/listDeviceOrientation.js';
@@ -360,6 +361,7 @@ export class StageExperience {
 	private readonly cssRenderer = new CSS3DRenderer();
 	private readonly flatPanelLayer = document.createElement('div');
 	private readonly nativePanelLayer = document.createElement('div');
+	private readonly sectionCallouts = new DetailSectionCallouts(this.nativePanelLayer);
 
 	private get panelRuntimes() {
 		return this.panels.runtimes;
@@ -515,6 +517,7 @@ export class StageExperience {
 		if (this.detailMedia === media) return;
 		this.detailMedia = media;
 		this.interaction.releasePage();
+		this.sectionCallouts.clear();
 		this.detailTimeline.reset(); this.sectionSampleKey = '';
 		if (!this.detailMediaActive) {
 			this.releaseDeviceOrientation?.();
@@ -926,6 +929,7 @@ export class StageExperience {
 
 		this.cssRenderer.domElement.remove();
 		this.flatPanelLayer.remove();
+		this.sectionCallouts.dispose();
 		this.nativePanelLayer.remove();
 	}
 
@@ -946,6 +950,7 @@ export class StageExperience {
 		this.pageBinding.release();
 		this.fallbackPanelOptions = [];
 		this.interaction.releasePage();
+		this.sectionCallouts.clear();
 		this.detailTimeline.reset(); this.sectionSampleKey = '';
 		this.heroParallax.reset();
 		this.requestPanelSync();
@@ -2656,6 +2661,7 @@ export class StageExperience {
 			this.camera.updateMatrixWorld(true);
 			this.model.updateWorldMatrix(true, true);
 			this.interaction.captureInitialView();
+			this.sectionCallouts.setReference(this.modelBounds, this.model.matrixWorld);
 			this.camera.getWorldQuaternion(this.initialCameraWorldQuaternion);
 			this.model.getWorldQuaternion(this.initialModelWorldQuaternion);
 		}
@@ -3323,6 +3329,7 @@ export class StageExperience {
 			this.catalogLayer?.update(this.renderer, this.scene.environment, now) ?? false;
 		this.updateControlsAvailability();
 		if (listOnly) {
+			this.sectionCallouts.clear();
 			// The list has no hero camera. Never inherit close-up hiding/offsets from the DETAIL.
 			this.panelFocus = 0;
 			this.panelUiFocus = 0;
@@ -3370,6 +3377,8 @@ export class StageExperience {
 		const panelDomModeAnimating = this.updatePanelDomRenderModes();
 
 		this.renderPanelContents();
+		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,
+			this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture && !this.fullscreen ? getPanelFocusOpacity(this.panelUiFocus) : 0);
 		this.pipeline.renderFrame(false, !this.scrollActive && !this.catalogHandoff);
 		this.scheduleStagedPreparation();
 

@@ -43,6 +43,7 @@
 				title={feature.title}
 				headingLevel={3}
 				view={feature.view}
+				callout={feature.callout}
 				contentSide={index % 2 === 0 ? 'right' : 'left'}
 			>
 				<div class="zyklop-feature">

@@ -43,7 +43,7 @@ test('corner controls preserve their gap to the sibling summary surface througho
 	}
 });
 
-test('hover help repeats until interaction, delays hiding and supports persistent manual help', async ({ page }, info) => {
+test('hover help repeats until dismissed, then stays closed across hover and reload while manual help works', async ({ page }, info) => {
 	const point = await open(page);
 	const rect = (await button(page).boundingBox())!;
 	expect(rect.width).toBeCloseTo(40, 0); expect(rect.height).toBeCloseTo(40, 0);
@@ -78,11 +78,11 @@ test('hover help repeats until interaction, delays hiding and supports persisten
 	await expect(help(page)).not.toBeVisible();
 	await page.mouse.move(point.x, point.y);
 	await expect(help(page)).toBeVisible();
-	await page.keyboard.press('Escape');
+	await page.getByRole('button', { name: 'Close help' }).click();
 	await expect(help(page)).not.toBeVisible();
 	await page.mouse.move(1, 1); await page.mouse.move(point.x, point.y);
-	await expect(help(page)).toBeVisible();
-	await page.keyboard.press('Escape');
+	await page.waitForTimeout(1000);
+	await expect(help(page)).not.toBeVisible();
 	await button(page).focus(); await page.keyboard.press('Enter');
 	await expect(page.getByRole('button', { name: 'Close help' })).toBeFocused();
 	await page.mouse.move(1, 1); await page.waitForTimeout(500);
@@ -92,6 +92,9 @@ test('hover help repeats until interaction, delays hiding and supports persisten
 	await page.reload();
 	await expect(button(page)).toBeVisible();
 	await page.mouse.move(point.x, point.y);
+	await page.waitForTimeout(1000);
+	await expect(help(page)).not.toBeVisible();
+	await button(page).click();
 	await expect(help(page)).toBeVisible();
 });
 

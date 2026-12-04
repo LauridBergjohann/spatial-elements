@@ -10,6 +10,82 @@ const ids = [
 	'umschaltbar',
 	'niedriger-rueckschwenkwinkel'
 ].map((id) => 'zyklop-' + id);
+
+for (const width of [1440, 2456]) test(`model callouts follow rotation, fade with scroll and meet the heading at ${width}px`, async ({ page }, info) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+	await page.setViewportSize({ width, height: 1000 });
+	await page.goto(path);
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	await scrollSection(page, ids[0], 190);
+	const group = page.locator(`[data-spatial-callout="${ids[0]}"]`);
+	await expect.poll(() => group.evaluate(node => Number((node as SVGElement).style.opacity))).toBeGreaterThan(0.5);
+	const measure = () => group.evaluate((node, id) => {
+		const line = node.querySelector('line')!;
+		const panel = document.querySelector(`#${id} [data-spatial-split-content]`)!;
+		const heading = panel.querySelector('h3')!.getBoundingClientRect();
+		const rect = panel.getBoundingClientRect();
+		const section = panel.closest<HTMLElement>('[data-spatial-split-section]')!;
+		const edge = getComputedStyle(section.dataset.composition === 'split' ? section : panel, '::after');
+		return { x: Number(line.getAttribute('x1')), y: Number(line.getAttribute('y1')),
+			endX: Number(line.getAttribute('x2')), endY: Number(line.getAttribute('y2')),
+			left: rect.left, headingY: heading.top + heading.height / 2,
+			borders: [edge.borderTopWidth, edge.borderRightWidth, edge.borderBottomWidth, edge.borderLeftWidth],
+			opacity: Number((node as SVGElement).style.opacity), highlight: Number(edge.opacity) };
+	}, ids[0]);
+	const before = await measure();
+	expect(before.endX).toBeCloseTo(before.left, 0);
+	expect(before.endY).toBeCloseTo(before.headingY, 0);
+	expect(before.highlight).toBeCloseTo(before.opacity, 4);
+	expect(before.borders).toEqual(width > 2400 ? ['0px', '0px', '0px', '3px'] : ['2px', '2px', '2px', '2px']);
+	await page.screenshot({ path: info.outputPath(`callout-initial-${width}.png`) });
+	await page.mouse.move(300, 400); await page.mouse.down();
+	await page.mouse.move(335, 415, { steps: 6 }); await page.mouse.up();
+	await page.evaluate(() => window.__stageVisualTest!.settle(60));
+	const rotated = await measure();
+	expect(Math.hypot(rotated.x - before.x, rotated.y - before.y)).toBeGreaterThan(3);
+	expect(rotated.endX).toBeCloseTo(before.endX, 0);
+	expect(rotated.endY).toBeCloseTo(before.endY, 0);
+	if (width > 2400) {
+		const surfaces = await page.evaluate(ids => {
+			const first = document.getElementById(ids[0])!, next = document.getElementById(ids[1])!;
+			return { gap: next.getBoundingClientRect().top - first.getBoundingClientRect().bottom,
+				colors: [first, next].map(node => getComputedStyle(node).backgroundColor),
+				padding: getComputedStyle(first).paddingBottom };
+		}, ids);
+		expect(surfaces.gap).toBeCloseTo(0, 0);
+		expect(surfaces.colors[0]).toBe(surfaces.colors[1]);
+		expect(surfaces.colors[0]).not.toBe('rgba(0, 0, 0, 0)');
+		expect(parseFloat(surfaces.padding)).toBeGreaterThan(0);
+	}
+	await page.screenshot({ path: info.outputPath(`callout-${width}.png`) });
+	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.95 }));
+	await expect.poll(() => group.evaluate(node => Number((node as SVGElement).style.opacity))).toBe(0);
+	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0 }));
+	await expect.poll(() => group.evaluate(node => Number((node as SVGElement).style.opacity))).toBeGreaterThan(0.5);
+	await scrollSection(page, ids[4], 190);
+	await expect.poll(() => group.evaluate(node => Number((node as SVGElement).style.opacity))).toBe(0);
+});
+
+test('fallback header poster is loaded and painted above the sticky header', async ({ page }, info) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.setViewportSize({ width: 1920, height: 1000 });
+	await page.goto(path);
+	await scrollSection(page, ids[0]);
+	const poster = page.locator('.sticky-minimap-poster');
+	await expect(poster).toBeVisible();
+	await expect.poll(() => poster.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+	expect(await poster.evaluate(node => {
+		const image = node.getBoundingClientRect(), header = node.closest('header')!.getBoundingClientRect();
+		return Math.abs(image.top + image.height / 2 - header.top - header.height / 2);
+	})).toBeLessThan(1);
+	expect(await poster.evaluate(node => {
+		const rect = node.getBoundingClientRect();
+		return node.closest('a') === document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('a');
+	})).toBe(true);
+	await expect(page.locator('[data-spatial-callout]')).toHaveCount(0);
+	await page.screenshot({ path: info.outputPath('fallback-header-poster.png') });
+});
+
 async function scrollSection(page: Page, id: string, top = 170) {
 	await page.evaluate(
 		({ id, top }) => {

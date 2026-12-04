@@ -1,6 +1,7 @@
-import type { SpatialSectionView } from '@spatial-elements/sveltekit';
+import type { SpatialSectionView, SpatialSectionCallout } from '@spatial-elements/sveltekit';
 
 // Post-rotation world bounds: head at -X, handle at +X. The mesh is a fixed assembly.
+// Callout anchors are sampled on the mesh surface in this same reference frame.
 // Edit these six views together; focus is a bounding-box fraction, zoom is a fit multiplier.
 export const zyklopSplitSections = [
 	{
@@ -11,6 +12,7 @@ export const zyklopSplitSections = [
 		image: '/assets/showcase/zyklop-speed/features/zyklop_kugelarretierung.avif',
 		width: 832,
 		height: 832,
+		callout: { anchor: [0.08, 0.95534, 0.5] },
 		view: {
 			azimuth: 25,
 			elevation: 55,
@@ -26,6 +28,7 @@ export const zyklopSplitSections = [
 		image: '/assets/showcase/zyklop-speed/features/zyklop_schnelldreher.avif',
 		width: 832,
 		height: 832,
+		callout: { anchor: [0.56558, 0.80509, 0.52011] },
 		view: {
 			azimuth: 15,
 			elevation: 25,
@@ -41,6 +44,7 @@ export const zyklopSplitSections = [
 		image: '/assets/showcase/zyklop-speed/features/zyklop_schraubendreher.webp',
 		width: 416,
 		height: 416,
+		callout: { anchor: [0.81358, 0.9641, 0.47965] },
 		view: {
 			azimuth: 65,
 			elevation: 25,
@@ -56,6 +60,7 @@ export const zyklopSplitSections = [
 		image: '/assets/showcase/zyklop-speed/features/zyklop_frei_schwenkbar.avif',
 		width: 832,
 		height: 832,
+		callout: { anchor: [0.24, 0.67685, 0.5] },
 		view: {
 			azimuth: -25,
 			elevation: 35,
@@ -71,6 +76,7 @@ export const zyklopSplitSections = [
 		image: '/assets/showcase/zyklop-speed/features/zyklop_umschaltbar.avif',
 		width: 832,
 		height: 832,
+		callout: { anchor: [0.12998, 0.76226, 0.6999] },
 		view: {
 			azimuth: 10,
 			elevation: 70,
@@ -86,6 +92,7 @@ export const zyklopSplitSections = [
 		image: '/assets/showcase/zyklop-speed/features/zyklop_niedriger_rueckschwenkwinkel.avif',
 		width: 832,
 		height: 832,
+		callout: { anchor: [0.12026, 0.90824, 0.50439] },
 		view: {
 			azimuth: -40,
 			elevation: 50,
@@ -101,4 +108,5 @@ export const zyklopSplitSections = [
 	width: number;
 	height: number;
 	view: SpatialSectionView;
+	callout: SpatialSectionCallout;
 }[];

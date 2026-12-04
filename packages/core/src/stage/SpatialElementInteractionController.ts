@@ -108,7 +108,7 @@ export class SpatialElementInteractionController {
 		this.reducedMotion = typeof window === 'undefined' ? undefined : window.matchMedia?.('(prefers-reduced-motion: reduce)');
 		this.reducedMotion?.addEventListener('change', this.motionPreferenceChanged);
 		this.stopGuidance = this.guidance.subscribe((state) => {
-			if (state.interacted) this.preview.forget();
+			if (state.interacted || state.dismissed) this.preview.forget();
 		});
 	}
 	releasePage() {
@@ -145,7 +145,7 @@ export class SpatialElementInteractionController {
 		this._initialControlsTarget.copy(this._controls.target);
 		this._initialCameraFov = this.camera.fov;
 		this._initialViewCaptured = true;
-		if (!this.guidance.snapshot.interacted) this.preview.capture(this.camera, this._controls.target);
+		if (!(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed)) this.preview.capture(this.camera, this._controls.target);
 	}
 	setFocusRange(rest: number, close: number) {
 		this._focusRestDistance = rest;
@@ -510,7 +510,7 @@ export class SpatialElementInteractionController {
 
 		if (!this._modelInteractionActive && !this.fullscreen) {
 			this.setModelHover(this.hitTestModel(event.clientX, event.clientY, event.target));
-			if (this.canInteract && this.stageViewportVisible && !this.guidance.snapshot.interacted &&
+			if (this.canInteract && this.stageViewportVisible && !(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed) &&
 				!this.reducedMotion?.matches && event.target === this.backgroundCanvas) {
 				this.preview.pointAt(event.clientX, event.clientY, this.camera, this.modelBounds, window.innerWidth, window.innerHeight);
 			} else this.preview.clear();

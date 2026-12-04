@@ -54,6 +54,7 @@
 
 	function clearDelay() { clearTimeout(delay); delay = undefined; }
 	function clearHideDelay() { clearTimeout(hideDelay); hideDelay = undefined; }
+	function dismiss(returnFocus = false) { close(returnFocus); guidance?.dismiss(); }
 	function close(returnFocus = false) {
 		clearDelay(); clearHideDelay();
 		if (!open) return;
@@ -104,7 +105,7 @@
 		}
 	}
 	function toggleHelp(event: MouseEvent) {
-		if (open) close();
+		if (open) dismiss();
 		else {
 			manual = true;
 			void show(event.detail === 0);
@@ -112,7 +113,7 @@
 	}
 	function schedule() {
 		clearDelay(); clearHideDelay();
-		if (!active || manual || !enhanced || !visible || modelInput.active || touchInput || guidance?.snapshot.interacted) return;
+		if (!active || manual || !enhanced || !visible || modelInput.active || touchInput || guidance?.snapshot.interacted || guidance?.snapshot.dismissed) return;
 		if (modelInput.hovered) {
 			if (!open) delay = setTimeout(() => { void show(); }, 600);
 		} else if (open && !helpHovered && !buttonHovered && !popover.contains(document.activeElement)) {
@@ -127,8 +128,8 @@
 		guidance = getInteractionGuidance();
 		touchInput = window.matchMedia('(pointer: coarse)').matches;
 		const stopGuidance = guidance.subscribe((state) => {
-			interacted = state.interacted;
-			if (state.interacted) close();
+			interacted = state.interacted || !!state.dismissed;
+			if (interacted) close();
 		});
 		const stage = root.closest<HTMLElement>('.stage')!;
 		// The summary shares the detail page with the media but lives in the
@@ -178,7 +179,7 @@
 		const buttonEnter = (event: PointerEvent) => { buttonHovered = event.pointerType === 'mouse'; schedule(); };
 		const buttonLeave = () => { buttonHovered = false; schedule(); };
 		const keydown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape' && open) { event.preventDefault(); close(true); }
+			if (event.key === 'Escape' && open) { event.preventDefault(); dismiss(true); }
 		};
 		const stopScroll = subscribeStageScrollFrame(() => {
 			if (!open) return;
@@ -238,7 +239,7 @@
 			<div class="help-copy">
 				<div class="help-heading">
 					<h2 id={`${id}-title`}>{help.title}</h2>
-					<button bind:this={closeButton} type="button" class="close-help" onclick={() => close(true)}
+					<button bind:this={closeButton} type="button" class="close-help" onclick={() => dismiss(true)}
 						aria-label={messages.controls.closeHelp} title={messages.controls.closeHelp}>
 						<X size={19} aria-hidden="true" />
 					</button>

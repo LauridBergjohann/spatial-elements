@@ -66,7 +66,11 @@
 		href="#overview"
 		aria-label="Zur Übersicht"
 		onkeydown={handleMinimapActionKeydown}
-	></a>
+	>
+		{#if !stage?.isEnhanced?.() && spatialElement.fallbackImage}
+			<img class="sticky-minimap-poster" src={spatialElement.fallbackImage} alt="" />
+		{/if}
+	</a>
 
 	<div class="sticky-header-layout">
 		<div class="sticky-header-content" class:has-details={!!headerDetails}>
@@ -211,6 +215,7 @@
 		outline: 2px solid var(--spatial-element-accent);
 		outline-offset: -3px;
 	}
+	.sticky-minimap-poster { position: absolute; top: calc(var(--spatial-sticky-header-height, 86px) / 2); transform: translateY(-50%); display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; opacity: var(--spatial-element-sticky-header-progress, 0); }
 
 	.spatial-element-sticky-tabs {
 		--spatial-element-tabs-dock-top-radius: var(--spatial-element-control-radius);

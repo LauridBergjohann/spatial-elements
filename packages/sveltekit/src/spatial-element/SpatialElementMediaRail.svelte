@@ -277,6 +277,7 @@
 	:global(.stage-enhanced[data-stage-page-ready]) .thumb-minimap.active::after {
 		display: none;
 	}
+	.thumb-minimap.active::after { opacity: var(--stage-panel-surface-opacity, 1); }
 	.media-indicator {
 		position: absolute;
 		/* Inset along the rounded corner's diagonal; retain a 4px safety margin. */
@@ -312,6 +313,7 @@
 		width: 80%;
 		height: 80%;
 		object-fit: contain;
+		opacity: var(--stage-panel-surface-opacity, 1);
 		transition: opacity 240ms ease;
 	}
 

@@ -39,7 +39,7 @@ const names = [
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',
  'SpatialElementFeature', 'SpatialElementAction', 'SpatialElementBreadcrumb', 'SpatialElementMediaItem',
- 'SpatialSectionView', 'SpatialCollectionPose', 'SpatialElementSectionDefinition', 'SpatialElementSectionStyle', 'SpatialCardGridOptions', 'CarouselPresentation',
+ 'SpatialSectionView', 'SpatialSectionCallout', 'SpatialCollectionPose', 'SpatialElementSectionDefinition', 'SpatialElementSectionStyle', 'SpatialCardGridOptions', 'CarouselPresentation',
  'SpatialTheme', 'SpatialThemeOptions', 'SpatialThemeRadii', 'SpatialSectionBackgrounds', 'SpatialSectionTheme', 'SpatialDockedPanelTheme', 'SpatialMinimapTheme',
  'BackgroundSettings', 'StageModelSettings', 'StageModelRotation', 'StageCameraSettings', 'StagePanelShape', 'StagePanelTheme', 'StagePanelMinimapOptions', 'StageMinimapDockedView', 'StageInteractionTheme', 'StageRenderSettings', 'StagePhysicalMaterialSettings', 'StageMaterialSettings', 'StagePanelSurface',
  'SpatialElementAssetResource', 'SpatialElementLodPair', 'VerifiedSpatialElementAssetManifest', 'SpatialSummaryContext', 'SpatialMessagesInput',

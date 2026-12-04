@@ -301,6 +301,7 @@ export class SpatialElementDockController {
 			this.getConfiguredDockedModelScale() ?? 1
 		);
 		if (this.stickyMinimapAction) {
+			this.stickyMinimapAction.style.setProperty('--spatial-sticky-header-height', `${headerRect.height}px`);
 			applyViewportFixedRect(
 				this.stickyMinimapAction,
 				getDockedMinimapInteractionRect(this.minimapDock, headerRect, this.dockedMinimapModelScale)

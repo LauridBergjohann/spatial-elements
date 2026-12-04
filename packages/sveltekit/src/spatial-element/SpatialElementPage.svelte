@@ -176,7 +176,7 @@
 		const overviewEnd = first ? Math.max(0, first.top + y - readingBottom) : 0;
 		detailFrame = registrations.length ? {
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
-			readingHeight: Math.max(1, readingBottom - offset), navigation,
+			readingHeight: Math.max(1, readingBottom - offset), readingTop: offset, readingBottom, callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
 				id: bound.id, scrollY: Math.min(maxY, Math.max(0, (bound.top + bound.bottom) / 2 + y - focusLine)),
 				transitionStart: index === 0 ? overviewEnd : undefined, view: views.get(bound.id)?.view

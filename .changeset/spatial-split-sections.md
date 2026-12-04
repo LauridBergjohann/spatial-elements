@@ -16,3 +16,5 @@ Restore ordinary-wheel zoom sensitivity behind Ctrl and couple SpaceMouse dolly 
 Show the Ctrl key alongside the mouse-wheel gesture in the detail interaction help.
 
 Unify detail hero scrolling with bounded upward parallax and a subtle camera orbit, blending into the first split pose while preserving manual navigation and reduced-motion preferences.
+
+Add optional model-anchored split-section callouts, scroll-faded accent outlines and a left-edge highlight in 3XL. Join 3XL section spacing into the standard document surface. Keep fallback header posters above the header and remember explicit help dismissal for the tab session.

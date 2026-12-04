@@ -12,6 +12,7 @@ export const referenceTargets: Record<string, string> = {
 	SpatialElementBreadcrumb: '/docs/reference/types/#spatial-element-breadcrumb',
 	SpatialElementMediaItem: '/docs/reference/types/#spatial-element-media-item',
 	SpatialSectionView: '/docs/reference/types/#spatial-section-view',
+	SpatialSectionCallout: '/docs/reference/types/#spatial-section-callout',
 	SpatialCollectionPose: '/docs/reference/types/#spatial-collection-pose',
 	SpatialElementSectionDefinition: '/docs/reference/types/#spatial-element-section-definition',
 	SpatialElementSectionStyle: '/docs/reference/types/#spatial-element-section-style',
@@ -156,6 +157,12 @@ export const referenceDocuments = [
 		title: 'SpatialSectionView',
 		href: '/docs/reference/types/#spatial-section-view',
 		description: 'Camera angles follow StageCameraSettings; focus uses the fitted world bounds.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialSectionCallout',
+		href: '/docs/reference/types/#spatial-section-callout',
+		description: 'Fields and declaration of SpatialSectionCallout',
 		group: 'Reference'
 	},
 	{

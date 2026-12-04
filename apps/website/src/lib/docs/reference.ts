@@ -938,6 +938,29 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialSectionCallout',
+		id: 'spatial-section-callout',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialSectionCallout {\n\t/** Fixed point in the model's post-rotation bounding box, as fractions [x, y, z]. */\n\tanchor: readonly [number, number, number];\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'anchor',
+						id: 'spatial-section-callout-anchor',
+						type: 'readonly [number, number, number]',
+						optional: false,
+						description:
+							"Fixed point in the model's post-rotation bounding box, as fractions [x, y, z]."
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialCollectionPose',
 		id: 'spatial-collection-pose',
 		kind: 'type',
@@ -4017,6 +4040,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'SpatialSectionView',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'callout',
+						id: 'spatial-split-section-callout',
+						type: 'SpatialSectionCallout',
+						optional: true,
+						description:
+							'Optional model-to-heading line and matching panel highlight. Omit to disable.'
 					},
 					{
 						name: 'children',

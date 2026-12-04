@@ -15,4 +15,4 @@ export type { StageExperienceOptions, StageRenderSettings } from './stage/stageT
 export { geometryFromLodPair, type SpatialElementGeometry } from './spatial-element/spatialElementGeometry.js';
 export * from './spatial-element/responsiveLayout.js';
 
-export type { SpatialSectionView } from './spatial-element/spatialSplitSection.js';
+export type { SpatialSectionView, SpatialSectionCallout } from './spatial-element/spatialSplitSection.js';

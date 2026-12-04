@@ -153,6 +153,16 @@
 				The global product centre and minimap reference stay unchanged.
 			</p>
 			<p>
+				Optionally set <code>callout=&#123;&#123; anchor: [0.2, 0.8, 0.5] &#125;&#125;</code> to
+				connect a fixed model point to the panel heading. The anchor uses fractions of the initial
+				post-rotation bounding box, independently of <code>view.focus</code>. The point follows
+				model and camera movement. The line and accent outline fade with scrolling; 3XL highlights
+				only the left edge. Omit
+				<code>callout</code> to disable both. The first h2?h6 is used, or mark another heading with
+				<code>data-spatial-callout-heading</code>. Without WebGPU the content remains readable
+				without a line.
+			</p>
+			<p>
 				XS/S stack the model above natural-height content. Wider flow layouts place content on the
 				chosen side. The actual 3XL split composition keeps the model on the left and integrates
 				content into the existing right pane. A short viewport uses the existing flow fallback.
