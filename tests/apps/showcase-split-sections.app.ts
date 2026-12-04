@@ -11,6 +11,81 @@ const ids = [
 	'niedriger-rueckschwenkwinkel'
 ].map((id) => 'zyklop-' + id);
 
+for (const viewport of [{ width: 2456, height: 1000 }, { width: 2990, height: 1664 }]) {
+	test(`3XL starts with the whole product and approaches the first feature after an overview at ${viewport.width}px`, async ({ page }, info) => {
+		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+		test.slow();
+		await page.setViewportSize(viewport);
+		await page.goto(path);
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+		const read = () => page.evaluate(() => {
+			const pose = window.__stageVisualTest!.getDetailPose()!;
+			return { ...pose, distance: Math.hypot(...pose.position.map((v, i) => v - pose.target![i])) };
+		});
+		const layout = await page.evaluate(id => {
+			const top = parseFloat(getComputedStyle(document.querySelector('[data-spatial-detail-pane-body]')!).paddingTop);
+			const bottom = innerHeight - parseFloat(getComputedStyle(document.querySelector('.spatial-element-pane-cover-bottom')!).height);
+			return { top, height: bottom - top, featureTop: document.getElementById(id)!.getBoundingClientRect().top,
+				model: window.__stageVisualTest!.getModelRect()!, paneLeft: document.querySelector('[data-spatial-detail-pane-body]')!.getBoundingClientRect().left };
+		}, ids[0]);
+		expect(layout.featureTop - layout.top).toBeGreaterThanOrEqual(layout.height * 0.8 - 1);
+		expect(layout.model.x).toBeGreaterThanOrEqual(0);
+		expect(layout.model.x + layout.model.width).toBeLessThan(layout.paneLeft);
+		expect(layout.model.y).toBeGreaterThanOrEqual(0);
+		expect(layout.model.y + layout.model.height).toBeLessThan(viewport.height);
+		const initial = await read();
+		expect(initial.scrollY).toBe(0);
+		const visible = () => page.evaluate(() => [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')].filter(n => Number(n.style.opacity) > 0).map(n => n.dataset.spatialCallout));
+		expect(await visible()).toEqual([]);
+		await page.screenshot({ path: info.outputPath('overview.png') });
+		await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), layout.height * 0.05);
+		await expect.poll(async () => (await read()).scrollY).toBeGreaterThan(layout.height * 0.04);
+		expect((await read()).distance).toBeCloseTo(initial.distance, 6);
+		expect((await read()).target).toEqual(initial.target);
+		expect(await visible()).toEqual([]);
+		await scrollCalloutPose(page, ids[0]);
+		await expect.poll(visible).toEqual([ids[0]]);
+		expect((await read()).distance).toBeLessThan(initial.distance * 0.7);
+		await page.screenshot({ path: info.outputPath('first-feature.png') });
+		await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+		await expect.poll(async () => (await read()).scrollY).toBe(0);
+		await expect.poll(async () => (await read()).distance).toBeCloseTo(initial.distance, 6);
+		expect(await visible()).toEqual([]);
+		// Intentional navigation takes the direct leg, without stopping at the overview.
+		await page.locator(`a[href="#${ids[0]}"]`).first().click();
+		await expect.poll(visible).toEqual([ids[0]]);
+		await expect.poll(async () => (await read()).distance).toBeLessThan(initial.distance * 0.7);
+		await page.goto('about:blank');
+		await page.goto(path + '#' + ids[2]);
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+		await expect.poll(visible).toEqual([ids[2]]);
+	});
+}
+
+test('overview spacing adapts to longer introductions and disappears outside split composition', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.setViewportSize({ width: 2990, height: 1664 });
+	await page.goto(path);
+	const overview = page.locator('.spatial-element-overview');
+	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'split');
+	await expect.poll(() => overview.evaluate(node => parseFloat((node as HTMLElement).style.minHeight))).toBeGreaterThan(500);
+	await page.locator('#product').evaluate(node => node.style.minHeight = '1400px');
+	await expect.poll(() => overview.evaluate(node => (node as HTMLElement).style.minHeight)).toBe('0px');
+	await page.locator('#product').evaluate(node => node.style.removeProperty('min-height'));
+	await expect.poll(() => overview.evaluate(node => parseFloat((node as HTMLElement).style.minHeight))).toBeGreaterThan(500);
+	await page.setViewportSize({ width: 1440, height: 1000 });
+	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'flow');
+	await expect(overview).toHaveCSS('display', 'contents');
+	await expect.poll(() => overview.evaluate(node => (node as HTMLElement).style.minHeight)).toBe('');
+	await page.setViewportSize({ width: 2990, height: 1664 });
+	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'split');
+	await expect.poll(() => overview.evaluate(node => parseFloat((node as HTMLElement).style.minHeight))).toBeGreaterThan(500);
+	await page.goto('/showcase/consumer/logitech-brio-500/?stage-test=1');
+	await expect(page.locator('[data-spatial-element-root]')).toHaveAttribute('data-spatial-detail-pane', '');
+	await expect(overview).toHaveCSS('display', 'contents');
+	await expect.poll(() => overview.evaluate(node => (node as HTMLElement).style.minHeight)).toBe('');
+});
+
 test('only the dominant pose is highlighted and its line is below document surfaces', async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
 	test.slow();

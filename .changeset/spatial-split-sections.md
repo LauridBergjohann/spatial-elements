@@ -22,3 +22,5 @@ Add optional model-anchored split-section callouts, scroll-faded accent outlines
 Limit callouts to the active section, paint leader lines behind document surfaces, and make hero parallax visibly stronger while retaining the bounded, reversible handoff to authored split poses.
 
 Align callout ownership with the dominant camera pose and extend the shared line/highlight envelope with longer fades and a fully visible centre. Keep short 3XL features visible, including the screwdriver view, and soften fading at panel and viewport boundaries.
+
+Reserve a responsive overview phase in 3XL so detail pages initially show the complete product. Size the combined summary and introduction to at least 80% of the reading region and hold the hero for the first 10% of scroll travel before approaching the first feature at its centre. Preserve direct feature navigation and natural sizing for longer introductions.
