@@ -2,7 +2,9 @@
 
 ## Detail split sections
 
-In 3XL, the summary and all introductory content before the first split section occupy at least 80% of the reading region. A summary wrapper supplies only the missing height; longer content keeps its natural size, and flow layouts have no extra spacing. The overview holds for at least the first 10% of reading-height scroll travel, then approaches the first pose at its section centre. This is reversible scroll geometry, not an interaction latch: returning to the top restores the overview, while feature links and deep links still navigate directly to their poses.
+In 3XL, the summary and introduction keep their natural height. When the first feature is already near the reading centre, a shared pose focus moves upward just enough to reserve an overview-to-feature scroll transition (at most 320px). A short initial hold preserves the whole-product view. All feature anchors and feature links use the same focus, retaining their natural spacing; longer introductions keep the normal reading centre. Returning to the top restores the overview. No spacer or interaction latch is needed.
+
+Embedded 3XL surfaces have square inner corners; only the outer reading pane is rounded. Floating split panels use the summary panel's viewport inset, mirrored for left-aligned content, extending beyond the normal text-column width.
 
 `SpatialSplitSection` is a detail-page-only Svelte component with `id`, `title`, `contentSide`, `headingLevel` (default 2), `view` and an unrestricted children snippet. The public `SpatialSectionView` reuses camera azimuth/elevation (degrees), adds a bounding-box-relative focus tuple and a positive fitted-view zoom multiplier. See the [authoring example](../apps/website/src/routes/docs/detail-pages/structure/+page.svelte) and [component source](../packages/sveltekit/src/spatial-element/SpatialSplitSection.svelte).
 

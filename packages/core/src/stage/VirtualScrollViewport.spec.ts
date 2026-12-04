@@ -22,6 +22,8 @@ class TestElement {
 	scrollPaddingTop = '0px';
 	scrollPaddingBottom = '0px';
 	scrollMarginTop = '0px';
+	focus = '';
+	getPropertyValue() { return this.focus; }
 	constructor(public top = 0, public height = 40) {}
 	getBoundingClientRect() { return { top: this.top, bottom: this.top + this.height, left: 0, width: 100, height: this.height }; }
 	closest(selector: string) {
@@ -127,5 +129,8 @@ test('split fragments centre their section in the unobstructed reading region', 
 	target.region = region;
 	controller.restoreTarget({ hash: '#feature' }, token);
 	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 689, behavior: 'instant' });
+	target.focus = '350px';
+	controller.restoreTarget({ hash: '#feature' }, token);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 850, behavior: 'instant' });
 	controller.destroy();
 });

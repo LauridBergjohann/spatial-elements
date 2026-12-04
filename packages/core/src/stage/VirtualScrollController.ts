@@ -350,7 +350,9 @@ export class VirtualScrollController {
 		const documentTop = rect.top + this.scrollY;
 		const viewport = this.getScrollViewport(element);
 		if (element.hasAttribute('data-spatial-split-section')) {
-			return Math.max(0, documentTop + rect.height / 2 - (Math.max(viewport.top, scrollMarginTop) + viewport.bottom) / 2);
+			const focus = Number.parseFloat(style.getPropertyValue('--spatial-split-focus-y'));
+			return Math.max(0, documentTop + rect.height / 2 - (Number.isFinite(focus)
+				? focus : (Math.max(viewport.top, scrollMarginTop) + viewport.bottom) / 2));
 		}
 		return Math.max(
 			element.hasAttribute('data-stage-scroll-top')

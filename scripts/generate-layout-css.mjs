@@ -44,10 +44,10 @@ const css = [
 	...detailRules(tokens),
 	...carouselRules(tokens),
 	paneRules(tokens),
-	`/* Split sections break surface runs even inside the inset 3XL reading pane.
- * Read the shared registry's edge markers; full-bleed sections stay square. */
+	`/* Split sections break surface runs in flow layouts. Embedded pane content
+ * stays square; only the outer reading pane owns rounded corners. */
 @media (min-width: ${tokens.contentMax + 1}px) {
-	.stage [data-spatial-element-root]:has([data-spatial-split-section]) .content-section[data-section-background-size='standard'] > .ps-section-surface {
+	.stage [data-spatial-element-root]:not([data-spatial-detail-pane]):has([data-spatial-split-section]) .content-section[data-section-background-size='standard'] > .ps-section-surface {
 		border-top-left-radius: clamp(0px, calc(var(--ps-shadow-top-clip, 0px) * -100), var(--ps-radius));
 		border-top-right-radius: clamp(0px, calc(var(--ps-shadow-top-clip, 0px) * -100), var(--ps-radius));
 		border-bottom-left-radius: clamp(0px, calc(var(--ps-shadow-bottom-clip, 0px) * -100), var(--ps-radius));

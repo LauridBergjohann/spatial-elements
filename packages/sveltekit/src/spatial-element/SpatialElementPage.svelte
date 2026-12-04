@@ -8,6 +8,7 @@
 	import './headerFields.css';
 	import { detailSectionSegment } from '@spatial-elements/core/stage/DetailSectionTimeline';
 	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
+	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
@@ -77,7 +78,6 @@
 	let sections = $state<SpatialElementSectionNavigationItem[]>([]);
 	let activeSectionId = $state<string | undefined>(SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
 	let mainElement: HTMLElement;
-	let overviewElement: HTMLDivElement;
 	let tabList = $state<HTMLElement>();
 	let splitPane = $state(false);
 	const contentFocus = $derived(splitPane ? 0 : getPanelFocusProgress(stageContext?.getZoomUiFocus?.() ?? 0));
@@ -147,6 +147,15 @@
 		const layout = metrics ? resolveDetailLayout(metrics) : undefined;
 		const pane = layout?.pane;
 		if (layout) mainElement.style.setProperty('--spatial-split-panel-width', layout.summary.width + 'px');
+		if (layout?.summary.placement === 'floating') {
+			const available = layout.base.available;
+			const inset = available.x + available.width - layout.summary.x - layout.summary.width;
+			mainElement.style.setProperty('--spatial-split-width', (available.width - 2 * inset) + 'px');
+			mainElement.style.setProperty('--spatial-split-offset', (available.x + inset - layout.content.x) + 'px');
+			mainElement.style.setProperty('--spatial-split-padding', '0px');
+		} else {
+			for (const name of ['width', 'offset', 'padding']) mainElement.style.removeProperty('--spatial-split-' + name);
+		}
 		const offset = pane?.body.y ?? (
 			Number.parseFloat(
 				getComputedStyle(mainElement).getPropertyValue('--spatial-element-section-scroll-offset')
@@ -154,19 +163,6 @@
 		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
 		const readingHeight = Math.max(1, readingBottom - offset);
 		const y = getStageVisualScrollPosition().scrollY;
-		const firstSplit = mainElement.querySelector<HTMLElement>('[data-spatial-split-section]');
-		if (pane && firstSplit && overviewElement && mainElement.hasAttribute('data-spatial-detail-pane')) {
-			// Reserve space for summary + introductory sections together. Measuring the
-			// distance after the summary makes this independent of its own min-height,
-			// so responsive copy/image changes cannot accumulate extra space.
-			const neutralY = (value: number) => paneController?.neutralY(value) ?? value;
-			const summary = overviewElement.getBoundingClientRect();
-			const introduction = neutralY(firstSplit.getBoundingClientRect().top) - neutralY(summary.bottom);
-			const minimum = Math.max(0, offset + readingHeight * 0.8 - neutralY(summary.top) - y - introduction);
-			const value = Math.ceil(minimum) + 'px';
-			if (overviewElement.style.minHeight !== value) overviewElement.style.minHeight = value;
-		} else overviewElement?.style.removeProperty('min-height');
-		// Read anchors after reserving the introduction, including the first render.
 		const bounds = sections.flatMap(section => {
 			const rect = document.getElementById(section.id)?.getBoundingClientRect();
 			return rect ? [{ id: section.id, top: paneController?.neutralY(rect.top) ?? rect.top, bottom: paneController?.neutralY(rect.bottom) ?? rect.bottom }] : [];
@@ -181,14 +177,17 @@
 		const views = new Map(registrations.map(item => [item.id, item]));
 		if (views.has(nextActiveId) && selectedMedia.kind !== 'minimap') selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
 		const maxY = Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight);
-		const focusLine = (offset + readingBottom) / 2;
 		if (navigationFinished && navigation && Math.abs(y - navigation.toY) < 1) {
 			navigation = undefined; navigationFinished = false;
 		}
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
 		const first = spatialBounds[0];
-		// Hold the overview through the introduction, then approach the first feature.
-		const overviewEnd = first ? Math.max(pane ? readingHeight * 0.1 : 0, first.top + y - readingBottom) : 0;
+		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, (first.top + first.bottom) / 2 + y) : undefined;
+		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
+		if (overview) mainElement.style.setProperty('--spatial-split-focus-y', focusLine + 'px');
+		else mainElement.style.removeProperty('--spatial-split-focus-y');
+		// Reserve camera travel without adding blank space to the reading pane.
+		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.top + y - readingBottom) : 0;
 		detailFrame = registrations.length ? {
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			readingHeight, readingTop: offset, readingBottom, callouts: registrations, navigation,
@@ -385,9 +384,7 @@
 		{#key spatialElement.id}<SpatialElementHelp active={selectedMedia.kind === 'minimap'} />{/key}
 	</section>
 	<div class="spatial-element-pane-body" data-spatial-detail-pane-body data-stage-scroll-viewport>
-		<div bind:this={overviewElement} class="spatial-element-overview">
-			{#key spatialElement.id}<SpatialElementSummaryPanel {spatialElement} nativeContent={splitPane} />{/key}
-		</div>
+		{#key spatialElement.id}<SpatialElementSummaryPanel {spatialElement} nativeContent={splitPane} />{/key}
 	<div class="spatial-element-content">
 		<div class="spatial-element-section-viewport">
 		<div class="spatial-element-section-list spatial-content-width spatial-content-container" data-catalog-transition-dom="enter">
@@ -413,9 +410,6 @@
 		margin: 0;
 	}
 	.spatial-element-presentation { position: relative; }
-	.spatial-element-overview { display: contents; }
-	.spatial-element-main:global([data-spatial-detail-pane]):has(:global([data-spatial-split-section])) .spatial-element-overview { display: flex; flex-direction: column; }
-	.spatial-element-main:global([data-spatial-detail-pane]):has(:global([data-spatial-split-section])) .spatial-element-overview::after { content: ''; flex: 1; background: color-mix(in srgb, var(--ps-section-standard) var(--spatial-pane-tint-opacity, 85%), transparent); }
 	.spatial-element-pane-heading { display: contents; }
 	.spatial-element-pane-title-row, .spatial-element-pane-surface,
 	.spatial-element-pane-cover, .spatial-element-pane-submenu-shell { display: none; }

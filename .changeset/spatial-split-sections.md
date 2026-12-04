@@ -23,4 +23,4 @@ Limit callouts to the active section, paint leader lines behind document surface
 
 Align callout ownership with the dominant camera pose and extend the shared line/highlight envelope with longer fades and a fully visible centre. Keep short 3XL features visible, including the screwdriver view, and soften fading at panel and viewport boundaries.
 
-Reserve a responsive overview phase in 3XL so detail pages initially show the complete product. Size the combined summary and introduction to at least 80% of the reading region and hold the hero for the first 10% of scroll travel before approaching the first feature at its centre. Preserve direct feature navigation and natural sizing for longer introductions.
+Keep a complete initial product view in 3XL without artificial whitespace: adapt the shared camera focus when the first feature is already visible, preserving direct feature navigation and natural document height. Keep embedded pane sections square and align floating split-panel viewport insets with the summary panel on either side.

@@ -28,7 +28,7 @@ for (const viewport of [{ width: 2456, height: 1000 }, { width: 2990, height: 16
 			return { top, height: bottom - top, featureTop: document.getElementById(id)!.getBoundingClientRect().top,
 				model: window.__stageVisualTest!.getModelRect()!, paneLeft: document.querySelector('[data-spatial-detail-pane-body]')!.getBoundingClientRect().left };
 		}, ids[0]);
-		expect(layout.featureTop - layout.top).toBeGreaterThanOrEqual(layout.height * 0.8 - 1);
+		expect(layout.featureTop - layout.top).toBeLessThan(layout.height * 0.7);
 		expect(layout.model.x).toBeGreaterThanOrEqual(0);
 		expect(layout.model.x + layout.model.width).toBeLessThan(layout.paneLeft);
 		expect(layout.model.y).toBeGreaterThanOrEqual(0);
@@ -38,8 +38,8 @@ for (const viewport of [{ width: 2456, height: 1000 }, { width: 2990, height: 16
 		const visible = () => page.evaluate(() => [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')].filter(n => Number(n.style.opacity) > 0).map(n => n.dataset.spatialCallout));
 		expect(await visible()).toEqual([]);
 		await page.screenshot({ path: info.outputPath('overview.png') });
-		await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), layout.height * 0.05);
-		await expect.poll(async () => (await read()).scrollY).toBeGreaterThan(layout.height * 0.04);
+		await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), 20);
+		await expect.poll(async () => (await read()).scrollY).toBeGreaterThan(19);
 		expect((await read()).distance).toBeCloseTo(initial.distance, 6);
 		expect((await read()).target).toEqual(initial.target);
 		expect(await visible()).toEqual([]);
@@ -62,29 +62,51 @@ for (const viewport of [{ width: 2456, height: 1000 }, { width: 2990, height: 16
 	});
 }
 
-test('overview spacing adapts to longer introductions and disappears outside split composition', async ({ page }) => {
+test('3XL keeps a compact document with square embedded surfaces', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.setViewportSize({ width: 2990, height: 1664 });
 	await page.goto(path);
-	const overview = page.locator('.spatial-element-overview');
 	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'split');
-	await expect.poll(() => overview.evaluate(node => parseFloat((node as HTMLElement).style.minHeight))).toBeGreaterThan(500);
+	const root = page.locator('[data-spatial-element-root]');
+	const focus = () => root.evaluate(node => parseFloat((node as HTMLElement).style.getPropertyValue('--spatial-split-focus-y')));
+	await expect.poll(focus).toBeGreaterThan(182);
+	const initialFocus = await focus();
+	const gap = await page.evaluate(() => document.getElementById('product')!.getBoundingClientRect().top - document.querySelector('[data-spatial-summary-aside]')!.getBoundingClientRect().bottom);
+	expect(Math.abs(gap)).toBeLessThan(24);
+	for (const selector of ['#product > .ps-section-surface', '[data-spatial-split-section]', '.spatial-split-content']) {
+		const corners = await page.locator(selector).evaluateAll(nodes => nodes.map(node => {
+			const s = getComputedStyle(node); return [s.borderTopLeftRadius,s.borderTopRightRadius,s.borderBottomLeftRadius,s.borderBottomRightRadius];
+		}));
+		expect(corners.length).toBeGreaterThan(0);
+		for (const corner of corners.flat()) expect(corner).toBe('0px');
+	}
 	await page.locator('#product').evaluate(node => node.style.minHeight = '1400px');
-	await expect.poll(() => overview.evaluate(node => (node as HTMLElement).style.minHeight)).toBe('0px');
-	await page.locator('#product').evaluate(node => node.style.removeProperty('min-height'));
-	await expect.poll(() => overview.evaluate(node => parseFloat((node as HTMLElement).style.minHeight))).toBeGreaterThan(500);
+	await expect.poll(focus).toBeGreaterThan(initialFocus);
 	await page.setViewportSize({ width: 1440, height: 1000 });
 	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'flow');
-	await expect(overview).toHaveCSS('display', 'contents');
-	await expect.poll(() => overview.evaluate(node => (node as HTMLElement).style.minHeight)).toBe('');
-	await page.setViewportSize({ width: 2990, height: 1664 });
-	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'split');
-	await expect.poll(() => overview.evaluate(node => parseFloat((node as HTMLElement).style.minHeight))).toBeGreaterThan(500);
-	await page.goto('/showcase/consumer/logitech-brio-500/?stage-test=1');
-	await expect(page.locator('[data-spatial-element-root]')).toHaveAttribute('data-spatial-detail-pane', '');
-	await expect(overview).toHaveCSS('display', 'contents');
-	await expect.poll(() => overview.evaluate(node => (node as HTMLElement).style.minHeight)).toBe('');
+	await expect.poll(() => root.evaluate(node => (node as HTMLElement).style.getPropertyValue('--spatial-split-focus-y'))).toBe('');
 });
+
+for (const width of [1440, 1700, 1920, 2299]) {
+	test('split panels share the summary viewport inset at ' + width + 'px', async ({ page }, info) => {
+		await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+		await page.setViewportSize({ width, height: 1000 });
+		await page.goto(path);
+		const section = page.locator('#' + ids[0]);
+		await expect(section).toHaveAttribute('data-composition', 'flow');
+		const edges = () => page.evaluate(id => {
+			const panel = document.querySelector('#' + id + ' .spatial-split-content')!.getBoundingClientRect();
+			const summary = document.querySelector('[data-spatial-summary-aside]')!.getBoundingClientRect();
+			return { right: panel.right, left: panel.left, summaryRight: summary.right, width: document.documentElement.clientWidth, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+		}, ids[0]);
+		await expect.poll(async () => Math.abs((await edges()).right - (await edges()).summaryRight)).toBeLessThan(2);
+		expect((await edges()).overflow).toBe(0);
+		await section.evaluate(node => node.setAttribute('data-content-side', 'left'));
+		await expect.poll(async () => { const e = await edges(); return Math.abs(e.left - (e.width - e.summaryRight)); }).toBeLessThan(2);
+		await section.scrollIntoViewIfNeeded();
+		await page.screenshot({ path: info.outputPath('left-panel.png') });
+	});
+}
 
 test('only the dominant pose is highlighted and its line is below document surfaces', async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
@@ -202,7 +224,7 @@ for (const viewport of [{ width: 2456, height: 1000 }, { width: 2754, height: 15
 		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 		for (const id of ids) {
 			// Check both directions around the authored pose, not just a single lucky frame.
-			// The first pose can sit at the document start in a tall 3XL viewport.
+			// The first feature has a shorter preceding window for the product overview.
 			for (const fraction of id === ids[0] ? [0, 0.15, 0] : [-0.15, 0, 0.15, 0]) {
 				await scrollCalloutPose(page, id, fraction);
 				await expect.poll(() => page.locator(`[data-spatial-callout="${id}"]`).evaluate(node => Number((node as SVGElement).style.opacity)), { message: `${id} at ${fraction} section heights from its pose` }).toBeGreaterThan(fraction === 0 ? 0.9 : 0.5);
@@ -226,7 +248,8 @@ async function scrollCalloutPose(page: Page, id: string, fraction = 0) {
 		const root = document.querySelector('[data-spatial-element-root]')!;
 		const top = split ? parseFloat(pane.paddingTop) : parseFloat(getComputedStyle(root).getPropertyValue('--spatial-element-section-scroll-offset')) || 24;
 		const bottom = split ? innerHeight - parseFloat(getComputedStyle(document.querySelector('.spatial-element-pane-cover-bottom')!).height) : innerHeight;
-		scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + rect.top + rect.height * (0.5 + fraction) - (top + bottom) / 2, behavior: 'instant' });
+		const focus = parseFloat(getComputedStyle(root).getPropertyValue('--spatial-split-focus-y'));
+		scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + rect.top + rect.height * (0.5 + fraction) - (Number.isFinite(focus) ? focus : (top + bottom) / 2), behavior: 'instant' });
 	}, { id, fraction });
 	await expect.poll(() => page.evaluate(() => Math.abs(window.__stageVisualTest!.getDetailPose()!.scrollY - scrollY))).toBeLessThan(1);
 	await page.evaluate(() => window.__stageVisualTest!.settle(2));
