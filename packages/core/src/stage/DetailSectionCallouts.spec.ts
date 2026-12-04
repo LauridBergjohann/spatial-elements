@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { Box3, Matrix4, Object3D, Vector3 } from 'three';
-import { detailCalloutLocalPoint, detailCalloutOpacity } from './DetailSectionCallouts.js';
+import { detailCalloutActivation, detailCalloutLocalPoint, detailCalloutOpacity } from './DetailSectionCallouts.js';
 
 test('a feature stays in model space through rotation, translation and scale', () => {
 	const model = new Object3D();
@@ -28,4 +28,14 @@ test('scroll fading peaks at the reading focus and tapers symmetrically to zero'
 	expect(detailCalloutOpacity(300, 500, 400)).toBe(0.5);
 	expect(detailCalloutOpacity(700, 500, 400)).toBe(0.5);
 	expect(detailCalloutOpacity(499, 500, 400)).toBeGreaterThan(0.999);
+});
+
+test('adjacent activation intervals fade through zero instead of overlapping', () => {
+	for (let focus = 0; focus <= 800; focus += 10) {
+		const opacities = [detailCalloutActivation(0, 400, focus), detailCalloutActivation(400, 800, focus)];
+		expect(opacities.filter(opacity => opacity > 0).length).toBeLessThanOrEqual(1);
+	}
+	expect(detailCalloutActivation(0, 400, 200)).toBe(1);
+	expect(detailCalloutActivation(0, 400, 400)).toBe(0);
+	expect(detailCalloutActivation(400, 800, 400)).toBe(0);
 });

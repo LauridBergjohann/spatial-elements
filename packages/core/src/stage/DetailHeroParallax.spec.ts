@@ -11,13 +11,13 @@ test('ordinary and split heroes share bounded motion, which reaches zero at the 
 	expect(at(0).rise).toBe(0);
 	expect(at(1).rise).toBeGreaterThan(0);
 	for (const y of [100, 400, 900]) expect(at(y)).toEqual(sampleDetailHeroParallax(y, 1000));
-	expect(at(400).rise).toBeGreaterThan(30);
-	expect(at(1000).rise).toBeLessThan(60);
-	expect(at(1000).pitch).toBeLessThan(MathUtils.degToRad(2.5));
+	expect(at(240).rise).toBeGreaterThan(80);
+	expect(at(1000).rise).toBeLessThan(180);
+	expect(at(1000).pitch).toBeLessThan(MathUtils.degToRad(7.5));
 	expect(at(1800)).toEqual({ rise: 0, pitch: 0, weight: 0 });
 	expect(at(5000)).toEqual(at(1800));
 	// No discontinuity or hard stop at either end of the pose handoff.
-	expect(Math.abs(at(1000.01).rise - at(999.99).rise)).toBeLessThan(0.001);
+	expect(Math.abs(at(1000.01).rise - at(999.99).rise)).toBeLessThan(0.002);
 	expect(at(1799.99).rise).toBeLessThan(1e-8);
 });
 
@@ -44,7 +44,7 @@ test('manual input adopts the visible pose without doubling the camera offset', 
 	motion.remove(camera, target); motion.apply(camera, target, at(400));
 	expect(camera.position.distanceTo(manual)).toBeLessThan(1e-10);
 	motion.remove(camera, target); motion.apply(camera, target, at(700));
-	expect(camera.position.distanceTo(manual)).toBeLessThan(0.15);
+	expect(camera.position.distanceTo(manual)).toBeLessThan(0.4);
 	motion.remove(camera, target); motion.apply(camera, target, at(400));
 	expect(camera.position.distanceTo(manual)).toBeLessThan(1e-10);
 });

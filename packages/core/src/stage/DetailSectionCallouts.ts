@@ -1,11 +1,19 @@
 import { Box3, Matrix4, Vector3, type Object3D, type PerspectiveCamera } from 'three';
 import type { DetailSectionFrame, SpatialSplitRegistration } from '../spatial-element/spatialSplitSection.js';
+import { detailSectionFocusLine } from '../spatial-element/activeDetailSection.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Smooth scroll envelope with no time-based lag behind the model or document. */
 export function detailCalloutOpacity(center: number, focus: number, reach: number) {
 	const t = Math.max(0, Math.min(1, 1 - Math.abs(center - focus) / Math.max(1, reach)));
+	return t * t * (3 - 2 * t);
+}
+
+/** Fade within the active section's interval, never across two sections at once. */
+export function detailCalloutActivation(top: number, bottom: number, focus: number) {
+	const ramp = Math.min(80, Math.max(1, (bottom - top) * 0.2));
+	const t = Math.max(0, Math.min(1, (focus - top) / ramp, (bottom - focus) / ramp));
 	return t * t * (3 - 2 * t);
 }
 
@@ -31,12 +39,13 @@ export class DetailSectionCallouts {
 	private readonly entries = new Map<string, Callout>();
 	private bounds?: Box3;
 	private readonly inverse = new Matrix4();
-	constructor(layer: HTMLElement) {
+	constructor() {
 		this.svg.setAttribute('aria-hidden', 'true');
 		this.svg.dataset.spatialCallouts = '';
-		this.svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none';
-		layer.append(this.svg);
+		// A sibling of the model canvas, below the document and native panel layers.
+		this.svg.style.cssText = 'position:fixed;inset:0;z-index:0;width:100%;height:100%;overflow:hidden;pointer-events:none';
 	}
+	mount(stage: HTMLElement) { stage.append(this.svg); }
 	setReference(bounds: Box3, modelMatrix: Matrix4) {
 		this.bounds = bounds.clone();
 		this.inverse.copy(modelMatrix).invert();
@@ -83,7 +92,7 @@ export class DetailSectionCallouts {
 			const panel = section.element.querySelector<HTMLElement>('[data-spatial-split-content]');
 			const heading = panel?.querySelector<HTMLElement>('[data-spatial-callout-heading]') ?? panel?.querySelector<HTMLElement>('h2,h3,h4,h5,h6');
 			let opacity = 0;
-			if (panel && heading && uiOpacity > 0 && (!navigationIds || navigationIds.includes(section.id))) {
+			if (section.id === frame.activeId && panel && heading && uiOpacity > 0 && (!navigationIds || navigationIds.includes(section.id))) {
 				const rect = section.element.getBoundingClientRect();
 				const panelRect = panel.getBoundingClientRect(), headingRect = heading.getBoundingClientRect();
 				const y = headingRect.top + headingRect.height / 2;
@@ -94,6 +103,7 @@ export class DetailSectionCallouts {
 				const covered = panels.some(rect => modelX >= rect.left && modelX <= rect.right && modelY >= rect.top && modelY <= rect.bottom);
 				if (!covered && inFront && Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1 && Math.abs(point.z) <= 1 && y >= top && y <= bottom) {
 					opacity = uiOpacity * detailCalloutOpacity(rect.top + rect.height / 2, focus, Math.max(frame.readingHeight * 0.65, rect.height * 0.7));
+					opacity *= detailCalloutActivation(rect.top, rect.bottom, detailSectionFocusLine(top, bottom));
 					opacity *= Math.min(1, (y - top) / 24, (bottom - y) / 24);
 					const x = section.element.dataset.composition === 'split' || section.element.dataset.contentSide !== 'left' ? panelRect.left : panelRect.right;
 					entry.line.setAttribute('x1', String(modelX));

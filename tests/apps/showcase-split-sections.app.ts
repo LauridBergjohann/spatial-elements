@@ -11,6 +11,60 @@ const ids = [
 	'niedriger-rueckschwenkwinkel'
 ].map((id) => 'zyklop-' + id);
 
+test('only the active feature is highlighted and its line is below document surfaces', async ({ page }, info) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
+	test.slow();
+	await page.setViewportSize({ width: 2754, height: 1554 });
+	await page.goto(path);
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const inspect = () => page.evaluate(() => {
+		const active = window.__stageVisualTest!.getDetailPose()!.activeId;
+		const visible = [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')]
+			.filter(node => Number(node.style.opacity) > 0).map(node => node.dataset.spatialCallout);
+		const highlighted = [...document.querySelectorAll<HTMLElement>('[data-spatial-split-section]')]
+			.filter(node => Number(node.style.getPropertyValue('--spatial-callout-opacity')) > 0).map(node => node.id);
+		return { active, visible, highlighted };
+	});
+	await scrollSection(page, ids[1], 300);
+	await expect.poll(async () => (await inspect()).visible).toEqual([ids[1]]);
+	const start = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
+	for (let offset = -150; offset <= 800; offset += 40) {
+		await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), start + offset);
+		await page.evaluate(() => window.__stageVisualTest!.settle(2));
+		const state = await inspect();
+		expect(state.visible.length).toBeLessThanOrEqual(1);
+		expect(state.highlighted).toEqual(state.visible);
+		if (state.visible.length) expect(state.visible[0]).toBe(state.active);
+	}
+	await scrollSection(page, ids[1], 300);
+	await page.screenshot({ path: info.outputPath('single-3xl-callout.png') });
+	for (const width of [1440, 2754]) {
+		await page.setViewportSize({ width, height: 1554 });
+		await page.waitForTimeout(500);
+		await scrollSection(page, ids[0], 300);
+		const order = await page.evaluate(id => {
+			const svg = document.querySelector<SVGElement>('[data-spatial-callouts]')!;
+			svg.style.pointerEvents = 'all';
+			const surfaces = [document.querySelector<HTMLElement>(`#${id} [data-spatial-split-content]`)!, document.querySelector<HTMLElement>('#product .ps-section-surface')!];
+			const result = surfaces.map(panel => {
+				const pointerEvents = panel.style.pointerEvents;
+				panel.style.pointerEvents = 'auto';
+				const rect = panel.getBoundingClientRect();
+				const stack = document.elementsFromPoint(rect.left + 30, Math.max(1, rect.bottom - 30));
+				panel.style.pointerEvents = pointerEvents;
+				return { panel: stack.findIndex(node => node === panel || panel.contains(node)), line: stack.indexOf(svg), nativeParent: !!svg.closest('.stage-panel-native') };
+			});
+			svg.style.pointerEvents = 'none';
+			return result;
+		}, ids[0]);
+		for (const surface of order) {
+			expect(surface.nativeParent).toBe(false);
+			expect(surface.panel).toBeGreaterThanOrEqual(0);
+			expect(surface.line).toBeGreaterThan(surface.panel);
+		}
+	}
+});
+
 for (const width of [1440, 2456]) test(`model callouts follow rotation, fade with scroll and meet the heading at ${width}px`, async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
 	await page.setViewportSize({ width, height: 1000 });
@@ -159,7 +213,7 @@ test('manual hero pose keeps its focus with subtle parallax and eases directly i
 		const a = direction(manual), b = direction(held);
 		const length = (v: number[]) => Math.hypot(...v);
 		const angle = Math.acos(Math.min(1, a.reduce((sum, v, i) => sum + v * b[i], 0) / length(a) / length(b)));
-		expect(angle).toBeLessThan(2.51 * Math.PI / 180);
+		expect(angle).toBeLessThan(7.51 * Math.PI / 180);
 		expect(length(b)).toBeCloseTo(length(a), 5);
 		if (y > 0) expect(angle).toBeGreaterThan(0.001);
 		for (let axis = 0; axis < 3; axis++) {

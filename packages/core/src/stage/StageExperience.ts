@@ -361,7 +361,7 @@ export class StageExperience {
 	private readonly cssRenderer = new CSS3DRenderer();
 	private readonly flatPanelLayer = document.createElement('div');
 	private readonly nativePanelLayer = document.createElement('div');
-	private readonly sectionCallouts = new DetailSectionCallouts(this.nativePanelLayer);
+	private readonly sectionCallouts = new DetailSectionCallouts();
 
 	private get panelRuntimes() {
 		return this.panels.runtimes;
@@ -807,6 +807,7 @@ export class StageExperience {
 
 		this.backgroundCanvas.className = 'stage-webgpu-background';
 		this.container.appendChild(this.backgroundCanvas);
+		this.sectionCallouts.mount(this.container);
 		this.configureCssRenderer();
 		this.container.appendChild(this.cssRenderer.domElement);
 		this.configureFlatPanelLayer();

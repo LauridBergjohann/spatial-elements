@@ -23,7 +23,7 @@ for (const width of [1440, 2456]) for (const reduced of [false, true]) {
 			expect(Math.abs(rise)).toBeLessThan(0.1);
 			for (let i = 0; i < 3; i++) expect(moved.pose.position[i]).toBeCloseTo(initial.pose.position[i], 6);
 		} else {
-			expect(rise).toBeGreaterThan(10); expect(rise).toBeLessThan(60);
+			expect(rise).toBeGreaterThan(60); expect(rise).toBeLessThan(100);
 			expect(moved.pose.position).not.toEqual(initial.pose.position);
 		}
 		expect(moved.pose.target).toEqual(initial.pose.target);

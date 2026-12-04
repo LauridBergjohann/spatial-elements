@@ -8,9 +8,9 @@ export function sampleDetailHeroParallax(scrollY: number, height: number, frame?
 	const at = (y: number) => {
 		const segment = frame?.anchors.length ? detailSectionSegment(frame.anchors, y) : undefined;
 		const weight = !segment ? 1 : segment.from === 0 ? 1 - segment.progress : 0;
-		const limit = Math.max(1, height * 0.06);
-		const progress = 1 - Math.exp(-Math.max(0, y) * 0.18 / limit);
-		return { rise: limit * progress * weight, pitch: MathUtils.degToRad(2.5) * progress * weight, weight };
+		const limit = Math.max(1, height * 0.18);
+		const progress = 1 - Math.exp(-Math.max(0, y) * 0.45 / limit);
+		return { rise: limit * progress * weight, pitch: MathUtils.degToRad(7.5) * progress * weight, weight };
 	};
 	const nav = frame?.navigation;
 	if (!nav) return at(scrollY);
