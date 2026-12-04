@@ -14,3 +14,5 @@ Split content uses the standard section background in 3XL. Normal section runs c
 Restore ordinary-wheel zoom sensitivity behind Ctrl and couple SpaceMouse dolly to the same section-relative UI zoom as mouse input.
 
 Show the Ctrl key alongside the mouse-wheel gesture in the detail interaction help.
+
+Unify detail hero scrolling with bounded upward parallax and a subtle camera orbit, blending into the first split pose while preserving manual navigation and reduced-motion preferences.

@@ -27,7 +27,7 @@ async function scrollSection(page: Page, id: string, top = 170) {
 	await expect(page.locator('#' + id)).toHaveAttribute('data-active', 'true');
 }
 
-test('manual hero pose holds through the introduction and eases directly into the first split pose', async ({
+test('manual hero pose keeps its focus with subtle parallax and eases directly into the first split pose', async ({
 	page
 }) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
@@ -79,8 +79,15 @@ test('manual hero pose holds through the introduction and eases directly into th
 	};
 	for (const y of [start / 4, start * 0.75, 0, start - 1]) {
 		const held = await at(y);
+		const direction = (pose: typeof held) => pose.position.map((v, i) => v - pose.target![i]);
+		const a = direction(manual), b = direction(held);
+		const length = (v: number[]) => Math.hypot(...v);
+		const angle = Math.acos(Math.min(1, a.reduce((sum, v, i) => sum + v * b[i], 0) / length(a) / length(b)));
+		expect(angle).toBeLessThan(2.51 * Math.PI / 180);
+		expect(length(b)).toBeCloseTo(length(a), 5);
+		if (y > 0) expect(angle).toBeGreaterThan(0.001);
 		for (let axis = 0; axis < 3; axis++) {
-			expect(held.position[axis]).toBeCloseTo(manual.position[axis], 5);
+			if (y === 0) expect(held.position[axis]).toBeCloseTo(manual.position[axis], 5);
 			expect(held.target![axis]).toBeCloseTo(manual.target![axis], 5);
 		}
 	}

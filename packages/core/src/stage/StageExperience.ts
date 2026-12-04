@@ -1,4 +1,5 @@
 import { DetailSectionTimeline, type DetailCameraPose } from './DetailSectionTimeline.js';
+import { DetailHeroParallax, sampleDetailHeroParallax } from './DetailHeroParallax.js';
 import type { DetailSectionFrame, SpatialSectionView } from '../spatial-element/spatialSplitSection.js';
 import { initializeDeviceOrientationMath } from '../catalog/listDeviceOrientation.js';
 import { DeviceYawFilter, screenOrientation } from '../catalog/deviceYaw.js';
@@ -467,6 +468,12 @@ export class StageExperience {
 	private stageViewportVisible = true;
 	private readonly readLayoutMetrics?: StageExperienceOptions['readLayoutMetrics'];
 	private readonly detailTimeline = new DetailSectionTimeline();
+	private readonly heroParallax = new DetailHeroParallax();
+	private readHeroParallax() {
+		if (!this.catalog || !this.viewportTarget || !this.detailMediaActive || this.fullscreen || this.catalogHandoff || this.spatialCapture ||
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches) return { rise: 0, pitch: 0, weight: 0 };
+		return sampleDetailHeroParallax(this.currentScrollY, window.innerHeight, this.readDetailSections?.());
+	}
 	private readDetailSections?: () => DetailSectionFrame | undefined;
 	private sectionUiFocus = 0;
 	private sectionSampleKey = '';
@@ -603,7 +610,10 @@ export class StageExperience {
 		});
 		this.interaction = new SpatialElementInteractionController({
 			onSpaceMouseStateChange: options.onSpaceMouseStateChange,
-			onManualMovement: () => { const frame = this.readDetailSections?.(); if (frame) this.detailTimeline.takeManual(frame.scrollIntent); },
+			onManualMovement: () => {
+				this.heroParallax.adopt();
+				const frame = this.readDetailSections?.(); if (frame) this.detailTimeline.takeManual(frame.scrollIntent);
+			},
 			camera: this.camera,
 			canvas: this.backgroundCanvas,
 			container,
@@ -937,6 +947,7 @@ export class StageExperience {
 		this.fallbackPanelOptions = [];
 		this.interaction.releasePage();
 		this.detailTimeline.reset(); this.sectionSampleKey = '';
+		this.heroParallax.reset();
 		this.requestPanelSync();
 	}
 
@@ -2002,6 +2013,7 @@ export class StageExperience {
 		}
 
 		this.clearZoomReset();
+		this.heroParallax.reset();
 		this.clearWheelZoom();
 		this.interaction.stopViewReset();
 
@@ -2626,6 +2638,7 @@ export class StageExperience {
 		const { radius, center, distance: maxDistance } = fit;
 		this.modelRadius = radius;
 		this.rememberFittedViewportMetrics();
+		this.heroParallax.reset();
 
 		this.camera.position.copy(center).addScaledVector(fit.direction, maxDistance);
 		this.camera.near = fit.near;
@@ -3038,6 +3051,15 @@ export class StageExperience {
 		}
 		this.viewportLayoutSize.set(Math.min(rect.width, width), Math.min(rect.height, height));
 		this.stageViewportVisible = isViewportRectVisible(rect, width, height, VIEWPORT_CULL_MARGIN);
+		const detailInput = this.catalog ? this.readLayoutMetrics?.('stable') : undefined;
+		if (detailInput && !sectionArea) {
+			// Use the same stable hero framing as split pages; scroll motion is
+			// composed below instead of shrinking the clipped DOM viewport.
+			const fit = resolveDetailLayout(detailInput).mediaFit;
+			this.viewportFrame.set(fit.x, fit.y, fit.width, fit.height);
+			this.viewportLayoutSize.set(fit.width, fit.height);
+			return;
+		}
 
 		const left = THREE.MathUtils.clamp(rect.left, 0, width);
 		const top = THREE.MathUtils.clamp(rect.top, 0, height);
@@ -3133,7 +3155,7 @@ export class StageExperience {
 		// projection into the whole viewport without panning the model's orbit target.
 		const stageAlignment = 1 - this.interaction.viewportCentering;
 		const offsetX = (width * 0.5 - viewportCenterX) * stageAlignment;
-		const offsetY = (height * 0.5 - viewportCenterY) * stageAlignment;
+		const offsetY = (height * 0.5 - viewportCenterY + this.readHeroParallax().rise) * stageAlignment;
 
 		this.camera.aspect = width / height;
 		if (Math.abs(offsetX) > 0.25 || Math.abs(offsetY) > 0.25) {
@@ -3272,6 +3294,7 @@ export class StageExperience {
 		// still awaiting the GPU backend. init() requests a fresh frame when ready.
 		if (this.disposed || !this.renderer.initialized) return;
 		if (!force && this.stagedAwaitingFirstFrame) return;
+		if (this.controls) this.heroParallax.remove(this.camera, this.controls.target);
 		if (!this.disposed && (this.rendererSize.x !== window.innerWidth || this.rendererSize.y !== window.innerHeight))
 			this.resizeRenderer(false);
 		const renderTargets = this.pipeline.activeRenderTargets;
@@ -3335,6 +3358,7 @@ export class StageExperience {
 		this.minimapFocus = this.fullscreen ? 1 : getSequencedMinimapFocus(this.panelFocus, this.panelUiFocus, window.innerWidth);
 		this.updateStageCameraProjection();
 		this.interaction.compensateZoomAnchor();
+		if (this.controls) this.heroParallax.apply(this.camera, this.controls.target, this.readHeroParallax());
 		this.reportZoomFocus({
 			focus: this.panelFocus,
 			uiFocus: this.panelUiFocus,
