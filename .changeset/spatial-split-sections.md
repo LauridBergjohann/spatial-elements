@@ -3,7 +3,7 @@
 "@spatial-elements/sveltekit": minor
 ---
 
-Add detail-only SpatialSplitSection with shared scroll-position camera views, arbitrary Svelte content and responsive flow/3XL composition. Manual input persists until actual document scrolling resumes from the visible pose. Authored close-ups preserve content; additional manual zoom uses a relative reference for UI and minimap focus.
+Add detail-only SpatialFeatureSection with shared scroll-position camera views, arbitrary Svelte content and responsive flow/3XL composition. Manual input persists until actual document scrolling resumes from the visible pose. Authored close-ups preserve content; additional manual zoom uses a relative reference for UI and minimap focus.
 
 Detail pages now consistently scroll with ordinary wheel input and zoom only with Ctrl+wheel, including HTML panels, trackpad pinch and fullscreen. Mouse drags include empty model background; multi-touch uses stable contact membership and rebaselines on contact changes. SpaceMouse navigation no longer scrolls detail pages back to the hero.
 
@@ -24,3 +24,5 @@ Limit callouts to the active section, paint leader lines behind document surface
 Align callout ownership with the dominant camera pose and extend the shared line/highlight envelope with longer fades and a fully visible centre. Keep short 3XL features visible, including the screwdriver view, and soften fading at panel and viewport boundaries.
 
 Keep a complete initial product view in 3XL without artificial whitespace: adapt the shared camera focus when the first feature is already visible, preserving direct feature navigation and natural document height. Keep embedded pane sections square and align floating split-panel viewport insets with the summary panel on either side.
+
+Rename the pre-release public SpatialSplitSection component to SpatialFeatureSection and share its internal frame with SpatialAssemblySection. Add bounded assembly ownership, remembered per-section selection, native accessible controls, complete header previews and sequence-matched zoom minimaps. Migrate all three Brick detail pages and replace summary controls with assembly anchor links.

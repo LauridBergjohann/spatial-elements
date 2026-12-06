@@ -10,7 +10,11 @@
 		},
 		{
 			language: 'svelte',
-			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialSplitSection, type SpatialSectionView } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n  const view = { azimuth: 25, elevation: 45, focus: [0.2, 0.5, 0.5], zoom: 2 } satisfies SpatialSectionView;\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialSplitSection id="head" title="The head" contentSide="right" {view}>\n    \u003ch2>Look closer\u003c/h2>\n    \u003cp>Combine any HTML, images, tables or existing content components here.\u003c/p>\n    \u003ca href="#materials">Continue to materials\u003c/a>\n  \u003c/SpatialSplitSection>\n\u003c/SpatialElementPage>'
+			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialFeatureSection, type SpatialSectionView } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n  const view = { azimuth: 25, elevation: 45, focus: [0.2, 0.5, 0.5], zoom: 2 } satisfies SpatialSectionView;\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialFeatureSection id="head" title="The head" contentSide="right" {view}>\n    \u003ch2>Look closer\u003c/h2>\n    \u003cp>Combine any HTML, images, tables or existing content components here.\u003c/p>\n    \u003ca href="#materials">Continue to materials\u003c/a>\n  \u003c/SpatialFeatureSection>\n\u003c/SpatialElementPage>'
+		},
+		{
+			language: 'svelte',
+			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialAssemblySection } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialAssemblySection id="assembly-instructions" title="Assembly instructions"\n    contentSide="right" view={{ azimuth: 35, elevation: 25 }}>\n    {#snippet children({ selectedStep, steps, active, ready })}\n      \u003ch2>Assembly instructions\u003c/h2>\n      \u003cp>Step {selectedStep} of {steps}\u003c/p>\n      \u003cp>Add your own explanation, images or step content here.\u003c/p>\n    {/snippet}\n  \u003c/SpatialAssemblySection>\n\u003c/SpatialElementPage>'
 		}
 	];
 </script>
@@ -123,15 +127,15 @@
 	<Section
 		section={{
 			id: 'split-sections',
-			title: 'Spatial split sections',
+			title: 'Spatial feature sections',
 			headline: 'Connect a detail to its explanation',
 			background: { color: 'standard' }
 		}}
 	>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/components/#spatial-split-section">
-					<code>SpatialSplitSection</code>
+				<a href="/docs/reference/components/#spatial-feature-section">
+					<code>SpatialFeatureSection</code>
 				</a>
 				belongs inside <code>SpatialElementPage</code>. It registers an anchor and a camera view on
 				the existing stage; it creates no additional renderer or model.
@@ -187,6 +191,69 @@
 			<p>
 				<a href="/showcase/workbench/zyklop-speed/">Explore all six Zyklop Speed views</a>. Their
 				source values live in <code>apps/website/src/lib/showcase/zyklopSplitSections.ts</code>.
+			</p>
+		</div>
+	</Section>
+	<Section
+		section={{
+			id: 'assembly-sections',
+			title: 'Assembly instructions',
+			headline: 'Explore a build step by step',
+			background: { color: 'standard' }
+		}}
+	>
+		<div class="prose">
+			<p>
+				<a href="/docs/reference/components/#spatial-assembly-section">
+					<code>SpatialAssemblySection</code>
+				</a>
+				shares the feature section's responsive layout and uses the detail product's existing
+				<code>modelSequence</code>. Each model representation must contain the authored
+				<code>spatialSequenceStep</code> nodes for every step. Step k shows the cumulative state after
+				completing step k.
+			</p>
+			<CodeBlock {...examples[3]} highlighted={data.highlights[3]} />
+			<p>
+				Supply a unique <code>id</code>, an accessible <code>title</code>, a
+				<code>SpatialSectionView</code>, optional <code>contentSide</code> and
+				<code>headingLevel</code>. The free children snippet receives <code>selectedStep</code>,
+				<code>steps</code>, <code>active</code>, <code>ready</code> and <code>setStep(step)</code>.
+				Built-in native buttons and an integer slider share this selection; no fixed text or image
+				structure is required.
+			</p>
+			<p>
+				The remembered selection starts at 1 for this section and page visit. It changes only
+				through intentional step controls. Mounting the section does not alter the product. The
+				central reading focus activates its bounded interval; leaving restores the complete model,
+				while returning restores the remembered step. Resizing and fragment navigation preserve
+				selection. Reloading starts a new visit.
+			</p>
+			<p>
+				Step changes only affect part visibility, so manual rotation, pan and zoom are retained. The
+				base <code>view</code> participates in the existing scroll camera timeline. There is no automatic
+				per-step camera reset or per-brick movement.
+			</p>
+			<p>
+				The ordinary 3D header preview always shows the complete product. During manual zoom the
+				same preview morphs into a minimap that matches the main model's effective step, including
+				its blur source. Zooming out restores the complete preview while the main model stays at the
+				selected step. Complete-model bounds and fit references stay fixed.
+			</p>
+			<p>
+				Link to <code>#assembly-instructions</code> on the detail page. In cards or carousels, use the
+				product detail URL followed by that fragment. The link never resets the step. Controls remain
+				available beside the model during zoom; when 3D is unavailable, the poster and free content remain
+				readable with disabled step controls.
+			</p>
+			<p>
+				<code>SpatialFeatureSection</code> replaces the pre-release <code>SpatialSplitSection</code>
+				export. Both public sections use one internal layout. <code>SpatialInspectionSection</code> is
+				planned for a later stage and is not exported.
+			</p>
+			<p>
+				<a href="/showcase/playground/brick-police-micro/#assembly-instructions">
+					Try the Micro assembly instructions
+				</a>
 			</p>
 		</div>
 	</Section>

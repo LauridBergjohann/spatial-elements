@@ -5,7 +5,7 @@ import { format, resolveConfig } from 'prettier';
 
 // The field tables follow the actual declarations, including inherited and nested fields.
 const root = resolve(import.meta.dirname, '..');
-const componentNames = ['BrandStageShell', 'ContentPage', 'SpatialElementPage', 'SpatialCardGridSection', 'SpatialCarouselSection', 'SpatialSplitSection', 'Section'];
+const componentNames = ['BrandStageShell', 'ContentPage', 'SpatialElementPage', 'SpatialCardGridSection', 'SpatialCarouselSection', 'SpatialFeatureSection', 'SpatialAssemblySection', 'Section'];
 const virtual = new Map(componentNames.map(name => {
  const file = resolve(root, `packages/sveltekit/src/spatial-element/${name}.svelte`);
  const script = readFileSync(file, 'utf8').replaceAll('\r\n', '\n').match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
@@ -39,7 +39,7 @@ const names = [
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',
  'SpatialElementFeature', 'SpatialElementAction', 'SpatialElementBreadcrumb', 'SpatialElementMediaItem',
- 'SpatialSectionView', 'SpatialSectionCallout', 'SpatialCollectionPose', 'SpatialElementSectionDefinition', 'SpatialElementSectionStyle', 'SpatialCardGridOptions', 'CarouselPresentation',
+ 'SpatialSectionView', 'SpatialAssemblyContentState', 'SpatialSectionCallout', 'SpatialCollectionPose', 'SpatialElementSectionDefinition', 'SpatialElementSectionStyle', 'SpatialCardGridOptions', 'CarouselPresentation',
  'SpatialTheme', 'SpatialThemeOptions', 'SpatialThemeRadii', 'SpatialSectionBackgrounds', 'SpatialSectionTheme', 'SpatialDockedPanelTheme', 'SpatialMinimapTheme',
  'BackgroundSettings', 'StageModelSettings', 'StageModelRotation', 'StageCameraSettings', 'StagePanelShape', 'StagePanelTheme', 'StagePanelMinimapOptions', 'StageMinimapDockedView', 'StageInteractionTheme', 'StageRenderSettings', 'StagePhysicalMaterialSettings', 'StageMaterialSettings', 'StagePanelSurface',
  'SpatialElementAssetResource', 'SpatialElementLodPair', 'VerifiedSpatialElementAssetManifest', 'SpatialSummaryContext', 'SpatialMessagesInput',

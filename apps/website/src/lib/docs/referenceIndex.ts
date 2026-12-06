@@ -12,6 +12,7 @@ export const referenceTargets: Record<string, string> = {
 	SpatialElementBreadcrumb: '/docs/reference/types/#spatial-element-breadcrumb',
 	SpatialElementMediaItem: '/docs/reference/types/#spatial-element-media-item',
 	SpatialSectionView: '/docs/reference/types/#spatial-section-view',
+	SpatialAssemblyContentState: '/docs/reference/types/#spatial-assembly-content-state',
 	SpatialSectionCallout: '/docs/reference/types/#spatial-section-callout',
 	SpatialCollectionPose: '/docs/reference/types/#spatial-collection-pose',
 	SpatialElementSectionDefinition: '/docs/reference/types/#spatial-element-section-definition',
@@ -60,7 +61,8 @@ export const referenceTargets: Record<string, string> = {
 	SpatialElementPage: '/docs/reference/components/#spatial-element-page',
 	SpatialCardGridSection: '/docs/reference/components/#spatial-card-grid-section',
 	SpatialCarouselSection: '/docs/reference/components/#spatial-carousel-section',
-	SpatialSplitSection: '/docs/reference/components/#spatial-split-section',
+	SpatialFeatureSection: '/docs/reference/components/#spatial-feature-section',
+	SpatialAssemblySection: '/docs/reference/components/#spatial-assembly-section',
 	Section: '/docs/reference/components/#section',
 	SectionDefinition:
 		'https://page-sections.bergjohann.com/docs/reference/types/#section-definition',
@@ -157,6 +159,12 @@ export const referenceDocuments = [
 		title: 'SpatialSectionView',
 		href: '/docs/reference/types/#spatial-section-view',
 		description: 'Camera angles follow StageCameraSettings; focus uses the fitted world bounds.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialAssemblyContentState',
+		href: '/docs/reference/types/#spatial-assembly-content-state',
+		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		group: 'Reference'
 	},
 	{
@@ -447,9 +455,15 @@ export const referenceDocuments = [
 		group: 'Reference'
 	},
 	{
-		title: 'SpatialSplitSection',
-		href: '/docs/reference/components/#spatial-split-section',
-		description: 'Fields and declaration of SpatialSplitSection',
+		title: 'SpatialFeatureSection',
+		href: '/docs/reference/components/#spatial-feature-section',
+		description: 'Fields and declaration of SpatialFeatureSection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialAssemblySection',
+		href: '/docs/reference/components/#spatial-assembly-section',
+		description: 'Fields and declaration of SpatialAssemblySection',
 		group: 'Reference'
 	},
 	{

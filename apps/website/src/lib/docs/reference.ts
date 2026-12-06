@@ -938,6 +938,49 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialAssemblyContentState',
+		id: 'spatial-assembly-content-state',
+		kind: 'type',
+		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
+		declaration:
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\tactive: boolean;\n\tready: boolean;\n\t/** Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'selectedStep',
+						id: 'spatial-assembly-content-state-selected-step',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'steps',
+						id: 'spatial-assembly-content-state-steps',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'active',
+						id: 'spatial-assembly-content-state-active',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'ready',
+						id: 'spatial-assembly-content-state-ready',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialSectionCallout',
 		id: 'spatial-section-callout',
 		kind: 'type',
@@ -3996,54 +4039,54 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
-		name: 'SpatialSplitSection',
-		id: 'spatial-split-section',
+		name: 'SpatialFeatureSection',
+		id: 'spatial-feature-section',
 		kind: 'component',
 		description: '',
-		declaration: 'SpatialSplitSection component properties',
+		declaration: 'SpatialFeatureSection component properties',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
 					{
 						name: 'id',
-						id: 'spatial-split-section-id',
+						id: 'spatial-feature-section-id',
 						type: 'string',
 						optional: false,
 						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
 					},
 					{
 						name: 'title',
-						id: 'spatial-split-section-title',
+						id: 'spatial-feature-section-title',
 						type: 'string',
 						optional: false,
 						description: 'Accessible section name and navigation label.'
 					},
 					{
-						name: 'contentSide',
-						id: 'spatial-split-section-content-side',
-						type: "'left' | 'right'",
-						optional: true,
-						description: ''
-					},
-					{
 						name: 'headingLevel',
-						id: 'spatial-split-section-heading-level',
+						id: 'spatial-feature-section-heading-level',
 						type: '2 | 3 | 4 | 5 | 6',
 						optional: true,
 						description:
 							'Only level 2 appears in the detail submenu. Match the heading in children.'
 					},
 					{
+						name: 'contentSide',
+						id: 'spatial-feature-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description: ''
+					},
+					{
 						name: 'view',
-						id: 'spatial-split-section-view',
+						id: 'spatial-feature-section-view',
 						type: 'SpatialSectionView',
 						optional: false,
 						description: ''
 					},
 					{
 						name: 'callout',
-						id: 'spatial-split-section-callout',
+						id: 'spatial-feature-section-callout',
 						type: 'SpatialSectionCallout',
 						optional: true,
 						description:
@@ -4051,10 +4094,68 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'children',
-						id: 'spatial-split-section-children',
+						id: 'spatial-feature-section-children',
 						type: 'Snippet',
 						optional: false,
 						description: 'Unrestricted HTML/Svelte content, kept in normal document flow.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialAssemblySection',
+		id: 'spatial-assembly-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialAssemblySection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'children',
+						id: 'spatial-assembly-section-children',
+						type: 'Snippet<[SpatialAssemblyContentState]>',
+						optional: false,
+						description:
+							'Unrestricted content receives the remembered step and current availability.'
+					},
+					{
+						name: 'id',
+						id: 'spatial-assembly-section-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-assembly-section-title',
+						type: 'string',
+						optional: false,
+						description: 'Accessible section name and navigation label.'
+					},
+					{
+						name: 'headingLevel',
+						id: 'spatial-assembly-section-heading-level',
+						type: '2 | 3 | 4 | 5 | 6',
+						optional: true,
+						description:
+							'Only level 2 appears in the detail submenu. Match the heading in children.'
+					},
+					{
+						name: 'contentSide',
+						id: 'spatial-assembly-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'view',
+						id: 'spatial-assembly-section-view',
+						type: 'SpatialSectionView',
+						optional: false,
+						description: ''
 					}
 				]
 			}

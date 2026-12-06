@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SpatialElementPage, Section } from '@spatial-elements/sveltekit';
+	import { SpatialElementPage, SpatialAssemblySection, Section } from '@spatial-elements/sveltekit';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 </script>
@@ -15,10 +15,31 @@
 	>
 		<p>{data.model.description}</p>
 		<p>
-			Built from {data.model.bricks} bricks across {data.model.steps} steps. Use the slider in the properties
-			panel to reveal the construction, or jump straight back to the complete car.
+			Built from {data.model.bricks} bricks across {data.model.steps} steps. Explore the assembly instructions
+			below to see the model after each building step.
 		</p>
 	</Section>
+	<SpatialAssemblySection
+		id="assembly-instructions"
+		title="Assembly instructions"
+		view={{ azimuth: 35, elevation: 25 }}
+	>
+		{#snippet children({ selectedStep, steps })}
+			<h2>Assembly instructions</h2>
+			<p>{data.model.description}</p>
+			<p>
+				Step {selectedStep} of {steps} shows the model after completing that stage of the build.
+			</p>
+			<p>
+				Use Previous, Next or the slider beside the model to explore the existing building sequence.
+				Rotate the model to examine the parts from another angle.
+			</p>
+			<p>
+				Your selected step is remembered while you explore this page. Outside the instructions, the
+				complete car is shown.
+			</p>
+		{/snippet}
+	</SpatialAssemblySection>
 	<Section
 		section={{
 			id: 'design-notes',
