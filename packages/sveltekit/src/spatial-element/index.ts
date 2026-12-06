@@ -50,5 +50,7 @@ export { default as ListSection } from './SpatialCardGridSection.svelte';
 export { default as CarouselSection } from './SpatialCarouselSection.svelte';
 export type { SpatialCardGridOptions } from './spatialCardGrid.js';
 
-export { default as SpatialSplitSection } from './SpatialSplitSection.svelte';
+export { default as SpatialFeatureSection } from './SpatialFeatureSection.svelte';
+export { default as SpatialAssemblySection } from './SpatialAssemblySection.svelte';
+export type { SpatialAssemblyContentState } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 export type { SpatialSectionView, SpatialSectionCallout } from '@spatial-elements/core/spatial-element/spatialSplitSection';

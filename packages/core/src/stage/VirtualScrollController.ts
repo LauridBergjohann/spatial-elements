@@ -194,6 +194,11 @@ export class VirtualScrollController {
 		if (this.hashFrame) cancelAnimationFrame(this.hashFrame);
 		this.hashFrame = 0;
 		this.historyHashUrl = window.location.href;
+		// Kit's shallow fragment entries do not run the route restoration hook.
+		// Assembly destinations must still reacquire their bounded reading region.
+		if (this.container.querySelector('[data-spatial-assembly-section]') && window.location.hash) {
+			this.scheduleHashNavigation();
+		}
 	};
 	private readonly handleUserInput = () => {
 		this.cancelAnchorScroll();
@@ -282,13 +287,17 @@ export class VirtualScrollController {
 			target.hasAttribute('data-spatial-element-section-navigation');
 		const navigationHash =
 			animated && element.hasAttribute('data-stage-scroll-top') ? '' : url.hash;
+		// Assembly visits are history destinations: back/forward must return to the
+		// remembered instructions rather than skip the entire detail-page visit.
+		const replaceHash = animated && !this.container.querySelector('[data-spatial-assembly-section]');
 		if (window.location.hash !== navigationHash) {
 			if (this.writeHash) {
 				url.hash = navigationHash;
-				this.writeHash(url, animated);
+				this.writeHash(url, replaceHash);
 			} else if (animated) {
 				url.hash = navigationHash;
-				history.replaceState(history.state, '', url);
+				if (replaceHash) history.replaceState(history.state, '', url);
+				else history.pushState(history.state, '', url);
 			} else {
 				window.location.hash = navigationHash;
 			}

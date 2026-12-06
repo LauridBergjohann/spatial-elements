@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SpatialElementPage, Section, SpatialSplitSection } from '@spatial-elements/sveltekit';
+	import { SpatialElementPage, Section, SpatialFeatureSection } from '@spatial-elements/sveltekit';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import Play from '@lucide/svelte/icons/play';
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
@@ -38,7 +38,7 @@
 
 	{#if data.element.id === 'zyklop-speed'}
 		{#each zyklopSplitSections as feature, index (feature.id)}
-			<SpatialSplitSection
+			<SpatialFeatureSection
 				id={feature.id}
 				title={feature.title}
 				headingLevel={3}
@@ -66,7 +66,7 @@
 						/>
 					</picture>
 				</div>
-			</SpatialSplitSection>
+			</SpatialFeatureSection>
 		{/each}
 	{:else}
 		<Section

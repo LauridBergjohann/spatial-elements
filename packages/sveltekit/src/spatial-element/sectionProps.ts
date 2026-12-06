@@ -1,0 +1,32 @@
+import type { Snippet } from 'svelte';
+import type {
+	SpatialSectionView,
+	SpatialSectionCallout,
+	SpatialAssemblyContentState
+} from '@spatial-elements/core/spatial-element/spatialSplitSection';
+export interface SpatialSectionFrameProps {
+	/** Stable lowercase anchor, unique within this SpatialElementPage. */
+	id: string;
+	/** Accessible section name and navigation label. */
+	title: string;
+	contentSide?: 'left' | 'right';
+	/** Only level 2 appears in the detail submenu. Match the heading in children. */
+	headingLevel?: 2 | 3 | 4 | 5 | 6;
+	view: SpatialSectionView;
+	/** Optional model-to-heading line and matching panel highlight. Omit to disable. */
+	callout?: SpatialSectionCallout;
+	/** Internal local sequence state, interpreted by the central page controller. */
+	assembly?: { selectedStep: number };
+	/** Interactive siblings of the decorative model placeholder. */
+	controls?: Snippet;
+	/** Unrestricted HTML/Svelte content, kept in normal document flow. */
+	children: Snippet;
+}
+export type SpatialFeatureSectionProps = Omit<SpatialSectionFrameProps, 'assembly' | 'controls'>;
+export interface SpatialAssemblySectionProps extends Omit<
+	SpatialSectionFrameProps,
+	'children' | 'assembly' | 'controls' | 'callout'
+> {
+	/** Unrestricted content receives the remembered step and current availability. */
+	children: Snippet<[SpatialAssemblyContentState]>;
+}

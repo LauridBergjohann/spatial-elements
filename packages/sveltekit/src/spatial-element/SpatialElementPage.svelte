@@ -9,6 +9,7 @@
 	import { detailSectionSegment } from '@spatial-elements/core/stage/DetailSectionTimeline';
 	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
+	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
@@ -77,6 +78,7 @@
 	const stageContext = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	let sections = $state<SpatialElementSectionNavigationItem[]>([]);
 	let activeSectionId = $state<string | undefined>(SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
+	let activeAssemblyId = $state<string>();
 	let mainElement: HTMLElement;
 	let tabList = $state<HTMLElement>();
 	let splitPane = $state(false);
@@ -99,6 +101,14 @@
 			return () => { resize.disconnect(); spatialSections.delete(read); scheduleScrollSpy(); };
 		},
 		activeId: () => activeSectionId,
+		assemblyActiveId: () => activeAssemblyId,
+		sequence: () => {
+			const definition = spatialElement.modelSequence;
+			if (!definition) return undefined;
+			const key = `${brand.id}:${spatialElement.id}`;
+			return { key, steps: definition.steps, ready: stageContext?.getModelSequence?.(key)?.ready ?? false };
+		},
+		refresh: scheduleScrollSpy,
 		fallback: () => spatialElement.fallbackImage,
 		composition: () => splitPane ? 'split' : 'flow'
 	});
@@ -172,7 +182,6 @@
 			getStageVisualScrollPosition().scrollY,
 			Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight),
 			SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
-		if (!navigationTargetId && nextActiveId !== activeSectionId) activeSectionId = nextActiveId;
 		const registrations = [...spatialSections].map(read => read());
 		const views = new Map(registrations.map(item => [item.id, item]));
 		if (views.has(nextActiveId) && selectedMedia.kind !== 'minimap') selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
@@ -188,7 +197,14 @@
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
 		// Reserve camera travel without adding blank space to the reading pane.
 		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.top + y - readingBottom) : 0;
+		activeAssemblyId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: Boolean(views.get(bound.id)?.assembly) })),
+			focusLine, y, maxY, overviewEnd);
+		// Keep the menu on the bounded instruction owner, even when a short 3XL
+		// document already exposes the following ordinary section below it.
+		if (!navigationTargetId) activeSectionId = activeAssemblyId ?? nextActiveId;
+		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
 		detailFrame = registrations.length ? {
+			assembly: assembly && activeAssemblyId ? { id: activeAssemblyId, selectedStep: assembly.selectedStep } : undefined,
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			readingHeight, readingTop: offset, readingBottom, callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({

@@ -1,28 +1,17 @@
 <script lang="ts">
-	import { getContext, onDestroy, untrack, type Snippet } from 'svelte';
+	import { getContext, onDestroy, untrack } from 'svelte';
 	import { SECTION_SURFACES, type SectionSurfaceRegistry } from '@page-sections/core';
 	import SectionSurfaceGroup from './SectionSurfaceGroup.svelte';
-	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext, type SpatialSectionView, type SpatialSectionCallout } from '@spatial-elements/core/spatial-element/spatialSplitSection';
+	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import { SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, type SpatialElementSectionRegistry } from '@spatial-elements/core/spatial-element/spatialElementSectionRegistry';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusBlur } from '@spatial-elements/core/stage/panelFocusMath';
-	interface Props {
-		/** Stable lowercase anchor, unique within this SpatialElementPage. */
-		id: string;
-		/** Accessible section name and navigation label. */
-		title: string;
-		contentSide?: 'left' | 'right';
-		/** Only level 2 appears in the detail submenu. Match the heading in children. */
-		headingLevel?: 2 | 3 | 4 | 5 | 6;
-		view: SpatialSectionView;
-		/** Optional model-to-heading line and matching panel highlight. Omit to disable. */
-		callout?: SpatialSectionCallout;
-		/** Unrestricted HTML/Svelte content, kept in normal document flow. */
-		children: Snippet;
-	}
-	let { id, title, contentSide = 'right', headingLevel = 2, view, callout, children }: Props = $props();
+	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
+	import { subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
+	import type { SpatialSectionFrameProps } from './sectionProps.js';
+	let { id, title, contentSide = 'right', headingLevel = 2, view, callout, assembly, controls, children }: SpatialSectionFrameProps = $props();
 	const context = getContext<SpatialSplitContext | undefined>(SPATIAL_SPLIT_CONTEXT);
-	if (!context) throw new Error('SpatialSplitSection requires a SpatialElementPage parent.');
+	if (!context) throw new Error('Spatial sections require a SpatialElementPage parent.');
 	const registry = getContext<SpatialElementSectionRegistry>(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY);
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const registration = untrack(() => registry.register({ id, title, headingLevel }));
@@ -34,9 +23,10 @@
 	onDestroy(() => { registration.unregister(); surface?.unregister(); });
 	let element = $state<HTMLElement>();
 	let modelArea = $state<HTMLDivElement>();
+	let controlsElement = $state<HTMLDivElement>();
 	const split = $derived(context.composition() === 'split');
 	$effect(() => surface?.update({ color: split ? 'standard' : 'transparent', size: 'standard' }));
-	const active = $derived(context.activeId() === id);
+	const active = $derived(assembly ? context.assemblyActiveId() === id : context.activeId() === id);
 	const focus = $derived(split ? 0 : stage?.getZoomUiFocus?.() ?? 0);
 	const progress = $derived(getPanelFocusProgress(focus));
 	const opacity = $derived(getPanelFocusOpacity(focus));
@@ -45,16 +35,56 @@
 		id; JSON.stringify(view); JSON.stringify(callout);
 		if (view.zoom !== undefined && (!Number.isFinite(view.zoom) || view.zoom <= 0)) throw new Error('SpatialSectionView.zoom must be finite and positive.');
 		if (callout && (callout.anchor.length !== 3 || callout.anchor.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('SpatialSectionCallout.anchor must contain three finite bounding-box fractions from 0 to 1.');
-		if (element && modelArea) return context.register(() => ({ id, view, callout, element: element!, modelArea: modelArea! }));
+		if (element && modelArea) return context.register(() => ({ id, view, callout, assembly, element: element!, modelArea: modelArea! }));
+	});
+	$effect(() => { assembly?.selectedStep; context.refresh(); });
+	$effect(() => {
+		const node = controlsElement;
+		if (!node || !stage?.isEnhanced?.() || (!split && !active)) return;
+		// Both the reading pane and normal DOM layer clear during zoom. Keep the
+		// active controls beside the model, available in minimap mode as well.
+		const marker = document.createComment('spatial-section-controls');
+		// Read live variables from the original section after moving its controls.
+		const theme = getComputedStyle(element ?? node);
+		const properties = ['--spatial-element-accent', '--ps-section-standard', '--ps-body', '--ps-panel-border', '--ps-radius', '--ps-font-family'];
+		node.before(marker);
+		document.body.append(node);
+		node.setAttribute('data-stage-fixed-region', '');
+		const update = () => {
+			const metrics = stage?.getLayoutMetrics?.('stable');
+			const fit = metrics ? resolveDetailLayout(metrics).mediaFit : undefined;
+			const region = modelArea?.getBoundingClientRect();
+			const left = split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
+			const width = Math.min(440, split ? fit?.width ?? innerWidth / 2 - 32 : region?.width ?? innerWidth - 32);
+			const fullscreen = element?.closest('.stage')?.hasAttribute('data-stage-fullscreen');
+			const footer = !fullscreen && element?.closest('.brand-stage-shell')?.querySelector('.spatial-footer')?.getBoundingClientRect();
+			const footerInset = footer && footer.height > 0 ? Math.max(0, innerHeight - footer.top + 16) : 0;
+			const bottom = Math.max(footerInset, split ? 24 : Math.max(16, innerHeight - (region?.bottom ?? innerHeight) + 8));
+			node.style.cssText = `position:fixed;left:${left}px;bottom:${bottom}px;width:${width}px;translate:-50% 0;z-index:${fullscreen ? 2147483001 : 10};visibility:${active ? 'visible' : 'hidden'}`;
+			for (const name of properties) node.style.setProperty(name, theme.getPropertyValue(name));
+		};
+		update();
+		window.addEventListener('resize', update);
+		const unsubscribe = subscribeStageScrollFrame(update);
+		return () => {
+			unsubscribe();
+			window.removeEventListener('resize', update);
+			marker.replaceWith(node);
+			node.removeAttribute('style'); node.removeAttribute('data-stage-fixed-region');
+		};
 	});
 
 </script>
 
 <section bind:this={element} {id} aria-label={title} class="spatial-split-section"
 	data-ps-section data-ps-section-surface={surface?.id} data-spatial-element-tab-target data-spatial-split-section
+	data-spatial-assembly-section={assembly ? '' : undefined}
 	data-content-side={contentSide} data-callout={callout ? '' : undefined} data-active={active || undefined} data-composition={split ? 'split' : 'flow'}>
+	<div class="spatial-split-model-region">
 	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
 		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
+	</div>
+	{#if controls}<div bind:this={controlsElement} class="spatial-section-controls" data-stage-dom-content>{@render controls()}</div>{/if}
 	</div>
 	<div class="spatial-split-content" data-stage-dom-content data-spatial-split-content
 		style:opacity={opacity} style:filter={progress ? 'blur(' + getPanelFocusBlur(focus, { width: 440, height: 500 }) + 'px)' : undefined}
@@ -67,6 +97,9 @@
 <style>
 	.spatial-split-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; box-sizing: border-box; padding-inline: 16px; width: 100%; min-width: 0; margin-block: 24px; scroll-margin-top: var(--spatial-element-section-scroll-offset, 150px); pointer-events: none; }
 	.spatial-split-model { min-width: 0; height: clamp(150px, calc(70svh - 120px), 500px); pointer-events: none; }
+	.spatial-split-model-region { min-width: 0; position: relative; }
+	.spatial-section-controls { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: min(440px, 100%); pointer-events: auto; }
+	.spatial-split-model-region:has(.spatial-split-poster) .spatial-section-controls { position: relative; bottom: auto; left: auto; translate: none; margin: 12px auto 0; }
 	.spatial-split-poster { width: 100%; height: 100%; object-fit: contain; }
 	.spatial-split-content { box-sizing: border-box; min-width: 0; padding: 24px; border-radius: var(--ps-radius, 16px); background: color-mix(in srgb, var(--spatial-pane-tint, #fff) var(--spatial-pane-tint-opacity, 85%), transparent); backdrop-filter: blur(var(--spatial-pane-blur, 8px)); color: var(--ps-body); pointer-events: auto; overflow-wrap: anywhere; outline: 2px solid transparent; outline-offset: -2px; }
 	.spatial-split-content { position: relative; }
@@ -78,10 +111,11 @@
 		[data-composition='flow'] { grid-template-columns: minmax(0, 1fr) minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))); align-items: center; min-height: min(660px, calc(100svh - 140px)); }
 		[data-composition='flow'][data-content-side='left'] { grid-template-columns: minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))) minmax(0, 1fr); }
 		[data-composition='flow'][data-content-side='left'] .spatial-split-content { grid-column: 1; grid-row: 1; }
-		[data-composition='flow'][data-content-side='left'] .spatial-split-model { grid-column: 2; grid-row: 1; }
+		[data-composition='flow'][data-content-side='left'] .spatial-split-model-region { grid-column: 2; grid-row: 1; }
 	}
 	[data-composition='split'] { position: relative; display: block; padding: 16px 0; margin-block: 0; border-radius: 0; background: color-mix(in srgb, var(--ps-section-standard) var(--spatial-pane-tint-opacity, 85%), transparent); }
 	[data-composition='split'] .spatial-split-model { display: none; }
+	[data-composition='split'] .spatial-split-model-region { position: static; }
 	[data-composition='split'] .spatial-split-content { padding: 16px var(--ps-grid-gap, 24px); border-radius: 0; background: transparent; backdrop-filter: none; }
 	[data-composition='split'][data-callout] .spatial-split-content::after { content: none; }
 	[data-composition='split'][data-callout]::after { border-width: 0 0 0 3px; }
