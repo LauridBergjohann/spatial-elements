@@ -899,7 +899,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\ttargets: readonly SpatialInspectionTarget[];\n}',
+			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\ttargets: readonly SpatialInspectionTarget[];\n\t/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */\n\tgeometry?: { url: string; sha256: string };\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -923,6 +923,28 @@ export const reference: ReferenceEntry[] = [
 						name: 'targets',
 						id: 'spatial-inspection-definition-targets',
 						type: 'readonly SpatialInspectionTarget[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'geometry',
+						id: 'spatial-inspection-definition-geometry',
+						type: '{ url: string; sha256: string }',
+						optional: true,
+						description:
+							'Gzip-compressed canonical surface data. Loaded only while this inspection is active.'
+					},
+					{
+						name: 'geometry.url',
+						id: 'spatial-inspection-definition-geometry-url',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'geometry.sha256',
+						id: 'spatial-inspection-definition-geometry-sha256',
+						type: 'string',
 						optional: false,
 						description: ''
 					}
@@ -965,10 +987,10 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Canonical asset-pair coordinates, before Stage model rotation/fit.',
 		declaration:
-			'interface SpatialInspectionTarget {\n\tid: string;\n\tregion: { center: readonly [number, number, number]; size: readonly [number, number, number] };\n}',
+			"type SpatialInspectionTarget =\n\t| {\n\t\t\tid: string;\n\t\t\tregion: {\n\t\t\t\tcenter: readonly [number, number, number];\n\t\t\t\tsize: readonly [number, number, number];\n\t\t\t};\n\t\t\tsurface?: never;\n\t  }\n\t| {\n\t\t\tid: string;\n\t\t\t/** Exact, potentially multi-material instance in the definition's geometry resource. */\n\t\t\tsurface: true;\n\t\t\tregion?: never;\n\t  };",
 		variants: [
 			{
-				label: 'Fields',
+				label: 'Alternative 1',
 				fields: [
 					{
 						name: 'id',
@@ -980,7 +1002,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'region',
 						id: 'spatial-inspection-target-region',
-						type: '{ center: readonly [number, number, number]; size: readonly [number, number, number] }',
+						type: '{ center: readonly [number, number, number]; size: readonly [number, number, number]; }',
 						optional: false,
 						description: ''
 					},
@@ -997,7 +1019,29 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly [number, number, number]',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'surface',
+						id: 'spatial-inspection-target-surface',
+						type: 'never',
+						optional: true,
+						description: ''
 					}
+				]
+			},
+			{
+				label: 'Alternative 2',
+				fields: [
+					{ name: 'id', id: '', type: 'string', optional: false, description: '' },
+					{
+						name: 'surface',
+						id: '',
+						type: 'true',
+						optional: false,
+						description:
+							"Exact, potentially multi-material instance in the definition's geometry resource."
+					},
+					{ name: 'region', id: '', type: 'never', optional: true, description: '' }
 				]
 			}
 		]

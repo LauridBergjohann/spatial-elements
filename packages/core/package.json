@@ -50,7 +50,8 @@
   },
   "dependencies": {
     "@3dconnexion/3dconnexionjs": "0.8.1",
-    "@page-sections/core": "0.9.3"
+    "@page-sections/core": "0.9.3",
+    "three-mesh-bvh": "0.10.0"
   },
   "peerDependencies": {
     "three": "^0.187.0"

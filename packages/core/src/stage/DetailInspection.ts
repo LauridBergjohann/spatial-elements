@@ -1,5 +1,7 @@
 import {
 	BoxGeometry,
+	BufferGeometry,
+	DoubleSide,
 	EdgesGeometry,
 	Group,
 	LineBasicMaterial,
@@ -17,6 +19,8 @@ import type {
 	SpatialInspectionHit,
 	SpatialInspectionSession
 } from '../spatial-element/spatialInspection.js';
+import { loadInspectionSurfaces } from './inspectionGeometry.js';
+import type { InspectionRaycast } from './InspectionRaycast.js';
 
 function visible(object: Object3D) {
 	for (let node: Object3D | null = object; node; node = node.parent)
@@ -31,7 +35,11 @@ function visible(object: Object3D) {
 export class DetailInspection {
 	readonly group = new Group();
 	private session?: SpatialInspectionSession;
-	private readonly regions = new Map<string, Mesh<BoxGeometry, MeshBasicMaterial>>();
+	private readonly regions = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
+	private loading?: AbortController;
+	private surfacesReady = false;
+	private surfaceTolerance = 0;
+	private accelerated?: InspectionRaycast;
 	private products: Object3D[] = [];
 	private roots: Object3D[] = [];
 	private readonly ray = new Raycaster();
@@ -51,8 +59,11 @@ export class DetailInspection {
 		if (this.session !== session) {
 			this.clear();
 			this.session = session;
-			if (session)
+			if (session) {
+				this.surfacesReady = !session.definition.geometry;
+				if (session.definition.geometry) this.loadSurfaces(session);
 				for (const [id, target] of session.index.targets) {
+					if (!target.region) continue;
 					const geometry = new BoxGeometry(...target.region.size);
 					const material = new MeshBasicMaterial({
 						color: '#00866a',
@@ -77,11 +88,20 @@ export class DetailInspection {
 					this.group.add(mesh);
 					this.regions.set(id, mesh);
 				}
+			}
 		}
 		const ready = Boolean(
-			model && roots.length && frameRevision === session?.definition.frameRevision
+			model &&
+			roots.length &&
+			this.surfacesReady &&
+			frameRevision === session?.definition.frameRevision
 		);
-		if (session && model && !ready && this.warned !== session) {
+		if (
+			session &&
+			model &&
+			frameRevision !== session.definition.frameRevision &&
+			this.warned !== session
+		) {
 			this.warned = session;
 			console.warn(
 				'SpatialInspectionSection: unavailable or mismatched canonical model frame.',
@@ -93,6 +113,7 @@ export class DetailInspection {
 		this.group.visible = Boolean(session?.available && ready);
 		if (!this.group.visible || !model) return;
 		if (roots.length !== this.roots.length || roots.some((root, i) => root !== this.roots[i])) {
+			this.accelerated?.clear();
 			this.roots = roots;
 			this.products = [];
 			for (const root of roots)
@@ -109,8 +130,10 @@ export class DetailInspection {
 			const owner = session!.index.owners.get(id);
 			const selected = owner === state.selectedItemId,
 				hovered = owner === state.hoveredItemId;
+			mesh.visible = !session!.index.targets.get(id)?.surface || selected || hovered;
 			mesh.material.opacity = selected ? 0.38 : hovered ? 0.22 : 0.07;
 			mesh.material.color.set(selected ? '#007d67' : hovered ? '#e5a323' : '#00866a');
+			if (!mesh.children.length) continue;
 			const edge = (mesh.children[0] as LineSegments<EdgesGeometry, LineBasicMaterial>).material;
 			edge.color.copy(mesh.material.color);
 			edge.opacity = selected ? 1 : hovered ? 0.95 : 0.65;
@@ -136,17 +159,26 @@ export class DetailInspection {
 		this.group.updateWorldMatrix(true, true);
 		this.ndc.set((x / width) * 2 - 1, 1 - (y / height) * 2);
 		this.ray.setFromCamera(this.ndc, camera);
-		const hits = [...this.regions].flatMap(([id, mesh]) =>
-			visible(mesh)
-				? this.ray.intersectObject(mesh, false).map((hit) => ({ id, distance: hit.distance }))
-				: []
-		);
+		const distanceTo = (mesh: Object3D) =>
+			this.accelerated
+				? this.accelerated.distance(mesh, this.ray)
+				: this.ray.intersectObject(mesh, false)[0]?.distance;
+		const hits = [...this.regions].flatMap(([id, mesh]) => {
+			if (!this.session!.index.targets.get(id)?.surface && !visible(mesh)) return [];
+			const distance = distanceTo(mesh);
+			return distance === undefined ? [] : [{ id, distance }];
+		});
 		hits.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
 		const nearest = hits[0];
 		if (!nearest) return;
-		const occluder = this.ray.intersectObjects(this.products.filter(visible), false)[0];
+		const occluder = Math.min(
+			...this.products.filter(visible).map((mesh) => distanceTo(mesh) ?? Infinity)
+		);
 		// Regions are shallow visible slabs above actual terminals. No through-case picking.
-		if (occluder && occluder.distance + 1e-7 < nearest.distance) return;
+		const tolerance = this.session.index.targets.get(nearest.id)?.surface
+			? this.surfaceTolerance * this.group.matrixWorld.getMaxScaleOnAxis()
+			: 1e-7;
+		if (occluder + tolerance < nearest.distance) return;
 		return { session: this.session, targetId: nearest.id };
 	}
 	hover(hit?: SpatialInspectionHit) {
@@ -163,7 +195,13 @@ export class DetailInspection {
 		return {
 			...this.session?.state,
 			targets: [...this.regions].map(([id, mesh]) => {
-				const point = mesh.getWorldPosition(new Vector3()).project(camera);
+				const point =
+					mesh.geometry.boundingBox && this.session?.index.targets.get(id)?.surface
+						? mesh.geometry.boundingBox
+								.getCenter(new Vector3())
+								.applyMatrix4(mesh.matrixWorld)
+								.project(camera)
+						: mesh.getWorldPosition(new Vector3()).project(camera);
 				const x = ((point.x + 1) * width) / 2,
 					y = ((1 - point.y) * height) / 2;
 				return {
@@ -178,13 +216,75 @@ export class DetailInspection {
 			visible: this.group.visible
 		};
 	}
+	private loadSurfaces(session: SpatialInspectionSession) {
+		const controller = new AbortController();
+		this.loading = controller;
+		void Promise.all([
+			loadInspectionSurfaces(
+				session.definition.geometry!,
+				session.definition.frameRevision,
+				controller.signal
+			),
+			import('./InspectionRaycast.js')
+		])
+			.then(([geometries, { InspectionRaycast }]) => {
+				if (controller.signal.aborted || this.session !== session) {
+					for (const geometry of geometries.values()) geometry.dispose();
+					return;
+				}
+				this.accelerated = new InspectionRaycast();
+				const expected = [...session.index.targets.values()].filter((target) => target.surface);
+				if (
+					geometries.size !== expected.length ||
+					expected.some((target) => !geometries.has(target.id))
+				) {
+					for (const geometry of geometries.values()) geometry.dispose();
+					throw new Error('Inspection surface IDs do not match the definition.');
+				}
+				for (const [id, geometry] of geometries) {
+					const mesh = new Mesh(
+						geometry,
+						new MeshBasicMaterial({
+							color: '#00866a',
+							transparent: true,
+							opacity: 0.38,
+							depthWrite: false,
+							toneMapped: false,
+							side: DoubleSide,
+							polygonOffset: true,
+							polygonOffsetFactor: -2,
+							polygonOffsetUnits: -2
+						})
+					);
+					mesh.visible = false;
+					this.regions.set(id, mesh);
+					this.group.add(mesh);
+					this.surfaceTolerance = Math.max(
+						this.surfaceTolerance,
+						geometry.boundingSphere!.radius * 0.002
+					);
+				}
+				this.surfacesReady = true;
+				this.requestRender();
+			})
+			.catch((error) => {
+				if (!controller.signal.aborted)
+					console.warn('SpatialInspectionSection: surface geometry unavailable.', error);
+			});
+	}
 	clear() {
+		this.accelerated?.clear();
+		this.accelerated = undefined;
+		this.loading?.abort();
+		this.loading = undefined;
+		this.surfacesReady = false;
+		this.surfaceTolerance = 0;
 		this.session?.setAvailability(false, false);
 		this.session = undefined;
 		for (const mesh of this.regions.values()) {
 			const edges = mesh.children[0] as LineSegments<EdgesGeometry, LineBasicMaterial>;
-			edges.geometry.dispose();
-			edges.material.dispose();
+			edges?.geometry.dispose();
+			edges?.material.dispose();
 			mesh.geometry.dispose();
 			mesh.material.dispose();
 		}

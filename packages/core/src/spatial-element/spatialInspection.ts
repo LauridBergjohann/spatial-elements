@@ -1,8 +1,19 @@
 /** Canonical asset-pair coordinates, before Stage model rotation/fit. */
-export interface SpatialInspectionTarget {
-	id: string;
-	region: { center: readonly [number, number, number]; size: readonly [number, number, number] };
-}
+export type SpatialInspectionTarget =
+	| {
+			id: string;
+			region: {
+				center: readonly [number, number, number];
+				size: readonly [number, number, number];
+			};
+			surface?: never;
+	  }
+	| {
+			id: string;
+			/** Exact, potentially multi-material instance in the definition's geometry resource. */
+			surface: true;
+			region?: never;
+	  };
 export interface SpatialInspectionItem {
 	id: string;
 	targetIds: readonly string[];
@@ -12,6 +23,8 @@ export interface SpatialInspectionDefinition {
 	frameRevision: string;
 	items: readonly SpatialInspectionItem[];
 	targets: readonly SpatialInspectionTarget[];
+	/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */
+	geometry?: { url: string; sha256: string };
 }
 export interface SpatialInspectionContentState {
 	active: boolean;
@@ -37,6 +50,12 @@ export function indexInspection(definition: SpatialInspectionDefinition) {
 	for (const target of definition.targets) {
 		if (!target.id?.trim() || targets.has(target.id))
 			fail('missing or duplicate target id: ' + target.id);
+		if (target.surface) {
+			if (!definition.geometry?.url || !/^[a-f0-9]{64}$/.test(definition.geometry.sha256))
+				fail('surface targets require a versioned geometry resource.');
+			targets.set(target.id, target);
+			continue;
+		}
 		const { center, size } = target.region;
 		if (
 			center.length !== 3 ||
