@@ -16,7 +16,7 @@ export function resolveActiveAssemblySection(
 export function resolveAssemblyPresentation(
 	bounds: readonly { id: string; top: number; bottom: number; assembly: boolean; spatial?: boolean }[],
 	focus: number, scrollY: number, maxY: number, overviewEnd: number, readingHeight: number
-): { id: string; progress: number } | undefined {
+): { id: string; progress: number; side: 'enter' | 'exit' } | undefined {
 	const clamp = (n: number) => Math.max(0, Math.min(1, n));
 	const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
 	for (let index = 0; index < bounds.length; index++) {
@@ -31,7 +31,7 @@ export function resolveAssemblyPresentation(
 		const exitStart = centre + Math.min(readingHeight * 0.1, (end - centre) * 0.2);
 		const progress = Math.min(ease((scrollY - start) / Math.max(1, enterEnd - start)),
 			last ? 1 : ease((end - scrollY) / Math.max(1, end - exitStart)));
-		return { id: bound.id, progress };
+		return { id: bound.id, progress, side: scrollY <= centre ? 'enter' : 'exit' };
 	}
 	return undefined;
 }

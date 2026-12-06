@@ -33,8 +33,9 @@ test('manual takeover survives unchanged scroll, layout and render frames; resum
 	expect(first.pose.distance).toBeCloseTo(0.5, 2);
 	const middle = timeline.sample(frame(2000, 2), anchors, first.pose, first.uiFocus)!;
 	expect(middle.uiFocus).toBe(0); // Context returns before a distant next anchor.
-	expect(middle.pose).toEqual(interpolateDetailPose(pose(0.5), pose(3), 4 / 27));
-	expect(timeline.sample(frame(1500, 3), anchors, middle.pose, 0)!.pose).toEqual(pose(0.5));
+	const returned = { ...pose(0.5), distance: 1 };
+	expect(middle.pose).toEqual(interpolateDetailPose(returned, pose(3), 4 / 27));
+	expect(timeline.sample(frame(1500, 3), anchors, middle.pose, 0)!.pose).toEqual(returned);
 	expect(timeline.sample(frame(1000, 4), anchors, middle.pose, 0)!.pose).toEqual(pose(2));
 });
 
@@ -109,14 +110,14 @@ test('the first feature approaches only after entering the reading region, inclu
 	expect(timeline.sample(frame(1500), introAnchors, pose(1), 0)!.pose).toEqual(interpolateDetailPose(pose(1), pose(2), 0.5));
 });
 
-test('manual hero rotation, pan and zoom survive the introduction and blend directly into the first feature', () => {
+test('manual hero rotation and pan survive the introduction and blend directly into the first feature', () => {
 	const timeline = new DetailSectionTimeline();
 	const manual = { target: new Vector3(-3, 4, 2), direction: new Vector3(1, 0, 0), distance: 0.4 };
 	timeline.sample(frame(200), introAnchors, pose(1), 0);
 	timeline.takeManual(0);
-	expect(timeline.sample(frame(200), introAnchors, manual, 1)).toBeUndefined();
+	expect(timeline.sample(frame(200), introAnchors, manual, 0)).toBeUndefined();
 	for (const y of [201, 800, 0, 1000]) {
-		const sample = timeline.sample(frame(y, 1), introAnchors, manual, 1)!;
+		const sample = timeline.sample(frame(y, 1), introAnchors, manual, 0)!;
 		expect(sample.pose).toEqual(manual);
 		if (y >= 360) expect(sample.uiFocus).toBe(0);
 	}
@@ -136,4 +137,63 @@ test('manual input during the first approach resumes at that position, and short
 	const short = [introAnchors[0], { ...introAnchors[1], scrollY: 800 }];
 	timeline.reset(); timeline.sample(frame(0), short, pose(1), 0); timeline.takeManual(0);
 	expect(timeline.sample(frame(800, 1), short, pose(0.5), 0)!.pose).toEqual(pose(2));
+});
+
+test.each([0, 3200])('scroll consumes a close-up smoothly without restoring it on reverse at %i', y => {
+	const timeline = new DetailSectionTimeline();
+	const points = y === 0 ? [{ scrollY: 0, pose: pose(1) }] : anchors;
+	const reference = y === 0 ? 1 : 4;
+	const manual = { ...pose(0.1), distance: reference / 8 };
+	timeline.sample(frame(y), points, pose(reference), 0);
+	timeline.takeManual(0);
+	timeline.sample(frame(y), points, manual, 1, reference);
+	const sample = (scroll: number) => timeline.sample(frame(scroll, 1), points, manual, 1, reference)!;
+	const first = sample(y + 1);
+	expect(first.pose.distance).toBeCloseTo(manual.distance, 3);
+	expect(first.uiFocus).toBeGreaterThan(0.99);
+	const middle = sample(y + 160);
+	expect(middle.pose.distance).toBeGreaterThan(first.pose.distance);
+	expect(middle.pose.distance).toBeLessThan(reference);
+	expect(middle.uiFocus).toBeCloseTo(0.5);
+	const reverse = sample(y + 80);
+	expect(reverse.pose.distance).toBeGreaterThan(middle.pose.distance);
+	expect(reverse.uiFocus).toBeLessThan(middle.uiFocus);
+	const returned = sample(y + 400);
+	expect(returned.pose.distance).toBe(reference);
+	expect(returned.uiFocus).toBe(0);
+	expect(sample(y).pose).toEqual(returned.pose);
+	expect(sample(y).uiFocus).toBe(0);
+});
+
+test('the final manual pan, rotation and slight zoom persist through following ordinary content', () => {
+	const timeline = new DetailSectionTimeline();
+	const manual = { target: new Vector3(3, 5, -2), direction: new Vector3(1, 0, 0), distance: 3.8 };
+	timeline.sample(frame(3200), anchors, pose(4), 0); timeline.takeManual(0);
+	timeline.sample(frame(3200), anchors, manual, 0.1, 4);
+	for (const y of [3201, 3400, 5000, 3300, 3200]) {
+		expect(timeline.sample(frame(y, 1), anchors, manual, 0.1, 4)!.pose).toEqual(manual);
+	}
+});
+
+test('a manual final section does not return to its own centre before holding', () => {
+	const timeline = new DetailSectionTimeline();
+	const points = anchors.map((a, i) => ({ ...a, id: String(i) }));
+	const at = (y: number, intent = 0) => ({ ...frame(y, intent), activeId: '3' });
+	timeline.sample(at(3100), points, pose(4), 0); timeline.takeManual(0);
+	for (const y of [3101, 3200, 3600, 3100]) {
+		expect(timeline.sample(at(y, 1), points, pose(3.9), 0.1, 4)!.pose).toEqual(pose(3.9));
+	}
+});
+
+test('the close-up handoff is independent of frame count and can be replaced by a new gesture', () => {
+	const run = (positions: number[]) => {
+		const t = new DetailSectionTimeline(); t.sample(frame(1500), anchors, pose(2), 0); t.takeManual(0);
+		let result = { pose: pose(0.2), uiFocus: 1 };
+		for (const y of positions) result = t.sample(frame(y, 1), anchors, result.pose, result.uiFocus, 2)!;
+		return { t, result };
+	};
+	expect(run([1501, 1600, 1700]).result).toEqual(run([1700]).result);
+	const { t } = run([1700]); t.takeManual(1);
+	expect(t.sample(frame(1700, 1), anchors, pose(0.3), 1, 2)).toBeUndefined();
+	expect(t.sample(frame(1701, 2), anchors, pose(0.3), 1, 2)!.pose.distance).toBeCloseTo(0.3, 3);
 });

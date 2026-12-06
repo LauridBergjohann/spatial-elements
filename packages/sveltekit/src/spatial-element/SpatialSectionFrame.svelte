@@ -4,7 +4,7 @@
 	import SectionSurfaceGroup from './SectionSurfaceGroup.svelte';
 	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import { SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, type SpatialElementSectionRegistry } from '@spatial-elements/core/spatial-element/spatialElementSectionRegistry';
-	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusBlur } from '@spatial-elements/core/stage/panelFocusMath';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import { subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
@@ -41,8 +41,8 @@
 	$effect(() => {
 		const node = controlsElement;
 		if (!node || !stage?.isEnhanced?.() || (!split && !active)) return;
-		// Both the reading pane and normal DOM layer clear during zoom. Keep the
-		// active controls beside the model, available in minimap mode as well.
+		// Keep the active controls beside the model. Their native panel surfaces
+		// own zoom travel/blur/opacity, independently of the reading pane transform.
 		const marker = document.createComment('spatial-section-controls');
 		// Read the section's layout while the controls inherit the live stage theme.
 		const theme = getComputedStyle(element ?? node);
@@ -50,6 +50,7 @@
 		// Keep the panel material in its stage while escaping the zoom-cleared document layer.
 		(element?.closest('.stage') ?? document.body).append(node);
 		node.setAttribute('data-stage-fixed-region', '');
+		let previousLayout = '';
 		const update = () => {
 			const metrics = stage?.getLayoutMetrics?.('stable');
 			const fit = metrics ? resolveDetailLayout(metrics).mediaFit : undefined;
@@ -66,7 +67,11 @@
 			const desiredTop = split ? (fit?.y ?? 16) + 56 : Math.max(fullscreen ? 16 : readingTop, (flowRegion?.top ?? 0) + 8);
 			const top = Math.max(16, Math.min(desiredTop, innerHeight - bottom - 100));
 			const height = Math.max(100, innerHeight - bottom - top);
-			node.style.cssText = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10};visibility:${active ? 'visible' : 'hidden'}`;
+			const layout = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10};visibility:${active ? 'visible' : 'hidden'}`;
+			if (layout !== previousLayout) {
+				node.style.cssText = previousLayout = layout;
+				window.dispatchEvent(new Event(STAGE_PANEL_LAYOUT_EVENT));
+			}
 		};
 		update();
 		window.addEventListener('resize', update);

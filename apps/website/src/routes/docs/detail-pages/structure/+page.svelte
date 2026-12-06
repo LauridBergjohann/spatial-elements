@@ -243,9 +243,9 @@
 			</p>
 			<p>
 				Link to <code>#assembly-instructions</code> on the detail page. In cards or carousels, use the
-				product detail URL followed by that fragment. The link never resets the step. Controls remain
-				available beside the model during zoom; when 3D is unavailable, the poster and free content remain
-				readable with disabled step controls.
+				product detail URL followed by that fragment. The link never resets the step. Controls move towards
+				the viewer, blur and fade with the other content during zoom. Zooming out restores them. When
+				3D is unavailable, the poster and free content remain readable with disabled step controls.
 			</p>
 			<p>
 				<code>SpatialFeatureSection</code> replaces the pre-release <code>SpatialSplitSection</code>

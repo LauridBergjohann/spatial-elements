@@ -3,7 +3,7 @@ import { length, mix, oneMinus, smoothstep, texture, uniform, uv, vec2 } from 't
 import { clearFullTarget, withRendererState } from './rendererState.js';
 
 export type SequenceTransitionKind = 'vertical' | 'radial';
-export interface SequenceTransition { progress: number }
+export interface SequenceTransition { progress: number; fromBottom?: boolean }
 
 /** Mix complete rendered states, never transparent individual bricks.
  * One multisampled endpoint and one color-only resolve target are reused. The
@@ -18,6 +18,7 @@ export class SequenceTransitionPass {
 	private readonly output = texture(this.empty);
 	private readonly progress = uniform(0);
 	private readonly aspect = uniform(1);
+	private readonly fromBottom = uniform(true);
 	private readonly material = new THREE.NodeMaterial();
 	private readonly copyMaterial = new THREE.NodeMaterial();
 	private readonly quad = new THREE.QuadMesh(this.material);
@@ -26,8 +27,8 @@ export class SequenceTransitionPass {
 	private composites = 0;
 	constructor(readonly kind: SequenceTransitionKind) {
 		// QuadMesh UVs start at the top, matching WebGPU render-target coordinates.
-		const position = kind === 'vertical' ? uv().y
-			: length(uv().sub(0.5).mul(vec2(this.aspect, 1))).mul(2).div(length(vec2(this.aspect, 1)));
+		const position = kind === 'vertical' ? this.fromBottom.select(oneMinus(uv().y), uv().y)
+			: oneMinus(length(uv().sub(0.5).mul(vec2(this.aspect, 1))).mul(2).div(length(vec2(this.aspect, 1))));
 		const edge = this.progress.mul(1.4).sub(0.2);
 		const weight = oneMinus(smoothstep(edge.sub(0.2), edge.add(0.2), position));
 		// Render targets contain premultiplied linear color. Mixing all four
@@ -41,11 +42,12 @@ export class SequenceTransitionPass {
 		}
 	}
 	get targets() { return [this.endpoint, this.resolved].filter((target): target is THREE.RenderTarget => Boolean(target)); }
-	get stats() { return { kind: this.kind, captures: this.captures, composites: this.composites, progress: this.progress.value }; }
-	render(renderer: THREE.WebGPURenderer, destination: THREE.RenderTarget, progress: number, draw: (complete: boolean) => void) {
+	get stats() { return { kind: this.kind, captures: this.captures, composites: this.composites, progress: this.progress.value, fromBottom: this.fromBottom.value }; }
+	render(renderer: THREE.WebGPURenderer, destination: THREE.RenderTarget, progress: number, draw: (complete: boolean) => void, fromBottom = true) {
 		if (progress <= 0 || progress >= 1) { draw(progress <= 0); return; }
 		this.ensureTargets(destination);
 		this.progress.value = progress;
+		this.fromBottom.value = fromBottom;
 		this.aspect.value = destination.width / Math.max(1, destination.height);
 		this.from.value = this.endpoint!.texture;
 		this.to.value = destination.texture;

@@ -1302,7 +1302,7 @@ export class StageRenderPipeline {
 		const destination = this.ports.renderer.getRenderTarget();
 		if (transition && destination && this.ports.frame().detailMediaActive !== false && !this.ports.frame().catalogHandoff) {
 			this.sequenceTransition.render(this.ports.renderer, destination, transition.progress,
-				complete => this.ports.withSequenceEndpoint!(complete, () => this.renderStageEndpoint()));
+				complete => this.ports.withSequenceEndpoint!(complete, () => this.renderStageEndpoint()), transition.fromBottom);
 		} else this.renderStageEndpoint();
 	}
 	private renderStageEndpoint() {

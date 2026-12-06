@@ -1245,6 +1245,7 @@ export class SpatialElementInteractionController {
 	}
 	private sectionZoomReference?: number;
 	setSectionZoomReference(distance: number) { this.sectionZoomReference = distance; }
+	getSectionZoomReference() { return this.sectionZoomReference ?? this._controls?.maxDistance ?? 1; }
 	stopExternalMotion() {
 		this.clearWheelZoom(); this.clearZoomReset(); this.stopViewReset(); this.preview.clear();
 		// Recreate only on the handoff, never for every scroll/render frame.

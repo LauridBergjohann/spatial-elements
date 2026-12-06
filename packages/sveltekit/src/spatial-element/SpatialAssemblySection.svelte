@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { getContext } from 'svelte';
+	import { getContext, tick } from 'svelte';
 	import { ArrowBigLeft, ArrowBigRight } from '@lucide/svelte';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
-	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
+	import { getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
 	import AssemblyControlPanel from './AssemblyControlPanel.svelte';
 	import { useSpatialTheme } from './brandContext.js';
 	import SpatialSectionFrame from './SpatialSectionFrame.svelte';
@@ -21,17 +22,27 @@
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
 	const visible = $derived(active || !stage.isEnhanced?.());
+	const zoomOpacity = $derived(getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
 	const progress = $derived((selectedStep - 1) / Math.max(1, (sequence?.steps ?? 1) - 1));
 	function setStep(step: number) {
 		if (!active || !sequence?.ready || !Number.isFinite(step)) return;
 		selection = { key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.min(sequence.steps, Math.round(step))) };
 	}
 	const contentState = $derived({ selectedStep, steps: sequence?.steps ?? 0, active, ready, setStep });
+	$effect(() => {
+		selectedStep;
+		// Measure the thumb after its native range position changes, before focus
+		// projection. A late layout pass would overwrite the zoom departure pose.
+		let alive = true;
+		void tick().then(() => { if (alive) window.dispatchEvent(new Event(STAGE_PANEL_LAYOUT_EVENT)); });
+		return () => { alive = false; };
+	});
 </script>
 
 <SpatialSectionFrame {...frame} assembly={{ selectedStep }}>
 	{#snippet controls()}
-		<div class="assembly-controls" data-spatial-assembly-controls aria-label={`${frame.title}: building steps`}
+		<div class="assembly-controls" data-spatial-assembly-controls aria-label={`${frame.title}: building steps`} inert={zoomOpacity < 0.12}
+			style:visibility={zoomOpacity < 0.01 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
 			<div class="assembly-step">
 				<AssemblyControlPanel {radius} {visible}>

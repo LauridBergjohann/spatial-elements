@@ -513,7 +513,8 @@ export class StageExperience {
 		const key = JSON.stringify([frame.scrollY, frame.scrollIntent, frame.anchors, frame.navigation, reference]);
 		if (!this.detailTimeline.isManual && key === this.sectionSampleKey) return;
 		const visible = { target: this.controls.target.clone(), direction: this.camera.position.clone().sub(this.controls.target).normalize(), distance: this.getEffectiveCameraDistance() / reference };
-		const sample = this.detailTimeline.sample(frame, frame.anchors.map(anchor => ({ scrollY: anchor.scrollY, transitionStart: anchor.transitionStart, pose: this.sectionPose(anchor.view) })), visible, this.panelUiFocus);
+		const sample = this.detailTimeline.sample(frame, frame.anchors.map(anchor => ({ id: anchor.id, scrollY: anchor.scrollY, transitionStart: anchor.transitionStart, pose: this.sectionPose(anchor.view) })), visible, this.panelUiFocus,
+			this.interaction.getSectionZoomReference() / reference);
 		if (!sample) return;
 		this.sectionSampleKey = key;
 		this.interaction.stopExternalMotion();
@@ -740,7 +741,10 @@ export class StageExperience {
 				: DEFAULT_PANELS;
 
 		this.pipeline = new StageRenderPipeline({
-			sequenceTransition: () => this.modelSequence.transition(this.assetInstance?.scene),
+			sequenceTransition: () => {
+				const transition = this.modelSequence.transition(this.assetInstance?.scene);
+				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
+			},
 			withSequenceEndpoint: (complete, draw) => this.modelSequence.withEndpoint(
 				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, draw),
 			pageBackground: (this.pageBackground = options.pageBackground ?? '#ffffff'),
@@ -2708,7 +2712,7 @@ export class StageExperience {
 
 		this.controls?.target.copy(center);
 		if (this.controls) {
-			this.controls.minDistance = this.readDetailSections?.() ? maxDistance / 40 : this.focusCloseDistance * 0.64;
+			this.controls.minDistance = (this.readDetailSections?.()?.anchors.length ?? 0) > 1 ? maxDistance / 40 : this.focusCloseDistance * 0.64;
 			this.controls.maxDistance = maxDistance;
 			this.controls.update();
 			this.camera.updateMatrixWorld(true);
@@ -3178,7 +3182,7 @@ export class StageExperience {
 			this.modelRadius * 0.6
 		);
 		const focusRange = getZoomFocusDistanceRange(maxDistance, this.modelRadius);
-		const minDistance = this.readDetailSections?.() ? maxDistance / 40 : focusRange.closeDistance * 0.64;
+		const minDistance = (this.readDetailSections?.()?.anchors.length ?? 0) > 1 ? maxDistance / 40 : focusRange.closeDistance * 0.64;
 		const nextEffectiveDistance = this.readDetailSections?.() ? previousEffectiveDistance * maxDistance / previousMaxDistance : THREE.MathUtils.lerp(maxDistance, minDistance, zoom);
 		const currentFovTangent = Math.tan(THREE.MathUtils.degToRad(this.camera.fov * 0.5));
 		const initialFovTangent = Math.tan(THREE.MathUtils.degToRad(this.initialCameraFov * 0.5));

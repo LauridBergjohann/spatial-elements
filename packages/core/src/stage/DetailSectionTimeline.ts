@@ -1,5 +1,6 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
+import { getPanelFocusProgress } from './panelFocusMath.js';
 
 /** Internal pose uses the existing camera target and FOV-independent distance. */
 export interface DetailCameraPose { target: Vector3; direction: Vector3; distance: number }
@@ -9,7 +10,7 @@ export function interpolateDetailPose(a: DetailCameraPose, b: DetailCameraPose, 
 	return { target: a.target.clone().lerp(b.target, t), direction,
 		distance: Math.exp(MathUtils.lerp(Math.log(a.distance), Math.log(b.distance), t)) };
 }
-type Anchor = { scrollY: number; transitionStart?: number; pose: DetailCameraPose };
+type Anchor = { id?: string; scrollY: number; transitionStart?: number; pose: DetailCameraPose };
 /** Slow near each pose without introducing a stationary scroll interval. */
 function easeDetailSectionProgress(progress: number) {
 	const t = MathUtils.clamp(progress, 0, 1);
@@ -24,20 +25,22 @@ export function detailSectionSegment(anchors: readonly { scrollY: number; transi
 	const start = Math.min(b.scrollY, Math.max(a.scrollY, b.transitionStart ?? a.scrollY));
 	return { from: next - 1, to: next, progress: easeDetailSectionProgress((y - start) / (b.scrollY - start)) };
 }
-/** Pure scroll-position timeline. No clock, tween queue, DOM focus or camera writes. */
+/** Scroll-driven timeline. No clock, tween queue, DOM focus or camera writes. */
 export class DetailSectionTimeline {
 	private manual = false;
 	private intent = -1;
-	private pivot?: { scrollY: number; pose: DetailCameraPose; ui: number };
+	private pivot?: { scrollY: number; pose: DetailCameraPose; owner?: string };
+	private zoomRelease?: { ratio: number; ui: number; travel: number; lastY: number; span: number };
 	private navigation?: { token: number; toY: number; pose: DetailCameraPose; ui: number };
 	get isManual() { return this.manual; }
-	takeManual(intent: number) { this.manual = true; this.intent = intent; this.pivot = undefined; this.navigation = undefined; }
-	reset() { this.manual = false; this.pivot = undefined; this.navigation = undefined; this.intent = -1; this.lastScrollY = undefined; }
-	sample(frame: DetailSectionFrame, anchors: Anchor[], visible: DetailCameraPose, ui: number) {
+	takeManual(intent: number) { this.manual = true; this.intent = intent; this.pivot = undefined; this.navigation = undefined; this.zoomRelease = undefined; }
+	reset() { this.manual = false; this.pivot = undefined; this.navigation = undefined; this.intent = -1; this.lastScrollY = undefined; this.zoomRelease = undefined; }
+	sample(frame: DetailSectionFrame, anchors: Anchor[], visible: DetailCameraPose, ui: number, zoomReference = visible.distance * Math.pow(2, ui)) {
 		if (frame.navigation) {
 			const nav = frame.navigation;
 			if (this.navigation?.token !== nav.token) this.navigation = { token: nav.token, toY: nav.toY, pose: visible, ui };
 			this.manual = false;
+			this.zoomRelease = undefined;
 			this.pivot = undefined;
 			this.lastScrollY = frame.scrollY;
 			const segment = detailSectionSegment(anchors, nav.toY);
@@ -48,41 +51,64 @@ export class DetailSectionTimeline {
 		if (this.navigation) {
 			// Interruptions continue from the visible pose, never an intermediate waypoint.
 			if (Math.abs(frame.scrollY - this.navigation.toY) >= 1) {
-				this.pivot = { scrollY: this.lastScrollY ?? frame.scrollY, pose: visible, ui };
+				this.beginScroll(frame, visible, ui, zoomReference);
 			}
 			this.navigation = undefined;
 		}
 		if (this.manual) {
 			if (frame.scrollIntent === this.intent) { this.lastScrollY = frame.scrollY; return; }
 			// Capture exactly once, at the visual position preceding the first real scroll.
-			this.pivot = { scrollY: this.lastScrollY ?? frame.scrollY, pose: visible, ui };
+			this.beginScroll(frame, visible, ui, zoomReference);
 			this.manual = false;
 		}
 		this.lastScrollY = frame.scrollY;
 		const y = frame.scrollY;
 		if (this.pivot) {
 			const pivot = this.pivot;
-			const upcoming = anchors.find(a => a.scrollY > pivot.scrollY + 1);
-			const uiFocus = pivot.ui * (1 - MathUtils.clamp(Math.abs(y - pivot.scrollY) / 160, 0, 1));
+			const upcoming = anchors.find(a => a.scrollY > pivot.scrollY + 1 && (!pivot.owner || a.id !== pivot.owner));
+
 			// The introduction is a hold, not a waypoint back to the authored hero pose.
 			// Keep the manual origin even when reversing within this region.
 			if (upcoming?.transitionStart !== undefined && pivot.scrollY <= upcoming.transitionStart && y <= upcoming.transitionStart && y < upcoming.scrollY) {
-				return { pose: pivot.pose, uiFocus, resumed: true };
+				return this.releaseZoom(frame, pivot.pose, true);
 			}
 			const forward = y >= pivot.scrollY;
 			const target = forward ? upcoming
-				: [...anchors].reverse().find(a => a.scrollY < pivot.scrollY - 1);
+				: [...anchors].reverse().find(a => a.scrollY < pivot.scrollY - 1 && (!pivot.owner || a.id !== pivot.owner));
 			if (target) {
 				const start = forward ? Math.max(pivot.scrollY, Math.min(target.scrollY, target.transitionStart ?? pivot.scrollY)) : pivot.scrollY;
 				const t = target.scrollY === start ? 1 : easeDetailSectionProgress((y - start) / (target.scrollY - start));
 				const pose = interpolateDetailPose(pivot.pose, target.pose, t);
-				if (t < 1) return { pose, uiFocus, resumed: true };
+				if (t < 1) return this.releaseZoom(frame, pose, true);
 				this.pivot = undefined;
 			}
+			// Beyond the final spatial anchor the user owns the last pose.
+			if (!target) return this.releaseZoom(frame, pivot.pose, true);
 			this.pivot = undefined;
 		}
 		const segment = detailSectionSegment(anchors, y);
-		return { pose: interpolateDetailPose(anchors[segment.from].pose, anchors[segment.to].pose, segment.progress), uiFocus: 0, resumed: false };
+		return this.releaseZoom(frame, interpolateDetailPose(anchors[segment.from].pose, anchors[segment.to].pose, segment.progress), false);
+	}
+	private beginScroll(frame: DetailSectionFrame, visible: DetailCameraPose, ui: number, reference: number) {
+		const y = this.lastScrollY ?? frame.scrollY;
+		// Small inspection adjustments remain part of the manual pose. A close-up
+		// that substantially clears the UI yields its extra zoom to document travel.
+		const distance = getPanelFocusProgress(ui) >= 0.25 ? Math.max(visible.distance, reference) : visible.distance;
+		this.pivot = { scrollY: y, pose: { ...visible, distance }, owner: frame.activeId };
+		this.zoomRelease = ui > 0 ? { ratio: visible.distance / distance, ui, travel: 0, lastY: y,
+			span: MathUtils.clamp(frame.readingHeight * 0.4, 160, 360) } : undefined;
+	}
+	private releaseZoom(frame: DetailSectionFrame, pose: DetailCameraPose, resumed: boolean) {
+		const release = this.zoomRelease;
+		if (!release) return { pose, uiFocus: 0, resumed };
+		// Consume actual scroll travel monotonically. Reversing never resurrects
+		// an inspection zoom, even before the handoff has fully completed.
+		release.travel += Math.abs(frame.scrollY - release.lastY);
+		release.lastY = frame.scrollY;
+		const t = MathUtils.clamp(release.travel / release.span, 0, 1);
+		const remaining = 1 - t * t * (3 - 2 * t);
+		if (t === 1) this.zoomRelease = undefined;
+		return { pose: { ...pose, distance: pose.distance * Math.pow(release.ratio, remaining) }, uiFocus: release.ui * remaining, resumed: true };
 	}
 	private lastScrollY?: number;
 }

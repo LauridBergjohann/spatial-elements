@@ -68,8 +68,39 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
   await slider(page).focus(); await page.keyboard.press('End'); await expect(next).toBeDisabled();
   await page.keyboard.press('Home'); await expect(previous).toBeDisabled();
   await expect.poll(panelAligned).toBeLessThan(2);
+  if (viewport.width === 1440) {
+   let low = 0, high = 1;
+   for (let i = 0; i < 10; i++) {
+    const zoom = (low + high) / 2;
+    await page.evaluate(zoom => window.__stageVisualTest!.setSpaceMouseZoom(zoom), zoom);
+    const focus = await page.evaluate(() => window.__stageVisualTest!.getState().uiFocus);
+    if (focus > 0.45 && focus < 0.55) break;
+    if (focus < 0.45) low = zoom; else high = zoom;
+   }
+   const phases = await controls.locator('.assembly-control-panel').evaluateAll(nodes => nodes.map(node => {
+    const surface = node.querySelector<HTMLElement>('[data-stage-panel-css-surface]')!;
+    const content = node.querySelector<HTMLElement>('[data-stage-panel-content]')!;
+    const css = getComputedStyle(surface), rect = surface.getBoundingClientRect();
+    const gpu = window.__stageVisualTest!.getPanelRect(node as HTMLElement)!;
+    return { scale: new DOMMatrix(css.transform).a, blur: parseFloat(content.style.filter.slice(5)),
+     opacity: Number(content.style.getPropertyValue('--stage-panel-content-opacity')),
+     error: Math.max(Math.abs(rect.x - gpu.x), Math.abs(rect.y - gpu.y), Math.abs(rect.width - gpu.width)) };
+   }));
+   await page.screenshot({ path: info.outputPath('assembly-controls-clearing.png') });
+   const state = await page.evaluate(() => window.__stageVisualTest!.getState());
+   for (const phase of phases) {
+    expect(phase.scale, JSON.stringify({ phases, state })).toBeGreaterThan(1); expect(phase.blur).toBeGreaterThan(0);
+    expect(phase.opacity).toBeGreaterThan(0); expect(phase.opacity).toBeLessThan(1);
+    expect(phase.error).toBeLessThan(2);
+   }
+   await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0));
+   await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus)).toBeLessThan(1e-6);
+  }
   await zoom(page, -5000);
   await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
+  await expect(next).toBeHidden(); await expect(slider(page)).toBeHidden();
+  await zoom(page, 5000);
+  await expect(next).toBeVisible();
   await next.click(); await expect(slider(page)).toHaveValue('2');
   await expect.poll(panelAligned).toBeLessThan(2);
  });
@@ -168,9 +199,6 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   await expect(page.getByRole('button', { name: 'Next building step' })).toBeDisabled();
   await slider(page).evaluate(node => { for (const value of [2, 6, 3, 5]) { (node as HTMLInputElement).value = String(value); node.dispatchEvent(new Event('input', { bubbles: true })); } });
   await expect.poll(async () => (await read(page)).effective?.step).toBe(5);
-  await zoom(page, -5000);
-  await expect.poll(async () => (await read(page)).previewIsMinimap).toBe(true);
-  await expect(slider(page)).toBeVisible();
   await slider(page).focus(); await page.keyboard.press('ArrowLeft');
   await expect.poll(async () => (await read(page)).effective?.step).toBe(4);
   await page.evaluate(() => window.__stageVisualTest!.settle(60));
@@ -179,6 +207,8 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   const viewAfterStep = await page.evaluate(() => window.__stageVisualTest!.getDetailPose());
   expect(viewAfterStep!.target).toEqual(viewBeforeStep!.target);
   expect(viewAfterStep!.position).toEqual(viewBeforeStep!.position);
+  await zoom(page, -5000);
+  await expect(slider(page)).toBeHidden();
   await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
   const mini = await read(page);
   // Full zoom matches the rendered build, including any scroll-driven partial fade.
@@ -275,15 +305,18 @@ test('interrupting an assembly anchor cannot reapply an obsolete partial state',
  await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(4);
 });
 
-test('assembly controls remain operable above the fullscreen stage', async ({ page }) => {
+test('assembly controls clear with the other content in fullscreen', async ({ page }) => {
  test.skip(!process.env.SPATIAL_GPU); test.slow();
  await page.setViewportSize({ width: 1440, height: 1000 }); await open(page);
  await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
  await expect(page.locator('.stage')).toHaveAttribute('data-stage-fullscreen', '');
  await page.evaluate(() => { const section = document.querySelector('#assembly-instructions')!; scrollBy({ top: section.getBoundingClientRect().top + section.getBoundingClientRect().height / 2 - innerHeight / 2, behavior: 'instant' }); });
  await expect(slider(page)).toBeEnabled();
- const total = (await read(page)).effective!.steps;
- await page.getByRole('button', { name: 'Previous building step' }).click();
- await expect.poll(async () => (await read(page)).effective?.step).toBe(total - 1);
- await page.keyboard.press('Escape');
+ await expect(page.getByRole('button', { name: 'Previous building step' })).toBeHidden();
+ await expect(slider(page)).toBeHidden();
+ // Synthetic Escape does not invoke Chromium's native fullscreen exit.
+ await page.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen();
+  else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+ await expect(page.locator('.stage')).not.toHaveAttribute('data-stage-fullscreen', '');
+ await expect(slider(page)).toBeVisible();
 });

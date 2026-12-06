@@ -205,7 +205,8 @@
 		// document already exposes the following ordinary section below it.
 		if (!navigationTargetId) activeSectionId = activeAssemblyId ?? nextActiveId;
 		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
-		detailFrame = registrations.length ? {
+		// The overview uses the same manual-zoom handoff even without spatial sections.
+		detailFrame = {
 			assembly: assembly && activeAssemblyId ? { id: activeAssemblyId, selectedStep: assembly.selectedStep } : undefined,
 			assemblyPresentation: presentation ? { ...presentation, selectedStep: views.get(presentation.id)!.assembly!.selectedStep } : undefined,
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
@@ -215,8 +216,8 @@
 				transitionStart: index === 0 ? overviewEnd : undefined, view: views.get(bound.id)?.view
 			}))],
 			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
-		} : undefined;
-		if (detailFrame && !pane && layout) {
+		};
+		if (spatialBounds.length && !pane && layout) {
 			const mix = (a: NonNullable<DetailSectionFrame['modelFrame']>, b: NonNullable<DetailSectionFrame['modelFrame']>, t: number) => ({
 				left: a.left + (b.left - a.left) * t, top: a.top + (b.top - a.top) * t,
 				width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t
@@ -234,7 +235,10 @@
 			};
 			const frameAt = (atY: number) => {
 				const segment = detailSectionSegment(detailFrame!.anchors, atY);
-				return mix(rectAt(segment.from, atY), rectAt(segment.to, atY), segment.progress);
+				// The last camera pose includes its screen framing. Do not keep moving
+				// its model rectangle upwards with the now-departing document section.
+				const framingY = Math.min(atY, detailFrame!.anchors.at(-1)!.scrollY);
+				return mix(rectAt(segment.from, framingY), rectAt(segment.to, framingY), segment.progress);
 			};
 			detailFrame.modelFrame = navigation && navigationModelFrame
 				? mix(navigationModelFrame, frameAt(navigation.toY), Math.abs(navigation.toY - navigation.fromY) < 1 ? 1

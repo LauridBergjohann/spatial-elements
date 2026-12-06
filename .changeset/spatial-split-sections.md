@@ -29,8 +29,10 @@ Rename the pre-release public SpatialSplitSection component to SpatialFeatureSec
 
 Fade omitted assembly parts with scroll progress on the main model and with the existing zoom morph in the minimap. Preserve the selected build, authored material opacity and canonical bounds through reversals, late LOD instances and preview recreation.
 
-Style assembly navigation and the slider with the shared panel material, Lucide direction icons and a separate step badge. Span the controls across the model area, retain icon-only buttons in narrow layouts, and preserve native range interaction during zoom and fullscreen.
+Style assembly navigation and the slider with the shared panel material, Lucide direction icons and a separate step badge. Span the controls across the model area, retain icon-only buttons in narrow layouts, and preserve native range interaction while the controls are visible.
 
 Reveal the minimap panel background continuously with zoom even when its docked preview has no surface. Start assembly instructions at the final build step and preserve the chosen build through ordinary content after the last spatial section.
 
 Replace per-part alpha fading with rendered-image transitions: a soft vertical scroll wipe on the main model and a radial zoom wipe shared by sharp and blurred minimap views. Preserve authored materials and transparent edges, reuse temporary targets, and bypass additional draws at transition endpoints.
+
+Clear assembly badges, buttons and sliders with the shared panel zoom motion, blur and opacity. Reverse the minimap wipe to outside-in and orient main-model wipes to the assembly boundary. Smoothly consume inspection zoom through scroll travel on every detail page without replaying it on reverse scroll. Preserve slight manual adjustments and screen framing beyond the last spatial section.

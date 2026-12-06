@@ -33,7 +33,7 @@ export interface DetailSectionFrame {
 	/** Effective sequence owner; absent outside its bounded reading interval. */
 	assembly?: { id: string; selectedStep: number };
 	/** Scroll blend from the complete product (0) to a section's selected build (1). */
-	assemblyPresentation?: { id: string; selectedStep: number; progress: number };
+	assemblyPresentation?: { id: string; selectedStep: number; progress: number; side?: 'enter' | 'exit' };
 	activeId: string;
 	scrollY: number;
 	nativeScrollY: number;
