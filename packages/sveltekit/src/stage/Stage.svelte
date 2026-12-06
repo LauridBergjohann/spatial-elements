@@ -828,6 +828,7 @@
 			getSpatialCapture: () => experience?.getSpatialCapture() ?? null,
 			getDetailProjection: kind => experience?.getVisualTestDetailProjection(kind) ?? null,
 			getDetailPose: () => experience?.getVisualTestDetailPose(),
+			getSequence: () => experience?.getVisualTestSequence(),
 			getOutlinePose: () => experience?.getVisualTestOutlinePose() ?? null,
 			releaseSpatialCapture: () => experience?.releaseSpatialCapture(),
 			registerCatalogEndpoint: (address, element) => catalogEndpoints.register(address, element),

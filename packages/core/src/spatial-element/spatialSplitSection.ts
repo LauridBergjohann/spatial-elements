@@ -13,12 +13,25 @@ export interface SpatialSplitRegistration {
 	element: HTMLElement;
 	modelArea: HTMLElement;
 	callout?: SpatialSectionCallout;
+	/** Selected locally; only the page's bounded active section may apply it. */
+	assembly?: { selectedStep: number };
+}
+/** Values supplied to SpatialAssemblySection's unrestricted content snippet. */
+export interface SpatialAssemblyContentState {
+	selectedStep: number;
+	steps: number;
+	active: boolean;
+	ready: boolean;
+	/** Ignored while inactive or unavailable. Never changes the camera. */
+	setStep(step: number): void;
 }
 export interface SpatialSectionCallout {
 	/** Fixed point in the model's post-rotation bounding box, as fractions [x, y, z]. */
 	anchor: readonly [number, number, number];
 }
 export interface DetailSectionFrame {
+	/** Effective sequence owner; absent outside its bounded reading interval. */
+	assembly?: { id: string; selectedStep: number };
 	activeId: string;
 	scrollY: number;
 	nativeScrollY: number;
@@ -46,4 +59,7 @@ export interface SpatialSplitContext {
 	activeId(): string | undefined;
 	composition(): 'flow' | 'split';
 	fallback(): string | undefined;
+	assemblyActiveId(): string | undefined;
+	sequence(): { key: string; steps: number; ready: boolean } | undefined;
+	refresh(): void;
 }

@@ -15,6 +15,28 @@ function model(steps = 3) {
 	return root;
 }
 describe('instance model sequences', () => {
+	it('binds distinct main/preview states, tracks revisions and synchronizes late clones before rendering', () => {
+		const source = model(), main = source.clone(true), preview = source.clone(true), blur = source.clone(true);
+		source.children[2].visible = main.children[2].visible = preview.children[2].visible = blur.children[2].visible = false;
+		const sequence = new ModelSequenceController();
+		sequence.configure('brick', { steps: 3 });
+		sequence.applyStep(1); // retained before availability
+		const roots = (step: number) => [main, { root: preview, step }, { root: blur, step }];
+		sequence.sync(roots(3));
+		expect(main.children.map(n => n.visible)).toEqual([true, false, false]);
+		for (const root of [preview, blur, source]) expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+		sequence.sync(roots(1));
+		expect([...sequence.changedRoots]).toEqual([preview, blur]);
+		expect(sequence.sync(roots(1))).toBe(false);
+		const late = main.clone(true);
+		restoreModelSequenceVisibility(late);
+		expect(late.children.map(n => n.visible)).toEqual([true, true, false]);
+		sequence.sync([...roots(1), late]);
+		expect(late.children.map(n => n.visible)).toEqual([true, false, false]);
+		sequence.applyStep(3); sequence.sync(roots(3));
+		expect(sequence.changedRoots.has(late)).toBe(true); // released instance restored explicitly
+		for (const root of [main, preview, blur, late]) expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+	});
 	it('keeps Low, late High and minimaps in the same step without changing the source or its frame', () => {
 		const source = model(),
 			low = source.clone(true),

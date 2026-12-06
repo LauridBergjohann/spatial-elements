@@ -32,6 +32,7 @@ import { CatalogPreparation, type PreparedHigh } from '../catalog/CatalogPrepara
 import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
 import * as THREE from 'three/webgpu';
+import { sequencePreviewIsMinimap } from './sequencePresentation.js';
 import { ModelSequenceController } from './ModelSequenceController.js';
 import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
 import { SpatialElementEntityStore } from '../catalog/spatialElementAssets.js';
@@ -146,19 +147,28 @@ export class StageExperience {
 		if (this.disposed || this.catalogHandoff || this.spatialCapture || !this.pageModelReady || !this.modelSequence.setStep(key, step)) return false;
 		this.syncModelSequence(); this.requestRender(); return true;
 	}
+	private sequencePreviewRole = false;
 	private syncModelSequence() {
 		if (!this.modelSequence.state) return;
-		const roots = [this.assetInstance?.scene, this.highInstance?.scene,
-			...[...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])].filter((root): root is Object3D => Boolean(root));
-		if (!this.modelSequence.sync(roots, this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
+		const frame = this.readDetailSections?.();
+		// The frame owns activity; the controller owns only effective visibility.
+		if (this.readDetailSections) this.modelSequence.applyStep(frame?.assembly?.selectedStep ?? this.modelSequence.state.steps);
+		this.sequencePreviewRole = sequencePreviewIsMinimap(this.minimapFocus, this.sequencePreviewRole);
+		const previewStep = this.sequencePreviewRole ? this.modelSequence.state.step : this.modelSequence.state.steps;
+		const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
+		const previews = [...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])
+			.map(root => ({ root, step: previewStep }));
+		if (!this.modelSequence.sync([...roots, ...previews], this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
 		this.presentation.invalidateSceneEndpoints();
-		this.pipeline.invalidateModelContent();
+		const mainChanged = roots.some(root => this.modelSequence.changedRoots.has(root));
+		if (mainChanged) this.pipeline.invalidateModelContent();
 		for (const view of this.minimaps.values()) {
+			if (!this.modelSequence.changedRoots.has(view.sourceRoot) && !this.modelSequence.changedRoots.has(view.spatialElementRoot)) continue;
 			view.overlayCaptureDirty = true; view.panelCaptureDirty = true;
 			view.overlayCaptureValid = false; view.panelCaptureValid = false;
 		}
 		const model = this.refinementState === 'high' && this.highPose ? this.highPose : this.model;
-		if (model) { this.collectModelPickTargets(model); this.pipeline.createModelOutline(model); }
+		if (model && mainChanged) { this.collectModelPickTargets(model); this.pipeline.createModelOutline(model); }
 	}
 	private get hasPartialModelSequence() {
 		const state = this.modelSequence.state; return Boolean(state && state.step < state.steps);
@@ -605,6 +615,7 @@ export class StageExperience {
 		this.readLayoutMetrics = options.readLayoutMetrics;
 		this.onModelSequenceChange = options.onModelSequenceChange;
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
+		this.sequencePreviewRole = false;
 		this.detailMedia = options.detailMedia ?? 'minimap';
 		if (options.dracoDecoderPath) this.assets.setDracoDecoderPath(options.dracoDecoderPath);
 		this.deviceOrientationEnabled = options.deviceOrientation ?? false;
@@ -1149,6 +1160,7 @@ export class StageExperience {
 		const generation = this.pageBinding.token;
 		const profile = resolveStageProfile(options, { glb: this.glb, hdr: this.hdr });
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
+		this.sequencePreviewRole = false;
 		this.pageBinding.attach(options.panels, options.viewport);
 		this.hdr = profile.hdr;
 		this.backgroundSettings = profile.background;
@@ -2183,6 +2195,22 @@ export class StageExperience {
 			fov: this.camera.fov, activeId: this.readDetailSections?.()?.activeId,
 			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY };
 	}
+	/** Actual instance visibility, independently of the remembered section selection. */
+	getVisualTestSequence() {
+		const visibility = (root?: Object3D) => {
+			const visible = new Set<number>(); let nodes = 0;
+			root?.traverseVisible(node => {
+				if (Number.isSafeInteger(node.userData.spatialSequenceStep)) { visible.add(node.userData.spatialSequenceStep); nodes++; }
+			});
+			return { steps: [...visible].sort((a, b) => a - b), nodes };
+		};
+		return { effective: this.modelSequence.state, assembly: this.readDetailSections?.()?.assembly,
+			previewIsMinimap: this.sequencePreviewRole, minimapFocus: this.minimapFocus,
+			low: visibility(this.assetInstance?.scene), high: visibility(this.highInstance?.scene),
+			bounds: [this.modelBounds.min.toArray(), this.modelBounds.max.toArray()],
+			previews: [...this.minimaps.values()].map(view => ({ sharp: visibility(view.spatialElementRoot), blur: visibility(view.sourceRoot), radius: view.modelRadius,
+				overlayValid: view.overlayCaptureValid, panelValid: view.panelCaptureValid })) };
+	}
 	getVisualTestOutlinePose() {
 		const model = this.refinementState === 'high' && this.highPose ? this.highPose : this.model;
 		if (!model) return null;
@@ -2816,7 +2844,8 @@ export class StageExperience {
 	}
 
 	private createMinimap(index: number, options?: StageMinimapOptions) {
-		return this.minimapController.createMinimap(index, options);
+		this.minimapController.createMinimap(index, options);
+		this.syncModelSequence();
 	}
 
 	private observePanelTargets() {
@@ -3323,7 +3352,6 @@ export class StageExperience {
 		const now = performance.now();
 		const delta = Math.min((now - this.lastFrameTime) / 1000, 0.05);
 		this.advancePreparedPage(now);
-		this.syncModelSequence();
 		this.lastFrameTime = now;
 		this.backgroundCanvas.style.visibility = '';
 		this.catalogLayerAnimating =
@@ -3363,7 +3391,7 @@ export class StageExperience {
 		// every close-up UI phase. Phase remapping remains, temporal lag does not.
 		this.panelFocus = this.detailMediaActive ? this.getZoomFocusFactor() : 0;
 		this.panelUiFocus = this.fullscreen ? 1 : this.readDetailSections?.() && !this.detailTimeline.isManual ? this.sectionUiFocus : this.interaction.getUiFocus(this.panelFocus);
-		this.minimapFocus = this.fullscreen ? 1 : getSequencedMinimapFocus(this.panelFocus, this.panelUiFocus, window.innerWidth);
+		this.minimapFocus = this.fullscreen ? 1 : getSequencedMinimapFocus(this.readDetailSections?.() ? this.panelUiFocus : this.panelFocus, this.panelUiFocus, window.innerWidth);
 		this.updateStageCameraProjection();
 		this.interaction.compensateZoomAnchor();
 		if (this.controls) this.heroParallax.apply(this.camera, this.controls.target, this.readHeroParallax());
@@ -3374,6 +3402,8 @@ export class StageExperience {
 			minimapFocus: this.minimapFocus
 		});
 		this.syncPanelLayouts();
+		// Apply after this frame's morph/layout, before captures or model rendering.
+		this.syncModelSequence();
 		const panelsAnimating = this.updatePanelPointerInteraction(delta);
 		const panelDomModeAnimating = this.updatePanelDomRenderModes();
 

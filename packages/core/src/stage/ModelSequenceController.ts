@@ -36,6 +36,8 @@ export function restoreModelSequenceVisibility(root: Object3D) {
 
 /** Owns instance visibility only; never edits geometry, transforms, or cache-owned source scenes. */
 export class ModelSequenceController {
+	/** Exact visibility revisions from the latest sync, including restored releases. */
+	readonly changedRoots = new Set<Object3D>();
 	private bindings = new Map<Object3D, Binding>();
 	private key?: string;
 	private value?: SpatialModelSequenceState;
@@ -58,19 +60,23 @@ export class ModelSequenceController {
 		this.changed(this.key, this.value);
 	}
 	/** Refresh after model replacement, LOD refinement, or minimap creation. */
-	sync(roots: readonly Object3D[], available = true): boolean {
+	sync(roots: readonly (Object3D | { root: Object3D; step: number })[], available = true): boolean {
+		this.changedRoots.clear();
 		if (!this.value) return false;
 		let changed = false;
-		const current = new Set(roots);
+		const current = new Map(roots.map(entry => 'root' in entry
+			? [entry.root, Math.max(1, Math.min(this.value!.steps, Math.round(entry.step)))] as const
+			: [entry, this.value!.step] as const));
 		for (const [root, binding] of this.bindings)
 			if (!current.has(root)) {
 				for (const entry of binding.nodes) {
+					if (entry.node.visible !== entry.visible) { changed = true; this.changedRoots.add(root); }
 					entry.node.visible = entry.visible;
 					delete entry.node.userData[authoredVisibility];
 				}
 				this.bindings.delete(root);
 			}
-		for (const root of current) {
+		for (const [root, step] of current) {
 			let binding = this.bindings.get(root);
 			if (!binding) {
 				const nodes: Binding['nodes'] = [],
@@ -94,14 +100,15 @@ export class ModelSequenceController {
 				binding = { nodes, applied: -1, valid: valid && steps.size === this.value.steps };
 				this.bindings.set(root, binding);
 			}
-			if (!binding.valid || binding.applied === this.value.step) continue;
+			if (!binding.valid || binding.applied === step) continue;
 			for (const entry of binding.nodes)
-				entry.node.visible = entry.visible && entry.step <= this.value.step;
-			binding.applied = this.value.step;
+				entry.node.visible = entry.visible && entry.step <= step;
+			binding.applied = step;
+			this.changedRoots.add(root);
 			changed = true;
 		}
 		const ready =
-			available && current.size > 0 && [...current].every((root) => this.bindings.get(root)!.valid);
+			available && current.size > 0 && [...current.keys()].every((root) => this.bindings.get(root)!.valid);
 		if (ready !== this.value.ready) {
 			this.value = { ...this.value, ready };
 			this.changed(this.key, this.value);
@@ -110,6 +117,12 @@ export class ModelSequenceController {
 	}
 	setStep(key: string, step: number): boolean {
 		if (this.key !== key || !this.value?.ready || !Number.isFinite(step)) return false;
+		return this.applyStep(step);
+	}
+	/** Central presentation target, also retained while a representation is loading.
+	 * This is effective scene state, never the assembly section's remembered choice. */
+	applyStep(step: number): boolean {
+		if (!this.value || !Number.isFinite(step)) return false;
 		step = Math.max(1, Math.min(this.value.steps, Math.round(step)));
 		if (step !== this.value.step) {
 			this.value = { ...this.value, step };
@@ -118,6 +131,7 @@ export class ModelSequenceController {
 		return true;
 	}
 	reset() {
+		this.changedRoots.clear();
 		for (const binding of this.bindings.values())
 			for (const entry of binding.nodes) {
 				entry.node.visible = entry.visible;
