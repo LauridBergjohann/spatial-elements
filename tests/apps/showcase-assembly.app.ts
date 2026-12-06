@@ -24,6 +24,53 @@ async function zoom(page: Page, deltaY: number) {
   await page.mouse.move(400, 450);
   await page.evaluate(deltaY => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY, clientX: 400, clientY: 450, cancelable: true })), deltaY);
 }
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000 }, { width: 2754, height: 1554 }]) {
+ test(`assembly panel controls respond to pointer and keyboard at ${viewport.width}`, async ({ page }, info) => {
+  test.skip(!process.env.SPATIAL_GPU); test.slow();
+  await page.setViewportSize(viewport); await open(page); await enter(page);
+  const controls = page.locator('[data-spatial-assembly-controls]');
+  const next = page.getByRole('button', { name: 'Next building step' });
+  const previous = page.getByRole('button', { name: 'Previous building step' });
+  await expect(previous).toBeDisabled();
+  await next.click(); await expect(slider(page)).toHaveValue('2');
+  const range = (await slider(page).boundingBox())!;
+  await page.mouse.click(range.x + 14 + (range.width - 28) * 0.75, range.y + range.height / 2);
+  const total = (await read(page)).effective!.steps;
+  await expect(slider(page)).toHaveValue(String(Math.round(1 + (total - 1) * 0.75)));
+  const panelAligned = () => controls.locator('.slider-thumb .assembly-control-panel').evaluate(node => {
+   const dom = node.getBoundingClientRect(), rendered = window.__stageVisualTest!.getPanelRect(node as HTMLElement)!;
+   return Math.max(Math.abs(dom.x - rendered.x), Math.abs(dom.y - rendered.y), Math.abs(dom.width - rendered.width));
+  });
+  await expect.poll(panelAligned).toBeLessThan(2);
+  if (viewport.width === 390) await expect(next.locator('span')).toBeHidden();
+  else await expect(next.locator('span')).toBeVisible();
+  const badge = (await controls.locator('output').boundingBox())!;
+  await page.screenshot({ path: info.outputPath('assembly-panel-controls.png') });
+  expect(badge.y).toBeGreaterThan(16);
+  const header = (await page.locator('[data-spatial-element-sticky-header]').boundingBox())!;
+  if (badge.x < header.x + header.width && badge.x + badge.width > header.x) {
+   expect(badge.y).toBeGreaterThanOrEqual(header.y + header.height);
+  }
+  expect(badge.y + badge.height).toBeLessThan(range.y);
+  if (viewport.width === 390) {
+   const copy = (await page.locator('#assembly-instructions [data-spatial-split-content]').boundingBox())!;
+   expect(range.y + range.height).toBeLessThanOrEqual(copy.y);
+  }
+  if (viewport.width === 2754) {
+   const ink = await next.evaluate(node => getComputedStyle(node).color);
+   await page.getByRole('button', { name: 'Dark', exact: true }).filter({ visible: true }).click();
+   await expect.poll(() => next.evaluate(node => getComputedStyle(node).color)).not.toBe(ink);
+   await page.screenshot({ path: info.outputPath('assembly-panel-controls-dark.png') });
+  }
+  await slider(page).focus(); await page.keyboard.press('End'); await expect(next).toBeDisabled();
+  await page.keyboard.press('Home'); await expect(previous).toBeDisabled();
+  await expect.poll(panelAligned).toBeLessThan(2);
+  await zoom(page, -5000);
+  await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
+  await next.click(); await expect(slider(page)).toHaveValue('2');
+  await expect.poll(panelAligned).toBeLessThan(2);
+ });
+}
 for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 1554 }]) {
  test(`assembly parts fade with scroll and zoom at ${viewport.width}`, async ({ page }, info) => {
   test.skip(!process.env.SPATIAL_GPU); test.slow();

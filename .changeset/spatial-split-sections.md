@@ -28,3 +28,5 @@ Keep a complete initial product view in 3XL without artificial whitespace: adapt
 Rename the pre-release public SpatialSplitSection component to SpatialFeatureSection and share its internal frame with SpatialAssemblySection. Add bounded assembly ownership, remembered per-section selection, native accessible controls, complete header previews and sequence-matched zoom minimaps. Migrate all three Brick detail pages and replace summary controls with assembly anchor links.
 
 Fade omitted assembly parts with scroll progress on the main model and with the existing zoom morph in the minimap. Preserve the selected build, authored material opacity and canonical bounds through reversals, late LOD instances and preview recreation.
+
+Style assembly navigation and the slider with the shared panel material, Lucide direction icons and a separate step badge. Span the controls across the model area, retain icon-only buttons in narrow layouts, and preserve native range interaction during zoom and fullscreen.

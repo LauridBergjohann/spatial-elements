@@ -1,5 +1,11 @@
 <script lang="ts">
 	import { getContext } from 'svelte';
+	import { ArrowBigLeft, ArrowBigRight } from '@lucide/svelte';
+	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
+	import AssemblyControlPanel from './AssemblyControlPanel.svelte';
+	import { useSpatialTheme } from './brandContext.js';
 	import SpatialSectionFrame from './SpatialSectionFrame.svelte';
 	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import type { SpatialAssemblySectionProps } from './sectionProps.js';
@@ -11,6 +17,11 @@
 	const selectedStep = $derived(selection?.key === `${sequence?.key}:${frame.id}` ? selection.step : 1);
 	const active = $derived(context.assemblyActiveId() === frame.id);
 	const ready = $derived(Boolean(sequence?.ready));
+	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
+	const readTheme = useSpatialTheme();
+	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
+	const visible = $derived(active || !stage.isEnhanced?.());
+	const progress = $derived((selectedStep - 1) / Math.max(1, (sequence?.steps ?? 1) - 1));
 	function setStep(step: number) {
 		if (!active || !sequence?.ready || !Number.isFinite(step)) return;
 		selection = { key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.min(sequence.steps, Math.round(step))) };
@@ -20,16 +31,40 @@
 
 <SpatialSectionFrame {...frame} assembly={{ selectedStep }}>
 	{#snippet controls()}
-		<div class="assembly-controls" data-spatial-assembly-controls aria-label={`${frame.title}: building steps`}>
-			<div class="assembly-buttons">
-				<button type="button" aria-label="Previous building step" disabled={!active || !ready || selectedStep <= 1} onclick={() => setStep(selectedStep - 1)}>← Previous</button>
-				<output for={`${frame.id}-step`} aria-live="polite">Step {selectedStep} of {contentState.steps}</output>
-				<button type="button" aria-label="Next building step" disabled={!active || !ready || selectedStep >= contentState.steps} onclick={() => setStep(selectedStep + 1)}>Next →</button>
+		<div class="assembly-controls" data-spatial-assembly-controls aria-label={`${frame.title}: building steps`}
+			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
+			<div class="assembly-step">
+				<AssemblyControlPanel {radius} {visible}>
+					<output for={`${frame.id}-step`} aria-live="polite" aria-label={`Step ${selectedStep} of ${contentState.steps}`}>Step {selectedStep}/{contentState.steps}</output>
+				</AssemblyControlPanel>
 			</div>
-			<label for={`${frame.id}-step`}>Building step</label>
-			<input id={`${frame.id}-step`} type="range" min="1" max={Math.max(1, contentState.steps)} step="1" value={selectedStep}
-				disabled={!active || !ready} aria-valuetext={`Step ${selectedStep} of ${contentState.steps}`}
-				oninput={event => { setStep(event.currentTarget.valueAsNumber); event.currentTarget.value = String(selectedStep); }} />
+			<div class="assembly-navigation">
+				<div class="assembly-button">
+					<AssemblyControlPanel {radius} {visible}>
+						<button use:mouseHover type="button" aria-label="Previous building step" title="Previous building step"
+							disabled={!active || !ready || selectedStep <= 1} onclick={() => setStep(selectedStep - 1)}>
+							<ArrowBigLeft size={20} strokeWidth={1.5} aria-hidden="true" /><span>Previous</span>
+						</button>
+					</AssemblyControlPanel>
+				</div>
+				<div class="assembly-slider" class:disabled={!active || !ready}>
+					<div class="slider-track" aria-hidden="true">
+						<AssemblyControlPanel radius={3} {visible}><div class="slider-rail"><div class="slider-progress"></div></div></AssemblyControlPanel>
+					</div>
+					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} /></div>
+					<input id={`${frame.id}-step`} type="range" min="1" max={Math.max(1, contentState.steps)} step="1" value={selectedStep}
+						disabled={!active || !ready} aria-label="Building step" aria-valuetext={`Step ${selectedStep} of ${contentState.steps}`}
+						oninput={event => { setStep(event.currentTarget.valueAsNumber); event.currentTarget.value = String(selectedStep); }} />
+				</div>
+				<div class="assembly-button">
+					<AssemblyControlPanel {radius} {visible}>
+						<button use:mouseHover type="button" aria-label="Next building step" title="Next building step"
+							disabled={!active || !ready || selectedStep >= contentState.steps} onclick={() => setStep(selectedStep + 1)}>
+							<span>Next</span><ArrowBigRight size={20} strokeWidth={1.5} aria-hidden="true" />
+						</button>
+					</AssemblyControlPanel>
+				</div>
+			</div>
 			{#if !ready}<p>The building controls become available with the interactive 3D view.</p>{/if}
 		</div>
 	{/snippet}
@@ -37,13 +72,32 @@
 </SpatialSectionFrame>
 
 <style>
-	.assembly-controls { padding: 12px; border-radius: var(--ps-radius, 12px); background: var(--ps-section-standard, #fff); color: var(--ps-body, #222); font: 14px/1.5 var(--ps-font-family, system-ui, sans-serif); box-shadow: 0 2px 12px #0002; pointer-events: auto; }
-	.assembly-buttons { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-	output { font-variant-numeric: tabular-nums; white-space: nowrap; }
-	label { display: block; font-size: 0.875rem; margin-top: 8px; }
-	input { width: 100%; min-height: 32px; accent-color: var(--spatial-element-accent); touch-action: pan-y; }
-	button { min-height: 44px; padding: 8px; border: 1px solid var(--ps-panel-border, #ccc); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-	button:disabled, input:disabled { opacity: 0.45; cursor: default; }
-	button:focus-visible, input:focus-visible { outline: 2px solid var(--spatial-element-accent); outline-offset: 3px; }
-	p { font-size: 0.875rem; margin: 4px 0; }
+	.assembly-controls { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; container: assembly-controls / inline-size; color: var(--spatial-element-ink, var(--ps-body, #222)); font: 14px/1.5 var(--ps-font-family, system-ui, sans-serif); pointer-events: none; }
+	.assembly-step { width: 100px; height: 40px; flex: none; }
+	output { display: grid; place-items: center; height: 40px; font-variant-numeric: tabular-nums; white-space: nowrap; border-radius: var(--assembly-control-radius); outline: 1px solid var(--ps-border); outline-offset: -1px; }
+	.assembly-navigation { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
+	.assembly-button { height: 44px; }
+	button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px; outline: 1px solid var(--ps-border); outline-offset: -1px; border: 0; border-radius: var(--assembly-control-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+	button:global([data-mouse-hover]):hover:not(:disabled) { background: color-mix(in srgb, var(--spatial-element-body, #222) 8%, transparent); }
+	button:disabled { color: color-mix(in srgb, currentColor 40%, transparent); cursor: default; }
+	button:focus-visible { outline: 2px solid var(--spatial-element-accent); outline-offset: 3px; }
+	button :global(svg) { flex: none; }
+	.assembly-slider { position: relative; height: 44px; min-width: 0; }
+	.slider-track { position: absolute; top: 19px; left: 14px; right: 14px; height: 6px; }
+	.slider-rail { height: 6px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--spatial-element-body, #222) 18%, transparent); }
+	.slider-progress { width: calc(var(--assembly-step-progress) * 100%); height: 100%; background: var(--spatial-element-accent); border-radius: inherit; }
+	.slider-thumb { position: absolute; top: 8px; left: calc(var(--assembly-step-progress) * (100% - 28px)); width: 28px; height: 28px; border-radius: 50%; }
+	.assembly-slider:has(input:focus-visible) .slider-thumb { outline: 2px solid var(--spatial-element-accent); outline-offset: 3px; }
+	input { position: absolute; inset: 0; width: 100%; height: 44px; padding: 0; margin: 0; appearance: none; background: transparent; outline: none; pointer-events: auto; cursor: pointer; touch-action: pan-y; }
+	input::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+	input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; background: transparent; }
+	input::-moz-range-track { height: 6px; background: transparent; }
+	input::-moz-range-thumb { width: 28px; height: 28px; border: 0; background: transparent; }
+	input:disabled { cursor: default; }
+	.disabled .slider-progress { opacity: 0.4; }
+	p { font-size: 0.875rem; margin: 0; }
+	@container assembly-controls (max-width: 520px) {
+		.assembly-navigation { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
+		button span { display: none; }
+	}
 </style>

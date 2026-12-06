@@ -44,24 +44,29 @@
 		// Both the reading pane and normal DOM layer clear during zoom. Keep the
 		// active controls beside the model, available in minimap mode as well.
 		const marker = document.createComment('spatial-section-controls');
-		// Read live variables from the original section after moving its controls.
+		// Read the section's layout while the controls inherit the live stage theme.
 		const theme = getComputedStyle(element ?? node);
-		const properties = ['--spatial-element-accent', '--ps-section-standard', '--ps-body', '--ps-panel-border', '--ps-radius', '--ps-font-family'];
 		node.before(marker);
-		document.body.append(node);
+		// Keep the panel material in its stage while escaping the zoom-cleared document layer.
+		(element?.closest('.stage') ?? document.body).append(node);
 		node.setAttribute('data-stage-fixed-region', '');
 		const update = () => {
 			const metrics = stage?.getLayoutMetrics?.('stable');
 			const fit = metrics ? resolveDetailLayout(metrics).mediaFit : undefined;
 			const region = modelArea?.getBoundingClientRect();
+			const section = element?.getBoundingClientRect();
+			const flowRegion = theme.gridTemplateColumns.trim().split(/\s+/).length === 1 ? region : section;
 			const left = split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
-			const width = Math.min(440, split ? fit?.width ?? innerWidth / 2 - 32 : region?.width ?? innerWidth - 32);
+			const width = Math.max(0, split ? fit?.width ?? innerWidth / 2 - 32 : region?.width ?? innerWidth - 32);
 			const fullscreen = element?.closest('.stage')?.hasAttribute('data-stage-fullscreen');
 			const footer = !fullscreen && element?.closest('.brand-stage-shell')?.querySelector('.spatial-footer')?.getBoundingClientRect();
 			const footerInset = footer && footer.height > 0 ? Math.max(0, innerHeight - footer.top + 16) : 0;
-			const bottom = Math.max(footerInset, split ? 24 : Math.max(16, innerHeight - (region?.bottom ?? innerHeight) + 8));
-			node.style.cssText = `position:fixed;left:${left}px;bottom:${bottom}px;width:${width}px;translate:-50% 0;z-index:${fullscreen ? 2147483001 : 10};visibility:${active ? 'visible' : 'hidden'}`;
-			for (const name of properties) node.style.setProperty(name, theme.getPropertyValue(name));
+			const readingTop = Number.parseFloat(theme.getPropertyValue('--spatial-element-section-scroll-offset')) || 24;
+			const bottom = Math.max(footerInset, split ? 24 : Math.min(Math.max(16, innerHeight - (flowRegion?.bottom ?? innerHeight) + 8), innerHeight - readingTop - 100));
+			const desiredTop = split ? (fit?.y ?? 16) + 56 : Math.max(fullscreen ? 16 : readingTop, (flowRegion?.top ?? 0) + 8);
+			const top = Math.max(16, Math.min(desiredTop, innerHeight - bottom - 100));
+			const height = Math.max(100, innerHeight - bottom - top);
+			node.style.cssText = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10};visibility:${active ? 'visible' : 'hidden'}`;
 		};
 		update();
 		window.addEventListener('resize', update);
@@ -98,8 +103,8 @@
 	.spatial-split-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; box-sizing: border-box; padding-inline: 16px; width: 100%; min-width: 0; margin-block: 24px; scroll-margin-top: var(--spatial-element-section-scroll-offset, 150px); pointer-events: none; }
 	.spatial-split-model { min-width: 0; height: clamp(150px, calc(70svh - 120px), 500px); pointer-events: none; }
 	.spatial-split-model-region { min-width: 0; position: relative; }
-	.spatial-section-controls { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: min(440px, 100%); pointer-events: auto; }
-	.spatial-split-model-region:has(.spatial-split-poster) .spatial-section-controls { position: relative; bottom: auto; left: auto; translate: none; margin: 12px auto 0; }
+	.spatial-section-controls { position: absolute; inset: 8px 0; width: 100%; pointer-events: none; }
+	.spatial-split-model-region:has(.spatial-split-poster) .spatial-section-controls { position: relative; inset: auto; translate: none; margin: 12px auto 0; }
 	.spatial-split-poster { width: 100%; height: 100%; object-fit: contain; }
 	.spatial-split-content { box-sizing: border-box; min-width: 0; padding: 24px; border-radius: var(--ps-radius, 16px); background: color-mix(in srgb, var(--spatial-pane-tint, #fff) var(--spatial-pane-tint-opacity, 85%), transparent); backdrop-filter: blur(var(--spatial-pane-blur, 8px)); color: var(--ps-body); pointer-events: auto; overflow-wrap: anywhere; outline: 2px solid transparent; outline-offset: -2px; }
 	.spatial-split-content { position: relative; }
