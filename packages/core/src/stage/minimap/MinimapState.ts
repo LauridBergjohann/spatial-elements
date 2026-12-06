@@ -3,6 +3,7 @@ import type { Object3D } from 'three';
 import type { MinimapMaterialOpacityState } from './MinimapModel.js';
 import type { MinimapBlurPipeline } from '../MinimapBlurPipeline.js';
 import type { StageMinimapOptions } from '../stageTypes.js';
+import type { SequenceTransitionPass } from '../SequenceTransitionPass.js';
 
 export type ResolvedStageMinimapOptions = Required<Omit<StageMinimapOptions, 'dockedView'>>;
 
@@ -15,6 +16,14 @@ export type { MinimapMaterialOpacityState } from './MinimapModel.js';
  * interaction cannot change the pixels used by the overlay.
  */
 export interface StageMinimapState {
+	/** Temporary sharp image of the same blended capture used by the blur. */
+	sequenceTransition?: {
+		pass: SequenceTransitionPass;
+		mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.NodeMaterial>;
+		center: { value: THREE.Vector2 };
+		size: { value: THREE.Vector2 };
+		opacity: { value: number };
+	};
 	panelIndex: number;
 	screenCamera: THREE.PerspectiveCamera;
 	camera: THREE.PerspectiveCamera;

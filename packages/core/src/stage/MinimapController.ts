@@ -14,6 +14,7 @@ import {
 	mix,
 	oneMinus,
 	premultiplyAlpha,
+	positionGeometry,
 	renderOutput,
 	screenUV,
 	sRGBTransferEOTF,
@@ -33,6 +34,7 @@ import {
 	type LiquidGlassPanelOptions
 } from './LiquidGlassPanel.js';
 import { MinimapBlurPipeline } from './MinimapBlurPipeline.js';
+import { SequenceTransitionPass, type SequenceTransition } from './SequenceTransitionPass.js';
 import {
 	MINIMAP_DEFAULT_CONTEXT_COLOR,
 	MINIMAP_DEFAULT_CONTEXT_OPACITY,
@@ -82,6 +84,8 @@ import type { StageCameraSettings, StageMinimapOptions, StagePanelTarget } from 
 
 import type { StagePanelRuntime } from './StagePanelRuntime.js';
 export interface MinimapPorts {
+	sequenceTransition?(root: Object3D): SequenceTransition | undefined;
+	withSequenceEndpoint?(root: Object3D, complete: boolean, draw: () => void): void;
 	sensorRotation?(): THREE.Quaternion;
 	renderer: THREE.WebGPURenderer;
 	camera: THREE.PerspectiveCamera;
@@ -584,6 +588,9 @@ export class MinimapController {
 		if (!minimap) return;
 
 		minimap.layer.removeFromParent();
+		minimap.sequenceTransition?.pass.dispose();
+		minimap.sequenceTransition?.mesh.geometry.dispose();
+		minimap.sequenceTransition?.mesh.material.dispose();
 		minimap.captureLayer.removeFromParent();
 		minimap.model.removeFromParent();
 		disposeMinimapModelMaterials(minimap.model);
@@ -1088,10 +1095,39 @@ export class MinimapController {
 			minimap.overlayViewportHalfSize.value.x > 0 && minimap.overlayViewportHalfSize.value.y > 0;
 		minimap.overlayRing.material.opacity = ringOpacity;
 
-		// The live model is the sole sharp source. The opaque outside compositor
-		// hides it beneath the overlay while the viewport hole reveals it unchanged.
-		// Keeping it stable also removes the white cross-fade haze on hover.
+		// The live model (or the resolved sequence image while transitioning) is
+		// the sharp source beneath the outside overlay and its viewport hole.
 		this.setMinimapDisplayModelOpacity(minimap, transitionOpacity);
+		this.updateSequenceComposite(minimap);
+	}
+	private updateSequenceComposite(minimap: StageMinimapState) {
+		const transition = this.ports.sequenceTransition?.(minimap.sourceRoot);
+		if (transition && !minimap.sequenceTransition) {
+			const center = uniform(new THREE.Vector2()), size = uniform(new THREE.Vector2()), opacity = uniform(1);
+			// PlaneGeometry has bottom-up UVs; captures and QuadMesh use top-down UVs.
+			const sample = texture(minimap.contextTarget.texture, uv().flipY());
+			const material = new THREE.NodeMaterial();
+			// Capture uses the exact cropped screen-camera projection. Re-project the
+			// finished image in clip space, including guard pixels beyond the panel.
+			material.vertexNode = vec4(positionGeometry.xy.mul(size).add(center), 0, 1);
+			material.fragmentNode = vec4(sample.rgb.div(tslMax(sample.a, float(0.00001))), sample.a.mul(opacity));
+			material.transparent = material.premultipliedAlpha = true;
+			material.depthTest = material.depthWrite = false;
+			const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+			mesh.renderOrder = MINIMAP_MODEL_RENDER_ORDER;
+			mesh.frustumCulled = false;
+			minimap.layer.add(mesh);
+			minimap.sequenceTransition = { pass: new SequenceTransitionPass('radial'), mesh, center, size, opacity };
+		}
+		const image = minimap.sequenceTransition;
+		if (!image) return;
+		image.mesh.visible = Boolean(transition) && minimap.displayOpacity > 0.001;
+		minimap.displayModel.visible = !transition && minimap.displayOpacity > 0.001;
+		if (!transition) return;
+		const center = minimap.layer.getWorldPosition(new THREE.Vector3()).project(minimap.screenCamera);
+		image.center.value.set(center.x, center.y);
+		image.size.value.set(minimap.captureExtentWidth / Math.max(1, window.innerWidth), minimap.captureExtentHeight / Math.max(1, window.innerHeight));
+		image.opacity.value = minimap.displayOpacity;
 	}
 	setMinimapDisplayModelOpacity(minimap: StageMinimapState, opacity: number) {
 		const resolvedOpacity = THREE.MathUtils.clamp(opacity, 0, 1);
@@ -1099,7 +1135,10 @@ export class MinimapController {
 		if (resolvedOpacity === minimap.displayOpacity) return;
 
 		minimap.displayOpacity = resolvedOpacity;
-		minimap.displayModel.visible = resolvedOpacity > 0.001;
+		const image = minimap.sequenceTransition;
+		if (image) image.opacity.value = resolvedOpacity;
+		minimap.displayModel.visible = !image?.mesh.visible && resolvedOpacity > 0.001;
+		if (image && resolvedOpacity <= 0.001) image.mesh.visible = false;
 		minimap.displayMaterials.forEach((state) => state.setOpacity(resolvedOpacity));
 	}
 	renderMinimapBlur(minimap: StageMinimapState) {
@@ -1113,8 +1152,12 @@ export class MinimapController {
 			// compositor, so a black opacity of 0.4 remains a true translucent black.
 			this.renderer.setClearColor(0x000000, 0);
 			this.renderer.setRenderTarget(minimap.contextTarget);
-			this.renderer.clear();
-			this.renderer.render(minimap.sourceScene, minimap.captureCamera);
+			const transition = this.ports.sequenceTransition?.(minimap.sourceRoot);
+			const draw = () => { this.renderer.clear(); this.renderer.render(minimap.sourceScene, minimap.captureCamera); };
+			if (transition && minimap.sequenceTransition) {
+				minimap.sequenceTransition.pass.render(this.renderer, minimap.contextTarget, transition.progress,
+					complete => this.ports.withSequenceEndpoint!(minimap.sourceRoot, complete, draw));
+			} else draw();
 
 			this.renderer.setClearColor(0x000000, 0);
 			this.renderer.setRenderTarget(minimap.displayTarget);

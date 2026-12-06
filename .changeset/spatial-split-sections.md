@@ -32,3 +32,5 @@ Fade omitted assembly parts with scroll progress on the main model and with the 
 Style assembly navigation and the slider with the shared panel material, Lucide direction icons and a separate step badge. Span the controls across the model area, retain icon-only buttons in narrow layouts, and preserve native range interaction during zoom and fullscreen.
 
 Reveal the minimap panel background continuously with zoom even when its docked preview has no surface. Start assembly instructions at the final build step and preserve the chosen build through ordinary content after the last spatial section.
+
+Replace per-part alpha fading with rendered-image transitions: a soft vertical scroll wipe on the main model and a radial zoom wipe shared by sharp and blurred minimap views. Preserve authored materials and transparent edges, reuse temporary targets, and bypass additional draws at transition endpoints.

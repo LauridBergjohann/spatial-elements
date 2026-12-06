@@ -94,26 +94,52 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   }
   const midway = await read(page), progress = midway.presentation!.progress;
   expect(progress).toBeGreaterThan(0.3); expect(progress).toBeLessThan(0.7);
-  expect(midway.low.opacityByStep[2]).toBeCloseTo(1 - progress, 3);
+  expect(midway.low.opacityByStep[2]).toBe(1);
   expect(midway.low.opacityByStep[1]).toBe(1);
   expect(midway.previews[0].blur.opacityByStep[2]).toBe(1);
-  expect(midway.high.opacityByStep[2]).toBeCloseTo(1 - progress, 3);
+  expect(midway.high.opacityByStep[2]).toBe(1);
+  expect(midway.transition.kind).toBe('vertical');
+  expect(midway.transition.progress).toBeCloseTo(progress, 3);
+  expect(midway.transition.composites).toBeGreaterThan(0);
   const halfwayY = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
   await page.screenshot({ path: info.outputPath('scroll-crossfade.png') });
   await scroll(centre); await scroll(halfwayY);
-  expect((await read(page)).low.opacityByStep[2]).toBeCloseTo(midway.low.opacityByStep[2], 2);
+  expect((await read(page)).transition.progress).toBeCloseTo(progress, 3);
   await scroll(centre);
+  await page.evaluate(() => window.__stageVisualTest!.settle(5));
+  const restCaptures = (await read(page)).transition.captures;
+  await page.evaluate(() => window.__stageVisualTest!.settle(5));
+  expect((await read(page)).transition.captures).toBe(restCaptures);
   // Drive the real camera zoom path, not an injected material or role value.
-  await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0.4));
+  let zoomLow = 0, zoomHigh = 1, halfwayZoom = 0.5;
+  for (let i = 0; i < 10; i++) {
+   halfwayZoom = (zoomLow + zoomHigh) / 2;
+   await page.evaluate(value => window.__stageVisualTest!.setSpaceMouseZoom(value), halfwayZoom);
+   const focus = (await read(page)).minimapFocus;
+   if (focus > 0.45 && focus < 0.55) break;
+   if (focus < 0.45) zoomLow = halfwayZoom; else zoomHigh = halfwayZoom;
+  }
   const zoomed = await read(page);
-  expect(zoomed.minimapFocus).toBeGreaterThan(0); expect(zoomed.minimapFocus).toBeLessThan(1);
-  expect(zoomed.low.opacityByStep[2]).toBe(0);
-  expect(zoomed.previews[0].blur.opacityByStep[2]).toBeCloseTo(1 - zoomed.minimapFocus, 3);
-  // Display fading can add another factor; it must never overwrite the sequence factor.
-  expect(zoomed.previews[0].sharp.opacityByStep[2]).toBeLessThanOrEqual(1 - zoomed.minimapFocus + 0.001);
+  expect(zoomed.minimapFocus).toBeGreaterThan(0.45); expect(zoomed.minimapFocus).toBeLessThan(0.55);
+  expect(zoomed.low.steps).not.toContain(2);
+  expect(zoomed.low.opacityByStep[2]).toBe(1);
+  expect(zoomed.previews[0].blur.opacityByStep[2]).toBe(1);
+  expect(zoomed.previews[0].transitionVisible).toBe(true);
+  expect(zoomed.previews[0].transition?.kind).toBe('radial');
+  expect(zoomed.previews[0].transition?.progress).toBeCloseTo(zoomed.minimapFocus, 3);
   await page.screenshot({ path: info.outputPath('minimap-crossfade.png') });
+  await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(1));
+  await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
+  expect((await read(page)).previews[0].transitionVisible).toBe(false);
+  const miniRestCaptures = (await read(page)).previews[0].transition!.captures;
+  await page.evaluate(() => window.__stageVisualTest!.settle(5));
+  expect((await read(page)).previews[0].transition!.captures).toBe(miniRestCaptures);
+  await page.screenshot({ path: info.outputPath('minimap-endpoint.png') });
+  await page.evaluate(value => window.__stageVisualTest!.setSpaceMouseZoom(value), halfwayZoom);
+  expect((await read(page)).previews[0].transition!.progress).toBeCloseTo(zoomed.previews[0].transition!.progress, 3);
   await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0));
   await expect.poll(async () => (await read(page)).previews[0].blur.opacityByStep[2]).toBe(1);
+  expect((await read(page)).previews[0].transitionVisible).toBe(false);
  });
  test(`assembly ownership and preview/minimap state matrix at ${viewport.width}`, async ({ page }, info) => {
   test.skip(!process.env.SPATIAL_GPU); test.slow();

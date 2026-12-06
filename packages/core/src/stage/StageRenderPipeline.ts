@@ -8,6 +8,7 @@ import { clearFullTarget, withRendererState, withVisibility } from './rendererSt
 import { BackgroundLayerOutput } from './BackgroundLayerOutput.js';
 import { CatalogWarmOutputContext } from '../catalog/CatalogWarmOutputContext.js';
 import { HeldSceneCapture } from './HeldSceneCapture.js';
+import { SequenceTransitionPass, type SequenceTransition } from './SequenceTransitionPass.js';
 
 import type { StagePanelRuntime } from './StagePanelRuntime.js';
 
@@ -60,6 +61,8 @@ export interface DeferredScrollWarmup {
 const SCROLL_RENDER_SCALE = 0.82;
 
 export interface StageRenderPorts {
+	sequenceTransition?(): SequenceTransition | undefined;
+	withSequenceEndpoint?(complete: boolean, draw: () => void): void;
 	pageBackground?: string;
 	renderSettings?: StageRenderSettings;
 	renderer: THREE.WebGPURenderer;
@@ -290,6 +293,7 @@ export class StageRenderPipeline {
 
 	getRenderTargets() {
 		return [
+			...this.sequenceTransition.targets,
 			...(this.backgroundOutput?.getRenderTargets() ?? []),
 			...(this.outlineMaskTarget ? [this.outlineMaskTarget] : []),
 			...[this.fullQualityTargets, this.scrollQualityTargets].flatMap((set) =>
@@ -1109,7 +1113,7 @@ export class StageRenderPipeline {
 					});
 
 					if (
-						active.overlayComposite.visible &&
+						(active.overlayComposite.visible || active.sequenceTransition?.mesh.visible) &&
 						(!active.overlayCaptureValid ||
 							(this.measurementMode !== 'reuse-capture' && active.overlayCaptureDirty))
 					) {
@@ -1130,14 +1134,22 @@ export class StageRenderPipeline {
 					}
 					this.ports.renderer.clearDepth();
 					const spatialElementVisible = active.spatialElementRoot.visible;
+					const sequenceImage = active.sequenceTransition?.mesh;
+					const sequenceImageVisible = sequenceImage?.visible;
 					if (
 						this.ports.frame().catalogDockTarget &&
 						this.ports.frame().catalogHandoff &&
 						!this.ports.frame().catalogMotionComplete
-					)
+					) {
 						active.spatialElementRoot.visible = false;
-					this.ports.renderer.render(this.ports.minimapScene(), active.screenCamera);
-					active.spatialElementRoot.visible = spatialElementVisible;
+						if (sequenceImage) sequenceImage.visible = false;
+					}
+					try {
+						this.ports.renderer.render(this.ports.minimapScene(), active.screenCamera);
+					} finally {
+						active.spatialElementRoot.visible = spatialElementVisible;
+						if (sequenceImage) sequenceImage.visible = sequenceImageVisible!;
+					}
 					this._minimapSceneRenderPasses += 1;
 				});
 
@@ -1282,7 +1294,18 @@ export class StageRenderPipeline {
 		return size.x > 0 && size.y > 0 && viewport.x === 0 && viewport.y === 0 &&
 			viewport.z === size.x && viewport.w === size.y;
 	}
+	private readonly sequenceTransition = new SequenceTransitionPass('vertical');
+	get sequenceTransitionStats() { return this.sequenceTransition.stats; }
+	releaseSequenceTransition() { this.sequenceTransition.releaseTargets(); }
 	renderStageContents() {
+		const transition = this.ports.sequenceTransition?.();
+		const destination = this.ports.renderer.getRenderTarget();
+		if (transition && destination && this.ports.frame().detailMediaActive !== false && !this.ports.frame().catalogHandoff) {
+			this.sequenceTransition.render(this.ports.renderer, destination, transition.progress,
+				complete => this.ports.withSequenceEndpoint!(complete, () => this.renderStageEndpoint()));
+		} else this.renderStageEndpoint();
+	}
+	private renderStageEndpoint() {
 		this.ports.renderer.clear();
 		if (this.ports.frame().detailMediaActive === false) {
 			this.backgroundCoverOpacity.value = 1;
@@ -1348,6 +1371,7 @@ export class StageRenderPipeline {
 	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;
+		this.sequenceTransition.dispose();
 		this.invalidateCatalogWarmOutput();
 		this.backgroundOutput?.dispose();
 		this.releaseOutline();

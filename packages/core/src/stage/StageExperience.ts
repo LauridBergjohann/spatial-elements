@@ -652,6 +652,8 @@ export class StageExperience {
 			})
 		});
 		this.minimapController = new MinimapController({
+			sequenceTransition: root => this.modelSequence.transition(root),
+			withSequenceEndpoint: (root, complete, draw) => this.modelSequence.withEndpoint([root], complete, draw),
 			sensorRotation: () => this.deviceMotion.rotation,
 			renderer: this.renderer,
 			camera: this.camera,
@@ -738,6 +740,9 @@ export class StageExperience {
 				: DEFAULT_PANELS;
 
 		this.pipeline = new StageRenderPipeline({
+			sequenceTransition: () => this.modelSequence.transition(this.assetInstance?.scene),
+			withSequenceEndpoint: (complete, draw) => this.modelSequence.withEndpoint(
+				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, draw),
 			pageBackground: (this.pageBackground = options.pageBackground ?? '#ffffff'),
 			renderSettings: options.renderSettings,
 			renderer: this.renderer,
@@ -952,6 +957,7 @@ export class StageExperience {
 	/** Page DOM is a replaceable binding, not the owner of the device or element cache. */
 	releasePage() {
 		this.modelSequence.reset();
+		this.pipeline.releaseSequenceTransition();
 		// Window-level driver focus belongs only to the mounted detail viewer.
 		this.interaction.disconnectSpaceMouse();
 		cancelAnimationFrame(this.zoomPreparationFrame);
@@ -2219,11 +2225,13 @@ export class StageExperience {
 			return { steps: [...visible].sort((a, b) => a - b), nodes, opacityByStep };
 		};
 		return { effective: this.modelSequence.state, assembly: this.readDetailSections?.()?.assembly,
+			transition: this.pipeline.sequenceTransitionStats,
 			presentation: this.readDetailSections?.()?.assemblyPresentation,
 			previewIsMinimap: this.sequencePreviewRole, minimapFocus: this.minimapFocus,
 			low: visibility(this.assetInstance?.scene), high: visibility(this.highInstance?.scene),
 			bounds: [this.modelBounds.min.toArray(), this.modelBounds.max.toArray()],
 			previews: [...this.minimaps.values()].map(view => ({ sharp: visibility(view.spatialElementRoot), blur: visibility(view.sourceRoot), radius: view.modelRadius,
+				transition: view.sequenceTransition?.pass.stats, transitionVisible: view.sequenceTransition?.mesh.visible ?? false,
 				overlayValid: view.overlayCaptureValid, panelValid: view.panelCaptureValid })) };
 	}
 	getVisualTestOutlinePose() {
@@ -2343,6 +2351,7 @@ export class StageExperience {
 				view.contextTarget,
 				view.displayTarget,
 				view.panelTarget,
+				...(view.sequenceTransition?.pass.targets ?? []),
 				...view.blurPipeline.getRenderTargets()
 			]),
 			catalog: this.catalogLayer?.getRenderTargets() ?? [],
