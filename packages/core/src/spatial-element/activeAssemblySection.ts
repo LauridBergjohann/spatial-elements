@@ -9,3 +9,29 @@ export function resolveActiveAssemblySection(
 		? bounds.at(-1) : bounds.find(bound => bound.top <= focus && bound.bottom > focus);
 	return candidate?.assembly ? candidate.id : undefined;
 }
+
+/** Scroll-owned presentation, independent of which section can accept input.
+ * Reach the selected build near the section centre and restore the whole model
+ * before ordinary content takes over. No elapsed-time animation can lag behind a reversal. */
+export function resolveAssemblyPresentation(
+	bounds: readonly { id: string; top: number; bottom: number; assembly: boolean }[],
+	focus: number, scrollY: number, maxY: number, overviewEnd: number, readingHeight: number
+): { id: string; progress: number } | undefined {
+	const clamp = (n: number) => Math.max(0, Math.min(1, n));
+	const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
+	for (let index = 0; index < bounds.length; index++) {
+		const bound = bounds[index];
+		if (!bound.assembly) continue;
+		const start = Math.max(1, overviewEnd, bound.top + scrollY - focus);
+		const last = index === bounds.length - 1;
+		const end = last ? Infinity : Math.min(maxY, bound.bottom + scrollY - focus);
+		if (scrollY <= start || scrollY >= end) continue;
+		const centre = Math.min(maxY, (bound.top + bound.bottom) / 2 + scrollY - focus, start + (end - start) * 0.65);
+		const enterEnd = centre - Math.min(readingHeight * 0.1, (centre - start) * 0.2);
+		const exitStart = centre + Math.min(readingHeight * 0.1, (end - centre) * 0.2);
+		const progress = Math.min(ease((scrollY - start) / Math.max(1, enterEnd - start)),
+			last ? 1 : ease((end - scrollY) / Math.max(1, end - exitStart)));
+		return { id: bound.id, progress };
+	}
+	return undefined;
+}

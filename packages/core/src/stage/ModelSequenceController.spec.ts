@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Group } from 'three';
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import { prepareMinimapModel, disposeMinimapModelMaterials } from './minimap/MinimapModel.js';
 import {
 	ModelSequenceController,
 	restoreModelSequenceVisibility
@@ -15,6 +16,43 @@ function model(steps = 3) {
 	return root;
 }
 describe('instance model sequences', () => {
+	it('crossfades shared-material parts, composes minimap opacity, and restores late clones and released owners', () => {
+		const root = model(), material = new MeshBasicMaterial({ opacity: 0.8, transparent: true });
+		const geometry = new BoxGeometry();
+		for (const part of root.children) part.add(new Mesh(geometry, material));
+		root.children[2].visible = false;
+		const first = root.children[0].children[0] as Mesh<BoxGeometry, MeshBasicMaterial>;
+		const second = root.children[1].children[0] as Mesh<BoxGeometry, MeshBasicMaterial>;
+		const sequence = new ModelSequenceController(); sequence.configure('brick', { steps: 3 });
+		const sync = (blend: number) => sequence.sync([{ root, step: 1, blend }]);
+		sync(0); sync(0.5);
+		expect(first.material).toBe(material);
+		expect(second.material.opacity).toBeCloseTo(0.4);
+		expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+		expect(sequence.visibilityChangedRoots.size).toBe(0);
+		const fade = second.material, dispose = vi.spyOn(fade, 'dispose');
+		sync(0.75); expect(second.material).toBe(fade);
+		expect(second.material.opacity).toBeCloseTo(0.2);
+		sync(0.25); expect(second.material.opacity).toBeCloseTo(0.6);
+		const preview = root.clone(true); restoreModelSequenceVisibility(preview);
+		const previewSecond = preview.children[1].children[0] as Mesh<BoxGeometry, MeshBasicMaterial>;
+		expect(previewSecond.material).toBe(material);
+		const states = prepareMinimapModel(preview);
+		sequence.sync([{ root, step: 1, blend: 1 }, { root: preview, step: 1, blend: 0.5 }]);
+		expect(root.children[1].visible).toBe(false);
+		expect(sequence.visibilityChangedRoots.has(root)).toBe(true);
+		states.forEach(state => state.setOpacity(0.5));
+		expect(previewSecond.material.opacity).toBeCloseTo(0.2); // authored × build × overlay
+		states.forEach(state => state.setOpacity(1));
+		expect(previewSecond.material.opacity).toBeCloseTo(0.4);
+		sequence.reset();
+		expect(second.material).toBe(material);
+		expect(material.opacity).toBe(0.8);
+		expect(dispose).toHaveBeenCalledOnce();
+		expect(previewSecond.material.opacity).toBe(0.8);
+		expect(root.children[2].visible).toBe(false);
+		disposeMinimapModelMaterials(preview); geometry.dispose(); material.dispose();
+	});
 	it('binds distinct main/preview states, tracks revisions and synchronizes late clones before rendering', () => {
 		const source = model(), main = source.clone(true), preview = source.clone(true), blur = source.clone(true);
 		source.children[2].visible = main.children[2].visible = preview.children[2].visible = blur.children[2].visible = false;

@@ -1,4 +1,5 @@
-import type { Object3D } from 'three';
+import type { Mesh, Object3D } from 'three';
+import { releaseMeshOpacity, restoreClonedOpacity, setMeshOpacity } from './meshOpacity.js';
 
 /** Cumulative, one-based model states authored as glTF node extras.spatialSequenceStep. */
 export interface SpatialModelSequence {
@@ -20,13 +21,16 @@ export interface SpatialModelSequenceControls extends SpatialModelSequenceState 
 
 interface Binding {
 	nodes: { node: Object3D; step: number; visible: boolean }[];
+	meshes: { mesh: Mesh; step: number }[];
 	applied: number;
+	blend: number;
 	valid: boolean;
 }
 const authoredVisibility = '__spatialSequenceAuthoredVisibility';
 
 /** Restore cloned instance visibility before measuring a new minimap's canonical frame. */
 export function restoreModelSequenceVisibility(root: Object3D) {
+	restoreClonedOpacity(root);
 	root.traverse((node) => {
 		if (typeof node.userData[authoredVisibility] !== 'boolean') return;
 		node.visible = node.userData[authoredVisibility];
@@ -34,10 +38,12 @@ export function restoreModelSequenceVisibility(root: Object3D) {
 	});
 }
 
-/** Owns instance visibility only; never edits geometry, transforms, or cache-owned source scenes. */
+/** Owns instance visibility and fading; never edits geometry, transforms, or cache-owned source scenes. */
 export class ModelSequenceController {
-	/** Exact visibility revisions from the latest sync, including restored releases. */
+	/** Exact presentation revisions from the latest sync, including restored releases. */
 	readonly changedRoots = new Set<Object3D>();
+	/** Visibility/picking changes only, excluding intermediate opacity revisions. */
+	readonly visibilityChangedRoots = new Set<Object3D>();
 	private bindings = new Map<Object3D, Binding>();
 	private key?: string;
 	private value?: SpatialModelSequenceState;
@@ -60,23 +66,26 @@ export class ModelSequenceController {
 		this.changed(this.key, this.value);
 	}
 	/** Refresh after model replacement, LOD refinement, or minimap creation. */
-	sync(roots: readonly (Object3D | { root: Object3D; step: number })[], available = true): boolean {
+	sync(roots: readonly (Object3D | { root: Object3D; step: number; blend?: number })[], available = true): boolean {
 		this.changedRoots.clear();
+		this.visibilityChangedRoots.clear();
 		if (!this.value) return false;
 		let changed = false;
 		const current = new Map(roots.map(entry => 'root' in entry
-			? [entry.root, Math.max(1, Math.min(this.value!.steps, Math.round(entry.step)))] as const
-			: [entry, this.value!.step] as const));
+			? [entry.root, { step: Math.max(1, Math.min(this.value!.steps, Math.round(entry.step))), blend: Math.max(0, Math.min(1, entry.blend ?? 1)) }] as const
+			: [entry, { step: this.value!.step, blend: 1 }] as const));
 		for (const [root, binding] of this.bindings)
 			if (!current.has(root)) {
+				for (const { mesh } of binding.meshes) releaseMeshOpacity(mesh, 'sequence');
+				if (binding.blend > 0) { changed = true; this.changedRoots.add(root); }
 				for (const entry of binding.nodes) {
-					if (entry.node.visible !== entry.visible) { changed = true; this.changedRoots.add(root); }
+					if (entry.node.visible !== entry.visible) { changed = true; this.changedRoots.add(root); this.visibilityChangedRoots.add(root); }
 					entry.node.visible = entry.visible;
 					delete entry.node.userData[authoredVisibility];
 				}
 				this.bindings.delete(root);
 			}
-		for (const [root, step] of current) {
+		for (const [root, { step, blend }] of current) {
 			let binding = this.bindings.get(root);
 			if (!binding) {
 				const nodes: Binding['nodes'] = [],
@@ -97,13 +106,26 @@ export class ModelSequenceController {
 					steps.add(step);
 					nodes.push({ node, step, visible });
 				});
-				binding = { nodes, applied: -1, valid: valid && steps.size === this.value.steps };
+				const meshes: Binding['meshes'] = [];
+				// A nested part inherits the highest required step in its ancestry.
+				const collect = (node: Object3D, inherited: number) => {
+					const required = Math.max(inherited, Number.isSafeInteger(node.userData.spatialSequenceStep) ? node.userData.spatialSequenceStep : 0);
+					if ((node as Mesh).isMesh && required > 0) meshes.push({ mesh: node as Mesh, step: required });
+					for (const child of node.children) collect(child, required);
+				};
+				collect(root, 0);
+				binding = { nodes, meshes, applied: -1, blend: -1, valid: valid && steps.size === this.value.steps };
 				this.bindings.set(root, binding);
 			}
-			if (!binding.valid || binding.applied === step) continue;
-			for (const entry of binding.nodes)
-				entry.node.visible = entry.visible && entry.step <= step;
+			if (!binding.valid || (binding.applied === step && binding.blend === blend)) continue;
+			for (const entry of binding.nodes) {
+				const visible = entry.visible && (entry.step <= step || blend < 1);
+				if (entry.node.visible !== visible) this.visibilityChangedRoots.add(root);
+				entry.node.visible = visible;
+			}
+			for (const entry of binding.meshes) setMeshOpacity(entry.mesh, 'sequence', entry.step <= step ? 1 : 1 - blend);
 			binding.applied = step;
+			binding.blend = blend;
 			this.changedRoots.add(root);
 			changed = true;
 		}
@@ -132,11 +154,14 @@ export class ModelSequenceController {
 	}
 	reset() {
 		this.changedRoots.clear();
-		for (const binding of this.bindings.values())
+		this.visibilityChangedRoots.clear();
+		for (const binding of this.bindings.values()) {
+			for (const { mesh } of binding.meshes) releaseMeshOpacity(mesh, 'sequence');
 			for (const entry of binding.nodes) {
 				entry.node.visible = entry.visible;
 				delete entry.node.userData[authoredVisibility];
 			}
+		}
 		this.bindings.clear();
 		this.key = undefined;
 		this.value = undefined;

@@ -26,3 +26,5 @@ Align callout ownership with the dominant camera pose and extend the shared line
 Keep a complete initial product view in 3XL without artificial whitespace: adapt the shared camera focus when the first feature is already visible, preserving direct feature navigation and natural document height. Keep embedded pane sections square and align floating split-panel viewport insets with the summary panel on either side.
 
 Rename the pre-release public SpatialSplitSection component to SpatialFeatureSection and share its internal frame with SpatialAssemblySection. Add bounded assembly ownership, remembered per-section selection, native accessible controls, complete header previews and sequence-matched zoom minimaps. Migrate all three Brick detail pages and replace summary controls with assembly anchor links.
+
+Fade omitted assembly parts with scroll progress on the main model and with the existing zoom morph in the minimap. Preserve the selected build, authored material opacity and canonical bounds through reversals, late LOD instances and preview recreation.

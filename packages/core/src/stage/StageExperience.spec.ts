@@ -67,10 +67,10 @@ test('assembly activity and preview morph apply distinct states without mutating
 	for (let step = 1; step <= 3; step++) { const node = new THREE.Group(); node.userData.spatialSequenceStep = step; root.add(node); }
 	const sequence = new ModelSequenceController(); sequence.configure('brick', { steps: 3 });
 	const minimap = { sourceRoot: root.clone(true), spatialElementRoot: root.clone(true), overlayCaptureDirty: false, panelCaptureDirty: false, overlayCaptureValid: true, panelCaptureValid: true };
-	let assembly: { id: string; selectedStep: number } | undefined;
+	let assembly: { id: string; selectedStep: number; progress: number } | undefined;
 	const fields = {
 		modelSequence: sequence, minimapFocus: 0, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0, minimap]]),
-		readDetailSections: () => ({ assembly }),
+		readDetailSections: () => ({ assembly, assemblyPresentation: assembly }),
 		presentation: { invalidateSceneEndpoints: vi.fn() }, pipeline: { invalidateModelContent: vi.fn(), createModelOutline: vi.fn() },
 		collectModelPickTargets: vi.fn(), requestRender: vi.fn(), catalogHandoff: false
 	};
@@ -82,11 +82,11 @@ test('assembly activity and preview morph apply distinct states without mutating
 			expect(model.children.map(n => n.visible)).toEqual([1, 2, 3].map(n => n <= step));
 	};
 	check(3, 3);
-	assembly = { id: 'assembly', selectedStep: 1 }; check(1, 3);
+	assembly = { id: 'assembly', selectedStep: 1, progress: 1 }; check(1, 3);
 	assembly.selectedStep = 2; check(2, 3);
 	stage.minimapFocus = 1; check(2, 2);
 	assembly.selectedStep = 1; check(1, 1);
-	stage.minimapFocus = 0.5; check(1, 1);
+	stage.minimapFocus = 0.5; check(1, 3);
 	stage.minimapFocus = 0.3; check(1, 3);
 	stage.minimapFocus = 0; check(1, 3);
 	stage.minimapFocus = 1; check(1, 1);

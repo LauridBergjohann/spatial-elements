@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { resolveActiveAssemblySection as active } from './activeAssemblySection.js';
+import { resolveActiveAssemblySection as active, resolveAssemblyPresentation } from './activeAssemblySection.js';
 
 const bounds = [
 	{ id: 'intro', top: 100, bottom: 400, assembly: false },
@@ -18,4 +18,23 @@ test('mounting, partial visibility, overview and ordinary content cannot own a b
 test('a short final ordinary section releases the build at the document end', () => {
 	expect(active(bounds, 550, 1000, 1000, 80)).toBeUndefined();
 	expect(active(bounds.slice(0, 2), 550, 1000, 1000, 80)).toBe('assembly');
+});
+
+test('scroll blends through both boundaries, holds the centre, and reverses without state', () => {
+	const at = (y: number) => resolveAssemblyPresentation(bounds.map(b => ({ ...b, top: b.top - y, bottom: b.bottom - y })), 200, y, 1000, 80, 600)?.progress ?? 0;
+	expect(at(0)).toBe(0); expect(at(200)).toBe(0);
+	expect(at(250)).toBeGreaterThan(0); expect(at(250)).toBeLessThan(at(300));
+	expect(at(450)).toBe(1); expect(at(470)).toBe(1);
+	expect(at(600)).toBeGreaterThan(at(650)); expect(at(650)).toBeGreaterThan(0);
+	expect(at(700)).toBe(0); expect(at(900)).toBe(0);
+	const forward = [210, 250, 300, 450, 600, 650, 699].map(at);
+	expect([699, 650, 600, 450, 300, 250, 210].map(at).reverse()).toEqual(forward);
+});
+
+test('3XL overview holds without a spacer; short final assemblies stay built at document end', () => {
+	const short = [{ id: 'build', top: 100, bottom: 500, assembly: true }];
+	const at = (y: number) => resolveAssemblyPresentation(short.map(b => ({ ...b, top: b.top - y, bottom: b.bottom - y })), 180, y, 180, 40, 1000);
+	expect(at(40)).toBeUndefined();
+	expect(at(60)?.progress).toBeGreaterThan(0); expect(at(60)?.progress).toBeLessThan(1);
+	expect(at(120)?.progress).toBe(1); expect(at(180)?.progress).toBe(1);
 });

@@ -25,6 +25,46 @@ async function zoom(page: Page, deltaY: number) {
   await page.evaluate(deltaY => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY, clientX: 400, clientY: 450, cancelable: true })), deltaY);
 }
 for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 1554 }]) {
+ test(`assembly parts fade with scroll and zoom at ${viewport.width}`, async ({ page }, info) => {
+  test.skip(!process.env.SPATIAL_GPU); test.slow();
+  await page.setViewportSize(viewport); await open(page); await enter(page);
+  await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
+  const centre = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
+  const scroll = async (y: number) => {
+   await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y);
+   await expect.poll(async () => Math.abs((await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY)) - y)).toBeLessThan(1);
+  };
+  // Find a genuine intermediate scroll state without depending on responsive section heights.
+  let low = 0, high = centre;
+  for (let i = 0; i < 8; i++) {
+   const y = Math.round((low + high) / 2); await scroll(y);
+   const progress = (await read(page)).presentation?.progress ?? 0;
+   if (progress > 0.3 && progress < 0.7) break;
+   if (progress < 0.3) low = y; else high = y;
+  }
+  const midway = await read(page), progress = midway.presentation!.progress;
+  expect(progress).toBeGreaterThan(0.3); expect(progress).toBeLessThan(0.7);
+  expect(midway.low.opacityByStep[2]).toBeCloseTo(1 - progress, 3);
+  expect(midway.low.opacityByStep[1]).toBe(1);
+  expect(midway.previews[0].blur.opacityByStep[2]).toBe(1);
+  expect(midway.high.opacityByStep[2]).toBeCloseTo(1 - progress, 3);
+  const halfwayY = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
+  await page.screenshot({ path: info.outputPath('scroll-crossfade.png') });
+  await scroll(centre); await scroll(halfwayY);
+  expect((await read(page)).low.opacityByStep[2]).toBeCloseTo(midway.low.opacityByStep[2], 2);
+  await scroll(centre);
+  // Drive the real camera zoom path, not an injected material or role value.
+  await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0.4));
+  const zoomed = await read(page);
+  expect(zoomed.minimapFocus).toBeGreaterThan(0); expect(zoomed.minimapFocus).toBeLessThan(1);
+  expect(zoomed.low.opacityByStep[2]).toBe(0);
+  expect(zoomed.previews[0].blur.opacityByStep[2]).toBeCloseTo(1 - zoomed.minimapFocus, 3);
+  // Display fading can add another factor; it must never overwrite the sequence factor.
+  expect(zoomed.previews[0].sharp.opacityByStep[2]).toBeLessThanOrEqual(1 - zoomed.minimapFocus + 0.001);
+  await page.screenshot({ path: info.outputPath('minimap-crossfade.png') });
+  await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0));
+  await expect.poll(async () => (await read(page)).previews[0].blur.opacityByStep[2]).toBe(1);
+ });
  test(`assembly ownership and preview/minimap state matrix at ${viewport.width}`, async ({ page }, info) => {
   test.skip(!process.env.SPATIAL_GPU); test.slow();
   await page.setViewportSize(viewport); await open(page);
@@ -63,9 +103,16 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   const viewAfterStep = await page.evaluate(() => window.__stageVisualTest!.getDetailPose());
   expect(viewAfterStep!.target).toEqual(viewBeforeStep!.target);
   expect(viewAfterStep!.position).toEqual(viewBeforeStep!.position);
-  await expect.poll(async () => (await read(page)).previews[0]?.sharp.steps.at(-1)).toBe(3);
+  await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
   const mini = await read(page);
-  for (const p of mini.previews) expect(p.blur.steps).toEqual(p.sharp.steps);
+  // A short 3XL document may already be on the scroll fade-out after +20px.
+  // Full zoom must match that rendered build, including its partially visible parts.
+  for (const p of mini.previews) {
+   expect(p.blur.steps).toEqual(p.sharp.steps);
+   expect(p.sharp.steps).toEqual(mini.low.steps);
+   expect(p.sharp.opacityByStep).toEqual(mini.low.opacityByStep);
+   expect(p.blur.opacityByStep).toEqual(mini.low.opacityByStep);
+  }
   expect(mini.bounds).toEqual(initial.bounds);
   expect(mini.previews.map(p => p.radius)).toEqual(initial.previews.map(p => p.radius));
   await page.screenshot({ path: info.outputPath('assembly-minimap.png') });
@@ -74,7 +121,9 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   expect((await read(page)).effective?.step).toBe(3);
   await expect.poll(async () => (await read(page)).previews[0]?.sharp.steps.at(-1)).toBe(total);
   await zoom(page, -5000);
-  await expect.poll(async () => (await read(page)).previews[0]?.sharp.steps.at(-1)).toBe(3);
+  await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
+  const again = await read(page);
+  expect(again.previews[0].sharp.opacityByStep).toEqual(again.low.opacityByStep);
   // Leaving during the minimap phase restores visibility, never the saved choice.
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await expect.poll(async () => (await read(page)).effective?.step).toBe(total);

@@ -152,13 +152,15 @@ export class StageExperience {
 		if (!this.modelSequence.state) return;
 		const frame = this.readDetailSections?.();
 		// The frame owns activity; the controller owns only effective visibility.
-		if (this.readDetailSections) this.modelSequence.applyStep(frame?.assembly?.selectedStep ?? this.modelSequence.state.steps);
+		const assembly = frame?.assemblyPresentation;
+		if (this.readDetailSections) this.modelSequence.applyStep(assembly?.selectedStep ?? this.modelSequence.state.steps);
 		this.sequencePreviewRole = sequencePreviewIsMinimap(this.minimapFocus, this.sequencePreviewRole);
-		const previewStep = this.sequencePreviewRole ? this.modelSequence.state.step : this.modelSequence.state.steps;
+		const blend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
+		const step = this.modelSequence.state.step;
 		const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
 		const previews = [...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])
-			.map(root => ({ root, step: previewStep }));
-		if (!this.modelSequence.sync([...roots, ...previews], this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
+			.map(root => ({ root, step, blend: blend * Math.max(0, Math.min(1, this.minimapFocus)) }));
+		if (!this.modelSequence.sync([...roots.map(root => ({ root, step, blend })), ...previews], this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
 		this.presentation.invalidateSceneEndpoints();
 		const mainChanged = roots.some(root => this.modelSequence.changedRoots.has(root));
 		if (mainChanged) this.pipeline.invalidateModelContent();
@@ -168,7 +170,9 @@ export class StageExperience {
 			view.overlayCaptureValid = false; view.panelCaptureValid = false;
 		}
 		const model = this.refinementState === 'high' && this.highPose ? this.highPose : this.model;
-		if (model && mainChanged) { this.collectModelPickTargets(model); this.pipeline.createModelOutline(model); }
+		if (model && roots.some(root => this.modelSequence.visibilityChangedRoots.has(root))) {
+			this.collectModelPickTargets(model); this.pipeline.createModelOutline(model);
+		}
 	}
 	private get hasPartialModelSequence() {
 		const state = this.modelSequence.state; return Boolean(state && state.step < state.steps);
@@ -2199,12 +2203,23 @@ export class StageExperience {
 	getVisualTestSequence() {
 		const visibility = (root?: Object3D) => {
 			const visible = new Set<number>(); let nodes = 0;
+			const opacityByStep: Record<number, number> = {};
+			const collect = (node: Object3D, step: number) => {
+				step = Math.max(step, node.userData.spatialSequenceStep ?? 0);
+				if (isMesh(node) && step > 0) {
+					const opacity = Math.max(...getMeshMaterials(node).map(material => material.opacity));
+					opacityByStep[step] = Math.max(opacityByStep[step] ?? 0, opacity);
+				}
+				for (const child of node.children) collect(child, step);
+			};
+			if (root) collect(root, 0);
 			root?.traverseVisible(node => {
 				if (Number.isSafeInteger(node.userData.spatialSequenceStep)) { visible.add(node.userData.spatialSequenceStep); nodes++; }
 			});
-			return { steps: [...visible].sort((a, b) => a - b), nodes };
+			return { steps: [...visible].sort((a, b) => a - b), nodes, opacityByStep };
 		};
 		return { effective: this.modelSequence.state, assembly: this.readDetailSections?.()?.assembly,
+			presentation: this.readDetailSections?.()?.assemblyPresentation,
 			previewIsMinimap: this.sequencePreviewRole, minimapFocus: this.minimapFocus,
 			low: visibility(this.assetInstance?.scene), high: visibility(this.highInstance?.scene),
 			bounds: [this.modelBounds.min.toArray(), this.modelBounds.max.toArray()],

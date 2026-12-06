@@ -9,7 +9,7 @@
 	import { detailSectionSegment } from '@spatial-elements/core/stage/DetailSectionTimeline';
 	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
-	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
+	import { resolveActiveAssemblySection, resolveAssemblyPresentation } from '@spatial-elements/core/spatial-element/activeAssemblySection';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
@@ -197,14 +197,17 @@
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
 		// Reserve camera travel without adding blank space to the reading pane.
 		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.top + y - readingBottom) : 0;
-		activeAssemblyId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: Boolean(views.get(bound.id)?.assembly) })),
+		const assemblyBounds = bounds.map(bound => ({ ...bound, assembly: Boolean(views.get(bound.id)?.assembly) }));
+		activeAssemblyId = resolveActiveAssemblySection(assemblyBounds,
 			focusLine, y, maxY, overviewEnd);
+		const presentation = resolveAssemblyPresentation(assemblyBounds, focusLine, y, maxY, overviewEnd, readingHeight);
 		// Keep the menu on the bounded instruction owner, even when a short 3XL
 		// document already exposes the following ordinary section below it.
 		if (!navigationTargetId) activeSectionId = activeAssemblyId ?? nextActiveId;
 		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
 		detailFrame = registrations.length ? {
 			assembly: assembly && activeAssemblyId ? { id: activeAssemblyId, selectedStep: assembly.selectedStep } : undefined,
+			assemblyPresentation: presentation ? { ...presentation, selectedStep: views.get(presentation.id)!.assembly!.selectedStep } : undefined,
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			readingHeight, readingTop: offset, readingBottom, callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
