@@ -3,17 +3,17 @@
   "source": "wera toolcheck plus/tool-check-plus.glb",
   "sourceSha256": "7ee6e6be132e0b68228f3f3ed9968dd1a3d32359db6b93828b8845d0ea4eeb12",
   "frameRevision": "tool-check-plus-source-frame-2",
-  "variant": "Unidentified textile service set (asset/catalog mismatch)",
-  "sourceUrl": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05056490001.pdf",
-  "sourceLabel": "Tool-Check Plus reference — different from this model",
-  "introduction": "This supplied model shows a textile service set, not the compact Tool-Check Plus. Explore its actual tools below. The exact set variant and unlabelled sizes remain unverified.",
-  "note": "Confirmed asset/catalog mismatch. Neither Tool-Check Plus generation matches this source. Entries below describe real source components, with physical slot labels where the exact profile/size cannot be verified. No Tool-Check Plus quantities or article numbers are assigned. This is a geometric inventory, not a verified manufacturer delivery list.",
+  "variant": "Tool Rebel Household Set 1 — TR100030",
+  "sourceUrl": "https://toolrebels.de/products/wera-tool-rebel-haushalt-set-1",
+  "sourceLabel": "Tool Rebel Household Set 1 — manufacturer contents",
+  "introduction": "Explore the 43 tools in the Tool Rebel Household Set 1 and their textile case. Select an entry or point to a tool. This model shows the earlier VDE interchangeable blades.",
+  "note": "Identified by the asset owner and checked against the official shop CSV and Wera TR100030 sheet (20.11.2026, pp.3–4). 43 tools plus one textile case. The model has earlier 154 mm VDE 60 iS/65 iS blades, as in the PDF, rather than the current shop CSV’s 157 mm Take it easy replacements. Current blade article numbers are reference data only, not assigned to the older geometry. The legacy tool-check-plus URL and asset IDs are retained. The former key-1 target was a single collapsed triangle on the 1.5 mm key, not a ninth tool; it is now included in key-2.",
   "rows": [
     {
       "id": "ratchet",
-      "label": "Zyklop ratchet",
-      "detail": "Left-hand tool",
-      "description": "Ratchet head, shaft and complete grip; textile retaining strap excluded.",
+      "label": "Zyklop Speed ratchet",
+      "detail": "8000 A · 1/4 inch × 152 mm",
+      "description": "Swivelling ratchet head and Kraftform grip for driving the sockets; retaining strap excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:ratchet"
@@ -21,9 +21,9 @@
     },
     {
       "id": "bit-holder",
-      "label": "Kraftform bit holder",
-      "detail": "Lower right",
-      "description": "Handle and Rapidaptor holder assembly; retaining strap excluded.",
+      "label": "Rapidaptor bit-holding screwdriver",
+      "detail": "816 R · 1/4 inch × 119 mm",
+      "description": "Kraftform handle with a quick-release chuck for the long screwdriver bits.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:bit-holder"
@@ -31,9 +31,9 @@
     },
     {
       "id": "adaptor",
-      "label": "Square-drive adaptor",
-      "detail": "Top of socket column",
-      "description": "Exact set variant and tool size remain unverified.",
+      "label": "Zyklop wobble extension",
+      "detail": "8794 A · 1/4 inch × 56 mm",
+      "description": "Extends the ratchet’s reach and allows a slight working angle at the socket.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:adaptor"
@@ -42,8 +42,8 @@
     {
       "id": "wrench-1",
       "label": "Joker combination wrench",
-      "detail": "Wrench 1 of 5 · left to right",
-      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "detail": "6003 · 8 mm × 115 mm",
+      "description": "Open end and ring end form one complete wrench. The mesh pocket is separate.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:wrench-1"
@@ -52,8 +52,8 @@
     {
       "id": "wrench-2",
       "label": "Joker combination wrench",
-      "detail": "Wrench 2 of 5 · left to right",
-      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "detail": "6003 · 10 mm × 125 mm",
+      "description": "Open end and ring end form one complete wrench. The mesh pocket is separate.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:wrench-2"
@@ -62,8 +62,8 @@
     {
       "id": "wrench-3",
       "label": "Joker combination wrench",
-      "detail": "Wrench 3 of 5 · left to right",
-      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "detail": "6003 · 13 mm × 160 mm",
+      "description": "Open end and ring end form one complete wrench. The mesh pocket is separate.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:wrench-3"
@@ -72,8 +72,8 @@
     {
       "id": "wrench-4",
       "label": "Joker combination wrench",
-      "detail": "Wrench 4 of 5 · left to right",
-      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "detail": "6003 · 15 mm × 174 mm",
+      "description": "Open end and ring end form one complete wrench. The mesh pocket is separate.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:wrench-4"
@@ -82,8 +82,8 @@
     {
       "id": "wrench-5",
       "label": "Joker combination wrench",
-      "detail": "Wrench 5 of 5 · left to right",
-      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "detail": "6003 · 17 mm × 190 mm",
+      "description": "Open end and ring end form one complete wrench. The mesh pocket is separate.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:wrench-5"
@@ -91,9 +91,9 @@
     },
     {
       "id": "micro-1",
-      "label": "Precision screwdriver",
-      "detail": "Upper tool · red cap ring",
-      "description": "Exact set variant and tool size remain unverified.",
+      "label": "Phillips precision screwdriver",
+      "detail": "2050 PH · PH 0 × 40 mm",
+      "description": "Red profile marking and rotating cap for small Phillips screws. PH 0 follows the modified JCIS 0 profile.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:micro-1"
@@ -101,9 +101,9 @@
     },
     {
       "id": "micro-2",
-      "label": "Precision screwdriver",
-      "detail": "Lower tool · yellow cap ring",
-      "description": "Exact set variant and tool size remain unverified.",
+      "label": "Slotted precision screwdriver",
+      "detail": "2035 · 0.30 × 1.8 × 40 mm",
+      "description": "Yellow profile marking and rotating cap for small slotted screws.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:micro-2"
@@ -111,9 +111,9 @@
     },
     {
       "id": "blade-1",
-      "label": "Insulated interchangeable blade",
-      "detail": "Blade 1 of 3 · overlapping bank",
-      "description": "Three separate blades are present in the source; two are concealed behind the front blade in the initial view. Profiles not all legible.",
+      "label": "Insulated Pozidriv blade",
+      "detail": "65 iS · PZ 2 × 154 mm",
+      "description": "Earlier interchangeable blade, concealed behind the front blade in the initial view. Insulation, tip and markings belong to this tool.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:blade-1"
@@ -121,9 +121,9 @@
     },
     {
       "id": "blade-2",
-      "label": "Insulated interchangeable blade",
-      "detail": "Blade 2 of 3 · overlapping bank",
-      "description": "Three separate blades are present in the source; two are concealed behind the front blade in the initial view. Profiles not all legible.",
+      "label": "Insulated Pozidriv blade",
+      "detail": "65 iS · PZ 1 × 154 mm",
+      "description": "Earlier interchangeable blade, concealed behind the front blade in the initial view. Insulation, tip and markings belong to this tool.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:blade-2"
@@ -131,9 +131,9 @@
     },
     {
       "id": "blade-3",
-      "label": "Insulated interchangeable blade",
-      "detail": "Blade 3 of 3 · overlapping bank",
-      "description": "Three separate blades are present in the source; two are concealed behind the front blade in the initial view. Profiles not all legible.",
+      "label": "Insulated slotted blade",
+      "detail": "60 iS · 0.6 × 3.5 × 154 mm",
+      "description": "Earlier interchangeable blade at the front of the blade bank. Fits the separate 817 VDE handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:blade-3"
@@ -141,29 +141,19 @@
     },
     {
       "id": "vde-handle",
-      "label": "Insulated blade holder",
-      "detail": "Red and yellow grip",
-      "description": "Exact set variant and tool size remain unverified.",
+      "label": "Insulated blade-holding handle",
+      "detail": "817 VDE · 9 mm blade fitting",
+      "description": "Red and yellow Kraftform handle for the three interchangeable insulated blades.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:vde-handle"
       ]
     },
     {
-      "id": "key-1",
-      "label": "Hex L-key",
-      "detail": "Key 1 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
-      "quantity": 1,
-      "targetIds": [
-        "tool-check-plus:key-1"
-      ]
-    },
-    {
       "id": "key-2",
-      "label": "Hex L-key",
-      "detail": "Key 2 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 1.5 mm × 90 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-2"
@@ -171,9 +161,9 @@
     },
     {
       "id": "key-3",
-      "label": "Hex L-key",
-      "detail": "Key 3 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 2 mm × 100 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-3"
@@ -181,9 +171,9 @@
     },
     {
       "id": "key-4",
-      "label": "Hex L-key",
-      "detail": "Key 4 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 2.5 mm × 112 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-4"
@@ -191,9 +181,9 @@
     },
     {
       "id": "key-5",
-      "label": "Hex L-key",
-      "detail": "Key 5 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 3 mm × 126 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-5"
@@ -201,9 +191,9 @@
     },
     {
       "id": "key-6",
-      "label": "Hex L-key",
-      "detail": "Key 6 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 4 mm × 140 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-6"
@@ -211,9 +201,9 @@
     },
     {
       "id": "key-7",
-      "label": "Hex L-key",
-      "detail": "Key 7 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 5 mm × 160 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-7"
@@ -221,9 +211,9 @@
     },
     {
       "id": "key-8",
-      "label": "Hex L-key",
-      "detail": "Key 8 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 6 mm × 180 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-8"
@@ -231,9 +221,9 @@
     },
     {
       "id": "key-9",
-      "label": "Hex L-key",
-      "detail": "Key 9 of 9 · shortest to longest",
-      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "label": "Metric L-key",
+      "detail": "950 PKL · 8 mm × 200 mm",
+      "description": "Chrome-plated L-key with a long arm and an angled short arm. Storage loops stay with the case.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:key-9"
@@ -241,9 +231,9 @@
     },
     {
       "id": "long-bit-1",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 1 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Slotted bit",
+      "detail": "800/4 Z · 1 × 5.5 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-1"
@@ -251,9 +241,9 @@
     },
     {
       "id": "long-bit-2",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 2 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Slotted bit",
+      "detail": "800/4 Z · 0.8 × 4 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-2"
@@ -261,9 +251,9 @@
     },
     {
       "id": "long-bit-3",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 3 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "TORX bit",
+      "detail": "867/4 Z · TX 25 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-3"
@@ -271,9 +261,9 @@
     },
     {
       "id": "long-bit-4",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 4 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "TORX bit",
+      "detail": "867/4 Z · TX 15 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-4"
@@ -281,9 +271,9 @@
     },
     {
       "id": "long-bit-5",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 5 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "TORX bit",
+      "detail": "867/4 Z · TX 20 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-5"
@@ -291,9 +281,9 @@
     },
     {
       "id": "long-bit-6",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 6 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Pozidriv bit",
+      "detail": "855/4 Z · PZ 3 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-6"
@@ -301,9 +291,9 @@
     },
     {
       "id": "long-bit-7",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 7 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Pozidriv bit",
+      "detail": "855/4 Z · PZ 2 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-7"
@@ -311,9 +301,9 @@
     },
     {
       "id": "long-bit-8",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 8 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Pozidriv bit",
+      "detail": "855/4 Z · PZ 1 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-8"
@@ -321,9 +311,9 @@
     },
     {
       "id": "long-bit-9",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 9 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Phillips bit",
+      "detail": "851/4 Z · PH 3 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-9"
@@ -331,9 +321,9 @@
     },
     {
       "id": "long-bit-10",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 10 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Phillips bit",
+      "detail": "851/4 Z · PH 2 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-10"
@@ -341,9 +331,9 @@
     },
     {
       "id": "long-bit-11",
-      "label": "Long screwdriver bit",
-      "detail": "Slot 11 of 11 · top to bottom",
-      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "label": "Phillips bit",
+      "detail": "851/4 Z · PH 1 × 89 mm",
+      "description": "Long 1/4-inch hex-shank bit for reaching recessed screws with the Rapidaptor handle.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:long-bit-11"
@@ -351,9 +341,9 @@
     },
     {
       "id": "socket-1",
-      "label": "Hex socket",
-      "detail": "Socket 1 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 15 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-1"
@@ -361,9 +351,9 @@
     },
     {
       "id": "socket-2",
-      "label": "Hex socket",
-      "detail": "Socket 2 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 14 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-2"
@@ -371,9 +361,9 @@
     },
     {
       "id": "socket-3",
-      "label": "Hex socket",
-      "detail": "Socket 3 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 13 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-3"
@@ -381,9 +371,9 @@
     },
     {
       "id": "socket-4",
-      "label": "Hex socket",
-      "detail": "Socket 4 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 12 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-4"
@@ -391,9 +381,9 @@
     },
     {
       "id": "socket-5",
-      "label": "Hex socket",
-      "detail": "Socket 5 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 11 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-5"
@@ -401,9 +391,9 @@
     },
     {
       "id": "socket-6",
-      "label": "Hex socket",
-      "detail": "Socket 6 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 10 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-6"
@@ -411,9 +401,9 @@
     },
     {
       "id": "socket-7",
-      "label": "Hex socket",
-      "detail": "Socket 7 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 8 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-7"
@@ -421,9 +411,9 @@
     },
     {
       "id": "socket-8",
-      "label": "Hex socket",
-      "detail": "Socket 8 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 7 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-8"
@@ -431,9 +421,9 @@
     },
     {
       "id": "socket-9",
-      "label": "Hex socket",
-      "detail": "Socket 9 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 6 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-9"
@@ -441,9 +431,9 @@
     },
     {
       "id": "socket-10",
-      "label": "Hex socket",
-      "detail": "Socket 10 of 10 · top to bottom",
-      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "label": "Zyklop hex socket",
+      "detail": "8790 HMA · 5.5 mm · 1/4-inch drive",
+      "description": "Hex socket for the ratchet and wobble extension. Body and size marking are selected together; mounting post excluded.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:socket-10"
@@ -451,9 +441,9 @@
     },
     {
       "id": "case",
-      "label": "Textile storage case",
-      "detail": "With pockets, straps and mounting posts",
-      "description": "Storage components remain separate from the tools.",
+      "label": "Tool Rebel textile case",
+      "detail": "Pockets, straps and mounting posts",
+      "description": "Organises the 43 tools. The case is listed separately from the manufacturer’s tool count.",
       "quantity": 1,
       "targetIds": [
         "tool-check-plus:case"
@@ -2467,22 +2457,17 @@
       ]
     },
     {
-      "id": "tool-check-plus:key-1",
-      "components": [
-        {
-          "node": "Cube.004",
-          "primitive": 0,
-          "fingerprint": "ad880be2bf1b5e992b13"
-        }
-      ]
-    },
-    {
       "id": "tool-check-plus:key-2",
       "components": [
         {
           "node": "Cube.004",
           "primitive": 0,
           "fingerprint": "2a32f8c796082599cbf2"
+        },
+        {
+          "node": "Cube.004",
+          "primitive": 0,
+          "fingerprint": "ad880be2bf1b5e992b13"
         }
       ]
     },
@@ -17581,5 +17566,299 @@
         }
       ]
     }
-  ]
+  ],
+  "verification": {
+    "reviewed": "2026-12-06",
+    "manufacturerToolCount": 43,
+    "storageCount": 1,
+    "sources": [
+      {
+        "url": "https://toolrebels.de/products/wera-tool-rebel-haushalt-set-1",
+        "label": "Owner-confirmed identity and official product page"
+      },
+      {
+        "url": "https://toolrebels.de/cdn/shop/files/Stueckliste-CSVl-Haushalt-Set-1.csv?v=5863016608638601011",
+        "label": "Complete CSV behind Was ist drin / Show all",
+        "sha256": "ce3b79eeb63d2620dbe56831ec9a32a8aae3d938a65dab7391dd1afe2e29a447"
+      },
+      {
+        "url": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/TR100030.pdf",
+        "label": "Wera TR100030, 20.11.2026, pp.3–4; earlier VDE blades",
+        "sha256": "ac6c1a98501d458480690ab5ff8d52513a1d3eccf5b60653f4977d050a927bf3"
+      }
+    ],
+    "currentShopContents": [
+      {
+        "rowId": "ratchet",
+        "articleNumber": "05003500001",
+        "dimension": "1/4\" x 152 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "bit-holder",
+        "articleNumber": "05051462001",
+        "dimension": "1/4\" x 119 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "adaptor",
+        "articleNumber": "05003527001",
+        "dimension": "1/4\" x 56 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "wrench-1",
+        "articleNumber": "05020200001",
+        "dimension": "8 x 115 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "wrench-2",
+        "articleNumber": "05020201001",
+        "dimension": "10 x 125 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "wrench-3",
+        "articleNumber": "05020204001",
+        "dimension": "13 x 160 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "wrench-4",
+        "articleNumber": "05020206001",
+        "dimension": "15 x 174 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "wrench-5",
+        "articleNumber": "05020208001",
+        "dimension": "17 x 190 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "micro-1",
+        "articleNumber": "05118026001",
+        "dimension": "PH 0 x 40 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "micro-2",
+        "articleNumber": "05117993001",
+        "dimension": "0.30 x 1.8 x 40 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "blade-1",
+        "articleNumber": "05006527001",
+        "dimension": "PZ 2 x 157 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "blade-2",
+        "articleNumber": "05006526001",
+        "dimension": "PZ 1 x 157 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "blade-3",
+        "articleNumber": "05006506001",
+        "dimension": "0,6 x 3,5 x 157 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "vde-handle",
+        "articleNumber": "05003990001",
+        "dimension": "9 x 102 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-2",
+        "articleNumber": "05022050001",
+        "dimension": "1,5 x 90 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-3",
+        "articleNumber": "05022052001",
+        "dimension": "2 x 100 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-4",
+        "articleNumber": "05022054001",
+        "dimension": "2,5 x 112 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-5",
+        "articleNumber": "05022056001",
+        "dimension": "3 x 126 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-6",
+        "articleNumber": "05022058001",
+        "dimension": "4 x 140 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-7",
+        "articleNumber": "05022060001",
+        "dimension": "5 x 160 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-8",
+        "articleNumber": "05022062001",
+        "dimension": "6 x 180 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "key-9",
+        "articleNumber": "05022064001",
+        "dimension": "8 x 200 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-1",
+        "articleNumber": "05059488001",
+        "dimension": "1 x 5,5 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-2",
+        "articleNumber": "05059480001",
+        "dimension": "0,8 x 4 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-3",
+        "articleNumber": "05060189001",
+        "dimension": "TX 25 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-4",
+        "articleNumber": "05060187001",
+        "dimension": "TX 15 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-5",
+        "articleNumber": "05060188001",
+        "dimension": "TX 20 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-6",
+        "articleNumber": "05060043001",
+        "dimension": "PZ 3 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-7",
+        "articleNumber": "05060035001",
+        "dimension": "PZ 2 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-8",
+        "articleNumber": "05060029001",
+        "dimension": "PZ 1 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-9",
+        "articleNumber": "05059795001",
+        "dimension": "PH 3 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-10",
+        "articleNumber": "05059775001",
+        "dimension": "PH 2 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "long-bit-11",
+        "articleNumber": "05059760001",
+        "dimension": "PH 1 x 89 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-1",
+        "articleNumber": "05003499001",
+        "dimension": "15 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-2",
+        "articleNumber": "05003513001",
+        "dimension": "14 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-3",
+        "articleNumber": "05003512001",
+        "dimension": "13 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-4",
+        "articleNumber": "05003511001",
+        "dimension": "12 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-5",
+        "articleNumber": "05003510001",
+        "dimension": "11 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-6",
+        "articleNumber": "05003509001",
+        "dimension": "10 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-7",
+        "articleNumber": "05003507001",
+        "dimension": "8 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-8",
+        "articleNumber": "05003506001",
+        "dimension": "7 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-9",
+        "articleNumber": "05003505001",
+        "dimension": "6 x 23 mm",
+        "quantity": 1
+      },
+      {
+        "rowId": "socket-10",
+        "articleNumber": "05003504001",
+        "dimension": "5,5 x 23 mm",
+        "quantity": 1
+      }
+    ],
+    "currentReplacementRows": [
+      "blade-1",
+      "blade-2",
+      "blade-3"
+    ],
+    "modelReview": [
+      "Wrenches: visible 8/10/13/15/17 markings, left to right.",
+      "Sockets: 15/14/13/12/11/10/8/7/6/5.5 mm, top to bottom; aperture and body sizes match the column.",
+      "L-keys: lengths approximately 90/100/112/126/144/160/178/200 mm identify the eight documented sizes. Collapsed Cube.004 triangle ad880be2bf1b5e992b13 lies on the 1.5 mm key and is not an occurrence. Existing IDs key-2 through key-9 are preserved.",
+      "Long bits: isolated tip views distinguish slotted 5.5/4, TX25/15/20, PZ3/2/1, PH3/2/1 from top to bottom; TORX tip widths independently confirm the non-sequential order.",
+      "VDE blades: isolated tip dimensions and profiles identify PZ2/PZ1/slotted3.5. Source 60 iS marking and ~154 mm lengths match the older PDF configuration, not the current 157 mm shop replacements.",
+      "Micro drivers: red PH and yellow slotted profile markings match PH0 and 1.8 mm."
+    ]
+  }
 }

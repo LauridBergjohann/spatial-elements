@@ -79,6 +79,7 @@ for (const id of [
 		provenance: {
 			variant: recipe.variant,
 			note: recipe.note,
+			...(recipe.verification ? { verification: recipe.verification } : {}),
 			source: recipe.source,
 			sourceSha256: recipe.sourceSha256,
 			recipe: `tooling/asset-pipeline/inspection/${id}.json`,

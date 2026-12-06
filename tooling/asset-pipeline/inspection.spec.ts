@@ -219,7 +219,13 @@ for (const id of ids)
 			// Explicit sidecar budgets, separate from unchanged visible-asset budgets.
 			expect(bytes.length).toBeLessThan(2_100_000);
 			expect(config.provenance.costs.decodedBytes).toBeLessThan(9_000_000);
-			for (const geometry of decoded.values()) geometry.dispose();
+			for (const [targetId, geometry] of decoded) {
+				// A collapsed source fragment is not a separate physical tool/part.
+				expect(geometry.boundingBox!.getSize(new Vector3()).length(), targetId).toBeGreaterThan(
+					1e-6
+				);
+				geometry.dispose();
+			}
 		}
 		if (id.startsWith('brick-')) {
 			const expected = {
@@ -259,3 +265,37 @@ for (const id of ids)
 			expect(recipe.targets.map((t: any) => t.id).sort()).toEqual([...index.targets.keys()].sort());
 		}
 	}, 30_000);
+
+test('Household Set 1 covers the 43 documented tools, with storage and earlier VDE blades kept separate', async () => {
+	const recipe = await read('tooling/asset-pipeline/inspection/tool-check-plus.json');
+	const config = await read('apps/website/static/assets/inspection/tool-check-plus.json');
+	const product = (await read('apps/website/src/lib/showcase/products.json')).find(
+		(p: any) => p.id === 'tool-check-plus'
+	);
+	expect(product.title).toBe('Tool Rebel Household Set 1');
+	expect(product.sourceUrl).toBe(recipe.sourceUrl);
+	expect(config.rows).toEqual(recipe.rows);
+	expect(config.provenance.verification).toEqual(recipe.verification);
+	const tools = recipe.rows.filter((r: any) => r.id !== 'case');
+	const reference = recipe.verification.currentShopContents;
+	expect(tools).toHaveLength(43);
+	expect(reference).toHaveLength(43);
+	expect(new Set(reference.map((r: any) => r.articleNumber)).size).toBe(43);
+	expect(reference.map((r: any) => r.rowId).sort()).toEqual(tools.map((r: any) => r.id).sort());
+	expect(tools.reduce((n: number, r: any) => n + r.quantity, 0)).toBe(43);
+	expect(recipe.targets).toHaveLength(44);
+	expect(tools.filter((r: any) => r.id.startsWith('key-'))).toHaveLength(8);
+	expect(recipe.targets.some((t: any) => t.id === 'tool-check-plus:key-1')).toBe(false);
+	expect(
+		recipe.targets.find((t: any) => t.id === 'tool-check-plus:key-2').components
+	).toContainEqual({ node: 'Cube.004', primitive: 0, fingerprint: 'ad880be2bf1b5e992b13' });
+	for (const id of recipe.verification.currentReplacementRows) {
+		expect(tools.find((r: any) => r.id === id).detail).toContain('154 mm');
+		expect(reference.find((r: any) => r.rowId === id).dimension).toContain('157 mm');
+	}
+	expect(
+		['long-bit-3', 'long-bit-4', 'long-bit-5'].map(
+			(id) => tools.find((r: any) => r.id === id).detail
+		)
+	).toEqual(['867/4 Z · TX 25 × 89 mm', '867/4 Z · TX 15 × 89 mm', '867/4 Z · TX 20 × 89 mm']);
+});

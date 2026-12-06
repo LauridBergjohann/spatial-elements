@@ -52,13 +52,15 @@ All anchors are registered through the shared section component. Brick parts lis
 | brick-police-micro | Parts list / `parts-list` | 58 | 114 | Original MPD and pinned LDraw library |
 | brick-police-medi | Parts list / `parts-list` | 85 | 164 | Original MPD and pinned LDraw library |
 | brick-police-maxi | Parts list / `parts-list` | 113 | 254 | Original MPD and pinned LDraw library |
-| tool-check-plus | Set contents / `set-contents` | 45 | 45 | Unidentified textile service set (asset/catalog mismatch) |
+| tool-check-plus | Set contents / `set-contents` | 44 | 44 | Tool Rebel Household Set 1 — TR100030; earlier VDE blades |
 | kraftform-xxl | Set contents / `set-contents` | 13 | 14 | Kraftform XXL 2 — 05051011001 |
 | kraftform-kompakt | Set contents / `set-contents` | 37 | 36 | Kraftform Kompakt W 1 maintenance — model with KK 60 iS blades |
 | winkelschluessel | Set contents / `set-contents` | 10 | 10 | 950/9 Hex-Plus Multicolour 2 — 05133164001 |
 | kraftform-kompakt-20 | Set contents / `set-contents` | 9 | 7 | Kraftform Kompakt 20 Tool Finder 1 with pouch — 05051016001 |
 
-Tool-Check Plus is an explicit **asset/catalog mismatch**. Its supplied source shows a large textile service set, not either referenced compact Tool-Check Plus generation. The page lists the actual 44 tool instances and case, with physical slot descriptions where profiles/sizes remain unverified. It does not claim a matching manufacturer delivery list or assign Tool-Check Plus article numbers. A verified identity/source list or corrected asset is still needed to close this product's semantic gap.
+The asset formerly labelled Tool-Check Plus has been identified by its owner as **Tool Rebel Household Set 1 / TR100030**. The public title and descriptions are corrected; the existing `tool-check-plus` URL and asset IDs remain stable. The [official shop](https://toolrebels.de/products/wera-tool-rebel-haushalt-set-1) loads its complete contents from a CSV behind “Was ist drin?”. All 43 tool entries are matched to that list and the [Wera TR100030 PDF](https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/TR100030.pdf), dated 20 November 2026, pp.3–4. The textile case is a separate 44th entry. Source URLs, hashes, article references and spatial review notes are retained in the recipe's `verification` block and generated provenance.
+
+The previous ninth L-key target was a single collapsed triangle, not another tool. Its source selector is now owned by the real 1.5 mm key (`key-2`); the eight existing physical key IDs are unchanged. The model's earlier 154 mm VDE 60 iS/65 iS blades agree with the PDF. The shop CSV now lists 157 mm Take it easy replacements, so their current article numbers are recorded as reference data only. The handle's overall length also differs between shop and PDF; the visible description uses its verified 9 mm blade fitting. Isolated tip review establishes the actual long-bit order: slotted 5.5/4, TX25/15/20, PZ3/2/1, PH3/2/1.
 
 The W1 source uses earlier KK 60 iS blade markings. Profiles match the documented W1 tool types; current replacement blade lengths/article numbers are not applied to that earlier model. Its separate hook-and-loop strip is absent. KK20 has all six bits and the complete telescopic holder, but no pouch or separate hook-and-loop strip. XXL 2 has twelve tools plus two racks; the keys have nine tools plus their clip. Storage accessories are not silently counted as manufacturer tool totals.
 
@@ -71,7 +73,7 @@ Visible GLB bytes, vertex/triangle counts, render drawcalls, asset revisions and
 | brick-police-micro | 814603 | 115951 | 219307 | 4023096 |
 | brick-police-medi | 1110897 | 158700 | 299812 | 5502144 |
 | brick-police-maxi | 1584479 | 241810 | 444461 | 8235252 |
-| tool-check-plus | 1595275 | 192358 | 333679 | 6312444 |
+| tool-check-plus | 1595245 | 192357 | 333678 | 6312420 |
 | kraftform-xxl | 1894395 | 239643 | 461505 | 8413776 |
 | kraftform-kompakt | 1958845 | 243224 | 437393 | 8167404 |
 | winkelschluessel | 424473 | 49299 | 93959 | 1719096 |
@@ -101,3 +103,5 @@ node tooling/asset-pipeline/inspection/profile-picking.mjs
 - Existing visible Low/High GLBs and posters remain byte-identical. No deployment or publication was performed.
 
 The focused browser commands are `SPATIAL_GPU=1 npm run test:apps -- showcase-inspection-rollout.app.ts` and `SPATIAL_GPU=1 npm run test:apps -- showcase-inspection.app.ts`. Local runs used an ignored config to select the installed Chromium executable and the already-built website preview. The standard checked-in app config starts its own servers. No physical SpaceMouse or mobile-device certification is implied by Chromium's synthetic touch tests.
+
+After the owner identified Household Set 1, all **18** inspection pipeline tests and **31** showcase geometry/media tests passed. The added regression reconciles all 43 tools with manufacturer references, separates older VDE blades from current replacements, and rejects collapsed geometry as a standalone target. Website build and typecheck passed again (zero errors/warnings), as did the focused real-WebGPU HTML/model interaction test for the updated page. Only its inspection sidecar changed; visible Low/High GLBs and all other products' inspection payloads stayed unchanged.
