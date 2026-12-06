@@ -1,3 +1,4 @@
+import type { SpatialInspectionSession } from './spatialInspection.js';
 import type { StageCameraSettings } from '../stage/stageTypes.js';
 
 /** Camera angles follow StageCameraSettings; focus uses the fitted world bounds. */
@@ -15,6 +16,7 @@ export interface SpatialSplitRegistration {
 	callout?: SpatialSectionCallout;
 	/** Selected locally; only the page's bounded active section may apply it. */
 	assembly?: { selectedStep: number };
+	inspection?: SpatialInspectionSession;
 }
 /** Values supplied to SpatialAssemblySection's unrestricted content snippet. */
 export interface SpatialAssemblyContentState {
@@ -30,6 +32,7 @@ export interface SpatialSectionCallout {
 	anchor: readonly [number, number, number];
 }
 export interface DetailSectionFrame {
+	inspection?: SpatialInspectionSession;
 	/** Effective sequence owner; absent outside its bounded reading interval. */
 	assembly?: { id: string; selectedStep: number };
 	/** Scroll blend from the complete product (0) to a section's selected build (1). */
@@ -62,6 +65,8 @@ export interface SpatialSplitContext {
 	composition(): 'flow' | 'split';
 	fallback(): string | undefined;
 	assemblyActiveId(): string | undefined;
+	inspectionActiveId(): string | undefined;
+	elementKey(): string;
 	sequence(): { key: string; steps: number; ready: boolean } | undefined;
 	refresh(): void;
 }

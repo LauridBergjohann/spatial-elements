@@ -1,3 +1,4 @@
+import { DetailInspection } from './DetailInspection.js';
 import { DetailSectionTimeline, type DetailCameraPose } from './DetailSectionTimeline.js';
 import { DetailSectionCallouts } from './DetailSectionCallouts.js';
 import { DetailHeroParallax, sampleDetailHeroParallax } from './DetailHeroParallax.js';
@@ -376,6 +377,8 @@ export class StageExperience {
 	private readonly flatPanelLayer = document.createElement('div');
 	private readonly nativePanelLayer = document.createElement('div');
 	private readonly sectionCallouts = new DetailSectionCallouts();
+	private readonly inspection = new DetailInspection(() => this.requestRender());
+	private readonly inspectionRotation = new THREE.Matrix4();
 
 	private get panelRuntimes() {
 		return this.panels.runtimes;
@@ -532,7 +535,7 @@ export class StageExperience {
 		if (this.detailMedia === media) return;
 		this.detailMedia = media;
 		this.interaction.releasePage();
-		this.sectionCallouts.clear();
+		this.sectionCallouts.clear(); this.inspection.clear();
 		this.detailTimeline.reset(); this.sectionSampleKey = '';
 		if (!this.detailMediaActive) {
 			this.releaseDeviceOrientation?.();
@@ -629,6 +632,12 @@ export class StageExperience {
 		});
 		this.interaction = new SpatialElementInteractionController({
 			onSpaceMouseStateChange: options.onSpaceMouseStateChange,
+			inspection: {
+				active: () => this.inspection.group.visible,
+				pick: (x, y) => this.inspection.pick(x, y, this.camera, window.innerWidth, window.innerHeight),
+				hover: hit => this.inspection.hover(hit),
+				select: hit => this.inspection.select(hit)
+			},
 			onManualMovement: () => {
 				this.heroParallax.adopt();
 				const frame = this.readDetailSections?.(); if (frame) this.detailTimeline.takeManual(frame.scrollIntent);
@@ -832,6 +841,7 @@ export class StageExperience {
 		this.backgroundCanvas.className = 'stage-webgpu-background';
 		this.container.appendChild(this.backgroundCanvas);
 		this.sectionCallouts.mount(this.container);
+		this.scene.add(this.inspection.group);
 		this.configureCssRenderer();
 		this.container.appendChild(this.cssRenderer.domElement);
 		this.configureFlatPanelLayer();
@@ -954,7 +964,7 @@ export class StageExperience {
 
 		this.cssRenderer.domElement.remove();
 		this.flatPanelLayer.remove();
-		this.sectionCallouts.dispose();
+		this.sectionCallouts.dispose(); this.inspection.dispose();
 		this.nativePanelLayer.remove();
 	}
 
@@ -976,7 +986,7 @@ export class StageExperience {
 		this.pageBinding.release();
 		this.fallbackPanelOptions = [];
 		this.interaction.releasePage();
-		this.sectionCallouts.clear();
+		this.sectionCallouts.clear(); this.inspection.clear();
 		this.detailTimeline.reset(); this.sectionSampleKey = '';
 		this.heroParallax.reset();
 		this.requestPanelSync();
@@ -2210,6 +2220,7 @@ export class StageExperience {
 			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY };
 	}
 	/** Actual instance visibility, independently of the remembered section selection. */
+	getVisualTestInspection() { return this.inspection.snapshot(this.camera, window.innerWidth, window.innerHeight); }
 	getVisualTestSequence() {
 		const visibility = (root?: Object3D) => {
 			const visible = new Set<number>(); let nodes = 0;
@@ -3386,7 +3397,7 @@ export class StageExperience {
 			this.catalogLayer?.update(this.renderer, this.scene.environment, now) ?? false;
 		this.updateControlsAvailability();
 		if (listOnly) {
-			this.sectionCallouts.clear();
+			this.sectionCallouts.clear(); this.inspection.clear();
 			// The list has no hero camera. Never inherit close-up hiding/offsets from the DETAIL.
 			this.panelFocus = 0;
 			this.panelUiFocus = 0;
@@ -3436,6 +3447,10 @@ export class StageExperience {
 		const panelDomModeAnimating = this.updatePanelDomRenderModes();
 
 		this.renderPanelContents();
+		this.inspectionRotation.makeRotationFromEuler(new THREE.Euler(this.modelSettings.rotation?.x ?? 0, this.modelSettings.rotation?.y ?? 0, this.modelSettings.rotation?.z ?? 0));
+		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? this.readDetailSections?.()?.inspection : undefined,
+			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation);
+		this.interaction.updateInspectionHover();
 		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,
 			this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture && !this.fullscreen ? getPanelFocusOpacity(this.panelUiFocus) : 0);
 		this.pipeline.renderFrame(false, !this.scrollActive && !this.catalogHandoff);

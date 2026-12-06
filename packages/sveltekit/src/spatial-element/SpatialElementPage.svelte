@@ -79,6 +79,7 @@
 	let sections = $state<SpatialElementSectionNavigationItem[]>([]);
 	let activeSectionId = $state<string | undefined>(SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
 	let activeAssemblyId = $state<string>();
+	let activeInspectionId = $state<string>();
 	let mainElement: HTMLElement;
 	let tabList = $state<HTMLElement>();
 	let splitPane = $state(false);
@@ -102,6 +103,8 @@
 		},
 		activeId: () => activeSectionId,
 		assemblyActiveId: () => activeAssemblyId,
+		inspectionActiveId: () => activeInspectionId,
+		elementKey: () => `${brand.id}:${spatialElement.id}`,
 		sequence: () => {
 			const definition = spatialElement.modelSequence;
 			if (!definition) return undefined;
@@ -200,13 +203,15 @@
 		const assemblyBounds = bounds.map(bound => ({ ...bound, spatial: views.has(bound.id), assembly: Boolean(views.get(bound.id)?.assembly) }));
 		activeAssemblyId = resolveActiveAssemblySection(assemblyBounds,
 			focusLine, y, maxY, overviewEnd);
+		activeInspectionId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: Boolean(views.get(bound.id)?.inspection) })), focusLine, y, maxY, overviewEnd);
 		const presentation = resolveAssemblyPresentation(assemblyBounds, focusLine, y, maxY, overviewEnd, readingHeight);
 		// Keep the menu on the bounded instruction owner, even when a short 3XL
 		// document already exposes the following ordinary section below it.
-		if (!navigationTargetId) activeSectionId = activeAssemblyId ?? nextActiveId;
+		if (!navigationTargetId) activeSectionId = activeInspectionId ?? activeAssemblyId ?? nextActiveId;
 		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
 		// The overview uses the same manual-zoom handoff even without spatial sections.
 		detailFrame = {
+			inspection: activeInspectionId ? views.get(activeInspectionId)?.inspection : undefined,
 			assembly: assembly && activeAssemblyId ? { id: activeAssemblyId, selectedStep: assembly.selectedStep } : undefined,
 			assemblyPresentation: presentation ? { ...presentation, selectedStep: views.get(presentation.id)!.assembly!.selectedStep } : undefined,
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,

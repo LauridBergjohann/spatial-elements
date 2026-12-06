@@ -828,6 +828,7 @@
 			getSpatialCapture: () => experience?.getSpatialCapture() ?? null,
 			getDetailProjection: kind => experience?.getVisualTestDetailProjection(kind) ?? null,
 			getDetailPose: () => experience?.getVisualTestDetailPose(),
+			getInspection: () => experience?.getVisualTestInspection() ?? null,
 			getSequence: () => experience?.getVisualTestSequence(),
 			getOutlinePose: () => experience?.getVisualTestOutlinePose() ?? null,
 			releaseSpatialCapture: () => experience?.releaseSpatialCapture(),

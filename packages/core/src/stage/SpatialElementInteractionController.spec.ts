@@ -535,3 +535,33 @@ test('touchcancel terminates navigation and an HTML single contact stays native'
 	expect(camera.position.equals(pose)).toBe(true);
 	owner.dispose();
 });
+
+
+test('inspection clicks consume tap zoom, respect HTML occlusion, and never select after a model drag', () => {
+ const {owner,ports}=detailFixture();
+ const hit={targetId:'a',session:{}} as import('../spatial-element/spatialInspection.js').SpatialInspectionHit;
+ ports.inspection={pick:vi.fn(()=>hit),hover:vi.fn(),select:vi.fn(()=>true)};
+ const enlarged=vi.spyOn(owner,'toggleEnlargedView');
+ const down={...pointer(1,'mouse'),button:0} as PointerEvent;
+ const up={...down,type:'pointerup'} as PointerEvent;
+ owner.handlePointerDown(down);owner.handlePointerUp(up);
+ expect(ports.inspection.select).toHaveBeenCalledOnce();expect(enlarged).not.toHaveBeenCalled();
+ owner.handlePointerDown(down);owner.handlePointerMove({...down,clientX:70} as PointerEvent);owner.handlePointerUp(up);
+ expect(ports.inspection.select).toHaveBeenCalledOnce();
+ vi.mocked(owner.isPointerOccludedByHtml).mockReturnValue(true);
+ owner.handlePointerDown(down);owner.handlePointerUp(up);expect(ports.inspection.select).toHaveBeenCalledOnce();
+ owner.dispose();
+});
+test('the separate detail touch path selects only single taps, not multitouch, cancelled or scrolled contacts', () => {
+ const {owner,ports}=detailFixture();
+ const hit={targetId:'a',session:{}} as import('../spatial-element/spatialInspection.js').SpatialInspectionHit;
+ ports.inspection={pick:vi.fn(()=>hit),hover:vi.fn(),select:vi.fn(()=>true)};
+ const end=()=>({...touches([],'touchend'),changedTouches:[{identifier:1,clientX:50,clientY:50}]} as unknown as TouchEvent);
+ owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchEnd(end());
+ expect(ports.inspection.select).toHaveBeenCalledOnce();expect(owner.viewResetActive).toBe(false);
+ owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchStart(touches([[1,50,50],[2,70,50]],'touchstart'));
+ owner.handleTouchEnd(touches([[1,50,50]],'touchend'));owner.handleTouchEnd(end());
+ owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchEnd(touches([],'touchcancel'));
+ owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchMove(touches([[1,70,50]]));owner.handleTouchEnd(end());
+ expect(ports.inspection.select).toHaveBeenCalledOnce();owner.dispose();
+});

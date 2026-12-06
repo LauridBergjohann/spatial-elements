@@ -1,3 +1,4 @@
+import type { SpatialInspectionDefinition, SpatialInspectionSession, SpatialInspectionContentState } from '@spatial-elements/core/spatial-element/spatialInspection';
 import type { Snippet } from 'svelte';
 import type {
 	SpatialSectionView,
@@ -17,16 +18,23 @@ export interface SpatialSectionFrameProps {
 	callout?: SpatialSectionCallout;
 	/** Internal local sequence state, interpreted by the central page controller. */
 	assembly?: { selectedStep: number };
+	/** Internal inspection session, leased by the central stage. */
+	inspection?: SpatialInspectionSession;
 	/** Interactive siblings of the decorative model placeholder. */
 	controls?: Snippet;
 	/** Unrestricted HTML/Svelte content, kept in normal document flow. */
 	children: Snippet;
 }
-export type SpatialFeatureSectionProps = Omit<SpatialSectionFrameProps, 'assembly' | 'controls'>;
+export type SpatialFeatureSectionProps = Omit<SpatialSectionFrameProps, 'assembly' | 'inspection' | 'controls'>;
 export interface SpatialAssemblySectionProps extends Omit<
 	SpatialSectionFrameProps,
-	'children' | 'assembly' | 'controls' | 'callout'
+	'children' | 'assembly' | 'inspection' | 'controls' | 'callout'
 > {
 	/** Unrestricted content receives the remembered step and current availability. */
 	children: Snippet<[SpatialAssemblyContentState]>;
+}
+
+export interface SpatialInspectionSectionProps extends Omit<SpatialSectionFrameProps, 'children' | 'assembly' | 'inspection' | 'controls' | 'callout'> {
+ inspection: SpatialInspectionDefinition;
+ children: Snippet<[SpatialInspectionContentState]>;
 }

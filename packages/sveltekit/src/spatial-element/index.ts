@@ -54,3 +54,6 @@ export { default as SpatialFeatureSection } from './SpatialFeatureSection.svelte
 export { default as SpatialAssemblySection } from './SpatialAssemblySection.svelte';
 export type { SpatialAssemblyContentState } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 export type { SpatialSectionView, SpatialSectionCallout } from '@spatial-elements/core/spatial-element/spatialSplitSection';
+
+export { default as SpatialInspectionSection } from './SpatialInspectionSection.svelte';
+export type { SpatialInspectionDefinition, SpatialInspectionItem, SpatialInspectionTarget, SpatialInspectionContentState } from '@spatial-elements/core/spatial-element/spatialInspection';

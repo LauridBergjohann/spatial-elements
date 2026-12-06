@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest';
+import { Group } from 'three';
+import { ModelSequenceController } from '../stage/ModelSequenceController.js';
 import { resolveActiveAssemblySection as active, resolveAssemblyPresentation } from './activeAssemblySection.js';
 
 const bounds = [
@@ -53,4 +55,33 @@ test('3XL overview holds without a spacer; short final assemblies stay built at 
 	expect(at(40)).toBeUndefined();
 	expect(at(60)?.progress).toBeGreaterThan(0); expect(at(60)?.progress).toBeLessThan(1);
 	expect(at(120)?.progress).toBe(1); expect(at(180)?.progress).toBe(1);
+});
+
+
+test('inspection is a spatial successor: assembly restores the full model, without changing its remembered selection', () => {
+ const at=(scroll:number)=>[
+  {id:'assembly',top:100-scroll,bottom:900-scroll,assembly:true,spatial:true},
+  {id:'copy',top:900-scroll,bottom:1000-scroll,assembly:false,spatial:false},
+  {id:'inspection',top:1000-scroll,bottom:1600-scroll,assembly:false,spatial:true}
+ ];
+ expect(resolveAssemblyPresentation(at(200),300,200,1500,0,600)?.progress).toBe(1);
+ expect(resolveAssemblyPresentation(at(900),300,900,1500,0,600)).toBeUndefined();
+ expect(resolveAssemblyPresentation(at(200),300,200,1500,0,600)?.progress).toBe(1);
+ const withoutInspection=at(900).slice(0,2);
+ expect(resolveAssemblyPresentation(withoutInspection,300,900,1500,0,600)?.progress).toBe(1);
+
+ // The central presentation lease restores actual parts without changing the remembered step.
+ const root = new Group();
+ for (let step = 1; step <= 3; step++) {
+  const part = new Group(); part.userData.spatialSequenceStep = step; root.add(part);
+ }
+ const sequence = new ModelSequenceController();
+ sequence.configure('example', { steps: 3 }); sequence.sync([root]); sequence.setStep('example', 1);
+ for (const scroll of [200, 900, 200]) {
+  const presentation = resolveAssemblyPresentation(at(scroll), 300, scroll, 1500, 0, 600);
+  sequence.sync([{root, step: sequence.state!.step, blend: presentation?.progress ?? 0}]);
+  expect(root.children.map(part => part.visible)).toEqual(scroll === 900 ? [true, true, true] : [true, false, false]);
+  expect(sequence.state!.step).toBe(1);
+ }
+ sequence.reset();
 });

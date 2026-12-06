@@ -9,7 +9,7 @@
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import { subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
 	import type { SpatialSectionFrameProps } from './sectionProps.js';
-	let { id, title, contentSide = 'right', headingLevel = 2, view, callout, assembly, controls, children }: SpatialSectionFrameProps = $props();
+	let { id, title, contentSide = 'right', headingLevel = 2, view, callout, assembly, inspection, controls, children }: SpatialSectionFrameProps = $props();
 	const context = getContext<SpatialSplitContext | undefined>(SPATIAL_SPLIT_CONTEXT);
 	if (!context) throw new Error('Spatial sections require a SpatialElementPage parent.');
 	const registry = getContext<SpatialElementSectionRegistry>(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY);
@@ -26,16 +26,16 @@
 	let controlsElement = $state<HTMLDivElement>();
 	const split = $derived(context.composition() === 'split');
 	$effect(() => surface?.update({ color: split ? 'standard' : 'transparent', size: 'standard' }));
-	const active = $derived(assembly ? context.assemblyActiveId() === id : context.activeId() === id);
+	const active = $derived(inspection ? context.inspectionActiveId() === id : assembly ? context.assemblyActiveId() === id : context.activeId() === id);
 	const focus = $derived(split ? 0 : stage?.getZoomUiFocus?.() ?? 0);
 	const progress = $derived(getPanelFocusProgress(focus));
 	const opacity = $derived(getPanelFocusOpacity(focus));
 	$effect(() => {
 		// Re-register metadata updates; stale cleanup cannot remove another section.
-		id; JSON.stringify(view); JSON.stringify(callout);
+		id; inspection; JSON.stringify(view); JSON.stringify(callout);
 		if (view.zoom !== undefined && (!Number.isFinite(view.zoom) || view.zoom <= 0)) throw new Error('SpatialSectionView.zoom must be finite and positive.');
 		if (callout && (callout.anchor.length !== 3 || callout.anchor.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('SpatialSectionCallout.anchor must contain three finite bounding-box fractions from 0 to 1.');
-		if (element && modelArea) return context.register(() => ({ id, view, callout, assembly, element: element!, modelArea: modelArea! }));
+		if (element && modelArea) return context.register(() => ({ id, view, callout, assembly, inspection, element: element!, modelArea: modelArea! }));
 	});
 	$effect(() => { assembly?.selectedStep; context.refresh(); });
 	$effect(() => {

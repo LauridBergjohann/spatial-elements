@@ -1,3 +1,5 @@
+import { InspectionGesture } from './InspectionGesture.js';
+import type { SpatialInspectionHit } from '../spatial-element/spatialInspection.js';
 import { detailWheelOwner, forwardDetailWheel } from './detailInput.js';
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -25,6 +27,7 @@ import { DetailWheelGesture, DETAIL_WHEEL_IDLE_MS } from './DetailWheelGesture.j
 import { TrackpadGesture } from './TrackpadGesture.js';
 import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusFromProgress } from './panelFocusMath.js';
 export interface SpatialElementInteractionPorts {
+	inspection?: { active?(): boolean; pick(x: number, y: number): SpatialInspectionHit | undefined; hover(hit?: SpatialInspectionHit): void; select(hit: SpatialInspectionHit): boolean };
 	onManualMovement?(): void;
 	onSpaceMouseStateChange?: (state: import("./spaceMousePlatform.js").SpaceMouseState) => void;
 	camera: THREE.PerspectiveCamera;
@@ -44,6 +47,7 @@ export interface SpatialElementInteractionPorts {
 /** Owns user navigation state; consumes the facade clock and never creates a RAF loop. */
 export class SpatialElementInteractionController {
 	private disposed = false;
+	private readonly inspectionGesture = new InspectionGesture();
 	private readonly wheelGesture = new DetailWheelGesture();
 	private lastWheelTime = -Infinity;
 	private lastWheelCtrlKey = false;
@@ -112,6 +116,7 @@ export class SpatialElementInteractionController {
 		});
 	}
 	releasePage() {
+		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.sectionZoomReference = undefined; this.detailTouch = undefined; this.suppressTouchClickUntil = 0;
 		this.trackpadGesture.reset();
 		this.lastWheelTime = this.cancelledWheelUntil = -Infinity;
@@ -458,6 +463,7 @@ export class SpatialElementInteractionController {
 		this.requestRender();
 	}
 	setSpaceMouseMoving(moving: boolean) {
+		if (moving) { this.inspectionGesture.cancel(); this.ports.inspection?.hover(); }
 		if (this.disposed || (moving && !this.canInteract)) {
 			this._spaceMouseMoving = false;
 			return;
@@ -484,6 +490,7 @@ export class SpatialElementInteractionController {
 		);
 	}
 	handlePointerMove(event: PointerEvent) {
+		if (event.pointerType !== 'touch') this.inspectionGesture.move(event.pointerId, event.clientX, event.clientY);
 		// A remaining finger resumes Orbit rotation. Do not keep pulling its old
 		// two-finger anchor back into place while that rotation is being applied.
 		if (event.pointerType === 'touch' && !this.pinch && this._interactionPointers.size === 1) this.clearWheelZoom();
@@ -511,13 +518,16 @@ export class SpatialElementInteractionController {
 		if (!this._modelInteractionActive && !this.fullscreen) {
 			this.setModelHover(this.hitTestModel(event.clientX, event.clientY, event.target));
 			if (this.canInteract && this.stageViewportVisible && !(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed) &&
-				!this.reducedMotion?.matches && event.target === this.backgroundCanvas) {
+				!this.ports.inspection?.active?.() && !this.reducedMotion?.matches && event.target === this.backgroundCanvas) {
 				this.preview.pointAt(event.clientX, event.clientY, this.camera, this.modelBounds, window.innerWidth, window.innerHeight);
 			} else this.preview.clear();
 		}
 	}
 	handlePointerDown(event: PointerEvent) {
 		if (event.pointerType === 'touch' && this.ports.readGeometry().detail) return;
+		if (this.ports.inspection) this.inspectionGesture.start(event.button === 0 && !this._interactionPointers.size ? this.pickInspection(event.clientX, event.clientY) : undefined,
+			event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY);
+		this.ports.inspection?.hover();
 		this.tap = undefined;
 		if (!this.fullscreen && this.ports.readGeometry().detail?.media === 'minimap' &&
 			this._interactionPointers.size === 0 && (event.button === 0 || event.pointerType === 'touch') &&
@@ -547,7 +557,11 @@ export class SpatialElementInteractionController {
 	handlePointerUp(event: PointerEvent) {
 		if (event.type === 'pointercancel' && this.ports.readGeometry().detail) this.detailTouch = undefined;
 		if (event.pointerType === 'touch' && event.type === 'pointercancel') this.detailTouch = undefined;
-		const tap = this.tap;
+		const inspectionHit = this.ports.inspection && event.pointerType !== 'touch' && event.type === 'pointerup'
+			? this.inspectionGesture.finish(event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY) : undefined;
+		if (event.type === 'pointercancel') this.inspectionGesture.cancel();
+		const handled = inspectionHit && this.pickInspection(event.clientX, event.clientY)?.targetId === inspectionHit.targetId && this.ports.inspection?.select(inspectionHit);
+		const tap = handled ? undefined : this.tap;
 		this.tap = undefined;
 		this._interactionPointers.delete(event.pointerId);
 		this._modelInteractionActive = this._interactionPointers.size > 0;
@@ -567,6 +581,10 @@ export class SpatialElementInteractionController {
 	}
 	handleTouchStart(event: TouchEvent) {
 		if (this.ports.readGeometry().detail) {
+			const touch = event.touches[0];
+			if (!this.detailTouch && event.touches.length === 1) this.inspectionGesture.start(this.pickInspection(touch.clientX, touch.clientY), touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
+			else this.inspectionGesture.cancel();
+			this.ports.inspection?.hover();
 			// Suppress the old gesture's compatibility click, not a deliberate new
 			// contact on a button after every previous finger has lifted.
 			if (!this.detailTouch && event.touches.length === 1) this.suppressTouchClickUntil = 0;
@@ -600,7 +618,11 @@ export class SpatialElementInteractionController {
 		}
 	}
 	handleTouchMove(event: TouchEvent) {
-		if (this.ports.readGeometry().detail) { this.moveDetailTouch(event); return; }
+		if (this.ports.readGeometry().detail) {
+			if (event.touches.length !== 1) this.inspectionGesture.cancel();
+			else this.inspectionGesture.move(event.touches[0].identifier, event.touches[0].clientX, event.touches[0].clientY);
+			this.moveDetailTouch(event); return;
+		}
 		if (!this.pinch || event.touches.length < 2 || !this.canInteract) return;
 		const a = event.touches[0], b = event.touches[1];
 		const x = (a.clientX + b.clientX) / 2, y = (a.clientY + b.clientY) / 2;
@@ -625,6 +647,15 @@ export class SpatialElementInteractionController {
 	}
 	handleTouchEnd(event: TouchEvent) {
 		if (this.ports.readGeometry().detail) {
+			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model') {
+				const touch = event.changedTouches?.[0];
+				const hit = touch && this.inspectionGesture.finish(touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
+				if (hit && this.pickInspection(touch.clientX, touch.clientY)?.targetId === hit.targetId && this.ports.inspection?.select(hit)) {
+					this.suppressTouchClickUntil = performance.now() + 800;
+					if (event.cancelable) event.preventDefault();
+				}
+			}
+			this.inspectionGesture.cancel();
 			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.clearWheelZoom(); }
 			else this.beginDetailTouch(event);
 			return;
@@ -718,6 +749,7 @@ export class SpatialElementInteractionController {
 		if (changed) this.requestRender();
 	}
 	handleWheel(event: WheelEvent) {
+		this.inspectionGesture.cancel();
 		if (!this._controls || !this.canInteract || (event.deltaY === 0 && event.deltaX === 0)) return;
 		const now = performance.now();
 		if (this.ports.readGeometry().detail) {
@@ -1102,6 +1134,7 @@ export class SpatialElementInteractionController {
 		this.camera.updateProjectionMatrix();
 	}
 	handlePointerLeave() {
+		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.detailTouch = undefined;
 		this.tap = undefined;
 		this.endPinch();
@@ -1118,6 +1151,16 @@ export class SpatialElementInteractionController {
 		if (wasInteracting) this.recreateOrbitControls();
 		this.updateControlsAvailability();
 		this.requestRender();
+	}
+	private pickInspection(x: number, y: number) {
+		if (!this.ports.inspection || !this.canInteract || !this.stageViewportVisible || !this.ports.readGeometry().detail || this.isPointerOccludedByHtml(x, y)) return;
+		return this.ports.inspection?.pick(x, y);
+	}
+	updateInspectionHover() {
+		if (!this.ports.inspection) return;
+		const hit = this._pointer.active && !this._modelInteractionActive && !this.detailTouch && !this._spaceMouseMoving
+			? this.pickInspection(this._pointer.x, this._pointer.y) : undefined;
+		this.ports.inspection.hover(hit);
 	}
 	hitTestModel(clientX: number, clientY: number, target: EventTarget | null, exact = false) {
 		// Fullscreen owns the canvas, including its empty background. UI events

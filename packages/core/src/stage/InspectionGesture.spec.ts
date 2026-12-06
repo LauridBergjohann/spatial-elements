@@ -1,0 +1,26 @@
+import { expect, test } from 'vitest';
+import { InspectionGesture } from './InspectionGesture.js';
+import type { SpatialInspectionHit } from '../spatial-element/spatialInspection.js';
+const hit = {} as SpatialInspectionHit;
+test('only a short single primary gesture can select; drag, scroll, long press, interruption and another contact cannot', () => {
+	const g = new InspectionGesture();
+	const start = () => g.start(hit, 1, 10, 20, 0, 100);
+	const end = () => g.finish(1, 10, 20, 100, 100);
+	start();
+	expect(end()).toBe(hit);
+	expect(end()).toBeUndefined();
+	start();
+	g.move(1, 16, 20);
+	g.move(1, 10, 20);
+	expect(end()).toBeUndefined();
+	start();
+	g.move(2, 10, 20);
+	expect(end()).toBeUndefined();
+	start();
+	g.cancel();
+	expect(end()).toBeUndefined();
+	start();
+	expect(g.finish(1, 10, 20, 600, 100)).toBeUndefined();
+	start();
+	expect(g.finish(1, 10, 20, 100, 102)).toBeUndefined();
+});

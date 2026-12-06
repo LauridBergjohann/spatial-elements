@@ -1,0 +1,84 @@
+import { expect, test, vi } from 'vitest';
+import {
+	BoxGeometry,
+	Group,
+	Matrix4,
+	Mesh,
+	MeshBasicMaterial,
+	PerspectiveCamera
+} from 'three/webgpu';
+import {
+	SpatialInspectionSession,
+	type SpatialInspectionDefinition
+} from '../spatial-element/spatialInspection.js';
+import { DetailInspection } from './DetailInspection.js';
+const definition: SpatialInspectionDefinition = {
+	frameRevision: 'one',
+	items: [{ id: 'pair', targetIds: ['b', 'a'] }],
+	targets: ['b', 'a'].map((id) => ({ id, region: { center: [0, 0, 0.7], size: [0.3, 0.3, 0.1] } }))
+};
+test('nearest visible regions are deterministic, product-occluded from behind, and follow the common frame through LOD replacement', () => {
+	const s = new SpatialInspectionSession(definition),
+		inspector = new DetailInspection(() => {}),
+		model = new Group();
+	const product = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+	model.add(product);
+	const camera = new PerspectiveCamera(45, 1, 0.01, 100);
+	camera.position.set(0, 0, 3);
+	camera.lookAt(0, 0, 0);
+	const update = () => inspector.update(s, model, [product], 'one', new Matrix4());
+	update();
+	expect(inspector.pick(50, 50, camera, 100, 100)?.targetId).toBe('a');
+	inspector.select(inspector.pick(50, 50, camera, 100, 100)!);
+	expect(s.state.selectedItemId).toBe('pair');
+	camera.position.z = -3;
+	camera.lookAt(0, 0, 0);
+	expect(inspector.pick(50, 50, camera, 100, 100)).toBeUndefined();
+	model.position.x = 2;
+	camera.position.set(2, 0, 3);
+	camera.lookAt(2, 0, 0);
+	update();
+	expect(inspector.pick(50, 50, camera, 100, 100)?.targetId).toBe('a');
+	const next = product.clone();
+	model.add(next);
+	product.visible = false;
+	inspector.update(s, model, [next], 'one', new Matrix4());
+	expect(s.state.selectedItemId).toBe('pair');
+	expect(inspector.snapshot(camera, 100, 100).targets.map((t) => t.opacity)).toEqual([0.38, 0.38]);
+	const old = inspector.pick(50, 50, camera, 100, 100)!;
+	inspector.clear();
+	expect(inspector.select(old)).toBe(false);
+	expect(inspector.group.children).toHaveLength(0);
+	expect(model.children).toHaveLength(2); // No markers can contaminate fit, sequence or asset instances.
+	inspector.dispose();
+	product.geometry.dispose();
+	(product.material as MeshBasicMaterial).dispose();
+});
+
+test('frame mismatch disables picking and an obsolete owner cannot change the new inspection', () => {
+	const first = new SpatialInspectionSession(definition);
+	const second = new SpatialInspectionSession(definition);
+	const inspector = new DetailInspection(() => {});
+	const model = new Group();
+	const camera = new PerspectiveCamera(45, 1, 0.01, 100);
+	camera.position.z = 3;
+	camera.lookAt(0, 0, 0);
+	const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+	try {
+		inspector.update(first, model, [model], 'stale-revision', new Matrix4());
+		expect(first.state).toMatchObject({ active: true, ready: false });
+		expect(inspector.pick(50, 50, camera, 100, 100)).toBeUndefined();
+		expect(warn).toHaveBeenCalledOnce();
+		inspector.update(first, model, [model], 'one', new Matrix4());
+		const oldHit = inspector.pick(50, 50, camera, 100, 100)!;
+		inspector.update(second, model, [model], 'one', new Matrix4());
+		first.dispose();
+		expect(inspector.select(oldHit)).toBe(false);
+		expect(second.state).toMatchObject({ active: true, ready: true, selectedItemId: undefined });
+		expect(inspector.select(inspector.pick(50, 50, camera, 100, 100)!)).toBe(true);
+		expect(second.state.selectedItemId).toBe('pair');
+	} finally {
+		inspector.dispose();
+		warn.mockRestore();
+	}
+});
