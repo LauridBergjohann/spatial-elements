@@ -1,0 +1,395 @@
+{
+  "id": "wurm-fkp003",
+  "title": "Connections",
+  "anchor": "connections",
+  "view": {
+    "azimuth": 0,
+    "elevation": 0,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the documented connections. Select a row or point to a marked connector.",
+  "rows": [
+    {
+      "id": "supply",
+      "label": "Power supply",
+      "detail": "11-12",
+      "description": "Module supply.",
+      "targetIds": [
+        "supply-1"
+      ]
+    },
+    {
+      "id": "bus",
+      "label": "CAN field bus",
+      "detail": "1-4",
+      "description": "Communication with the master module.",
+      "targetIds": [
+        "bus-1"
+      ]
+    },
+    {
+      "id": "digital-input",
+      "label": "Digital inputs",
+      "detail": "35-39",
+      "description": "Control inputs with their supply and reference.",
+      "targetIds": [
+        "digital-input-1"
+      ]
+    },
+    {
+      "id": "analogue-input",
+      "label": "Analogue input",
+      "detail": "33-34",
+      "description": "Sensor signal input.",
+      "targetIds": [
+        "analogue-input-1"
+      ]
+    },
+    {
+      "id": "superheat",
+      "label": "Superheat sensor",
+      "detail": "31-32",
+      "description": "Temperature input for expansion-valve control.",
+      "targetIds": [
+        "superheat-1"
+      ]
+    },
+    {
+      "id": "analogue-output",
+      "label": "Analogue outputs",
+      "detail": "26-29",
+      "description": "Continuous and pulse-width-modulated control outputs.",
+      "targetIds": [
+        "analogue-output-1"
+      ]
+    },
+    {
+      "id": "temperature",
+      "label": "Temperature sensors",
+      "detail": "21-25",
+      "description": "Cold-location and evaporator temperature inputs.",
+      "targetIds": [
+        "temperature-1"
+      ]
+    },
+    {
+      "id": "lighting",
+      "label": "Lighting",
+      "detail": "13-14",
+      "description": "Cabinet lighting relay.",
+      "targetIds": [
+        "lighting-1"
+      ]
+    },
+    {
+      "id": "fan",
+      "label": "Fan",
+      "detail": "15-16",
+      "description": "Fan relay.",
+      "targetIds": [
+        "fan-1"
+      ]
+    },
+    {
+      "id": "defrost",
+      "label": "Defrost",
+      "detail": "17-18",
+      "description": "Defrost relay.",
+      "targetIds": [
+        "defrost-1"
+      ]
+    },
+    {
+      "id": "eev",
+      "label": "Expansion valve",
+      "detail": "19",
+      "description": "Semiconductor valve output.",
+      "targetIds": [
+        "eev-1"
+      ]
+    },
+    {
+      "id": "display",
+      "label": "External display",
+      "detail": "DSP",
+      "description": "Connection for the remote display.",
+      "targetIds": [
+        "display-1"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "fkp003-source-frame-1",
+    "items": [
+      {
+        "id": "supply",
+        "targetIds": [
+          "supply-1"
+        ]
+      },
+      {
+        "id": "bus",
+        "targetIds": [
+          "bus-1"
+        ]
+      },
+      {
+        "id": "digital-input",
+        "targetIds": [
+          "digital-input-1"
+        ]
+      },
+      {
+        "id": "analogue-input",
+        "targetIds": [
+          "analogue-input-1"
+        ]
+      },
+      {
+        "id": "superheat",
+        "targetIds": [
+          "superheat-1"
+        ]
+      },
+      {
+        "id": "analogue-output",
+        "targetIds": [
+          "analogue-output-1"
+        ]
+      },
+      {
+        "id": "temperature",
+        "targetIds": [
+          "temperature-1"
+        ]
+      },
+      {
+        "id": "lighting",
+        "targetIds": [
+          "lighting-1"
+        ]
+      },
+      {
+        "id": "fan",
+        "targetIds": [
+          "fan-1"
+        ]
+      },
+      {
+        "id": "defrost",
+        "targetIds": [
+          "defrost-1"
+        ]
+      },
+      {
+        "id": "eev",
+        "targetIds": [
+          "eev-1"
+        ]
+      },
+      {
+        "id": "display",
+        "targetIds": [
+          "display-1"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "supply-1",
+        "region": {
+          "center": [
+            0.008809919840097429,
+            -0.036707999333739284,
+            0.012073266063351296
+          ],
+          "size": [
+            0.00963911990672349,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-1",
+        "region": {
+          "center": [
+            -0.03964463928043842,
+            -0.036707999333739284,
+            0.01237201199354604
+          ],
+          "size": [
+            0.01967263972461224,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "digital-input-1",
+        "region": {
+          "center": [
+            -0.03707507932707667,
+            0.03976699927821755,
+            0.012073266063351407
+          ],
+          "size": [
+            0.024811759631335743,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "analogue-input-1",
+        "region": {
+          "center": [
+            -0.019332879649102686,
+            0.03976699927821755,
+            0.012073266063351296
+          ],
+          "size": [
+            0.009639119906723496,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "superheat-1",
+        "region": {
+          "center": [
+            -0.009176999833434818,
+            0.03976699927821755,
+            0.012073266063351296
+          ],
+          "size": [
+            0.009639119906723496,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "analogue-output-1",
+        "region": {
+          "center": [
+            0.01370431975126267,
+            0.03976699927821755,
+            0.012073266063351296
+          ],
+          "size": [
+            0.019672639724612234,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "temperature-1",
+        "region": {
+          "center": [
+            0.036585639335960145,
+            0.03976699927821755,
+            0.012073266063351296
+          ],
+          "size": [
+            0.024811759631335736,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "lighting-1",
+        "region": {
+          "center": [
+            0.019088159653544427,
+            -0.036707999333739284,
+            0.012073266063351296
+          ],
+          "size": [
+            0.009639119906723503,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "fan-1",
+        "region": {
+          "center": [
+            0.029305219468101856,
+            -0.036707999333739284,
+            0.012073266063351296
+          ],
+          "size": [
+            0.009516759908944374,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "defrost-1",
+        "region": {
+          "center": [
+            0.03946109928376972,
+            -0.036707999333739284,
+            0.012073266063351296
+          ],
+          "size": [
+            0.00951675990894436,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "eev-1",
+        "region": {
+          "center": [
+            0.04710859914496541,
+            -0.036707999333739284,
+            0.012073266063351296
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "display-1",
+        "region": {
+          "center": [
+            -0.005506199900060889,
+            -0.034872599367052316,
+            -0.004630684177856892
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      }
+    ]
+  },
+  "source": {
+    "url": "https://infocenter.wurm.de/Content/Download/37311",
+    "label": "Manufacturer connection diagram (PDF)"
+  },
+  "provenance": {
+    "document": "FKP003 V3.7.0, 2023-05 download (diagram footer 2022-09), pp.3-4",
+    "pages": [
+      3,
+      4
+    ],
+    "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249",
+    "lowSha256": "ced0f5af62fb000f85c649e0a9adecf6b29a062bcf655148af2be75d479cddb1",
+    "measurementFile": "tooling/asset-pipeline/inspection/wurm-measurements.json",
+    "coverage": "Connector positions checked against the actual canonical model. Buttons, address selectors, termination switches and LEDs are not connections. Regions follow the displayed terminal groups; electrical installation requires the manufacturer instructions."
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "id": "kraftform-kompakt-20",
+  "source": "wera kraftform kompakt 20/kraftform-kompakt-20.glb",
+  "sourceSha256": "00afb14ad659db40e308bebf2f0dff30a79d658ba9a495d9ebba5f72d0d98640",
+  "frameRevision": "kraftform-kompakt-20-source-frame-2",
+  "variant": "Kraftform Kompakt 20 Tool Finder 1 with pouch — 05051016001",
+  "sourceUrl": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05051016001.pdf",
+  "note": "Seven tools represented. The documented pouch and hook-and-loop strip have no geometry. Source magazine is open; do not merge pockets into bit targets.",
+  "rows": [
+    {
+      "id": "slot55",
+      "label": "Slotted bit",
+      "detail": "0.8 × 5.5 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:slot55"
+      ]
+    },
+    {
+      "id": "ph1",
+      "label": "Phillips bit",
+      "detail": "PH 1 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:ph1"
+      ]
+    },
+    {
+      "id": "ph2",
+      "label": "Phillips bit",
+      "detail": "PH 2 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:ph2"
+      ]
+    },
+    {
+      "id": "pz1",
+      "label": "Pozidriv bit",
+      "detail": "PZ 1 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:pz1"
+      ]
+    },
+    {
+      "id": "pz2",
+      "label": "Pozidriv bit",
+      "detail": "PZ 2 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:pz2"
+      ]
+    },
+    {
+      "id": "tx25",
+      "label": "TORX bit",
+      "detail": "TX 25 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:tx25"
+      ]
+    },
+    {
+      "id": "holder",
+      "label": "Kraftform bit holder",
+      "detail": "Telescopic Rapidaptor blade and bit magazine",
+      "description": "The handle, magazine and telescopic blade form one holder assembly.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:holder"
+      ]
+    },
+    {
+      "id": "pouch",
+      "label": "Storage pouch",
+      "detail": "Documented accessory",
+      "quantity": 1,
+      "targetIds": [],
+      "coverage": "Included in the documented set; not present in this 3D model.",
+      "description": "Included in the documented set; not present in this 3D model."
+    },
+    {
+      "id": "strip",
+      "label": "Hook-and-loop strip",
+      "detail": "70 × 50 mm",
+      "quantity": 1,
+      "targetIds": [],
+      "coverage": "Included in the documented set; not present in this 3D model.",
+      "description": "Included in the documented set; not present in this 3D model."
+    }
+  ],
+  "targets": [
+    {
+      "id": "kraftform-kompakt-20:slot55",
+      "components": [
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "8050facacec15e22dd90"
+        },
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "dfd3afc29f701e852697"
+        },
+        {
+          "node": "Mesh_005_0",
+          "primitive": 0,
+          "fingerprint": "3e8dd1bc0e969f1d6eb4"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-kompakt-20:ph1",
+      "components": [
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "ef97ef125124af46820d"
+        },
+        {
+          "node": "Mesh_005_1",
+          "primitive": 0,
+          "fingerprint": "fbf3949e9c2de29f6549"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-kompakt-20:ph2",
+      "components": [
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "0297df6b46f9d1e7d8d5"
+        },
+        {
+          "node": "Mesh_005_2",
+          "primitive": 0,
+          "fingerprint": "ddf231e056eadf460634"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-kompakt-20:pz1",
+      "components": [
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "0be9f74b2fd482bb37b0"
+        },
+        {
+          "node": "Mesh_005_3",
+          "primitive": 0,
+          "fingerprint": "091513af3aa1052402dc"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-kompakt-20:pz2",
+      "components": [
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "2043417c4f86e4800c14"
+        },
+        {
+          "node": "Mesh_005_4",
+          "primitive": 0,
+          "fingerprint": "22fcc7b7ac211bdf5a43"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-kompakt-20:tx25",
+      "components": [
+        {
+          "node": "okSF_10204_000_0001031_Metal002",
+          "primitive": 0,
+          "fingerprint": "7bcf86c7b31ffd9d5661"
+        },
+        {
+          "node": "Mesh_005_5",
+          "primitive": 0,
+          "fingerprint": "0481f0135792718db253"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-kompakt-20:holder",
+      "components": [
+        {
+          "node": "Mesh_004_0",
+          "primitive": 0,
+          "fingerprint": "f37184733570c59f3e12"
+        },
+        {
+          "node": "Mesh_004_0",
+          "primitive": 0,
+          "fingerprint": "6aee979d4b01a00531a3"
+        },
+        {
+          "node": "Mesh_004_0",
+          "primitive": 0,
+          "fingerprint": "6e1b8d8e16e7c1fe169e"
+        },
+        {
+          "node": "Mesh_004_1",
+          "primitive": 0,
+          "fingerprint": "f820150bc4af1cc684b9"
+        },
+        {
+          "node": "okSF_10204_000_0001031_Metal001",
+          "primitive": 0,
+          "fingerprint": "2f3f9caf5286a553559e"
+        },
+        {
+          "node": "okSF_10204_000_0001031_Metal001",
+          "primitive": 0,
+          "fingerprint": "89eac6143a810f3eb19e"
+        },
+        {
+          "node": "okSF_10204_000_0001031_Metal001",
+          "primitive": 0,
+          "fingerprint": "6343eee004858c7fc634"
+        },
+        {
+          "node": "okSF_10204_000_0001031_Metal001",
+          "primitive": 0,
+          "fingerprint": "502cdf624e44c87cfa6e"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "f849f33381957286af26"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "c5fbd954ab621cfbefd0"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "15ffdd6e524435aa69d3"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "ab64c414bed98608e3ae"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "fd4b7d763ee28d4f000b"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "1b458a544bac41f2302b"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "12f4b2d825aac1576903"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "32768b0305622eb730a1"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "e3ef858ec912dbdf57d4"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "1593e1ae1f13e84cbed8"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "5efd39ad4d6bbbf238c3"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "f5934c187ba46fe823f7"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "75f3326c5095a7a1918e"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "c8821735a9101a0fea73"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "5727ec901ac30310aa15"
+        },
+        {
+          "node": "Mesh_003_0",
+          "primitive": 0,
+          "fingerprint": "d8a07e921c1ea1b5f19f"
+        },
+        {
+          "node": "Mesh_003_1",
+          "primitive": 0,
+          "fingerprint": "02acde50881fa74df789"
+        },
+        {
+          "node": "SF_10204_000_0001031_Gray",
+          "primitive": 0,
+          "fingerprint": "c74108d9afd5864f3aad"
+        },
+        {
+          "node": "SF_10204_000_0001031_Gray",
+          "primitive": 0,
+          "fingerprint": "a2cd2159e002249885eb"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "c505b97a288f3df430a6"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "5fb513b07000a71eabc4"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "5118b754102efe2b9285"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "09b9f076326eb231975b"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "32fb241a1d3418aaf98b"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "a5ceec1b6c946a73e793"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "09daaecc8df45b3db664"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "ddd1c5f4d588e248e3d0"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "a107a59369b2c81a02d8"
+        },
+        {
+          "node": "SF_10204_000_0001031_greenplastic",
+          "primitive": 0,
+          "fingerprint": "a9f784075a5098ef7d1b"
+        },
+        {
+          "node": "SF_10204_000_0001031_press",
+          "primitive": 0,
+          "fingerprint": "eddb84a59e2046fa6edd"
+        }
+      ]
+    }
+  ]
+}

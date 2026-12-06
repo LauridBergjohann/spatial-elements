@@ -1,0 +1,538 @@
+{
+  "id": "winkelschluessel",
+  "source": "wera winkelschlüssel/winkelschluessel.glb",
+  "sourceSha256": "15ed75f7d878610e80e69a08242738b0dbe0d9664260a4ecf7df0af1f8a2572b",
+  "frameRevision": "winkelschluessel-source-frame-2",
+  "variant": "950/9 Hex-Plus Multicolour 2 — 05133164001",
+  "sourceUrl": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05133164001.pdf",
+  "note": "Nine BlackLaser keys plus clip. Both exposed metal ends, sleeve and inner shaft belong to each key; clip labels remain with the clip.",
+  "rows": [
+    {
+      "id": "hex-1.5",
+      "label": "Hex-Plus L-key",
+      "detail": "1.5 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-1.5"
+      ]
+    },
+    {
+      "id": "hex-2",
+      "label": "Hex-Plus L-key",
+      "detail": "2 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-2"
+      ]
+    },
+    {
+      "id": "hex-2.5",
+      "label": "Hex-Plus L-key",
+      "detail": "2.5 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-2.5"
+      ]
+    },
+    {
+      "id": "hex-3",
+      "label": "Hex-Plus L-key",
+      "detail": "3 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-3"
+      ]
+    },
+    {
+      "id": "hex-4",
+      "label": "Hex-Plus L-key",
+      "detail": "4 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-4"
+      ]
+    },
+    {
+      "id": "hex-5",
+      "label": "Hex-Plus L-key",
+      "detail": "5 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-5"
+      ]
+    },
+    {
+      "id": "hex-6",
+      "label": "Hex-Plus L-key",
+      "detail": "6 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-6"
+      ]
+    },
+    {
+      "id": "hex-8",
+      "label": "Hex-Plus L-key",
+      "detail": "8 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-8"
+      ]
+    },
+    {
+      "id": "hex-10",
+      "label": "Hex-Plus L-key",
+      "detail": "10 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-10"
+      ]
+    },
+    {
+      "id": "clip",
+      "label": "Storage clip",
+      "detail": "Hinged holder",
+      "description": "Keeps the nine sizes together.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:clip"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "winkelschluessel:hex-1.5",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "5f56f87a746ffd696d8b"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "eb5a9c1fde74c37c0b38"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "3195a29e5a04584ff348"
+        },
+        {
+          "node": "hex1_5",
+          "primitive": 0,
+          "fingerprint": "36f68fc7538927c3a720"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-2",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "75254a6ac84e65384b98"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "49468d04d515b3600a31"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "17ce6608fc731c1e31a0"
+        },
+        {
+          "node": "hex2",
+          "primitive": 0,
+          "fingerprint": "eef3a2b3a83f1dc345a6"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-2.5",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "dc9b11ccc4a38be8f42b"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "2639b8bff4ab91e48c20"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "26e161dc4ccf65eba20b"
+        },
+        {
+          "node": "hex2_5",
+          "primitive": 0,
+          "fingerprint": "f8d1d74f3e738175b3bb"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-3",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "44125c4b010e6a5a22f4"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "d28ab4ede610857783d0"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "d4b432269dba34abdcdd"
+        },
+        {
+          "node": "hex3",
+          "primitive": 0,
+          "fingerprint": "eece4a4cea78fd56b3d0"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-4",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "82e45f3daf2c75206ee5"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "6ea7d68e3b02501c57c7"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "53f6ffbfa4dd6c8ab9ad"
+        },
+        {
+          "node": "hex4",
+          "primitive": 0,
+          "fingerprint": "bc2a37983a424d81f5bd"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-5",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "a872ae3f2e16bc67ebd0"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "2468c5f39232c027042a"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "90b014c7087f7aae628c"
+        },
+        {
+          "node": "hex5",
+          "primitive": 0,
+          "fingerprint": "38d52b4ebe2637ee4e7f"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-6",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "344b360e0d40959253b9"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "a8d48701342945f1c3b1"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "977f1e7f4cd189e05ac2"
+        },
+        {
+          "node": "hex6",
+          "primitive": 0,
+          "fingerprint": "699fc9fae7382cda015d"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-8",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "f8bbd375d2f4929b3e6f"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "92f6289ac0a6741a3661"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "4c406b1597f5fb074d0f"
+        },
+        {
+          "node": "hex8",
+          "primitive": 0,
+          "fingerprint": "4d1f331fb312ce83d0c6"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:hex-10",
+      "components": [
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "a889e551c454fa1dc5a5"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "d813a379cd5c60aff789"
+        },
+        {
+          "node": "metal",
+          "primitive": 0,
+          "fingerprint": "965977b9ef19e6c2bfab"
+        },
+        {
+          "node": "hex10",
+          "primitive": 0,
+          "fingerprint": "8a01c815df2cd8673623"
+        }
+      ]
+    },
+    {
+      "id": "winkelschluessel:clip",
+      "components": [
+        {
+          "node": "green",
+          "primitive": 0,
+          "fingerprint": "914d3bb6285180399cf5"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "983cd4ee7300e534cf26"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "e45443fffe576ab49a31"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "cb4b0522935e33fbb960"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "3edb3819fdadb4c287c1"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "ce9e0a48f5dc2adde697"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "5e8484f90cfcd94a1301"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "cebeaf3d22d0b7424605"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "8354b35b6afce54c7dd3"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "daa8f3bbe0a4b686f38c"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "6b4424af2ae7bb6fbe1e"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "db7a6040002e4b036bb8"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "0b6a87ed83214b9c543b"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "86c5c59413b4ac26ca2a"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "61f8950bfcdd4f4df745"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "6e7eb780f68b3847640c"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "7e8d397ea4f7d6e53ad6"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "dec1597003b5937695fc"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "7b3ed1592d5b1309b322"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "1ff1455687a43b90f0ed"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "3259fa91626cc89a52fd"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "bea81d2928c1db1f0b45"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "9dfa0c0c0a1adbd2623d"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "a71b760566b506819564"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "f7eee839819553bac4cf"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "b2e63c851101cbc9bd57"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "b8234bba41554bdcd3ca"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "ab3d195ffe532eb9329e"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "608e5b665e789c56665b"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "1ff89ea76e4d3558cd8d"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "5b0e8d512d6b0d1ab52f"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "b15ab2451857187d9a21"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "b1c977cee2ad0c0e2659"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "bc7102482bb06bdc4cbf"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "9e9d52d3be9f0872e350"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "99a32fbef95a55693d27"
+        },
+        {
+          "node": "darkPlastic2",
+          "primitive": 0,
+          "fingerprint": "1a863a4ab642158bb679"
+        },
+        {
+          "node": "logo",
+          "primitive": 0,
+          "fingerprint": "3fd51babd211bd908e97"
+        },
+        {
+          "node": "darkPlastic",
+          "primitive": 0,
+          "fingerprint": "6f5c0ead33f014533861"
+        }
+      ]
+    }
+  ]
+}

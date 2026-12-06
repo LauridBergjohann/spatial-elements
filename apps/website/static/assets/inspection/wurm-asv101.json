@@ -1,0 +1,169 @@
+{
+  "id": "wurm-asv101",
+  "title": "Connections",
+  "anchor": "connections",
+  "view": {
+    "azimuth": 0,
+    "elevation": 0,
+    "zoom": 1.15
+  },
+  "introduction": "Explore the capacity-controller connections. The two control outputs belong to one functional group.",
+  "rows": [
+    {
+      "id": "power-supply",
+      "label": "Power supply",
+      "detail": "230 V AC / 3-4",
+      "terminals": "3-4",
+      "description": "Supply for the module and its electronic control outputs.",
+      "targetIds": [
+        "power-supply"
+      ]
+    },
+    {
+      "id": "control-outputs",
+      "label": "Control outputs",
+      "detail": "Out1 / Out2 / 7-8 / 5-6",
+      "terminals": "7-8 / 5-6",
+      "description": "Electronic outputs for controlling the compressor's capacity-regulating valves.",
+      "targetIds": [
+        "out1",
+        "out2"
+      ]
+    },
+    {
+      "id": "operation-feedback",
+      "label": "Operation feedback",
+      "detail": "Enable signal / 1-2",
+      "terminals": "1-2",
+      "description": "Compressor operating feedback used to enable the two control outputs.",
+      "targetIds": [
+        "operation-feedback"
+      ]
+    },
+    {
+      "id": "control-input",
+      "label": "0–10 V control input",
+      "detail": "Analog input / 9-10",
+      "terminals": "9-10",
+      "description": "Analog input for the capacity-control signal.",
+      "targetIds": [
+        "control-input"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "asv101-metres-front-1",
+    "items": [
+      {
+        "id": "control-outputs",
+        "targetIds": [
+          "out1",
+          "out2"
+        ]
+      },
+      {
+        "id": "operation-feedback",
+        "targetIds": [
+          "operation-feedback"
+        ]
+      },
+      {
+        "id": "control-input",
+        "targetIds": [
+          "control-input"
+        ]
+      },
+      {
+        "id": "power-supply",
+        "targetIds": [
+          "power-supply"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "out1",
+        "region": {
+          "center": [
+            -0.01523736,
+            0.04067019,
+            -0.00748133
+          ],
+          "size": [
+            0.0096,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "out2",
+        "region": {
+          "center": [
+            -0.00508451,
+            0.04067019,
+            -0.00748133
+          ],
+          "size": [
+            0.0096,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "operation-feedback",
+        "region": {
+          "center": [
+            0.01523148,
+            0.04067019,
+            -0.00748133
+          ],
+          "size": [
+            0.0096,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "power-supply",
+        "region": {
+          "center": [
+            0.00507422,
+            0.04067019,
+            -0.00748133
+          ],
+          "size": [
+            0.0096,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "control-input",
+        "region": {
+          "center": [
+            -0.01523442,
+            -0.03467164,
+            -0.00748133
+          ],
+          "size": [
+            0.0096,
+            0.006,
+            0.0006
+          ]
+        }
+      }
+    ]
+  },
+  "source": {
+    "url": "https://infocenter.wurm.de/Content/Download/17404",
+    "label": "ASV101 product information (PDF)"
+  },
+  "provenance": {
+    "document": "ASV101 V1.0.0, 2018-01, pp.3-4",
+    "note": "Existing three pilot entries and four regions preserved. Added verified supply terminals 3-4."
+  }
+}

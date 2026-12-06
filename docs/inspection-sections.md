@@ -9,6 +9,7 @@ Pass `inspection: SpatialInspectionDefinition` alongside `id`, `title`, `view` a
 - `frameRevision`: the verified model pair's canonical revision.
 - `items: { id, targetIds }[]`: stable semantic entries. One entry may reference several targets.
 - `targets: { id, region: { center, size } }[]`: stable spatial identities with shallow axis-aligned box regions. Coordinates and sizes use the canonical pair's units, after `assetToFrame` and before stage rotation/fit. All three size components must be positive.
+- Alternatively, `{ id, surface: true }` identifies an exact instance in `geometry: { url, sha256 }`. A surface can combine disconnected meshes and materials. Its ID is semantic, never a triangle range. See the [rollout and authoring guide](inspection-rollout.md) for generation.
 
 Every target belongs to exactly one item. Missing/duplicate IDs, unresolved references, conflicting ownership, unassigned targets and invalid coordinates throw during definition indexing. An incompatible model frame leaves interaction unavailable and emits a diagnostic. Replace the definition immutably when changing it. The caller owns labels, descriptions and markup; the component knows no product-specific columns or IDs.
 
@@ -38,13 +39,15 @@ Here `entries` supplies caller-owned labels keyed by the same item IDs as `inspe
 
 `active` is the bounded model-interaction owner, not simply the last camera pose. `ready` means the matching model frame is available. Actions are ignored when inactive/unavailable. Selecting the same item keeps it selected; `selectItem(undefined)` explicitly clears it. Hover never replaces the stored selection. HTML preview takes precedence over model hover while the pointer/focus is in the content. Use real buttons with `aria-pressed`, focus styling, Enter/Space activation and explicit clear selection. Descriptions remain ordinary readable HTML even when the buttons are disabled.
 
-The ASV101 example is in `apps/website/src/lib/showcase/Asv101Inspection.svelte`; its independent definition and descriptions are in `asv101Inspection.ts`. Both sides call the same session rather than dispatching synthetic table clicks. Hover and selection never move the camera or scroll the document.
+The showcase uses `ShowcaseInspection.svelte` and `InspectionTable.svelte`, with four rows per page, search and a fixed-height current-entry summary. Hover never changes the filter or page. Only the explicit `Show in list` action reveals an off-page entry. The independent ASV101 definition remains in `asv101Inspection.ts`. Both sides call the same session rather than dispatching synthetic table clicks. Hover and selection never move the camera or scroll the document.
 
 ## Picking and lifetime
 
 A section owns one local session for its product/section identity during the current page visit. The stage leases only the inspection crossing the shared reading line, using the same bounded policy as assembly controls. Leaving clears both hover sources, removes all markers from rendering and picking, and preserves selection. Returning begins without hover and restores selection. Disposal permanently invalidates callbacks. An old section cannot clear or select a newer owner's targets.
 
 The main-scene helpers are separate from asset roots. Their matrix follows the model plus authored rotation in the existing render cycle. They cannot enter model bounds, assembly traversal, cached product materials, header previews or minimaps. Marker fill/edges show idle, amber hover and stronger teal selection; an item with multiple targets marks them together. Helper geometries/materials are local and disposed at owner changes. Product meshes are cached per actual instance set, not rebuilt on pointer movement.
+
+Exact surfaces have no idle markers or drawcalls. Selection or hover renders only the matching instances, with ordinary depth occlusion. Their compressed geometry and BVH module load on activation; SHA-256, frame revision and complete target IDs are checked before `ready`. Deactivation aborts outstanding loads and disposes local surfaces and raycast indices. A late response cannot reattach to another owner. BVHs use independent geometry wrappers and indirect indices, preserving shared render geometry, materials and batching.
 
 Picking intersects the visible marker geometry, sorts nearest first with stable ID tie-breaking, then rejects hits behind the visible product or HTML UI. No selection is inferred from the boolean navigation hit gate. Mouse and detail-touch paths share a short tap candidate (under 6px and 500ms), cancelled by drag, scrolling, wheel, multiple contacts, cancellation or focus loss. A handled semantic tap consumes the existing enlargement click. Ordinary orbit, pan, Ctrl-wheel, touch and SpaceMouse keep their existing paths. Pointer preview motion is suppressed during inspection so hover cannot rotate the product.
 
@@ -59,7 +62,8 @@ The pilot uses pair `asv101-metres-front-1` and the existing unchanged GLBs. Hig
 | Control outputs | out1, out2 | 7-8, 5-6 |
 | Operation feedback | operation-feedback | 1-2 |
 | 0-10 V control input | control-input | 9-10 |
+| Power supply | power-supply | 3-4 |
 
 To add a connection, verify its function in the product documentation, measure its geometry in the same canonical frame, add a unique region target and assign it to exactly one item. Add the caller's row/button and description. Verify both LODs, front/back occlusion and transformed picking in the browser. A new asset revision requires reviewing the coordinates and updating `frameRevision`.
 
-These are connection-region highlights, not exact part contours. Other Wurm products need their own reviewed regions and revision bindings. LEGO instances and Wera set components need asset preparation with persistent semantic part/instance identifiers, a documented mapping independent of LOD mesh traversal, and a part-aware highlight/pick implementation. The item-to-many-target contract remains applicable; no generic editor or adapter framework is included in this pilot.
+Wurm uses connection regions, while brick instances and Wera tools use exact surface resources. The item-to-many-target contract is shared. The [rollout report](inspection-rollout.md) documents all thirteen configurations, sources, costs and concrete coverage gaps; no generic editor or extraction animation is introduced.

@@ -15,7 +15,8 @@ export const asv101Inspection: SpatialInspectionDefinition = {
 	items: [
 		{ id: 'control-outputs', targetIds: ['out1', 'out2'] },
 		{ id: 'operation-feedback', targetIds: ['operation-feedback'] },
-		{ id: 'control-input', targetIds: ['control-input'] }
+		{ id: 'control-input', targetIds: ['control-input'] },
+		{ id: 'power-supply', targetIds: ['power-supply'] }
 	],
 	targets: [
 		{
@@ -31,6 +32,10 @@ export const asv101Inspection: SpatialInspectionDefinition = {
 			region: { center: [0.01523148, 0.04067019, -0.00748133], size: [0.0096, 0.006, 0.0006] }
 		},
 		{
+			id: 'power-supply',
+			region: { center: [0.00507422, 0.04067019, -0.00748133], size: [0.0096, 0.006, 0.0006] }
+		},
+		{
 			id: 'control-input',
 			region: { center: [-0.01523442, -0.03467164, -0.00748133], size: [0.0096, 0.006, 0.0006] }
 		}
@@ -38,6 +43,13 @@ export const asv101Inspection: SpatialInspectionDefinition = {
 };
 export const asv101InspectionView: SpatialSectionView = { azimuth: 0, elevation: 0, zoom: 1.15 };
 export const asv101Connections = [
+	{
+		id: 'power-supply',
+		label: 'Power supply',
+		detail: '230 V AC',
+		terminals: '3-4',
+		description: 'Supply for the module and its electronic control outputs.'
+	},
 	{
 		id: 'control-outputs',
 		label: 'Control outputs',

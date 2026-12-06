@@ -141,6 +141,12 @@ the product pose is shared, while its camera fit follows the available viewport.
 
 ## Verification
 
+Inspection resources and inventories have their own reproducible generators and budgets.
+See [inspection rollout](../../docs/inspection-rollout.md) for all thirteen source mappings,
+the recursive brick BOM, Wera source-surface recipes and Wurm connector measurements.
+The independent picking resources preserve visible asset/sequence batching and load only
+on the active detail page.
+
 ```sh
 npm test -- tooling/asset-pipeline
 npm run assets:showcase:check

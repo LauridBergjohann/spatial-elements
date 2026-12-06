@@ -1,0 +1,489 @@
+{
+  "id": "wurm-fkl003",
+  "title": "Connections",
+  "anchor": "connections",
+  "view": {
+    "azimuth": 0,
+    "elevation": 15,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the documented connections. Select a row or point to a marked connector.",
+  "rows": [
+    {
+      "id": "supply",
+      "label": "Power supply",
+      "detail": "98-99",
+      "description": "Module supply.",
+      "targetIds": [
+        "supply-1"
+      ]
+    },
+    {
+      "id": "bus",
+      "label": "CAN field bus",
+      "detail": "BUS In / BUS Out / 1-4",
+      "description": "Three connections to the same field bus.",
+      "targetIds": [
+        "bus-1",
+        "bus-2",
+        "bus-3"
+      ]
+    },
+    {
+      "id": "analogue-input",
+      "label": "Analogue input",
+      "detail": "44-47",
+      "description": "Pressure or humidity signal input and reference.",
+      "targetIds": [
+        "analogue-input-1"
+      ]
+    },
+    {
+      "id": "analogue-output",
+      "label": "Analogue outputs",
+      "detail": "41-43",
+      "description": "Continuous and pulse-width-modulated control outputs.",
+      "targetIds": [
+        "analogue-output-1"
+      ]
+    },
+    {
+      "id": "digital-input",
+      "label": "Digital inputs",
+      "detail": "35-39",
+      "description": "Control inputs with their supply and reference.",
+      "targetIds": [
+        "digital-input-1"
+      ]
+    },
+    {
+      "id": "temperature",
+      "label": "Temperature sensors",
+      "detail": "21-29",
+      "description": "Temperature probe connections for the refrigerated units.",
+      "targetIds": [
+        "temperature-1"
+      ]
+    },
+    {
+      "id": "load-feed",
+      "label": "Output supply",
+      "detail": "14",
+      "description": "Common supply for the switched loads.",
+      "targetIds": [
+        "load-feed-1"
+      ]
+    },
+    {
+      "id": "fan",
+      "label": "Fan",
+      "detail": "15",
+      "description": "Fan relay output.",
+      "targetIds": [
+        "fan-1"
+      ]
+    },
+    {
+      "id": "defrost-two",
+      "label": "Defrost: second evaporator",
+      "detail": "16",
+      "description": "Second defrost relay output.",
+      "targetIds": [
+        "defrost-two-1"
+      ]
+    },
+    {
+      "id": "defrost-one",
+      "label": "Defrost: first evaporator",
+      "detail": "17",
+      "description": "First defrost relay output.",
+      "targetIds": [
+        "defrost-one-1"
+      ]
+    },
+    {
+      "id": "eev",
+      "label": "Expansion valve",
+      "detail": "18",
+      "description": "Semiconductor valve output.",
+      "targetIds": [
+        "eev-1"
+      ]
+    },
+    {
+      "id": "lighting",
+      "label": "Lighting",
+      "detail": "19",
+      "description": "Cabinet lighting relay output.",
+      "targetIds": [
+        "lighting-1"
+      ]
+    },
+    {
+      "id": "display-two",
+      "label": "Second display / ECA",
+      "detail": "DSP2 / ECA",
+      "description": "Display or ECA970 heater interface.",
+      "targetIds": [
+        "display-two-1"
+      ]
+    },
+    {
+      "id": "display-one",
+      "label": "First display",
+      "detail": "DSP1",
+      "description": "External display interface.",
+      "targetIds": [
+        "display-one-1"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "fkl003-source-frame-1",
+    "items": [
+      {
+        "id": "supply",
+        "targetIds": [
+          "supply-1"
+        ]
+      },
+      {
+        "id": "bus",
+        "targetIds": [
+          "bus-1",
+          "bus-2",
+          "bus-3"
+        ]
+      },
+      {
+        "id": "analogue-input",
+        "targetIds": [
+          "analogue-input-1"
+        ]
+      },
+      {
+        "id": "analogue-output",
+        "targetIds": [
+          "analogue-output-1"
+        ]
+      },
+      {
+        "id": "digital-input",
+        "targetIds": [
+          "digital-input-1"
+        ]
+      },
+      {
+        "id": "temperature",
+        "targetIds": [
+          "temperature-1"
+        ]
+      },
+      {
+        "id": "load-feed",
+        "targetIds": [
+          "load-feed-1"
+        ]
+      },
+      {
+        "id": "fan",
+        "targetIds": [
+          "fan-1"
+        ]
+      },
+      {
+        "id": "defrost-two",
+        "targetIds": [
+          "defrost-two-1"
+        ]
+      },
+      {
+        "id": "defrost-one",
+        "targetIds": [
+          "defrost-one-1"
+        ]
+      },
+      {
+        "id": "eev",
+        "targetIds": [
+          "eev-1"
+        ]
+      },
+      {
+        "id": "lighting",
+        "targetIds": [
+          "lighting-1"
+        ]
+      },
+      {
+        "id": "display-two",
+        "targetIds": [
+          "display-two-1"
+        ]
+      },
+      {
+        "id": "display-one",
+        "targetIds": [
+          "display-one-1"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "supply-1",
+        "region": {
+          "center": [
+            0.04193190425857902,
+            -0.03906320047378539,
+            -0.0015895644556730986
+          ],
+          "size": [
+            0.012190567593276493,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-1",
+        "region": {
+          "center": [
+            -0.005432226315885781,
+            -0.03894112797230481,
+            -0.0015895644556730986
+          ],
+          "size": [
+            0.019759062685072423,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-2",
+        "region": {
+          "center": [
+            -0.04113843299895525,
+            -0.03418030041456223,
+            -0.007450041239104033
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-3",
+        "region": {
+          "center": [
+            -0.024780717800557617,
+            -0.03418030041456223,
+            -0.0075502517299962935
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "analogue-input-1",
+        "region": {
+          "center": [
+            -0.038025584211200475,
+            0.043091593022644516,
+            -0.0016349198650568724
+          ],
+          "size": [
+            0.01975906268507242,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "analogue-output-1",
+        "region": {
+          "center": [
+            -0.020202998995035887,
+            0.043091593022644516,
+            -0.0016349198650568724
+          ],
+          "size": [
+            0.014632017622888092,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "digital-input-1",
+        "region": {
+          "center": [
+            -0.03332579290419817,
+            0.036133460438251504,
+            0.027204344199970476
+          ],
+          "size": [
+            0.024764035245776174,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "temperature-1",
+        "region": {
+          "center": [
+            0.02563522531092167,
+            0.043091593022644516,
+            -0.0016349198650566503
+          ],
+          "size": [
+            0.045028070491552344,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "load-feed-1",
+        "region": {
+          "center": [
+            0.02038610774725676,
+            -0.03149470538198948,
+            0.027204344199970365
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "fan-1",
+        "region": {
+          "center": [
+            0.025513152809441088,
+            -0.03149470538198948,
+            0.027204344199970476
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "defrost-two-1",
+        "region": {
+          "center": [
+            0.030518125370144845,
+            -0.03149470538198948,
+            0.027204344199970365
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "defrost-one-1",
+        "region": {
+          "center": [
+            0.03564517043232918,
+            -0.03149470538198948,
+            0.027204344199970365
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "eev-1",
+        "region": {
+          "center": [
+            0.04065014299303293,
+            -0.03149470538198948,
+            0.027204344199970476
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "lighting-1",
+        "region": {
+          "center": [
+            0.045777188055217265,
+            -0.03149470538198948,
+            0.027204344199970476
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "display-two-1",
+        "region": {
+          "center": [
+            0.0012207250148057948,
+            0.03312346635828715,
+            0.013721744194456629
+          ],
+          "size": [
+            0.01,
+            0.0006,
+            0.006
+          ]
+        }
+      },
+      {
+        "id": "display-one-1",
+        "region": {
+          "center": [
+            0.014038337670266628,
+            0.03315938352793738,
+            0.013766640656519256
+          ],
+          "size": [
+            0.01,
+            0.0006,
+            0.006
+          ]
+        }
+      }
+    ]
+  },
+  "source": {
+    "url": "https://infocenter.wurm.de/Content/Download/17362",
+    "label": "Manufacturer connection diagram (PDF)"
+  },
+  "provenance": {
+    "document": "FKL003 V3.60, 2018-01, pp.3-4",
+    "pages": [
+      3,
+      4
+    ],
+    "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1",
+    "lowSha256": "5b26c2d52905f55ea811d1651a35cbf12b2b00b75b8590ec3504944e79405628",
+    "measurementFile": "tooling/asset-pipeline/inspection/wurm-measurements.json",
+    "coverage": "Connector positions checked against the actual canonical model. Buttons, address selectors, termination switches and LEDs are not connections. Regions follow the displayed terminal groups; electrical installation requires the manufacturer instructions."
+  }
+}

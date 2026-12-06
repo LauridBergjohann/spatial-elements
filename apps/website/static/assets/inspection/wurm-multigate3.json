@@ -1,0 +1,553 @@
+{
+  "id": "wurm-multigate3",
+  "title": "Connections",
+  "anchor": "connections",
+  "view": {
+    "azimuth": 0,
+    "elevation": 0,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the documented connections. Select a row or point to a marked connector.",
+  "rows": [
+    {
+      "id": "supply",
+      "label": "Power supply",
+      "detail": "18-19",
+      "description": "Gateway supply.",
+      "targetIds": [
+        "supply-1"
+      ]
+    },
+    {
+      "id": "day-input",
+      "label": "Day operation input",
+      "detail": "11-12",
+      "description": "Day/night input.",
+      "targetIds": [
+        "day-input-1"
+      ]
+    },
+    {
+      "id": "alarm-one",
+      "label": "Alarm / output 1",
+      "detail": "13-15",
+      "description": "First change-over output.",
+      "targetIds": [
+        "alarm-one-1"
+      ]
+    },
+    {
+      "id": "output-four",
+      "label": "Universal output 4",
+      "detail": "16-17",
+      "description": "Normally-open output.",
+      "targetIds": [
+        "output-four-1"
+      ]
+    },
+    {
+      "id": "alarm-two",
+      "label": "Alarm / output 2",
+      "detail": "21-23",
+      "description": "Second change-over output.",
+      "targetIds": [
+        "alarm-two-1"
+      ]
+    },
+    {
+      "id": "service-input",
+      "label": "Service input",
+      "detail": "58-59",
+      "description": "Service or universal input.",
+      "targetIds": [
+        "service-input-1"
+      ]
+    },
+    {
+      "id": "unused-terminal",
+      "label": "Unassigned terminal",
+      "detail": "57",
+      "description": "Do not connect, as marked in the diagram.",
+      "targetIds": [
+        "unused-terminal-1"
+      ]
+    },
+    {
+      "id": "alarm-three",
+      "label": "Alarm / output 3",
+      "detail": "54-56",
+      "description": "Third change-over output.",
+      "targetIds": [
+        "alarm-three-1"
+      ]
+    },
+    {
+      "id": "rs485",
+      "label": "Reserved RS485",
+      "detail": "51-53",
+      "description": "Prepared interface; without function in this document revision.",
+      "targetIds": [
+        "rs485-1"
+      ]
+    },
+    {
+      "id": "usb-device",
+      "label": "USB device",
+      "detail": "Type B",
+      "description": "Connection to FRIGODATA XP.",
+      "targetIds": [
+        "usb-device-1"
+      ]
+    },
+    {
+      "id": "usb-host",
+      "label": "USB host",
+      "detail": "Type A",
+      "description": "Firmware-update interface.",
+      "targetIds": [
+        "usb-host-1"
+      ]
+    },
+    {
+      "id": "lan",
+      "label": "Ethernet",
+      "detail": "LAN 1",
+      "description": "Network connection.",
+      "targetIds": [
+        "lan-1"
+      ]
+    },
+    {
+      "id": "reserved-rj45",
+      "label": "Reserved network socket",
+      "detail": "Unlabelled RJ45",
+      "description": "No LAN 2 function specified in this revision.",
+      "targetIds": [
+        "reserved-rj45-1"
+      ]
+    },
+    {
+      "id": "bus-one",
+      "label": "CAN communication bus 1",
+      "detail": "26-29 / C-BUS 1",
+      "description": "Screw terminals and two modular sockets for the same CAN bus.",
+      "targetIds": [
+        "bus-one-1",
+        "bus-one-2",
+        "bus-one-3"
+      ]
+    },
+    {
+      "id": "bus-two",
+      "label": "CAN communication bus 2",
+      "detail": "30-33 / C-BUS 2",
+      "description": "Screw terminals and two modular sockets for the second CAN bus.",
+      "targetIds": [
+        "bus-two-1",
+        "bus-two-2",
+        "bus-two-3"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "multigate3-source-frame-1",
+    "items": [
+      {
+        "id": "supply",
+        "targetIds": [
+          "supply-1"
+        ]
+      },
+      {
+        "id": "day-input",
+        "targetIds": [
+          "day-input-1"
+        ]
+      },
+      {
+        "id": "alarm-one",
+        "targetIds": [
+          "alarm-one-1"
+        ]
+      },
+      {
+        "id": "output-four",
+        "targetIds": [
+          "output-four-1"
+        ]
+      },
+      {
+        "id": "alarm-two",
+        "targetIds": [
+          "alarm-two-1"
+        ]
+      },
+      {
+        "id": "service-input",
+        "targetIds": [
+          "service-input-1"
+        ]
+      },
+      {
+        "id": "unused-terminal",
+        "targetIds": [
+          "unused-terminal-1"
+        ]
+      },
+      {
+        "id": "alarm-three",
+        "targetIds": [
+          "alarm-three-1"
+        ]
+      },
+      {
+        "id": "rs485",
+        "targetIds": [
+          "rs485-1"
+        ]
+      },
+      {
+        "id": "usb-device",
+        "targetIds": [
+          "usb-device-1"
+        ]
+      },
+      {
+        "id": "usb-host",
+        "targetIds": [
+          "usb-host-1"
+        ]
+      },
+      {
+        "id": "lan",
+        "targetIds": [
+          "lan-1"
+        ]
+      },
+      {
+        "id": "reserved-rj45",
+        "targetIds": [
+          "reserved-rj45-1"
+        ]
+      },
+      {
+        "id": "bus-one",
+        "targetIds": [
+          "bus-one-1",
+          "bus-one-2",
+          "bus-one-3"
+        ]
+      },
+      {
+        "id": "bus-two",
+        "targetIds": [
+          "bus-two-1",
+          "bus-two-2",
+          "bus-two-3"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "supply-1",
+        "region": {
+          "center": [
+            -0.06160492546815077,
+            -0.0347829002643237,
+            0.01005594051629316
+          ],
+          "size": [
+            0.009643950039090129,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "day-input-1",
+        "region": {
+          "center": [
+            -0.09700020073712806,
+            -0.0347829002643237,
+            0.01005594051629305
+          ],
+          "size": [
+            0.009399000037228693,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "alarm-one-1",
+        "region": {
+          "center": [
+            -0.08438527564126418,
+            -0.0347829002643237,
+            0.008796612183588015
+          ],
+          "size": [
+            0.014542950076318808,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "output-four-1",
+        "region": {
+          "center": [
+            -0.0717703505454003,
+            -0.0347829002643237,
+            0.01005594051629305
+          ],
+          "size": [
+            0.00939900003722868,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "alarm-two-1",
+        "region": {
+          "center": [
+            -0.04690792535646471,
+            -0.0347829002643237,
+            0.010055940516293271
+          ],
+          "size": [
+            0.014542950076318829,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "service-input-1",
+        "region": {
+          "center": [
+            -0.09663277573433592,
+            0.040661700308998114,
+            0.01005594051629316
+          ],
+          "size": [
+            0.009643950039090129,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "unused-terminal-1",
+        "region": {
+          "center": [
+            -0.08891685067570071,
+            0.040661700308998114,
+            0.01005594051629316
+          ],
+          "size": [
+            0.0045,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "alarm-three-1",
+        "region": {
+          "center": [
+            -0.0788739005993819,
+            0.040661700308998114,
+            0.01005594051629305
+          ],
+          "size": [
+            0.014787900078180243,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "rs485-1",
+        "region": {
+          "center": [
+            -0.04666297535460327,
+            0.040661700308998114,
+            0.01005594051629305
+          ],
+          "size": [
+            0.014542950076318829,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "usb-device-1",
+        "region": {
+          "center": [
+            -0.02694450020475779,
+            0.040661700308998114,
+            -0.0029453412517905235
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "usb-host-1",
+        "region": {
+          "center": [
+            -0.008573250065150195,
+            0.040661700308998114,
+            -0.0050385483428835864
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "lan-1",
+        "region": {
+          "center": [
+            -0.0009798000074457414,
+            -0.0347829002643237,
+            -0.009762199387076398
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "reserved-rj45-1",
+        "region": {
+          "center": [
+            0.014697000111686079,
+            -0.0347829002643237,
+            -0.009762199387076398
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-one-1",
+        "region": {
+          "center": [
+            0.04935742537507905,
+            -0.03527280026804657,
+            0.010354969568550587
+          ],
+          "size": [
+            0.019931850117270358,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-one-2",
+        "region": {
+          "center": [
+            0.06834105051934022,
+            -0.035027850266185136,
+            -0.010336639613986287
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-one-3",
+        "region": {
+          "center": [
+            0.0845077506421949,
+            -0.035027850266185136,
+            -0.010336639613986065
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-two-1",
+        "region": {
+          "center": [
+            0.04947990037600976,
+            0.040661700308998114,
+            0.010354969568550698
+          ],
+          "size": [
+            0.019686900115408936,
+            0.006,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-two-2",
+        "region": {
+          "center": [
+            0.06858600052120167,
+            0.040661700308998114,
+            -0.010377201340282916
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      },
+      {
+        "id": "bus-two-3",
+        "region": {
+          "center": [
+            0.0845077506421949,
+            0.040661700308998114,
+            -0.01034671161117523
+          ],
+          "size": [
+            0.01,
+            0.008,
+            0.0006
+          ]
+        }
+      }
+    ]
+  },
+  "source": {
+    "url": "https://infocenter.wurm.de/Content/Download/36180",
+    "label": "Manufacturer connection diagram (PDF)"
+  },
+  "provenance": {
+    "document": "MULTIGATE3-SL V1.1.2, 2023-01, pp.3-4; same connector arrangement and METEOLINK fascia as model",
+    "pages": [
+      3,
+      4
+    ],
+    "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5",
+    "lowSha256": "e286a2f2aa8d3a2b01bb3c81257a3ece7af4efb68de2cee71d47b0d8239d2029",
+    "measurementFile": "tooling/asset-pipeline/inspection/wurm-measurements.json",
+    "coverage": "Connector positions checked against the actual canonical model. Buttons, address selectors, termination switches and LEDs are not connections. Regions follow the displayed terminal groups; electrical installation requires the manufacturer instructions."
+  }
+}

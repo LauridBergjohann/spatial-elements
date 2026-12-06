@@ -1,0 +1,1204 @@
+[
+  {
+    "id": "wurm-asv101",
+    "section": "Connections",
+    "source": "Reviewed imported brand-examples canonical pair",
+    "frame": {
+      "status": "verified-canonical-frame",
+      "revision": "asv101-metres-front-1",
+      "sourceUrl": "/assets/showcase/wurm-asv101/wurm-asv101-high.glb",
+      "low": {
+        "url": "/assets/showcase/wurm-asv101/wurm-asv101-low.glb",
+        "format": "glb",
+        "revision": "4cc9a7160682bf6cc59cbb0a736534ca872e43a633d9a03cd2398fad28f38eae",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/wurm-asv101/wurm-asv101-high.glb",
+        "format": "glb",
+        "revision": "867b688080209a3042959a6869f8eb082e19f75236696ac092656b9cb88ae1cd",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.0000010532499290991093,
+        0.003000000387430188,
+        -0.029481330178678027,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.026651053631212562,
+          -0.04814999923110008,
+          -0.029481329955160625
+        ],
+        "max": [
+          0.026651053631212562,
+          0.04814999923110008,
+          0.029481329955160625
+        ]
+      }
+    },
+    "review": "Existing verified pilot: 3 items / 4 terminal regions; complete remaining documented terminals. Preserve current coordinates.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "wurm-atv230",
+    "section": "Connections",
+    "source": "Reviewed imported brand-examples canonical pair",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "atv230-source-frame-1",
+      "sourceUrl": "/assets/showcase/wurm-atv230/wurm-atv230-high.glb",
+      "low": {
+        "url": "/assets/showcase/wurm-atv230/wurm-atv230-low.glb",
+        "format": "glb",
+        "revision": "f97f84e505a52eca446ef3bfff0372c95b7c2252ee8fb2a53b377ada06b87751",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/wurm-atv230/wurm-atv230-high.glb",
+        "format": "glb",
+        "revision": "8bc0871dfb04587e88821404bb689b09bef68f462a633b0b0ef4ae287519ad91",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1.3038516044963644e-7,
+        0.0024999976158140355,
+        -0.028774740472435875,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.0263498704880476,
+          -0.04734999686479569,
+          -0.028774740174412818
+        ],
+        "max": [
+          0.0263498704880476,
+          0.04734999686479569,
+          0.028774740174412814
+        ]
+      }
+    },
+    "review": "Own terminal layout needs visual comparison against matching revision PDF; no pin mapping inferred from text order.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "wurm-fkl003",
+    "section": "Connections",
+    "source": "Reviewed imported brand-examples canonical pair",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "fkl003-source-frame-1",
+      "sourceUrl": "/assets/showcase/wurm-fkl003/wurm-fkl003-high.glb",
+      "low": {
+        "url": "/assets/showcase/wurm-fkl003/wurm-fkl003-low.glb",
+        "format": "glb",
+        "revision": "5b26c2d52905f55ea811d1651a35cbf12b2b00b75b8590ec3504944e79405628",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/wurm-fkl003/wurm-fkl003-high.glb",
+        "format": "glb",
+        "revision": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        3.838249995613552e-10,
+        0.0018243079734142145,
+        -0.029383951349183916,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.053075000643730164,
+          -0.04832569137215614,
+          -0.02948395092971623
+        ],
+        "max": [
+          0.053075000643730164,
+          0.04832569137215614,
+          0.02948395092971623
+        ]
+      }
+    },
+    "review": "Own terminal layout needs visual comparison against matching revision PDF; no pin mapping inferred from text order.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "wurm-fkp003",
+    "section": "Connections",
+    "source": "Reviewed imported brand-examples canonical pair",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "fkp003-source-frame-1",
+      "sourceUrl": "/assets/showcase/wurm-fkp003/wurm-fkp003-high.glb",
+      "low": {
+        "url": "/assets/showcase/wurm-fkp003/wurm-fkp003-low.glb",
+        "format": "glb",
+        "revision": "ced0f5af62fb000f85c649e0a9adecf6b29a062bcf655148af2be75d479cddb1",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/wurm-fkp003/wurm-fkp003-high.glb",
+        "format": "glb",
+        "revision": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.0014416538178920746,
+        -0.029949050571303815,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.053199999034404755,
+          -0.04664376378059387,
+          -0.03084905055584386
+        ],
+        "max": [
+          0.053199999034404755,
+          0.04664376378059387,
+          0.03084905055584386
+        ]
+      }
+    },
+    "review": "Own terminal layout needs visual comparison against matching revision PDF; no pin mapping inferred from text order.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "wurm-multigate3",
+    "section": "Connections",
+    "source": "Reviewed imported brand-examples canonical pair",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "multigate3-source-frame-1",
+      "sourceUrl": "/assets/showcase/wurm-multigate3/wurm-multigate3-high.glb",
+      "low": {
+        "url": "/assets/showcase/wurm-multigate3/wurm-multigate3-low.glb",
+        "format": "glb",
+        "revision": "e286a2f2aa8d3a2b01bb3c81257a3ece7af4efb68de2cee71d47b0d8239d2029",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/wurm-multigate3/wurm-multigate3-high.glb",
+        "format": "glb",
+        "revision": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -1.0980315129360818e-9,
+        0.0028145467806607524,
+        -0.030875071256949944,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.10650000080931932,
+          -0.048319264547899365,
+          -0.031125071458518505
+        ],
+        "max": [
+          0.10650000080931932,
+          0.048319264547899365,
+          0.031125071458518505
+        ]
+      }
+    },
+    "review": "Own terminal layout needs visual comparison against matching revision PDF; no pin mapping inferred from text order.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "brick-police-micro",
+    "section": "Parts list",
+    "source": "tooling/asset-pipeline/bricks/models/Police Car Micro.ldr",
+    "frame": {
+      "low": {
+        "url": "/assets/playground/brick-police-micro-low.glb",
+        "format": "glb",
+        "revision": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
+          "transferBytes": 451304,
+          "triangleCount": 87479,
+          "vertexCount": 100572,
+          "drawCalls": 52,
+          "materialCount": 16,
+          "decodedGeometryBytes": 3743178,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189427495002747,
+              0.000018999999156221747,
+              -0.05647357180714607
+            ],
+            "max": [
+              0.02418014407157898,
+              0.06676417589187622,
+              0.05595800280570984
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-police-micro-high.glb",
+        "format": "glb",
+        "revision": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
+          "transferBytes": 990028,
+          "triangleCount": 219307,
+          "vertexCount": 210841,
+          "drawCalls": 52,
+          "materialCount": 16,
+          "decodedGeometryBytes": 8062754,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189427495002747,
+              0.000018999999156221747,
+              -0.05647357180714607
+            ],
+            "max": [
+              0.02418014407157898,
+              0.06676417589187622,
+              0.05595800280570984
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.024200301600000012,
+          0,
+          -0.056493555429695655
+        ],
+        "max": [
+          0.024200301600000012,
+          0.06678404762939452,
+          0.056493555429695655
+        ]
+      },
+      "revision": "e6d63d3c0c5ff59fd0c13766f93f22a714ceef0dc4e0b0bcdeb8f00e0f21dfab",
+      "status": "provisional-shared-frame"
+    },
+    "review": "Original MPD and pinned LDraw library available. Recursively count instantiated real parts; match per-occurrence groups before bevel/batching.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "brick-police-medi",
+    "section": "Parts list",
+    "source": "tooling/asset-pipeline/bricks/models/Police Car Medi.ldr",
+    "frame": {
+      "low": {
+        "url": "/assets/playground/brick-police-medi-low.glb",
+        "format": "glb",
+        "revision": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
+          "transferBytes": 630684,
+          "triangleCount": 123893,
+          "vertexCount": 143724,
+          "drawCalls": 72,
+          "materialCount": 20,
+          "decodedGeometryBytes": 5342526,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189481511712074,
+              0.000018999999156221747,
+              -0.06797999888658524
+            ],
+            "max": [
+              0.024180172011256218,
+              0.07483711838722229,
+              0.06797999888658524
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-police-medi-high.glb",
+        "format": "glb",
+        "revision": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
+          "transferBytes": 1361808,
+          "triangleCount": 299812,
+          "vertexCount": 302004,
+          "drawCalls": 72,
+          "materialCount": 20,
+          "decodedGeometryBytes": 11463000,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189481511712074,
+              0.000018999999156221747,
+              -0.06797999888658524
+            ],
+            "max": [
+              0.024180172011256218,
+              0.07483711838722229,
+              0.06797999888658524
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.02420029120000003,
+          0,
+          -0.068000158400004
+        ],
+        "max": [
+          0.02420029120000003,
+          0.07485694362941453,
+          0.068000158400004
+        ]
+      },
+      "revision": "d3613f9515dffd7a2492dfb647dbd4e60a6cdada9c1309338ebe4d455831fee6",
+      "status": "provisional-shared-frame"
+    },
+    "review": "Original MPD and pinned LDraw library available. Recursively count instantiated real parts; match per-occurrence groups before bevel/batching.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "brick-police-maxi",
+    "section": "Parts list",
+    "source": "tooling/asset-pipeline/bricks/models/Police Car Maxi.ldr",
+    "frame": {
+      "low": {
+        "url": "/assets/playground/brick-police-maxi-low.glb",
+        "format": "glb",
+        "revision": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
+          "transferBytes": 955608,
+          "triangleCount": 199553,
+          "vertexCount": 234396,
+          "drawCalls": 98,
+          "materialCount": 20,
+          "decodedGeometryBytes": 8697990,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.03181999921798706,
+              0.000019999999494757503,
+              -0.0847800001502037
+            ],
+            "max": [
+              0.031819574534893036,
+              0.08531907200813293,
+              0.0847800001502037
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-police-maxi-high.glb",
+        "format": "glb",
+        "revision": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
+          "transferBytes": 2045636,
+          "triangleCount": 444461,
+          "vertexCount": 502266,
+          "drawCalls": 98,
+          "materialCount": 20,
+          "decodedGeometryBytes": 18739278,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.03181999921798706,
+              0.000019999999494757503,
+              -0.0847800001502037
+            ],
+            "max": [
+              0.031819574534893036,
+              0.08531907200813293,
+              0.0847800001502037
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.031839753752586374,
+          0,
+          -0.084799992
+        ],
+        "max": [
+          0.031839753752586374,
+          0.08533926720002341,
+          0.084799992
+        ]
+      },
+      "revision": "4358261c3cac5540a399c6be5743234a9c58d01499300dab37d6fb28fff6bc82",
+      "status": "provisional-shared-frame"
+    },
+    "review": "Original MPD and pinned LDraw library available. Recursively count instantiated real parts; match per-occurrence groups before bevel/batching.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "tool-check-plus",
+    "section": "Set contents",
+    "source": "wera toolcheck plus/tool-check-plus.glb",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "tool-check-plus-source-frame-2",
+      "sourceUrl": "/assets/showcase/tool-check-plus/tool-check-plus-high.glb",
+      "low": {
+        "url": "/assets/showcase/tool-check-plus/tool-check-plus-low.glb",
+        "format": "glb",
+        "revision": "a85255f381e706fa42caaa6a94eef2e6e7c6972e4a85e57001c43ddcd7106a82",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/tool-check-plus/tool-check-plus-high.glb",
+        "format": "glb",
+        "revision": "cdd8508fb4091e617db01ce61bb717dd7a916381fbd4528c9ab8b26c41385b36",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.0000012218952178955078,
+        0.000011460855603218079,
+        0.0000017136335372924805,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.311073899269104,
+          -0.0379341971129179,
+          -0.16030116379261017
+        ],
+        "max": [
+          0.311073899269104,
+          0.0379341971129179,
+          0.16030116379261017
+        ]
+      }
+    },
+    "sourceMeshNodes": [
+      "Cube.004",
+      "Cube.005",
+      "SF1218_StoffMain.002",
+      "SF1218_KlettWeich.003",
+      "SF1218_Raender.003",
+      "SF1218_StoffMain.006",
+      "SF1218_StoffMain.007",
+      "SF1218_StoffMain.004",
+      "SF1665_Gruen.004",
+      "SF1218_StoffMain.005",
+      "SF1218_StoffMain.008",
+      "SF1218_StoffMain.011",
+      "SF1218_StoffMain.012",
+      "SF1665_Gruen.005",
+      "SF1218_StoffMain.013",
+      "SF1218_StoffMain.014",
+      "SF1218_StoffMain.015",
+      "SF1665_Gruen.006",
+      "SF1665_Gruen.007",
+      "SF1665_Gruen.008",
+      "SF1218_StoffMain.016",
+      "SF1665_Gruen.009",
+      "SF1665_Gruen.010",
+      "SF1218_StoffMain.017",
+      "SF_1685",
+      "schluessel_low"
+    ],
+    "review": "Confirmed mismatch: source and runtime show a large textile service kit, NOT either Tool-Check Plus generation. Do not assign the 39-piece Tool-Check inventory. Exact kit variant still under review.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "kraftform-xxl",
+    "section": "Set contents",
+    "source": "wera kraftform xxl/kraftform-xxl.glb",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "kraftform-xxl-source-frame-2",
+      "sourceUrl": "/assets/showcase/kraftform-xxl/kraftform-xxl-high.glb",
+      "low": {
+        "url": "/assets/showcase/kraftform-xxl/kraftform-xxl-low.glb",
+        "format": "glb",
+        "revision": "b8c9f73e2cb5b16107e2f1289c07b393beb4b2429a4e3dfaa2b9fa4c93516c5c",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/kraftform-xxl/kraftform-xxl-high.glb",
+        "format": "glb",
+        "revision": "a39386b07dd016c5a897c91f496b06f3369b37ab48a5ba342b293534f0097c65",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.004593908786773682,
+        -0.005436129868030548,
+        0.0011008009314537048,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.13318052887916565,
+          -0.12612011283636093,
+          -0.10233718156814575
+        ],
+        "max": [
+          0.13318052887916565,
+          0.12612011283636093,
+          0.10233718156814575
+        ]
+      }
+    },
+    "sourceMeshNodes": [
+      "15_green.001",
+      "1_green.001",
+      "20_green.001",
+      "25_green.001",
+      "2_rot_green.001",
+      "2_white_green.001",
+      "3_5_red.001",
+      "4_0_Green.001",
+      "Halterung_bearbeitet.002",
+      "Halterung_bearbeitet.003",
+      "SF_10204_000_0000940_160i_.001",
+      "Streben.001",
+      "Streben02.001",
+      "yellow_big.001",
+      "yellow_small.001",
+      "SF_10204_000_0000941_coper.001",
+      "SF_10204_000_0000941_Goldmetal.001",
+      "SF_10204_000_0000941_Metal.001",
+      "SF_10204_000_0000941_plastic_.000",
+      "SF_10204_000_0000941_plastic_.001",
+      "SF_10204_000_0000941_resister.001",
+      "SF_10204_000_0000941_Spring.001"
+    ],
+    "review": "12 tools visible with two racks. Source has complete per-screwdriver multimat nodes; voltage tester spans seven nodes. Match markings to manufacturer list.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "kraftform-kompakt",
+    "section": "Set contents",
+    "source": "wera kraftform kompakt/kraftform-kompakt.glb",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "kraftform-kompakt-source-frame-2",
+      "sourceUrl": "/assets/showcase/kraftform-kompakt/kraftform-kompakt-high.glb",
+      "low": {
+        "url": "/assets/showcase/kraftform-kompakt/kraftform-kompakt-low.glb",
+        "format": "glb",
+        "revision": "a322e40627a1ce2527f2bb0c5f2ffc4b8729b5a7194e720cbcb1d2feb116a9a9",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/kraftform-kompakt/kraftform-kompakt-high.glb",
+        "format": "glb",
+        "revision": "96a7ebac643fd7258505809c5d1d0a26f0e575e93cdce44d34be3b11701af3e0",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        -0.0006481558084487915,
+        -0.025670237868325785,
+        -0.00019793212413787842,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.19487187266349792,
+          -0.024831660062773153,
+          -0.15081246197223663
+        ],
+        "max": [
+          0.19487187266349792,
+          0.024831660062773153,
+          0.15081246197223663
+        ]
+      }
+    },
+    "sourceMeshNodes": [
+      "SF_10204_000_0001036_Knarre",
+      "SF_10204_000_0001040_10_",
+      "SF_10204_000_0001040_11",
+      "SF_10204_000_0001040_12",
+      "SF_10204_000_0001040_13",
+      "SF_10204_000_0001040_5",
+      "SF_10204_000_0001040_6",
+      "SF_10204_000_0001040_7",
+      "SF_10204_000_0001040_8",
+      "SF_10204_000_0001040_graymetal1",
+      "SF_10204_000_0001040_graymetal2",
+      "SF_10204_000_0001040_graymetal3",
+      "SF_10204_000_0001040_graymetal4",
+      "SF_10204_000_0001040_graymetal5",
+      "SF_10204_000_0001040_graymetal6",
+      "SF_10204_000_0001040_graymetal7",
+      "SF_10204_000_0001040_graymetal8",
+      "SF_10204_000_0001040_ph2",
+      "SF_10204_000_0001040_redhandle",
+      "SF_10204_000_0001040_ring",
+      "SF_10204_000_0001040_sa",
+      "SF_10204_000_0001040_Schraubkralle",
+      "SF_10204_000_0001040_Verbindungsteil_8784_A1",
+      "SF_10204_000_0000941_coper",
+      "SF_10204_000_0000941_Goldmetal",
+      "SF_10204_000_0000941_Metal",
+      "SF_10204_000_0000941_plastic_inner",
+      "SF_10204_000_0000941_plastic_outer",
+      "SF_10204_000_0000941_resister",
+      "SF_10204_000_0000941_Spring"
+    ],
+    "review": "W1-type open maintenance case; many independent socket/tool nodes, but VDE blades and textile case merged in one multimat node. Split actual source surfaces before any selection mapping.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "winkelschluessel",
+    "section": "Set contents",
+    "source": "wera winkelschlüssel/winkelschluessel.glb",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "winkelschluessel-source-frame-2",
+      "sourceUrl": "/assets/showcase/winkelschluessel/winkelschluessel-high.glb",
+      "low": {
+        "url": "/assets/showcase/winkelschluessel/winkelschluessel-low.glb",
+        "format": "glb",
+        "revision": "6df0676af1261910451e34b6bcca53789511a6cfb7431fca9e64a09124ece730",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/winkelschluessel/winkelschluessel-high.glb",
+        "format": "glb",
+        "revision": "126c6e284293bc5d7bbe6c030e87cf1b1239e81208561393e4071785e5cbee9c",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.0009121433831751347,
+        -0.06684592989489466,
+        -0.00001670124816952577,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.04365226021036506,
+          -0.06684583595941439,
+          -0.01473587458459221
+        ],
+        "max": [
+          0.04365226021036506,
+          0.0668458359594144,
+          0.01473587458459221
+        ]
+      }
+    },
+    "sourceMeshNodes": [
+      "green",
+      "darkPlastic2",
+      "metal",
+      "hex2",
+      "logo",
+      "hex2_5",
+      "hex10",
+      "hex3",
+      "hex4",
+      "hex5",
+      "hex6",
+      "hex8",
+      "darkPlastic",
+      "hex1_5"
+    ],
+    "review": "Nine labelled metric keys plus clip. Shared metal node contains several keys; material-only mapping is insufficient.",
+    "status": "inventory-before-preparation"
+  },
+  {
+    "id": "kraftform-kompakt-20",
+    "section": "Set contents",
+    "source": "wera kraftform kompakt 20/kraftform-kompakt-20.glb",
+    "frame": {
+      "status": "provisional-shared-frame",
+      "revision": "kraftform-kompakt-20-source-frame-2",
+      "sourceUrl": "/assets/showcase/kraftform-kompakt-20/kraftform-kompakt-20-high.glb",
+      "low": {
+        "url": "/assets/showcase/kraftform-kompakt-20/kraftform-kompakt-20-low.glb",
+        "format": "glb",
+        "revision": "117bb6f3e1292fd4593b118a171a6c09f1616d47ffabc8f5a1899c23688c5f09",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/kraftform-kompakt-20/kraftform-kompakt-20-high.glb",
+        "format": "glb",
+        "revision": "6717ca087d9e99c88db76af6112f0d6ab8d7fdc4715cade84ff1cb1946e3976d",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0.00042073462158073727,
+        -0.015750012294150316,
+        -0.000018013641238212585,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.1075824451533115,
+          -0.019036666028382,
+          -0.019097791984677315
+        ],
+        "max": [
+          0.1075824451533115,
+          0.019036666028382,
+          0.019097791984677315
+        ]
+      }
+    },
+    "sourceMeshNodes": [
+      "Mesh_004_0",
+      "Mesh_004_1",
+      "okSF_10204_000_0001031_Metal001",
+      "okSF_10204_000_0001031_Metal002",
+      "Mesh_003_0",
+      "Mesh_003_1",
+      "Mesh_005_0",
+      "Mesh_005_1",
+      "Mesh_005_2",
+      "Mesh_005_3",
+      "Mesh_005_4",
+      "Mesh_005_5",
+      "SF_10204_000_0001031_Gray",
+      "SF_10204_000_0001031_greenplastic",
+      "SF_10204_000_0001031_press",
+      "Triangel",
+      "Triangel.001"
+    ],
+    "review": "Open bit magazine with six bits, telescopic holder and handle. Source is grouped by material; pouch absent in runtime/source geometry.",
+    "status": "inventory-before-preparation"
+  }
+]

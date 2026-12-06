@@ -1,0 +1,948 @@
+{
+  "id": "tool-check-plus",
+  "title": "Set contents",
+  "anchor": "set-contents",
+  "view": {
+    "azimuth": 0,
+    "elevation": 75,
+    "zoom": 1.05
+  },
+  "introduction": "This supplied model shows a textile service set, not the compact Tool-Check Plus. Explore its actual tools below. The exact set variant and unlabelled sizes remain unverified.",
+  "rows": [
+    {
+      "id": "ratchet",
+      "label": "Zyklop ratchet",
+      "detail": "Left-hand tool",
+      "description": "Ratchet head, shaft and complete grip; textile retaining strap excluded.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:ratchet"
+      ]
+    },
+    {
+      "id": "bit-holder",
+      "label": "Kraftform bit holder",
+      "detail": "Lower right",
+      "description": "Handle and Rapidaptor holder assembly; retaining strap excluded.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:bit-holder"
+      ]
+    },
+    {
+      "id": "adaptor",
+      "label": "Square-drive adaptor",
+      "detail": "Top of socket column",
+      "description": "Exact set variant and tool size remain unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:adaptor"
+      ]
+    },
+    {
+      "id": "wrench-1",
+      "label": "Joker combination wrench",
+      "detail": "Wrench 1 of 5 · left to right",
+      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:wrench-1"
+      ]
+    },
+    {
+      "id": "wrench-2",
+      "label": "Joker combination wrench",
+      "detail": "Wrench 2 of 5 · left to right",
+      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:wrench-2"
+      ]
+    },
+    {
+      "id": "wrench-3",
+      "label": "Joker combination wrench",
+      "detail": "Wrench 3 of 5 · left to right",
+      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:wrench-3"
+      ]
+    },
+    {
+      "id": "wrench-4",
+      "label": "Joker combination wrench",
+      "detail": "Wrench 4 of 5 · left to right",
+      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:wrench-4"
+      ]
+    },
+    {
+      "id": "wrench-5",
+      "label": "Joker combination wrench",
+      "detail": "Wrench 5 of 5 · left to right",
+      "description": "One complete wrench, including its partially concealed ring end. Mesh pocket excluded; size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:wrench-5"
+      ]
+    },
+    {
+      "id": "micro-1",
+      "label": "Precision screwdriver",
+      "detail": "Upper tool · red cap ring",
+      "description": "Exact set variant and tool size remain unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:micro-1"
+      ]
+    },
+    {
+      "id": "micro-2",
+      "label": "Precision screwdriver",
+      "detail": "Lower tool · yellow cap ring",
+      "description": "Exact set variant and tool size remain unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:micro-2"
+      ]
+    },
+    {
+      "id": "blade-1",
+      "label": "Insulated interchangeable blade",
+      "detail": "Blade 1 of 3 · overlapping bank",
+      "description": "Three separate blades are present in the source; two are concealed behind the front blade in the initial view. Profiles not all legible.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:blade-1"
+      ]
+    },
+    {
+      "id": "blade-2",
+      "label": "Insulated interchangeable blade",
+      "detail": "Blade 2 of 3 · overlapping bank",
+      "description": "Three separate blades are present in the source; two are concealed behind the front blade in the initial view. Profiles not all legible.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:blade-2"
+      ]
+    },
+    {
+      "id": "blade-3",
+      "label": "Insulated interchangeable blade",
+      "detail": "Blade 3 of 3 · overlapping bank",
+      "description": "Three separate blades are present in the source; two are concealed behind the front blade in the initial view. Profiles not all legible.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:blade-3"
+      ]
+    },
+    {
+      "id": "vde-handle",
+      "label": "Insulated blade holder",
+      "detail": "Red and yellow grip",
+      "description": "Exact set variant and tool size remain unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:vde-handle"
+      ]
+    },
+    {
+      "id": "key-1",
+      "label": "Hex L-key",
+      "detail": "Key 1 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-1"
+      ]
+    },
+    {
+      "id": "key-2",
+      "label": "Hex L-key",
+      "detail": "Key 2 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-2"
+      ]
+    },
+    {
+      "id": "key-3",
+      "label": "Hex L-key",
+      "detail": "Key 3 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-3"
+      ]
+    },
+    {
+      "id": "key-4",
+      "label": "Hex L-key",
+      "detail": "Key 4 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-4"
+      ]
+    },
+    {
+      "id": "key-5",
+      "label": "Hex L-key",
+      "detail": "Key 5 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-5"
+      ]
+    },
+    {
+      "id": "key-6",
+      "label": "Hex L-key",
+      "detail": "Key 6 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-6"
+      ]
+    },
+    {
+      "id": "key-7",
+      "label": "Hex L-key",
+      "detail": "Key 7 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-7"
+      ]
+    },
+    {
+      "id": "key-8",
+      "label": "Hex L-key",
+      "detail": "Key 8 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-8"
+      ]
+    },
+    {
+      "id": "key-9",
+      "label": "Hex L-key",
+      "detail": "Key 9 of 9 · shortest to longest",
+      "description": "Individual metal key and its marking. Storage loop excluded; exact size not asserted.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:key-9"
+      ]
+    },
+    {
+      "id": "long-bit-1",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 1 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-1"
+      ]
+    },
+    {
+      "id": "long-bit-2",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 2 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-2"
+      ]
+    },
+    {
+      "id": "long-bit-3",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 3 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-3"
+      ]
+    },
+    {
+      "id": "long-bit-4",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 4 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-4"
+      ]
+    },
+    {
+      "id": "long-bit-5",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 5 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-5"
+      ]
+    },
+    {
+      "id": "long-bit-6",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 6 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-6"
+      ]
+    },
+    {
+      "id": "long-bit-7",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 7 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-7"
+      ]
+    },
+    {
+      "id": "long-bit-8",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 8 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-8"
+      ]
+    },
+    {
+      "id": "long-bit-9",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 9 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-9"
+      ]
+    },
+    {
+      "id": "long-bit-10",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 10 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-10"
+      ]
+    },
+    {
+      "id": "long-bit-11",
+      "label": "Long screwdriver bit",
+      "detail": "Slot 11 of 11 · top to bottom",
+      "description": "Actual separate bit geometry. Profile and nominal size have not been verified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:long-bit-11"
+      ]
+    },
+    {
+      "id": "socket-1",
+      "label": "Hex socket",
+      "detail": "Socket 1 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-1"
+      ]
+    },
+    {
+      "id": "socket-2",
+      "label": "Hex socket",
+      "detail": "Socket 2 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-2"
+      ]
+    },
+    {
+      "id": "socket-3",
+      "label": "Hex socket",
+      "detail": "Socket 3 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-3"
+      ]
+    },
+    {
+      "id": "socket-4",
+      "label": "Hex socket",
+      "detail": "Socket 4 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-4"
+      ]
+    },
+    {
+      "id": "socket-5",
+      "label": "Hex socket",
+      "detail": "Socket 5 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-5"
+      ]
+    },
+    {
+      "id": "socket-6",
+      "label": "Hex socket",
+      "detail": "Socket 6 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-6"
+      ]
+    },
+    {
+      "id": "socket-7",
+      "label": "Hex socket",
+      "detail": "Socket 7 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-7"
+      ]
+    },
+    {
+      "id": "socket-8",
+      "label": "Hex socket",
+      "detail": "Socket 8 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-8"
+      ]
+    },
+    {
+      "id": "socket-9",
+      "label": "Hex socket",
+      "detail": "Socket 9 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-9"
+      ]
+    },
+    {
+      "id": "socket-10",
+      "label": "Hex socket",
+      "detail": "Socket 10 of 10 · top to bottom",
+      "description": "Socket body, colour ring and marking; plastic mounting post excluded. Nominal size unverified.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:socket-10"
+      ]
+    },
+    {
+      "id": "case",
+      "label": "Textile storage case",
+      "detail": "With pockets, straps and mounting posts",
+      "description": "Storage components remain separate from the tools.",
+      "quantity": 1,
+      "targetIds": [
+        "tool-check-plus:case"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "tool-check-plus-source-frame-2",
+    "geometry": {
+      "url": "/assets/inspection/tool-check-plus.bin",
+      "sha256": "a4e603eafb9d7454e91c34bb9cec38f48d9980589b23a99a42888f2ae5571d64"
+    },
+    "targets": [
+      {
+        "id": "tool-check-plus:ratchet",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:bit-holder",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:adaptor",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:wrench-1",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:wrench-2",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:wrench-3",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:wrench-4",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:wrench-5",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:micro-1",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:micro-2",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:blade-1",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:blade-2",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:blade-3",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:vde-handle",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-1",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-2",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-3",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-4",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-5",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-6",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-7",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-8",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:key-9",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-1",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-2",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-3",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-4",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-5",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-6",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-7",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-8",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-9",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-10",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:long-bit-11",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-1",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-2",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-3",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-4",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-5",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-6",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-7",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-8",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-9",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:socket-10",
+        "surface": true
+      },
+      {
+        "id": "tool-check-plus:case",
+        "surface": true
+      }
+    ],
+    "items": [
+      {
+        "id": "ratchet",
+        "targetIds": [
+          "tool-check-plus:ratchet"
+        ]
+      },
+      {
+        "id": "bit-holder",
+        "targetIds": [
+          "tool-check-plus:bit-holder"
+        ]
+      },
+      {
+        "id": "adaptor",
+        "targetIds": [
+          "tool-check-plus:adaptor"
+        ]
+      },
+      {
+        "id": "wrench-1",
+        "targetIds": [
+          "tool-check-plus:wrench-1"
+        ]
+      },
+      {
+        "id": "wrench-2",
+        "targetIds": [
+          "tool-check-plus:wrench-2"
+        ]
+      },
+      {
+        "id": "wrench-3",
+        "targetIds": [
+          "tool-check-plus:wrench-3"
+        ]
+      },
+      {
+        "id": "wrench-4",
+        "targetIds": [
+          "tool-check-plus:wrench-4"
+        ]
+      },
+      {
+        "id": "wrench-5",
+        "targetIds": [
+          "tool-check-plus:wrench-5"
+        ]
+      },
+      {
+        "id": "micro-1",
+        "targetIds": [
+          "tool-check-plus:micro-1"
+        ]
+      },
+      {
+        "id": "micro-2",
+        "targetIds": [
+          "tool-check-plus:micro-2"
+        ]
+      },
+      {
+        "id": "blade-1",
+        "targetIds": [
+          "tool-check-plus:blade-1"
+        ]
+      },
+      {
+        "id": "blade-2",
+        "targetIds": [
+          "tool-check-plus:blade-2"
+        ]
+      },
+      {
+        "id": "blade-3",
+        "targetIds": [
+          "tool-check-plus:blade-3"
+        ]
+      },
+      {
+        "id": "vde-handle",
+        "targetIds": [
+          "tool-check-plus:vde-handle"
+        ]
+      },
+      {
+        "id": "key-1",
+        "targetIds": [
+          "tool-check-plus:key-1"
+        ]
+      },
+      {
+        "id": "key-2",
+        "targetIds": [
+          "tool-check-plus:key-2"
+        ]
+      },
+      {
+        "id": "key-3",
+        "targetIds": [
+          "tool-check-plus:key-3"
+        ]
+      },
+      {
+        "id": "key-4",
+        "targetIds": [
+          "tool-check-plus:key-4"
+        ]
+      },
+      {
+        "id": "key-5",
+        "targetIds": [
+          "tool-check-plus:key-5"
+        ]
+      },
+      {
+        "id": "key-6",
+        "targetIds": [
+          "tool-check-plus:key-6"
+        ]
+      },
+      {
+        "id": "key-7",
+        "targetIds": [
+          "tool-check-plus:key-7"
+        ]
+      },
+      {
+        "id": "key-8",
+        "targetIds": [
+          "tool-check-plus:key-8"
+        ]
+      },
+      {
+        "id": "key-9",
+        "targetIds": [
+          "tool-check-plus:key-9"
+        ]
+      },
+      {
+        "id": "long-bit-1",
+        "targetIds": [
+          "tool-check-plus:long-bit-1"
+        ]
+      },
+      {
+        "id": "long-bit-2",
+        "targetIds": [
+          "tool-check-plus:long-bit-2"
+        ]
+      },
+      {
+        "id": "long-bit-3",
+        "targetIds": [
+          "tool-check-plus:long-bit-3"
+        ]
+      },
+      {
+        "id": "long-bit-4",
+        "targetIds": [
+          "tool-check-plus:long-bit-4"
+        ]
+      },
+      {
+        "id": "long-bit-5",
+        "targetIds": [
+          "tool-check-plus:long-bit-5"
+        ]
+      },
+      {
+        "id": "long-bit-6",
+        "targetIds": [
+          "tool-check-plus:long-bit-6"
+        ]
+      },
+      {
+        "id": "long-bit-7",
+        "targetIds": [
+          "tool-check-plus:long-bit-7"
+        ]
+      },
+      {
+        "id": "long-bit-8",
+        "targetIds": [
+          "tool-check-plus:long-bit-8"
+        ]
+      },
+      {
+        "id": "long-bit-9",
+        "targetIds": [
+          "tool-check-plus:long-bit-9"
+        ]
+      },
+      {
+        "id": "long-bit-10",
+        "targetIds": [
+          "tool-check-plus:long-bit-10"
+        ]
+      },
+      {
+        "id": "long-bit-11",
+        "targetIds": [
+          "tool-check-plus:long-bit-11"
+        ]
+      },
+      {
+        "id": "socket-1",
+        "targetIds": [
+          "tool-check-plus:socket-1"
+        ]
+      },
+      {
+        "id": "socket-2",
+        "targetIds": [
+          "tool-check-plus:socket-2"
+        ]
+      },
+      {
+        "id": "socket-3",
+        "targetIds": [
+          "tool-check-plus:socket-3"
+        ]
+      },
+      {
+        "id": "socket-4",
+        "targetIds": [
+          "tool-check-plus:socket-4"
+        ]
+      },
+      {
+        "id": "socket-5",
+        "targetIds": [
+          "tool-check-plus:socket-5"
+        ]
+      },
+      {
+        "id": "socket-6",
+        "targetIds": [
+          "tool-check-plus:socket-6"
+        ]
+      },
+      {
+        "id": "socket-7",
+        "targetIds": [
+          "tool-check-plus:socket-7"
+        ]
+      },
+      {
+        "id": "socket-8",
+        "targetIds": [
+          "tool-check-plus:socket-8"
+        ]
+      },
+      {
+        "id": "socket-9",
+        "targetIds": [
+          "tool-check-plus:socket-9"
+        ]
+      },
+      {
+        "id": "socket-10",
+        "targetIds": [
+          "tool-check-plus:socket-10"
+        ]
+      },
+      {
+        "id": "case",
+        "targetIds": [
+          "tool-check-plus:case"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "url": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05056490001.pdf",
+    "label": "Tool-Check Plus reference — different from this model"
+  },
+  "provenance": {
+    "variant": "Unidentified textile service set (asset/catalog mismatch)",
+    "note": "Confirmed asset/catalog mismatch. Neither Tool-Check Plus generation matches this source. Entries below describe real source components, with physical slot labels where the exact profile/size cannot be verified. No Tool-Check Plus quantities or article numbers are assigned. This is a geometric inventory, not a verified manufacturer delivery list.",
+    "source": "wera toolcheck plus/tool-check-plus.glb",
+    "sourceSha256": "7ee6e6be132e0b68228f3f3ed9968dd1a3d32359db6b93828b8845d0ea4eeb12",
+    "recipe": "tooling/asset-pipeline/inspection/tool-check-plus.json",
+    "lowSha256": "a85255f381e706fa42caaa6a94eef2e6e7c6972e4a85e57001c43ddcd7106a82",
+    "highSha256": "cdd8508fb4091e617db01ce61bb717dd7a916381fbd4528c9ab8b26c41385b36",
+    "coverage": {
+      "sourceComponents": 3379,
+      "assignedComponents": 3379
+    },
+    "costs": {
+      "transferBytes": 1595275,
+      "vertices": 192358,
+      "triangles": 333679,
+      "decodedBytes": 6312444,
+      "idleDrawCalls": 0
+    }
+  }
+}

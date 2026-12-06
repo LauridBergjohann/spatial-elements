@@ -18,6 +18,8 @@ import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createIO, costs, hash } from './showcase-io.mjs';
+import { brickInventory, bindBrickInstances, ldrawColors } from './inspection/brick-inventory.mjs';
+import { writeSurfaces } from './inspection/write-surfaces.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sources = fileURLToPath(new URL('./bricks/', import.meta.url));
@@ -61,9 +63,11 @@ FileLoader.prototype.load = function (url, onLoad, _progress, onError) {
 	});
 };
 const results = [];
+const colors = ldrawColors(await fs.readFile(path.join(library, 'LDConfig.ldr'), 'utf8'));
 for (const size of ['Micro', 'Medi', 'Maxi']) {
 	const id = 'brick-police-' + size.toLowerCase();
 	const source = await fs.readFile(path.join(sources, 'models', `Police Car ${size}.ldr`), 'utf8');
+	const inventory = brickInventory(source, id, provenance.replacements);
 	const text = source
 		.split(/\r?\n/)
 		.map((line) => {
@@ -81,6 +85,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 	loader.setPartsLibraryPath(library.replaceAll('\\', '/') + '/');
 	await loader.preloadMaterials(path.join(library, 'LDConfig.ldr'));
 	const model = await new Promise((resolve, reject) => loader.parse(text, resolve, reject));
+	bindBrickInstances(model, inventory.tree);
 	// LDraw units are 0.4 mm, with Y pointing down. Orient the cars along Z.
 	model.rotation.set(Math.PI, 0, 0);
 	model.rotateY(-Math.PI / 2);
@@ -97,8 +102,10 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		if (!object.isMesh) return; // Conditional edges are not glTF PBR geometry.
 		let node = object,
 			step = 0,
+			instanceId,
 			rubber = false;
 		while (node) {
+			instanceId = node.userData.inspectionInstance ?? instanceId;
 			step = Math.max(step, node.userData.buildingStep ?? 0);
 			// These two pinned tyre parts also occur in the same colour as ABS.
 			rubber ||= /(?:^|\/)(56890|92402)\.dat$/i.test(node.userData.fileName ?? '');
@@ -134,6 +141,8 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 				);
 			}
 			buckets.get(key).geometries.push(slice);
+			assert.ok(instanceId, 'Surface without an original part instance');
+			slice.userData.inspectionInstance = instanceId;
 			surfaceSlices.push(slice);
 			surfaceInputs.push({
 				positions: Array.from(slice.attributes.position.array, (value) => value * 1000),
@@ -378,6 +387,83 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		}
 	};
 	results.push(entry);
+	const instanceSurfaces = new Map(inventory.instances.map((instance) => [instance.id, []]));
+	for (const slice of surfaceSlices) {
+		const positions = slice.userData.high.attributes.position.array;
+		const destination = instanceSurfaces.get(slice.userData.inspectionInstance);
+		for (const value of positions) destination.push(value);
+	}
+	const inspectionDirectory = path.join(root, 'apps/website/static/assets/inspection');
+	await fs.mkdir(inspectionDirectory, { recursive: true });
+	const exported = await writeSurfaces(
+		path.join(inspectionDirectory, id + '.bin'),
+		'/assets/inspection/' + id + '.bin',
+		entry.geometry.revision,
+		instanceSurfaces
+	);
+	const rows = new Map();
+	for (const instance of inventory.instances) {
+		if (!rows.has(instance.itemId)) {
+			const header = (await fs.readFile(path.join(library, 'parts', instance.rendered), 'utf8'))
+				.split(/\r?\n/)[0]
+				.replace(/^0\s+/, '');
+			const special = {
+				'bl_98138pb182.dat': 'Tile round 1 x 1 with original print',
+				'3068bptd.dat': 'Tile 2 x 2 with original print',
+				'20398c01.dat': 'Cup with dome lid'
+			};
+			rows.set(instance.itemId, {
+				id: instance.itemId,
+				label: special[instance.original] ?? header,
+				detail: instance.original,
+				rendered: instance.rendered,
+				color: colors.get(instance.color),
+				colorCode: instance.color,
+				quantity: 0,
+				targetIds: []
+			});
+		}
+		const row = rows.get(instance.itemId);
+		row.quantity++;
+		row.targetIds.push(instance.id);
+	}
+	assert.equal(
+		inventory.instances.length,
+		entry.bricks,
+		'Original model quantity differs from recursively instantiated BOM'
+	);
+	await fs.writeFile(
+		path.join(inspectionDirectory, id + '.json'),
+		JSON.stringify(
+			{
+				id,
+				title: 'Parts list',
+				anchor: 'parts-list',
+				view: { azimuth: 35, elevation: 25 },
+				introduction:
+					'Every part in the complete build, grouped by original LDraw part and colour.',
+				rows: [...rows.values()],
+				definition: {
+					frameRevision: entry.geometry.revision,
+					geometry: exported.resource,
+					items: [...rows.values()].map(({ id, targetIds }) => ({ id, targetIds })),
+					targets: exported.targets
+				},
+				provenance: {
+					source: `tooling/asset-pipeline/bricks/models/Police Car ${size}.ldr`,
+					sourceSha256: entry.sourceSha256,
+					lowSha256: entry.geometry.low.revision,
+					highSha256: entry.geometry.high.revision,
+					specification: 'https://www.ldraw.org/article/218.html',
+					instances: inventory.instances,
+					costs: exported.costs,
+					note: 'Library composite parts count once at the original model reference boundary. Existing replacement geometry does not change original part identity. Shared canonical surfaces serve Low and High; visible assembly GLBs retain their existing step/material batching.'
+				}
+			},
+			null,
+			2
+		) + '\n'
+	);
 	console.log(
 		`${id}: ${entry.bricks} bricks, ${entry.steps} steps; low ${representations.low.costs.triangleCount} triangles / ${representations.low.costs.transferBytes} bytes, high ${representations.high.costs.triangleCount} triangles / ${representations.high.costs.transferBytes} bytes`
 	);

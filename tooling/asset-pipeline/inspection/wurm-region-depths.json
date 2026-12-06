@@ -1,0 +1,257 @@
+{
+  "wurm-atv230": {
+    "supply-1": {
+      "front": -0.003364181146025713,
+      "sampleCount": 9,
+      "highSha256": "8bc0871dfb04587e88821404bb689b09bef68f462a633b0b0ef4ae287519ad91"
+    },
+    "ac-valve-1": {
+      "front": -0.003364181146025505,
+      "sampleCount": 9,
+      "highSha256": "8bc0871dfb04587e88821404bb689b09bef68f462a633b0b0ef4ae287519ad91"
+    },
+    "dc-valve-1": {
+      "front": -0.003364181146025498,
+      "sampleCount": 9,
+      "highSha256": "8bc0871dfb04587e88821404bb689b09bef68f462a633b0b0ef4ae287519ad91"
+    },
+    "control-1": {
+      "front": -0.0033641811460254634,
+      "sampleCount": 9,
+      "highSha256": "8bc0871dfb04587e88821404bb689b09bef68f462a633b0b0ef4ae287519ad91"
+    }
+  },
+  "wurm-fkl003": {
+    "supply-1": {
+      "front": -0.0020895644556730986,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "bus-1": {
+      "front": -0.0020895644556730986,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "bus-2": {
+      "front": -0.007950041239104033,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "bus-3": {
+      "front": -0.008050251729996294,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "analogue-input-1": {
+      "front": -0.0021349198650568724,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1",
+      "note": "Reviewed terminal hood plane. Outer grid samples intersect the raised front fascia; do not lift the terminal marker to that unrelated surface."
+    },
+    "analogue-output-1": {
+      "front": -0.0021349198650568724,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1",
+      "note": "Reviewed terminal hood plane. Outer grid samples intersect the raised front fascia; do not lift the terminal marker to that unrelated surface."
+    },
+    "digital-input-1": {
+      "front": 0.026704344199970476,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "temperature-1": {
+      "front": -0.0021349198650566503,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "load-feed-1": {
+      "front": 0.026704344199970365,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "fan-1": {
+      "front": 0.026704344199970476,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "defrost-two-1": {
+      "front": 0.026704344199970365,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "defrost-one-1": {
+      "front": 0.026704344199970365,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "eev-1": {
+      "front": 0.026704344199970476,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    },
+    "lighting-1": {
+      "front": 0.026704344199970476,
+      "sampleCount": 9,
+      "highSha256": "f6b1c583fe39ede8ba219bd4df1e9ecd1cd89efeb17bc65f436c6da07f9a30d1"
+    }
+  },
+  "wurm-fkp003": {
+    "supply-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "bus-1": {
+      "front": 0.011872011993546039,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "digital-input-1": {
+      "front": 0.011573266063351406,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "analogue-input-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "superheat-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "analogue-output-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "temperature-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "lighting-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "fan-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "defrost-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "eev-1": {
+      "front": 0.011573266063351295,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    },
+    "display-1": {
+      "front": -0.005130684177856892,
+      "sampleCount": 9,
+      "highSha256": "facd0e96021ccf0b4c4485b5c5d73f71afa671ea8e6f0d53964cec93fd0ee249"
+    }
+  },
+  "wurm-multigate3": {
+    "supply-1": {
+      "front": 0.00955594051629316,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "day-input-1": {
+      "front": 0.009555940516293049,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "alarm-one-1": {
+      "front": 0.008296612183588015,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "output-four-1": {
+      "front": 0.009555940516293049,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "alarm-two-1": {
+      "front": 0.009555940516293271,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "service-input-1": {
+      "front": 0.00955594051629316,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "unused-terminal-1": {
+      "front": 0.00955594051629316,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "alarm-three-1": {
+      "front": 0.009555940516293049,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "rs485-1": {
+      "front": 0.009555940516293049,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "usb-device-1": {
+      "front": -0.0034453412517905235,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "usb-host-1": {
+      "front": -0.005538548342883587,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "lan-1": {
+      "front": -0.010262199387076398,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "reserved-rj45-1": {
+      "front": -0.010262199387076398,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "bus-one-1": {
+      "front": 0.009854969568550587,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "bus-one-2": {
+      "front": -0.010836639613986288,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "bus-one-3": {
+      "front": -0.010836639613986065,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "bus-two-1": {
+      "front": 0.009854969568550698,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "bus-two-2": {
+      "front": -0.010877201340282916,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    },
+    "bus-two-3": {
+      "front": -0.01084671161117523,
+      "sampleCount": 9,
+      "highSha256": "ae8d36960c594f5786a2c91cc632dbfa30831c4d524b8ca2c58e0d52cb06d8d5"
+    }
+  }
+}
