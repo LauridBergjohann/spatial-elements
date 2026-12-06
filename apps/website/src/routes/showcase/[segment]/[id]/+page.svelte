@@ -5,6 +5,7 @@
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
 	import ShowcaseOrder from '#lib/showcase/ShowcaseOrder.svelte';
 	import { useShowcaseOrders } from '#lib/showcase/showcaseOrders.svelte.ts';
+	import Asv101Inspection from '#lib/showcase/Asv101Inspection.svelte';
 	import { zyklopSplitSections } from '#lib/showcase/zyklopSplitSections.ts';
 	const orders = useShowcaseOrders();
 	import type { PageData } from './$types';
@@ -28,6 +29,9 @@
 	>
 		<div class="prose">
 			<p>{data.product.description}</p>
+			{#if data.element.id === 'wurm-asv101'}
+				<p><a href="#connections">Explore connections in 3D</a></p>
+			{/if}
 			<p>
 				<a class="manufacturer-link" href={data.product.sourceUrl}>
 					Product information from {data.product.manufacturer.name}<ArrowUpRight size={16} />
@@ -68,6 +72,8 @@
 				</div>
 			</SpatialFeatureSection>
 		{/each}
+	{:else if data.element.id === 'wurm-asv101'}
+		<Asv101Inspection />
 	{:else}
 		<Section
 			section={{

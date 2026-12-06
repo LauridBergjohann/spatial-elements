@@ -453,7 +453,9 @@ test('scroll poses, manual takeover, global wheel, fullscreen and end boundary u
 	await page.mouse.wheel(0, 60);
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
 	await expect.poll(async () => (await read()).manual).toBe(false);
-	await page.mouse.wheel(0, 180);
+	// The current scroll-owned zoom handoff spans up to 360px. Complete it
+	// before requiring exact zero focus, rather than sampling its fading tail.
+	await page.mouse.wheel(0, 360);
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus))
 		.toBe(0);

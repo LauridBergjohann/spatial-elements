@@ -894,6 +894,165 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialInspectionDefinition',
+		id: 'spatial-inspection-definition',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\ttargets: readonly SpatialInspectionTarget[];\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'frameRevision',
+						id: 'spatial-inspection-definition-frame-revision',
+						type: 'string',
+						optional: false,
+						description:
+							'Must match the verified LOD pair revision. Never silently reuse stale coordinates.'
+					},
+					{
+						name: 'items',
+						id: 'spatial-inspection-definition-items',
+						type: 'readonly SpatialInspectionItem[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'targets',
+						id: 'spatial-inspection-definition-targets',
+						type: 'readonly SpatialInspectionTarget[]',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionItem',
+		id: 'spatial-inspection-item',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialInspectionItem {\n\tid: string;\n\ttargetIds: readonly string[];\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-inspection-item-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'targetIds',
+						id: 'spatial-inspection-item-target-ids',
+						type: 'readonly string[]',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionTarget',
+		id: 'spatial-inspection-target',
+		kind: 'type',
+		description: 'Canonical asset-pair coordinates, before Stage model rotation/fit.',
+		declaration:
+			'interface SpatialInspectionTarget {\n\tid: string;\n\tregion: { center: readonly [number, number, number]; size: readonly [number, number, number] };\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-inspection-target-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'region',
+						id: 'spatial-inspection-target-region',
+						type: '{ center: readonly [number, number, number]; size: readonly [number, number, number] }',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'region.center',
+						id: 'spatial-inspection-target-region-center',
+						type: 'readonly [number, number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'region.size',
+						id: 'spatial-inspection-target-region-size',
+						type: 'readonly [number, number, number]',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionContentState',
+		id: 'spatial-inspection-content-state',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialInspectionContentState {\n\tactive: boolean;\n\tready: boolean;\n\thoveredItemId?: string;\n\tselectedItemId?: string;\n\thoveredTargetId?: string;\n\t/** Undefined clears only the transient preview. Ignored when inactive/unavailable. */\n\tsetHoveredItem(id?: string): void;\n\t/** Undefined explicitly clears selection. Selecting the same item keeps it selected. */\n\tselectItem(id?: string): void;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'active',
+						id: 'spatial-inspection-content-state-active',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'ready',
+						id: 'spatial-inspection-content-state-ready',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hoveredItemId',
+						id: 'spatial-inspection-content-state-hovered-item-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'selectedItemId',
+						id: 'spatial-inspection-content-state-selected-item-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'hoveredTargetId',
+						id: 'spatial-inspection-content-state-hovered-target-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialSectionView',
 		id: 'spatial-section-view',
 		kind: 'type',
@@ -4153,6 +4312,70 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'view',
 						id: 'spatial-assembly-section-view',
+						type: 'SpatialSectionView',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionSection',
+		id: 'spatial-inspection-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialInspectionSection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'inspection',
+						id: 'spatial-inspection-section-inspection',
+						type: 'SpatialInspectionDefinition',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'children',
+						id: 'spatial-inspection-section-children',
+						type: 'Snippet<[SpatialInspectionContentState]>',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'id',
+						id: 'spatial-inspection-section-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-inspection-section-title',
+						type: 'string',
+						optional: false,
+						description: 'Accessible section name and navigation label.'
+					},
+					{
+						name: 'headingLevel',
+						id: 'spatial-inspection-section-heading-level',
+						type: '2 | 3 | 4 | 5 | 6',
+						optional: true,
+						description:
+							'Only level 2 appears in the detail submenu. Match the heading in children.'
+					},
+					{
+						name: 'contentSide',
+						id: 'spatial-inspection-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'view',
+						id: 'spatial-inspection-section-view',
 						type: 'SpatialSectionView',
 						optional: false,
 						description: ''

@@ -249,9 +249,31 @@
 			</p>
 			<p>
 				<code>SpatialFeatureSection</code> replaces the pre-release <code>SpatialSplitSection</code>
-				export. Both public sections use one internal layout. <code>SpatialInspectionSection</code> is
-				planned for a later stage and is not exported.
+				export. All three public spatial sections share one internal layout.
 			</p>
+			<h3>Connect HTML entries to model regions</h3>
+			<p>
+				<code>SpatialInspectionSection</code> accepts an <code>inspection</code> definition with
+				<code>frameRevision</code>, <code>items</code> and <code>targets</code>. Each item has a
+				stable
+				<code>id</code> and one or more <code>targetIds</code>. Each target has its own stable ID
+				and a <code>region</code> with <code>center</code> and <code>size</code> in canonical asset-pair
+				units, before the stage's model rotation and fit. Every target belongs to exactly one item.
+			</p>
+			<p>
+				The unrestricted content snippet receives <code>active</code>, <code>ready</code>,
+				<code>hoveredItemId</code>, <code>hoveredTargetId</code>, <code>selectedItemId</code>,
+				<code>setHoveredItem(id?)</code> and <code>selectItem(id?)</code>. Use buttons with
+				<code>aria-pressed</code> for selection. Hover and focus preview an item; selecting it retains
+				the choice until explicitly cleared. Neither action moves the camera.
+			</p>
+			<p>
+				Only the active inspection accepts input. Leaving clears hover and markers while retaining
+				the selected item for return during this page visit. Keep descriptions readable while 3D is
+				loading or unavailable. The pilot highlights defined connection regions; exact part contours
+				and individual brick instances require semantic asset preparation.
+			</p>
+			<p><a href="/showcase/industrial/wurm-asv101/#connections">Try the ASV101 connections</a></p>
 			<p>
 				<a href="/showcase/playground/brick-police-micro/#assembly-instructions">
 					Try the Micro assembly instructions
