@@ -14,7 +14,7 @@
 	if (!context) throw new Error('SpatialAssemblySection requires a SpatialElementPage parent.');
 	const sequence = $derived(context.sequence());
 	let selection = $state<{ key: string; step: number }>();
-	const selectedStep = $derived(selection?.key === `${sequence?.key}:${frame.id}` ? selection.step : 1);
+	const selectedStep = $derived(selection?.key === `${sequence?.key}:${frame.id}` ? selection.step : Math.max(1, sequence?.steps ?? 1));
 	const active = $derived(context.assemblyActiveId() === frame.id);
 	const ready = $derived(Boolean(sequence?.ready));
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);

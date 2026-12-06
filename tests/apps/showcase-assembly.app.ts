@@ -31,11 +31,14 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
   const controls = page.locator('[data-spatial-assembly-controls]');
   const next = page.getByRole('button', { name: 'Next building step' });
   const previous = page.getByRole('button', { name: 'Previous building step' });
+  const total = (await read(page)).effective!.steps;
+  await expect(slider(page)).toHaveValue(String(total));
+  await expect(next).toBeDisabled();
+  await slider(page).focus(); await page.keyboard.press('Home');
   await expect(previous).toBeDisabled();
   await next.click(); await expect(slider(page)).toHaveValue('2');
   const range = (await slider(page).boundingBox())!;
   await page.mouse.click(range.x + 14 + (range.width - 28) * 0.75, range.y + range.height / 2);
-  const total = (await read(page)).effective!.steps;
   await expect(slider(page)).toHaveValue(String(Math.round(1 + (total - 1) * 0.75)));
   const panelAligned = () => controls.locator('.slider-thumb .assembly-control-panel').evaluate(node => {
    const dom = node.getBoundingClientRect(), rendered = window.__stageVisualTest!.getPanelRect(node as HTMLElement)!;
@@ -74,7 +77,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
 for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 1554 }]) {
  test(`assembly parts fade with scroll and zoom at ${viewport.width}`, async ({ page }, info) => {
   test.skip(!process.env.SPATIAL_GPU); test.slow();
-  await page.setViewportSize(viewport); await open(page); await enter(page);
+  await page.setViewportSize(viewport); await open(page); await enter(page); await step(page, 1);
   await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
   const centre = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
   const scroll = async (y: number) => {
@@ -118,10 +121,10 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   const initial = await read(page), total = initial.effective!.steps;
   expect(initial.effective!.step).toBe(total); expect(initial.assembly).toBeUndefined();
   await expect(page.locator('[data-spatial-summary-aside] input[type=range], [data-building-controls]')).toHaveCount(0);
-  await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(1);
-  await expect(page.getByRole('button', { name: 'Previous building step' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Next building step' }).click();
-  await expect.poll(async () => (await read(page)).effective?.step).toBe(2);
+  await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(total);
+  await expect(page.getByRole('button', { name: 'Next building step' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Previous building step' }).click();
+  await expect.poll(async () => (await read(page)).effective?.step).toBe(total - 1);
   await step(page, 4);
   const partial = await read(page);
   expect(partial.low.steps.at(-1)).toBe(4);
@@ -152,8 +155,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   expect(viewAfterStep!.position).toEqual(viewBeforeStep!.position);
   await expect.poll(async () => (await read(page)).minimapFocus).toBe(1);
   const mini = await read(page);
-  // A short 3XL document may already be on the scroll fade-out after +20px.
-  // Full zoom must match that rendered build, including its partially visible parts.
+  // Full zoom matches the rendered build, including any scroll-driven partial fade.
   for (const p of mini.previews) {
    expect(p.blur.steps).toEqual(p.sharp.steps);
    expect(p.sharp.steps).toEqual(mini.low.steps);
@@ -178,10 +180,12 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(3);
   expect((await read(page)).previewIsMinimap).toBe(false);
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expect.poll(async () => (await read(page)).effective?.step).toBe(total);
+  await expect.poll(async () => (await read(page)).effective?.step).toBe(3);
+  await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
+  await expect.poll(async () => (await read(page)).assembly).toBeUndefined();
   // Delayed input from an inactive control cannot reclaim the scene.
   await slider(page).evaluate(node => { (node as HTMLInputElement).value = '2'; node.dispatchEvent(new Event('input', { bubbles: true })); });
-  expect((await read(page)).effective?.step).toBe(total);
+  expect((await read(page)).effective?.step).toBe(3);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(3);
   await page.setViewportSize({ width: viewport.width, height: viewport.height - 30 });
@@ -193,7 +197,7 @@ for (const id of ['micro', 'medi', 'maxi']) test(`direct assembly fragment and n
  await page.setViewportSize({ width: 1440, height: 1000 });
  await open(page, id, '#assembly-instructions');
  await expect(slider(page)).toBeEnabled();
- await expect.poll(async () => (await read(page)).effective?.step).toBe(1);
+ await expect.poll(async () => (await read(page)).effective?.step).toBe((await read(page)).effective!.steps);
  await step(page, 2);
  await page.getByRole('link', { name: 'Design notes', exact: true }).first().click();
  await expect.poll(async () => (await read(page)).assembly).toBeUndefined();
@@ -220,7 +224,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1000 
    await page.evaluate(href => { const link = document.createElement('a'); link.href = href; document.body.append(link); link.click(); link.remove(); }, path(id) + '#assembly-instructions');
    await expect(page).toHaveURL(new RegExp('brick-police-' + id));
    await expect.poll(async () => (await read(page))?.effective?.ready).toBe(true);
-   await expect(slider(page)).toHaveValue('1');
+   await expect(slider(page)).toHaveValue(String((await read(page)).effective!.steps));
    await expect(slider(page)).toBeEnabled();
    await expect(page.locator('[data-spatial-assembly-controls]')).toHaveCount(1);
    await step(page, 2);
@@ -252,7 +256,8 @@ test('assembly controls remain operable above the fullscreen stage', async ({ pa
  await expect(page.locator('.stage')).toHaveAttribute('data-stage-fullscreen', '');
  await page.evaluate(() => { const section = document.querySelector('#assembly-instructions')!; scrollBy({ top: section.getBoundingClientRect().top + section.getBoundingClientRect().height / 2 - innerHeight / 2, behavior: 'instant' }); });
  await expect(slider(page)).toBeEnabled();
- await page.getByRole('button', { name: 'Next building step' }).click();
- await expect.poll(async () => (await read(page)).effective?.step).toBe(2);
+ const total = (await read(page)).effective!.steps;
+ await page.getByRole('button', { name: 'Previous building step' }).click();
+ await expect.poll(async () => (await read(page)).effective?.step).toBe(total - 1);
  await page.keyboard.press('Escape');
 });

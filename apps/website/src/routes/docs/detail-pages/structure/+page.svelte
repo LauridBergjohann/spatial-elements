@@ -222,10 +222,12 @@
 				structure is required.
 			</p>
 			<p>
-				The remembered selection starts at 1 for this section and page visit. It changes only
-				through intentional step controls. Mounting the section does not alter the product. The
-				central reading focus activates its bounded interval; leaving restores the complete model,
-				while returning restores the remembered step. Resizing and fragment navigation preserve
+				The remembered selection starts at the final step for this section and page visit. It
+				changes only through intentional step controls. Mounting the section does not alter the
+				product. The central reading focus activates its bounded controls. If this is the last
+				spatial section, its selected build and pose remain visible through the following ordinary
+				sections. If another spatial section follows, the outgoing build fades back to the full
+				product. Returning restores the remembered step. Resizing and fragment navigation preserve
 				selection. Reloading starts a new visit.
 			</p>
 			<p>

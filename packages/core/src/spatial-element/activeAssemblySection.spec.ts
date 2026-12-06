@@ -21,7 +21,7 @@ test('a short final ordinary section releases the build at the document end', ()
 });
 
 test('scroll blends through both boundaries, holds the centre, and reverses without state', () => {
-	const at = (y: number) => resolveAssemblyPresentation(bounds.map(b => ({ ...b, top: b.top - y, bottom: b.bottom - y })), 200, y, 1000, 80, 600)?.progress ?? 0;
+	const at = (y: number) => resolveAssemblyPresentation(bounds.map(b => ({ ...b, spatial: b.id === 'notes', top: b.top - y, bottom: b.bottom - y })), 200, y, 1000, 80, 600)?.progress ?? 0;
 	expect(at(0)).toBe(0); expect(at(200)).toBe(0);
 	expect(at(250)).toBeGreaterThan(0); expect(at(250)).toBeLessThan(at(300));
 	expect(at(450)).toBe(1); expect(at(470)).toBe(1);
@@ -29,6 +29,15 @@ test('scroll blends through both boundaries, holds the centre, and reverses with
 	expect(at(700)).toBe(0); expect(at(900)).toBe(0);
 	const forward = [210, 250, 300, 450, 600, 650, 699].map(at);
 	expect([699, 650, 600, 450, 300, 250, 210].map(at).reverse()).toEqual(forward);
+});
+
+test('the last spatial build persists through ordinary sections while its controls release', () => {
+	const at = (y: number) => resolveAssemblyPresentation(bounds.map(b => ({ ...b, top: b.top - y, bottom: b.bottom - y })), 200, y, 1000, 80, 600);
+	expect(at(450)).toEqual({ id: 'assembly', progress: 1 });
+	expect(at(700)).toEqual(at(450));
+	expect(at(1000)).toEqual(at(450));
+	expect(at(250)?.progress).toBeLessThan(1);
+	expect(at(0)).toBeUndefined();
 });
 
 test('3XL overview holds without a spacer; short final assemblies stay built at document end', () => {

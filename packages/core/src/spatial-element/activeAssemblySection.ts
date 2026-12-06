@@ -1,4 +1,4 @@
-/** Unlike a camera pose, a partial build must never persist into ordinary content. */
+/** Controls and menu ownership remain bounded to the instruction section. */
 export function resolveActiveAssemblySection(
 	bounds: readonly { id: string; top: number; bottom: number; assembly: boolean }[],
 	focus: number, scrollY: number, maxY: number, overviewEnd: number
@@ -11,10 +11,10 @@ export function resolveActiveAssemblySection(
 }
 
 /** Scroll-owned presentation, independent of which section can accept input.
- * Reach the selected build near the section centre and restore the whole model
- * before ordinary content takes over. No elapsed-time animation can lag behind a reversal. */
+ * Reach the selected build near the section centre. Like its camera pose, the
+ * final spatial section holds through trailing ordinary content. */
 export function resolveAssemblyPresentation(
-	bounds: readonly { id: string; top: number; bottom: number; assembly: boolean }[],
+	bounds: readonly { id: string; top: number; bottom: number; assembly: boolean; spatial?: boolean }[],
 	focus: number, scrollY: number, maxY: number, overviewEnd: number, readingHeight: number
 ): { id: string; progress: number } | undefined {
 	const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -23,7 +23,7 @@ export function resolveAssemblyPresentation(
 		const bound = bounds[index];
 		if (!bound.assembly) continue;
 		const start = Math.max(1, overviewEnd, bound.top + scrollY - focus);
-		const last = index === bounds.length - 1;
+		const last = !bounds.slice(index + 1).some(next => next.spatial || next.assembly);
 		const end = last ? Infinity : Math.min(maxY, bound.bottom + scrollY - focus);
 		if (scrollY <= start || scrollY >= end) continue;
 		const centre = Math.min(maxY, (bound.top + bound.bottom) / 2 + scrollY - focus, start + (end - start) * 0.65);

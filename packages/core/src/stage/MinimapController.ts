@@ -708,6 +708,9 @@ export class MinimapController {
 			record(this.modelInteractionActive ? 1 : 0);
 			record(this.scrollActive ? 1 : 0);
 			record(this.ports.target(minimap.panelIndex)?.getSurfaceOpacity?.() ?? 1);
+			// The dock can stay transparent while zoom reveals the panel beneath the viewport.
+			record(this.ports.frame().minimapFocus ?? 0);
+			record(this.ports.frame().fullscreen ? 1 : 0);
 		}
 
 		if (snapshot.length !== offset) changed = true;

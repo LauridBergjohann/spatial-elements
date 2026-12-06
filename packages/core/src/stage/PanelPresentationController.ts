@@ -725,8 +725,9 @@ export class PanelPresentationController {
 				1
 			);
 			const panelOpacity = minimap ? 1 : focusOpacity;
+			const dockOpacity = this.panelTargets[index]?.getSurfaceOpacity?.() ?? 1;
 			const surfaceOpacity = THREE.MathUtils.clamp(
-				minimap && this.presentationFrame.fullscreen ? 1 : (this.panelTargets[index]?.getSurfaceOpacity?.() ?? 1),
+				minimap ? (this.presentationFrame.fullscreen ? 1 : THREE.MathUtils.lerp(dockOpacity, 1, minimapFocus)) : dockOpacity,
 				0,
 				1
 			);

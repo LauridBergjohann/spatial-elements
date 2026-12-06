@@ -35,8 +35,9 @@
 				Rotate the model to examine the parts from another angle.
 			</p>
 			<p>
-				Your selected step is remembered while you explore this page. Outside the instructions, the
-				complete car is shown.
+				Start with the complete car and move back through the build. Your selected step is
+				remembered while you explore this page and stays visible as you continue to the design
+				notes.
 			</p>
 		{/snippet}
 	</SpatialAssemblySection>

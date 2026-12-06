@@ -197,7 +197,7 @@
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
 		// Reserve camera travel without adding blank space to the reading pane.
 		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.top + y - readingBottom) : 0;
-		const assemblyBounds = bounds.map(bound => ({ ...bound, assembly: Boolean(views.get(bound.id)?.assembly) }));
+		const assemblyBounds = bounds.map(bound => ({ ...bound, spatial: views.has(bound.id), assembly: Boolean(views.get(bound.id)?.assembly) }));
 		activeAssemblyId = resolveActiveAssemblySection(assemblyBounds,
 			focusLine, y, maxY, overviewEnd);
 		const presentation = resolveAssemblyPresentation(assemblyBounds, focusLine, y, maxY, overviewEnd, readingHeight);

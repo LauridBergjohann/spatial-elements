@@ -9,6 +9,31 @@ import { resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
+test('zoom reveals a dock-hidden minimap surface and reverses without changing its dock state', () => {
+	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, location: { search: '' } });
+	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;
+	let focus = 0, fullscreen = false;
+	const alpha = vi.fn();
+	const minimap = { baseWidth: 120, baseHeight: 120, baseRadius: 12, pointerReveal: 0,
+		layer: new THREE.Group(), options: { expandedHeight: 220 } } as StageMinimapState;
+	const panel = { group: new THREE.Group(), pointerLift: 0, pointerReactive: false,
+		options: resolveLiquidGlassPanelOptions({ width: 120, height: 120 }),
+		surface: 'glass', glass: { setVisibilityAlpha: alpha, setVisualSize: vi.fn() }
+	} as unknown as StagePanelRuntime;
+	const owner = new PanelPresentationController({ camera,
+		registrations: () => [{ getSurfaceOpacity: () => 0 }], minimaps: () => new Map([[0, minimap]]),
+		frame: () => ({ pointer: { active: false }, minimapFocus: focus, uiFocus: focus, fullscreen, presentation: { active: false } }),
+		visible: () => true, transitionOpacity: () => 1, updateMinimap: vi.fn()
+	} as unknown as PanelPresentationPorts);
+	owner.add(panel);
+	for (const value of [0, 0.25, 0.5, 1, 0.5, 0]) {
+		focus = value; owner.updatePanelPointerInteraction(1 / 60);
+		expect(alpha).toHaveBeenLastCalledWith(value);
+	}
+	fullscreen = true; owner.updatePanelPointerInteraction(1 / 60);
+	expect(alpha).toHaveBeenLastCalledWith(1);
+});
+
 test('a panel animation frame resolves responsive zoom geometry once and refreshes it next frame', () => {
 	let width = 1700;
 	const browser = { innerWidth: width, innerHeight: 900, location: { search: '' } };

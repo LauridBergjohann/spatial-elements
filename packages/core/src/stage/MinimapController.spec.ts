@@ -55,6 +55,7 @@ test('minimap uses the independent Low representation and disposes local targets
 	const camera = new THREE.PerspectiveCamera();
 	const panelCamera = new THREE.PerspectiveCamera();
 	panelCamera.position.z = 1000;
+	let minimapFocus = 0;
 	const owner = new MinimapController({
 		renderer: {} as THREE.WebGPURenderer,
 		camera,
@@ -71,7 +72,7 @@ test('minimap uses the independent Low representation and disposes local targets
 			hasControls: false,
 			center: new THREE.Vector3()
 		}),
-		frame: () => ({ hovering: false, interacting: false, scrolling: false }),
+		frame: () => ({ hovering: false, interacting: false, scrolling: false, minimapFocus }),
 		environment: () => undefined,
 		capture: () => ({ scale: 1, sceneCapture: capture }),
 		blurTexture: () => capture.texture,
@@ -83,6 +84,11 @@ test('minimap uses the independent Low representation and disposes local targets
 	const view = owner.views.get(0)!;
 	owner.updateMinimapOverlayCaptureState(view);
 	view.overlayCaptureDirty = false;
+	view.panelCaptureDirty = false;
+	minimapFocus = 0.5;
+	owner.updateMinimapOverlayCaptureState(view);
+	expect(view.panelCaptureDirty).toBe(true);
+	expect(view.overlayCaptureDirty).toBe(false);
 	view.panelCaptureDirty = false;
 	// The main camera moves the viewport cutout/backdrop, not the captured Low pixels.
 	view.overlayViewportCenter.value.x += 5;
