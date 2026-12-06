@@ -94,8 +94,18 @@ for (const width of [390, 1440, 2754])
 		await expect.poll(async () => (await read(page)).hoveredItemId).toBe('control-outputs');
 		await page.keyboard.press('Space');
 		await expect(outputs).toHaveAttribute('aria-pressed', 'true');
-		if (width === 390) await page.mouse.wheel(0, 360);
-		await page.getByRole('button', { name: 'Clear selection' }).click();
+		const clear = page.getByRole('button', { name: 'Clear selection' });
+		if (width === 390)
+			await clear.evaluate((node) =>
+				scrollTo({
+					top:
+						window.__stageVisualTest!.getDetailPose()!.scrollY +
+						node.getBoundingClientRect().top -
+						650,
+					behavior: 'instant'
+				})
+			);
+		await clear.click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
 	});
 test('inspection retains selection through gestures, zoom, ownership changes and product navigation', async ({

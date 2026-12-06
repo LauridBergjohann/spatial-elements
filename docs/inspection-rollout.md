@@ -89,4 +89,15 @@ node tooling/asset-pipeline/inspection/profile-picking.mjs
 
 `inspection.spec.ts` validates all thirteen committed configurations and payloads, complete ID coverage, unique source selectors, recursive/repeated MPDs, inherited colours, original/substitute separation, multi-material instance binding, quantities, and full export/decode. Every Wurm region is also checked against its actual housing in **both** decoded LODs, including the two top-facing display ports. Core tests cover selection lifetime, stale asynchronous loads, occlusion, transformed picking and acceleration without mutations to shared indices/groups/bounds.
 
-`showcase-inspection-rollout.app.ts` exercises both directions on all thirteen real pages, filtered/off-page selection, explicit reveal, an early Assembly → Inspection → Assembly roundtrip, and small/short-3XL layouts. The existing pilot gesture/fallback/LOD tests remain separate. Exact commands and final results are reported with the completed local change.
+`showcase-inspection-rollout.app.ts` exercises both directions on all thirteen real pages, filtered/off-page selection, explicit reveal, all occurrences of a repeated brick, exact identity across Low/High replacement, client-side navigation cleanup, an early Assembly → Inspection → Assembly roundtrip, and small/short-3XL layouts. The existing pilot gesture/fallback/LOD tests remain separate.
+
+### Local acceptance, 2026-12-06
+
+- Production website build, package builds and all workspace type/Svelte checks passed (zero errors/warnings).
+- Application formatting, package boundaries, generated API references and built documentation checks passed (11,368 internal links and 26 compiled snippets).
+- The rollout browser suite passed all **17** tests; the existing inspection suite passed all **7** tests. These used actual WebGPU in Chromium 1255 on Windows, against the production preview, with `SPATIAL_GPU=1`. Widths include 390, 1440 and 2754px, including the 800px-high 3XL pane. The mobile pilot test now explicitly scrolls the longer table's Clear button into the document viewport.
+- All **17** pipeline/artifact tests passed, including every reviewed Wurm region in both LODs and all eight compressed exact-surface resources. The targeted picking/decoder/acceleration tests also passed.
+- The complete unit suite passed: **1,402 tests in 167 files**, using `npm test -- --maxWorkers=1`. Earlier concurrent browser/unit runs exceeded the documentation subprocess's 30-second limit; the unchanged check passed in this serial run.
+- Existing visible Low/High GLBs and posters remain byte-identical. No deployment or publication was performed.
+
+The focused browser commands are `SPATIAL_GPU=1 npm run test:apps -- showcase-inspection-rollout.app.ts` and `SPATIAL_GPU=1 npm run test:apps -- showcase-inspection.app.ts`. Local runs used an ignored config to select the installed Chromium executable and the already-built website preview. The standard checked-in app config starts its own servers. No physical SpaceMouse or mobile-device certification is implied by Chromium's synthetic touch tests.

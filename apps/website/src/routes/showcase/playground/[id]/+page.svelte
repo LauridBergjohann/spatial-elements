@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SpatialElementPage, SpatialAssemblySection, Section } from '@spatial-elements/sveltekit';
 	import type { PageData } from './$types';
+	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
 	let { data }: { data: PageData } = $props();
 </script>
 
@@ -36,11 +37,12 @@
 			</p>
 			<p>
 				Start with the complete car and move back through the build. Your selected step is
-				remembered while you explore this page and stays visible as you continue to the design
-				notes.
+				remembered while you explore the complete model in the parts list. Return here to resume
+				that step.
 			</p>
 		{/snippet}
 	</SpatialAssemblySection>
+	{#if data.inspection}<ShowcaseInspection data={data.inspection} />{/if}
 	<Section
 		section={{
 			id: 'design-notes',
