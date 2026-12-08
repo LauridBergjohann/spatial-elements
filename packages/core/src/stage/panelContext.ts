@@ -65,6 +65,8 @@ export interface StagePanelRegistration {
 	/** Runs synchronously before the native panel surface is measured and drawn. */
 	updateNativeLayout?(): void;
 	getVisible?(): boolean;
+	/** Transient presentation alpha, read per frame without rebuilding a material. */
+	getPresentationOpacity?(): number;
 	/** Selection is read without rebuilding the minimap model. */
 	getMinimapSelected?(): boolean;
 	getMinimapOptions(): StagePanelMinimapOptions | undefined;

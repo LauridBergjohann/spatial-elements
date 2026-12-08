@@ -127,6 +127,8 @@ export interface StagePanelTarget {
 	updateNativeLayout?: () => void;
 	/** Whether an optional panel is currently open. */
 	getVisible?: () => boolean;
+	/** Transient presentation alpha, independent of material/theme configuration. */
+	getPresentationOpacity?: () => number;
 	getMinimapSelected?: () => boolean;
 	/** Shared geometry, tint, blur, and shadow configuration. */
 	options: LiquidGlassPanelOptions;

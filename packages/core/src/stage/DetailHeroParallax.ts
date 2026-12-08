@@ -5,9 +5,9 @@ import { detailSectionSegment } from './DetailSectionTimeline.js';
 export interface HeroParallaxSample { rise: number; pitch: number; weight: number; originWeight?: number }
 /** Bounded, position-driven motion. The first authored pose ends the hero effect. */
 export function sampleDetailHeroParallax(scrollY: number, height: number, frame?: DetailSectionFrame): HeroParallaxSample {
-	const at = (y: number) => {
+	const at = (y: number, useStory = true) => {
 		const segment = frame?.anchors.length ? detailSectionSegment(frame.anchors, y) : undefined;
-		const weight = !segment ? 1 : segment.from === 0 ? 1 - segment.progress : 0;
+		const weight = useStory && frame?.story ? frame.story.from === 0 ? 1 - frame.story.progress : 0 : !segment ? 1 : segment.from === 0 ? 1 - segment.progress : 0;
 		const limit = Math.max(1, height * 0.18);
 		const progress = 1 - Math.exp(-Math.max(0, y) * 0.45 / limit);
 		return { rise: limit * progress * weight, pitch: MathUtils.degToRad(7.5) * progress * weight, weight };
@@ -15,8 +15,8 @@ export function sampleDetailHeroParallax(scrollY: number, height: number, frame?
 	const nav = frame?.navigation;
 	if (!nav) return at(scrollY);
 	// Anchor travel has one direct leg, including its presentation offset.
-	const t = nav.toY === nav.fromY ? 1 : MathUtils.clamp((scrollY - nav.fromY) / (nav.toY - nav.fromY), 0, 1);
-	const a = at(nav.fromY), b = at(nav.toY);
+	const t = nav.progress ?? (nav.toY === nav.fromY ? 1 : MathUtils.clamp((scrollY - nav.fromY) / (nav.toY - nav.fromY), 0, 1));
+	const a = at(nav.fromY, false), b = at(nav.toY, false);
 	return { rise: MathUtils.lerp(a.rise, b.rise, t), pitch: MathUtils.lerp(a.pitch, b.pitch, t), weight: MathUtils.lerp(a.weight, b.weight, t), originWeight: a.weight * (1 - t) };
 }
 

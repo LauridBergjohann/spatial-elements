@@ -7,7 +7,7 @@
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusBlur } from '@spatial-elements/core/stage/panelFocusMath';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
-	import { subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
+	import { getStageVisualScrollPosition, subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
 	import type { SpatialSectionFrameProps } from './sectionProps.js';
 	let { id, title, contentSide = 'right', headingLevel = 2, view, callout, assembly, inspection, controls, children }: SpatialSectionFrameProps = $props();
 	const context = getContext<SpatialSplitContext | undefined>(SPATIAL_SPLIT_CONTEXT);
@@ -27,6 +27,7 @@
 	const split = $derived(context.composition() === 'split');
 	$effect(() => surface?.update({ color: split ? 'standard' : 'transparent', size: 'standard' }));
 	const active = $derived(inspection ? context.inspectionActiveId() === id : assembly ? context.assemblyActiveId() === id : context.activeId() === id);
+	const emphasis = $derived(context.presentationOpacity?.(id) ?? (active ? 1 : 0));
 	const focus = $derived(split ? 0 : stage?.getZoomUiFocus?.() ?? 0);
 	const progress = $derived(getPanelFocusProgress(focus));
 	const opacity = $derived(getPanelFocusOpacity(focus));
@@ -40,36 +41,44 @@
 	$effect(() => { assembly?.selectedStep; context.refresh(); });
 	$effect(() => {
 		const node = controlsElement;
-		if (!node || !stage?.isEnhanced?.() || (!split && !active)) return;
-		// Keep the active controls beside the model. Their native panel surfaces
-		// own zoom travel/blur/opacity, independently of the reading pane transform.
+		if (!node || !stage?.isEnhanced?.()) return;
+		stage.isFullscreen?.();
+		// Project document-anchored controls into the stage so their panel material
+		// still owns zoom travel/blur. They must never escape their section vertically.
 		const marker = document.createComment('spatial-section-controls');
 		// Read the section's layout while the controls inherit the live stage theme.
 		const theme = getComputedStyle(element ?? node);
 		node.before(marker);
 		// Keep the panel material in its stage while escaping the zoom-cleared document layer.
 		(element?.closest('.stage') ?? document.body).append(node);
-		node.setAttribute('data-stage-fixed-region', '');
 		let previousLayout = '';
+		let previousMeasurement = '';
 		const update = () => {
 			const metrics = stage?.getLayoutMetrics?.('stable');
 			const fit = metrics ? resolveDetailLayout(metrics).mediaFit : undefined;
 			const region = modelArea?.getBoundingClientRect();
-			const section = element?.getBoundingClientRect();
-			const flowRegion = theme.gridTemplateColumns.trim().split(/\s+/).length === 1 ? region : section;
+			const section = context.sectionBounds?.(id) ?? element?.getBoundingClientRect();
 			const left = split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
 			const width = Math.max(0, split ? fit?.width ?? innerWidth / 2 - 32 : region?.width ?? innerWidth - 32);
 			const fullscreen = element?.closest('.stage')?.hasAttribute('data-stage-fullscreen');
+			// Normal controls are cached in document coordinates by the panel renderer.
+			// Their portal moves on the same scroll clock, so no per-frame remeasurement is needed.
+			node.toggleAttribute('data-stage-fixed-region', Boolean(fullscreen));
 			const footer = !fullscreen && element?.closest('.brand-stage-shell')?.querySelector('.spatial-footer')?.getBoundingClientRect();
 			const footerInset = footer && footer.height > 0 ? Math.max(0, innerHeight - footer.top + 16) : 0;
 			const readingTop = Number.parseFloat(theme.getPropertyValue('--spatial-element-section-scroll-offset')) || 24;
-			const bottom = Math.max(footerInset, split ? 24 : Math.min(Math.max(16, innerHeight - (flowRegion?.bottom ?? innerHeight) + 8), innerHeight - readingTop - 100));
-			const desiredTop = split ? (fit?.y ?? 16) + 56 : Math.max(fullscreen ? 16 : readingTop, (flowRegion?.top ?? 0) + 8);
-			const top = Math.max(16, Math.min(desiredTop, innerHeight - bottom - 100));
-			const height = Math.max(100, innerHeight - bottom - top);
-			const layout = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10};visibility:${active ? 'visible' : 'hidden'}`;
+			const bounds = split ? section : region;
+			const top = fullscreen ? 16 : (bounds?.top ?? readingTop) + 8;
+			const bottom = fullscreen ? innerHeight - Math.max(footerInset, 20) : (bounds?.bottom ?? innerHeight) - 8;
+			const height = Math.max(0, bottom - top);
+			const layout = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10}`;
 			if (layout !== previousLayout) {
 				node.style.cssText = previousLayout = layout;
+			}
+			const documentTop = top + (fullscreen ? 0 : getStageVisualScrollPosition().scrollY);
+			const measurement = [left, width, height, documentTop].map(value => value.toFixed(3)).join(',') + fullscreen;
+			if (measurement !== previousMeasurement) {
+				previousMeasurement = measurement;
 				window.dispatchEvent(new Event(STAGE_PANEL_LAYOUT_EVENT));
 			}
 		};
@@ -90,7 +99,7 @@
 	data-ps-section data-ps-section-surface={surface?.id} data-spatial-element-tab-target data-spatial-split-section
 	data-spatial-assembly-section={assembly ? '' : undefined}
 	data-spatial-inspection-section={inspection ? '' : undefined}
-	data-content-side={contentSide} data-callout={callout ? '' : undefined} data-active={active || undefined} data-composition={split ? 'split' : 'flow'}>
+	data-content-side={contentSide} data-callout={callout ? '' : undefined} data-active={active || undefined} data-composition={split ? 'split' : 'flow'} style:--spatial-section-emphasis={emphasis}>
 	<div class="spatial-split-model-region">
 	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
 		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
@@ -106,6 +115,7 @@
 </section>
 
 <style>
+	.spatial-split-section { position: relative; }
 	.spatial-split-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; box-sizing: border-box; padding-inline: 16px; width: 100%; min-width: 0; margin-block: 24px; scroll-margin-top: var(--spatial-element-section-scroll-offset, 150px); pointer-events: none; }
 	.spatial-split-model { min-width: 0; height: var(--spatial-split-model-height, calc(100svh - 140px)); pointer-events: none; }
 	.spatial-split-model-region { min-width: 0; position: relative; }
@@ -119,7 +129,7 @@
 	[data-spatial-inspection-section] .spatial-split-model-region { align-self: start; }
 	.spatial-split-content::after,
 	[data-composition='split']::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--spatial-element-accent, var(--ps-primary)); border-radius: inherit; pointer-events: none; opacity: 0; }
-	[data-active] .spatial-split-content::after, [data-active][data-composition='split']::after { opacity: 1; transition: opacity 240ms ease; }
+	.spatial-split-content::after, [data-composition='split']::after { opacity: var(--spatial-section-emphasis, 0); }
 	.spatial-split-content :global(img), .spatial-split-content :global(video) { max-width: 100%; height: auto; }
 	@container ps-content (min-width: 720px) {
 		[data-composition='flow'] { width: var(--spatial-split-width, 100%); margin-inline-start: var(--spatial-split-offset, 0px); padding-inline: var(--spatial-split-padding, 16px); }

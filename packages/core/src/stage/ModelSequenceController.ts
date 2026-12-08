@@ -109,7 +109,9 @@ export class ModelSequenceController {
 				this.bindings.set(root, binding);
 			}
 			if (!binding.valid || (binding.applied === step && binding.blend === blend)) continue;
-			for (const entry of binding.nodes) {
+			// Intermediate wipe frames only update a uniform. Visibility changes at
+			// an endpoint or a new step, never once per part per animation frame.
+			if (binding.applied !== step || (binding.blend === 1) !== (blend === 1)) for (const entry of binding.nodes) {
 				const visible = entry.visible && (entry.step <= step || blend < 1);
 				if (entry.node.visible !== visible) this.visibilityChangedRoots.add(root);
 				entry.node.visible = visible;

@@ -600,6 +600,7 @@ export class PanelPresentationController {
 		this.panelRuntimes.forEach((panel, index) => {
 			const panelFocus = panel.focusReactive === false || panel.focusReactive === 'top-right' ? 0 : uiFocus;
 			const focusOpacity = getPanelFocusOpacity(panelFocus);
+			const presentationOpacity = THREE.MathUtils.clamp(this.panelTargets[index]?.getPresentationOpacity?.() ?? 1, 0, 1);
 			const {
 				baseX,
 				baseY,
@@ -724,7 +725,7 @@ export class PanelPresentationController {
 				0,
 				1
 			);
-			const panelOpacity = minimap ? 1 : focusOpacity;
+			const panelOpacity = (minimap ? 1 : focusOpacity) * presentationOpacity;
 			const dockOpacity = this.panelTargets[index]?.getSurfaceOpacity?.() ?? 1;
 			const surfaceOpacity = THREE.MathUtils.clamp(
 				minimap ? (this.presentationFrame.fullscreen ? 1 : THREE.MathUtils.lerp(dockOpacity, 1, minimapFocus)) : dockOpacity,
@@ -771,7 +772,7 @@ export class PanelPresentationController {
 					delta,
 					panel.projectionRoot
 				) || animationActive;
-			this.updateNativeShellPresentation(index, focusOffset, focusOpacity, focusBlur, viewportVisible, transitionBlocked);
+			this.updateNativeShellPresentation(index, focusOffset, focusOpacity * presentationOpacity, focusBlur, viewportVisible, transitionBlocked);
 
 			if (minimap) {
 				minimap.pointerReveal = dampAndSnap(
@@ -792,7 +793,7 @@ export class PanelPresentationController {
 
 			const contentObject = panel.content;
 			if (contentObject) {
-				const contentOpacity = minimap ? 1 : focusOpacity;
+				const contentOpacity = (minimap ? 1 : focusOpacity) * presentationOpacity;
 				const contentBlur = minimap ? 0 : focusBlur;
 				const interactiveContent =
 					panel.surface === 'glass'

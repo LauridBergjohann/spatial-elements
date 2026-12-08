@@ -439,7 +439,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 				id,
 				title: 'Parts list',
 				anchor: 'parts-list',
-				view: { azimuth: 35, elevation: 25 },
+				view: { azimuth: 25, elevation: 32 },
 				introduction:
 					'Every part in the complete build, grouped by original LDraw part and colour.',
 				rows: [...rows.values()],

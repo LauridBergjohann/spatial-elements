@@ -511,6 +511,23 @@ function touches(points: number[][], type = 'touchmove') {
 	return { type, cancelable: true, touches: points.map(([identifier, clientX, clientY]) => ({ identifier, clientX, clientY })),
 		preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as TouchEvent;
 }
+
+test('two-finger pan keeps release velocity through staggered lifts but cancels on a new contact', () => {
+	const { owner } = detailFixture();
+	const event = (points: number[][], type: string, timeStamp: number) => ({ ...touches(points, type), timeStamp }) as TouchEvent;
+	owner.handleTouchStart(event([[1, 40, 50], [2, 60, 50]], 'touchstart', 100));
+	owner.handleTouchMove(event([[1, 45, 50], [2, 65, 50]], 'touchmove', 116));
+	owner.handleTouchMove(event([[1, 50, 50], [2, 70, 50]], 'touchmove', 132));
+	owner.handleTouchEnd(event([[1, 50, 50]], 'touchend', 140));
+	owner.handleTouchEnd(event([], 'touchend', 148));
+	const released = owner.controls!.target.clone();
+	owner.advance(150, 0.016);
+	expect(owner.controls!.target.distanceTo(released)).toBeGreaterThan(0.001);
+	owner.handleTouchStart(event([[1, 50, 50]], 'touchstart', 160));
+	const stopped = owner.controls!.target.clone(); owner.advance(176, 0.016);
+	expect(owner.controls!.target.toArray()).toEqual(stopped.toArray());
+	owner.dispose();
+});
 test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers, including takeover of background scrolling', () => {
 	const { owner, camera } = detailFixture();
 	owner.handleTouchStart(touches([[1, 80, 50]], 'touchstart'));

@@ -9,6 +9,26 @@ import { resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
+test('transient section opacity updates the existing panel without replacing its material', () => {
+	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900 });
+	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;
+	const alpha = vi.fn(); let opacity = 1;
+	const panel = { group: new THREE.Group(), pointerLift: 0, pointerReactive: false,
+		options: resolveLiquidGlassPanelOptions({ width: 120, height: 40 }), surface: 'glass',
+		glass: { setVisibilityAlpha: alpha } } as unknown as StagePanelRuntime;
+	const material = panel.glass;
+	const owner = new PanelPresentationController({ camera,
+		registrations: () => [{ getPresentationOpacity: () => opacity }], minimaps: () => new Map(),
+		frame: () => ({ pointer: { active: false }, minimapFocus: 0, uiFocus: 0, presentation: { active: false } }),
+		visible: () => true, transitionOpacity: () => 1
+	} as unknown as PanelPresentationPorts);
+	owner.add(panel);
+	for (const value of [1, 0.7, 0.25, 0, 0.3, 1]) {
+		opacity = value; owner.updatePanelPointerInteraction(1 / 60);
+		expect(alpha).toHaveBeenLastCalledWith(value); expect(panel.glass).toBe(material);
+	}
+});
+
 test('zoom reveals a dock-hidden minimap surface and reverses without changing its dock state', () => {
 	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, location: { search: '' } });
 	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;

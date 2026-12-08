@@ -34,8 +34,10 @@ export class DetailSectionTimeline {
 	private navigation?: { token: number; toY: number; pose: DetailCameraPose; ui: number };
 	get isManual() { return this.manual; }
 	takeManual(intent: number) { this.manual = true; this.intent = intent; this.pivot = undefined; this.navigation = undefined; this.zoomRelease = undefined; }
-	reset() { this.manual = false; this.pivot = undefined; this.navigation = undefined; this.intent = -1; this.lastScrollY = undefined; this.zoomRelease = undefined; }
+	reset() { this.manual = false; this.pivot = undefined; this.navigation = undefined; this.intent = -1; this.lastScrollY = undefined; this.zoomRelease = undefined; this.documentY = this.previousDocumentY = undefined; }
 	sample(frame: DetailSectionFrame, anchors: Anchor[], visible: DetailCameraPose, ui: number, zoomReference = visible.distance * Math.pow(2, ui)) {
+		this.previousDocumentY = this.documentY;
+		this.documentY = frame.documentScrollY ?? frame.scrollY;
 		if (frame.navigation) {
 			const nav = frame.navigation;
 			if (this.navigation?.token !== nav.token) this.navigation = { token: nav.token, toY: nav.toY, pose: visible, ui };
@@ -45,7 +47,7 @@ export class DetailSectionTimeline {
 			this.lastScrollY = frame.scrollY;
 			const segment = detailSectionSegment(anchors, nav.toY);
 			const target = interpolateDetailPose(anchors[segment.from].pose, anchors[segment.to].pose, segment.progress);
-			const progress = Math.abs(nav.toY - nav.fromY) < 1 ? 1 : MathUtils.clamp((frame.scrollY - nav.fromY) / (nav.toY - nav.fromY), 0, 1);
+			const progress = nav.progress ?? (Math.abs(nav.toY - nav.fromY) < 1 ? 1 : MathUtils.clamp((frame.scrollY - nav.fromY) / (nav.toY - nav.fromY), 0, 1));
 			return { pose: interpolateDetailPose(this.navigation.pose, target, progress), uiFocus: this.navigation.ui * (1 - progress), resumed: true };
 		}
 		if (this.navigation) {
@@ -95,7 +97,7 @@ export class DetailSectionTimeline {
 		// that substantially clears the UI yields its extra zoom to document travel.
 		const distance = getPanelFocusProgress(ui) >= 0.25 ? Math.max(visible.distance, reference) : visible.distance;
 		this.pivot = { scrollY: y, pose: { ...visible, distance }, owner: frame.activeId };
-		this.zoomRelease = ui > 0 ? { ratio: visible.distance / distance, ui, travel: 0, lastY: y,
+		this.zoomRelease = ui > 0 ? { ratio: visible.distance / distance, ui, travel: 0, lastY: this.previousDocumentY ?? y,
 			span: MathUtils.clamp(frame.readingHeight * 0.4, 160, 360) } : undefined;
 	}
 	private releaseZoom(frame: DetailSectionFrame, pose: DetailCameraPose, resumed: boolean) {
@@ -103,12 +105,15 @@ export class DetailSectionTimeline {
 		if (!release) return { pose, uiFocus: 0, resumed };
 		// Consume actual scroll travel monotonically. Reversing never resurrects
 		// an inspection zoom, even before the handoff has fully completed.
-		release.travel += Math.abs(frame.scrollY - release.lastY);
-		release.lastY = frame.scrollY;
+		const documentY = frame.documentScrollY ?? frame.scrollY;
+		release.travel += Math.abs(documentY - release.lastY);
+		release.lastY = documentY;
 		const t = MathUtils.clamp(release.travel / release.span, 0, 1);
 		const remaining = 1 - t * t * (3 - 2 * t);
 		if (t === 1) this.zoomRelease = undefined;
 		return { pose: { ...pose, distance: pose.distance * Math.pow(release.ratio, remaining) }, uiFocus: release.ui * remaining, resumed: true };
 	}
 	private lastScrollY?: number;
+	private documentY?: number;
+	private previousDocumentY?: number;
 }

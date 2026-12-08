@@ -929,6 +929,7 @@
 				getMinimapModelLeft: panel.getMinimapModelLeft,
 				getSurfaceOpacity: panel.getSurfaceOpacity,
 				getVisible: panel.getVisible,
+				getPresentationOpacity: panel.getPresentationOpacity,
 				getMinimapSelected: panel.getMinimapSelected,
 				getFocusAnchor: panel.getFocusAnchor,
 				updateNativeLayout: panel.updateNativeLayout,

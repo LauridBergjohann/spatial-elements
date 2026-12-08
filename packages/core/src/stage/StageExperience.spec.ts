@@ -2,7 +2,6 @@ import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
 import { StageExperience } from './StageExperience.js';
 import { ModelSequenceController } from './ModelSequenceController.js';
-import { AssemblyPresentationMotion } from './AssemblyPresentationMotion.js';
 import { configureMinimapCaptureLighting } from './minimap/MinimapModel.js';
 import type { SpatialElementInteractionController } from './SpatialElementInteractionController.js';
 
@@ -43,7 +42,7 @@ test('model commands invalidate rendered captures and picking, preserve framing 
 	const minimap = { sourceRoot: root.clone(true), spatialElementRoot: root.clone(true), overlayCaptureDirty: false, panelCaptureDirty: false, overlayCaptureValid: true, panelCaptureValid: true };
 	sequence.sync([root, minimap.sourceRoot, minimap.spatialElementRoot]);
 	const fields = {
-		assemblyMotion: new AssemblyPresentationMotion(), modelSequence: sequence, minimapFocus: 1, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0,minimap]]),
+		modelSequence: sequence, minimapFocus: 1, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0,minimap]]),
 		presentation: { invalidateSceneEndpoints: vi.fn() },
 		pipeline: { invalidateModelContent: vi.fn(), createModelOutline: vi.fn() },
 		collectModelPickTargets: vi.fn(), requestRender: vi.fn(), catalogHandoff: false
@@ -70,7 +69,7 @@ test('assembly activity and preview morph apply distinct states without mutating
 	const minimap = { sourceRoot: root.clone(true), spatialElementRoot: root.clone(true), overlayCaptureDirty: false, panelCaptureDirty: false, overlayCaptureValid: true, panelCaptureValid: true };
 	let assembly: { id: string; selectedStep: number; progress: number } | undefined;
 	const fields = {
-		assemblyMotion: new AssemblyPresentationMotion(), modelSequence: sequence, minimapFocus: 0, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0, minimap]]),
+		modelSequence: sequence, minimapFocus: 0, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0, minimap]]),
 		readDetailSections: () => ({ assembly, assemblyPresentation: assembly }),
 		presentation: { invalidateSceneEndpoints: vi.fn() }, pipeline: { invalidateModelContent: vi.fn(), createModelOutline: vi.fn() },
 		collectModelPickTargets: vi.fn(), requestRender: vi.fn(), catalogHandoff: false
@@ -102,16 +101,17 @@ test('assembly activity and preview morph apply distinct states without mutating
 	minimap.sourceRoot = root.clone(true); minimap.spatialElementRoot = root.clone(true);
 	check(1, 3);
 	expect(minimap.overlayCaptureValid).toBe(false); expect(minimap.panelCaptureValid).toBe(false);
-	// An immersive zoom resolves to the dominant scroll endpoint in both views.
+	// Zoom does not run a second, competing assembly timeline.
 	for (const progress of [0.2, 0.49, 0.5, 0.8]) {
 		assembly.progress = progress;
 		stage.panelUiFocus = 0; stage.minimapFocus = 0; for (let frame = 0; frame < 60; frame++) stage.syncModelSequence(1 / 60);
 		expect(sequence.transition(root)?.progress).toBe(progress);
 		stage.panelUiFocus = 0.5; for (let frame = 0; frame < 60; frame++) stage.syncModelSequence(1 / 60);
-		expect(sequence.transition(root)?.progress).toBeCloseTo((progress + (progress >= 0.5 ? 1 : 0)) / 2);
+		expect(sequence.transition(root)?.progress).toBe(progress);
 		stage.panelUiFocus = 1; stage.minimapFocus = 1;
-		check(progress >= 0.5 ? 1 : 3, progress >= 0.5 ? 1 : 3);
-		expect(sequence.transition(root)).toBeUndefined();
+		check(3, 3);
+		expect(sequence.transition(root)?.progress).toBe(progress);
+		expect(sequence.transition(minimap.spatialElementRoot)?.progress).toBe(progress);
 	}
 });
 

@@ -21,7 +21,8 @@
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
-	const visible = $derived(active || !stage.isEnhanced?.());
+	const presentationOpacity = $derived(stage.isEnhanced?.() ? context.presentationOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
+	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
 	const zoomOpacity = $derived(getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
 	const progress = $derived((selectedStep - 1) / Math.max(1, (sequence?.steps ?? 1) - 1));
 	function setStep(step: number) {
@@ -41,17 +42,17 @@
 
 <SpatialSectionFrame {...frame} assembly={{ selectedStep }}>
 	{#snippet controls()}
-		<div class="assembly-controls" data-spatial-assembly-controls aria-label={`${frame.title}: building steps`} inert={zoomOpacity < 0.12}
-			style:visibility={zoomOpacity < 0.01 ? 'hidden' : undefined}
+		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={`${frame.title}: building steps`} inert={zoomOpacity * presentationOpacity < 0.12}
+			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
 			<div class="assembly-step">
-				<AssemblyControlPanel {radius} {visible}>
+				<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
 					<output for={`${frame.id}-step`} aria-live="polite" aria-label={`Step ${selectedStep} of ${contentState.steps}`}>Step {selectedStep}/{contentState.steps}</output>
 				</AssemblyControlPanel>
 			</div>
 			<div class="assembly-navigation">
 				<div class="assembly-button">
-					<AssemblyControlPanel {radius} {visible}>
+					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
 						<button use:mouseHover type="button" aria-label="Previous building step" title="Previous building step"
 							disabled={!active || !ready || selectedStep <= 1} onclick={() => setStep(selectedStep - 1)}>
 							<ArrowBigLeft size={20} strokeWidth={1.5} aria-hidden="true" /><span>Previous</span>
@@ -60,15 +61,15 @@
 				</div>
 				<div class="assembly-slider" class:disabled={!active || !ready}>
 					<div class="slider-track" aria-hidden="true">
-						<AssemblyControlPanel radius={3} {visible}><div class="slider-rail"><div class="slider-progress"></div></div></AssemblyControlPanel>
+						<AssemblyControlPanel radius={3} {visible} opacity={presentationOpacity}><div class="slider-rail"><div class="slider-progress"></div></div></AssemblyControlPanel>
 					</div>
-					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} /></div>
+					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} opacity={presentationOpacity} /></div>
 					<input id={`${frame.id}-step`} type="range" min="1" max={Math.max(1, contentState.steps)} step="1" value={selectedStep}
 						disabled={!active || !ready} aria-label="Building step" aria-valuetext={`Step ${selectedStep} of ${contentState.steps}`}
 						oninput={event => { setStep(event.currentTarget.valueAsNumber); event.currentTarget.value = String(selectedStep); }} />
 				</div>
 				<div class="assembly-button">
-					<AssemblyControlPanel {radius} {visible}>
+					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
 						<button use:mouseHover type="button" aria-label="Next building step" title="Next building step"
 							disabled={!active || !ready || selectedStep >= contentState.steps} onclick={() => setStep(selectedStep + 1)}>
 							<span>Next</span><ArrowBigRight size={20} strokeWidth={1.5} aria-hidden="true" />

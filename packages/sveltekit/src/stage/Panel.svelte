@@ -96,6 +96,10 @@
 		// native measurement on every render; ordinary panels use the layout cache.
 		get updateNativeLayout() { return nativeLayout; },
 		getVisible: () => visible,
+		getPresentationOpacity: () => {
+			const value = Number(contentElement?.dataset.stagePresentationOpacity ?? 1);
+			return Number.isFinite(value) ? clamp(value, 0, 1) : 1;
+		},
 		getMinimapSelected: () => minimapSelected,
 		getMinimapOptions: () => getMinimapOptions(),
 		getMinimapDockProgress,

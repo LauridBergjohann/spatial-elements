@@ -24,7 +24,7 @@
 		id="assembly-instructions"
 		title="Assembly instructions"
 		contentSide="left"
-		view={{ azimuth: 35, elevation: 25 }}
+		view={{ azimuth: 45, elevation: 30 }}
 	>
 		{#snippet children({ selectedStep, steps })}
 			<h2>Assembly instructions</h2>

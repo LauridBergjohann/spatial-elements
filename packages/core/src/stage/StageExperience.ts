@@ -34,7 +34,7 @@ import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
 import * as THREE from 'three/webgpu';
 import { sequencePreviewIsMinimap } from './sequencePresentation.js';
-import { AssemblyPresentationMotion } from './AssemblyPresentationMotion.js';
+import { DetailStoryMotion } from './DetailStoryMotion.js';
 import { ModelSequenceController } from './ModelSequenceController.js';
 import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
 import { SpatialElementEntityStore } from '../catalog/spatialElementAssets.js';
@@ -150,19 +150,14 @@ export class StageExperience {
 		this.syncModelSequence(); this.requestRender(); return true;
 	}
 	private sequencePreviewRole = false;
-	private readonly assemblyMotion = new AssemblyPresentationMotion();
-	private syncModelSequence(delta = 0) {
+	private syncModelSequence() {
 		if (!this.modelSequence.state) return;
 		const frame = this.readDetailSections?.();
 		// The frame owns activity; the controller owns only effective visibility.
-		const assembly = this.assemblyMotion.update(frame?.assemblyPresentation, frame?.scrollY ?? 0, delta,
-			typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
+		const assembly = frame?.assemblyPresentation;
 		if (this.readDetailSections) this.modelSequence.applyStep(assembly?.selectedStep ?? this.modelSequence.state.steps);
 		this.sequencePreviewRole = sequencePreviewIsMinimap(this.minimapFocus, this.sequencePreviewRole);
-		const scrollBlend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
-		const focus = Math.max(0, Math.min(1, this.panelUiFocus ?? 0));
-		// Resolve the wipe toward its dominant endpoint as the user zooms in.
-		const blend = scrollBlend + ((scrollBlend >= 0.5 ? 1 : 0) - scrollBlend) * focus;
+		const blend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
 		const step = this.modelSequence.state.step;
 		const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
 		const previews = [...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])
@@ -412,13 +407,15 @@ export class StageExperience {
 	};
 	private readonly pointerMove = (event: PointerEvent) => this.handlePointerMove(event);
 	private readonly pointerLeave = (event: Event) => {
+		if (event.type === 'blur') this.storyContacts.clear();
 		if (event.type === 'blur' || (event as PointerEvent).pointerType === 'mouse') {
 			this.handlePointerLeave();
 		}
 	};
-	private readonly pointerContact = (event: PointerEvent) => this.interaction.handlePointerContact(event);
+	private readonly storyContacts = new Set<number>();
+	private readonly pointerContact = (event: PointerEvent) => { this.storyContacts.add(event.pointerId); this.interaction.handlePointerContact(event); };
 	private readonly pointerDown = (event: PointerEvent) => this.handlePointerDown(event);
-	private readonly pointerUp = (event: PointerEvent) => this.handlePointerUp(event);
+	private readonly pointerUp = (event: PointerEvent) => { this.storyContacts.delete(event.pointerId); this.requestRender(); this.handlePointerUp(event); };
 	private readonly touchStart = (event: TouchEvent) => this.interaction.handleTouchStart(event);
 	private readonly touchMove = (event: TouchEvent) => this.interaction.handleTouchMove(event);
 	private readonly touchEnd = (event: TouchEvent) => this.interaction.handleTouchEnd(event);
@@ -496,14 +493,20 @@ export class StageExperience {
 	private readonly heroParallax = new DetailHeroParallax();
 	private readHeroParallax() {
 		if (!this.catalog || !this.viewportTarget || !this.detailMediaActive || this.fullscreen || this.catalogHandoff || this.spatialCapture ||
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches) return { rise: 0, pitch: 0, weight: 0 };
+			this.detailReducedMotion?.matches === true) return { rise: 0, pitch: 0, weight: 0 };
 		return sampleDetailHeroParallax(this.currentScrollY, window.innerHeight, this.readDetailSections?.());
 	}
+	private readonly detailStory = new DetailStoryMotion();
+	private readonly detailReducedMotion = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
+	private readDetailSource?: () => DetailSectionFrame | undefined;
 	private readDetailSections?: () => DetailSectionFrame | undefined;
 	private sectionUiFocus = 0;
 	private sectionSampleKey = '';
 	refreshDetailSections() { this.requestRender(); }
-	setDetailSectionsReader(read: () => DetailSectionFrame | undefined) { this.readDetailSections = read; this.requestRender(); }
+	setDetailSectionsReader(read: () => DetailSectionFrame | undefined) {
+		this.detailStory.reset(); this.readDetailSource = read;
+		this.readDetailSections = () => this.detailStory.value ?? this.readDetailSource?.(); this.requestRender();
+	}
 	private sectionPose(view?: SpatialSectionView): DetailCameraPose {
 		const direction = this.initialCameraPosition.clone().sub(this.initialControlsTarget).normalize();
 		if (view?.azimuth !== undefined || view?.elevation !== undefined) {
@@ -519,7 +522,7 @@ export class StageExperience {
 		const frame = this.readDetailSections?.();
 		if (!frame || !this.controls || !this.initialViewCaptured || this.catalogHandoff || this.spatialCapture) return;
 		const reference = this.controls.maxDistance;
-		const key = JSON.stringify([frame.scrollY, frame.scrollIntent, frame.anchors, frame.navigation, reference]);
+		const key = JSON.stringify([frame.scrollY, frame.documentScrollY, frame.scrollIntent, frame.anchors, frame.navigation, reference]);
 		if (!this.detailTimeline.isManual && key === this.sectionSampleKey) return;
 		const visible = { target: this.controls.target.clone(), direction: this.camera.position.clone().sub(this.controls.target).normalize(), distance: this.getEffectiveCameraDistance() / reference };
 		const sample = this.detailTimeline.sample(frame, frame.anchors.map(anchor => ({ id: anchor.id, scrollY: anchor.scrollY, transitionStart: anchor.transitionStart, pose: this.sectionPose(anchor.view) })), visible, this.panelUiFocus,
@@ -542,7 +545,7 @@ export class StageExperience {
 		this.detailMedia = media;
 		this.interaction.releasePage();
 		this.sectionCallouts.clear(); this.inspection.clear();
-		this.detailTimeline.reset(); this.sectionSampleKey = '';
+		this.detailTimeline.reset(); this.detailStory.reset(); this.sectionSampleKey = '';
 		if (!this.detailMediaActive) {
 			this.releaseDeviceOrientation?.();
 			this.releaseDeviceOrientation = undefined;
@@ -628,7 +631,6 @@ export class StageExperience {
 	) {
 		this.readLayoutMetrics = options.readLayoutMetrics;
 		this.onModelSequenceChange = options.onModelSequenceChange;
-		this.assemblyMotion.reset();
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.sequencePreviewRole = false;
 		this.detailMedia = options.detailMedia ?? 'minimap';
@@ -647,6 +649,7 @@ export class StageExperience {
 			},
 			onManualMovement: () => {
 				this.heroParallax.adopt();
+				this.detailStory.takeManual();
 				const frame = this.readDetailSections?.(); if (frame) this.detailTimeline.takeManual(frame.scrollIntent);
 			},
 			camera: this.camera,
@@ -760,7 +763,7 @@ export class StageExperience {
 			renderInspection: () => this.inspection.render(this.renderer, this.scene, this.camera),
 			sequenceTransition: () => {
 				const transition = this.modelSequence.transition(this.assetInstance?.scene);
-				return transition && { ...transition, fromBottom: this.assemblyMotion.value?.side !== 'exit' };
+				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
 			},
 			withSequenceEndpoint: (complete, draw) => this.modelSequence.withEndpoint(
 				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, draw),
@@ -977,7 +980,7 @@ export class StageExperience {
 
 	/** Page DOM is a replaceable binding, not the owner of the device or element cache. */
 	releasePage() {
-		this.assemblyMotion.reset();
+		this.detailStory.reset(); this.storyContacts.clear();
 		this.modelSequence.reset();
 		this.pipeline.releaseSequenceTransition();
 		// Window-level driver focus belongs only to the mounted detail viewer.
@@ -1191,7 +1194,6 @@ export class StageExperience {
 		this.releasePage();
 		const generation = this.pageBinding.token;
 		const profile = resolveStageProfile(options, { glb: this.glb, hdr: this.hdr });
-		this.assemblyMotion.reset();
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.sequencePreviewRole = false;
 		this.pageBinding.attach(options.panels, options.viewport);
@@ -2226,7 +2228,7 @@ export class StageExperience {
 	getVisualTestDetailPose() {
 		return { position: this.camera.position.toArray(), target: this.controls?.target.toArray(),
 			fov: this.camera.fov, activeId: this.readDetailSections?.()?.activeId,
-			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY };
+			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY, story: this.detailStory.value?.story, modelFrame: this.detailStory.value?.modelFrame, anchors: this.detailStory.value?.anchors };
 	}
 	/** Actual instance visibility, independently of the remembered section selection. */
 	getVisualTestInspection() { return this.inspection.snapshot(this.camera, window.innerWidth, window.innerHeight); }
@@ -2251,7 +2253,7 @@ export class StageExperience {
 		return { effective: this.modelSequence.state, assembly: this.readDetailSections?.()?.assembly,
 			transition: this.pipeline.sequenceTransitionStats,
 			presentation: this.readDetailSections?.()?.assemblyPresentation,
-			displayedPresentation: this.assemblyMotion.value,
+			displayedPresentation: this.readDetailSections?.()?.assemblyPresentation,
 			previewIsMinimap: this.sequencePreviewRole, minimapFocus: this.minimapFocus,
 			low: visibility(this.assetInstance?.scene), high: visibility(this.highInstance?.scene),
 			bounds: [this.modelBounds.min.toArray(), this.modelBounds.max.toArray()],
@@ -3425,6 +3427,12 @@ export class StageExperience {
 			return;
 		}
 		if (!renderTargets) return;
+		const source = this.readDetailSource?.();
+		if (source && this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture) {
+			const presented = this.detailStory.advance(source, now, delta,
+				this.detailReducedMotion?.matches === true, this.storyContacts.size > 0);
+			source.onPresentation?.(presented);
+		}
 		this.updateStageCameraProjection();
 		this.updateDetailSectionPose();
 		const { controls: controlsAnimating, wheel: wheelZoomAnimating } = this.interaction.advance(
@@ -3453,7 +3461,7 @@ export class StageExperience {
 		});
 		this.syncPanelLayouts();
 		// Apply after this frame's morph/layout, before captures or model rendering.
-		this.syncModelSequence(delta);
+		this.syncModelSequence();
 		const panelsAnimating = this.updatePanelPointerInteraction(delta);
 		const panelDomModeAnimating = this.updatePanelDomRenderModes();
 
@@ -3470,7 +3478,7 @@ export class StageExperience {
 		this.scheduleStagedPreparation();
 
 		this.animationActive =
-			this.assemblyMotion.animating ||
+			this.detailStory.animating ||
 			deviceAnimating ||
 			(this.detailMediaActive && this.presentation.readiness.animating) ||
 			this.catalogLayerAnimating ||

@@ -1,4 +1,5 @@
 import { InspectionGesture } from './InspectionGesture.js';
+import { TouchModelInertia } from './TouchModelInertia.js';
 import type { SpatialInspectionHit } from '../spatial-element/spatialInspection.js';
 import { detailWheelOwner, forwardDetailWheel } from './detailInput.js';
 import * as THREE from 'three/webgpu';
@@ -48,6 +49,10 @@ export interface SpatialElementInteractionPorts {
 /** Owns user navigation state; consumes the facade clock and never creates a RAF loop. */
 export class SpatialElementInteractionController {
 	private disposed = false;
+	private readonly touchInertia = new TouchModelInertia();
+	private readonly touchPan = new THREE.Vector3();
+	private readonly touchOrbit = new THREE.Spherical();
+	private readonly touchOffset = new THREE.Vector3();
 	private readonly inspectionGesture = new InspectionGesture();
 	private readonly wheelGesture = new DetailWheelGesture();
 	private lastWheelTime = -Infinity;
@@ -68,6 +73,7 @@ export class SpatialElementInteractionController {
 	private _viewEndCentering = 0;
 	get viewportCentering() { return this._viewportCentering; }
 	setFullscreen(fullscreen: boolean) {
+		this.touchInertia.stop();
 		this.fullscreen = fullscreen;
 		this.cancelledWheelUntil = -Infinity;
 		this.wheelGesture.reset();
@@ -120,6 +126,7 @@ export class SpatialElementInteractionController {
 		});
 	}
 	releasePage() {
+		this.touchInertia.stop();
 		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.sectionZoomReference = undefined; this.detailTouch = undefined; this.suppressTouchClickUntil = 0;
 		this.trackpadGesture.reset();
@@ -142,6 +149,7 @@ export class SpatialElementInteractionController {
 		if (!this.disposed) this.recreateOrbitControls();
 	}
 	dispose() {
+		this.touchInertia.stop();
 		this.disposed = true;
 		this.stopWheelZoomInput?.();
 		this.stopGuidance?.();
@@ -216,6 +224,7 @@ export class SpatialElementInteractionController {
 	private reducedMotion?: MediaQueryList;
 	private stopGuidance?: () => void;
 	private readonly motionPreferenceChanged = () => {
+		this.touchInertia.stop();
 		this.preview.clear();
 		this.requestRender();
 	};
@@ -240,6 +249,7 @@ export class SpatialElementInteractionController {
 	private readonly _viewEndTarget = new THREE.Vector3();
 	private _viewEndFov = 45;
 	resetView() {
+		this.touchInertia.stop();
 		if (!this._controls || !this._initialViewCaptured) return;
 		this._viewEndCentering = 0;
 		this._viewEndPosition.copy(this._initialCameraPosition);
@@ -469,6 +479,7 @@ export class SpatialElementInteractionController {
 		this.requestRender();
 	}
 	setSpaceMouseMoving(moving: boolean) {
+		if (moving) this.touchInertia.stop();
 		if (moving) { this.inspectionGesture.cancel(); this.ports.inspection?.hover(); }
 		if (this.disposed || (moving && !this.canInteract)) {
 			this._spaceMouseMoving = false;
@@ -653,6 +664,9 @@ export class SpatialElementInteractionController {
 	}
 	handleTouchEnd(event: TouchEvent) {
 		if (this.ports.readGeometry().detail) {
+			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model' && !this.reducedMotion?.matches) {
+				if (this.touchInertia.release(event.timeStamp || performance.now())) this.requestRender();
+			} else if (event.type === 'touchcancel' || !event.touches.length) this.touchInertia.stop();
 			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model') {
 				const touch = event.changedTouches?.[0];
 				const hit = touch && this.inspectionGesture.finish(touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
@@ -662,14 +676,15 @@ export class SpatialElementInteractionController {
 				}
 			}
 			this.inspectionGesture.cancel();
-			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.clearWheelZoom(); }
-			else this.beginDetailTouch(event);
+			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.pendingTouchRelease = undefined; this.clearWheelZoom(); }
+			else this.beginDetailTouch(event, this.detailTouch?.owner === 'model');
 			return;
 		}
 		if (event.touches.length < 2) this.endPinch();
 	}
 
 	private detailTouch?: { key: string; x: number; y: number; spread: number; owner: 'model' | 'scroll' | 'ui' };
+	private pendingTouchRelease?: number;
 	private suppressTouchClickUntil = 0;
 	handleClick(event: MouseEvent) {
 		if (event.detail !== 0 && performance.now() < this.suppressTouchClickUntil) {
@@ -683,13 +698,18 @@ export class SpatialElementInteractionController {
 		const spread = Math.sqrt(touches.reduce((v, t) => v + (t.clientX-x)**2 + (t.clientY-y)**2, 0) / touches.length);
 		return { key: touches.map(t => t.identifier).join(','), x, y, spread };
 	}
-	private beginDetailTouch(event: TouchEvent) {
+	private beginDetailTouch(event: TouchEvent, releasing = false) {
+		const now = event.timeStamp || performance.now();
+		// Browsers dispatch two-finger release as 2 -> 1 -> 0. Keep its pan
+		// velocity until the final lift; moving the remaining finger starts fresh.
+		this.pendingTouchRelease = releasing ? now : undefined;
+		if (!releasing) this.touchInertia.begin(now);
 		if (!this.canInteract || !this._controls || !event.touches.length) return;
 		const sample = this.touchSample(event);
 		const multiple = event.touches.length >= 2;
 		const target = document.elementFromPoint(sample.x, sample.y);
 		const ui = isStageUiTarget(target) || this.isPointerOccludedByHtml(sample.x, sample.y);
-		const owner = multiple ? 'model' : ui ? 'ui' : this.hitTestModel(sample.x, sample.y, target, true) ? 'model' : 'scroll';
+		const owner = multiple || releasing ? 'model' : ui ? 'ui' : this.hitTestModel(sample.x, sample.y, target, true) ? 'model' : 'scroll';
 		this.detailTouch = { ...sample, owner };
 		if (this.needsOrbitReset) { this.recreateOrbitControls(); this.needsOrbitReset = false; }
 		this.clearWheelZoom(); this.clearZoomReset(); this.preview.clear();
@@ -712,23 +732,36 @@ export class SpatialElementInteractionController {
 		}
 		const multiple = event.touches.length >= 2;
 		if (!dx && !dy && (!multiple || sample.spread === previous.spread)) return;
+		if (this.pendingTouchRelease !== undefined) {
+			this.touchInertia.begin(this.pendingTouchRelease); this.pendingTouchRelease = undefined;
+		}
 		this.ports.onManualMovement?.(); this.guidance.interact(); this._viewResetActive = false;
 		this.suppressTouchClickUntil = performance.now() + 800;
+		this.touchPan.set(0, 0, 0);
+		let theta = 0, phi = 0;
 		if (multiple) {
+			this.touchPan.copy(this._controls.target).negate();
 			this.captureZoomAnchor(previous.x, previous.y, false);
 			this.zoomAnchor!.client.set(sample.x, sample.y);
 			this.compensateZoomAnchor(); this.zoomAnchor = undefined;
+			this.touchPan.add(this._controls.target);
 			const distance = this.getEffectiveCameraDistance() * Math.max(previous.spread, 1) / Math.max(sample.spread, 1);
 			this.normalizeCameraFovForOrbitControls();
 			this.setCameraDistance(THREE.MathUtils.clamp(distance, this._controls.minDistance, this._controls.maxDistance));
 		} else {
-			const orbit = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this._controls.target));
 			const scale = 2 * Math.PI / Math.max(window.innerHeight, 1);
-			orbit.theta -= dx * scale; orbit.phi -= dy * scale; orbit.makeSafe();
-			this.camera.position.copy(this._controls.target).add(new THREE.Vector3().setFromSpherical(orbit));
+			theta = -dx * scale; phi = -dy * scale;
+			this.rotateTouch(theta, phi);
 		}
+		this.touchInertia.sample(theta, phi, this.touchPan, this.getEffectiveCameraDistance(), event.timeStamp || performance.now());
 		this.camera.lookAt(this._controls.target); this.camera.updateMatrixWorld(true);
 		this.requestRender();
+	}
+	private rotateTouch(theta: number, phi: number) {
+		if (!this._controls) return;
+		this.touchOrbit.setFromVector3(this.touchOffset.copy(this.camera.position).sub(this._controls.target));
+		this.touchOrbit.theta += theta; this.touchOrbit.phi += phi; this.touchOrbit.makeSafe();
+		this.camera.position.copy(this._controls.target).add(this.touchOffset.setFromSpherical(this.touchOrbit));
 	}
 	private endPinch() {
 		if (this.pinch && this._controls) {
@@ -745,6 +778,7 @@ export class SpatialElementInteractionController {
 			(detail.split ? x < detail.paneLeft : y < (detail.contentTop ?? this.viewportFrame.y + this.viewportFrame.w))));
 	}
 	handlePointerContact(event: PointerEvent) {
+		this.touchInertia.stop();
 		if (event.pointerType !== 'mouse') this.clearPointerHover();
 	}
 	private clearPointerHover() {
@@ -757,6 +791,7 @@ export class SpatialElementInteractionController {
 	handleWheel(event: WheelEvent) {
 		this.inspectionGesture.cancel();
 		if (!this._controls || !this.canInteract || (event.deltaY === 0 && event.deltaX === 0)) return;
+		this.touchInertia.stop();
 		const now = performance.now();
 		if (this.ports.readGeometry().detail) {
 			// Stop Orbit's wheel listener even when its drag controls are enabled.
@@ -1141,6 +1176,7 @@ export class SpatialElementInteractionController {
 		this.camera.updateProjectionMatrix();
 	}
 	handlePointerLeave() {
+		this.touchInertia.stop();
 		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.detailTouch = undefined;
 		this.tap = undefined;
@@ -1284,6 +1320,12 @@ export class SpatialElementInteractionController {
 		this._spaceMouse?.updateFrame(now);
 		if (!this.canInteract) return { controls: false, wheel: false };
 		const controls = !this._spaceMouseMoving && Boolean(this._controls?.update());
+		const inertia = !this._spaceMouseMoving && this.touchInertia.advance(delta);
+		if (inertia && this._controls) {
+			this.rotateTouch(this.touchInertia.rotation.x, this.touchInertia.rotation.y);
+			this.camera.position.add(this.touchInertia.pan); this._controls.target.add(this.touchInertia.pan);
+			this.camera.lookAt(this._controls.target); this.camera.updateMatrixWorld(true);
+		}
 		const wheel = this.applyWheelZoom(delta);
 		this.applyZoomReset(delta);
 		this.applyViewReset(delta);
@@ -1291,7 +1333,7 @@ export class SpatialElementInteractionController {
 		this.updateControlsAvailability();
 		const preview = !this.fullscreen && !this._modelInteractionActive && !this._spaceMouseMoving &&
 			this.preview.advance(this.camera, delta, this.reducedMotion?.matches);
-		return { controls: controls || preview, wheel };
+		return { controls: controls || preview || inertia, wheel };
 	}
 	private sectionZoomReference?: number;
 	setSectionZoomReference(distance: number) {
@@ -1301,6 +1343,7 @@ export class SpatialElementInteractionController {
 	}
 	getSectionZoomReference() { return this.sectionZoomReference ?? this._controls?.maxDistance ?? 1; }
 	stopExternalMotion() {
+		this.touchInertia.stop();
 		// A scroll pose supersedes the introductory hover camera, including its
 		// captured distance. Keeping that snapshot would restore the hero on hover.
 		this.clearWheelZoom(); this.clearZoomReset(); this.stopViewReset(); this.preview.forget();

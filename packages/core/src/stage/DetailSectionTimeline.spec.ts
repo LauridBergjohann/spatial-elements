@@ -7,6 +7,18 @@ const pose = (distance: number) => ({ target: new Vector3(distance, 0, 0), direc
 const anchors = [0, 1000, 3000, 3200].map((scrollY, i) => ({ scrollY, pose: pose(i + 1) }));
 const frame = (scrollY: number, scrollIntent = 0): DetailSectionFrame => ({ scrollY, nativeScrollY: scrollY, scrollIntent, activeId: 'test', readingHeight: 800, anchors: [] });
 
+test('zoom handoff consumes document travel even while the story holds the final anchor', () => {
+	const timeline = new DetailSectionTimeline();
+	timeline.sample({ ...frame(3200), documentScrollY: 4000 }, anchors, pose(4), 0);
+	timeline.takeManual(0);
+	timeline.sample({ ...frame(3200), documentScrollY: 4000 }, anchors, pose(2), 1);
+	const start = timeline.sample({ ...frame(3200, 1), documentScrollY: 4160 }, anchors, pose(2), 1)!;
+	expect(start.uiFocus).toBeLessThan(1);
+	const end = timeline.sample({ ...frame(3200, 2), documentScrollY: 4320 }, anchors, start.pose, start.uiFocus)!;
+	expect(end.uiFocus).toBe(0);
+	expect(timeline.sample({ ...frame(3200, 3), documentScrollY: 4000 }, anchors, end.pose, 0)!.uiFocus).toBe(0);
+});
+
 test('scroll position determines reversible transitions with continuous centre-to-centre travel and an exact last pose', () => {
 	const timeline = new DetailSectionTimeline();
 	const at = (y: number) => timeline.sample(frame(y), anchors, pose(1), 0)!.pose;

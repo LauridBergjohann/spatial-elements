@@ -32,6 +32,11 @@ export interface SpatialSectionCallout {
 	anchor: readonly [number, number, number];
 }
 export interface DetailSectionFrame {
+	/** Document-space input is retained while the presentation playhead settles. */
+	documentScrollY?: number;
+	story?: { position: number; from: number; to: number; progress: number; ownerId?: string; opacity: number; settling: boolean };
+	/** Internal adapter notification; presentation never changes document scroll. */
+	onPresentation?: (frame: DetailSectionFrame) => void;
 	inspection?: SpatialInspectionSession;
 	/** Effective sequence owner; absent outside its bounded reading interval. */
 	assembly?: { id: string; selectedStep: number };
@@ -47,13 +52,17 @@ export interface DetailSectionFrame {
 	/** Layout/restoration notifications never resume a manually owned view. */
 	scrollIntent: number;
 	/** One direct camera leg while the document animates to an anchor. */
-	navigation?: { token: number; fromY: number; toY: number };
+	navigation?: { token: number; fromY: number; toY: number; targetId?: string; progress?: number };
 	anchors: {
 		id: string;
 		scrollY: number;
 		/** Hold the preceding view until this scroll position, then approach this pose. */
 		transitionStart?: number;
 		view?: SpatialSectionView;
+		/** Stable viewport framing and document reading interval, measured on layout changes. */
+		modelFrame?: { left: number; top: number; width: number; height: number };
+		top?: number;
+		bottom?: number;
 	}[];
 	modelArea?: HTMLElement;
 	modelFrame?: { left: number; top: number; width: number; height: number };
@@ -66,6 +75,9 @@ export interface SpatialSplitContext {
 	fallback(): string | undefined;
 	assemblyActiveId(): string | undefined;
 	inspectionActiveId(): string | undefined;
+	presentationOpacity?(id: string): number;
+	/** Neutral section bounds on the shared visual scroll clock, before zoom transforms. */
+	sectionBounds?(id: string): { top: number; bottom: number } | undefined;
 	elementKey(): string;
 	sequence(): { key: string; steps: number; ready: boolean } | undefined;
 	refresh(): void;
