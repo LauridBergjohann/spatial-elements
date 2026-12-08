@@ -44,7 +44,7 @@ test('nearest visible regions are deterministic, product-occluded from behind, a
 	product.visible = false;
 	inspector.update(s, model, [next], 'one', new Matrix4());
 	expect(s.state.selectedItemId).toBe('pair');
-	expect(inspector.snapshot(camera, 100, 100).targets.map((t) => t.opacity)).toEqual([0.38, 0.38]);
+	expect(inspector.snapshot(camera, 100, 100).targets.map((t) => [t.opacity, t.outline])).toEqual([[0, 3], [0, 3]]);
 	const old = inspector.pick(50, 50, camera, 100, 100)!;
 	inspector.clear();
 	expect(inspector.select(old)).toBe(false);

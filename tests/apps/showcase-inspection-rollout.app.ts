@@ -47,7 +47,7 @@ test('exact brick identities survive Low/High replacement and all occurrences hi
 		await page.locator(`[data-inspection-item="${frequent.id}"] button`).click();
 		const before = await read(page);
 		expect(
-			before.targets.filter((t) => t.itemId === frequent.id && t.opacity === 0.38)
+			before.targets.filter((t) => t.itemId === frequent.id && t.outline === 3)
 		).toHaveLength(frequent.quantity);
 		release();
 		await page.evaluate(() =>
@@ -73,7 +73,10 @@ test('exact brick identities survive Low/High replacement and all occurrences hi
 		const after = await read(page);
 		expect(after.selectedItemId).toBe(frequent.id);
 		expect(after.targets.map((t) => t.id)).toEqual(before.targets.map((t) => t.id));
-		await page.getByRole('link', { name: 'Explore all brick builds', exact: true }).click();
+		const back = page.getByRole('link', { name: 'Explore all brick builds', exact: true });
+		// The fixed stage owns document travel; native scrollIntoView cannot move it.
+		await back.evaluate(node => scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + node.getBoundingClientRect().top - 300, behavior: 'instant' }));
+		await back.click();
 		await expect.poll(async () => (await read(page)).targets.length).toBe(0);
 		await page.locator('a[href="/showcase/playground/brick-police-medi/"]').first().click();
 		await enter(page, 'parts-list');
@@ -122,7 +125,7 @@ for (const [segment, id] of cases)
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe(first.id);
 		const selected = await read(page);
 		expect(
-			selected.targets.filter((t) => t.itemId === first.id).every((t) => t.opacity === 0.38)
+			selected.targets.filter((t) => t.itemId === first.id).every((t) => t.outline === 3)
 		).toBe(true);
 		// Find an exposed point; centres inside holes are deliberately not considered hits.
 		const candidates = selected.targets.filter(
@@ -137,11 +140,6 @@ for (const [segment, id] of cases)
 		await page.mouse.click(target.x, target.y);
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe(target.itemId);
 		if (await search.count()) {
-			await expect(search).toHaveValue('no matching inspection entry');
-			await expect(page.locator('[data-inspection-current]')).toContainText(
-				config.rows.find((r: any) => r.id === target.itemId).label
-			);
-			await page.getByRole('button', { name: 'Show in list' }).click();
 			await expect(search).toHaveValue('');
 			await expect(
 				page.locator(`[data-inspection-item="${target.itemId}"] button`)
@@ -220,7 +218,8 @@ for (const viewport of [
 			);
 		await first.click();
 		const selected = (await read(page)).selectedItemId;
-		const next = page.getByRole('button', { name: 'Next entries' });
+		await page.getByRole('searchbox').fill('');
+		const next = page.getByRole('button', { name: 'Show all', exact: true });
 		if (viewport.width < 840)
 			await next.evaluate((node) =>
 				scrollTo({
@@ -232,8 +231,10 @@ for (const viewport of [
 				})
 			);
 		await next.click();
+		await expect(page.getByRole('button', { name: 'Show less' })).toBeVisible();
 		expect((await read(page)).selectedItemId).toBe(selected);
 		const before = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
+		await page.mouse.move(20, 500);
 		await page.mouse.wheel(0, 200);
 		await expect
 			.poll(() => page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY))

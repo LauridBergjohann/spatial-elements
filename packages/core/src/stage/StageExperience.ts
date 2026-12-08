@@ -156,7 +156,10 @@ export class StageExperience {
 		const assembly = frame?.assemblyPresentation;
 		if (this.readDetailSections) this.modelSequence.applyStep(assembly?.selectedStep ?? this.modelSequence.state.steps);
 		this.sequencePreviewRole = sequencePreviewIsMinimap(this.minimapFocus, this.sequencePreviewRole);
-		const blend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
+		const scrollBlend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
+		const focus = Math.max(0, Math.min(1, this.panelUiFocus ?? 0));
+		// Resolve the wipe toward its dominant endpoint as the user zooms in.
+		const blend = scrollBlend + ((scrollBlend >= 0.5 ? 1 : 0) - scrollBlend) * focus;
 		const step = this.modelSequence.state.step;
 		const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
 		const previews = [...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])
@@ -750,6 +753,7 @@ export class StageExperience {
 				: DEFAULT_PANELS;
 
 		this.pipeline = new StageRenderPipeline({
+			renderInspection: () => this.inspection.render(this.renderer, this.scene, this.camera),
 			sequenceTransition: () => {
 				const transition = this.modelSequence.transition(this.assetInstance?.scene);
 				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
@@ -841,7 +845,6 @@ export class StageExperience {
 		this.backgroundCanvas.className = 'stage-webgpu-background';
 		this.container.appendChild(this.backgroundCanvas);
 		this.sectionCallouts.mount(this.container);
-		this.scene.add(this.inspection.group);
 		this.configureCssRenderer();
 		this.container.appendChild(this.cssRenderer.domElement);
 		this.configureFlatPanelLayer();
@@ -2361,6 +2364,7 @@ export class StageExperience {
 		// Captured minimaps retain only their spatialElement/ring, not disposed page-local blur targets.
 		const views = [...this.minimaps.values()];
 		const inventory = describeRenderTargets({
+			inspection: this.inspection.getRenderTargets(),
 			pipeline: this.pipeline.getRenderTargets(),
 			minimap: views.flatMap((view) => [
 				view.contextTarget,
@@ -3448,6 +3452,8 @@ export class StageExperience {
 
 		this.renderPanelContents();
 		this.inspectionRotation.makeRotationFromEuler(new THREE.Euler(this.modelSettings.rotation?.x ?? 0, this.modelSettings.rotation?.y ?? 0, this.modelSettings.rotation?.z ?? 0));
+		const inspectionOwner = this.readDetailSections?.()?.callouts?.find(section => section.inspection === this.readDetailSections?.()?.inspection);
+		if (inspectionOwner) this.inspection.setAccent(getComputedStyle(inspectionOwner.element).getPropertyValue('--spatial-element-accent').trim() || '#007d67');
 		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? this.readDetailSections?.()?.inspection : undefined,
 			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation);
 		this.interaction.updateInspectionHover();

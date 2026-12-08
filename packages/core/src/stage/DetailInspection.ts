@@ -2,14 +2,13 @@ import {
 	BoxGeometry,
 	BufferGeometry,
 	DoubleSide,
-	EdgesGeometry,
 	Group,
-	LineBasicMaterial,
-	LineSegments,
 	Matrix4,
 	Mesh,
 	MeshBasicMaterial,
 	Raycaster,
+	Scene,
+	type WebGPURenderer,
 	Vector2,
 	Vector3,
 	type Object3D,
@@ -19,6 +18,7 @@ import type {
 	SpatialInspectionHit,
 	SpatialInspectionSession
 } from '../spatial-element/spatialInspection.js';
+import { InspectionOutlinePass } from './InspectionOutlinePass.js';
 import { loadInspectionSurfaces } from './inspectionGeometry.js';
 import type { InspectionRaycast } from './InspectionRaycast.js';
 
@@ -34,6 +34,9 @@ function visible(object: Object3D) {
 /** Independent main-scene helpers: never descendants of the asset/fit/sequence roots. */
 export class DetailInspection {
 	readonly group = new Group();
+	private readonly maskScene = new Scene();
+	private outline?: InspectionOutlinePass;
+	private accent = '#007d67';
 	private session?: SpatialInspectionSession;
 	private readonly regions = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
 	private loading?: AbortController;
@@ -46,6 +49,7 @@ export class DetailInspection {
 	private readonly ndc = new Vector2();
 	private warned?: SpatialInspectionSession;
 	constructor(private readonly requestRender: () => void) {
+		this.maskScene.add(this.group);
 		this.group.matrixAutoUpdate = false;
 		this.group.visible = false;
 	}
@@ -74,17 +78,7 @@ export class DetailInspection {
 					});
 					const mesh = new Mesh(geometry, material);
 					mesh.position.fromArray(target.region.center);
-					const edges = new LineSegments(
-						new EdgesGeometry(geometry),
-						new LineBasicMaterial({
-							color: '#00866a',
-							transparent: true,
-							opacity: 0.65,
-							depthWrite: false,
-							toneMapped: false
-						})
-					);
-					mesh.add(edges);
+
 					this.group.add(mesh);
 					this.regions.set(id, mesh);
 				}
@@ -130,13 +124,10 @@ export class DetailInspection {
 			const owner = session!.index.owners.get(id);
 			const selected = owner === state.selectedItemId,
 				hovered = owner === state.hoveredItemId;
-			mesh.visible = !session!.index.targets.get(id)?.surface || selected || hovered;
-			mesh.material.opacity = selected ? 0.38 : hovered ? 0.22 : 0.07;
-			mesh.material.color.set(selected ? '#007d67' : hovered ? '#e5a323' : '#00866a');
-			if (!mesh.children.length) continue;
-			const edge = (mesh.children[0] as LineSegments<EdgesGeometry, LineBasicMaterial>).material;
-			edge.color.copy(mesh.material.color);
-			edge.opacity = selected ? 1 : hovered ? 0.95 : 0.65;
+			mesh.visible = selected || hovered;
+			mesh.userData.inspectionSelected = selected;
+			mesh.material.opacity = 0; // Picking geometry is rendered only into the outline mask.
+
 		}
 	}
 	pick(
@@ -164,7 +155,6 @@ export class DetailInspection {
 				? this.accelerated.distance(mesh, this.ray)
 				: this.ray.intersectObject(mesh, false)[0]?.distance;
 		const hits = [...this.regions].flatMap(([id, mesh]) => {
-			if (!this.session!.index.targets.get(id)?.surface && !visible(mesh)) return [];
 			const distance = distanceTo(mesh);
 			return distance === undefined ? [] : [{ id, distance }];
 		});
@@ -190,10 +180,18 @@ export class DetailInspection {
 		if (handled) this.requestRender();
 		return handled;
 	}
+	render(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera) {
+		if (!this.group.visible || ![...this.regions.values()].some(mesh => mesh.visible)) return;
+		this.outline ??= new InspectionOutlinePass();
+		this.outline.render(renderer, scene, this.maskScene, camera, this.accent);
+	}
+	setAccent(accent: string) { this.accent = accent; }
+	getRenderTargets() { return this.outline?.targets ?? []; }
 	/** Only for existing visual-test diagnostics; no production DOM picking. */
 	snapshot(camera: PerspectiveCamera, width: number, height: number) {
 		return {
 			...this.session?.state,
+			outlinePass: this.outline?.stats,
 			targets: [...this.regions].map(([id, mesh]) => {
 				const point =
 					mesh.geometry.boundingBox && this.session?.index.targets.get(id)?.surface
@@ -210,6 +208,7 @@ export class DetailInspection {
 					x,
 					y,
 					opacity: mesh.material.opacity,
+					outline: mesh.visible ? (mesh.userData.inspectionSelected ? 3 : 1) : 0,
 					pickable: this.pick(x, y, camera, width, height)?.targetId === id
 				};
 			}),
@@ -282,12 +281,11 @@ export class DetailInspection {
 		this.session?.setAvailability(false, false);
 		this.session = undefined;
 		for (const mesh of this.regions.values()) {
-			const edges = mesh.children[0] as LineSegments<EdgesGeometry, LineBasicMaterial>;
-			edges?.geometry.dispose();
-			edges?.material.dispose();
+
 			mesh.geometry.dispose();
 			mesh.material.dispose();
 		}
+		this.outline?.dispose(); this.outline = undefined;
 		this.group.clear();
 		this.regions.clear();
 		this.group.visible = false;

@@ -22,13 +22,14 @@ export function resolveAssemblyPresentation(
 	for (let index = 0; index < bounds.length; index++) {
 		const bound = bounds[index];
 		if (!bound.assembly) continue;
-		const start = Math.max(1, overviewEnd, bound.top + scrollY - focus);
+		const boundary = bound.top + scrollY - focus;
+		const start = Math.max(1, overviewEnd, boundary - readingHeight * 0.3);
 		const last = !bounds.slice(index + 1).some(next => next.spatial || next.assembly);
 		const end = last ? Infinity : Math.min(maxY, bound.bottom + scrollY - focus);
 		if (scrollY <= start || scrollY >= end) continue;
 		const centre = Math.min(maxY, (bound.top + bound.bottom) / 2 + scrollY - focus, start + (end - start) * 0.65);
-		const enterEnd = centre - Math.min(readingHeight * 0.1, (centre - start) * 0.2);
-		const exitStart = centre + Math.min(readingHeight * 0.1, (end - centre) * 0.2);
+		const enterEnd = Math.min(centre, Math.max(start + 1, boundary + readingHeight * 0.15));
+		const exitStart = last ? Infinity : Math.max(centre, end - readingHeight * 0.25);
 		const progress = Math.min(ease((scrollY - start) / Math.max(1, enterEnd - start)),
 			last ? 1 : ease((end - scrollY) / Math.max(1, end - exitStart)));
 		return { id: bound.id, progress, side: scrollY <= centre ? 'enter' : 'exit' };

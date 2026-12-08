@@ -21,6 +21,7 @@ test('many targets resolve one item, hover never replaces selection, and stale s
 	expect(s.state.selectedItemId).toBeUndefined();
 	s.setAvailability(true, true);
 	s.selectTarget('a');
+	expect(s.state.modelSelectionRevision).toBe(1);
 	expect(s.state.selectedItemId).toBe('outputs');
 	s.hoverTarget('c');
 	expect(s.state).toMatchObject({
@@ -29,8 +30,12 @@ test('many targets resolve one item, hover never replaces selection, and stale s
 		hoveredTargetId: 'c'
 	});
 	s.selectTarget('b');
+	expect(s.state.modelSelectionRevision).toBe(2);
+	s.selectTarget('b');
+	expect(s.state.modelSelectionRevision).toBe(3);
 	expect(s.state.selectedItemId).toBe('outputs');
 	s.setHoveredItem('input');
+	expect(s.state.modelSelectionRevision).toBe(3);
 	expect(s.index.items.get('outputs')!.targetIds).toEqual(['a', 'b']);
 	s.setAvailability(false, false);
 	expect(s.state.hoveredItemId).toBeUndefined();

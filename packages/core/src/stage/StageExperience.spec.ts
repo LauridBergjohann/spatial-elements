@@ -101,6 +101,17 @@ test('assembly activity and preview morph apply distinct states without mutating
 	minimap.sourceRoot = root.clone(true); minimap.spatialElementRoot = root.clone(true);
 	check(1, 3);
 	expect(minimap.overlayCaptureValid).toBe(false); expect(minimap.panelCaptureValid).toBe(false);
+	// An immersive zoom resolves to the dominant scroll endpoint in both views.
+	for (const progress of [0.2, 0.49, 0.5, 0.8]) {
+		assembly.progress = progress;
+		stage.panelUiFocus = 0; stage.minimapFocus = 0; stage.syncModelSequence();
+		expect(sequence.transition(root)?.progress).toBe(progress);
+		stage.panelUiFocus = 0.5; stage.syncModelSequence();
+		expect(sequence.transition(root)?.progress).toBeCloseTo((progress + (progress >= 0.5 ? 1 : 0)) / 2);
+		stage.panelUiFocus = 1; stage.minimapFocus = 1;
+		check(progress >= 0.5 ? 1 : 3, progress >= 0.5 ? 1 : 3);
+		expect(sequence.transition(root)).toBeUndefined();
+	}
 });
 
 vi.mock('three/webgpu', async (original) => ({

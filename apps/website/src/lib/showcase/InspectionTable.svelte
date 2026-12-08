@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick, untrack } from 'svelte';
 	import type { SpatialInspectionContentState } from '@spatial-elements/sveltekit';
 	import type { InspectionRow } from './inspectionData.ts';
 	let {
@@ -7,8 +8,9 @@
 		parts = false
 	}: { rows: InspectionRow[]; state: SpatialInspectionContentState; parts?: boolean } = $props();
 	let query = $state('');
-	let page = $state(0);
-	const pageSize = 4;
+	let expanded = $state(false);
+	let list = $state<HTMLDivElement>();
+	const pageSize = 6;
 	const filtered = $derived(
 		rows.filter((row) =>
 			`${row.label} ${row.detail ?? ''} ${row.color?.name ?? ''} ${row.description ?? ''}`
@@ -16,17 +18,31 @@
 				.includes(query.toLowerCase().trim())
 		)
 	);
-	const pages = $derived(Math.max(1, Math.ceil(filtered.length / pageSize)));
-	const currentPage = $derived(Math.min(page, pages - 1));
-	const visible = $derived(filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize));
-	const current = $derived(
-		rows.find((row) => row.id === (inspection.hoveredItemId ?? inspection.selectedItemId))
-	);
-	function reveal() {
-		if (!current) return;
-		query = '';
-		page = Math.floor(rows.findIndex((row) => row.id === current.id) / pageSize);
-	}
+	const visible = $derived(expanded ? filtered : filtered.slice(0, pageSize));
+	let lastModelSelection = 0;
+	$effect(() => {
+		const revision = inspection.modelSelectionRevision ?? 0;
+		if (!revision || revision === lastModelSelection) return;
+		lastModelSelection = revision;
+		const id = untrack(() => inspection.selectedItemId);
+		if (!id) return;
+		untrack(() => {
+			query = '';
+			if (rows.findIndex((row) => row.id === id) >= pageSize) expanded = true;
+		});
+		void tick().then(() => {
+			const row = list?.querySelector<HTMLElement>(
+				'[data-inspection-item="' + CSS.escape(id) + '"]'
+			);
+			if (!list || !row) return;
+			const target = row.getBoundingClientRect(),
+				viewport = list.getBoundingClientRect();
+			list.scrollTo({
+				top: list.scrollTop + target.top - viewport.top - (viewport.height - target.height) / 2,
+				behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+			});
+		});
+	});
 </script>
 
 <div class="inspection-table">
@@ -36,24 +52,20 @@
 				type="search"
 				bind:value={query}
 				oninput={() => {
-					page = 0;
+					expanded = false;
 				}}
 				placeholder={parts ? 'Part or colour' : 'Name or function'}
 			/>
 		</label>
 	{/if}
-	<div class="current-entry" data-inspection-current>
-		<div>
-			<strong>{current?.label ?? 'Explore the model'}</strong><span>
-				{current?.description ??
-					current?.coverage ??
-					current?.detail ??
-					'Point to a part or choose an entry.'}
-			</span>
-		</div>
-		<button type="button" onclick={reveal} disabled={!current}>Show in list</button>
-	</div>
-	<div class="table-space">
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable inventory needs keyboard access, including when 3D controls are unavailable.) -->
+	<div
+		class="table-space"
+		bind:this={list}
+		tabindex="0"
+		role="region"
+		aria-label="Inspection entries"
+	>
 		<table>
 			<caption class="sr-only">
 				{parts ? 'Complete parts list' : 'Model inspection entries'}
@@ -108,26 +120,16 @@
 		</table>
 	</div>
 	<div class="actions">
-		{#if rows.length > pageSize}<button
+		{#if filtered.length > pageSize}<button
 				type="button"
-				aria-label="Previous entries"
-				disabled={currentPage === 0}
+				aria-expanded={expanded}
 				onclick={() => {
-					page = currentPage - 1;
+					expanded = !expanded;
 					inspection.setHoveredItem(undefined);
+					list?.scrollTo({ top: 0 });
 				}}
 			>
-				Previous
-			</button><span>{currentPage + 1} / {pages}</span><button
-				type="button"
-				aria-label="Next entries"
-				disabled={currentPage + 1 >= pages}
-				onclick={() => {
-					page = currentPage + 1;
-					inspection.setHoveredItem(undefined);
-				}}
-			>
-				Next
+				{expanded ? 'Show less' : 'Show all'}
 			</button>{/if}
 		<button
 			type="button"
@@ -165,35 +167,13 @@
 		color: inherit;
 		font: inherit;
 	}
-	.current-entry {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		height: 5rem;
-		border-block: 1px solid var(--ps-border, #ccc);
-	}
-	.current-entry div {
-		min-width: 0;
-		flex: 1;
-	}
-	.current-entry strong,
-	.current-entry span {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-	}
-	.current-entry span {
-		font-size: 0.78rem;
-		margin-top: 0.25rem;
-	}
-	.current-entry button {
-		flex-shrink: 0;
-	}
 	.table-space {
-		min-height: 19rem;
+		max-height: min(60svh, 32rem);
+		overflow: auto;
+		overscroll-behavior: contain;
+		scrollbar-gutter: stable;
 	}
+
 	table {
 		width: 100%;
 		table-layout: fixed;
@@ -208,6 +188,10 @@
 		overflow-wrap: anywhere;
 	}
 	thead th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		background: var(--ps-section-standard);
 		font-size: 0.75rem;
 		font-weight: 500;
 	}
@@ -248,8 +232,7 @@
 	button:disabled {
 		cursor: default;
 	}
-	.actions button:disabled,
-	.current-entry button:disabled {
+	.actions button:disabled {
 		opacity: 0.4;
 	}
 	button:focus-visible,
@@ -257,14 +240,14 @@
 		outline: 2px solid #00866a;
 		outline-offset: -2px;
 	}
-	tr.selected {
-		background: color-mix(in srgb, #007d67 13%, transparent);
-		box-shadow: inset 3px 0 #007d67;
-	}
+	tr.selected,
 	tr.preview {
-		background: color-mix(in srgb, #e5a323 14%, transparent);
-		box-shadow: inset 3px 0 #e5a323;
+		background: color-mix(in srgb, var(--spatial-element-accent, #007d67) 13%, transparent);
 	}
+	tr.selected {
+		box-shadow: inset 3px 0 var(--spatial-element-accent, #007d67);
+	}
+
 	.swatch {
 		display: inline-block;
 		width: 0.9rem;

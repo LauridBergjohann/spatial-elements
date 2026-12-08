@@ -53,18 +53,18 @@ for (const width of [390, 1440, 2754])
 			.poll(async () =>
 				(await read(page)).targets
 					.filter((t) => t.itemId === 'control-outputs')
-					.map((t) => t.opacity)
+					.map((t) => t.outline)
 			)
-			.toEqual([0.22, 0.22]);
+			.toEqual([1, 1]);
 		await row(page, 'control-outputs').getByRole('button').click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe('control-outputs');
 		await expect
 			.poll(async () =>
 				(await read(page)).targets
 					.filter((t) => t.itemId === 'control-outputs')
-					.map((t) => t.opacity)
+					.map((t) => t.outline)
 			)
-			.toEqual([0.38, 0.38]);
+			.toEqual([3, 3]);
 		// Small screens place the model above the table; bring it back into the reading area.
 		if (width === 390) await enter(page);
 		const before = await pose(page);

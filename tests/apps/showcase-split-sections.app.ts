@@ -118,7 +118,7 @@ test('only the dominant pose is highlighted and its line is below document surfa
 		const visible = [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')]
 			.filter(node => Number(node.style.opacity) > 0).map(node => node.dataset.spatialCallout);
 		const highlighted = [...document.querySelectorAll<HTMLElement>('[data-spatial-split-section]')]
-			.filter(node => Number(node.style.getPropertyValue('--spatial-callout-opacity')) > 0).map(node => node.id);
+			.filter(node => node.hasAttribute('data-active')).map(node => node.id);
 		return { visible, highlighted };
 	});
 	await scrollCalloutPose(page, ids[1]);
@@ -129,7 +129,8 @@ test('only the dominant pose is highlighted and its line is below document surfa
 		await page.evaluate(() => window.__stageVisualTest!.settle(2));
 		const state = await inspect();
 		expect(state.visible.length).toBeLessThanOrEqual(1);
-		expect(state.highlighted).toEqual(state.visible);
+		expect(state.highlighted.length).toBeLessThanOrEqual(1);
+		for (const id of state.visible) expect(state.highlighted).toContain(id);
 	}
 	await scrollCalloutPose(page, ids[1]);
 	await page.screenshot({ path: info.outputPath('single-3xl-callout.png') });
@@ -184,7 +185,7 @@ for (const width of [1440, 2456]) test(`model callouts follow rotation, fade wit
 	const before = await measure();
 	expect(before.endX).toBeCloseTo(before.left, 0);
 	expect(before.endY).toBeCloseTo(before.headingY, 0);
-	expect(before.highlight).toBeCloseTo(before.opacity, 4);
+	await expect.poll(async () => (await measure()).highlight).toBe(1);
 	expect(before.borders).toEqual(width > 2400 ? ['0px', '0px', '0px', '3px'] : ['2px', '2px', '2px', '2px']);
 	await page.screenshot({ path: info.outputPath(`callout-initial-${width}.png`) });
 	await page.mouse.move(300, 400); await page.mouse.down();
@@ -230,7 +231,7 @@ for (const viewport of [{ width: 2456, height: 1000 }, { width: 2754, height: 15
 				await expect.poll(() => page.locator(`[data-spatial-callout="${id}"]`).evaluate(node => Number((node as SVGElement).style.opacity)), { message: `${id} at ${fraction} section heights from its pose` }).toBeGreaterThan(fraction === 0 ? 0.9 : 0.5);
 				const visible = await page.evaluate(() => ({
 					lines: [...document.querySelectorAll<SVGElement>('[data-spatial-callout]')].filter(n => Number(n.style.opacity) > 0).map(n => n.dataset.spatialCallout),
-					panels: [...document.querySelectorAll<HTMLElement>('[data-spatial-split-section]')].filter(n => Number(n.style.getPropertyValue('--spatial-callout-opacity')) > 0).map(n => n.id)
+					panels: [...document.querySelectorAll<HTMLElement>('[data-spatial-split-section]')].filter(n => n.hasAttribute('data-active')).map(n => n.id)
 				}));
 				expect(visible).toEqual({ lines: [id], panels: [id] });
 			}

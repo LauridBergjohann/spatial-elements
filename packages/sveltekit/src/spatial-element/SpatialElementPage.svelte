@@ -78,6 +78,7 @@
 	const stageContext = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	let sections = $state<SpatialElementSectionNavigationItem[]>([]);
 	let activeSectionId = $state<string | undefined>(SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
+	let activeSpatialId = $state<string>();
 	let activeAssemblyId = $state<string>();
 	let activeInspectionId = $state<string>();
 	let mainElement: HTMLElement;
@@ -101,7 +102,7 @@
 			resize.observe(read().modelArea);
 			return () => { resize.disconnect(); spatialSections.delete(read); scheduleScrollSpy(); };
 		},
-		activeId: () => activeSectionId,
+		activeId: () => activeSpatialId,
 		assemblyActiveId: () => activeAssemblyId,
 		inspectionActiveId: () => activeInspectionId,
 		elementKey: () => `${brand.id}:${spatialElement.id}`,
@@ -159,7 +160,10 @@
 		const metrics = stageContext?.getLayoutMetrics?.('stable');
 		const layout = metrics ? resolveDetailLayout(metrics) : undefined;
 		const pane = layout?.pane;
-		if (layout) mainElement.style.setProperty('--spatial-split-panel-width', layout.summary.width + 'px');
+		if (layout) {
+			mainElement.style.setProperty('--spatial-split-panel-width', layout.summary.width + 'px');
+			mainElement.style.setProperty('--spatial-split-model-height', layout.mediaFit.height + 'px');
+		}
 		if (layout?.summary.placement === 'floating') {
 			const available = layout.base.available;
 			const inset = available.x + available.width - layout.summary.x - layout.summary.width;
@@ -201,9 +205,9 @@
 		// Reserve camera travel without adding blank space to the reading pane.
 		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.top + y - readingBottom) : 0;
 		const assemblyBounds = bounds.map(bound => ({ ...bound, spatial: views.has(bound.id), assembly: Boolean(views.get(bound.id)?.assembly) }));
-		activeAssemblyId = resolveActiveAssemblySection(assemblyBounds,
-			focusLine, y, maxY, overviewEnd);
-		activeInspectionId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: Boolean(views.get(bound.id)?.inspection) })), focusLine, y, maxY, overviewEnd);
+		activeSpatialId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: views.has(bound.id) })), focusLine, y, maxY, overviewEnd);
+		activeAssemblyId = activeSpatialId && views.get(activeSpatialId)?.assembly ? activeSpatialId : undefined;
+		activeInspectionId = activeSpatialId && views.get(activeSpatialId)?.inspection ? activeSpatialId : undefined;
 		const presentation = resolveAssemblyPresentation(assemblyBounds, focusLine, y, maxY, overviewEnd, readingHeight);
 		// Keep the menu on the bounded instruction owner, even when a short 3XL
 		// document already exposes the following ordinary section below it.
@@ -234,8 +238,9 @@
 					return { left, top, width, height };
 				}
 				const r = node.getBoundingClientRect();
-				const height = Math.max(1, Math.min(r.height, window.innerHeight - offset - 20));
-				return { left: r.left, width: r.width, height,
+				const height = Math.max(1, Math.min(r.height, layout.mediaFit.height));
+				const width = Math.min(r.width, layout.mediaFit.width);
+				return { left: r.left + (r.width - width) / 2, width, height,
 					top: Math.max(offset, Math.min(r.top + y - atY, window.innerHeight - height - 20)) };
 			};
 			const frameAt = (atY: number) => {

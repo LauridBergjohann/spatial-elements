@@ -66,7 +66,7 @@ The W1 source uses earlier KK 60 iS blade markings. Profiles match the documente
 
 ## Runtime and costs
 
-Visible GLB bytes, vertex/triangle counts, render drawcalls, asset revisions and poster proofs are unchanged. Surface resources add only positions/indices, no textures or replacement materials. Region resources need no separate download. Surface resources load only for the active inspection and are released on exit. Each selected physical instance adds one highlight drawcall regardless of its original material count; idle exact-surface drawcalls are zero. The largest grouped brick row has twelve instances.
+Visible GLB bytes, vertex/triangle counts, render drawcalls, asset revisions and poster proofs are unchanged. Surface resources add only positions/indices, no textures or replacement materials. Region resources need no separate download. Surface resources load only for the active inspection and are released on exit. Inspection now uses a shared product-depth capture and a mask draw per highlighted physical instance, followed by one silhouette composite. The mask is independent of original material count. No outline captures run without a hover or selection; both temporary targets are released on section exit. See `inspection-sections.md` for visible/occluded edge treatment. The largest grouped brick row has twelve instances.
 
 | Product | Transfer bytes | Vertices | Triangles | Decoded bytes |
 |---|---:|---:|---:|---:|
@@ -91,7 +91,7 @@ node tooling/asset-pipeline/inspection/profile-picking.mjs
 
 `inspection.spec.ts` validates all thirteen committed configurations and payloads, complete ID coverage, unique source selectors, recursive/repeated MPDs, inherited colours, original/substitute separation, multi-material instance binding, quantities, and full export/decode. Every Wurm region is also checked against its actual housing in **both** decoded LODs, including the two top-facing display ports. Core tests cover selection lifetime, stale asynchronous loads, occlusion, transformed picking and acceleration without mutations to shared indices/groups/bounds.
 
-`showcase-inspection-rollout.app.ts` exercises both directions on all thirteen real pages, filtered/off-page selection, explicit reveal, all occurrences of a repeated brick, exact identity across Low/High replacement, client-side navigation cleanup, an early Assembly → Inspection → Assembly roundtrip, and small/short-3XL layouts. The existing pilot gesture/fallback/LOD tests remain separate.
+`showcase-inspection-rollout.app.ts` exercises both directions on all thirteen real pages, filtered/off-list selection, automatic reveal, all occurrences of a repeated brick, exact identity across Low/High replacement, client-side navigation cleanup, an early Assembly → Inspection → Assembly roundtrip, and small/short-3XL layouts. The existing pilot gesture/fallback/LOD tests remain separate.
 
 ### Local acceptance, 2026-12-06
 
@@ -105,3 +105,12 @@ node tooling/asset-pipeline/inspection/profile-picking.mjs
 The focused browser commands are `SPATIAL_GPU=1 npm run test:apps -- showcase-inspection-rollout.app.ts` and `SPATIAL_GPU=1 npm run test:apps -- showcase-inspection.app.ts`. Local runs used an ignored config to select the installed Chromium executable and the already-built website preview. The standard checked-in app config starts its own servers. No physical SpaceMouse or mobile-device certification is implied by Chromium's synthetic touch tests.
 
 After the owner identified Household Set 1, all **18** inspection pipeline tests and **31** showcase geometry/media tests passed. The added regression reconciles all 43 tools with manufacturer references, separates older VDE blades from current replacements, and rejects collapsed geometry as a standalone target. Website build and typecheck passed again (zero errors/warnings), as did the focused real-WebGPU HTML/model interaction test for the updated page. Only its inspection sidecar changed; visible Low/High GLBs and all other products' inspection payloads stayed unchanged.
+
+### Section and outline refinement, 2026-12-08
+
+- Shared minimum heights and hero-sized model framing now cover Feature, Assembly and Inspection. A single reading-line owner controls their active border (left edge in 3XL), independently of the optional Feature connector.
+- Assembly transitions enter earlier and retain a wider settled interval. Zoom progressively resolves a partially blended state to its dominant endpoint, including the minimap. The introductory pointer preview captures the current scroll pose instead of restoring a stale hero distance.
+- The inventory starts with six entries and expands through Show all / Show less. Model clicks reveal and centre the selected row in the bounded scrollable inventory, including repeated selections. Hover does not change the list. Accent silhouettes distinguish hover/selection and visible/occluded portions without tinting product materials.
+- Package and production website builds passed; all workspace checks completed without errors (the new scroll-region accessibility warning was addressed and the website check rerun with zero warnings). Formatting, generated API references, documentation links/examples and package boundaries passed.
+- All **1,403 unit tests in 167 files** passed. **16 focused WebGPU browser tests** passed: four new framing/zoom/list/resource regressions, three real product inspectors, Low/High identity and client navigation, two compact layouts, three Feature connector tests and three responsive Assembly-control tests. Screenshots were checked for the outline and 3XL presentation. The navigation fixture explicitly scrolls the fixed stage to its return link after the increased section height.
+- Release validation still requires consuming the four pending feature-branch changesets. No release versioning, deployment or publishing was performed.

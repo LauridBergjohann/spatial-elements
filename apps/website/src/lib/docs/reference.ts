@@ -1052,7 +1052,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialInspectionContentState {\n\tactive: boolean;\n\tready: boolean;\n\thoveredItemId?: string;\n\tselectedItemId?: string;\n\thoveredTargetId?: string;\n\t/** Undefined clears only the transient preview. Ignored when inactive/unavailable. */\n\tsetHoveredItem(id?: string): void;\n\t/** Undefined explicitly clears selection. Selecting the same item keeps it selected. */\n\tselectItem(id?: string): void;\n}',
+			'interface SpatialInspectionContentState {\n\tactive: boolean;\n\tready: boolean;\n\thoveredItemId?: string;\n\tselectedItemId?: string;\n\t/** Increments for every successful 3D pick, including reselecting the same item. */\n\tmodelSelectionRevision?: number;\n\thoveredTargetId?: string;\n\t/** Undefined clears only the transient preview. Ignored when inactive/unavailable. */\n\tsetHoveredItem(id?: string): void;\n\t/** Undefined explicitly clears selection. Selecting the same item keeps it selected. */\n\tselectItem(id?: string): void;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -1084,6 +1084,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'modelSelectionRevision',
+						id: 'spatial-inspection-content-state-model-selection-revision',
+						type: 'number',
+						optional: true,
+						description:
+							'Increments for every successful 3D pick, including reselecting the same item.'
 					},
 					{
 						name: 'hoveredTargetId',

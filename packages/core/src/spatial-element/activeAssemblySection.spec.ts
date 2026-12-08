@@ -24,9 +24,10 @@ test('a short final ordinary section releases the build at the document end', ()
 
 test('scroll blends through both boundaries, holds the centre, and reverses without state', () => {
 	const at = (y: number) => resolveAssemblyPresentation(bounds.map(b => ({ ...b, spatial: b.id === 'notes', top: b.top - y, bottom: b.bottom - y })), 200, y, 1000, 80, 600)?.progress ?? 0;
-	expect(at(0)).toBe(0); expect(at(200)).toBe(0);
+	expect(at(0)).toBe(0); expect(at(80)).toBe(0);
+	expect(at(140)).toBeGreaterThan(0); expect(at(200)).toBeGreaterThan(at(140));
 	expect(at(250)).toBeGreaterThan(0); expect(at(250)).toBeLessThan(at(300));
-	expect(at(450)).toBe(1); expect(at(470)).toBe(1);
+	expect(at(300)).toBe(1); expect(at(450)).toBe(1); expect(at(550)).toBe(1);
 	expect(at(600)).toBeGreaterThan(at(650)); expect(at(650)).toBeGreaterThan(0);
 	expect(at(700)).toBe(0); expect(at(900)).toBe(0);
 	const forward = [210, 250, 300, 450, 600, 650, 699].map(at);

@@ -31,6 +31,8 @@ export interface SpatialInspectionContentState {
 	ready: boolean;
 	hoveredItemId?: string;
 	selectedItemId?: string;
+	/** Increments for every successful 3D pick, including reselecting the same item. */
+	modelSelectionRevision?: number;
 	hoveredTargetId?: string;
 	/** Undefined clears only the transient preview. Ignored when inactive/unavailable. */
 	setHoveredItem(id?: string): void;
@@ -87,6 +89,7 @@ export class SpatialInspectionSession {
 	private modelHover?: string;
 	private target?: string;
 	private selected?: string;
+	private modelSelectionRevision = 0;
 	private active = false;
 	private ready = false;
 	constructor(
@@ -102,6 +105,7 @@ export class SpatialInspectionSession {
 			hoveredItemId: this.htmlHover ?? this.modelHover,
 			hoveredTargetId: this.htmlHover ? undefined : this.target,
 			selectedItemId: this.selected,
+			modelSelectionRevision: this.modelSelectionRevision,
 			setHoveredItem: this.setHoveredItem,
 			selectItem: this.selectItem
 		};
@@ -147,7 +151,9 @@ export class SpatialInspectionSession {
 	selectTarget(id: string) {
 		const item = this.index.owners.get(id);
 		if (!this.available || !item) return false;
-		this.selectItem(item);
+		this.selected = item;
+		this.modelSelectionRevision++;
+		this.changed();
 		return true;
 	}
 	dispose() {

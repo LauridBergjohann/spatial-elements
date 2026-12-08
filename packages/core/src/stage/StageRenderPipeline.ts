@@ -61,6 +61,7 @@ export interface DeferredScrollWarmup {
 const SCROLL_RENDER_SCALE = 0.82;
 
 export interface StageRenderPorts {
+	renderInspection?(): void;
 	sequenceTransition?(): SequenceTransition | undefined;
 	withSequenceEndpoint?(complete: boolean, draw: () => void): void;
 	pageBackground?: string;
@@ -1322,6 +1323,7 @@ export class StageRenderPipeline {
 		) {
 			this.ports.renderer.clearDepth();
 			this.ports.renderer.render(this.ports.scene, this.ports.camera);
+			this.ports.renderInspection?.();
 			this._stageModelRenderPasses += 1;
 		}
 	}

@@ -1287,10 +1287,16 @@ export class SpatialElementInteractionController {
 		return { controls: controls || preview, wheel };
 	}
 	private sectionZoomReference?: number;
-	setSectionZoomReference(distance: number) { this.sectionZoomReference = distance; }
+	setSectionZoomReference(distance: number) {
+		this.sectionZoomReference = distance;
+		if (this._controls && !(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed))
+			this.preview.capture(this.camera, this._controls.target);
+	}
 	getSectionZoomReference() { return this.sectionZoomReference ?? this._controls?.maxDistance ?? 1; }
 	stopExternalMotion() {
-		this.clearWheelZoom(); this.clearZoomReset(); this.stopViewReset(); this.preview.clear();
+		// A scroll pose supersedes the introductory hover camera, including its
+		// captured distance. Keeping that snapshot would restore the hero on hover.
+		this.clearWheelZoom(); this.clearZoomReset(); this.stopViewReset(); this.preview.forget();
 		// Recreate only on the handoff, never for every scroll/render frame.
 		if (this.needsOrbitReset) {
 			this._interactionPointers.clear(); this._modelInteractionActive = false;
