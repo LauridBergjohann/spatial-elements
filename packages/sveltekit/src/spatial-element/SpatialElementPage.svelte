@@ -179,6 +179,7 @@
 			) || 24);
 		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
 		const readingHeight = Math.max(1, readingBottom - offset);
+		mainElement.style.setProperty('--spatial-split-reading-height', readingHeight + 'px');
 		const y = getStageVisualScrollPosition().scrollY;
 		const bounds = sections.flatMap(section => {
 			const rect = document.getElementById(section.id)?.getBoundingClientRect();
@@ -197,8 +198,12 @@
 			navigation = undefined; navigationFinished = false;
 		}
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
+		// Inventories may grow to many viewport heights. Their pose belongs to the
+		// first reading viewport, not to the moving midpoint of an expanded table.
+		const poseCentre = (bound: typeof spatialBounds[number]) => views.get(bound.id)?.inspection
+			? bound.top + readingHeight / 2 : (bound.top + bound.bottom) / 2;
 		const first = spatialBounds[0];
-		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, (first.top + first.bottom) / 2 + y) : undefined;
+		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, poseCentre(first) + y) : undefined;
 		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
 		if (overview) mainElement.style.setProperty('--spatial-split-focus-y', focusLine + 'px');
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
@@ -221,8 +226,9 @@
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			readingHeight, readingTop: offset, readingBottom, callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
-				id: bound.id, scrollY: Math.min(maxY, Math.max(0, (bound.top + bound.bottom) / 2 + y - focusLine)),
-				transitionStart: index === 0 ? overviewEnd : undefined, view: views.get(bound.id)?.view
+				id: bound.id, scrollY: Math.min(maxY, Math.max(0, poseCentre(bound) + y - focusLine)),
+				transitionStart: index === 0 ? overviewEnd : views.get(spatialBounds[index - 1].id)?.inspection
+					? spatialBounds[index - 1].bottom + y - readingBottom : undefined, view: views.get(bound.id)?.view
 			}))],
 			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
 		};

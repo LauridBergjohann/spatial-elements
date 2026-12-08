@@ -10,6 +10,7 @@ export interface SpatialSectionFrameProps {
 	id: string;
 	/** Accessible section name and navigation label. */
 	title: string;
+	/** Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order. */
 	contentSide?: 'left' | 'right';
 	/** Only level 2 appears in the detail submenu. Match the heading in children. */
 	headingLevel?: 2 | 3 | 4 | 5 | 6;

@@ -84,9 +84,11 @@ test('inspection expands on a 3D selection, reveals repeated picks and releases 
 	await page.mouse.click(target.x,target.y);
 	await expect(page.getByRole('button',{name:'Show less',exact:true})).toBeVisible();
 	const row = page.locator(`[data-inspection-item="${target.itemId}"]`);
-	const visible = () => row.evaluate(node => { const r=node.getBoundingClientRect(), l=node.closest('.table-space')!.getBoundingClientRect(); return r.top >= l.top && r.bottom <= l.bottom; });
+	const visible = () => row.evaluate(node => { const r=node.getBoundingClientRect(), table=node.closest('.inspection-table')!; return r.top >= table.querySelector('thead')!.getBoundingClientRect().bottom && r.bottom <= table.querySelector('.actions')!.getBoundingClientRect().top; });
 	await expect.poll(visible).toBe(true);
-	await page.locator('.table-space').evaluate(node => node.scrollTop = 0);
+	// Let the document reveal finish before starting a separate scroll gesture.
+	await page.evaluate(() => window.__stageVisualTest!.settle(90));
+	await enter(page,'parts-list');
 	await page.mouse.click(target.x,target.y); await expect.poll(visible).toBe(true);
 	await page.screenshot({ path: info.outputPath('inspection-outlines.png') });
 	await page.getByRole('button',{name:'Clear selection'}).click(); await page.mouse.move(10,200);

@@ -34,6 +34,7 @@ import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
 import * as THREE from 'three/webgpu';
 import { sequencePreviewIsMinimap } from './sequencePresentation.js';
+import { AssemblyPresentationMotion } from './AssemblyPresentationMotion.js';
 import { ModelSequenceController } from './ModelSequenceController.js';
 import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
 import { SpatialElementEntityStore } from '../catalog/spatialElementAssets.js';
@@ -149,11 +150,13 @@ export class StageExperience {
 		this.syncModelSequence(); this.requestRender(); return true;
 	}
 	private sequencePreviewRole = false;
-	private syncModelSequence() {
+	private readonly assemblyMotion = new AssemblyPresentationMotion();
+	private syncModelSequence(delta = 0) {
 		if (!this.modelSequence.state) return;
 		const frame = this.readDetailSections?.();
 		// The frame owns activity; the controller owns only effective visibility.
-		const assembly = frame?.assemblyPresentation;
+		const assembly = this.assemblyMotion.update(frame?.assemblyPresentation, frame?.scrollY ?? 0, delta,
+			typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true);
 		if (this.readDetailSections) this.modelSequence.applyStep(assembly?.selectedStep ?? this.modelSequence.state.steps);
 		this.sequencePreviewRole = sequencePreviewIsMinimap(this.minimapFocus, this.sequencePreviewRole);
 		const scrollBlend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
@@ -625,6 +628,7 @@ export class StageExperience {
 	) {
 		this.readLayoutMetrics = options.readLayoutMetrics;
 		this.onModelSequenceChange = options.onModelSequenceChange;
+		this.assemblyMotion.reset();
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.sequencePreviewRole = false;
 		this.detailMedia = options.detailMedia ?? 'minimap';
@@ -756,7 +760,7 @@ export class StageExperience {
 			renderInspection: () => this.inspection.render(this.renderer, this.scene, this.camera),
 			sequenceTransition: () => {
 				const transition = this.modelSequence.transition(this.assetInstance?.scene);
-				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
+				return transition && { ...transition, fromBottom: this.assemblyMotion.value?.side !== 'exit' };
 			},
 			withSequenceEndpoint: (complete, draw) => this.modelSequence.withEndpoint(
 				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, draw),
@@ -973,6 +977,7 @@ export class StageExperience {
 
 	/** Page DOM is a replaceable binding, not the owner of the device or element cache. */
 	releasePage() {
+		this.assemblyMotion.reset();
 		this.modelSequence.reset();
 		this.pipeline.releaseSequenceTransition();
 		// Window-level driver focus belongs only to the mounted detail viewer.
@@ -1186,6 +1191,7 @@ export class StageExperience {
 		this.releasePage();
 		const generation = this.pageBinding.token;
 		const profile = resolveStageProfile(options, { glb: this.glb, hdr: this.hdr });
+		this.assemblyMotion.reset();
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.sequencePreviewRole = false;
 		this.pageBinding.attach(options.panels, options.viewport);
@@ -2245,6 +2251,7 @@ export class StageExperience {
 		return { effective: this.modelSequence.state, assembly: this.readDetailSections?.()?.assembly,
 			transition: this.pipeline.sequenceTransitionStats,
 			presentation: this.readDetailSections?.()?.assemblyPresentation,
+			displayedPresentation: this.assemblyMotion.value,
 			previewIsMinimap: this.sequencePreviewRole, minimapFocus: this.minimapFocus,
 			low: visibility(this.assetInstance?.scene), high: visibility(this.highInstance?.scene),
 			bounds: [this.modelBounds.min.toArray(), this.modelBounds.max.toArray()],
@@ -3446,7 +3453,7 @@ export class StageExperience {
 		});
 		this.syncPanelLayouts();
 		// Apply after this frame's morph/layout, before captures or model rendering.
-		this.syncModelSequence();
+		this.syncModelSequence(delta);
 		const panelsAnimating = this.updatePanelPointerInteraction(delta);
 		const panelDomModeAnimating = this.updatePanelDomRenderModes();
 
@@ -3463,6 +3470,7 @@ export class StageExperience {
 		this.scheduleStagedPreparation();
 
 		this.animationActive =
+			this.assemblyMotion.animating ||
 			deviceAnimating ||
 			(this.detailMediaActive && this.presentation.readiness.animating) ||
 			this.catalogLayerAnimating ||

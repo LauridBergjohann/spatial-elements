@@ -89,6 +89,7 @@
 <section bind:this={element} {id} aria-label={title} class="spatial-split-section"
 	data-ps-section data-ps-section-surface={surface?.id} data-spatial-element-tab-target data-spatial-split-section
 	data-spatial-assembly-section={assembly ? '' : undefined}
+	data-spatial-inspection-section={inspection ? '' : undefined}
 	data-content-side={contentSide} data-callout={callout ? '' : undefined} data-active={active || undefined} data-composition={split ? 'split' : 'flow'}>
 	<div class="spatial-split-model-region">
 	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
@@ -113,6 +114,9 @@
 	.spatial-split-poster { width: 100%; height: 100%; object-fit: contain; }
 	.spatial-split-content { box-sizing: border-box; min-width: 0; padding: 24px; border-radius: var(--ps-radius, 16px); background: color-mix(in srgb, var(--spatial-pane-tint, #fff) var(--spatial-pane-tint-opacity, 85%), transparent); backdrop-filter: blur(var(--spatial-pane-blur, 8px)); color: var(--ps-body); pointer-events: auto; overflow-wrap: anywhere; outline: 2px solid transparent; outline-offset: -2px; }
 	.spatial-split-content { position: relative; }
+	/* An expanded inventory grows downward without recentering its model slot. */
+	[data-spatial-inspection-section] { min-height: var(--spatial-split-reading-height, calc(100svh - 140px)); align-content: start; }
+	[data-spatial-inspection-section] .spatial-split-model-region { align-self: start; }
 	.spatial-split-content::after,
 	[data-composition='split']::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--spatial-element-accent, var(--ps-primary)); border-radius: inherit; pointer-events: none; opacity: 0; }
 	[data-active] .spatial-split-content::after, [data-active][data-composition='split']::after { opacity: 1; transition: opacity 240ms ease; }
@@ -130,4 +134,5 @@
 	[data-composition='split'] .spatial-split-content { padding: 16px var(--ps-grid-gap, 24px); border-radius: 0; background: transparent; backdrop-filter: none; }
 	[data-composition='split'] .spatial-split-content::after { content: none; }
 	[data-composition='split']::after { border-width: 0 0 0 3px; }
+	[data-spatial-inspection-section][data-composition] { min-height: var(--spatial-split-reading-height, calc(100svh - 140px)); align-content: start; }
 </style>

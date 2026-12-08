@@ -23,6 +23,7 @@
 	<SpatialAssemblySection
 		id="assembly-instructions"
 		title="Assembly instructions"
+		contentSide="left"
 		view={{ azimuth: 35, elevation: 25 }}
 	>
 		{#snippet children({ selectedStep, steps })}

@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { tick, untrack } from 'svelte';
+	import { getContext, onMount, tick, untrack } from 'svelte';
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { InspectionListLayout } from './inspectionListLayout';
 	import type { SpatialInspectionContentState } from '@spatial-elements/sveltekit';
 	import type { InspectionRow } from './inspectionData.ts';
 	let {
@@ -10,6 +12,27 @@
 	let query = $state('');
 	let expanded = $state(false);
 	let list = $state<HTMLDivElement>();
+	let root: HTMLDivElement,
+		table: HTMLTableElement,
+		head: HTMLTableSectionElement,
+		actions: HTMLDivElement;
+	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	let layout = $state.raw<InspectionListLayout>();
+	onMount(() => {
+		layout = new InspectionListLayout(root, table, head, actions, stage);
+		return () => layout?.destroy();
+	});
+	$effect(() => {
+		stage?.getZoomUiFocus?.();
+		layout?.update();
+	});
+	async function toggleList() {
+		const restore = expanded ? layout?.captureCollapse() : undefined;
+		expanded = !expanded;
+		inspection.setHoveredItem(undefined);
+		await tick();
+		layout?.afterLayout(() => restore?.());
+	}
 	const pageSize = 6;
 	const filtered = $derived(
 		rows.filter((row) =>
@@ -35,17 +58,12 @@
 				'[data-inspection-item="' + CSS.escape(id) + '"]'
 			);
 			if (!list || !row) return;
-			const target = row.getBoundingClientRect(),
-				viewport = list.getBoundingClientRect();
-			list.scrollTo({
-				top: list.scrollTop + target.top - viewport.top - (viewport.height - target.height) / 2,
-				behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-			});
+			layout?.afterLayout(() => layout?.reveal(row));
 		});
 	});
 </script>
 
-<div class="inspection-table">
+<div class="inspection-table" bind:this={root}>
 	{#if rows.length > pageSize}
 		<label class="search">
 			Search entries<input
@@ -58,19 +76,12 @@
 			/>
 		</label>
 	{/if}
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex (The scrollable inventory needs keyboard access, including when 3D controls are unavailable.) -->
-	<div
-		class="table-space"
-		bind:this={list}
-		tabindex="0"
-		role="region"
-		aria-label="Inspection entries"
-	>
-		<table>
+	<div class="table-space" bind:this={list} role="region" aria-label="Inspection entries">
+		<table bind:this={table}>
 			<caption class="sr-only">
 				{parts ? 'Complete parts list' : 'Model inspection entries'}
 			</caption>
-			<thead>
+			<thead bind:this={head}>
 				<tr>
 					<th scope="col">{parts ? 'Part' : 'Component'}</th><th scope="col">
 						{parts ? 'Color' : 'Function / size'}
@@ -119,15 +130,11 @@
 			</tbody>
 		</table>
 	</div>
-	<div class="actions">
+	<div class="actions" bind:this={actions}>
 		{#if filtered.length > pageSize}<button
 				type="button"
 				aria-expanded={expanded}
-				onclick={() => {
-					expanded = !expanded;
-					inspection.setHoveredItem(undefined);
-					list?.scrollTo({ top: 0 });
-				}}
+				onclick={toggleList}
 			>
 				{expanded ? 'Show less' : 'Show all'}
 			</button>{/if}
@@ -150,6 +157,7 @@
 	.inspection-table {
 		font-size: 0.85rem;
 		color: var(--ps-body);
+		overflow-anchor: none;
 	}
 	.search {
 		display: flex;
@@ -168,10 +176,7 @@
 		font: inherit;
 	}
 	.table-space {
-		max-height: min(60svh, 32rem);
-		overflow: auto;
-		overscroll-behavior: contain;
-		scrollbar-gutter: stable;
+		overflow: visible;
 	}
 
 	table {
@@ -187,10 +192,21 @@
 		border-bottom: 1px solid var(--ps-border, #ccc);
 		overflow-wrap: anywhere;
 	}
+	thead {
+		position: relative;
+		z-index: 2;
+		transform: translateY(var(--inspection-head-offset, 0px));
+	}
+	thead::before {
+		content: '';
+		position: absolute;
+		bottom: 100%;
+		left: 0;
+		width: 100%;
+		height: var(--inspection-head-cover, 0px);
+		background: var(--ps-section-standard);
+	}
 	thead th {
-		position: sticky;
-		top: 0;
-		z-index: 1;
 		background: var(--ps-section-standard);
 		font-size: 0.75rem;
 		font-weight: 500;
@@ -258,6 +274,11 @@
 		vertical-align: middle;
 	}
 	.actions {
+		position: relative;
+		z-index: 2;
+		transform: translateY(var(--inspection-actions-offset, 0px));
+		background: var(--ps-section-standard);
+		box-shadow: 0 -1px var(--ps-border, #ccc);
 		display: flex;
 		gap: 0.25rem;
 		align-items: center;

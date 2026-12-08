@@ -4286,7 +4286,8 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-feature-section-content-side',
 						type: "'left' | 'right'",
 						optional: true,
-						description: ''
+						description:
+							'Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order.'
 					},
 					{
 						name: 'view',
@@ -4359,7 +4360,8 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-assembly-section-content-side',
 						type: "'left' | 'right'",
 						optional: true,
-						description: ''
+						description:
+							'Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order.'
 					},
 					{
 						name: 'view',
@@ -4423,7 +4425,8 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-inspection-section-content-side',
 						type: "'left' | 'right'",
 						optional: true,
-						description: ''
+						description:
+							'Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order.'
 					},
 					{
 						name: 'view',
