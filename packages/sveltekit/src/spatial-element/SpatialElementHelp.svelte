@@ -37,6 +37,7 @@
 	let visible = false;
 	let interacted = $state(false);
 	let touchInput = $state(false);
+	let zoomModifier = $state('Ctrl');
 	let guidance: InteractionGuidance | undefined;
 	let delay: ReturnType<typeof setTimeout> | undefined;
 	let hideDelay: ReturnType<typeof setTimeout> | undefined;
@@ -127,6 +128,7 @@
 		const helpButton = button;
 		guidance = getInteractionGuidance();
 		touchInput = window.matchMedia('(pointer: coarse)').matches;
+		zoomModifier = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
 		const stopGuidance = guidance.subscribe((state) => {
 			interacted = state.interacted || !!state.dismissed;
 			if (interacted) close();
@@ -246,7 +248,7 @@
 				</div>
 				<dl class:mouse-input={!touchInput}>
 					<div><InteractionGesture action="rotate" touch={touchInput} /><dt>{help.rotate}</dt><dd>{touchInput ? help.touchRotate : help.mouseRotate}</dd></div>
-					<div><span class="zoom-gesture" aria-hidden="true">{#if !touchInput}<kbd>Ctrl</kbd><span>+</span>{/if}<InteractionGesture action="zoom" touch={touchInput} /></span><dt>{help.zoom}</dt><dd>{touchInput ? help.touchZoom : help.mouseZoom}</dd></div>
+					<div><span class="zoom-gesture" aria-hidden="true">{#if !touchInput}<kbd>{zoomModifier}</kbd><span>+</span>{/if}<InteractionGesture action="zoom" touch={touchInput} /></span><dt>{help.zoom}</dt><dd>{touchInput ? help.touchZoom : help.mouseZoom}</dd></div>
 					<div><InteractionGesture action="pan" touch={touchInput} /><dt>{help.pan}</dt><dd>{touchInput ? help.touchPan : help.mousePan}</dd></div>
 				</dl>
 				{#if touchInput && !fullscreen}<p class="navigation-hint">{help.touchScrollHint}</p>{/if}

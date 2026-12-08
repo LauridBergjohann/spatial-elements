@@ -25,6 +25,7 @@ import { ModelPointerPreview } from './ModelPointerPreview.js';
 import type { SpatialElementMediaItem } from '../spatial-element/types.js';
 import { DetailWheelGesture, DETAIL_WHEEL_IDLE_MS } from './DetailWheelGesture.js';
 import { TrackpadGesture } from './TrackpadGesture.js';
+import { WheelZoomInput } from './WheelZoomInput.js';
 import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusFromProgress } from './panelFocusMath.js';
 export interface SpatialElementInteractionPorts {
 	inspection?: { active?(): boolean; pick(x: number, y: number): SpatialInspectionHit | undefined; hover(hit?: SpatialInspectionHit): void; select(hit: SpatialInspectionHit): boolean };
@@ -59,6 +60,8 @@ export class SpatialElementInteractionController {
 	private zoomScroll?: { focus: number; scrollY: number; uiProgress: number };
 	private previousZoomFocus = 0;
 	private readonly trackpadGesture = new TrackpadGesture();
+	private readonly wheelZoomInput = new WheelZoomInput();
+	private stopWheelZoomInput?: () => void;
 	private fullscreen = false;
 	private _viewportCentering = 0;
 	private _viewStartCentering = 0;
@@ -109,6 +112,7 @@ export class SpatialElementInteractionController {
 	}
 	initialize() {
 		this._controls = this.createControls();
+		if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') this.stopWheelZoomInput = this.wheelZoomInput.connect(window);
 		this.reducedMotion = typeof window === 'undefined' ? undefined : window.matchMedia?.('(prefers-reduced-motion: reduce)');
 		this.reducedMotion?.addEventListener('change', this.motionPreferenceChanged);
 		this.stopGuidance = this.guidance.subscribe((state) => {
@@ -119,6 +123,7 @@ export class SpatialElementInteractionController {
 		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.sectionZoomReference = undefined; this.detailTouch = undefined; this.suppressTouchClickUntil = 0;
 		this.trackpadGesture.reset();
+		this.wheelZoomInput.resetGesture();
 		this.lastWheelTime = this.cancelledWheelUntil = -Infinity;
 		this._viewportCentering = 0;
 		this.tap = undefined;
@@ -138,6 +143,7 @@ export class SpatialElementInteractionController {
 	}
 	dispose() {
 		this.disposed = true;
+		this.stopWheelZoomInput?.();
 		this.stopGuidance?.();
 		this.reducedMotion?.removeEventListener('change', this.motionPreferenceChanged);
 		this._controls?.removeEventListener('change', this._controlsChange);
@@ -763,8 +769,9 @@ export class SpatialElementInteractionController {
 			event.preventDefault();
 			if (event.deltaY !== 0) {
 				this.guidance.interact();
-				// Ctrl selects model zoom here; it must not apply Orbit's 10x pinch gain.
-				this.queueDolly(normalizeWheelZoomDelta(event.deltaY, event.deltaMode, false), event.clientX, event.clientY);
+				// Physical Ctrl/Command keeps the established wheel gain; browser
+				// pinch gets Orbit's precision-gesture gain without changing ownership.
+				this.queueDolly(normalizeWheelZoomDelta(event.deltaY, event.deltaMode, this.wheelZoomInput.isPinch(event, now)), event.clientX, event.clientY);
 			}
 			return;
 		}

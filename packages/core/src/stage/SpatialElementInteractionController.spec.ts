@@ -234,7 +234,7 @@ function pointer(pointerId: number, pointerType = 'touch', type = 'pointerdown')
 }
 
 function detailFixture(split = false) {
-	vi.stubGlobal('window', { innerWidth: 100, innerHeight: 100, scrollY: 0, scrollBy: vi.fn(), scrollTo: vi.fn() });
+	vi.stubGlobal('window', Object.assign(new EventTarget(), { innerWidth: 100, innerHeight: 100, scrollY: 0, scrollBy: vi.fn(), scrollTo: vi.fn() }));
 	vi.stubGlobal('Element', class {});
 	vi.stubGlobal('document', { elementFromPoint: () => null });
 	const f = fixture();
@@ -411,14 +411,35 @@ test('section zoom reference survives separate wheel bursts and pure rotation/pa
 	owner.dispose();
 });
 
-test.each([0, 1, 2])('detail Ctrl wheel preserves the former ordinary-wheel gain (deltaMode=%s)', deltaMode => {
+test.each([0, 1, 2])('detail physical Ctrl wheel preserves the former ordinary-wheel gain (deltaMode=%s)', deltaMode => {
 	const { owner } = detailFixture();
+	window.dispatchEvent(Object.assign(new Event('keydown'), { ctrlKey: true }));
 	owner.setCameraDistance(5);
 	for (const deltaY of [-3, 3, -120, 120]) {
 		owner.clearWheelZoom();
 		owner.handleWheel({ ...wheel(80, deltaY), deltaMode, ctrlKey: true } as WheelEvent);
 		const legacy = getWheelZoomTargetDistance(5, normalizeWheelZoomDelta(deltaY, deltaMode, false), 1, 1, 10);
 		expect(owner.wheelZoomTargetDistance).toBeCloseTo(legacy);
+	}
+	owner.dispose();
+});
+
+test.each([false, true])('detail pinch uses precision gain while Command wheel keeps mouse gain (split=%s)', split => {
+	const { owner } = detailFixture(split);
+	owner.setCameraDistance(5);
+	for (const fullscreen of [false, true]) {
+		owner.setFullscreen(fullscreen);
+		for (const deltaY of [-3, 3]) {
+			for (const pinch of [false, true]) {
+				owner.clearWheelZoom();
+				const event = { ...wheel(80, deltaY), ctrlKey: pinch, metaKey: !pinch } as WheelEvent;
+				owner.handleWheel(event);
+				expect(event.preventDefault).toHaveBeenCalledOnce();
+				expect(event.stopImmediatePropagation).toHaveBeenCalledOnce();
+				expect(owner.wheelZoomTargetDistance).toBeCloseTo(
+					getWheelZoomTargetDistance(5, normalizeWheelZoomDelta(deltaY, 0, pinch), 1, 1, 10));
+			}
+		}
 	}
 	owner.dispose();
 });

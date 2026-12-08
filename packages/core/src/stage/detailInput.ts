@@ -1,6 +1,6 @@
 /** Detail wheel ownership is independent of hit testing and input hardware. */
-export function detailWheelOwner(event: Pick<WheelEvent, 'ctrlKey'>) {
-	return event.ctrlKey ? 'zoom' : 'scroll';
+export function detailWheelOwner(event: Pick<WheelEvent, 'ctrlKey'> & Partial<Pick<WheelEvent, 'metaKey'>>) {
+	return event.ctrlKey || event.metaKey ? 'zoom' : 'scroll';
 }
 
 /** Forward only when native scrolling would stay inside a panel/fullscreen root. */

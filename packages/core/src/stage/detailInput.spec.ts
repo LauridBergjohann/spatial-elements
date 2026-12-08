@@ -2,8 +2,8 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { detailWheelOwner, forwardDetailWheel } from './detailInput.js';
 
 afterEach(() => vi.unstubAllGlobals());
-test.each([false, true])('only ctrlKey determines wheel ownership (%s)', ctrlKey => {
-	expect(detailWheelOwner({ ctrlKey })).toBe(ctrlKey ? 'zoom' : 'scroll');
+test.each([[false, false], [true, false], [false, true], [true, true]])('Ctrl/Command determine wheel ownership (%s, %s)', (ctrlKey, metaKey) => {
+	expect(detailWheelOwner({ ctrlKey, metaKey })).toBe(ctrlKey || metaKey ? 'zoom' : 'scroll');
 });
 test.each([[0, 3], [1, 48], [2, 2400]])('fullscreen forwards deltaMode %s once to the real document', (deltaMode, top) => {
 	vi.stubGlobal('Element', class {});

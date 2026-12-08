@@ -32,7 +32,7 @@ The rail may scroll horizontally or vertically. Revealing the selected item adju
 | Image/video selected | Free areas scroll the document | Native player controls retain playback input |
 | Inside YouTube iframe | The embedded document owns the interaction | Host cannot reliably redirect cross-origin wheel/touch events |
 
-Wheel routing is global on detail pages: ordinary wheel scrolls the document and Ctrl+wheel zooms the model, including over HTML and in fullscreen. Pointer ownership is chosen at gesture start and remains fixed until release; touch membership changes start a new phase. Crossing the pane boundary mid-drag does not switch the gesture from rotation to scroll. There is no transparent event-catching layer over a player.
+Wheel routing is global on detail pages: ordinary wheel scrolls the document and Ctrl/Command+wheel or trackpad pinch zooms the model, including over HTML and in fullscreen. Pointer ownership is chosen at gesture start and remains fixed until release; touch membership changes start a new phase. Crossing the pane boundary mid-drag does not switch the gesture from rotation to scroll. There is no transparent event-catching layer over a player.
 
 ## Verification and limits
 

@@ -5,7 +5,8 @@ const baseCases = [
  { name: 'overview without split sections', path: 'workbench/joker', section: undefined },
  { name: 'overview before split sections', path: 'workbench/zyklop-speed', section: undefined },
  { name: 'final feature', path: 'workbench/zyklop-speed', section: 'zyklop-niedriger-rueckschwenkwinkel' },
- { name: 'final assembly', path: 'playground/brick-police-micro', section: 'assembly-instructions' }
+ { name: 'assembly before inspection', path: 'playground/brick-police-micro', section: 'assembly-instructions' },
+ { name: 'final inspection', path: 'playground/brick-police-micro', section: 'parts-list' }
 ];
 const cases = [...baseCases.map(entry => ({ ...entry, width: 1440 })),
  ...baseCases.filter(entry => entry.section).map(entry => ({ ...entry, name: entry.name + ' in 3XL', width: 2754 }))];
@@ -62,12 +63,16 @@ for (const entry of cases) test(`scroll releases zoom once in the ${entry.name}`
  await page.screenshot({ path: info.outputPath('returned-without-zoom.png') });
 });
 
-for (const entry of cases.filter(entry => entry.section)) test(`the ${entry.name} retains a small manual adjustment through trailing content`, async ({ page }) => {
+// Brick examples now have an inspection after the assembly. Only the last
+// spatial section should retain a manual pose through all trailing content.
+for (const entry of cases.filter(entry => entry.section && entry.section !== 'assembly-instructions')) test(`the ${entry.name} retains a small manual adjustment through trailing content`, async ({ page }) => {
  test.skip(!process.env.SPATIAL_GPU); test.slow();
  await open(page, entry);
  await page.mouse.move(400, 450); await page.mouse.down({ button: 'right' });
  await page.mouse.move(430, 465, { steps: 6 }); await page.mouse.up({ button: 'right' });
+ await page.keyboard.down('Control');
  await page.evaluate(() => window.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -12, clientX: 400, clientY: 450, cancelable: true })));
+ await page.keyboard.up('Control');
  await page.evaluate(() => window.__stageVisualTest!.settle(90));
  const manual = await read(page);
  expect(manual.manual).toBe(true); expect(manual.uiFocus).toBeLessThan(0.35);
