@@ -260,7 +260,11 @@ test('fallback header poster is loaded and painted above the sticky header', asy
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.setViewportSize({ width: 1920, height: 1000 });
 	await page.goto(path);
-	await scrollSection(page, ids[0]);
+	// Fallback content scrolls natively and does not own an active 3D pose.
+	await page.locator('#' + ids[0]).evaluate(node =>
+		scrollTo({ top: scrollY + node.getBoundingClientRect().top - 170, behavior: 'instant' })
+	);
+	await expect(page.locator('#' + ids[0])).toBeInViewport();
 	const poster = page.locator('.sticky-minimap-poster');
 	await expect(poster).toBeVisible();
 	await expect.poll(() => poster.evaluate(node => (node as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);

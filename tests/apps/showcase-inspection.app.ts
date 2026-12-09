@@ -226,6 +226,9 @@ test('inspection fallback keeps descriptions accessible without pretending to of
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(path);
 	await expect(page.getByRole('heading', { name: 'Connections', exact: true })).toBeVisible();
+	// The responsive preview deliberately shows only the first entries. Expanding
+	// must remain available even when 3D selection cannot be initialized.
+	await page.getByRole('button', { name: 'Show all', exact: true }).click();
 	for (const id of ['control-outputs', 'operation-feedback', 'control-input']) {
 		await expect(row(page, id)).toBeVisible();
 		await expect(row(page, id).getByRole('button')).toBeDisabled();
