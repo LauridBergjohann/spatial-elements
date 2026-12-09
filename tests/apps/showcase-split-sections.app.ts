@@ -567,7 +567,7 @@ test('direct 3XL entry retains its product minimap and reveals content after add
 	await page.screenshot({ path: info.outputPath('3xl-content-restored.png') });
 });
 
-test('browser touch pipeline switches a background scroll into a multi-finger model gesture', async ({
+test('browser touch pipeline claims multiple fingers before native scrolling starts', async ({
 	page
 }) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU and Chromium touch dispatch.');
@@ -584,11 +584,9 @@ test('browser touch pipeline switches a background scroll into a multi-finger mo
 			touchPoints: points.map(([id, x, y]) => ({ id, x, y }))
 		});
 	await send('touchStart', [[1, 150, 600]]);
-	await send('touchMove', [[1, 150, 550]]);
-	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
 	await send('touchStart', [
-		[1, 150, 550],
-		[2, 400, 550]
+		[1, 150, 600],
+		[2, 400, 600]
 	]);
 	await send('touchMove', [
 		[1, 130, 560],

@@ -127,6 +127,7 @@ export class SpatialElementInteractionController {
 	}
 	releasePage() {
 		this.touchInertia.stop();
+		this.inspectionHover = this.nativeTouch = false;
 		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.sectionZoomReference = undefined; this.detailTouch = undefined; this.suppressTouchClickUntil = 0;
 		this.trackpadGesture.reset();
@@ -217,6 +218,7 @@ export class SpatialElementInteractionController {
 	private _spaceMouseMoving = false;
 	private spaceMouseRevealPending = false;
 	private _modelHover = false;
+	private inspectionHover = false;
 	private _modelInteractionActive = false;
 	private readonly _interactionPointers = new Map<number, { x: number; y: number }>();
 	private readonly guidance = getInteractionGuidance();
@@ -567,13 +569,17 @@ export class SpatialElementInteractionController {
 		}
 		this._modelInteractionActive = this._interactionPointers.size > 0;
 		this.setModelHover(event.pointerType === 'mouse' && hit);
-		this.notifyModelInput();
 		this.updateControlsAvailability();
+		this.notifyModelInput();
 		this.requestRender();
 	}
 	handlePointerUp(event: PointerEvent) {
-		if (event.type === 'pointercancel' && this.ports.readGeometry().detail) this.detailTouch = undefined;
-		if (event.pointerType === 'touch' && event.type === 'pointercancel') this.detailTouch = undefined;
+		if (event.pointerType === 'touch' && event.type === 'pointercancel') {
+			// The browser cancels pointer delivery when native panning takes over.
+			// Retain ownership until every finger lifts, including later contacts.
+			if (this.detailTouch?.owner === 'scroll' || this.detailTouch?.owner === 'ui') this.nativeTouch = true;
+			this.detailTouch = undefined;
+		}
 		const inspectionHit = this.ports.inspection && event.pointerType !== 'touch' && event.type === 'pointerup'
 			? this.inspectionGesture.finish(event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY) : undefined;
 		if (event.type === 'pointercancel') this.inspectionGesture.cancel();
@@ -588,8 +594,8 @@ export class SpatialElementInteractionController {
 				event.type !== 'pointercancel' &&
 				this.hitTestModel(event.clientX, event.clientY, event.target)
 		);
-		this.notifyModelInput();
 		this.updateControlsAvailability();
+		this.notifyModelInput();
 		// The down event already picked the geometry. A moving/damped camera can
 		// move that surface away before release; that does not cancel a stationary tap.
 		if (tap?.id === event.pointerId && event.type === 'pointerup' && performance.now() - tap.time < 500 &&
@@ -676,7 +682,7 @@ export class SpatialElementInteractionController {
 				}
 			}
 			this.inspectionGesture.cancel();
-			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.pendingTouchRelease = undefined; this.clearWheelZoom(); }
+			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.nativeTouch = false; this.pendingTouchRelease = undefined; this.clearWheelZoom(); }
 			else this.beginDetailTouch(event, this.detailTouch?.owner === 'model');
 			return;
 		}
@@ -684,6 +690,7 @@ export class SpatialElementInteractionController {
 	}
 
 	private detailTouch?: { key: string; x: number; y: number; spread: number; owner: 'model' | 'scroll' | 'ui' };
+	private nativeTouch = false;
 	private pendingTouchRelease?: number;
 	private suppressTouchClickUntil = 0;
 	handleClick(event: MouseEvent) {
@@ -699,6 +706,10 @@ export class SpatialElementInteractionController {
 		return { key: touches.map(t => t.identifier).join(','), x, y, spread };
 	}
 	private beginDetailTouch(event: TouchEvent, releasing = false) {
+		if (this.nativeTouch) return;
+		if (!event.cancelable && this.detailTouch?.owner !== 'model') {
+			this.nativeTouch = true; this.detailTouch = undefined; return;
+		}
 		const now = event.timeStamp || performance.now();
 		// Browsers dispatch two-finger release as 2 -> 1 -> 0. Keep its pan
 		// velocity until the final lift; moving the remaining finger starts fresh.
@@ -713,8 +724,9 @@ export class SpatialElementInteractionController {
 		this.detailTouch = { ...sample, owner };
 		if (this.needsOrbitReset) { this.recreateOrbitControls(); this.needsOrbitReset = false; }
 		this.clearWheelZoom(); this.clearZoomReset(); this.preview.clear();
-		// Claim background touch before native panning starts, allowing 1 -> 2 takeover.
-		if (owner !== 'ui' && event.cancelable) event.preventDefault();
+		// Claim model contact at touchstart, before the browser negotiates panning.
+		// Background contact stays native, including browser momentum after release.
+		if (owner === 'model' && event.cancelable) event.preventDefault();
 		if (multiple) this.suppressTouchClickUntil = performance.now() + 800;
 	}
 	private moveDetailTouch(event: TouchEvent) {
@@ -722,14 +734,11 @@ export class SpatialElementInteractionController {
 		const sample = this.touchSample(event);
 		if (sample.key !== this.detailTouch.key) { this.beginDetailTouch(event); return; }
 		const previous = this.detailTouch;
-		if (previous.owner === 'ui') return;
+		if (previous.owner === 'ui' || previous.owner === 'scroll') return;
 		if (event.cancelable) event.preventDefault();
 		event.stopImmediatePropagation();
 		const dx = sample.x - previous.x, dy = sample.y - previous.y;
 		this.detailTouch = { ...sample, owner: previous.owner };
-		if (previous.owner === 'scroll') {
-			markStageScrollInput('touch'); window.scrollBy({ top: -dy, behavior: 'instant' }); return;
-		}
 		const multiple = event.touches.length >= 2;
 		if (!dx && !dy && (!multiple || sample.spread === previous.spread)) return;
 		if (this.pendingTouchRelease !== undefined) {
@@ -783,6 +792,7 @@ export class SpatialElementInteractionController {
 	}
 	private clearPointerHover() {
 		this.preview.clear();
+		this.setInspectionHover(false);
 		const changed = this._pointer.active || this._modelHover;
 		this._pointer.active = false;
 		this.setModelHover(false);
@@ -1177,6 +1187,7 @@ export class SpatialElementInteractionController {
 	}
 	handlePointerLeave() {
 		this.touchInertia.stop();
+		this.setInspectionHover(false); this.nativeTouch = false;
 		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.detailTouch = undefined;
 		this.tap = undefined;
@@ -1200,10 +1211,19 @@ export class SpatialElementInteractionController {
 		return this.ports.inspection?.pick(x, y);
 	}
 	updateInspectionHover() {
-		if (!this.ports.inspection) return;
+		if (!this.ports.inspection) { this.setInspectionHover(false); return; }
 		const hit = this._pointer.active && !this._modelInteractionActive && !this.detailTouch && !this._spaceMouseMoving
 			? this.pickInspection(this._pointer.x, this._pointer.y) : undefined;
 		this.ports.inspection.hover(hit);
+		this.setInspectionHover(Boolean(hit));
+	}
+	private setInspectionHover(hover: boolean) {
+		if (this.inspectionHover === hover) return;
+		this.inspectionHover = hover;
+		this.updateControlsAvailability();
+		// Cursor hints also update when animation moves a selectable part under
+		// a stationary pointer; no extra picking or pointer event is needed.
+		this.notifyModelInput();
 	}
 	hitTestModel(clientX: number, clientY: number, target: EventTarget | null, exact = false) {
 		// Fullscreen owns the canvas, including its empty background. UI events
@@ -1268,8 +1288,8 @@ export class SpatialElementInteractionController {
 		if (this._modelHover === hover) return;
 
 		this._modelHover = hover;
-		this.notifyModelInput();
 		this.updateControlsAvailability();
+		this.notifyModelInput();
 		this.requestRender();
 	}
 	private notifyModelInput() {
@@ -1285,13 +1305,11 @@ export class SpatialElementInteractionController {
 		if (this._controls) {
 			this._controls.enabled = enabled;
 		}
-
+		const selectable = this.canInteract && this.inspectionHover && !this._spaceMouseMoving;
 		this.backgroundCanvas.style.cursor = this._modelInteractionActive
 			? 'grabbing'
-			: enabled
-				? 'grab'
-				: 'auto';
-		this.backgroundCanvas.style.touchAction = this.ports.readGeometry().detail ? 'none' : this.fullscreen ? 'none' : 'manipulation';
+			: selectable ? 'pointer' : enabled ? 'grab' : 'auto';
+		this.backgroundCanvas.style.touchAction = this.fullscreen && !this.ports.readGeometry().detail ? 'none' : 'manipulation';
 	}
 	getZoomFocusFactor() {
 		if (!this._controls) return 0;

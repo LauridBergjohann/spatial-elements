@@ -528,11 +528,11 @@ test('two-finger pan keeps release velocity through staggered lifts but cancels 
 	expect(owner.controls!.target.toArray()).toEqual(stopped.toArray());
 	owner.dispose();
 });
-test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers, including takeover of background scrolling', () => {
+test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers before native scrolling claims the gesture', () => {
 	const { owner, camera } = detailFixture();
-	owner.handleTouchStart(touches([[1, 80, 50]], 'touchstart'));
-	owner.handleTouchMove(touches([[1, 80, 40]]));
-	expect(window.scrollBy).toHaveBeenCalledWith({ top: 10, behavior: 'instant' });
+	const start = touches([[1, 80, 50]], 'touchstart');
+	owner.handleTouchStart(start);
+	expect(start.preventDefault).not.toHaveBeenCalled();
 	let points = [[1, 80, 40], [2, 100, 40]];
 	owner.handleTouchStart(touches(points, 'touchstart'));
 	const before = camera.position.clone();
@@ -558,6 +558,57 @@ test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers, including takeover of back
 	const deliberateClick = { detail: 1, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as MouseEvent;
 	owner.handleClick(deliberateClick);
 	expect(deliberateClick.preventDefault).not.toHaveBeenCalled();
+	owner.dispose();
+});
+
+test('background swipe belongs to native scrolling through release, including a later second finger', () => {
+	const { owner, camera, ports } = detailFixture();
+	owner.updateControlsAvailability();
+	expect(ports.canvas.style.touchAction).toBe('manipulation');
+	const initial = camera.position.clone();
+	const start = touches([[1, 80, 60]], 'touchstart');
+	const move = touches([[1, 80, 40]]);
+	owner.handleTouchStart(start); owner.handleTouchMove(move);
+	expect(start.preventDefault).not.toHaveBeenCalled();
+	expect(move.preventDefault).not.toHaveBeenCalled();
+	expect(move.stopImmediatePropagation).not.toHaveBeenCalled();
+	expect(window.scrollBy).not.toHaveBeenCalled();
+	owner.handlePointerUp(pointer(1, 'touch', 'pointercancel'));
+	const second = touches([[1, 80, 40], [2, 100, 40]], 'touchstart');
+	owner.handleTouchStart(second);
+	owner.handleTouchMove(touches([[1, 70, 40], [2, 110, 40]]));
+	expect(second.preventDefault).not.toHaveBeenCalled();
+	expect(camera.position.equals(initial)).toBe(true);
+	owner.handleTouchEnd(touches([], 'touchend'));
+	const model = touches([[1, 40, 50]], 'touchstart');
+	owner.handleTouchStart(model);
+	expect(model.preventDefault).toHaveBeenCalledOnce();
+	owner.handleTouchMove(touches([[1, 50, 40]]));
+	expect(camera.position.distanceTo(initial)).toBeGreaterThan(0.1);
+	expect(window.scrollBy).not.toHaveBeenCalled();
+	owner.dispose();
+});
+
+test('inspection hover advertises selection, restores rotation on empty stage and clears behind HTML', () => {
+	const { owner, ports } = detailFixture();
+	const hit = { targetId: 'a', session: {} } as import('../spatial-element/spatialInspection.js').SpatialInspectionHit;
+	const pick = vi.fn<() => typeof hit | undefined>(() => hit);
+	ports.inspection = { pick, hover: vi.fn(), select: vi.fn(() => true) };
+	owner.handlePointerMove(pointer(1, 'mouse', 'pointermove'));
+	owner.updateInspectionHover();
+	expect(ports.canvas.style.cursor).toBe('pointer');
+	owner.handlePointerDown({ ...pointer(1, 'mouse'), button: 0 } as PointerEvent);
+	expect(ports.canvas.style.cursor).toBe('grabbing');
+	owner.handlePointerUp(pointer(1, 'mouse', 'pointerup'));
+	pick.mockReturnValue(undefined); owner.updateInspectionHover();
+	expect(ports.canvas.style.cursor).toBe('grab');
+	pick.mockReturnValue(hit); owner.updateInspectionHover();
+	expect(ports.canvas.style.cursor).toBe('pointer');
+	vi.mocked(owner.isPointerOccludedByHtml).mockReturnValue(true);
+	owner.updateInspectionHover();
+	expect(ports.canvas.style.cursor).toBe('grab');
+	owner.handlePointerLeave();
+	expect(ports.canvas.style.cursor).toBe('auto');
 	owner.dispose();
 });
 

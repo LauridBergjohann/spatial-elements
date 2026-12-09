@@ -80,6 +80,8 @@ test('inspection expands on a 3D selection, reveals repeated picks and releases 
 	expect(target).toBeTruthy();
 	await page.mouse.move(target.x,target.y);
 	await expect.poll(async () => (await inspection()).hoveredItemId).toBe(target.itemId);
+	await expect.poll(() => page.evaluate(({ x, y }) => (document.elementFromPoint(x, y) as HTMLElement)?.style.cursor, target)).toBe('pointer');
+	await expect(page.locator('[data-pointer-hint="rotate"]')).toHaveCount(0);
 	await expect(page.locator('[data-inspection-item]')).toHaveCount(6); // hover doesn't unfold or scroll
 	await page.mouse.click(target.x,target.y);
 	await expect(page.getByRole('button',{name:'Show less',exact:true})).toBeVisible();
