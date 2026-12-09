@@ -1,10 +1,10 @@
 # One pull request per release
 
-## Prepared correction release
+## Prepared detail-sections release
 
-The same prepared release also includes optional cumulative model sequences and reactive detail-summary controls. The website demonstrates them with three locally hosted Brick Playground builds and their building-step sliders. Source provenance, conversion commands and the runtime contract are documented in [development](development.md#brick-playground-assets-and-model-controls).
+Both public packages are prepared as `1.0.0-beta.20`. This release adds Feature, Assembly and Inspection sections, synchronized document/pose navigation, responsive panels, inspection contours and longer Assembly transitions for coarse scrolling. The website documents all three section types under `/docs/detail-pages/spatial-sections/` and demonstrates them across the showcase.
 
-Both public packages are prepared as `1.0.0-beta.19`, adopting Page Sections 0.9.3. The update includes the new medium-card spans and media inset, stable spatial hover geometry and transition borders, shared panel tint/blur, base-aware Home breadcrumbs and mobile-search keyboard handling. Three.js 0.187 and SvelteKit 3 remain the supported runtime stack. See [development](development.md#page-sections-060-to-093) for the upstream analysis and migration details. Commit and merge the prepared branch without running `changeset` or `release:version` again. The release workflow publishes this version under **beta**; it does not move **latest**. Consumers can explicitly install it with:
+The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 
 ```sh
 npm install @spatial-elements/core@beta @spatial-elements/sveltekit@beta

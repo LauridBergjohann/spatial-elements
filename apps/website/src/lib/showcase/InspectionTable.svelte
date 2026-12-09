@@ -96,6 +96,7 @@
 			/>
 		</label>
 	{/if}
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex (The expanded native list scroller needs keyboard scrolling.) -->
 	<div
 		class="table-space"
 		class:preview-more={!expanded && hasMore}

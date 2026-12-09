@@ -4,6 +4,9 @@ export default defineConfig({
 	tsconfig: './tsconfig.base.json',
 	test: {
 		include: ['packages/core/src/**/*.{spec,test}.ts', 'tooling/**/*.spec.ts'],
+		// Asset integrity checks and isolated TypeScript fixtures share disk/CPU.
+		// Bound concurrency so a large host CPU count cannot starve their deadlines.
+		maxWorkers: 4,
 		environment: 'node'
 	}
 });

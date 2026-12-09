@@ -30,14 +30,19 @@ for (const width of [1918, 2754]) test(`coarse Assembly fades remain readable an
 			return samples;
 		}, anchors[index].scrollY);
 		await info.attach(`fade-${index}.json`, { body: JSON.stringify(frames), contentType: 'application/json' });
-		const partial = frames.filter(frame => frame.alpha > 0.02 && frame.alpha < 0.98);
+		// Include the deliberately soft ends of the eased wipe. Headless WebGPU
+		// can render fewer frames; assert elapsed presentation time, not 60 fps.
+		const partial = frames.filter(frame => frame.alpha > 0 && frame.alpha < 1);
 		expect(partial.length).toBeGreaterThan(2);
-		expect(partial.at(-1)!.time - partial[0].time).toBeGreaterThan(180);
+		const endpoint = index === 1 ? 1 : 0;
+		const finished = frames.find(frame => frame.time > partial.at(-1)!.time && frame.alpha === endpoint)!;
+		expect(finished.time - partial[0].time).toBeGreaterThan(300);
 		expect(frames.at(-1)!.alpha).toBe(index === 1 ? 1 : 0);
 		for (const frame of frames) expect(frame.controls).toBeCloseTo(frame.alpha, 2);
 	}
 	// Stop on the outgoing leg while Assembly still owns the camera and submenu.
-	const y = anchors[1].scrollY + (anchors[2].scrollY - anchors[1].scrollY) * 0.3;
+	const start = Math.max(anchors[1].scrollY, anchors[2].transitionStart ?? anchors[1].scrollY);
+	const y = start + (anchors[2].scrollY - start) * 0.3;
 	await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y);
 	await expect(controls).toHaveAttribute('data-presentation-opacity', '0');
 	const presentation = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
