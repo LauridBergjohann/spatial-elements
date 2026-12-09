@@ -15,12 +15,12 @@ async function station(page: Page, index: number) {
 	}
 }
 const sample = (page: Page, duration = 1800) => page.evaluate(async duration => {
-	const frames: { time: number; position: number; owner?: string; progress: number }[] = [];
+	const frames: { time: number; position: number; owner?: string; progress: number; scroll: number }[] = [];
 	const start = performance.now();
 	while (performance.now() - start < duration) {
 		await new Promise(requestAnimationFrame);
-		const p = window.__stageVisualTest!.getDetailPose()!.story!;
-		frames.push({ time: performance.now() - start, position: p.position, owner: p.ownerId, progress: p.progress });
+		const state = window.__stageVisualTest!.getDetailPose()!, p = state.story!;
+		frames.push({ time: performance.now() - start, position: p.position, owner: p.ownerId, progress: p.progress, scroll: state.scrollY });
 	}
 	return frames;
 }, duration);
@@ -97,25 +97,14 @@ for (const width of [1918, 2754]) test(`wheel ticks respect visible copy and sec
 	const up = await sample(page);
 	expect(up.every(frame => frame.owner !== 'assembly-instructions')).toBe(true);
 	expect(up.at(-1)!.position).toBeGreaterThan(1.7);
-	// A large wheel event must still show a sustained transition, with no delayed restart.
+	// A large wheel event follows the document's movement without a second tail.
 	await station(page, 1);
 	const sampling = sample(page, 2200);
 	await page.mouse.wheel(0, anchors[2].scrollY - anchors[1].scrollY + 10);
 	const movement = await sampling;
 	await info.attach('wheel-motion.json', { body: JSON.stringify(movement), contentType: 'application/json' });
-	const moving = movement.filter(frame => frame.position > 1 && frame.position < 2 && frame.progress > 0.1 && frame.progress < 0.9);
-	// Assert elapsed motion, not a 60 Hz frame count (WebGPU CI can render slower).
-	expect(moving.length).toBeGreaterThan(0);
-	const crossing = (threshold: number) => {
-		const amount = (frame: typeof movement[number]) => frame.position >= 2 ? 1 : frame.position <= 1 ? 0 : frame.progress;
-		const index = movement.findIndex(frame => amount(frame) >= threshold);
-		expect(index).toBeGreaterThan(0);
-		const a = movement[index - 1], b = movement[index];
-		return { earliest: a.time, latest: b.time };
-	};
-	// Nonlinear easing cannot be reconstructed by linear interpolation across
-	// sparse WebGPU frames. Use crossing bounds here; the deterministic motion
-	// test checks the actual duration with fine-grained samples.
-	expect(crossing(0.9).latest - crossing(0.1).earliest).toBeGreaterThan(300);
+	const destination = movement.findIndex(frame => frame.scroll >= anchors[2].scrollY);
+	expect(destination).toBeGreaterThanOrEqual(0);
+	for (const frame of movement.slice(destination)) expect(frame.position).toBe(2);
 	await expect.poll(async () => (await pose(page)).story?.position).toBe(2);
 });

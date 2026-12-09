@@ -1,11 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { getContext, onMount } from 'svelte';
 	import OverflowControls from './OverflowControls.svelte';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
-	import {
-		STAGE_ANCHOR_SCROLL_DURATION_MS,
-		STAGE_ANCHOR_SCROLL_EASING
-	} from '@spatial-elements/core/stage/scrollAnimation';
+	import { DETAIL_NAVIGATION_PRESENTATION, type DetailNavigationPresentation } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import type { SpatialElementSectionNavigationItem } from '@spatial-elements/core/spatial-element/types';
 
 	interface Props {
@@ -18,61 +15,73 @@
 	let { activeSectionId, sections, variant, element = $bindable() }: Props = $props();
 	let linksElement = $state<HTMLDivElement>(null!);
 	let presentationFrame = 0;
-	let readyFrame = 0;
+	let position = 0;
+	let rtl = false;
+	let viewportWidth = 0;
+	let linkMetrics: { id: string; left: number; width: number }[] = [];
+	const presentation = getContext<DetailNavigationPresentation | undefined>(DETAIL_NAVIGATION_PRESENTATION);
 	const currentSectionId = $derived(activeSectionId ?? sections[0]?.id);
 
 	function updateActivePresentation() {
-		presentationFrame = 0;
-		const sectionId = currentSectionId;
-		if (!linksElement || !sectionId) return;
-
-		const links = Array.from(
-			linksElement.querySelectorAll<HTMLElement>('[data-spatial-element-tab-id]')
-		);
-		const activeLink = links.find((element) => element.dataset.spatialElementTabId === sectionId);
-		if (!activeLink) return;
+		if (!linksElement || !linkMetrics.length) return;
+		const scrollLeft = linksElement.scrollLeft;
+		const index = Math.max(0, Math.min(linkMetrics.length - 1, position));
+		const from = Math.floor(index), to = Math.ceil(index), progress = index - from;
+		const mix = (a: number, b: number) => a + (b - a) * progress;
+		const left = mix(linkMetrics[from].left, linkMetrics[to].left);
+		const width = mix(linkMetrics[from].width, linkMetrics[to].width);
 
 		// Keep the dock's changing radii live; only select which group edges are rounded.
-		const rtl = getComputedStyle(linksElement).direction === 'rtl';
+		const leftEdge = rtl ? linkMetrics.length - 1 : 0;
+		const rightEdge = rtl ? 0 : linkMetrics.length - 1;
 		linksElement.style.setProperty(
-			'--spatial-element-tab-round-left', activeLink === links[rtl ? links.length - 1 : 0] ? '1' : '0'
+			'--spatial-element-tab-round-left', String(mix(Number(from === leftEdge), Number(to === leftEdge)))
 		);
 		linksElement.style.setProperty(
-			'--spatial-element-tab-round-right', activeLink === links[rtl ? 0 : links.length - 1] ? '1' : '0'
+			'--spatial-element-tab-round-right', String(mix(Number(from === rightEdge), Number(to === rightEdge)))
 		);
-		linksElement.style.setProperty('--spatial-element-tab-active-left', `${activeLink.offsetLeft}px`);
-		linksElement.style.setProperty('--spatial-element-tab-active-width', `${activeLink.offsetWidth}px`);
-		if (!linksElement.hasAttribute('data-spatial-element-tab-indicator-ready') && !readyFrame) {
-			readyFrame = requestAnimationFrame(() => {
-				readyFrame = 0;
-				linksElement.toggleAttribute('data-spatial-element-tab-indicator-ready', true);
-			});
-		}
+		linksElement.style.setProperty('--spatial-element-tab-active-left', `${left}px`);
+		linksElement.style.setProperty('--spatial-element-tab-active-width', `${width}px`);
+		linksElement.toggleAttribute('data-spatial-element-tab-indicator-ready', true);
 
-		const containerRect = linksElement.getBoundingClientRect();
-		const linkRect = activeLink.getBoundingClientRect();
-		const leftOverflow = linkRect.left - containerRect.left;
-		const rightOverflow = linkRect.right - containerRect.right;
+		const leftOverflow = left - scrollLeft;
+		const rightOverflow = left + width - scrollLeft - viewportWidth;
 		if (leftOverflow >= 0 && rightOverflow <= 0) return;
+		// The indicator already follows the shared document animation. A second
+		// smooth scroll here would make the strip trail that same animation.
+		linksElement.scrollLeft = scrollLeft + (leftOverflow < 0 ? leftOverflow - 8 : rightOverflow + 8);
+	}
 
-		linksElement.scrollTo({
-			left: linksElement.scrollLeft + (leftOverflow < 0 ? leftOverflow - 8 : rightOverflow + 8),
-			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-		});
+	function measurePresentation() {
+		presentationFrame = 0;
+		if (!linksElement) return;
+		rtl = getComputedStyle(linksElement).direction === 'rtl';
+		viewportWidth = linksElement.clientWidth;
+		linkMetrics = Array.from(linksElement.querySelectorAll<HTMLElement>('[data-spatial-element-tab-id]'))
+			.map(link => ({ id: link.dataset.spatialElementTabId!, left: link.offsetLeft, width: link.offsetWidth }));
+		if (!presentation) position = Math.max(0, linkMetrics.findIndex(link => link.id === currentSectionId));
+		updateActivePresentation();
 	}
 
 	function scheduleActivePresentation() {
 		if (!linksElement || presentationFrame) return;
-		presentationFrame = requestAnimationFrame(updateActivePresentation);
+		presentationFrame = requestAnimationFrame(measurePresentation);
 	}
 
 	$effect(() => {
-		void currentSectionId;
 		void sections;
 		scheduleActivePresentation();
 	});
+	$effect(() => {
+		void currentSectionId;
+		if (!presentation) scheduleActivePresentation();
+	});
 
 	onMount(() => {
+		const unsubscribe = presentation?.subscribe(value => {
+			position = value;
+			updateActivePresentation();
+		});
 		const resizeObserver =
 			'ResizeObserver' in window ? new ResizeObserver(scheduleActivePresentation) : undefined;
 		resizeObserver?.observe(linksElement);
@@ -84,10 +93,10 @@
 		scheduleActivePresentation();
 
 		return () => {
+			unsubscribe?.();
 			resizeObserver?.disconnect();
 			window.removeEventListener('resize', scheduleActivePresentation);
 			if (presentationFrame) cancelAnimationFrame(presentationFrame);
-			if (readyFrame) cancelAnimationFrame(readyFrame);
 		};
 	});
 </script>
@@ -98,7 +107,6 @@
 	class="spatial-element-tab-list"
 	data-spatial-element-tab-list={variant}
 	aria-label="Elementbereiche"
-	style={`--spatial-element-tab-navigation-duration: ${STAGE_ANCHOR_SCROLL_DURATION_MS}ms; --spatial-element-tab-navigation-easing: ${STAGE_ANCHOR_SCROLL_EASING}`}
 >
 	<div bind:this={linksElement} class="spatial-element-tab-links" data-spatial-element-tab-links>
 		<span class="spatial-element-tab-selection" data-spatial-element-tab-selection aria-hidden="true"></span>
@@ -189,13 +197,6 @@
 		will-change: border-radius;
 	}
 
-	.spatial-element-tab-links:global([data-spatial-element-tab-indicator-ready]) .spatial-element-tab-selection {
-		transition:
-			width var(--spatial-element-tab-navigation-duration) var(--spatial-element-tab-navigation-easing),
-			transform var(--spatial-element-tab-navigation-duration) var(--spatial-element-tab-navigation-easing),
-			border-radius var(--spatial-element-tab-navigation-duration) var(--spatial-element-tab-navigation-easing);
-	}
-
 	.spatial-element-tab-selection::after {
 		position: absolute;
 		bottom: 3px;
@@ -263,7 +264,7 @@
 	.spatial-element-tab-list a[aria-current='location'] {
 		font-weight: 650;
 	}
-	a.overview svg { opacity: 0.55; transition: opacity 180ms ease; }
+	a.overview svg { opacity: 0.55; }
 	a.overview[aria-current='location'] svg { opacity: 1; }
 
 	.spatial-element-tab-links:not([data-spatial-element-tab-indicator-ready]) a[aria-current='location'] {

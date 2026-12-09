@@ -7,6 +7,7 @@
 	import { SpatialElementHeaderFields } from '@spatial-elements/core/spatial-element/SpatialElementHeaderFields';
 	import './headerFields.css';
 	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
+	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
 	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
 	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
@@ -130,15 +131,18 @@
 	let navigationFinished = false;
 	let scrollSpyFrame = 0;
 	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections.filter(section => section.headingLevel === 2)]);
+	const navigationPresentation = new DetailNavigationPresentation();
+	setContext(DETAIL_NAVIGATION_PRESENTATION, navigationPresentation);
 
-	const activeNavigationId = $derived.by(() => {
+	function navigationParentId(id: string | undefined) {
 		let parent = 'overview';
 		for (const section of sections) {
 			if (section.headingLevel === 2) parent = section.id;
-			if (section.id === activeSectionId) return parent;
+			if (section.id === id) return parent;
 		}
 		return 'overview';
-	});
+	}
+	const activeNavigationId = $derived(navigationParentId(activeSectionId));
 	const sectionRegistry = new SpatialElementSectionRegistry((nextSections) => {
 		sections = nextSections;
 	});
@@ -225,6 +229,11 @@
 		if (navigationFinished && navigation && Math.abs(y - navigation.toY) < 1) {
 			navigation = undefined; navigationFinished = false;
 		}
+		navigationPresentation.update({
+			sections: sectionGeometry.filter(bound => sections.some(section => section.id === bound.id && section.headingLevel === 2)),
+			scrollY: y, maxScrollY: maxY, readingTop: offset, readingBottom,
+			navigation: navigation && { ...navigation, targetId: navigationParentId(navigation.targetId) }
+		});
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
 		// Inventories may grow to many viewport heights. Their pose belongs to the
 		// first reading viewport, not to the moving midpoint of an expanded table.
@@ -242,9 +251,9 @@
 			activeAssemblyId = activeSpatialId && views.get(activeSpatialId)?.assembly ? activeSpatialId : undefined;
 			activeInspectionId = activeSpatialId && views.get(activeSpatialId)?.inspection ? activeSpatialId : undefined;
 		}
-		// Keep the menu on the bounded instruction owner, even when a short 3XL
-		// document already exposes the following ordinary section below it.
-		if (!navigationTargetId) activeSectionId = activeInspectionId ?? activeAssemblyId ?? nextActiveId;
+		// The menu describes the visible document, including during an assembly
+		// continuation. Its selection must not follow the independently settling model.
+		activeSectionId = nextActiveId;
 		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
 		// The overview uses the same manual-zoom handoff even without spatial sections.
 		detailFrame = {
@@ -252,11 +261,12 @@
 			assembly: assembly && activeAssemblyId ? { id: activeAssemblyId, selectedStep: assembly.selectedStep } : undefined,
 			onPresentation: acceptPresentation,
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
+			scrollSettled: frame?.settled ?? Math.abs(y - nativeY) < 0.1,
 			readingHeight, readingTop: offset, readingBottom, callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
 				id: bound.id, scrollY: Math.min(maxY, Math.max(0, poseCentre(bound) + y - focusLine)),
-				transitionStart: index === 0 ? overviewEnd : Math.max(bound.contentTop - readingBottom + Math.min(80, readingHeight * 0.1),
-					views.get(spatialBounds[index - 1].id)?.inspection ? spatialBounds[index - 1].bottom + y - readingBottom : 0), view: views.get(bound.id)?.view,
+				transitionStart: index === 0 ? overviewEnd :
+					views.get(spatialBounds[index - 1].id)?.inspection ? spatialBounds[index - 1].bottom + y - readingBottom : undefined, view: views.get(bound.id)?.view,
 				top: bound.contentTop, bottom: bound.contentBottom
 			}))],
 			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
@@ -279,7 +289,6 @@
 		activeSpatialId = frame.story?.ownerId;
 		activeAssemblyId = frame.assembly?.id;
 		activeInspectionId = frame.inspection ? frame.story?.ownerId : undefined;
-		if (!navigationTargetId && activeSpatialId) activeSectionId = activeSpatialId;
 	}
 
 	function handleSectionNavigation(sectionId: string, targetY?: number) {
@@ -288,7 +297,6 @@
 			navigation = { token: ++navigationToken, fromY: getStageVisualScrollPosition().scrollY, toY: targetY, targetId: sectionId };
 			navigationFinished = false;
 		}
-		activeSectionId = sectionId;
 		navigationTargetId = sectionId;
 		mainElement.toggleAttribute('data-spatial-element-tab-navigation-active', true);
 		updateActiveSection();

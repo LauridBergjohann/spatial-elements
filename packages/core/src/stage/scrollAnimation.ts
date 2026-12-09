@@ -10,7 +10,7 @@ export interface StageAnchorNavigationDetail {
 	cancelled?: boolean;
 }
 
-/** Ease-out cubic used by the scroll timeline; the tab indicator shares its duration and curve. */
+/** Ease-out cubic used by the scroll timeline. Other consumers use its actual scroll position. */
 export function easeStageAnchorScroll(progress: number) {
 	const clampedProgress = Math.min(Math.max(Number.isFinite(progress) ? progress : 0, 0), 1);
 	return 1 - Math.pow(1 - clampedProgress, 3);

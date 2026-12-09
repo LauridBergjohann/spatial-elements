@@ -1,6 +1,7 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
 import { getPanelFocusProgress } from './panelFocusMath.js';
+import { storyEase } from './detailStoryCurve.js';
 
 /** Internal pose uses the existing camera target and FOV-independent distance. */
 export interface DetailCameraPose { target: Vector3; direction: Vector3; distance: number }
@@ -13,8 +14,7 @@ export function interpolateDetailPose(a: DetailCameraPose, b: DetailCameraPose, 
 type Anchor = { id?: string; scrollY: number; transitionStart?: number; pose: DetailCameraPose };
 /** Slow near each pose without introducing a stationary scroll interval. */
 function easeDetailSectionProgress(progress: number) {
-	const t = MathUtils.clamp(progress, 0, 1);
-	return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+	return storyEase(progress);
 }
 /** Shared segment for the camera and its responsive framing rectangle. */
 export function detailSectionSegment(anchors: readonly { scrollY: number; transitionStart?: number }[], y: number) {

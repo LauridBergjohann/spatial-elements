@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { Vector3 } from 'three';
 import { DetailSectionTimeline, detailSectionSegment, interpolateDetailPose } from './DetailSectionTimeline.js';
 import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
+import { storyEase } from './detailStoryCurve.js';
 
 const pose = (distance: number) => ({ target: new Vector3(distance, 0, 0), direction: new Vector3(0, 0, 1), distance });
 const anchors = [0, 1000, 3000, 3200].map((scrollY, i) => ({ scrollY, pose: pose(i + 1) }));
@@ -46,7 +47,7 @@ test('manual takeover survives unchanged scroll, layout and render frames; resum
 	const middle = timeline.sample(frame(2000, 2), anchors, first.pose, first.uiFocus)!;
 	expect(middle.uiFocus).toBe(0); // Context returns before a distant next anchor.
 	const returned = { ...pose(0.5), distance: 1 };
-	expect(middle.pose).toEqual(interpolateDetailPose(returned, pose(3), 4 / 27));
+	expect(middle.pose).toEqual(interpolateDetailPose(returned, pose(3), storyEase(1 / 3)));
 	expect(timeline.sample(frame(1500, 3), anchors, middle.pose, 0)!.pose).toEqual(returned);
 	expect(timeline.sample(frame(1000, 4), anchors, middle.pose, 0)!.pose).toEqual(pose(2));
 });
@@ -89,8 +90,8 @@ test('interrupting an anchor leg preserves its visible pose and resumes with the
 	expect(timeline.sample(frame(3000, 2), anchors, halfway.pose, 0)!.pose.distance).toBeCloseTo(3);
 });
 
-test('camera and framing use cubic easing across the whole interval between section centres', () => {
-	const expected = [0, 0.0625, 0.5, 0.9375, 1];
+test('camera and framing use gentle easing across the whole interval between section centres', () => {
+	const expected = [0, 0.184375, 0.5, 0.815625, 1];
 	const timeline = new DetailSectionTimeline();
 	for (const [i, progress] of expected.entries()) {
 		const y = 1000 + i * 500;
@@ -118,7 +119,7 @@ test('the first feature approaches only after entering the reading region, inclu
 		expect(timeline.sample(frame(y), introAnchors, pose(1), 0)!.pose).toEqual(pose(1));
 		expect(detailSectionSegment(introAnchors, y).progress).toBe(0);
 	}
-	expect(detailSectionSegment(introAnchors, 1250).progress).toBe(0.0625);
+	expect(detailSectionSegment(introAnchors, 1250).progress).toBe(0.184375);
 	expect(timeline.sample(frame(1500), introAnchors, pose(1), 0)!.pose).toEqual(interpolateDetailPose(pose(1), pose(2), 0.5));
 });
 
@@ -134,7 +135,7 @@ test('manual hero rotation and pan survive the introduction and blend directly i
 		if (y >= 360) expect(sample.uiFocus).toBe(0);
 	}
 	const quarter = timeline.sample(frame(1250, 2), introAnchors, manual, 0)!;
-	expect(quarter.pose).toEqual(interpolateDetailPose(manual, pose(2), 0.0625));
+	expect(quarter.pose).toEqual(interpolateDetailPose(manual, pose(2), 0.184375));
 	expect(timeline.sample(frame(800, 3), introAnchors, quarter.pose, 0)!.pose).toEqual(manual);
 	expect(timeline.sample(frame(1500, 4), introAnchors, manual, 0)!.pose).toEqual(interpolateDetailPose(manual, pose(2), 0.5));
 	expect(timeline.sample(frame(2000, 5), introAnchors, manual, 0)!.pose).toEqual(pose(2));

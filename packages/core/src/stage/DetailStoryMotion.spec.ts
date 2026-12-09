@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { DetailStoryMotion } from './DetailStoryMotion.js';
+import { DetailStoryMotion, storyPosition } from './DetailStoryMotion.js';
+import { storyEase, inverseStoryEase, storyEaseSpeed } from './detailStoryCurve.js';
 import type { DetailSectionFrame, SpatialSplitRegistration } from '../spatial-element/spatialSplitSection.js';
 
 const frame = (y: number, intent = 1): DetailSectionFrame => ({
@@ -20,7 +21,7 @@ function run(motion: DetailStoryMotion, source: DetailSectionFrame, start = 16, 
 test('one wheel jump animates framing, pose coordinate, assembly state and controls on one clock', () => {
 	const motion = new DetailStoryMotion();
 	motion.advance(frame(0, 0), 0, 0.016, false);
-	const next = motion.advance(frame(400), 16, 0.016, false);
+	const next = motion.advance({ ...frame(240), nativeScrollY: 400, scrollSettled: false }, 16, 0.016, false);
 	expect(next.story!.position).toBeGreaterThan(0);
 	expect(next.story!.position).toBeLessThan(1);
 	expect(next.assemblyPresentation!.progress).toBe(next.story!.progress);
@@ -118,17 +119,20 @@ test('one wheel tick cannot acquire the next or previous section merely because 
 	expect(run(motion, edge).story!.position).toBe(1.8);
 });
 
-test('a wheel transition and its completion have a continuous, long enough velocity profile', () => {
+test('assembly release begins only after the document finishes, then decelerates on its own path', () => {
 	const motion = new DetailStoryMotion(); motion.advance(frame(400, 0), 0, 0.016, false);
-	const values: number[] = [1];
-	for (let time = 16; time <= 1000; time += 16) values.push(motion.advance(frame(1040), time, 0.016, false).story!.position);
+	for (let time = 16; time <= 1000; time += 16) {
+		const source = { ...frame(400 + 640 * time / 1000, time), nativeScrollY: 1040, scrollSettled: false };
+		const result = motion.advance(source, time, 0.016, false);
+		expect(result.story!.position).toBeCloseTo(storyPosition(source), 8);
+		expect(result.story!.settling).toBe(false);
+	}
+	const values: number[] = [motion.value!.story!.position];
+	for (let time = 1008; time <= 4000; time += 16) values.push(motion.advance(frame(1040), time, 0.016, false).story!.position);
 	const travel = values.slice(1).map((value, i) => value - values[i]);
-	expect(values[6]).toBeLessThan(1.15);
-	expect(values[20]).toBeLessThan(1.65);
 	expect(Math.max(...travel)).toBeLessThan(0.04);
-	// No stop/restart between the scroll-follow movement and completion.
-	expect(travel.slice(3, 35).every(step => step > 0.001)).toBe(true);
-	expect(run(motion, frame(1040), 1008).story!.position).toBe(2);
+	expect(values[20]).toBeLessThan(2);
+	expect(values.at(-1)).toBe(2);
 	expect(motion.animating).toBe(false);
 });
 
@@ -160,14 +164,15 @@ test('a pause in the middle finishes content, but stages the model toward its do
 		const reverse = motion.advance(frame(end, 3), 10016, 0.016, false);
 		// Reversal translates with the document immediately, while pose travel
 		// starts from the displayed frame rather than jumping back to its station.
-		expect(reverse.modelFrame!.top - before).toBeCloseTo(Math.sign(offset) * 80, 3);
+		expect((reverse.modelFrame!.top - before) * Math.sign(offset)).toBeGreaterThan(0);
+		expect(Math.abs(reverse.modelFrame!.top - before)).toBeLessThanOrEqual(80);
 	}
 });
 
 test('fast native travel skips obsolete intermediate poses and assembly content', () => {
 	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
 	const values: DetailSectionFrame[] = [];
-	for (let time = 16; time <= 3000; time += 16) values.push(motion.advance(frame(1200), time, 0.016, false));
+	for (let time = 16; time <= 3000; time += 16) values.push(motion.advance({ ...frame(Math.min(1200, time * 4)), nativeScrollY: 1200, scrollSettled: time >= 300 }, time, 0.016, false));
 	expect(values.some(f => f.navigation && f.navigation.progress! > 0.1 && f.navigation.progress! < 0.9)).toBe(true);
 	expect(values.every(f => f.story!.ownerId !== 'assembly')).toBe(true);
 	expect(values.every(f => !f.assemblyPresentation)).toBe(true);
@@ -175,18 +180,64 @@ test('fast native travel skips obsolete intermediate poses and assembly content'
 	expect(motion.animating).toBe(false);
 });
 
-test('a fast gesture ending in a gap targets the next state and preserves its direct leg during further travel', () => {
+test('a fast gesture targets the actual fractional destination and retargets from the visible image', () => {
 	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
-	const first = motion.advance(frame(800), 16, 0.016, false);
-	expect(first.navigation?.targetId).toBe('inspection');
-	const next = motion.advance(frame(850, 2), 32, 0.016, false);
-	expect(next.navigation?.token).toBe(first.navigation?.token);
-	expect(next.navigation!.progress).toBeGreaterThan(first.navigation!.progress!);
+	const first = motion.advance({ ...frame(300), nativeScrollY: 800, scrollSettled: false }, 16, 0.016, false);
+	expect(first.navigation?.toY).toBe(800);
+	const next = motion.advance({ ...frame(600, 2), nativeScrollY: 850, scrollSettled: false }, 32, 0.016, false);
+	expect(next.navigation!.token).not.toBe(first.navigation!.token);
+	expect(next.story!.position).toBeGreaterThan(first.story!.position);
 	const rest = run(motion, frame(850, 2), 48, 5000);
 	expect(rest.story!.position).toBe(2);
 	expect(rest.assemblyPresentation).toBeUndefined();
 	expect(rest.modelFrame!.top).toBeCloseTo(450);
 	expect(motion.animating).toBe(false);
+});
+
+test('repeated coarse wheel retargets and reversals retain the displayed owner, not a skipped assembly', () => {
+	for (const visible of [true, false]) {
+		const source = (y: number, intent: number, nativeScrollY = y): DetailSectionFrame => ({
+			...frame(y, intent), nativeScrollY, scrollSettled: false,
+			anchors: ['overview', 'feature-1', 'assembly', 'inspection', 'feature-4', 'feature-5'].map((id, i) => ({
+				id, scrollY: i * 1000, ...(visible ? {} : { top: 10000, bottom: 10800 }),
+				modelFrame: { left: i * 100, top: 100, width: 800, height: 800 }
+			})),
+			callouts: [{ id: 'feature-1' }, { id: 'assembly', assembly: { selectedStep: 3 } },
+				{ id: 'inspection', inspection: {} }, { id: 'feature-4' }, { id: 'feature-5' }] as SpatialSplitRegistration[]
+		});
+		const motion = new DetailStoryMotion();
+		motion.advance(source(1000, 0), 0, 0.016, false);
+		for (const [time, y, destination] of [[16, 2000, 4400], [32, 2300, 4900], [48, 2600, 5000], [64, 2500, 0]]) {
+			const result = motion.advance(source(y, time, destination), time, 0.016, false);
+			expect(result.story!.from).toBe(1);
+			expect(result.story!.ownerId).toBe(visible ? 'feature-1' : undefined);
+			expect(result.assembly).toBeUndefined();
+			expect(result.assemblyPresentation).toBeUndefined();
+		}
+		// Model contact during the direct journey must choose its displayed source,
+		// not whichever skipped index the interpolation coordinate passed through.
+		motion.takeManual();
+		const rest = run(motion, source(2500, 64, 0), 80, 4080);
+		expect(rest.story!.position).toBe(1);
+		expect(rest.assembly).toBeUndefined();
+	}
+});
+
+test('an anchor link interrupting a direct jump keeps its actual source owner', () => {
+	const source = (y: number, intent: number) => {
+		const f = frame(y, intent);
+		f.anchors = f.anchors.map(anchor => ({ ...anchor, top: undefined, bottom: undefined }));
+		return f;
+	};
+	const motion = new DetailStoryMotion();
+	motion.advance(source(0, 0), 0, 0.016, false);
+	const direct = motion.advance({ ...source(600, 1), nativeScrollY: 2000, scrollSettled: false }, 16, 0.016, false);
+	expect(direct.story!.position).toBeCloseTo(0.9);
+	const interrupted = motion.advance({ ...source(620, 1),
+		navigation: { token: 1, fromY: 600, toY: 1200, targetId: 'inspection' } }, 32, 0.016, false);
+	expect(interrupted.story!.from).toBe(0);
+	expect(interrupted.assembly).toBeUndefined();
+	expect(interrupted.assemblyPresentation).toBeUndefined();
 });
 
 test('a busy renderer does not stretch story motion using the input-controls delta cap', () => {
@@ -288,17 +339,44 @@ test('scrolling to inspection interrupts manual content completion after zooming
 	expect(run(motion, frame(1200, 2), 1832, 5832).story!.position).toBe(2);
 });
 
-test('a station-to-station wheel jump retains at least 300ms of visible pose travel', () => {
+test('keyboard and wheel frames share the document clock with no late camera tail', () => {
 	const motion = new DetailStoryMotion();
 	motion.advance(frame(400, 0), 0, 0.001, false);
-	let enter = 0, leave = 0;
-	for (let time = 1; time <= 2000; time++) {
-		const result = motion.advance(frame(1200, 1), time, 0.001, false);
-		const progress = result.story!.position >= 2 ? 1 : result.story!.progress;
-		if (!enter && progress >= 0.1) enter = time;
-		if (!leave && progress >= 0.9) leave = time;
+	for (const [time, y] of [[16, 520], [32, 700], [48, 930], [64, 1100], [80, 1200]]) {
+		const source = { ...frame(y), nativeScrollY: 1200, scrollSettled: y === 1200 };
+		const result = motion.advance(source, time, 0.016, false);
+		expect(result.story!.position).toBe(storyPosition(source));
+		expect(result.modelFrame!.left).toBeCloseTo(100 + 100 * storyEase((y - 400) / 800));
 	}
-	expect(leave - enter).toBeGreaterThan(300);
+	expect(motion.advance(frame(1200), 96, 0.016, false).story!.position).toBe(2);
+	expect(motion.animating).toBe(false);
+});
+
+test('station curve retains motion at the edges and has an accurate inverse for assembly continuation', () => {
+	for (let i = 0; i <= 100; i++) {
+		const t = i / 100;
+		expect(storyEaseSpeed(t)).toBeGreaterThanOrEqual(0.3);
+		expect(storyEaseSpeed(t)).toBeLessThanOrEqual(1.35);
+		expect(inverseStoryEase(storyEase(t))).toBeCloseTo(t, 10);
+	}
+});
+
+test('a direct fractional feature jump hands off its frame and emphasis without a correction', () => {
+	for (const [start, end] of [[0, 1560], [2000, 160]]) {
+		const source = (y: number, intent: number) => {
+			const value = frame(y, intent);
+			value.callouts = value.callouts!.map(section => ({ ...section, assembly: undefined }));
+			return value;
+		};
+		const motion = new DetailStoryMotion();
+		motion.advance(source(start, 0), 0, 0.016, false);
+		motion.advance({ ...source((start + end) / 2, 1), nativeScrollY: end, scrollSettled: false }, 16, 0.016, false);
+		const arrival = motion.advance(source(end, 1), 32, 0.016, false);
+		const rest = motion.advance(source(end, 1), 48, 0.016, false);
+		expect(rest.story!.position).toBe(arrival.story!.position);
+		expect(rest.modelFrame).toEqual(arrival.modelFrame);
+		expect(rest.story!.opacity).toBeCloseTo(arrival.story!.opacity, 8);
+	}
 });
 
 test('only transitions touching assembly complete on release, including fast native travel', () => {

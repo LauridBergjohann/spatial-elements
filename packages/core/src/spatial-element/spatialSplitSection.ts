@@ -45,6 +45,8 @@ export interface DetailSectionFrame {
 	activeId: string;
 	scrollY: number;
 	nativeScrollY: number;
+	/** The shared visual document has reached the native scroll destination. */
+	scrollSettled?: boolean;
 	readingHeight: number;
 	readingTop?: number;
 	readingBottom?: number;

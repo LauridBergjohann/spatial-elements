@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) for (const width of [1700, 2456]) {
-	test(`detail selection follows the theme and animates only outer corners at ${width}px (enhanced: ${enhanced})`, async ({ page }, info) => {
+	test(`detail selection follows the document clock and rounds only outer corners at ${width}px (enhanced: ${enhanced})`, async ({ page }, info) => {
 		if (!enhanced) await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 		await page.setViewportSize({ width, height: 1000 });
 		await page.goto('/showcase/consumer/logitech-brio-500/');
@@ -10,6 +10,8 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) for (c
 		const links = tabs.locator('[data-spatial-element-tab-id]');
 		const selection = tabs.locator('[data-spatial-element-tab-selection]');
 		await expect(tabs.locator('[data-spatial-element-tab-indicator-ready]')).toBeVisible();
+		// There must be no second 480ms animation after the scroll clock updates.
+		await expect(selection).toHaveCSS('transition-duration', '0s');
 		for (const [mode, color] of [['Dark', 'rgb(31, 31, 31)'], ['Light', 'rgb(238, 238, 238)']]) {
 			await page.getByRole('button', { name: mode, exact: true }).filter({ visible: true }).click();
 			await expect(selection).toHaveCSS('background-color', color);
@@ -23,12 +25,14 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) for (c
 		expect((await radii()).slice(1, 3)).toEqual([0, 0]);
 		// Sample real transition frames: the round left edge must shrink while the surface travels.
 		await selection.evaluate(node => {
-			const frames: { left: number; radius: number }[] = [];
+			const frames: { left: number; targetLeft: number; radius: number }[] = [];
 			Object.assign(window, { tabSelectionFrames: frames });
 			const end = performance.now() + 2000;
 			function sample() {
 				const style = getComputedStyle(node);
-				frames.push({ left: new DOMMatrixReadOnly(style.transform).m41, radius: parseFloat(style.borderBottomLeftRadius) });
+				frames.push({ left: new DOMMatrixReadOnly(style.transform).m41,
+					targetLeft: parseFloat(style.getPropertyValue('--spatial-element-tab-active-left')),
+					radius: parseFloat(style.borderBottomLeftRadius) });
 				if (performance.now() < end) requestAnimationFrame(sample);
 			}
 			requestAnimationFrame(sample);
@@ -37,8 +41,11 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) for (c
 		await links.nth(1).click();
 		await expect(links.nth(1)).toHaveAttribute('aria-current', 'location');
 		await expect.poll(radii).toEqual([0, 0, 0, 0]);
-		const frames = await page.evaluate(() => (window as unknown as { tabSelectionFrames: { left: number; radius: number }[] }).tabSelectionFrames);
-		expect(frames.some(frame => frame.left > 0 && frame.radius > 0 && frame.radius < initialRadius)).toBe(true);
+		const frames = await page.evaluate(() => (window as unknown as { tabSelectionFrames: { left: number; targetLeft: number; radius: number }[] }).tabSelectionFrames);
+		// Fallback links use an immediate native anchor jump, so their selection
+		// must also jump immediately instead of running a separate CSS animation.
+		if (enhanced) expect(frames.some(frame => frame.left > 0 && frame.radius > 0 && frame.radius < initialRadius)).toBe(true);
+		expect(Math.max(...frames.map(frame => Math.abs(frame.left - frame.targetLeft)))).toBeLessThan(0.01);
 		await links.last().click();
 		await expect(links.last()).toHaveAttribute('aria-current', 'location');
 		await expect.poll(async () => (await radii())[2]).toBeGreaterThan(0);

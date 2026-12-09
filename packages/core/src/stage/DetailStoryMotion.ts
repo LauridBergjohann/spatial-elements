@@ -1,12 +1,13 @@
 import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
+import { storyEase, storyEaseSpeed, inverseStoryEase } from './detailStoryCurve.js';
+export { storyEase } from './detailStoryCurve.js';
 
 type Frame = DetailSectionFrame;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
 const ease = (n: number) => { const t = clamp(n); return t * t * (3 - 2 * t); };
-export const storyEase = (t: number) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 const easedPosition = (p: number) => Math.floor(p) + storyEase(p % 1);
-const uneasedPosition = (p: number) => Math.floor(p) + (p % 1 < 0.5 ? Math.cbrt((p % 1) / 4) : 1 - Math.cbrt((1 - p % 1) / 4));
-const easeSpeed = (p: number) => 12 * Math.min(p % 1, 1 - p % 1) ** 2;
+const uneasedPosition = (p: number) => Math.floor(p) + inverseStoryEase(p % 1);
+const easeSpeed = (p: number) => storyEaseSpeed(p % 1);
 type ModelFrame = NonNullable<Frame['modelFrame']>;
 
 /** A finite, velocity-continuous leg. Every visual component shares its clock. */
@@ -20,8 +21,8 @@ function continuation(a: number, b: number, velocity: number, duration: number, 
 type Coast = { start: number; duration: number; from: number; to: number; speed: number;
 	direction: number; documentY: number; frame?: ModelFrame; frameSpeed: ModelFrame; progress: number };
 
-/** Exact critically damped integration: a changed goal preserves release velocity. */
-function follow(position: number, velocity: number, target: number, delta: number, frequency = 4.5) {
+/** Manual model contact can finish the content state without moving the document. */
+function follow(position: number, velocity: number, target: number, delta: number, frequency: number) {
 	// This is an analytic solution, not an incremental physics integrator. A
 	// slow frame must consume its full elapsed time instead of stretching motion.
 	const dt = Math.max(0, Math.min(delta, 10));
@@ -87,7 +88,7 @@ export function mixStoryFrame(a: NonNullable<Frame['modelFrame']>, b: NonNullabl
 		width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t };
 }
 
-/** One interruptible clock for the entire detail presentation. It never writes scroll. */
+/** Samples the shared document clock; only assembly completion has its own time. */
 export class DetailStoryMotion {
 	private position?: number;
 	private velocity = 0;
@@ -98,10 +99,6 @@ export class DetailStoryMotion {
 	private lastMovement = 0;
 	private direction = 0;
 	private settleTarget?: number;
-	// Content may finish before the document reaches its station. Keep the model
-	// on that station's document track instead of prematurely centring it on screen.
-	private staging?: { destination: number; direction: number; documentY: number };
-	private stagingOffset = 0;
 	private coast?: Coast;
 	private frameSpeed: ModelFrame = { left: 0, top: 0, width: 0, height: 0 };
 	private nativeToken = 0;
@@ -109,33 +106,35 @@ export class DetailStoryMotion {
 	private manual = false;
 	private manualFrame?: Frame['modelFrame'];
 	private framePivot?: { position: number; frame: ModelFrame; owner?: string; documentY?: number };
-	private nav?: { token: number; from: number; to: number; progress: number; velocity: number; frame?: Frame['modelFrame'];
-		input: NonNullable<Frame['navigation']>; assembly?: Frame['assemblyPresentation']; native?: boolean };
+	private nav?: { token: number; from: number; fromIndex: number; to: number; progress: number; velocity: number; frame?: Frame['modelFrame'];
+		input: NonNullable<Frame['navigation']>; assembly?: Frame['assemblyPresentation']; native?: boolean; opacity: number };
 	private output?: Frame;
 	animating = false;
 	get value() { return this.output; }
-	private navigationFrame() {
-		const frame = this.output?.modelFrame;
-		return frame ? { ...frame, top: frame.top - this.stagingOffset } : undefined;
-	}
 	reset() { this.position = undefined; this.lastTime = undefined; this.output = undefined; this.nav = undefined; this.pivot = undefined;
 		this.frameSpeed = { left: 0, top: 0, width: 0, height: 0 };
-		this.settleTarget = undefined; this.staging = undefined; this.coast = undefined; this.stagingOffset = 0; this.manualFrame = undefined; this.framePivot = undefined; this.manual = this.animating = false; this.direction = this.velocity = 0; }
+		this.settleTarget = undefined; this.coast = undefined; this.manualFrame = undefined; this.framePivot = undefined; this.manual = this.animating = false; this.direction = this.velocity = 0; }
 	takeManual() {
 		if (this.manual || this.position === undefined) return;
 		this.manual = true; this.manualFrame = this.output?.modelFrame;
-		this.staging = undefined;
 		this.coast = undefined;
-		this.stagingOffset = 0;
 		this.framePivot = undefined;
-		this.settleTarget = this.nav ? (this.nav.progress < 0.5 ? Math.round(this.nav.from) : Math.round(this.nav.to)) : Math.round(this.position);
+		this.settleTarget = this.nav ? (this.nav.progress < 0.5 ? this.nav.fromIndex : Math.round(this.nav.to)) : Math.round(this.position);
 		this.nav = undefined;
+	}
+	private navigationSourceIndex(source: Frame) {
+		const previous = this.output?.story;
+		const visible = source.anchors.findIndex(anchor => anchor.id === previous?.ownerId);
+		// A direct leg can cross many scalar station indices without visiting them.
+		// Preserve its actual source/target owner even when that panel is offscreen.
+		return visible >= 0 ? visible : previous
+			? previous.progress < 0.5 ? previous.from : previous.to : Math.round(this.position!);
 	}
 	advance(source: Frame, now: number, delta: number, reduced: boolean, contact = false): Frame {
 		if (!source.anchors.length) return source;
-		// The stage caps delta for incremental input controls. This exact spring
-		// follows elapsed time while running, so a busy GPU cannot stretch its tail
-		// into many seconds. Starting after idle still uses the small input delta.
+		// Use elapsed time for assembly continuation/manual completion, so a busy
+		// GPU cannot stretch their duration. Ordinary scroll frames are sampled
+		// directly from the document and never acquire a second time-based filter.
 		if (this.animating && this.lastTime !== undefined) delta = Math.min(10, Math.max(0, (now - this.lastTime) / 1000));
 		this.lastTime = now;
 		const input = storyPosition(source);
@@ -159,7 +158,7 @@ export class DetailStoryMotion {
 				if (this.output?.modelFrame) this.framePivot = { position: this.position!, frame: this.output.modelFrame,
 					documentY: this.output.documentScrollY };
 			}
-			this.coast = undefined; this.stagingOffset = 0;
+			this.coast = undefined;
 		}
 		if (moved) {
 			this.direction = Math.sign(source.nativeScrollY - this.lastNative);
@@ -191,7 +190,7 @@ export class DetailStoryMotion {
 		// Capture once while the scroll-follow movement is still running. Continue
 		// in presentation space (after easing), so release cannot accelerate through
 		// the middle of a second easing curve. No delayed vertical follow-up exists.
-		const completion = now - this.lastMovement >= 40;
+		const completion = source.scrollSettled !== false && now - this.lastMovement >= 40;
 		if (destination !== undefined && completion && !this.coast && !this.nav && Math.abs(destination - this.position!) > 0.0001) {
 			const from = easedPosition(this.position!);
 			const speed = this.velocity * easeSpeed(this.position!);
@@ -199,46 +198,47 @@ export class DetailStoryMotion {
 			this.coast = { start: now - delta * 1000, duration, from, to: destination, speed, direction: this.direction,
 				documentY: source.scrollY, frame: this.output?.modelFrame, frameSpeed: { ...this.frameSpeed }, progress: 0 };
 			this.settleTarget = destination;
-			this.staging = undefined; this.stagingOffset = 0;
 			this.framePivot = undefined;
 		}
 		if (this.manual && this.settleTarget !== undefined) target = this.settleTarget;
-		// Finish the same direct leg after native smooth scrolling has ended. A real
+		// Retain the direct leg while its document journey owns scroll. A real
 		// interruption leaves from the currently displayed position instead.
+		let retargetNative = false;
 		if (!source.navigation && this.nav && (this.nav.native
-			? moved && (this.direction !== Math.sign(this.nav.to - this.nav.from) || (input - this.nav.to) * this.direction > 0.25)
+			? moved && Math.abs(source.nativeScrollY - this.nav.input.toY) > 0.5
 			: moved || Math.abs(source.scrollY - this.nav.input.toY) > 1)) {
-			this.pivot = { input: this.lastInput, output: this.position! };
-			target = this.position!;
+			retargetNative = Boolean(this.nav.native);
+			this.pivot = retargetNative ? undefined : { input: this.lastInput, output: this.position! };
+			target = retargetNative ? input : this.position!;
 			this.nav = undefined;
 		}
 		// A fast native scroll can overtake a whole station while its image is still
 		// catching up. Retarget from the visible camera just like an anchor link;
 		// never replay obsolete intermediate poses/assembly modes in a queue.
-		if (moved && !reduced && !contact && !this.manual && !source.navigation && !this.nav &&
-			(destination !== undefined || Number.isInteger(input)) && Math.abs(input - this.position!) > 1.05) {
-			const to = destination ?? (this.direction > 0 ? Math.floor(input) : Math.ceil(input));
-			if (Math.abs(to - this.position!) > 1.05) {
-				const direct = { token: --this.nativeToken, fromY: source.scrollY, toY: storyScroll(source, to), targetId: source.anchors[to].id };
-				this.nav = { token: direct.token, from: this.position!, to, progress: 0,
-					velocity: Math.max(0, this.velocity / (to - this.position!)), frame: this.navigationFrame(),
-					input: direct, assembly: this.output?.assemblyPresentation, native: true };
-				this.staging = { destination: to, direction: Math.sign(to - input), documentY: source.scrollY };
+		const nativePosition = storyPosition(source, source.nativeScrollY);
+		if (moved && !reduced && !contact && !this.manual && !source.navigation && !this.nav && (retargetNative || Math.abs(nativePosition - this.position!) > 1.05)) {
+			const to = nativePosition;
+			if (retargetNative || Math.abs(to - this.position!) > 1.05) {
+				const direct = { token: --this.nativeToken, fromY: this.output?.documentScrollY ?? source.scrollY, toY: source.nativeScrollY };
+				this.nav = { token: direct.token, from: this.position!, fromIndex: this.navigationSourceIndex(source), to, progress: 0,
+					velocity: Math.max(0, this.velocity / (to - this.position!)), frame: this.output?.modelFrame,
+					input: direct, assembly: this.output?.assemblyPresentation, native: true, opacity: this.output?.story?.opacity ?? 1 };
 			}
 		}
 		let navigation = source.navigation ?? this.nav?.input;
 		if (navigation) {
 			if (this.nav?.token !== navigation.token) {
 				const destination = source.anchors.findIndex(a => a.id === navigation!.targetId);
-				this.nav = { token: navigation.token, from: this.position!, to: destination >= 0 ? destination : storyPosition(source, navigation.toY),
-					progress: 0, velocity: 0, frame: this.navigationFrame(), input: navigation, assembly: this.output?.assemblyPresentation };
-				this.staging = undefined;
+				this.nav = { token: navigation.token, from: this.position!, fromIndex: this.navigationSourceIndex(source),
+					to: destination >= 0 ? destination : storyPosition(source, navigation.toY),
+					progress: 0, velocity: 0, frame: this.output?.modelFrame, input: navigation, assembly: this.output?.assemblyPresentation,
+					opacity: this.output?.story?.opacity ?? 1 };
 			}
 			const goal = clamp((source.scrollY - navigation.fromY) / (navigation.toY - navigation.fromY || 1));
-			const destinationReached = this.nav.native || Math.abs(source.scrollY - navigation.toY) < 1;
-			const next = follow(this.nav.progress, this.nav.velocity, destinationReached ? 1 : goal, delta);
-			this.nav.progress = reduced ? (destinationReached ? 1 : goal) : clamp(next.position);
-			this.nav.velocity = reduced ? 0 : next.velocity;
+			const destinationReached = Math.abs(source.scrollY - navigation.toY) < 1;
+			const previousProgress = this.nav.progress;
+			this.nav.progress = destinationReached ? 1 : goal;
+			this.nav.velocity = (this.nav.progress - previousProgress) / Math.max(0.001, delta);
 			target = this.nav.from + (this.nav.to - this.nav.from) * this.nav.progress;
 			this.position = target; this.velocity = (this.nav.to - this.nav.from) * this.nav.velocity;
 			navigation = { ...navigation, toY: storyScroll(source, this.nav.to), progress: this.nav.progress };
@@ -255,25 +255,34 @@ export class DetailStoryMotion {
 			this.settleTarget = c.to;
 		} else {
 			this.nav = undefined;
-			const next = follow(this.position!, this.velocity, target, delta, this.manual ? 8 : 4.5);
-			this.position = initial || reduced ? target : next.position;
-			this.velocity = initial || reduced ? 0 : next.velocity;
+			// The document already owns wheel/keyboard smoothing. Applying another
+			// spring here separates geometry from the visible content and queues poses.
+			const previous = this.position!;
+			const next = this.manual && !reduced ? follow(previous, this.velocity, target, delta, 8) : { position: target, velocity: 0 };
+			this.position = next.position;
+			this.velocity = this.manual ? next.velocity : (this.position - previous) / Math.max(0.001, delta);
 		}
 		this.position = Math.max(0, Math.min(source.anchors.length - 1, this.position!));
-		const from = this.nav ? Math.round(this.nav.from) : Math.floor(this.position);
+		const from = this.nav ? this.nav.fromIndex : Math.floor(this.position);
 		const to = this.nav ? Math.round(this.nav.to) : Math.min(source.anchors.length - 1, from + 1);
 		const progress = this.nav ? this.nav.progress : storyEase(this.position - from);
 		const owner = progress < 0.5 ? from : to;
 		const anchor = source.anchors[owner];
 		const visibility = anchor.top === undefined ? 1 : Math.min(clamp((anchor.bottom! - source.scrollY - (source.readingTop ?? 0)) / 100),
 			clamp(((source.readingBottom ?? source.readingHeight) - anchor.top + source.scrollY) / 100));
-		const opacity = ease(Math.abs(progress - 0.5) / 0.35) * visibility;
+		// A direct jump can finish between two features. Its final emphasis must
+		// equal that fractional destination, avoiding a bright flash on handoff.
+		const endpointOpacity = this.nav ? progress < 0.5 ? this.nav.opacity
+			: ease(Math.abs(storyEase(this.nav.to % 1) - 0.5) / 0.35) : 1;
+		const opacity = ease(Math.abs(progress - 0.5) / 0.35) * endpointOpacity * visibility;
 		const sections = source.callouts ?? [];
 		const section = sections.find(s => s.id === anchor.id);
 		const a = source.anchors[from], b = source.anchors[to];
 		let modelFrame = a.modelFrame && b.modelFrame ? mixStoryFrame(a.modelFrame, b.modelFrame, progress) : source.modelFrame;
 		if (this.nav?.frame) {
-			const destination = source.anchors[Math.round(this.nav.to)]?.modelFrame;
+			const i = Math.floor(this.nav.to), j = Math.min(source.anchors.length - 1, i + 1);
+			const x = source.anchors[i].modelFrame, y = source.anchors[j].modelFrame;
+			const destination = x && y ? mixStoryFrame(x, y, storyEase(this.nav.to - i)) : undefined;
 			if (destination) modelFrame = mixStoryFrame(this.nav.frame, destination, this.nav.progress);
 		}
 		if (this.manual && this.manualFrame) modelFrame = this.manualFrame;
@@ -291,7 +300,6 @@ export class DetailStoryMotion {
 			} else if (pivot.documentY === undefined) modelFrame = pivot.frame;
 			else this.framePivot = undefined;
 		}
-		this.stagingOffset = 0;
 		if (this.coast?.frame) {
 			const c = this.coast, end = source.anchors[c.to];
 			if (end.modelFrame) {
@@ -305,17 +313,6 @@ export class DetailStoryMotion {
 				modelFrame.top -= source.scrollY;
 			}
 		}
-		if (this.staging && modelFrame && !this.manual && !this.framePivot) {
-			const { destination, direction, documentY } = this.staging;
-			const entryY = stationEntryY(source, destination, direction);
-			const remaining = entryY - source.scrollY;
-			if (direction * remaining <= 0 || (moved && direction !== this.direction)) this.staging = undefined;
-			else {
-				const amount = this.nav?.progress ?? 1;
-				this.stagingOffset = (entryY - documentY) * amount + documentY - source.scrollY;
-				modelFrame = { ...modelFrame, top: modelFrame.top + this.stagingOffset };
-			}
-		}
 		const startAssembly = sections.find(s => s.id === a.id)?.assembly;
 		const endAssembly = sections.find(s => s.id === b.id)?.assembly;
 		let assemblyPresentation = startAssembly
@@ -323,8 +320,14 @@ export class DetailStoryMotion {
 			: endAssembly ? { id: b.id, selectedStep: endAssembly.selectedStep, progress, side: 'enter' as const } : undefined;
 		if (this.nav) {
 			const start = this.nav.assembly;
-			if (endAssembly) assemblyPresentation = { id: b.id, selectedStep: endAssembly.selectedStep,
-				progress: (start?.id === b.id ? start.progress : 0) * (1 - progress) + progress, side: 'enter' };
+			const i = Math.floor(this.nav.to), j = Math.min(source.anchors.length - 1, i + 1);
+			const x = sections.find(s => s.id === source.anchors[i].id)?.assembly;
+			const y = sections.find(s => s.id === source.anchors[j].id)?.assembly;
+			const amount = storyEase(this.nav.to - i);
+			const end = x ? { id: source.anchors[i].id, selectedStep: x.selectedStep, progress: i === j ? 1 : 1 - amount }
+				: y ? { id: source.anchors[j].id, selectedStep: y.selectedStep, progress: amount } : undefined;
+			if (end) assemblyPresentation = { ...end,
+				progress: (start?.id === end.id ? start.progress : 0) * (1 - progress) + end.progress * progress, side: 'enter' };
 			else if (start && start.progress > 0) assemblyPresentation = { ...start, progress: start.progress * (1 - progress), side: 'exit' };
 			else assemblyPresentation = undefined;
 		}
