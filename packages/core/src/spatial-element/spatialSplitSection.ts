@@ -35,6 +35,8 @@ export interface DetailSectionFrame {
 	/** Document-space input is retained while the presentation playhead settles. */
 	documentScrollY?: number;
 	story?: { position: number; from: number; to: number; progress: number; ownerId?: string; opacity: number; settling: boolean };
+	/** Shared display selection for navigation, panel emphasis and feature lines; camera ownership is unchanged. */
+	contentPresentation?: { ownerId?: string; opacity: number };
 	/** Internal adapter notification; presentation never changes document scroll. */
 	onPresentation?: (frame: DetailSectionFrame) => void;
 	inspection?: SpatialInspectionSession;

@@ -90,7 +90,8 @@ export class DetailSectionCallouts {
 		camera.updateMatrixWorld(true);
 		const width = window.innerWidth, height = window.innerHeight;
 		const top = frame.readingTop ?? 0, bottom = frame.readingBottom ?? height;
-		const envelope = frame.story ? { id: frame.story.ownerId, opacity: frame.story.opacity } : detailCalloutEnvelope(frame.anchors, frame.scrollY, frame.readingHeight);
+		const display = frame.contentPresentation ?? frame.story;
+		const envelope = display ? { id: display.ownerId, opacity: display.opacity } : detailCalloutEnvelope(frame.anchors, frame.scrollY, frame.readingHeight);
 		const panels = (frame.callouts ?? []).map(section => section.element.querySelector<HTMLElement>('[data-spatial-split-content]')?.getBoundingClientRect()).filter(rect => !!rect);
 		const nearest = (y: number) => frame.anchors.reduce((best, anchor) => Math.abs(anchor.scrollY - y) < Math.abs(best.scrollY - y) ? anchor : best).id;
 		const navigationIds = frame.navigation && frame.anchors.length ? [nearest(frame.navigation.fromY), nearest(frame.navigation.toY)] : undefined;

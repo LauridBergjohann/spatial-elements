@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest';
-import { Box3, Matrix4, Object3D, Vector3 } from 'three';
-import { detailCalloutEnvelope, detailCalloutLocalPoint } from './DetailSectionCallouts.js';
+import { expect, test, vi } from 'vitest';
+import { Box3, Matrix4, Object3D, PerspectiveCamera, Vector3 } from 'three';
+import { DetailSectionCallouts, detailCalloutEnvelope, detailCalloutLocalPoint } from './DetailSectionCallouts.js';
+import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
 
 test('a feature stays in model space through rotation, translation and scale', () => {
 	const model = new Object3D();
@@ -55,4 +56,31 @@ test('the first callout respects the hero hold and collapsed anchors remain fini
 	expect(detailCalloutEnvelope(intro, 2000, 1000)).toEqual({ id: 'feature', opacity: 1 });
 	expect(detailCalloutEnvelope([{ id: 'hero', scrollY: 0 }, { id: 'feature', scrollY: 0 }], 0, 1000)).toEqual({ id: 'feature', opacity: 1 });
 	expect(detailCalloutEnvelope([], 0, 1000)).toBeUndefined();
+});
+
+test('ordinary content hides a feature line together with its panel without changing the retained camera owner', () => {
+	const style = { setProperty: vi.fn(), removeProperty: vi.fn(), opacity: '', cssText: '', color: '' };
+	const node = () => ({ dataset: {}, style: { ...style }, append() {}, remove() {}, replaceChildren() {},
+		setAttribute: vi.fn(), getAttribute: () => '500' });
+	vi.stubGlobal('document', { createElementNS: node });
+	vi.stubGlobal('window', { innerWidth: 1000, innerHeight: 800 });
+	vi.stubGlobal('getComputedStyle', () => ({ borderLeftColor: '#00875a' }));
+	try {
+		const heading = { getBoundingClientRect: () => ({ top: 280, height: 40 }) };
+		const panel = { querySelector: () => heading, getBoundingClientRect: () => ({ left: 650, right: 950, top: 200, bottom: 600 }) };
+		const element = { dataset: {}, style, querySelector: () => panel };
+		const frame = { anchors: [{ id: 'feature', scrollY: 0 }], scrollY: 0, readingHeight: 800,
+			story: { ownerId: 'feature', opacity: 1 }, callouts: [{ id: 'feature', element, callout: { anchor: [0.5, 0.5, 0.5] } }]
+		} as unknown as DetailSectionFrame;
+		const callouts = new DetailSectionCallouts(), model = new Object3D(), camera = new PerspectiveCamera(45, 1.25, 0.1, 100);
+		camera.position.z = 10;
+		callouts.setReference(new Box3(new Vector3(-1, -1, -1), new Vector3(1, 1, 1)), new Matrix4());
+		callouts.update(frame, model, camera, 1);
+		expect(style.setProperty).toHaveBeenLastCalledWith('--spatial-callout-opacity', '1');
+		frame.contentPresentation = { ownerId: undefined, opacity: 0 };
+		callouts.update(frame, model, camera, 1);
+		expect(style.setProperty).toHaveBeenLastCalledWith('--spatial-callout-opacity', '0');
+		expect(frame.story!.ownerId).toBe('feature');
+		callouts.dispose();
+	} finally { vi.unstubAllGlobals(); }
 });

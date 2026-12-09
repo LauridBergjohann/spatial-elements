@@ -2239,7 +2239,9 @@ export class StageExperience {
 	getVisualTestDetailPose() {
 		return { position: this.camera.position.toArray(), target: this.controls?.target.toArray(),
 			fov: this.camera.fov, activeId: this.readDetailSections?.()?.activeId,
-			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY, story: this.detailStory.value?.story, modelFrame: this.detailStory.value?.modelFrame, anchors: this.detailStory.value?.anchors };
+			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY, story: this.detailStory.value?.story,
+			contentPresentation: this.detailStory.value?.contentPresentation,
+			modelFrame: this.detailStory.value?.modelFrame, anchors: this.detailStory.value?.anchors };
 	}
 	/** Actual instance visibility, independently of the remembered section selection. */
 	getVisualTestInspection() { return this.inspection.snapshot(this.camera, window.innerWidth, window.innerHeight); }

@@ -7,7 +7,7 @@
 	import { SpatialElementHeaderFields } from '@spatial-elements/core/spatial-element/SpatialElementHeaderFields';
 	import './headerFields.css';
 	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
-	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
+	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation, detailNavigationParentId, type DetailNavigationFrame } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
 	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
 	import { resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
@@ -69,6 +69,13 @@
 		mediaSelection?.elementId === spatialElement.id && media.id === mediaSelection.mediaId) ?? spatialElement.media[0]);
 	function selectMedia(media: SpatialElementMediaItem) {
 		mediaSelection = { elementId: spatialElement.id, mediaId: media.id };
+		// Photo/video mode suspends the stage's story callbacks. Release its
+		// display ownership now, without waiting for another scroll event.
+		if (media.kind !== 'minimap') {
+			contentPresentation = assemblyPresentation = undefined;
+			activeSpatialId = activeAssemblyId = activeInspectionId = undefined;
+			if (navigationFrame) activeSectionId = navigationPresentation.update(navigationFrame).activeId;
+		}
 	}
 	$effect(() => { if (mediaSelection?.elementId !== element?.id) mediaSelection = undefined; });
 	// During route teardown Kit can clear the outgoing page's data before unmount.
@@ -92,7 +99,7 @@
 			: brand.panelTheme.tint ?? '#ffffff');
 	const spatialSections = new Set<() => SpatialSplitRegistration>();
 	let detailFrame: DetailSectionFrame | undefined;
-	let presentation = $state<DetailSectionFrame['story']>();
+	let contentPresentation = $state<DetailSectionFrame['contentPresentation']>();
 	let assemblyPresentation = $state<DetailSectionFrame['assemblyPresentation']>();
 	let sectionGeometry: { id: string; top: number; bottom: number; contentTop: number; contentBottom: number }[] | undefined;
 	const modelGeometry = new Map<string, { left: number; top: number; width: number; height: number }>();
@@ -109,7 +116,7 @@
 		activeId: () => activeSpatialId,
 		assemblyActiveId: () => activeAssemblyId,
 		inspectionActiveId: () => activeInspectionId,
-		presentationOpacity: (id: string) => stageContext?.isEnhanced?.() && presentation?.ownerId === id ? presentation.opacity : 0,
+		presentationOpacity: (id: string) => stageContext?.isEnhanced?.() && contentPresentation?.ownerId === id ? contentPresentation.opacity : 0,
 		assemblyOpacity: (id: string) => assemblyPresentation?.id === id ? assemblyPresentation.progress : 0,
 		sectionBounds: (id: string) => {
 			const bound = sectionGeometry?.find(section => section.id === id);
@@ -134,15 +141,11 @@
 	let scrollSpyFrame = 0;
 	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections.filter(section => section.headingLevel === 2)]);
 	const navigationPresentation = new DetailNavigationPresentation();
+	let navigationFrame: DetailNavigationFrame | undefined;
 	setContext(DETAIL_NAVIGATION_PRESENTATION, navigationPresentation);
 
 	function navigationParentId(id: string | undefined) {
-		let parent = 'overview';
-		for (const section of sections) {
-			if (section.headingLevel === 2) parent = section.id;
-			if (section.id === id) return parent;
-		}
-		return 'overview';
+		return detailNavigationParentId(sections, id);
 	}
 	const activeNavigationId = $derived(navigationParentId(activeSectionId));
 	const sectionRegistry = new SpatialElementSectionRegistry((nextSections) => {
@@ -236,11 +239,11 @@
 		if (navigationFinished && navigation && Math.abs(y - navigation.toY) < 1) {
 			navigation = undefined; navigationFinished = false;
 		}
-		navigationPresentation.update({
-			sections: sectionGeometry.filter(bound => sections.some(section => section.id === bound.id && section.headingLevel === 2)),
+		navigationFrame = {
+			sections: sectionGeometry.map(bound => ({ ...bound, headingLevel: sections.find(section => section.id === bound.id)?.headingLevel })),
 			scrollY: y, maxScrollY: maxY, readingTop: offset, readingBottom,
 			navigation: navigation && { ...navigation, targetId: navigationParentId(navigation.targetId) }
-		});
+		};
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
 		// The model and bounded panel form one station on phones. A tall 3XL
 		// inventory starts its station near the heading rather than halfway down the list.
@@ -258,9 +261,13 @@
 			activeAssemblyId = activeSpatialId && views.get(activeSpatialId)?.assembly ? activeSpatialId : undefined;
 			activeInspectionId = activeSpatialId && views.get(activeSpatialId)?.inspection ? activeSpatialId : undefined;
 		}
-		// The menu describes the visible document, including during an assembly
-		// continuation. Its selection must not follow the independently settling model.
-		activeSectionId = nextActiveId;
+		// Enhanced content publishes menu and panel selection together when the
+		// stage has resolved this exact story frame. Fallback remains document-led.
+		if (!stageContext?.isEnhanced?.() || !registrations.length || selectedMedia.kind !== 'minimap') {
+			activeSectionId = navigationPresentation.update(navigationFrame).activeId;
+			contentPresentation = undefined;
+			if (stageContext?.isEnhanced?.()) activeSpatialId = activeAssemblyId = activeInspectionId = undefined;
+		}
 		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
 		// The overview uses the same manual-zoom handoff even without spatial sections.
 		detailFrame = {
@@ -294,9 +301,13 @@
 		if (!frame) stageContext?.refreshDetailSections?.();
 	}
 	function acceptPresentation(frame: DetailSectionFrame) {
-		if (JSON.stringify(presentation) !== JSON.stringify(frame.story)) presentation = frame.story;
 		if (JSON.stringify(assemblyPresentation) !== JSON.stringify(frame.assemblyPresentation)) assemblyPresentation = frame.assemblyPresentation;
-		activeSpatialId = frame.story?.ownerId;
+		const current = navigationFrame && navigationPresentation.update({ ...navigationFrame,
+			scrollY: frame.documentScrollY ?? frame.scrollY, spatial: frame });
+		frame.contentPresentation = current && { ownerId: current.spatialOwnerId, opacity: current.opacity };
+		if (JSON.stringify(contentPresentation) !== JSON.stringify(frame.contentPresentation)) contentPresentation = frame.contentPresentation;
+		if (current) activeSectionId = current.activeId;
+		activeSpatialId = current?.spatialOwnerId;
 		activeAssemblyId = frame.assembly?.id;
 		activeInspectionId = frame.inspection ? frame.story?.ownerId : undefined;
 	}

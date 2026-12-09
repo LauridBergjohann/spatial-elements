@@ -31,7 +31,7 @@ export function mixStoryFrame(a: ModelFrame, b: ModelFrame, t: number) {
 		width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t };
 }
 
-/** Symmetric content window: fade in at 30–80%, hold, then fade out at 20–70%. */
+/** Wipe and controls share a 20–80% fade; full content holds around the station. */
 function assemblyAt(frame: Frame, position: number): Assembly | undefined {
 	const from = Math.floor(position), to = Math.min(frame.anchors.length - 1, from + 1);
 	const a = frame.anchors[from], b = frame.anchors[to], fraction = position - from;
@@ -44,10 +44,10 @@ function assemblyAt(frame: Frame, position: number): Assembly | undefined {
 		: { id: b.id, selectedStep: end.selectedStep, side: 'enter', progress: storyEase((fraction - 0.5) / 0.3) };
 	if (start && (!end || fraction < 0.5 || from === to)) return {
 		id: a.id, selectedStep: start.selectedStep, side: 'exit',
-		progress: from === to ? 1 : 1 - storyEase((fraction - 0.2) / 0.5)
+		progress: from === to ? 1 : 1 - storyEase((fraction - 0.2) / 0.6)
 	};
 	if (end) return { id: b.id, selectedStep: end.selectedStep, side: 'enter',
-		progress: storyEase((fraction - 0.3) / 0.5) };
+		progress: storyEase((fraction - 0.2) / 0.6) };
 }
 
 /** Completes only the wipe/control alpha. It cannot change a camera or a frame. */
