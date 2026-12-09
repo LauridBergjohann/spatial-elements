@@ -6,6 +6,7 @@ The framework-independent runtime behind Spatial Elements: rendering, asset load
 
 - Three.js/WebGPU rendering with shared asset loading and levels of detail.
 - Camera interaction, model fitting, spatial materials and transition coordination.
+- Shared scroll-driven detail views, cumulative assembly presentation and semantic inspection of regions or exact part surfaces.
 - Framework-independent models and layout calculations for custom integrations.
 
 ## Installation

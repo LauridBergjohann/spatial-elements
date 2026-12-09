@@ -18,7 +18,6 @@ const navigationTree: MenuItem[] = [
 		icon: 'gallery-horizontal-end',
 		href: '/showcase/',
 		children: [
-			{ id: 'playground', label: 'Playground', icon: 'blocks', href: '/showcase/playground/' },
 			...showcaseSegments.map((segment) => ({
 				id: segment.id,
 				label: segment.title,
@@ -29,7 +28,8 @@ const navigationTree: MenuItem[] = [
 					exclusive: 'gem'
 				}[segment.id],
 				href: '/showcase/' + segment.id + '/'
-			}))
+			})),
+			{ id: 'playground', label: 'Playground', icon: 'blocks', href: '/showcase/playground/' }
 		]
 	},
 	{ id: 'start', label: 'Getting started', icon: 'rocket', href: '/getting-started/' },

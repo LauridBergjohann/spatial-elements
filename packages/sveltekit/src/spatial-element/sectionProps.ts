@@ -15,7 +15,7 @@ export interface SpatialSectionFrameProps {
 	/** Only level 2 appears in the detail submenu. Match the heading in children. */
 	headingLevel?: 2 | 3 | 4 | 5 | 6;
 	view: SpatialSectionView;
-	/** Optional model-to-heading line and matching panel highlight. Omit to disable. */
+	/** Optional model-to-heading connector. Active panel emphasis remains when omitted. */
 	callout?: SpatialSectionCallout;
 	/** Internal local sequence state, interpreted by the central page controller. */
 	assembly?: { selectedStep: number };

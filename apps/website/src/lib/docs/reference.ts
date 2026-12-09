@@ -4302,7 +4302,7 @@ export const reference: ReferenceEntry[] = [
 						type: 'SpatialSectionCallout',
 						optional: true,
 						description:
-							'Optional model-to-heading line and matching panel highlight. Omit to disable.'
+							'Optional model-to-heading connector. Active panel emphasis remains when omitted.'
 					},
 					{
 						name: 'children',
