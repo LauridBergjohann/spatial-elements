@@ -32,7 +32,7 @@ test('feature wheel scrolling keeps the current feature in both directions at 3X
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	await expect.poll(async () => (await pose(page)).anchors?.length ?? 0).toBeGreaterThan(2);
 	const anchors = (await pose(page)).anchors!;
-	const smallTick = Math.min(100, (anchors[2].scrollY - Math.max(anchors[1].scrollY, anchors[2].transitionStart ?? 0)) * 0.12);
+	const smallTick = Math.min(100, (anchors[2].scrollY - Math.max(anchors[1].scrollY, anchors[2].transitionStart ?? 0)) * 0.08);
 	for (const [index, delta] of [[1, smallTick], [2, -smallTick]]) {
 		await station(page, index);
 		await page.mouse.move(2100, 400); await page.mouse.wheel(0, delta);
@@ -50,7 +50,7 @@ for (const width of [1918, 2754]) test(`wheel ticks respect visible copy and sec
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	await expect.poll(async () => (await pose(page)).anchors?.length).toBe(3);
 	const anchors = (await pose(page)).anchors!;
-	const smallTick = Math.min(100, (anchors[2].scrollY - Math.max(anchors[1].scrollY, anchors[2].transitionStart ?? 0)) * 0.12);
+	const smallTick = Math.min(100, (anchors[2].scrollY - Math.max(anchors[1].scrollY, anchors[2].transitionStart ?? 0)) * 0.08);
 	if (width === 1918) {
 		await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), anchors[1].top! - 960);
 		await expect.poll(async () => (await pose(page)).scrollY).toBeCloseTo(anchors[1].top! - 960, 0);

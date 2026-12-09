@@ -1,5 +1,5 @@
 import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
-import { storyEase } from './detailStoryCurve.js';
+import { inverseStoryEase, storyEase } from './detailStoryCurve.js';
 export { storyEase } from './detailStoryCurve.js';
 
 type Frame = DetailSectionFrame;
@@ -31,7 +31,7 @@ export function mixStoryFrame(a: ModelFrame, b: ModelFrame, t: number) {
 		width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t };
 }
 
-/** Wipe and controls share a 20–80% fade; full content holds around the station. */
+/** Wipe and controls share a 10–90% fade; full content holds around the station. */
 function assemblyAt(frame: Frame, position: number): Assembly | undefined {
 	const from = Math.floor(position), to = Math.min(frame.anchors.length - 1, from + 1);
 	const a = frame.anchors[from], b = frame.anchors[to], fraction = position - from;
@@ -44,10 +44,44 @@ function assemblyAt(frame: Frame, position: number): Assembly | undefined {
 		: { id: b.id, selectedStep: end.selectedStep, side: 'enter', progress: storyEase((fraction - 0.5) / 0.3) };
 	if (start && (!end || fraction < 0.5 || from === to)) return {
 		id: a.id, selectedStep: start.selectedStep, side: 'exit',
-		progress: from === to ? 1 : 1 - storyEase((fraction - 0.2) / 0.6)
+		progress: from === to ? 1 : 1 - storyEase((fraction - 0.1) / 0.8)
 	};
 	if (end) return { id: b.id, selectedStep: end.selectedStep, side: 'enter',
-		progress: storyEase((fraction - 0.2) / 0.6) };
+		progress: storyEase((fraction - 0.1) / 0.8) };
+}
+
+/** Limit only content travel, in eased phase space. Slow gestures remain exact;
+ * a wheel tick cannot replace an entire wipe in a single frame. There is no
+ * input debounce, pose lag or queue of obsolete sections. */
+class AssemblyPresentationMotion {
+	private value?: Assembly;
+	private initialized = false;
+	animating = false;
+	reset() { this.value = undefined; this.initialized = false; this.animating = false; }
+	sample(target: Assembly | undefined, delta: number, reduced: boolean) {
+		const wasAnimating = this.animating;
+		this.animating = false;
+		if (!this.initialized || reduced) {
+			this.initialized = true; this.value = target; return target;
+		}
+		const previous = this.value;
+		// Different builds meet at the complete product, never at two partial steps.
+		const outgoing = previous && previous.id !== target?.id && previous.progress > 0;
+		const goal = outgoing ? { ...previous, progress: 0 } : target;
+		if (!goal) { this.value = undefined; return; }
+		const phase = inverseStoryEase(previous?.id === goal.id ? previous.progress : 0);
+		const destination = inverseStoryEase(goal.progress);
+		// The stage sleeps at rest. Its first delta can include seconds before this
+		// input existed; only ongoing fades may consume the entire elapsed frame.
+		const travel = Math.max(0, wasAnimating ? delta : Math.min(delta, 1 / 60)) / 0.4;
+		const next = phase + Math.max(-travel, Math.min(travel, destination - phase));
+		const progress = Math.abs(next - destination) < 1e-10 ? goal.progress : storyEase(next);
+		this.animating = progress !== goal.progress || Boolean(outgoing && target);
+		this.value = { ...goal, progress };
+		if (outgoing && progress === 0 && target) this.value = { ...target, progress: 0 };
+		if (outgoing && progress === 0 && !target) this.value = undefined;
+		return this.value;
+	}
 }
 
 /** Completes only the wipe/control alpha. It cannot change a camera or a frame. */
@@ -123,6 +157,7 @@ export class DetailStoryMotion {
 	private manual = false;
 	private manualFrame?: { position: number; frame: ModelFrame; owner?: string; documentY: number };
 	private readonly content = new AssemblyContentMotion();
+	private readonly presentation = new AssemblyPresentationMotion();
 	private nav?: { token: number; from: number; fromIndex: number; to: number; progress: number; frame?: Frame['modelFrame'];
 		input: NonNullable<Frame['navigation']>; assembly?: Frame['assemblyPresentation']; native?: boolean; opacity: number };
 	private output?: Frame;
@@ -130,7 +165,7 @@ export class DetailStoryMotion {
 	get value() { return this.output; }
 	reset() {
 		this.position = this.lastTime = undefined; this.output = undefined; this.nav = undefined;
-		this.manualFrame = undefined; this.manual = this.animating = false; this.direction = 0; this.content.reset();
+		this.manualFrame = undefined; this.manual = this.animating = false; this.direction = 0; this.content.reset(); this.presentation.reset();
 	}
 	takeManual() {
 		if (this.manual || this.position === undefined) return;
@@ -240,8 +275,9 @@ export class DetailStoryMotion {
 				side: this.nav.to < source.anchors.findIndex(value => value.id === start.id) ? 'enter' : 'exit' };
 			else rawAssembly = undefined;
 		}
-		const assemblyPresentation = this.content.sample(rawAssembly, now, delta, this.direction,
+		const contentTarget = this.content.sample(rawAssembly, now, delta, this.direction,
 			source.scrollSettled !== false && now - this.lastMovement >= 40 && (!this.nav || this.nav.progress === 1), reduced);
+		const assemblyPresentation = this.presentation.sample(contentTarget, delta, reduced);
 		const active = Boolean(section) && visibility > 0;
 		// Content can finish before the pose reaches its Assembly owner. Controls
 		// belong to that visible build, while camera/framing ownership stays put.
@@ -254,8 +290,10 @@ export class DetailStoryMotion {
 			assembly,
 			inspection: active && section?.inspection && (!assemblyPresentation || assemblyPresentation.progress < 0.001) ? section.inspection : undefined,
 			assemblyPresentation,
-			story: { position: this.position, from, to, progress, ownerId: active ? anchor.id : undefined, opacity: active ? opacity : 0, settling: this.content.settling } };
-		this.animating = this.content.animating || Boolean(this.nav && this.nav.progress < 1);
+			story: { position: this.position, from, to, progress, ownerId: active ? anchor.id : undefined,
+				opacity: active ? opacity * (section?.assembly ? assemblyPresentation?.id === anchor.id ? assemblyPresentation.progress : 0 : 1) : 0,
+				settling: this.content.settling } };
+		this.animating = this.content.animating || this.presentation.animating || Boolean(this.nav && this.nav.progress < 1);
 		if (this.nav?.progress === 1 && !source.navigation) this.nav = undefined;
 		return this.output;
 	}
