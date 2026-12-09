@@ -45,6 +45,8 @@ export class ModelSequenceController {
 	/** Visibility/picking changes only, excluding intermediate transition revisions. */
 	readonly visibilityChangedRoots = new Set<Object3D>();
 	private bindings = new Map<Object3D, Binding>();
+	private endpointDepth = 0;
+	private readonly endpointFrames: { nodes: Object3D[]; visible: boolean[] }[] = [];
 	private key?: string;
 	private value?: SpatialModelSequenceState;
 	constructor(
@@ -136,18 +138,27 @@ export class ModelSequenceController {
 	}
 	/** Borrow endpoint visibility for a draw, restoring it even after renderer failure. */
 	withEndpoint<T>(roots: readonly Object3D[], complete: boolean, draw: () => T): T {
-		const restore: { node: Object3D; visible: boolean }[] = [];
+		// Reuse a tiny stack even for nested captures. Creating one restore object
+		// per brick twice per frame made the assembly wipe a source of GC pressure.
+		const restore = this.endpointFrames[this.endpointDepth++] ??= { nodes: [], visible: [] };
+		let count = 0;
 		try {
 			for (const root of roots) {
 				const binding = this.bindings.get(root);
 				if (!binding?.valid) continue;
 				for (const entry of binding.nodes) {
-					restore.push({ node: entry.node, visible: entry.node.visible });
-					entry.node.visible = entry.visible && (complete || entry.step <= binding.applied);
+					const visible = entry.visible && (complete || entry.step <= binding.applied);
+					if (entry.node.visible === visible) continue;
+					restore.nodes[count] = entry.node; restore.visible[count++] = entry.node.visible;
+					entry.node.visible = visible;
 				}
 			}
 			return draw();
-		} finally { for (const entry of restore) entry.node.visible = entry.visible; }
+		} finally {
+			for (let index = count - 1; index >= 0; index--) restore.nodes[index].visible = restore.visible[index];
+			restore.nodes.length = restore.visible.length = 0;
+			this.endpointDepth--;
+		}
 	}
 	setStep(key: string, step: number): boolean {
 		if (this.key !== key || !this.value?.ready || !Number.isFinite(step)) return false;

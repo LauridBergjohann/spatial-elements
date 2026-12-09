@@ -101,6 +101,31 @@ test('half-mask probe preserves target identity across viewport resizes and High
 	expect(disposed).toHaveBeenCalledOnce();
 });
 
+test('assembly visibility updates reuse the outline scene and match duplicate mesh names without repeated searches', () => {
+	const model = new THREE.Group(), group = new THREE.Group(), geometry = new THREE.BoxGeometry(), material = new THREE.MeshBasicMaterial();
+	const first = new THREE.Mesh(geometry, material), second = new THREE.Mesh(geometry, material);
+	first.name = second.name = 'brick'; first.userData.excluded = true;
+	group.add(first, second); model.add(group);
+	const pipeline = new StageRenderPipeline({ interactionTheme: () => DEFAULT_INTERACTION_THEME,
+		isInteractionMesh: (mesh: THREE.Mesh) => !mesh.userData.excluded } as unknown as StageRenderPorts);
+	const clone = vi.spyOn(model, 'clone'), traversal = vi.spyOn(model, 'traverse');
+	pipeline.createModelOutline(model);
+	const owned = pipeline as unknown as { outlineMaskModel: THREE.Object3D; outlineMaskValid: boolean };
+	const mask = owned.outlineMaskModel;
+	expect(mask.children[0].children.map(child => child.visible)).toEqual([false, true]);
+	expect(traversal).not.toHaveBeenCalled();
+	group.visible = false; owned.outlineMaskValid = true;
+	pipeline.createModelOutline(model);
+	expect(owned.outlineMaskModel).toBe(mask); expect(mask.children[0].visible).toBe(false);
+	expect(owned.outlineMaskValid).toBe(false);
+	group.visible = true; second.visible = false;
+	pipeline.createModelOutline(model);
+	expect(mask.children[0].visible).toBe(true);
+	expect(mask.children[0].children.map(child => child.visible)).toEqual([false, false]);
+	expect(clone).toHaveBeenCalledOnce();
+	pipeline.releaseOutline(); geometry.dispose(); material.dispose();
+});
+
 test('silhouette and scene use the same pixel budget on large viewports', () => {
 	vi.stubGlobal('window', { innerWidth: 3840, innerHeight: 2160, devicePixelRatio: 2, location: { search: '' } });
 	const pipeline = new StageRenderPipeline({ interactionTheme: () => DEFAULT_INTERACTION_THEME,
@@ -581,7 +606,7 @@ test.each([false, true])('reveal preparation masks both real Canvas outputs and 
 		fallbackPanelOptions: () => [resolveLiquidGlassPanelOptions({ backdropBlur: 5 })],
 		panelRuntimes: () => [panel], minimaps: () => new Map([[0, view]]),
 		minimapScene: () => new THREE.Scene(), getPanelTransitionOpacity: () => 0.5,
-		frame: () => ({}), renderStage: stage
+		frame: () => ({}), renderStage: stage, hasModelSequence: () => true
 	} as unknown as StageRenderPorts);
 
 	pipeline.createSceneCapture();
@@ -610,6 +635,7 @@ test.each([false, true])('reveal preparation masks both real Canvas outputs and 
 		if (fail) expect(() => pipeline.warmRevealFrame()).toThrow('minimap failed');
 		else expect(pipeline.warmRevealFrame()).toBe(true);
 		expect(stage).toHaveBeenCalledOnce();
+		expect(pipeline.sequenceTransitionStats).toMatchObject({ allocations: 1, preparations: 1, captures: 0 });
 		expect(blur).toHaveBeenCalledWith(active, true);
 		expect(canvasOutputs).toContain(f.originalCanvas);
 		expect(canvasOutputs).toContain(foreground);

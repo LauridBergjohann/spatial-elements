@@ -115,10 +115,18 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
    await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y);
    await expect.poll(async () => Math.abs((await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY)) - y)).toBeLessThan(1);
   };
-  // Sample the running animation. A scroll coordinate no longer freezes an
-  // intermediate image, and reversing later need not reproduce the same time.
+  // Sample a real document journey: the model shares that scroll clock instead
+  // of running an independent damped animation after an instant scrollbar jump.
   const crossing = async (y: number) => page.evaluate(async y => {
-   scrollTo({ top: y, behavior: 'instant' });
+   // Use scrollbar-like input; browser smooth-scroll timing can skip the short
+   // entry interval entirely when software WebGPU renders only a few frames.
+   const from = scrollY, start = performance.now();
+   const move = () => {
+    const progress = Math.min(1, (performance.now() - start) / 2200);
+    scrollTo({ top: from + (y - from) * progress, behavior: 'instant' });
+    if (progress < 1) requestAnimationFrame(move);
+   };
+   requestAnimationFrame(move);
    const deadline = performance.now() + 8000;
    while (performance.now() < deadline) {
     await new Promise(requestAnimationFrame);

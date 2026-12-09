@@ -62,6 +62,7 @@ const SCROLL_RENDER_SCALE = 0.82;
 
 export interface StageRenderPorts {
 	renderInspection?(): void;
+	hasModelSequence?(): boolean;
 	sequenceTransition?(): SequenceTransition | undefined;
 	withSequenceEndpoint?(complete: boolean, draw: () => void): void;
 	pageBackground?: string;
@@ -374,6 +375,7 @@ export class StageRenderPipeline {
 	private _minimapSceneRenderPasses = 0;
 	private outlineMaskModel?: Object3D;
 	private outlineSourceModel?: Object3D;
+	private outlineNodes: { source: Object3D; mask: Object3D }[] = [];
 	private outlineMaskMaterial?: THREE.MeshBasicMaterial;
 	private outlineCompositeMaterial?: THREE.MeshBasicNodeMaterial;
 	private outlineQuad?: THREE.QuadMesh;
@@ -458,6 +460,12 @@ export class StageRenderPipeline {
 		this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
 	}
 	createModelOutline(model: Object3D) {
+		// Sequence endpoints change visibility, not geometry. Re-cloning here used
+		// to rebuild hundreds of objects exactly as the assembly wipe finished.
+		if (this.outlineSourceModel === model && this.outlineMaskModel) {
+			this.syncOutlineVisibility();
+			return;
+		}
 		this.outlineMaskModel?.removeFromParent();
 		this.outlineMaskMaterial ??= new THREE.MeshBasicMaterial({
 			color: 0xffffff,
@@ -468,16 +476,16 @@ export class StageRenderPipeline {
 		});
 
 		const maskModel = model.clone(true);
-		maskModel.traverse((child) => {
-			if (!isMesh(child)) return;
-
-			const sourceMesh = this.findSourceMeshByName(model, child.name);
-			const include = sourceMesh
-				? this.ports.isInteractionMesh(sourceMesh)
-				: this.ports.isInteractionMesh(child);
-			child.visible = include;
-			child.material = this.outlineMaskMaterial!;
-		});
+		this.outlineNodes = [];
+		const pair = (source: Object3D, mask: Object3D) => {
+			this.outlineNodes.push({ source, mask });
+			if (isMesh(mask)) mask.material = this.outlineMaskMaterial!;
+			for (let index = 0; index < source.children.length; index++) pair(source.children[index], mask.children[index]);
+		};
+		// Clones retain child order; pairing once is linear and also works with
+		// duplicate glTF mesh names (name-based searches were quadratic).
+		pair(model, maskModel);
+		this.syncOutlineVisibility();
 
 		this.outlineMaskModel = maskModel;
 		this.outlineSourceModel = model;
@@ -504,13 +512,10 @@ export class StageRenderPipeline {
 		// High refinement can replace the silhouette long after the last window resize.
 		this.resizeOutline(this.outlineWidth, this.outlineHeight);
 	}
-	private findSourceMeshByName(root: Object3D, name: string) {
-		let source: Mesh | undefined;
-		root.traverse((child) => {
-			if (!source && isMesh(child) && child.name === name) source = child;
-		});
-
-		return source;
+	private syncOutlineVisibility() {
+		for (const { source, mask } of this.outlineNodes)
+			mask.visible = source.visible && (!isMesh(source) || this.ports.isInteractionMesh(source));
+		this.outlineMaskValid = false;
 	}
 	private createOutlineOpacity(mask: THREE.TextureNode) {
 		return createOutlineOpacity(mask, {
@@ -720,6 +725,7 @@ export class StageRenderPipeline {
 					this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
 					this.ports.renderer.setRenderTarget(targets.sceneCapture);
 					this.ports.renderStage();
+					this.prepareSequenceTransition(targets.sceneCapture);
 					this.renderPanelBlurCaptures(targets, true);
 					this.renderBackgroundOutput(!this.backgroundOutputHeld);
 					this._renderTargetSetWarmups += 1;
@@ -815,6 +821,7 @@ export class StageRenderPipeline {
 				renderer.setScissorTest(false);
 				renderer.setRenderTarget(this.scrollQualityTargets!.sceneCapture);
 				this.ports.renderStage();
+				this.prepareSequenceTransition(this.scrollQualityTargets!.sceneCapture);
 				this.renderPanelBlurCaptures(this.scrollQualityTargets!, true);
 				// Full reveal already drew the same display/panel materials and Canvas
 				// contexts. Scroll only replaces their sampled textures with matching
@@ -844,6 +851,7 @@ export class StageRenderPipeline {
 			renderer.setRenderTarget(targets.sceneCapture);
 			renderer.setScissorTest(false);
 			this.ports.renderStage();
+			this.prepareSequenceTransition(targets.sceneCapture);
 			this.renderPanelBlurCaptures(targets, true);
 			const maskCanvas = (canvas: THREE.CanvasTarget) => {
 				renderer.setCanvasTarget(canvas);
@@ -1296,6 +1304,9 @@ export class StageRenderPipeline {
 			viewport.z === size.x && viewport.w === size.y;
 	}
 	private readonly sequenceTransition = new SequenceTransitionPass('vertical');
+	private prepareSequenceTransition(target: THREE.RenderTarget) {
+		if (this.ports.hasModelSequence?.()) this.sequenceTransition.prepare(this.ports.renderer, target);
+	}
 	get sequenceTransitionStats() { return this.sequenceTransition.stats; }
 	releaseSequenceTransition() { this.sequenceTransition.releaseTargets(); }
 	renderStageContents() {
@@ -1336,6 +1347,7 @@ export class StageRenderPipeline {
 		this.outlineMaskTarget?.dispose();
 		this.outlineMaskModel = undefined;
 		this.outlineSourceModel = undefined;
+		this.outlineNodes = [];
 		this.outlineMaskMaterial = undefined;
 		this.outlineCompositeMaterial = undefined;
 		this.outlineMaskTarget = undefined;

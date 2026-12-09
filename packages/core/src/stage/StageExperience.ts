@@ -767,6 +767,7 @@ export class StageExperience {
 				: DEFAULT_PANELS;
 
 		this.pipeline = new StageRenderPipeline({
+			hasModelSequence: () => Boolean(this.modelSequence.state),
 			renderInspection: () => this.inspection.render(this.renderer, this.scene, this.camera),
 			sequenceTransition: () => {
 				const transition = this.modelSequence.transition(this.assetInstance?.scene);
