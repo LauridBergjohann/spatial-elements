@@ -29,6 +29,29 @@ const dimensions = (page: Page, id = 'parts-list') => page.locator('#' + id).eva
 	};
 });
 
+for (const [width, height] of [[390, 844], [768, 1024]]) test(`compact Feature panels use natural content height at ${width}x${height}`, async ({ page }, info) => {
+	test.skip(!process.env.SPATIAL_GPU); test.slow();
+	await page.setViewportSize({ width, height });
+	await page.goto('/showcase/workbench/zyklop-speed/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const panels = page.locator('[data-spatial-feature-section] [data-spatial-split-content]');
+	await expect(panels).toHaveCount(6);
+	const layouts = await panels.evaluateAll(nodes => nodes.map(node => {
+		const body = node.querySelector<HTMLElement>('.spatial-split-panel-body')!;
+		return { panelCap: getComputedStyle(node).maxHeight, bodyCap: getComputedStyle(body).maxHeight,
+			overflow: getComputedStyle(body).overflowY, inner: body.clientHeight, total: body.scrollHeight };
+	}));
+	for (const layout of layouts) {
+		expect(layout.panelCap).toBe('none');
+		expect(layout.bodyCap).toBe('none');
+		expect(layout.overflow).toBe('visible');
+		expect(layout.total - layout.inner).toBeLessThan(2);
+	}
+	await atAnchor(page, 'zyklop-schraubendreher');
+	await expect(page.locator('#zyklop-schraubendreher h3')).toBeInViewport();
+	await page.screenshot({ path: info.outputPath('feature-natural-height.png') });
+});
+
 for (const [width, height] of [[390, 844], [768, 1024]]) test(`compact split keeps model and bounded panel together at ${width}x${height}`, async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width, height }); await open(page);

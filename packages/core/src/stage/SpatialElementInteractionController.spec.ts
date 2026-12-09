@@ -380,7 +380,7 @@ test.each([false, true])('normal wheel never changes pose; Ctrl wheel zooms over
 			const before = camera.position.clone();
 			const normal = wheel(x, -40);
 			owner.handleWheel(normal);
-			expect(normal.stopImmediatePropagation).toHaveBeenCalledOnce();
+			expect(normal.stopImmediatePropagation).not.toHaveBeenCalled();
 			expect(normal.preventDefault).toHaveBeenCalledTimes(fullscreen ? 1 : 0);
 			expect(owner.wheelZoomTargetDistance).toBeUndefined();
 			expect(camera.position.equals(before)).toBe(true);
@@ -392,6 +392,21 @@ test.each([false, true])('normal wheel never changes pose; Ctrl wheel zooms over
 		}
 	}
 	expect(ports.readGeometry().poseOwner).toBe('page');
+	owner.dispose();
+});
+
+test('plain detail wheel preserves HTML event delivery and only shields the canvas from Orbit', () => {
+	const { owner, ports } = detailFixture();
+	const html = { ...wheel(80, 120), target: new Element() } as unknown as WheelEvent;
+	owner.handleWheel(html);
+	expect(html.preventDefault).not.toHaveBeenCalled();
+	expect(html.stopImmediatePropagation).not.toHaveBeenCalled();
+	expect(window.scrollBy).not.toHaveBeenCalled();
+	const canvas = { ...wheel(20, 120), target: ports.canvas } as WheelEvent;
+	owner.handleWheel(canvas);
+	expect(canvas.preventDefault).not.toHaveBeenCalled();
+	expect(canvas.stopImmediatePropagation).toHaveBeenCalledOnce();
+	expect(owner.wheelZoomTargetDistance).toBeUndefined();
 	owner.dispose();
 });
 

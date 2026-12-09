@@ -3,19 +3,17 @@ export function detailWheelOwner(event: Pick<WheelEvent, 'ctrlKey'> & Partial<Pi
 	return event.ctrlKey || event.metaKey ? 'zoom' : 'scroll';
 }
 
-/** Forward only when native scrolling would stay inside a panel/fullscreen root. */
+/** Fullscreen locks the native document; local HTML scrollers still own their wheel. */
 export function forwardDetailWheel(event: WheelEvent, fullscreen: boolean) {
-	let nested = false;
+	if (!fullscreen) return false;
 	let node = event.target instanceof Element ? event.target : null;
 	while (node && node !== document.body && node !== document.documentElement) {
 		const style = getComputedStyle(node);
 		if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) {
-			nested = true;
-			break;
+			return false;
 		}
 		node = node.parentElement;
 	}
-	if (!fullscreen && !nested) return false;
 	event.preventDefault();
 	const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
 	window.scrollBy({ top: event.deltaY * scale, left: 0, behavior: 'instant' });

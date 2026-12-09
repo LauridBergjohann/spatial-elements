@@ -865,13 +865,14 @@ export class SpatialElementInteractionController {
 		this.touchInertia.stop();
 		const now = performance.now();
 		if (this.ports.readGeometry().detail) {
-			// Stop Orbit's wheel listener even when its drag controls are enabled.
-			event.stopImmediatePropagation();
 			if (detailWheelOwner(event) === 'scroll') {
-				markStageScrollInput(event.deltaMode === 0 ? 'precision-wheel' : 'wheel');
+				// Only Orbit's canvas listener needs suppressing. Native HTML owns
+				// list scrolling, scroll chaining and its normal event listeners.
+				if (event.target === this.backgroundCanvas) event.stopImmediatePropagation();
 				forwardDetailWheel(event, this.fullscreen);
 				return;
 			}
+			event.stopImmediatePropagation();
 			event.preventDefault();
 			if (event.deltaY !== 0) {
 				this.guidance.interact();

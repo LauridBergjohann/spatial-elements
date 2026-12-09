@@ -20,9 +20,9 @@ test('assembly release changes only content and crosses the hero boundary withou
 	await page.locator('#assembly-instructions-step').evaluate(node => {
 		(node as HTMLInputElement).value = '18'; node.dispatchEvent(new Event('input', { bubbles: true }));
 	});
-	const gap = anchors[1].scrollY - boundary, paused = boundary + gap * 0.8;
+	const gap = anchors[1].scrollY - boundary, paused = boundary + gap * 0.55;
 	await scroll(page, paused);
-	await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(0.8, 2);
+	await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(0.55, 2);
 	const held = await pose(page);
 	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(0);
 	expect((await pose(page)).modelFrame).toEqual(held.modelFrame);

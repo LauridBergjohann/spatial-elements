@@ -20,7 +20,7 @@ function run(motion: DetailStoryMotion, source: DetailSectionFrame, start = 16, 
 
 
 test('camera pose and framing stop with the document while only Assembly content finishes', () => {
-	for (const [start, end, content] of [[0, 336, 1], [400, 336, 0], [400, 560, 0], [1200, 560, 1]]) {
+	for (const [start, end, content] of [[0, 256, 1], [400, 256, 0], [400, 760, 0], [1200, 760, 1]]) {
 		const motion = new DetailStoryMotion();
 		motion.advance(frame(start, 0), 0, 0.016, false);
 		const first = motion.advance({ ...frame(end), scrollSettled: false }, 16, 0.016, false);
@@ -41,19 +41,19 @@ test('camera pose and framing stop with the document while only Assembly content
 	}
 });
 
-test('Assembly enters later and exits earlier without extending the pose timeline', () => {
+test('Assembly has a broad symmetric content window and a full hold around its station', () => {
 	const at = (y: number) => new DetailStoryMotion().advance(frame(y), 0, 0.016, false);
-	for (const y of [0, 200, 240, 272]) expect(at(y).assemblyPresentation?.progress ?? 0).toBe(0);
-	expect(at(336).assemblyPresentation!.progress).toBeCloseTo(0.5);
-	expect(at(400).assemblyPresentation!.progress).toBe(1);
-	expect(at(560).assemblyPresentation!.progress).toBeCloseTo(0.5);
-	for (const y of [720, 800, 1200]) expect(at(y).assemblyPresentation?.progress ?? 0).toBe(0);
+	for (const y of [0, 100, 176]) expect(at(y).assemblyPresentation?.progress ?? 0).toBe(0);
+	expect(at(256).assemblyPresentation!.progress).toBeCloseTo(0.5);
+	for (const y of [336, 370, 400, 500, 560]) expect(at(y).assemblyPresentation!.progress).toBe(1);
+	expect(at(760).assemblyPresentation!.progress).toBeCloseTo(0.5);
+	for (const y of [960, 1000, 1200]) expect(at(y).assemblyPresentation?.progress ?? 0).toBe(0);
 	expect(at(240).story!.progress).toBe(0.5);
-	expect(at(560).story!.progress).toBeCloseTo(0.032);
+	expect(at(760).story!.progress).toBeCloseTo(0.405);
 	// A pause before the fade window cannot pull an upcoming build into view.
 	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
-	const rest = run(motion, frame(240));
-	expect(rest.story!.position).toBe(0.5);
+	const rest = run(motion, frame(160));
+	expect(rest.story!.position).toBe(0.25);
 	expect(rest.assemblyPresentation!.progress).toBe(0);
 	expect(motion.animating).toBe(false);
 });
@@ -61,17 +61,98 @@ test('Assembly enters later and exits earlier without extending the pose timelin
 test('document animation owns the complete Assembly fade until its actual scroll target settles', () => {
 	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
 	for (let time = 16; time <= 1000; time += 16) {
-		const source = { ...frame(280 + 56 * time / 1000, 1), nativeScrollY: 336, scrollSettled: false };
+		const source = { ...frame(180 + 76 * time / 1000, 1), nativeScrollY: 256, scrollSettled: false };
 		const result = motion.advance(source, time, 0.016, false);
-		const fraction = (source.scrollY - 272) / 128;
+		const fraction = (source.scrollY - 176) / 160;
 		expect(result.assemblyPresentation!.progress).toBeCloseTo(storyEase(fraction), 10);
 		expect(result.story!.settling).toBe(false);
 		expect(result.modelFrame!.left).toBeCloseTo(100 * storyEase(storyPosition(source)));
 	}
 });
 
+test('small scrolls on either side of the Assembly station retain full content without a continuation', () => {
+	for (const end of [337, 370, 430, 559]) {
+		const motion = new DetailStoryMotion(); motion.advance(frame(400, 0), 0, 0.016, false);
+		const first = motion.advance({ ...frame(end), scrollSettled: false }, 16, 0.016, false);
+		const rest = run(motion, frame(end), 32, 1600);
+		expect(first.assemblyPresentation!.progress).toBe(1);
+		expect(rest.assemblyPresentation!.progress).toBe(1);
+		expect(rest.story!.position).toBe(storyPosition(frame(end)));
+		expect(rest.modelFrame).toEqual(first.modelFrame);
+		expect(rest.story!.settling).toBe(false);
+		expect(motion.animating).toBe(false);
+	}
+});
+
+test('completed visible Assembly content owns its controls independently of the camera owner', () => {
+	for (const [start, end, endpoint] of [[0, 208, 1], [400, 208, 0], [1200, 880, 1], [400, 880, 0]]) {
+		const motion = new DetailStoryMotion(); motion.advance(frame(start, 0), 0, 0.016, false);
+		const first = motion.advance({ ...frame(end), scrollSettled: false }, 16, 0.016, false);
+		const rest = run(motion, frame(end), 32, 1600);
+		expect(rest.assemblyPresentation!.progress).toBe(endpoint);
+		expect(rest.assembly).toEqual(endpoint ? { id: 'assembly', selectedStep: 3 } : undefined);
+		expect(rest.story!.ownerId).toBe(end < 400 ? undefined : 'inspection');
+		expect(rest.modelFrame).toEqual(first.modelFrame);
+		expect(rest.story!.position).toBe(first.story!.position);
+		if (endpoint) expect(rest.inspection).toBeUndefined();
+	}
+});
+
+test('an offscreen Assembly cannot acquire interactive controls through content completion', () => {
+	const source = (y: number, intent: number) => {
+		const value = frame(y, intent);
+		value.anchors[1] = { ...value.anchors[1], top: 5000, bottom: 5800 };
+		return value;
+	};
+	const motion = new DetailStoryMotion(); motion.advance(source(0, 0), 0, 0.016, false);
+	const rest = run(motion, source(208, 1));
+	expect(rest.assemblyPresentation!.progress).toBe(1);
+	expect(rest.assembly).toBeUndefined();
+	expect(rest.story!.position).toBe(0.4);
+});
+
+const adjacentAssemblies = (y: number, intent = 1): DetailSectionFrame => {
+	const value = frame(y, intent);
+	value.anchors[2] = { ...value.anchors[2], id: 'assembly-next' };
+	value.callouts = [{ id: 'assembly', assembly: { selectedStep: 3 } },
+		{ id: 'assembly-next', assembly: { selectedStep: 7 } }, { id: 'feature' }] as SpatialSplitRegistration[];
+	return value;
+};
+
+test('adjacent Assemblies change build ids only at the complete product in both directions', () => {
+	for (const [fraction, id, progress] of [[0.2, 'assembly', 1], [0.35, 'assembly', 0.5],
+		[0.5, 'assembly-next', 0], [0.65, 'assembly-next', 0.5], [0.8, 'assembly-next', 1]] as const) {
+		const value = new DetailStoryMotion().advance(adjacentAssemblies(400 + 800 * fraction), 0, 0.016, false);
+		expect(value.assemblyPresentation!.id).toBe(id);
+		expect(value.assemblyPresentation!.progress).toBeCloseTo(progress);
+	}
+	for (const forward of [true, false]) {
+		const fractions = forward ? [0.4999, 0.5, 0.5001] : [0.5001, 0.5, 0.4999];
+		const motion = new DetailStoryMotion();
+		for (const [index, fraction] of fractions.entries()) {
+			const value = motion.advance({ ...adjacentAssemblies(400 + 800 * fraction, index), scrollSettled: false }, index * 16, 0.016, false);
+			expect(value.assemblyPresentation!.progress).toBeLessThan(0.000001);
+			expect(value.assemblyPresentation!.selectedStep).toBe(fraction < 0.5 ? 3 : 7);
+		}
+	}
+});
+
+test('direct navigation between different Assemblies also changes steps at zero content opacity', () => {
+	for (const [start, end] of [[400, 1200], [1200, 400]]) {
+		const motion = new DetailStoryMotion(); motion.advance(adjacentAssemblies(start, 0), 0, 0.016, false);
+		for (const [index, amount] of [0, 0.25, 0.4999, 0.5, 0.5001, 0.75, 1].entries()) {
+			const value = motion.advance({ ...adjacentAssemblies(start + (end - start) * amount), scrollSettled: false,
+				navigation: { token: 1, fromY: start, toY: end, targetId: end === 400 ? 'assembly' : 'assembly-next' }
+			}, index * 16 + 16, 0.016, false);
+			expect(value.assemblyPresentation!.selectedStep).toBe((amount < 0.5 ? start : end) === 400 ? 3 : 7);
+			if (Math.abs(amount - 0.5) <= 0.001) expect(value.assemblyPresentation!.progress).toBeLessThan(0.000001);
+			if (amount === 0 || amount === 1) expect(value.assemblyPresentation!.progress).toBe(1);
+		}
+	}
+});
+
 test('resuming or reversing during and after content completion never jumps framing or alpha', () => {
-	for (const [start, stop] of [[0, 336], [400, 336], [400, 560], [1200, 560]]) {
+	for (const [start, stop] of [[0, 256], [400, 256], [400, 760], [1200, 760]]) {
 		for (const pause of [200, 1500]) for (const direction of [-1, 1]) {
 			const motion = new DetailStoryMotion(); motion.advance(frame(start, 0), 0, 0.016, false);
 			let previous = run(motion, frame(stop, 1), 16, pause);
@@ -93,14 +174,14 @@ test('resuming or reversing during and after content completion never jumps fram
 
 test('completed entry remains assembled when scrolling on, then exits on the other side', () => {
 	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
-	expect(run(motion, frame(336)).assemblyPresentation!.progress).toBe(1);
-	for (const y of [340, 370, 399, 400]) {
+	expect(run(motion, frame(256)).assemblyPresentation!.progress).toBe(1);
+	for (const y of [270, 320, 336, 400, 560]) {
 		const result = motion.advance({ ...frame(y, y), scrollSettled: false }, 3100 + y, 0.016, false);
 		expect(result.assemblyPresentation!.progress).toBe(1);
 	}
-	const leaving = motion.advance({ ...frame(560, 560), scrollSettled: false }, 4000, 0.016, false);
+	const leaving = motion.advance({ ...frame(760, 760), scrollSettled: false }, 4000, 0.016, false);
 	expect(leaving.assemblyPresentation!.progress).toBeCloseTo(0.5);
-	expect(run(motion, frame(560, 560), 4016).assemblyPresentation!.progress).toBe(0);
+	expect(run(motion, frame(760, 760), 4016).assemblyPresentation!.progress).toBe(0);
 });
 
 test('last Assembly retains its state throughout following ordinary document content', () => {
@@ -131,17 +212,17 @@ test('feature and inspection legs never acquire any post-scroll clock', () => {
 
 test('reduced motion resolves only content and never rewrites pose or scroll position', () => {
 	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, true);
-	motion.advance(frame(336), 16, 0.016, true);
-	const rest = motion.advance(frame(336), 80, 0.064, true);
+	motion.advance(frame(256), 16, 0.016, true);
+	const rest = motion.advance(frame(256), 80, 0.064, true);
 	expect(rest.assemblyPresentation!.progress).toBe(1);
-	expect(rest.story!.position).toBe(0.8);
-	expect(rest.scrollY).toBe(336);
+	expect(rest.story!.position).toBe(0.55);
+	expect(rest.scrollY).toBe(256);
 	expect(motion.animating).toBe(false);
 });
 
 test('restored partial Assembly content finishes its nearest endpoint until real input establishes direction', () => {
 	for (const fraction of [0.4, 0.6]) {
-		const motion = new DetailStoryMotion(), y = 272 + 128 * fraction;
+		const motion = new DetailStoryMotion(), y = 176 + 160 * fraction;
 		const first = motion.advance(frame(y), 0, 0.016, false);
 		expect(first.assemblyPresentation!.progress).toBeCloseTo(storyEase(fraction));
 		const rest = run(motion, frame(y), 16, 1600);
@@ -152,16 +233,16 @@ test('restored partial Assembly content finishes its nearest endpoint until real
 		expect(motion.animating).toBe(false);
 	}
 	const motion = new DetailStoryMotion();
-	motion.advance(frame(348.8, 0), 0, 0.016, false);
-	const rest = run(motion, frame(347.8, 1), 16, 1600);
+	motion.advance(frame(272, 0), 0, 0.016, false);
+	const rest = run(motion, frame(271, 1), 16, 1600);
 	// This value remains nearer assembled, but actual upward travel exits it.
 	expect(rest.assemblyPresentation!.progress).toBe(0);
-	expect(rest.story!.position).toBe(storyPosition(frame(347.8)));
+	expect(rest.story!.position).toBe(storyPosition(frame(271)));
 });
 
-test('standard easeInOutCubic has exact quarter points, zero endpoint speed and an analytic inverse', () => {
-	expect([0, 0.25, 0.5, 0.75, 1].map(storyEase)).toEqual([0, 0.0625, 0.5, 0.9375, 1]);
-	expect(storyEaseSpeed(0)).toBe(0); expect(storyEaseSpeed(1)).toBe(0); expect(storyEaseSpeed(0.5)).toBe(3);
+test('standard easeInOutQuad has exact quarter points, zero endpoint speed and an analytic inverse', () => {
+	expect([0, 0.25, 0.5, 0.75, 1].map(storyEase)).toEqual([0, 0.125, 0.5, 0.875, 1]);
+	expect(storyEaseSpeed(0)).toBe(0); expect(storyEaseSpeed(1)).toBe(0); expect(storyEaseSpeed(0.5)).toBe(2);
 	for (let i = 0; i <= 100; i++) expect(inverseStoryEase(storyEase(i / 100))).toBeCloseTo(i / 100, 10);
 });
 

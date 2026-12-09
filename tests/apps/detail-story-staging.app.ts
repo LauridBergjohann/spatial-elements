@@ -37,9 +37,9 @@ for (const viewport of [{ width: 1918, height: 910 }, { width: 920, height: 1190
 		});
 		const anchors = (await pose(page)).anchors!;
 		const start = Math.max(anchors[1].scrollY, anchors[2].transitionStart ?? anchors[1].scrollY);
-		const middle = start + (anchors[2].scrollY - start) * 0.2;
+		const middle = start + (anchors[2].scrollY - start) * 0.45;
 		await scroll(page, middle);
-		await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(1.2, 2);
+		await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(1.45, 2);
 		const heldFrame = (await pose(page)).modelFrame;
 		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(0);
 		expect((await pose(page)).modelFrame).toEqual(heldFrame);
@@ -47,7 +47,7 @@ for (const viewport of [{ width: 1918, height: 910 }, { width: 920, height: 1190
 		await page.screenshot({ path: info.outputPath('paused-downward.png') });
 		await station(page, 2);
 		await scroll(page, middle);
-		await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(1.2, 2);
+		await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(1.45, 2);
 		const upwardFrame = (await pose(page)).modelFrame;
 		await expect.poll(async () => Number(await page.locator('[data-spatial-assembly-controls]').getAttribute('data-presentation-opacity'))).toBe(1);
 		expect((await pose(page)).modelFrame).toEqual(upwardFrame);
@@ -109,7 +109,11 @@ test('Assembly fade and controls complete at rest without displacing the camera,
 		(node as HTMLInputElement).value = '18'; node.dispatchEvent(new Event('input', { bubbles: true }));
 	});
 	const anchors = (await pose(page)).anchors!;
-	for (const [from, lower, fraction, endpoint] of [[0, 0, 0.8, 1], [1, 0, 0.8, 0], [2, 1, 0.2, 1], [1, 1, 0.2, 0]]) {
+	for (const [from, lower, fraction, endpoint] of [
+		[0, 0, 0.55, 1], [1, 0, 0.55, 0], [2, 1, 0.45, 1], [1, 1, 0.45, 0],
+		// Content can complete before the camera switches away from Hero/Inspection.
+		[0, 0, 0.4, 1], [1, 0, 0.4, 0], [2, 1, 0.6, 1], [1, 1, 0.6, 0]
+	]) {
 		await station(page, from);
 		const start = Math.max(anchors[lower].scrollY, anchors[lower + 1].transitionStart ?? anchors[lower].scrollY);
 		const y = start + (anchors[lower + 1].scrollY - start) * fraction;
@@ -141,6 +145,8 @@ test('Assembly fade and controls complete at rest without displacing the camera,
 		}
 		expect(resting.at(-1)!.blend).toBe(endpoint);
 		expect(resting.at(-1)!.controls).toBe(endpoint);
+		if (endpoint) await expect(page.locator('#assembly-instructions-step')).toBeEnabled();
+		else await expect(page.locator('#assembly-instructions-step')).toBeDisabled();
 		const direction = from > lower + fraction ? -1 : 1;
 		const resume = await page.evaluate(async ({ y, direction }) => {
 			const values = [];
@@ -152,7 +158,7 @@ test('Assembly fade and controls complete at rest without displacing the camera,
 				const index = Math.max(0, next - 1), a = anchors[index], b = anchors[Math.max(0, next)];
 				const start = Math.max(a.scrollY, b.transitionStart ?? a.scrollY);
 				const t = Math.max(0, Math.min(1, (p.scrollY - start) / Math.max(1, b.scrollY - start)));
-				const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+				const eased = t < 0.5 ? 2 * t ** 2 : 1 - (-2 * t + 2) ** 2 / 2;
 				const expected = Object.fromEntries((['left', 'top', 'width', 'height'] as const).map(key =>
 					[key, a.modelFrame![key] + (b.modelFrame![key] - a.modelFrame![key]) * eased]));
 				values.push({ scroll: p.scrollY, position: p.story!.position, expectedPosition: index + t,

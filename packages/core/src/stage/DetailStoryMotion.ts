@@ -31,18 +31,23 @@ export function mixStoryFrame(a: ModelFrame, b: ModelFrame, t: number) {
 		width: a.width + (b.width - a.width) * t, height: a.height + (b.height - a.height) * t };
 }
 
-/** Assembly content has a smaller window than the uninterrupted camera journey. */
+/** Symmetric content window: fade in at 30–80%, hold, then fade out at 20–70%. */
 function assemblyAt(frame: Frame, position: number): Assembly | undefined {
 	const from = Math.floor(position), to = Math.min(frame.anchors.length - 1, from + 1);
 	const a = frame.anchors[from], b = frame.anchors[to], fraction = position - from;
 	const start = frame.callouts?.find(section => section.id === a.id)?.assembly;
 	const end = frame.callouts?.find(section => section.id === b.id)?.assembly;
+	// Adjacent builds meet at the complete product, where changing the selected
+	// step is invisible. Their ordinary wide windows would otherwise overlap.
+	if (start && end && from !== to) return fraction < 0.5
+		? { id: a.id, selectedStep: start.selectedStep, side: 'exit', progress: 1 - storyEase((fraction - 0.2) / 0.3) }
+		: { id: b.id, selectedStep: end.selectedStep, side: 'enter', progress: storyEase((fraction - 0.5) / 0.3) };
 	if (start && (!end || fraction < 0.5 || from === to)) return {
 		id: a.id, selectedStep: start.selectedStep, side: 'exit',
-		progress: from === to ? 1 : 1 - storyEase(fraction / 0.4)
+		progress: from === to ? 1 : 1 - storyEase((fraction - 0.2) / 0.5)
 	};
 	if (end) return { id: b.id, selectedStep: end.selectedStep, side: 'enter',
-		progress: storyEase((fraction - 0.6) / 0.4) };
+		progress: storyEase((fraction - 0.3) / 0.5) };
 }
 
 /** Completes only the wipe/control alpha. It cannot change a camera or a frame. */
@@ -189,8 +194,10 @@ export class DetailStoryMotion {
 		const progress = this.nav ? this.nav.progress : storyEase(this.position - from);
 		const owner = progress < 0.5 ? from : to;
 		const anchor = source.anchors[owner];
-		const visibility = anchor.top === undefined ? 1 : Math.min(clamp((anchor.bottom! - source.scrollY - (source.readingTop ?? 0)) / 100),
-			clamp(((source.readingBottom ?? source.readingHeight) - anchor.top + source.scrollY) / 100));
+		const visible = (candidate: Frame['anchors'][number] | undefined) => !candidate ? 0 : candidate.top === undefined ? 1
+			: Math.min(clamp((candidate.bottom! - source.scrollY - (source.readingTop ?? 0)) / 100),
+				clamp(((source.readingBottom ?? source.readingHeight) - candidate.top + source.scrollY) / 100));
+		const visibility = visible(anchor);
 		const endpointOpacity = this.nav ? progress < 0.5 ? this.nav.opacity
 			: ease(Math.abs(storyEase(this.nav.to % 1) - 0.5) / 0.35) : 1;
 		const opacity = ease(Math.abs(progress - 0.5) / 0.35) * endpointOpacity * visibility;
@@ -220,7 +227,14 @@ export class DetailStoryMotion {
 		let rawAssembly = assemblyAt(source, this.position);
 		if (this.nav) {
 			const start = this.nav.assembly, end = assemblyAt(source, this.nav.to);
-			if (end) rawAssembly = { ...end,
+			if (start && end && start.id !== end.id && start.progress > 0) {
+				const first = progress < 0.5;
+				const chosen = first ? start : end;
+				const index = source.anchors.findIndex(value => value.id === chosen.id);
+				rawAssembly = { ...chosen,
+					side: (first ? this.nav.to < index : this.nav.from < index) ? 'enter' : 'exit',
+					progress: first ? start.progress * (1 - storyEase(progress * 2)) : end.progress * storyEase((progress - 0.5) * 2) };
+			} else if (end) rawAssembly = { ...end,
 				progress: (start?.id === end.id ? start.progress : 0) * (1 - progress) + end.progress * progress };
 			else if (start && start.progress > 0) rawAssembly = { ...start, progress: start.progress * (1 - progress),
 				side: this.nav.to < source.anchors.findIndex(value => value.id === start.id) ? 'enter' : 'exit' };
@@ -229,9 +243,15 @@ export class DetailStoryMotion {
 		const assemblyPresentation = this.content.sample(rawAssembly, now, delta, this.direction,
 			source.scrollSettled !== false && now - this.lastMovement >= 40 && (!this.nav || this.nav.progress === 1), reduced);
 		const active = Boolean(section) && visibility > 0;
+		// Content can finish before the pose reaches its Assembly owner. Controls
+		// belong to that visible build, while camera/framing ownership stays put.
+		const assemblyAnchor = source.anchors.find(value => value.id === assemblyPresentation?.id);
+		const assemblySection = sections.find(value => value.id === assemblyPresentation?.id)?.assembly;
+		const assembly = assemblyPresentation && assemblySection && assemblyPresentation.progress > 0 && visible(assemblyAnchor) > 0
+			? { id: assemblyPresentation.id, ...assemblySection } : undefined;
 		this.output = { ...source, documentScrollY: source.scrollY, scrollY: navigation ? storyScroll(source, this.position) : source.scrollY, navigation, modelFrame,
 			activeId: active ? anchor.id : source.activeId,
-			assembly: active && section?.assembly && (assemblyPresentation?.progress ?? 0) > 0 ? { id: anchor.id, ...section.assembly } : undefined,
+			assembly,
 			inspection: active && section?.inspection && (!assemblyPresentation || assemblyPresentation.progress < 0.001) ? section.inspection : undefined,
 			assemblyPresentation,
 			story: { position: this.position, from, to, progress, ownerId: active ? anchor.id : undefined, opacity: active ? opacity : 0, settling: this.content.settling } };

@@ -91,6 +91,8 @@ export interface PanelPresentationPorts {
 }
 /** Owns panel surfaces, hover and focus-safe DOM presentation independently of element loading. */
 export class PanelPresentationController {
+	/** The unzoomed preview chooses its corner once for the complete zoom gesture. */
+	private minimapZoomAnchors = new WeakMap<StagePanelRuntime, 'top-left' | 'bottom-left'>();
 	/** Frame-local only: registrations, metrics and transition state may change next frame. */
 	private pointerFrame?: {
 		state: ReturnType<PanelPresentationPorts['frame']>;
@@ -137,6 +139,7 @@ export class PanelPresentationController {
 		this.panelRuntimes[index] = runtime;
 	}
 	release() {
+		this.minimapZoomAnchors = new WeakMap();
 		for (const element of this.nativeShellInteractivity) setInertLease(element, this, false);
 		this.nativeShellInteractivity.clear();
 		for (const runtime of this.panelRuntimes) {
@@ -448,6 +451,21 @@ export class PanelPresentationController {
 		const baseHeight = minimap ? minimap.baseHeight : panel.options.height;
 		const minimapFocus = minimap ? this.minimapFocus : 0;
 		const zoom = minimap ? this.getZoomLayout() : undefined;
+		const compactMinimap = zoom?.base.layout === 'xs' || zoom?.base.layout === 's';
+		let minimapAnchor = zoom?.minimapAnchor;
+		if (minimap && zoom) {
+			const zooming = uiFocus > 0 || minimapFocus > 0 || this.presentationFrame.fullscreen;
+			if (!zooming) this.minimapZoomAnchors.delete(panel);
+			if (compactMinimap) {
+				// options.position belongs to the measured, unzoomed source, including
+				// the dock. Never infer the source from the moving/expanded minimap.
+				const sourceAnchor = baseY > 0 ? 'top-left' : 'bottom-left';
+				minimapAnchor = this.minimapZoomAnchors.get(panel) ?? sourceAnchor;
+				if (zooming) this.minimapZoomAnchors.set(panel, minimapAnchor);
+			}
+		}
+		const minimapDestinationY = minimapAnchor === 'top-left'
+			? zoom?.controls.viewSelector.y : zoom?.minimap.y;
 		const expansion =
 			minimap && !this.fixedMinimapSize
 				? THREE.MathUtils.lerp(1, (zoom?.minimap.height ?? minimap.options.expandedHeight) / minimap.baseHeight, minimapFocus)
@@ -494,16 +512,17 @@ export class PanelPresentationController {
 			? this.panelCamera.position.z / Math.max(this.panelCamera.position.z - focusDepth, 1)
 			: 1;
 		const minimapStartTop = viewportHeight / 2 - baseY - baseHeight / 2;
-		// In stacked layouts the rail exits as a row. Follow its travel distance,
-		// then stop at the minimap's persistent zoom position instead of lagging behind.
-		const minimapPositionProgress = zoom && viewportWidth < 840
+		// Only the lower hero rail exits as a row. An upper/docked preview takes
+		// the direct, reversible zoom path to the top-left instead of travelling
+		// across the viewport or snapping on a negative travel distance.
+		const minimapPositionProgress = zoom && compactMinimap && minimapAnchor === 'bottom-left'
 			? Math.min(1, getPanelFocusProgress(uiFocus) * Math.max(1,
-				viewportHeight * 0.6 / Math.max(zoom.minimap.y - minimapStartTop, 1)))
+				viewportHeight * 0.6 / Math.max(minimapDestinationY! - minimapStartTop, 1)))
 			: minimapFocus;
 		const minimapPositionOffset = minimap && zoom
 			? {
 					x: THREE.MathUtils.lerp(viewportWidth / 2 + baseX - baseWidth / 2, zoom.minimap.x, minimapFocus) + visualWidth / 2 - (viewportWidth / 2 + baseX),
-					y: viewportHeight / 2 - baseY - (THREE.MathUtils.lerp(minimapStartTop, zoom.minimap.y, minimapPositionProgress) + visualHeight / 2)
+					y: viewportHeight / 2 - baseY - (THREE.MathUtils.lerp(minimapStartTop, minimapDestinationY!, minimapPositionProgress) + visualHeight / 2)
 				}
 			: minimap
 			? getMinimapFocusPositionOffset(

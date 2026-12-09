@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+import type {} from '@spatial-elements/core/stage/stageVisualTest';
+
+for (const width of [390, 700]) test(`compact minimap keeps the hero below and the split preview above at ${width}`, async ({ page }, info) => {
+	test.skip(!process.env.SPATIAL_GPU); test.slow();
+	await page.setViewportSize({ width, height: 900 });
+	await page.goto('/showcase/playground/brick-police-micro/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()?.effective?.ready)).toBe(true);
+	await page.evaluate(() => window.__stageVisualTest!.settle(30));
+	const rect = () => page.evaluate(() => window.__stageVisualTest!.getMinimapRect()!);
+	const state = () => page.evaluate(() => window.__stageVisualTest!.getState());
+	const hero = await rect();
+	expect(hero.y + hero.height / 2).toBeGreaterThan(450);
+	await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0.95));
+	await expect.poll(async () => (await state()).minimapFocus).toBe(1);
+	let zoomed = await rect();
+	expect(zoomed.x).toBeCloseTo(8, 0);
+	expect(zoomed.y + zoomed.height).toBeCloseTo(892, 0);
+	await page.screenshot({ path: info.outputPath('hero-bottom-left.png') });
+	await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0));
+	await expect.poll(async () => (await state()).uiFocus).toBeLessThan(0.00001);
+	await page.evaluate(() => {
+		const anchor = window.__stageVisualTest!.getDetailPose()!.anchors!.find(a => a.id === 'assembly-instructions')!;
+		scrollTo({ top: anchor.scrollY, behavior: 'instant' });
+	});
+	await expect(page.locator('#assembly-instructions')).toHaveAttribute('data-active', 'true');
+	await page.evaluate(() => window.__stageVisualTest!.settle(45));
+	const source = await rect();
+	expect(source.y + source.height / 2).toBeLessThan(450);
+	await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0.95));
+	await expect.poll(async () => (await state()).minimapFocus).toBe(1);
+	zoomed = await rect();
+	expect(zoomed.x).toBeCloseTo(8, 0); expect(zoomed.y).toBeCloseTo(8, 0);
+	expect(zoomed.width).toBeCloseTo(112, 0);
+	await page.setViewportSize({ width, height: 1000 });
+	await page.evaluate(() => window.__stageVisualTest!.settle(45));
+	zoomed = await rect();
+	expect(zoomed.x).toBeCloseTo(8, 0); expect(zoomed.y).toBeCloseTo(8, 0);
+	await page.screenshot({ path: info.outputPath('split-top-left-resized.png') });
+	await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(0));
+	await expect.poll(async () => (await state()).uiFocus).toBeLessThan(0.00001);
+	const returned = await rect();
+	expect(returned.y + returned.height / 2).toBeLessThan(500);
+});

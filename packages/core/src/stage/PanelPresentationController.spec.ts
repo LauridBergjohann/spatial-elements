@@ -127,8 +127,40 @@ test.each([[320, 112, 8], [600, 112, 8], [840, 168, 8], [1200, 178, 8], [1600, 2
 		expect(end.focusOffset.z).toBe(0);
 		expect(end.visualWidth).toBe(size); expect(end.visualHeight).toBe(size);
 		expect(end.centerX - size / 2).toBe(inset);
-		expect(end.centerY - size / 2).toBe(width < 840 ? 900 - inset - size : inset);
+		// This source is already in the upper half, including on compact screens.
+		expect(end.centerY - size / 2).toBe(inset);
 	});
+
+test.each([390, 700])('compact minimap keeps the corner chosen from its unzoomed source through zoom/out and resize at %ipx', width => {
+	let height = 900, focus = 0;
+	vi.stubGlobal('window', { innerWidth: width, innerHeight: height, location: { search: '' } });
+	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;
+	const minimap = { baseWidth: 80, baseHeight: 80, options: { expandedHeight: 112 } } as StageMinimapState;
+	const panel = { options: resolveLiquidGlassPanelOptions({ width: 80, height: 80,
+		position: { x: 48 - width / 2, y: height / 2 - 38 } }) } as StagePanelRuntime;
+	const controller = new PanelPresentationController({ camera,
+		minimaps: () => new Map([[0, minimap]]), registrations: () => [], visible: () => true,
+		zoomLayout: () => resolveZoomLayout({ width, height, safeArea: { top: 24, bottom: 12 } }),
+		frame: () => ({ minimapFocus: focus, fullscreen: false })
+	} as unknown as PanelPresentationPorts);
+	const top = () => { const layout = controller.getPanelPointerLayout(panel, 0, width, height, focus); return layout.centerY - layout.visualHeight / 2; };
+	expect(top()).toBe(-2);
+	focus = 0.001;
+	expect(top()).toBeGreaterThan(-2); expect(top()).toBeLessThan(-1.9);
+	// Crossing the screen midpoint while still zoomed must not choose a new corner.
+	panel.options.position.y = height / 2 - 650;
+	for (focus of [0.2, 0.5, 1, 0.7, 0.2]) {
+		expect(top()).toBeCloseTo(THREE.MathUtils.lerp(610, 32, focus), 8);
+	}
+	height = 700; panel.options.position.y = height / 2 - 570; focus = 1;
+	expect(top()).toBe(32);
+	// Only the fully returned resting state starts a new gesture from the lower rail.
+	focus = 0; expect(top()).toBe(530);
+	focus = 1; expect(top()).toBe(height - 12 - 8 - 112);
+	height = 1000; panel.options.position.y = height / 2 - 40;
+	expect(top()).toBe(height - 12 - 8 - 112);
+	focus = 0; top(); focus = 1; expect(top()).toBe(32);
+});
 
 test('unzoomed corner controls follow the document offscreen instead of pinning their summary', () => {
 	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, location: { search: '' } });

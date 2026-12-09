@@ -85,10 +85,10 @@ for (const width of [1918, 2754]) test(`wheel ticks respect visible copy and sec
 	else expect(after.y).toBeCloseTo(before.y, 0);
 	expect(before.y - after.y).toBeGreaterThanOrEqual(-1);
 	expect(before.y - after.y).toBeLessThanOrEqual(smallTick + 1);
-	// This tick starts the early exit fade. Only the wipe/controls finish at rest;
-	// the camera remains at its actual fractional document position.
-	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(0);
-	await expect(page.locator('[data-spatial-assembly-controls]')).toHaveAttribute('data-presentation-opacity', '0');
+	// A small tick stays within the full-content hold around the Assembly station;
+	// the camera still follows its actual fractional document position.
+	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(1);
+	await expect(page.locator('[data-spatial-assembly-controls]')).toHaveAttribute('data-presentation-opacity', '1');
 	await page.screenshot({ path: info.outputPath('one-tick-below-assembly.png') });
 	await station(page, 1);
 	await page.evaluate(() => window.__stageVisualTest!.setSpaceMouseZoom(1));

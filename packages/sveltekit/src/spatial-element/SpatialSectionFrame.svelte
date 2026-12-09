@@ -105,6 +105,7 @@
 	data-ps-section data-ps-section-surface={surface?.id} data-spatial-element-tab-target data-spatial-split-section
 	data-spatial-assembly-section={assembly ? '' : undefined}
 	data-spatial-inspection-section={inspection ? '' : undefined}
+	data-spatial-feature-section={!assembly && !inspection ? '' : undefined}
 	data-content-side={contentSide} data-callout={callout ? '' : undefined} data-active={active || undefined} data-composition={split ? 'split' : 'flow'} style:--spatial-section-emphasis={emphasis}>
 	<div class="spatial-split-model-region">
 	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
@@ -130,9 +131,10 @@
 	.spatial-split-poster { width: 100%; height: 100%; object-fit: contain; }
 	.spatial-split-content { box-sizing: border-box; min-width: 0; padding: 24px; border-radius: var(--ps-radius, 16px); background: color-mix(in srgb, var(--spatial-pane-tint, #fff) var(--spatial-pane-tint-opacity, 85%), transparent); backdrop-filter: blur(var(--spatial-pane-blur, 8px)); color: var(--ps-body); pointer-events: auto; overflow-wrap: anywhere; outline: 2px solid transparent; outline-offset: -2px; }
 	.spatial-split-content { position: relative; }
-	[data-composition='flow'] .spatial-split-content { max-height: var(--spatial-split-panel-max-height, calc(100svh - 160px)); }
-	.spatial-split-panel-body { min-height: 0; max-height: calc(var(--spatial-split-panel-max-height, 100svh - 160px) - 48px); overflow: auto; overscroll-behavior: contain; }
-	[data-spatial-inspection-section] .spatial-split-panel-body { overflow: visible; }
+	[data-composition='flow']:not([data-spatial-feature-section]) .spatial-split-content { max-height: var(--spatial-split-panel-max-height, calc(100svh - 160px)); }
+	.spatial-split-panel-body { min-height: 0; }
+	[data-composition='flow']:not([data-spatial-feature-section]) .spatial-split-panel-body { max-height: calc(var(--spatial-split-panel-max-height, 100svh - 160px) - 48px); overflow: auto; }
+	[data-composition='flow'][data-spatial-inspection-section] .spatial-split-panel-body { overflow: visible; }
 	/* Inspection scrolling stays inside its table; the model slot remains stable. */
 	[data-spatial-inspection-section] { align-content: start; }
 	[data-spatial-inspection-section] .spatial-split-model-region { align-self: start; }
@@ -158,5 +160,5 @@
 	:global([data-spatial-split-compact]) [data-composition='flow'] { grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; padding-inline: 8px; min-height: 0; }
 	:global([data-spatial-split-compact]) [data-composition='flow'] .spatial-split-model-region { grid-column: 1; grid-row: 1; }
 	:global([data-spatial-split-compact]) [data-composition='flow'] .spatial-split-content { grid-column: 1; grid-row: 2; padding: 16px; }
-	:global([data-spatial-split-compact]) .spatial-split-panel-body { max-height: calc(var(--spatial-split-panel-max-height) - 32px); }
+	:global([data-spatial-split-compact]) [data-composition='flow']:not([data-spatial-feature-section]) .spatial-split-panel-body { max-height: calc(var(--spatial-split-panel-max-height) - 32px); }
 </style>

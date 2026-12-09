@@ -363,7 +363,7 @@ test('manual hero pose keeps its focus with subtle parallax and eases directly i
 	const destination = await at(end);
 	for (const sample of samples) {
 		const t = (sample.scrollY - start) / (end - start);
-		const progress = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+		const progress = t < 0.5 ? 2 * t ** 2 : 1 - (-2 * t + 2) ** 2 / 2;
 		for (let axis = 0; axis < 3; axis++) {
 			const expected =
 				manual.target![axis] + (destination.target![axis] - manual.target![axis]) * progress;
@@ -686,7 +686,7 @@ test('late long content updates anchors and menu navigation resumes a manual pos
 		.toBe(0);
 });
 
-test('panel drags stay native, background right drag pans and nested wheel scrolls the document', async ({
+test('panel drags stay native, background right drag pans and nested wheel scrolls its own content', async ({
 	page
 }) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU.');
@@ -731,33 +731,24 @@ test('panel drags stay native, background right drag pans and nested wheel scrol
 	await page.mouse.up({ button: 'right' });
 	expect((await read()).manual).toBe(true);
 	expect((await read()).target).not.toEqual(start.target);
-	const forwarded = await panel.evaluate((e) => {
+	await panel.evaluate((e) => {
 		const scroller = document.createElement('div');
+		scroller.dataset.testWheelScroller = '';
 		scroller.style.cssText = 'height:100px;overflow:auto';
 		const child = document.createElement('div');
-		child.style.height = '300px';
+		child.style.height = '500px';
 		scroller.append(child);
-		e.append(scroller);
-		const y = scrollY;
-		const event = new WheelEvent('wheel', {
-			bubbles: true,
-			cancelable: true,
-			deltaY: 3,
-			deltaMode: 1
-		});
-		child.dispatchEvent(event);
-		const result = {
-			y,
-			after: scrollY,
-			nested: scroller.scrollTop,
-			prevented: event.defaultPrevented
-		};
-		scroller.remove();
-		return result;
+		e.prepend(scroller);
 	});
-	expect(forwarded.prevented).toBe(true);
-	expect(forwarded.nested).toBe(0);
-	expect(forwarded.after - forwarded.y).toBe(48);
+	const scroller = panel.locator('[data-test-wheel-scroller]');
+	const wheelBox = (await scroller.boundingBox())!;
+	const documentY = await page.evaluate(() => scrollY);
+	await page.mouse.move(wheelBox.x + wheelBox.width / 2, wheelBox.y + 50);
+	// Only trusted wheel input exercises the browser's native scrolling default.
+	await page.mouse.wheel(0, 120);
+	await expect.poll(() => scroller.evaluate(e => e.scrollTop)).toBeGreaterThan(80);
+	expect(await page.evaluate(() => scrollY)).toBe(documentY);
+	await scroller.evaluate(e => e.remove());
 });
 
 
