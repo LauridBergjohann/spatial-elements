@@ -86,6 +86,10 @@ export class PageBindingController {
 	setPanelRect(element: HTMLElement, rect: CachedStageRect) {
 		this.rectangles.set(element, rect);
 	}
+	/** A moving control rack invalidates only its own small set of surfaces. */
+	invalidatePanelsIn(root: HTMLElement) {
+		for (const target of this.targets) if (root.contains(target.frame)) this.rectangles.delete(target.frame);
+	}
 
 	/** Shared native components may use the same element for frame and surface. */
 	measurePanel(target: StagePanelTarget, scrollX: number, scrollY: number): CachedStageRect {

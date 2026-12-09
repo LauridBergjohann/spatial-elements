@@ -110,21 +110,27 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   test.skip(!process.env.SPATIAL_GPU); test.slow();
   await page.setViewportSize(viewport); await open(page); await enter(page); await step(page, 1);
   await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
-  const centre = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
+  const centre = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.anchors!.find(a => a.id === 'assembly-instructions')!.scrollY);
   const scroll = async (y: number) => {
    await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), y);
    await expect.poll(async () => Math.abs((await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY)) - y)).toBeLessThan(1);
   };
-  // Find a genuine intermediate scroll state without depending on responsive section heights.
-  let low = 0, high = centre;
-  for (let i = 0; i < 8; i++) {
-   const y = Math.round((low + high) / 2); await scroll(y);
-   const progress = (await read(page)).presentation?.progress ?? 0;
-   if (progress > 0.3 && progress < 0.7) break;
-   if (progress < 0.3) low = y; else high = y;
-  }
-  const midway = await read(page), progress = midway.presentation!.progress;
-  expect(progress).toBeGreaterThan(0.3); expect(progress).toBeLessThan(0.7);
+  // Sample the running animation. A scroll coordinate no longer freezes an
+  // intermediate image, and reversing later need not reproduce the same time.
+  const crossing = async (y: number) => page.evaluate(async y => {
+   scrollTo({ top: y, behavior: 'instant' });
+   const deadline = performance.now() + 8000;
+   while (performance.now() < deadline) {
+    await new Promise(requestAnimationFrame);
+    const state = window.__stageVisualTest!.getSequence()!;
+    const progress = state.presentation?.progress ?? 0;
+    if (progress > 0.1 && progress < 0.9) return state;
+   }
+  }, y);
+  await scroll(0);
+  await expect.poll(async () => (await read(page)).presentation?.progress ?? 0).toBe(0);
+  const midway = (await crossing(centre))!, progress = midway.presentation!.progress;
+  expect(progress).toBeGreaterThan(0.1); expect(progress).toBeLessThan(0.9);
   expect(midway.low.opacityByStep[2]).toBe(1);
   expect(midway.low.opacityByStep[1]).toBe(1);
   expect(midway.previews[0].blur.opacityByStep[2]).toBe(1);
@@ -132,11 +138,14 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   expect(midway.transition.kind).toBe('vertical');
   expect(midway.transition.progress).toBeCloseTo(progress, 3);
   expect(midway.transition.composites).toBeGreaterThan(0);
-  const halfwayY = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.scrollY);
   await page.screenshot({ path: info.outputPath('scroll-crossfade.png') });
-  await scroll(centre); await scroll(halfwayY);
-  expect((await read(page)).transition.progress).toBeCloseTo(progress, 3);
+  await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
+  const reversed = (await crossing(0))!;
+  expect(reversed.transition.kind).toBe('vertical');
+  expect(reversed.transition.progress).toBeCloseTo(reversed.presentation!.progress, 3);
+  await expect.poll(async () => (await read(page)).presentation?.progress ?? 0).toBe(0);
   await scroll(centre);
+  await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
   await page.evaluate(() => window.__stageVisualTest!.settle(5));
   const restCaptures = (await read(page)).transition.captures;
   await page.evaluate(() => window.__stageVisualTest!.settle(5));
@@ -231,17 +240,22 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   expect(again.previews[0].sharp.opacityByStep).toEqual(again.low.opacityByStep);
   // Leaving during the minimap phase restores visibility, never the saved choice.
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await expect.poll(async () => (await read(page)).effective?.step).toBe(total);
-  expect((await read(page)).previews[0].sharp.steps.at(-1)).toBe(total);
+  // The assembly endpoint remembers its step even at zero blend. Verify the
+  // rendered visibility instead of confusing that remembered choice with it.
+  await expect.poll(async () => (await read(page)).presentation?.progress ?? 0).toBe(0);
+  await expect.poll(async () => (await read(page)).low.steps.at(-1)).toBe(total);
+  await expect.poll(async () => (await read(page)).previews[0].sharp.steps.at(-1)).toBe(total);
   await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(3);
   expect((await read(page)).previewIsMinimap).toBe(false);
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-  await expect.poll(async () => (await read(page)).effective?.step).toBe(3);
-  await expect.poll(async () => (await read(page)).presentation?.progress).toBe(1);
+  // The following inspection owns the complete model; the assembly selection
+  // is remembered locally and restored on return to its section.
+  await expect.poll(async () => (await read(page)).effective?.step).toBe(total);
+  await expect.poll(async () => (await read(page)).presentation?.progress ?? 0).toBe(0);
   await expect.poll(async () => (await read(page)).assembly).toBeUndefined();
   // Delayed input from an inactive control cannot reclaim the scene.
   await slider(page).evaluate(node => { (node as HTMLInputElement).value = '2'; node.dispatchEvent(new Event('input', { bubbles: true })); });
-  expect((await read(page)).effective?.step).toBe(3);
+  expect((await read(page)).effective?.step).toBe(total);
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(3);
   await page.setViewportSize({ width: viewport.width, height: viewport.height - 30 });

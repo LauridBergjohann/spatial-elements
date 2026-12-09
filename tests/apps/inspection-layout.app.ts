@@ -2,8 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const pose = (page: Page) => page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
-async function enter(page: Page, selector: string, top = 140) {
-	await page.locator(selector).evaluate((node, top) => scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + node.getBoundingClientRect().top - top, behavior: 'instant' }), top);
+async function enter(page: Page, selector: string) {
+	const anchor = (await pose(page)).anchors!.find(a => '#' + a.id === selector)!;
+	await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), anchor.scrollY);
 	await page.evaluate(() => window.__stageVisualTest!.settle(45));
 	await expect.poll(async () => (await pose(page)).story?.position).toBe((await pose(page)).anchors!.findIndex(a => '#' + a.id === selector));
 }

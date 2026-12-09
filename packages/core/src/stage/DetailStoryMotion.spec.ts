@@ -141,3 +141,240 @@ test('pixel rounding near an endpoint finishes exactly so idle frames need no tr
 		expect(motion.animating).toBe(false);
 	}
 });
+
+test('a pause in the middle finishes content, but stages the model toward its document destination', () => {
+	for (const [start, end, station, offset] of [[400, 800, 2, 400], [1200, 800, 1, -400]]) {
+		const motion = new DetailStoryMotion(); motion.advance(frame(start, 0), 0, 0.016, false);
+		const result = run(motion, frame(end), 16, 5000);
+		expect(result.story!.position).toBe(station);
+		expect(result.assemblyPresentation?.progress ?? 0).toBe(station === 1 ? 1 : 0);
+		expect(result.story!.opacity).toBe(1);
+		expect(result.modelFrame!.top).toBeCloseTo(100 + offset);
+		expect(result.documentScrollY).toBe(end);
+		expect(motion.animating).toBe(false);
+		// Further native travel consumes the staging offset without replaying a wipe.
+		const continued = run(motion, frame(end + Math.sign(offset) * 80, 2), 5016, 10000);
+		expect(continued.story!.position).toBe(station);
+		expect(continued.modelFrame!.top).toBeCloseTo(100 + offset - Math.sign(offset) * 80);
+		const before = continued.modelFrame!.top;
+		const reverse = motion.advance(frame(end, 3), 10016, 0.016, false);
+		// Reversal translates with the document immediately, while pose travel
+		// starts from the displayed frame rather than jumping back to its station.
+		expect(reverse.modelFrame!.top - before).toBeCloseTo(Math.sign(offset) * 80, 3);
+	}
+});
+
+test('fast native travel skips obsolete intermediate poses and assembly content', () => {
+	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
+	const values: DetailSectionFrame[] = [];
+	for (let time = 16; time <= 3000; time += 16) values.push(motion.advance(frame(1200), time, 0.016, false));
+	expect(values.some(f => f.navigation && f.navigation.progress! > 0.1 && f.navigation.progress! < 0.9)).toBe(true);
+	expect(values.every(f => f.story!.ownerId !== 'assembly')).toBe(true);
+	expect(values.every(f => !f.assemblyPresentation)).toBe(true);
+	expect(values.at(-1)!.story!.position).toBe(2);
+	expect(motion.animating).toBe(false);
+});
+
+test('a fast gesture ending in a gap targets the next state and preserves its direct leg during further travel', () => {
+	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
+	const first = motion.advance(frame(800), 16, 0.016, false);
+	expect(first.navigation?.targetId).toBe('inspection');
+	const next = motion.advance(frame(850, 2), 32, 0.016, false);
+	expect(next.navigation?.token).toBe(first.navigation?.token);
+	expect(next.navigation!.progress).toBeGreaterThan(first.navigation!.progress!);
+	const rest = run(motion, frame(850, 2), 48, 5000);
+	expect(rest.story!.position).toBe(2);
+	expect(rest.assemblyPresentation).toBeUndefined();
+	expect(rest.modelFrame!.top).toBeCloseTo(450);
+	expect(motion.animating).toBe(false);
+});
+
+test('a busy renderer does not stretch story motion using the input-controls delta cap', () => {
+	for (const interval of [16, 100, 200, 1000, 2000]) {
+		const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
+		motion.advance(frame(400), 16, 0.016, false);
+		let result!: DetailSectionFrame;
+		for (let time = 16 + interval; time <= 2016; time += interval)
+			result = motion.advance(frame(400), time, Math.min(interval / 1000, 0.05), false);
+		expect(result.story!.position).toBeGreaterThan(0.998);
+		for (let time = 2016 + interval; time <= 4016; time += interval)
+			result = motion.advance(frame(400), time, Math.min(interval / 1000, 0.05), false);
+		expect(result.story!.position).toBe(1);
+		expect(motion.animating).toBe(false);
+	}
+});
+
+test('scrolling back through a hero hold releases a zoomed assembly reached by an anchor link', () => {
+	const motion = new DetailStoryMotion(); motion.advance(frame(0, 0), 0, 0.016, false);
+	const link = frame(0); link.navigation = { token: 1, fromY: 0, toY: 0, targetId: 'assembly' };
+	expect(run(motion, link).story!.position).toBe(1);
+	run(motion, frame(20, 2), 3032, 6048);
+	motion.takeManual();
+	expect(run(motion, frame(20, 2), 6064, 9080).story!.position).toBe(1);
+	const hero = run(motion, frame(0, 3), 9096, 12112);
+	expect(hero.story!.position).toBe(0);
+	expect(hero.assemblyPresentation?.progress ?? 0).toBe(0);
+});
+
+test('release follows one continuous curve and all spatial components finish on the same frame', () => {
+	for (const direction of [-1, 1]) {
+		const motion = new DetailStoryMotion();
+		const source = (y: number, intent: number) => {
+			const f = frame(y, intent);
+			// A hold before inspection used to add a second vertical movement at
+			// the exact assembly endpoint, after the horizontal movement had ended.
+			f.anchors[2].transitionStart = 900;
+			f.anchors[1].bottom = 1500;
+			return f;
+		};
+		const start = direction < 0 ? 1200 : 900;
+		motion.advance(source(start, 0), 0, 0.016, false);
+		let previous!: DetailSectionFrame;
+		for (let time = 16; time <= 960; time += 16) previous = motion.advance(source(start + direction * 150 * time / 960, time), time, 0.016, false);
+		const states = [previous];
+		for (let time = 976; time <= 4960; time += 16) states.push(motion.advance(source(1050, 960), time, 0.016, false));
+		const settled = states.findIndex(s => s.story!.position === (direction < 0 ? 1 : 2));
+		expect(settled).toBeGreaterThan(85); // A substantial release is at least 1.4s.
+		expect(settled).toBeLessThan(150);
+		const end = states[settled].modelFrame!;
+		for (const state of states.slice(settled)) expect(state.modelFrame).toEqual(end);
+		const steps = states.slice(1).map((s, i) => ({
+			x: s.modelFrame!.left - states[i].modelFrame!.left,
+			y: s.modelFrame!.top - states[i].modelFrame!.top
+		}));
+		// No direction reversal, stop/restart or sharp change of tangent at release.
+		expect(steps.every(s => s.x * direction >= -1e-8 && s.y * direction >= -1e-8)).toBe(true);
+		for (let i = 1; i < settled; i++) expect(Math.hypot(steps[i].x - steps[i - 1].x, steps[i].y - steps[i - 1].y)).toBeLessThan(0.7);
+		expect(states[settled].story!.opacity).toBe(1);
+		expect(states[settled].assemblyPresentation?.progress ?? 0).toBe(direction < 0 ? 1 : 0);
+		expect(motion.animating).toBe(false);
+	}
+});
+
+test('document movement is applied in the same frame, both during and after continuation', () => {
+	for (const direction of [-1, 1]) for (const pause of [700, 3000]) {
+		const a = new DetailStoryMotion(), b = new DetailStoryMotion();
+		for (const m of [a, b]) {
+			m.advance(frame(direction < 0 ? 1200 : 400, 0), 0, 0.016, false);
+			run(m, frame(800, 1), 16, pause);
+		}
+		const baseline = a.advance(frame(800, 1), pause + 16, 0.016, false);
+		const scrolled = b.advance(frame(800 + direction * 80, 2), pause + 16, 0.016, false);
+		expect(scrolled.modelFrame!.top - baseline.modelFrame!.top).toBeCloseTo(-direction * 80, 8);
+		expect(scrolled.modelFrame!.left).toBeCloseTo(baseline.modelFrame!.left, 8);
+		expect(scrolled.assemblyPresentation).toEqual(baseline.assemblyPresentation);
+	}
+});
+
+test('resuming through the destination releases its document attachment without retaining an offset', () => {
+	for (const direction of [-1, 1]) for (const pause of [200, 1000, 3000]) {
+		const motion = new DetailStoryMotion();
+		const destination = direction < 0 ? 400 : 1200;
+		motion.advance(frame(direction < 0 ? 1200 : 400, 0), 0, 0.016, false);
+		run(motion, frame(800, 1), 16, pause);
+		const result = run(motion, frame(destination, 2), pause + 16, pause + 4016);
+		expect(result.story!.position).toBe(direction < 0 ? 1 : 2);
+		expect(result.modelFrame).toEqual(result.anchors[direction < 0 ? 1 : 2].modelFrame);
+		expect(motion.animating).toBe(false);
+	}
+});
+
+test('scrolling to inspection interrupts manual content completion after zooming near assembly', () => {
+	const motion = new DetailStoryMotion();
+	motion.advance(frame(400, 0), 0, 0.016, false);
+	run(motion, frame(496, 1), 16, 1800);
+	motion.takeManual();
+	motion.advance(frame(496, 1), 1816, 0.016, false);
+	expect(run(motion, frame(1200, 2), 1832, 5832).story!.position).toBe(2);
+});
+
+test('a station-to-station wheel jump retains at least 300ms of visible pose travel', () => {
+	const motion = new DetailStoryMotion();
+	motion.advance(frame(400, 0), 0, 0.001, false);
+	let enter = 0, leave = 0;
+	for (let time = 1; time <= 2000; time++) {
+		const result = motion.advance(frame(1200, 1), time, 0.001, false);
+		const progress = result.story!.position >= 2 ? 1 : result.story!.progress;
+		if (!enter && progress >= 0.1) enter = time;
+		if (!leave && progress >= 0.9) leave = time;
+	}
+	expect(leave - enter).toBeGreaterThan(300);
+});
+
+test('only transitions touching assembly complete on release, including fast native travel', () => {
+	for (const kind of ['feature', 'inspection']) for (const [start, end] of [[0, 320], [400, 160], [400, 800], [1200, 800], [0, 1600], [2000, 800]]) {
+		const source = (y: number, intent: number) => {
+			const f = frame(y, intent);
+			f.callouts = f.callouts!.map(s => ({ ...s, assembly: undefined, inspection: kind === 'inspection' ? {} : undefined })) as SpatialSplitRegistration[];
+			return f;
+		};
+		const motion = new DetailStoryMotion();
+		motion.advance(source(start, 0), 0, 0.016, false);
+		const rest = run(motion, source(end, 1), 16, 6000);
+		const expected = new DetailStoryMotion().advance(source(end, 1), 0, 0.016, false);
+		expect(rest.story!.position).toBe(expected.story!.position);
+		expect(rest.modelFrame).toEqual(expected.modelFrame);
+		expect(rest.story!.settling).toBe(false);
+	}
+	// An assembly elsewhere on the page must not enable completion on this leg.
+	for (const start of [1200, 2000]) {
+		const motion = new DetailStoryMotion();
+		motion.advance(frame(start, 0), 0, 0.016, false);
+		const rest = run(motion, frame(1600, 1));
+		expect(rest.story!.position).toBe(2.5);
+		expect(rest.story!.settling).toBe(false);
+	}
+});
+
+test('upward assembly release attaches to the transition boundary, not the beginning of a long hold', () => {
+	for (const station of [0, 1]) {
+		const source = (y: number, intent: number) => {
+			const f = frame(y, intent);
+			f.anchors[station + 1].transitionStart = station === 0 ? 300 : 1000;
+			if (station === 1) f.anchors[1].bottom = 1500;
+			return f;
+		};
+		const boundary = station === 0 ? 300 : 1000;
+		const end = station === 0 ? 320 : 1060;
+		const motion = new DetailStoryMotion();
+		motion.advance(source(station === 0 ? 400 : 1200, 0), 0, 0.016, false);
+		let result = run(motion, source(end, 1), 16, 4000);
+		expect(result.story!.position).toBe(station);
+		expect(result.modelFrame!.top).toBeCloseTo(100 + boundary - end);
+		// Small document ticks cross the hold boundary without a correction jump.
+		let time = 4016, previous = result;
+		for (let y = end - 2; y >= boundary - 20; y -= 2) {
+			result = motion.advance(source(y, time), time, 0.016, false);
+			expect(Math.abs(result.modelFrame!.top - previous.modelFrame!.top)).toBeLessThan(3);
+			previous = result; time += 16;
+		}
+		result = run(motion, source(0, time), time + 16, time + 5000);
+		expect(result.story!.position).toBe(0);
+		expect(result.modelFrame).toEqual(result.anchors[0].modelFrame);
+	}
+});
+
+test('pause, reverse and resume across assembly boundaries never leave a stranded framing offset', () => {
+	for (const pause of [200, 3000]) for (const boundary of [300, 1200]) for (const direction of [-1, 1]) {
+		const source = (y: number, intent: number) => {
+			const f = frame(y, intent);
+			f.anchors[1].transitionStart = 300;
+			return f;
+		};
+		const motion = new DetailStoryMotion();
+		const start = boundary === 300 ? (direction < 0 ? 400 : 300) : (direction < 0 ? 1200 : 400);
+		const middle = boundary === 300 ? (direction < 0 ? 320 : 380) : 800;
+		motion.advance(source(start, 0), 0, 0.016, false);
+		run(motion, source(middle, 1), 16, pause);
+		let time = pause + 16;
+		for (const end of [middle - direction * 30, middle + direction * 40, 0, 400, 1200, 0]) {
+			const result = run(motion, source(end, time), time, time + 5000);
+			if ([0, 400, 1200].includes(end)) {
+				const index = end === 0 ? 0 : end === 400 ? 1 : 2;
+				expect(result.story!.position).toBe(index);
+				expect(result.modelFrame, JSON.stringify({ pause, boundary, direction, end })).toEqual(result.anchors[index].modelFrame);
+			}
+			time += 5016;
+		}
+	}
+});

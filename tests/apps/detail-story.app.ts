@@ -72,7 +72,10 @@ for (const width of [390, 1440, 2754]) test(`one shared animated path and stable
 	const end = await pose(page);
 	expect(end.scrollY).toBeCloseTo(middleY, 0);
 	expect(end.position).not.toEqual(first.position);
-	expect(end.modelFrame!.top).toBeCloseTo(anchors[2].modelFrame!.top);
+		await expect.poll(async () => {
+			const state = await pose(page);
+			return Math.abs(state.modelFrame!.top - anchors[2].modelFrame!.top - inspectionY + state.scrollY);
+		}).toBeLessThan(1);
 	expect(await page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(0);
 	await expect(page.locator('[data-spatial-split-section][data-active]')).toHaveCount(1);
 	await page.screenshot({ path: info.outputPath('settled-story.png') });

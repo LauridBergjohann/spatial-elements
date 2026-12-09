@@ -440,6 +440,13 @@ export class StageExperience {
 		this.requestRender();
 	};
 	private readonly requestPanelVisualSync = () => this.requestRender();
+	private readonly requestPanelLayoutSync = (event: Event) => {
+		const root = (event as CustomEvent<{ root?: HTMLElement }>).detail?.root;
+		if (!root) return this.requestPanelSync();
+		this.pageBinding.invalidatePanelsIn(root);
+		this.layoutDirty = true;
+		this.requestRender();
+	};
 	private get pointer() {
 		return this.interaction.pointer;
 	}
@@ -887,7 +894,7 @@ export class StageExperience {
 		window.addEventListener('resize', this.resize);
 		window.visualViewport?.addEventListener('resize', this.resize);
 		this.stopScrollFrames = subscribeStageScrollFrame(this.scroll, STAGE_SCROLL_PRIORITY.stage);
-		window.addEventListener(STAGE_PANEL_LAYOUT_EVENT, this.requestPanelSync);
+		window.addEventListener(STAGE_PANEL_LAYOUT_EVENT, this.requestPanelLayoutSync);
 		window.addEventListener(STAGE_PANEL_VISUAL_EVENT, this.requestPanelVisualSync);
 		window.addEventListener('pointermove', this.pointerMove);
 		window.addEventListener('pointerdown', this.pointerContact, { capture: true, passive: true });
@@ -930,7 +937,7 @@ export class StageExperience {
 		window.visualViewport?.removeEventListener('resize', this.resize);
 		this.stopScrollFrames?.();
 		this.stopScrollFrames = undefined;
-		window.removeEventListener(STAGE_PANEL_LAYOUT_EVENT, this.requestPanelSync);
+		window.removeEventListener(STAGE_PANEL_LAYOUT_EVENT, this.requestPanelLayoutSync);
 		window.removeEventListener(STAGE_PANEL_VISUAL_EVENT, this.requestPanelVisualSync);
 		window.removeEventListener('pointermove', this.pointerMove);
 		window.removeEventListener('pointerdown', this.pointerContact, { capture: true });

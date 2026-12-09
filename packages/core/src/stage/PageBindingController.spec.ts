@@ -5,6 +5,17 @@ import { resolveMenuOffset, spatialLayoutTokens } from '../spatial-element/respo
 
 afterEach(() => vi.unstubAllGlobals());
 
+test('moving a sticky control rack preserves all unrelated panel measurements', () => {
+	const owner = new PageBindingController();
+	const control = {} as HTMLElement, header = {} as HTMLElement;
+	owner.attach([{ frame: control }, { frame: header }] as StagePanelTarget[]);
+	const rectangle = { fixed: true, left: 0, top: 0, width: 100, height: 40 };
+	owner.setPanelRect(control, rectangle); owner.setPanelRect(header, rectangle);
+	owner.invalidatePanelsIn({ contains: (node: HTMLElement) => node === control } as HTMLElement);
+	expect(owner.getPanelRect(control)).toBeUndefined();
+	expect(owner.getPanelRect(header)).toBe(rectangle);
+});
+
 test.each([false, true])('shell DOM and panel coordinates share one scroll correction (fixed: %s)', (fixed) => {
 	vi.stubGlobal('window', { getComputedStyle: () => ({ position: 'absolute', top: '16px' }) });
 	const owner = new PageBindingController();

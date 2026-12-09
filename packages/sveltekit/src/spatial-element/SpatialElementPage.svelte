@@ -187,6 +187,8 @@
 		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
 		const readingHeight = Math.max(1, readingBottom - offset);
 		mainElement.style.setProperty('--spatial-split-reading-height', readingHeight + 'px');
+		const paneSectionHeight = Math.max(240, Math.min(480, readingHeight * 0.45));
+		mainElement.style.setProperty('--spatial-split-pane-height', paneSectionHeight + 'px');
 		const y = getStageVisualScrollPosition().scrollY;
 		if (!sectionGeometry) {
 			sectionGeometry = sections.flatMap(section => {
@@ -227,7 +229,7 @@
 		// Inventories may grow to many viewport heights. Their pose belongs to the
 		// first reading viewport, not to the moving midpoint of an expanded table.
 		const poseCentre = (bound: typeof spatialBounds[number]) => views.get(bound.id)?.inspection
-			? bound.top + readingHeight / 2 : (bound.top + bound.bottom) / 2;
+			? bound.top + Math.min(readingHeight, pane ? paneSectionHeight : layout?.mediaFit.height ?? readingHeight) / 2 : (bound.top + bound.bottom) / 2;
 		const first = spatialBounds[0];
 		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, poseCentre(first) + y) : undefined;
 		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
