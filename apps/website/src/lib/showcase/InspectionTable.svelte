@@ -7,33 +7,46 @@
 	let {
 		rows,
 		state: inspection,
-		parts = false
-	}: { rows: InspectionRow[]; state: SpatialInspectionContentState; parts?: boolean } = $props();
+		parts = false,
+		descriptions = false
+	}: {
+		rows: InspectionRow[];
+		state: SpatialInspectionContentState;
+		parts?: boolean;
+		descriptions?: boolean;
+	} = $props();
 	let query = $state('');
 	let expanded = $state(false);
+	let pageSize = $state(3);
 	let list = $state<HTMLDivElement>();
-	let root: HTMLDivElement,
-		table: HTMLTableElement,
-		head: HTMLTableSectionElement,
-		actions: HTMLDivElement;
+	let root: HTMLDivElement, table: HTMLTableElement, head: HTMLTableSectionElement;
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	let layout = $state.raw<InspectionListLayout>();
 	onMount(() => {
-		layout = new InspectionListLayout(root, table, head, actions, stage);
+		layout = new InspectionListLayout(
+			root,
+			list!,
+			table,
+			head,
+			() => filtered.map((row) => row.id),
+			(count) => {
+				pageSize = count;
+			},
+			stage
+		);
 		return () => layout?.destroy();
 	});
 	$effect(() => {
-		stage?.getZoomUiFocus?.();
+		visible;
 		layout?.update();
 	});
 	async function toggleList() {
-		const restore = expanded ? layout?.captureCollapse() : undefined;
 		expanded = !expanded;
 		inspection.setHoveredItem(undefined);
 		await tick();
-		layout?.afterLayout(() => restore?.());
+		if (!expanded && list) list.scrollTop = 0;
+		layout?.update();
 	}
-	const pageSize = 6;
 	const filtered = $derived(
 		rows.filter((row) =>
 			`${row.label} ${row.detail ?? ''} ${row.color?.name ?? ''} ${row.description ?? ''}`
@@ -42,6 +55,7 @@
 		)
 	);
 	const visible = $derived(expanded ? filtered : filtered.slice(0, pageSize));
+	const hasMore = $derived(filtered.length > pageSize);
 	let lastModelSelection = 0;
 	$effect(() => {
 		const revision = inspection.modelSelectionRevision ?? 0;
@@ -51,7 +65,8 @@
 		if (!id) return;
 		untrack(() => {
 			query = '';
-			if (rows.findIndex((row) => row.id === id) >= pageSize) expanded = true;
+			if (rows.length > pageSize && rows.findIndex((row) => row.id === id) >= pageSize - 1)
+				expanded = true;
 		});
 		void tick().then(() => {
 			const row = list?.querySelector<HTMLElement>(
@@ -63,8 +78,13 @@
 	});
 </script>
 
-<div class="inspection-table" bind:this={root}>
-	{#if rows.length > pageSize}
+<div
+	class="inspection-table"
+	bind:this={root}
+	data-expanded={expanded}
+	data-preview-count={pageSize}
+>
+	{#if rows.length > 3}
 		<label class="search">
 			Search entries<input
 				type="search"
@@ -76,7 +96,14 @@
 			/>
 		</label>
 	{/if}
-	<div class="table-space" bind:this={list} role="region" aria-label="Inspection entries">
+	<div
+		class="table-space"
+		class:preview-more={!expanded && hasMore}
+		bind:this={list}
+		role="region"
+		aria-label="Inspection entries"
+		tabindex={expanded ? 0 : undefined}
+	>
 		<table bind:this={table}>
 			<caption class="sr-only">
 				{parts ? 'Complete parts list' : 'Model inspection entries'}
@@ -108,10 +135,13 @@
 								disabled={!inspection.ready || !row.targetIds.length}
 								onfocus={() => inspection.setHoveredItem(row.id)}
 								onblur={() => inspection.setHoveredItem(undefined)}
-								onclick={() => inspection.selectItem(row.id)}
+								onclick={() =>
+									inspection.selectItem(inspection.selectedItemId === row.id ? undefined : row.id)}
 							>
 								<strong>{row.label}</strong>{#if parts}<small>
 										{row.detail}
+									</small>{/if}{#if descriptions && row.description}<small>
+										{row.description}
 									</small>{/if}{#if !row.targetIds.length}<small>
 										{row.coverage ?? 'Not represented in this model'}
 									</small>{/if}
@@ -130,21 +160,10 @@
 			</tbody>
 		</table>
 	</div>
-	<div class="actions" bind:this={actions}>
-		{#if filtered.length > pageSize}<button
-				type="button"
-				aria-expanded={expanded}
-				onclick={toggleList}
-			>
+	<div class="actions">
+		{#if hasMore}<button type="button" aria-expanded={expanded} onclick={toggleList}>
 				{expanded ? 'Show less' : 'Show all'}
 			</button>{/if}
-		<button
-			type="button"
-			disabled={!inspection.ready || !inspection.selectedItemId}
-			onclick={() => inspection.selectItem(undefined)}
-		>
-			Clear selection
-		</button>
 	</div>
 	<small class="availability">
 		{inspection.ready
@@ -158,6 +177,7 @@
 		font-size: 0.85rem;
 		color: var(--ps-body);
 		overflow-anchor: none;
+		min-height: 0;
 	}
 	.search {
 		display: flex;
@@ -176,7 +196,16 @@
 		font: inherit;
 	}
 	.table-space {
-		overflow: visible;
+		height: var(--inspection-list-height, auto);
+		overflow-y: auto;
+		overscroll-behavior-y: contain;
+		scrollbar-gutter: stable;
+	}
+	[data-expanded='false'] .table-space {
+		overflow-y: hidden;
+	}
+	.table-space.preview-more {
+		mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent);
 	}
 
 	table {
@@ -193,18 +222,9 @@
 		overflow-wrap: anywhere;
 	}
 	thead {
-		position: relative;
+		position: sticky;
+		top: 0;
 		z-index: 2;
-		transform: translateY(var(--inspection-head-offset, 0px));
-	}
-	thead::before {
-		content: '';
-		position: absolute;
-		bottom: 100%;
-		left: 0;
-		width: 100%;
-		height: var(--inspection-head-cover, 0px);
-		background: var(--ps-section-standard);
 	}
 	thead th {
 		background: var(--ps-section-standard);
@@ -248,12 +268,9 @@
 	button:disabled {
 		cursor: default;
 	}
-	.actions button:disabled {
-		opacity: 0.4;
-	}
 	button:focus-visible,
 	input:focus-visible {
-		outline: 2px solid #00866a;
+		outline: 2px solid var(--spatial-element-accent, #00866a);
 		outline-offset: -2px;
 	}
 	tr.selected,
@@ -276,14 +293,19 @@
 	.actions {
 		position: relative;
 		z-index: 2;
-		transform: translateY(var(--inspection-actions-offset, 0px));
-		background: var(--ps-section-standard);
-		box-shadow: 0 -1px var(--ps-border, #ccc);
 		display: flex;
 		gap: 0.25rem;
 		align-items: center;
-		justify-content: space-between;
-		min-height: 2.5rem;
+		justify-content: center;
+		min-height: 2.75rem;
+	}
+	.actions button {
+		color: var(--spatial-element-accent, #007d67);
+		font-weight: 650;
+		padding: 0.65rem 1.5rem;
+	}
+	.actions button:hover {
+		background: color-mix(in srgb, var(--spatial-element-accent, #007d67) 12%, transparent);
 	}
 	.availability {
 		min-height: 2rem;

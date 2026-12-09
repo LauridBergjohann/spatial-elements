@@ -21,7 +21,7 @@
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
-	const presentationOpacity = $derived(stage.isEnhanced?.() ? context.presentationOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
+	const presentationOpacity = $derived(stage.isEnhanced?.() ? context.assemblyOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
 	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
 	const zoomOpacity = $derived(getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
 	const progress = $derived((selectedStep - 1) / Math.max(1, (sequence?.steps ?? 1) - 1));

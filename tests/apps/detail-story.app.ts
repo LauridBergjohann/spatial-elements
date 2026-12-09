@@ -40,7 +40,7 @@ async function atAnchor(page: Page, id: string) {
 	return y;
 }
 
-for (const width of [390, 1440, 2754]) test(`one shared animated path and stable framing at ${width}`, async ({ page }, info) => {
+for (const width of [390, 1440, 2754]) test(`document-driven poses and independently completed Assembly content at ${width}`, async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width, height: 1000 }); await open(page);
 	const initial = await pose(page);
@@ -49,13 +49,12 @@ for (const width of [390, 1440, 2754]) test(`one shared animated path and stable
 	const assemblyY = anchors[1].scrollY, inspectionY = anchors[2].scrollY;
 	const samples = await page.evaluate(async y => {
 		const result: { position: number; opacity: number; top: number; controls: number }[] = [];
-		scrollTo({ top: y, behavior: 'instant' });
 		for (let i = 0; i < 35; i++) {
-			await new Promise(requestAnimationFrame);
+			scrollTo({ top: y * i / 34, behavior: 'instant' });
+			await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
 			const p = window.__stageVisualTest!.getDetailPose()!;
-			const content = document.querySelector('[data-spatial-assembly-controls] [data-stage-panel-content]');
 			result.push({ position: p.story!.position, opacity: p.story!.opacity, top: p.modelFrame!.top,
-				controls: content ? Number(getComputedStyle(content).opacity) : 0 });
+				controls: Number(document.querySelector('[data-spatial-assembly-controls]')?.getAttribute('data-presentation-opacity') ?? 0) });
 		}
 		return result;
 	}, assemblyY);
@@ -68,21 +67,20 @@ for (const width of [390, 1440, 2754]) test(`one shared animated path and stable
 	const transitionStart = Math.max(assemblyY, anchors[2].transitionStart ?? assemblyY);
 	const middleY = transitionStart + (inspectionY - transitionStart) * 0.8;
 	await page.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), middleY);
-	await expect.poll(async () => (await pose(page)).story?.position).toBe(2);
+	await expect.poll(async () => (await pose(page)).story?.position).toBeCloseTo(1.8, 2);
 	const end = await pose(page);
 	expect(end.scrollY).toBeCloseTo(middleY, 0);
 	expect(end.position).not.toEqual(first.position);
-		await expect.poll(async () => {
-			const state = await pose(page);
-			return Math.abs(state.modelFrame!.top - anchors[2].modelFrame!.top - inspectionY + state.scrollY);
-		}).toBeLessThan(1);
+	await page.waitForTimeout(1200);
+	expect((await pose(page)).modelFrame).toEqual(end.modelFrame);
+	expect((await pose(page)).position).toEqual(end.position);
 	expect(await page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(0);
 	await expect(page.locator('[data-spatial-split-section][data-active]')).toHaveCount(1);
 	await page.screenshot({ path: info.outputPath('settled-story.png') });
 	await page.evaluate(y => scrollTo({ top: y + 10, behavior: 'instant' }), middleY);
 	await page.evaluate(() => window.__stageVisualTest!.settle(20));
-	expect((await pose(page)).story!.position).toBe(2);
-	// An actual reverse resumes continuously and settles upward.
+	expect((await pose(page)).story!.position).toBeCloseTo(1.8 + 10 / (inspectionY - transitionStart), 2);
+	// Reverse remains entirely document-driven; no delayed pose coast follows.
 	await page.evaluate(y => scrollTo({ top: y - 40, behavior: 'instant' }), middleY);
 	await page.evaluate(() => window.__stageVisualTest!.settle(40));
 	expect((await pose(page)).story!.position).toBeLessThan(2);

@@ -1,122 +1,127 @@
 import type { StageContext } from '@spatial-elements/core/stage/panelContext';
 import { STAGE_PANEL_LAYOUT_EVENT } from '@spatial-elements/core/stage/panelContext';
 import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
-import {
-	getStageVisualScrollPosition,
-	markStageScrollInput,
-	subscribeStageScrollFrame,
-	syncStageScrollToNative
-} from '@spatial-elements/core/stage/scrollFrame';
 
-/** Sticky table chrome on the same visual clock as the transformed document.
- * Native CSS sticky cannot follow the stage's virtual scroll container. */
+const rowsByLayout = { xs: 3, s: 4, m: 5, l: 7, xl: 9, '2xl': 12, '3xl': 20 };
+
+/** Fit a compact preview to its panel; opening it changes content, never its height. */
+export function inspectionListSize(
+	layout: keyof typeof rowsByLayout,
+	available: number,
+	header: number,
+	heights: readonly (number | undefined)[]
+) {
+	const limit = Math.min(rowsByLayout[layout], heights.length);
+	const measured = heights.filter((height): height is number => height !== undefined);
+	const estimate = measured.length
+		? measured.reduce((sum, height) => sum + height, 0) / measured.length
+		: 56;
+	let rows = 0,
+		height = header;
+	for (let index = 0; index < limit; index++) {
+		const next = heights[index] ?? estimate;
+		if (rows && height + next > available) break;
+		height += next;
+		rows++;
+	}
+	return { rows, height: Math.max(0, Math.min(available, height)) };
+}
+
+/** The panel supplies a height budget; the browser owns scrolling inside it.
+ * No document scroll subscription, sticky simulation or page scrollTo is needed. */
 export class InspectionListLayout {
-	private stop: () => void;
 	private observer: ResizeObserver;
 	private frame = 0;
 	private revealFrame = 0;
+	private panel: HTMLElement;
 	private values = '';
+	private destroyed = false;
+	private measuredWidth = 0;
+	private rowHeights = new Map<string, number>();
 	constructor(
 		private root: HTMLElement,
-		private table: HTMLElement,
+		private list: HTMLElement,
+		private table: HTMLTableElement,
 		private head: HTMLElement,
-		private actions: HTMLElement,
+		private items: () => readonly string[],
+		private changed: (count: number) => void,
 		private stage?: StageContext
 	) {
-		this.stop = subscribeStageScrollFrame(this.update, 10);
+		this.panel = root.closest<HTMLElement>('[data-spatial-split-content]') ?? root;
 		this.observer = new ResizeObserver(this.schedule);
-		this.observer.observe(root);
+		for (const node of new Set([root, table, this.panel])) this.observer.observe(node);
 		window.addEventListener('resize', this.schedule);
 		window.addEventListener(STAGE_PANEL_LAYOUT_EVENT, this.schedule);
+		void document.fonts?.ready.then(this.schedule);
 		this.update();
 	}
-	private bounds() {
-		const metrics = this.stage?.getLayoutMetrics?.('stable');
-		const layout = metrics && resolveDetailLayout(metrics);
-		const pane = layout?.pane;
-		const page = this.root.closest('[data-spatial-element-root]') ?? this.root;
-		return {
-			top:
-				pane?.body.y ??
-				(parseFloat(
-					getComputedStyle(page).getPropertyValue('--spatial-element-section-scroll-offset')
-				) ||
-					16),
-			bottom: pane
-				? Math.min(pane.body.y + pane.body.height, (layout?.submenu?.y ?? innerHeight) - 8)
-				: innerHeight - 12
-		};
-	}
 	private schedule = () => {
-		if (!this.frame)
+		if (!this.destroyed && !this.frame)
 			this.frame = requestAnimationFrame(() => {
 				this.frame = 0;
 				this.update();
 			});
 	};
 	update = () => {
-		const { top, bottom } = this.bounds();
-		const rect = this.table.getBoundingClientRect();
-		const headHeight = this.head.offsetHeight,
-			actionHeight = this.actions.offsetHeight;
-		const zooming = (this.stage?.getZoomUiFocus?.() ?? 0) > 0.01;
-		const header = zooming ? 0 : Math.max(0, Math.min(top - rect.top, rect.height - headHeight));
-		// Actions immediately follow the table; their natural top is its bottom.
-		const footer = zooming
-			? 0
-			: Math.min(
-					0,
-					Math.max(bottom - actionHeight - rect.bottom, rect.top + headHeight - rect.bottom)
-				);
-		const values = `${header}:${footer}`;
-		if (this.values === values) return;
-		this.values = values;
-		this.root.style.setProperty('--inspection-head-offset', header + 'px');
-		this.root.style.setProperty('--inspection-head-cover', Math.min(header, top) + 'px');
-		this.root.style.setProperty('--inspection-actions-offset', footer + 'px');
+		const metrics = this.stage?.getLayoutMetrics?.('stable') ?? {
+			width: innerWidth,
+			height: innerHeight
+		};
+		const layout = resolveDetailLayout(metrics);
+		const style = getComputedStyle(this.panel);
+		const supplied = parseFloat(style.getPropertyValue('--spatial-split-panel-max-height'));
+		const viewportBudget = layout.pane
+			? layout.pane.body.height - 24
+			: innerHeight -
+				(parseFloat(style.getPropertyValue('--spatial-element-section-scroll-offset')) || 100) -
+				24;
+		const maximum = Number.isFinite(supplied) ? Math.min(supplied, viewportBudget) : viewportBudget;
+		// scrollHeight preserves the intrinsic chrome when an ancestor already caps
+		// its border box. Reading offset sizes avoids zoom transforms changing the budget.
+		const overhead = Math.max(0, this.panel.scrollHeight - this.list.offsetHeight);
+		const available = Math.max(48, maximum - overhead);
+		// Remember measured rows when the preview contracts. Otherwise a taller
+		// newly exposed row can oscillate between fitting and being removed.
+		if (this.measuredWidth !== this.table.offsetWidth) {
+			this.measuredWidth = this.table.offsetWidth;
+			this.rowHeights.clear();
+		}
+		for (const row of this.table.tBodies[0]?.rows ?? []) {
+			const id = row.dataset.inspectionItem;
+			if (id) this.rowHeights.set(id, row.offsetHeight);
+		}
+		const ids = this.items();
+		const heights = ids.length
+			? ids.map((id) => this.rowHeights.get(id))
+			: [this.table.tBodies[0]?.rows[0]?.offsetHeight ?? 56];
+		const fitted = inspectionListSize(layout.layout, available, this.head.offsetHeight, heights);
+		const value = `${fitted.rows}:${fitted.height}`;
+		if (value === this.values) return;
+		this.values = value;
+		this.root.style.setProperty('--inspection-list-height', `${fitted.height}px`);
+		this.changed(fitted.rows);
 	};
-	/** Let the document-height observer commit before a reveal can be clamped. */
 	afterLayout(action: () => void) {
 		cancelAnimationFrame(this.revealFrame);
 		this.revealFrame = requestAnimationFrame(() => {
-			this.revealFrame = requestAnimationFrame(() => {
-				this.revealFrame = 0;
-				this.update();
-				action();
-			});
+			this.revealFrame = 0;
+			this.update();
+			action();
 		});
 	}
 	reveal(row: HTMLElement) {
 		const rect = row.getBoundingClientRect(),
-			bounds = this.bounds();
-		const top = bounds.top + this.head.offsetHeight + 8;
-		const bottom = bounds.bottom - this.actions.offsetHeight - 8;
+			bounds = this.list.getBoundingClientRect();
+		const top = bounds.top + this.head.offsetHeight + 4,
+			bottom = bounds.bottom - 4;
 		if (rect.top >= top && rect.bottom <= bottom) return;
-		markStageScrollInput('programmatic');
-		window.scrollTo({
-			top: Math.max(
-				0,
-				getStageVisualScrollPosition().scrollY +
-					rect.top -
-					top -
-					Math.max(0, bottom - top - rect.height) / 2
-			),
+		this.list.scrollTo({
+			top: this.list.scrollTop + rect.top - top - Math.max(0, bottom - top - rect.height) / 2,
 			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
 		});
 	}
-	/** Collapse back to this table, without falling into following/previous sections. */
-	captureCollapse() {
-		const top = this.table.getBoundingClientRect().top,
-			inset = this.bounds().top;
-		const target = getStageVisualScrollPosition().scrollY + top - inset;
-		return () => {
-			if (top >= inset) return;
-			window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
-			syncStageScrollToNative();
-		};
-	}
 	destroy() {
-		this.stop();
+		this.destroyed = true;
 		this.observer.disconnect();
 		cancelAnimationFrame(this.frame);
 		cancelAnimationFrame(this.revealFrame);

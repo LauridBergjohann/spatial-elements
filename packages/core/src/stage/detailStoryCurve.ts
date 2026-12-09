@@ -1,12 +1,13 @@
-/** Gentle station emphasis, with a nonzero tangent so scrolling never docks. */
+/** Standard easeInOutCubic shared by authored camera poses and their framing. */
 export function storyEase(value: number) {
 	const t = Math.max(0, Math.min(1, value));
-	return t * (0.3 + t * (2.1 - 1.4 * t));
+	return t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
 }
-export const storyEaseSpeed = (t: number) => 0.3 + 4.2 * t * (1 - t);
+export const storyEaseSpeed = (value: number) => {
+	const t = Math.max(0, Math.min(1, value));
+	return 12 * (t < 0.5 ? t : 1 - t) ** 2;
+};
 export function inverseStoryEase(value: number) {
-	if (value <= 0 || value >= 1) return Math.max(0, Math.min(1, value));
-	let t = value;
-	for (let i = 0; i < 6; i++) t = Math.max(0, Math.min(1, t - (storyEase(t) - value) / storyEaseSpeed(t)));
-	return t;
+	const t = Math.max(0, Math.min(1, value));
+	return t < 0.5 ? Math.cbrt(t / 4) : 1 - Math.cbrt((1 - t) / 4);
 }

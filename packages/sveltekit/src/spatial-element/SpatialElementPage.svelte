@@ -10,7 +10,7 @@
 	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
 	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
-	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
+	import { resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
 		type CatalogEndpointRegistry
@@ -93,8 +93,9 @@
 	const spatialSections = new Set<() => SpatialSplitRegistration>();
 	let detailFrame: DetailSectionFrame | undefined;
 	let presentation = $state<DetailSectionFrame['story']>();
+	let assemblyPresentation = $state<DetailSectionFrame['assemblyPresentation']>();
 	let sectionGeometry: { id: string; top: number; bottom: number; contentTop: number; contentBottom: number }[] | undefined;
-	const modelGeometry = new Map<string, { left: number; width: number; height: number }>();
+	const modelGeometry = new Map<string, { left: number; top: number; width: number; height: number }>();
 	let scrollIntent = 0;
 	let lastNativeScrollY = 0;
 	setContext(SPATIAL_SPLIT_CONTEXT, {
@@ -109,6 +110,7 @@
 		assemblyActiveId: () => activeAssemblyId,
 		inspectionActiveId: () => activeInspectionId,
 		presentationOpacity: (id: string) => stageContext?.isEnhanced?.() && presentation?.ownerId === id ? presentation.opacity : 0,
+		assemblyOpacity: (id: string) => assemblyPresentation?.id === id ? assemblyPresentation.progress : 0,
 		sectionBounds: (id: string) => {
 			const bound = sectionGeometry?.find(section => section.id === id);
 			const y = getStageVisualScrollPosition().scrollY;
@@ -173,7 +175,6 @@
 		const pane = layout?.pane;
 		if (layout) {
 			mainElement.style.setProperty('--spatial-split-panel-width', layout.summary.width + 'px');
-			mainElement.style.setProperty('--spatial-split-model-height', layout.mediaFit.height + 'px');
 		}
 		if (layout?.summary.placement === 'floating') {
 			const available = layout.base.available;
@@ -190,8 +191,14 @@
 			) || 24);
 		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
 		const readingHeight = Math.max(1, readingBottom - offset);
+		const sectionLayout = layout && resolveDetailSectionLayout(layout, offset, readingBottom);
+		if (sectionLayout) {
+			mainElement.style.setProperty('--spatial-split-model-height', sectionLayout.modelHeight + 'px');
+			mainElement.style.setProperty('--spatial-split-panel-max-height', sectionLayout.panelMaxHeight + 'px');
+			mainElement.toggleAttribute('data-spatial-split-compact', sectionLayout.compact);
+		}
 		mainElement.style.setProperty('--spatial-split-reading-height', readingHeight + 'px');
-		const paneSectionHeight = Math.max(240, Math.min(480, readingHeight * 0.45));
+		const paneSectionHeight = sectionLayout?.paneSectionHeight ?? 360;
 		mainElement.style.setProperty('--spatial-split-pane-height', paneSectionHeight + 'px');
 		const y = getStageVisualScrollPosition().scrollY;
 		if (!sectionGeometry) {
@@ -213,7 +220,7 @@
 			modelGeometry.clear();
 			for (const read of spatialSections) {
 				const section = read(), rect = section.modelArea.getBoundingClientRect();
-				modelGeometry.set(section.id, { left: rect.left, width: rect.width, height: rect.height });
+				modelGeometry.set(section.id, { left: rect.left, top: rect.top + y, width: rect.width, height: rect.height });
 			}
 		}
 		const bounds = sectionGeometry.map(bound => ({ ...bound, top: bound.top - y, bottom: bound.bottom - y }));
@@ -235,10 +242,10 @@
 			navigation: navigation && { ...navigation, targetId: navigationParentId(navigation.targetId) }
 		});
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
-		// Inventories may grow to many viewport heights. Their pose belongs to the
-		// first reading viewport, not to the moving midpoint of an expanded table.
-		const poseCentre = (bound: typeof spatialBounds[number]) => views.get(bound.id)?.inspection
-			? bound.top + Math.min(readingHeight, pane ? paneSectionHeight : layout?.mediaFit.height ?? readingHeight) / 2 : (bound.top + bound.bottom) / 2;
+		// The model and bounded panel form one station on phones. A tall 3XL
+		// inventory starts its station near the heading rather than halfway down the list.
+		const poseCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
+			? bound.top + Math.min(paneSectionHeight, bound.bottom - bound.top) / 2 : (bound.top + bound.bottom) / 2;
 		const first = spatialBounds[0];
 		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, poseCentre(first) + y) : undefined;
 		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
@@ -262,7 +269,8 @@
 			onPresentation: acceptPresentation,
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			scrollSettled: frame?.settled ?? Math.abs(y - nativeY) < 0.1,
-			readingHeight, readingTop: offset, readingBottom, callouts: registrations, navigation,
+			readingHeight, readingTop: offset, readingBottom, fixedStage: Boolean(pane), documentStage: sectionLayout?.compact,
+			callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
 				id: bound.id, scrollY: Math.min(maxY, Math.max(0, poseCentre(bound) + y - focusLine)),
 				transitionStart: index === 0 ? overviewEnd :
@@ -278,7 +286,8 @@
 				const r = pane ? undefined : modelGeometry.get(anchor.id);
 				const h = r ? Math.min(r.height, height) : height;
 				const w = r ? Math.min(r.width, width) : width;
-				anchor.modelFrame = r ? { left: r.left + (r.width - w) / 2, top: offset + (readingHeight - h) / 2, width: w, height: h }
+				anchor.modelFrame = r ? { left: r.left + (r.width - w) / 2,
+					top: sectionLayout?.compact ? r.top - y : offset + (readingHeight - h) / 2, width: w, height: h }
 					: { left, top, width, height };
 			}
 		}
@@ -286,6 +295,7 @@
 	}
 	function acceptPresentation(frame: DetailSectionFrame) {
 		if (JSON.stringify(presentation) !== JSON.stringify(frame.story)) presentation = frame.story;
+		if (JSON.stringify(assemblyPresentation) !== JSON.stringify(frame.assemblyPresentation)) assemblyPresentation = frame.assemblyPresentation;
 		activeSpatialId = frame.story?.ownerId;
 		activeAssemblyId = frame.assembly?.id;
 		activeInspectionId = frame.inspection ? frame.story?.ownerId : undefined;

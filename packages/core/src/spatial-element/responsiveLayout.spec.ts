@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import {
 	contentSpanWidth, resolveCardLayout, resolveContentGrid, resolveContentSpan,
-	resolveCarouselLayout, resolveDetailLayout, resolveMenuOffset, resolvePanelHeight,
+	resolveCarouselLayout, resolveDetailLayout, resolveDetailSectionLayout, resolveMenuOffset, resolvePanelHeight,
 	resolveResponsiveLayout, resolveViewportLayout, resolveZoomLayout, spatialLayoutTokens
 } from './responsiveLayout.js';
 
 describe('responsive layout contract', () => {
+	it.each([[390, 844], [768, 1024], [390, 568]])('fits compact model and panel together in %ix%i', (width, height) => {
+		const layout = resolveDetailLayout({ width, height });
+		const section = resolveDetailSectionLayout(layout, 76, height);
+		expect(section.compact).toBe(true);
+		expect(section.modelHeight).toBeLessThanOrEqual(300);
+		expect(section.modelHeight + section.panelMaxHeight + 16 + 24).toBeCloseTo(height - 76);
+	});
+	it.each([1024, 1440, 1918])('caps split copy with the summary height budget at %i', width => {
+		const layout = resolveDetailLayout({ width, height: 900 });
+		const section = resolveDetailSectionLayout(layout, 140, 900);
+		expect(section.panelMaxHeight).toBeLessThanOrEqual(736);
+		expect(section.panelMaxHeight).toBeLessThanOrEqual(layout.mediaFit.height);
+	});
 	it.each([1537, 1540, 1568, 1599])('keeps a 12px minimum submenu inset in capped L at %ipx', width => {
 		const layout = resolveDetailLayout({ width, height: 900 });
 		expect(layout.submenu!.x).toBe(Math.max(12, layout.base.content.x));

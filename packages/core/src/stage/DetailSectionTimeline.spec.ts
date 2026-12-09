@@ -90,8 +90,8 @@ test('interrupting an anchor leg preserves its visible pose and resumes with the
 	expect(timeline.sample(frame(3000, 2), anchors, halfway.pose, 0)!.pose.distance).toBeCloseTo(3);
 });
 
-test('camera and framing use gentle easing across the whole interval between section centres', () => {
-	const expected = [0, 0.184375, 0.5, 0.815625, 1];
+test('camera and framing use standard easeInOutCubic across the whole interval between section centres', () => {
+	const expected = [0, 0.0625, 0.5, 0.9375, 1];
 	const timeline = new DetailSectionTimeline();
 	for (const [i, progress] of expected.entries()) {
 		const y = 1000 + i * 500;
@@ -119,7 +119,7 @@ test('the first feature approaches only after entering the reading region, inclu
 		expect(timeline.sample(frame(y), introAnchors, pose(1), 0)!.pose).toEqual(pose(1));
 		expect(detailSectionSegment(introAnchors, y).progress).toBe(0);
 	}
-	expect(detailSectionSegment(introAnchors, 1250).progress).toBe(0.184375);
+	expect(detailSectionSegment(introAnchors, 1250).progress).toBe(0.0625);
 	expect(timeline.sample(frame(1500), introAnchors, pose(1), 0)!.pose).toEqual(interpolateDetailPose(pose(1), pose(2), 0.5));
 });
 
@@ -135,7 +135,7 @@ test('manual hero rotation and pan survive the introduction and blend directly i
 		if (y >= 360) expect(sample.uiFocus).toBe(0);
 	}
 	const quarter = timeline.sample(frame(1250, 2), introAnchors, manual, 0)!;
-	expect(quarter.pose).toEqual(interpolateDetailPose(manual, pose(2), 0.184375));
+	expect(quarter.pose).toEqual(interpolateDetailPose(manual, pose(2), 0.0625));
 	expect(timeline.sample(frame(800, 3), introAnchors, quarter.pose, 0)!.pose).toEqual(manual);
 	expect(timeline.sample(frame(1500, 4), introAnchors, manual, 0)!.pose).toEqual(interpolateDetailPose(manual, pose(2), 0.5));
 	expect(timeline.sample(frame(2000, 5), introAnchors, manual, 0)!.pose).toEqual(pose(2));

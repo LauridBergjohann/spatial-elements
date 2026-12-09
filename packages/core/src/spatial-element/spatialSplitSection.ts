@@ -50,6 +50,10 @@ export interface DetailSectionFrame {
 	readingHeight: number;
 	readingTop?: number;
 	readingBottom?: number;
+	/** The 3XL model pane is independent of document translation and hero parallax. */
+	fixedStage?: boolean;
+	/** On compact layouts the model belongs to its document slot above the panel. */
+	documentStage?: boolean;
 	callouts?: readonly SpatialSplitRegistration[];
 	/** Layout/restoration notifications never resume a manually owned view. */
 	scrollIntent: number;
@@ -78,6 +82,8 @@ export interface SpatialSplitContext {
 	assemblyActiveId(): string | undefined;
 	inspectionActiveId(): string | undefined;
 	presentationOpacity?(id: string): number;
+	/** Assembly content and controls share a completion-only fade, independent of pose. */
+	assemblyOpacity?(id: string): number;
 	/** Neutral section bounds on the shared visual scroll clock, before zoom transforms. */
 	sectionBounds?(id: string): { top: number; bottom: number } | undefined;
 	elementKey(): string;

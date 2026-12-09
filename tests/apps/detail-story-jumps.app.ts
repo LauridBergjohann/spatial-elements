@@ -7,25 +7,26 @@ async function scroll(page: Page, y: number) {
 	await expect.poll(async () => Math.abs((await pose(page)).scrollY - y)).toBeLessThan(1);
 }
 
-test('assembly release rejoins the hero hold without a vertical correction in either direction', async ({ page }, info) => {
+test('assembly release changes only content and crosses the hero boundary without a correction', async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width: 1918, height: 910 });
 	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	await expect.poll(async () => (await pose(page)).anchors?.length).toBe(3);
+	await page.mouse.move(900, 45);
 	const anchors = (await pose(page)).anchors!, boundary = anchors[1].transitionStart!;
 	await scroll(page, anchors[1].scrollY);
 	await expect.poll(async () => (await pose(page)).story!.position).toBe(1);
 	await page.locator('#assembly-instructions-step').evaluate(node => {
 		(node as HTMLInputElement).value = '18'; node.dispatchEvent(new Event('input', { bubbles: true }));
 	});
-	const gap = anchors[1].scrollY - boundary, paused = boundary + gap * 0.2;
+	const gap = anchors[1].scrollY - boundary, paused = boundary + gap * 0.8;
 	await scroll(page, paused);
-	await expect.poll(async () => (await pose(page)).story!.position).toBe(0);
-	await expect.poll(async () => {
-		const p = await pose(page);
-		return Math.abs(p.modelFrame!.top - anchors[0].modelFrame!.top - boundary + p.scrollY);
-	}).toBeLessThan(1);
+	await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(0.8, 2);
+	const held = await pose(page);
+	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.displayedPresentation?.progress ?? 0)).toBe(0);
+	expect((await pose(page)).modelFrame).toEqual(held.modelFrame);
+	expect((await pose(page)).position).toEqual(held.position);
 	await page.screenshot({ path: info.outputPath('paused-assembly-to-hero.png') });
 	const samples = await page.evaluate(async ({ boundary, paused }) => {
 		const values = [];
@@ -71,7 +72,7 @@ for (const product of ['zyklop-speed', 'tool-check-plus']) test(`${product} stay
 		const fraction = to > from ? 0.8 : 0.2;
 		await scroll(page, start + (anchors[high].scrollY - start) * fraction);
 		await expect.poll(async () => (await pose(page)).story!.position).toBeCloseTo(low + fraction, 2);
-		await page.waitForTimeout(2600); // Deliberately exceed the automatic continuation duration.
+		await page.waitForTimeout(1600); // Exceed the independent Assembly content completion duration.
 		expect((await pose(page)).story!.position).toBeCloseTo(low + fraction, 2);
 		expect((await pose(page)).story!.settling).toBe(false);
 	}

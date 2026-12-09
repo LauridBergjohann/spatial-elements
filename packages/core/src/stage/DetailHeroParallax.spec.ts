@@ -12,13 +12,21 @@ test('ordinary and split heroes share bounded motion, which reaches zero at the 
 	expect(at(1).rise).toBeGreaterThan(0);
 	for (const y of [100, 400, 900]) expect(at(y)).toEqual(sampleDetailHeroParallax(y, 1000));
 	expect(at(240).rise).toBeGreaterThan(80);
-	expect(at(1000).rise).toBeLessThan(180);
-	expect(at(1000).pitch).toBeLessThan(MathUtils.degToRad(7.5));
+	expect(at(240).rise).toBeGreaterThan(98);
+	expect(at(1000).rise).toBeLessThan(220);
+	expect(at(1000).pitch).toBeLessThan(MathUtils.degToRad(9));
 	expect(at(1800)).toEqual({ rise: 0, pitch: 0, weight: 0 });
 	expect(at(5000)).toEqual(at(1800));
 	// The gentle nonzero tangent remains subpixel-continuous at the handoff.
 	expect(Math.abs(at(1000.01).rise - at(999.99).rise)).toBeLessThan(0.002);
 	expect(at(1799.99).rise).toBeLessThan(0.002);
+});
+
+test('the 3XL model pane never inherits hero rise or camera pitch', () => {
+	for (const scrollY of [0, 200, 999, 1200, 1800, 2800]) {
+		expect(sampleDetailHeroParallax(scrollY, 1000, { ...frame, fixedStage: true }))
+			.toEqual({ rise: 0, pitch: 0, weight: 0 });
+	}
 });
 
 test('camera contribution is reversible, preserves focus/distance, and never accumulates on idle frames', () => {

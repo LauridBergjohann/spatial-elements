@@ -13,7 +13,7 @@
 >
 	{#snippet children(state)}
 		<h2>{data.title}</h2>
-		<p>{data.introduction}</p>
+		{#if data.anchor !== 'parts-list'}<p>{data.introduction}</p>{/if}
 		{#key data.id}<InspectionTable
 				rows={data.rows}
 				{state}

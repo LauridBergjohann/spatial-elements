@@ -5,12 +5,13 @@ import { detailSectionSegment } from './DetailSectionTimeline.js';
 export interface HeroParallaxSample { rise: number; pitch: number; weight: number; originWeight?: number }
 /** Bounded, position-driven motion. The first authored pose ends the hero effect. */
 export function sampleDetailHeroParallax(scrollY: number, height: number, frame?: DetailSectionFrame): HeroParallaxSample {
+	if (frame?.fixedStage) return { rise: 0, pitch: 0, weight: 0 };
 	const at = (y: number, useStory = true) => {
 		const segment = frame?.anchors.length ? detailSectionSegment(frame.anchors, y) : undefined;
 		const weight = useStory && frame?.story ? frame.story.from === 0 ? 1 - frame.story.progress : 0 : !segment ? 1 : segment.from === 0 ? 1 - segment.progress : 0;
-		const limit = Math.max(1, height * 0.18);
-		const progress = 1 - Math.exp(-Math.max(0, y) * 0.45 / limit);
-		return { rise: limit * progress * weight, pitch: MathUtils.degToRad(7.5) * progress * weight, weight };
+		const limit = Math.max(1, height * 0.22);
+		const progress = 1 - Math.exp(-Math.max(0, y) * 0.55 / limit);
+		return { rise: limit * progress * weight, pitch: MathUtils.degToRad(9) * progress * weight, weight };
 	};
 	const nav = frame?.navigation;
 	if (!nav) return at(scrollY);

@@ -65,6 +65,8 @@ for (const width of [390, 1440, 2754])
 					.map((t) => t.outline)
 			)
 			.toEqual([3, 3]);
+		await row(page, 'control-outputs').getByRole('button').click();
+		await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
 		// Small screens place the model above the table; bring it back into the reading area.
 		if (width === 390) await enter(page);
 		const before = await pose(page);
@@ -79,7 +81,7 @@ for (const width of [390, 1440, 2754])
 				'true'
 			);
 			await page.mouse.click(target.x, target.y);
-			await expect.poll(async () => (await read(page)).selectedItemId).toBe(target.itemId);
+			await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
 		}
 		const after = await pose(page);
 		after.position.forEach((value, i) => expect(value).toBeCloseTo(before.position[i], 9));
@@ -88,24 +90,14 @@ for (const width of [390, 1440, 2754])
 			0.001
 		);
 		await page.screenshot({ path: info.outputPath('inspection-selected.png') });
-		// Keyboard focus previews; Enter/Space commits, Clear is explicit.
+		// Keyboard focus previews; Space toggles the focused row.
 		const outputs = row(page, 'control-outputs').getByRole('button');
 		await outputs.focus();
 		await expect.poll(async () => (await read(page)).hoveredItemId).toBe('control-outputs');
 		await page.keyboard.press('Space');
 		await expect(outputs).toHaveAttribute('aria-pressed', 'true');
-		const clear = page.getByRole('button', { name: 'Clear selection' });
-		if (width === 390)
-			await clear.evaluate((node) =>
-				scrollTo({
-					top:
-						window.__stageVisualTest!.getDetailPose()!.scrollY +
-						node.getBoundingClientRect().top -
-						650,
-					behavior: 'instant'
-				})
-			);
-		await clear.click();
+		await page.keyboard.press('Space');
+		await expect(outputs).toHaveAttribute('aria-pressed', 'false');
 		await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
 	});
 test('inspection retains selection through gestures, zoom, ownership changes and product navigation', async ({

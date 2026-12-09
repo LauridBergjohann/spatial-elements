@@ -68,12 +68,13 @@ test('zoom resolves both sides of an assembly wipe to one endpoint', async ({ pa
 	}
 });
 
-test('inspection expands on a 3D selection, reveals repeated picks and releases outline resources', async ({ page }, info) => {
+test('inspection expands on a 3D selection, toggles repeated picks and releases outline resources', async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width: 1440, height: 1000 }); await open(page); await enter(page,'parts-list');
 	const inspection = () => page.evaluate(() => window.__stageVisualTest!.getInspection()!);
 	await expect.poll(async () => (await inspection()).ready).toBe(true);
-	await expect(page.locator('[data-inspection-item]')).toHaveCount(6);
+	const collapsed = await page.locator('[data-inspection-item]').count();
+	expect(collapsed).toBeGreaterThan(0);
 	expect((await inspection()).outlinePass).toBeUndefined();
 	const firstIds = await page.locator('[data-inspection-item]').evaluateAll(nodes => nodes.map(n => (n as HTMLElement).dataset.inspectionItem));
 	const target = (await inspection()).targets.find(t => t.pickable && !firstIds.includes(t.itemId) && t.x > 40 && t.x < 900 && t.y > 170 && t.y < 950)!;
@@ -82,18 +83,17 @@ test('inspection expands on a 3D selection, reveals repeated picks and releases 
 	await expect.poll(async () => (await inspection()).hoveredItemId).toBe(target.itemId);
 	await expect.poll(() => page.evaluate(({ x, y }) => (document.elementFromPoint(x, y) as HTMLElement)?.style.cursor, target)).toBe('pointer');
 	await expect(page.locator('[data-pointer-hint="rotate"]')).toHaveCount(0);
-	await expect(page.locator('[data-inspection-item]')).toHaveCount(6); // hover doesn't unfold or scroll
+	await expect(page.locator('[data-inspection-item]')).toHaveCount(collapsed); // hover doesn't unfold or scroll
 	await page.mouse.click(target.x,target.y);
 	await expect(page.getByRole('button',{name:'Show less',exact:true})).toBeVisible();
 	const row = page.locator(`[data-inspection-item="${target.itemId}"]`);
 	const visible = () => row.evaluate(node => { const r=node.getBoundingClientRect(), table=node.closest('.inspection-table')!; return r.top >= table.querySelector('thead')!.getBoundingClientRect().bottom && r.bottom <= table.querySelector('.actions')!.getBoundingClientRect().top; });
 	await expect.poll(visible).toBe(true);
-	// Let the document reveal finish before starting a separate scroll gesture.
-	await page.evaluate(() => window.__stageVisualTest!.settle(90));
-	await enter(page,'parts-list');
+	await page.mouse.click(target.x,target.y);
+	await expect.poll(async () => (await inspection()).selectedItemId).toBeUndefined();
 	await page.mouse.click(target.x,target.y); await expect.poll(visible).toBe(true);
 	await page.screenshot({ path: info.outputPath('inspection-outlines.png') });
-	await page.getByRole('button',{name:'Clear selection'}).click(); await page.mouse.move(10,200);
+	await row.getByRole('button').click(); await page.mouse.move(10,200);
 	await page.evaluate(() => window.__stageVisualTest!.settle(10));
 	const idle = (await inspection()).outlinePass!.captures;
 	await page.evaluate(() => window.__stageVisualTest!.settle(10));

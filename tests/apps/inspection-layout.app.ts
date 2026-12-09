@@ -12,42 +12,70 @@ async function open(page: Page, id = 'maxi') {
 	await page.goto(`/showcase/playground/brick-police-${id}/?stage-test=1`);
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 }
-for (const width of [390, 1440, 2754]) test(`expanded inventory stays in document flow with stable pose and sticky chrome at ${width}`, async ({ page }, info) => {
+for (const width of [390, 1440, 2754]) test(`inventory expands inside its bounded panel with stable document and pose at ${width}`, async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width, height: 1000 }); await open(page);
 	await enter(page, '#parts-list');
 	await expect(page.locator('#parts-list')).toHaveAttribute('data-active', 'true');
+	if (width === 2754) {
+		const heading = await page.locator('#parts-list h2').boundingBox();
+		const header = await page.locator('[data-spatial-detail-pane-header]').boundingBox();
+		expect(heading!.y).toBeGreaterThanOrEqual(header!.y + header!.height - 1);
+	}
 	const before = await pose(page);
-	const height = await page.locator('#parts-list').evaluate(node => node.getBoundingClientRect().height);
+	const previewCount = await page.locator('[data-inspection-item]').count();
+	expect(previewCount).toBeGreaterThan(0);
+	expect(previewCount).toBeLessThanOrEqual(width === 390 ? 3 : width === 2754 ? 20 : 12);
+	const dimensions = () => page.evaluate(() => ({
+		document: document.documentElement.scrollHeight,
+		section: document.querySelector('#parts-list')!.getBoundingClientRect().height,
+		list: document.querySelector('.table-space')!.getBoundingClientRect().height,
+		scroll: window.__stageVisualTest!.getDetailPose()!.scrollY
+	}));
+	const beforeSize = await dimensions();
+	const allButton = page.getByRole('button', { name: 'Show all', exact: true });
+	const buttonBox = await allButton.boundingBox();
+	const tableBox = await page.locator('.table-space').boundingBox();
+	expect(Math.abs(buttonBox!.x + buttonBox!.width / 2 - tableBox!.x - tableBox!.width / 2)).toBeLessThan(2);
+	expect(await page.locator('.table-space').evaluate(node => getComputedStyle(node).maskImage)).toContain('linear-gradient');
 	await page.getByRole('button', { name: 'Show all', exact: true }).click();
-	await expect(page.locator('[data-inspection-item]')).not.toHaveCount(6);
+	await expect.poll(() => page.locator('[data-inspection-item]').count()).toBeGreaterThan(previewCount);
 	await page.evaluate(() => window.__stageVisualTest!.settle(45));
 	const after = await pose(page);
 	for (let i=0; i<3; i++) {
 		expect(after.position[i]).toBeCloseTo(before.position[i], 4);
 		expect(after.target![i]).toBeCloseTo(before.target![i], 4);
 	}
-	expect(await page.locator('#parts-list').evaluate(node => node.getBoundingClientRect().height)).toBeGreaterThan(height + 500);
-	expect(await page.locator('.table-space').evaluate(node => ({ overflow: getComputedStyle(node).overflowY, top: node.scrollTop }))).toEqual({ overflow: 'visible', top: 0 });
-	await page.locator('[data-inspection-item]').nth(16).evaluate(node => scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + node.getBoundingClientRect().top - 250, behavior: 'instant' }));
+	const afterSize = await dimensions();
+	for (const key of ['document', 'section', 'list', 'scroll'] as const) expect(Math.abs(afterSize[key] - beforeSize[key])).toBeLessThan(2);
+	expect(await page.locator('.table-space').evaluate(node => ({ overflow: getComputedStyle(node).overflowY, overflows: node.scrollHeight > node.clientHeight }))).toEqual({ overflow: 'auto', overflows: true });
+	await page.locator('.table-space').evaluate(node => { node.scrollTop = node.scrollHeight / 2; });
 	await page.evaluate(() => window.__stageVisualTest!.settle(30));
 	await expect(page.locator('#parts-list')).toHaveAttribute('data-active', 'true');
 	const header = await page.locator('.inspection-table thead').boundingBox();
 	const actions = await page.locator('.inspection-table .actions').boundingBox();
-	expect(header!.y).toBeGreaterThan(50); expect(header!.y + header!.height).toBeLessThan(350);
-	expect(actions!.y).toBeGreaterThan(700); expect(actions!.y + actions!.height).toBeLessThanOrEqual(1000);
+	const scroller = await page.locator('.table-space').boundingBox();
+	expect(Math.abs(header!.y - scroller!.y)).toBeLessThan(2);
+	expect(actions!.y).toBeGreaterThanOrEqual(scroller!.y + scroller!.height - 1);
+	expect(actions!.y + actions!.height).toBeLessThanOrEqual(1000);
+	expect((await dimensions()).scroll).toBeCloseTo(beforeSize.scroll, 1);
 	if (width === 2754) {
 		const submenu = await page.locator('[data-spatial-detail-pane-submenu-shell]').boundingBox();
 		expect(actions!.y + actions!.height).toBeLessThan(submenu!.y);
 	}
-	await page.screenshot({ path: info.outputPath('expanded-sticky-inventory.png') });
+	await page.screenshot({ path: info.outputPath('expanded-bounded-inventory.png') });
 	await page.getByRole('button', { name: 'Show less', exact: true }).click();
-	await expect(page.locator('[data-inspection-item]')).toHaveCount(6);
+	await expect(page.locator('[data-inspection-item]')).toHaveCount(previewCount);
+	expect(await page.locator('.table-space').evaluate(node => node.scrollTop)).toBe(0);
 	await page.evaluate(() => window.__stageVisualTest!.settle(45));
 	await expect(page.locator('#parts-list')).toHaveAttribute('data-active', 'true');
 	await expect(page.getByRole('button', { name: 'Show all', exact: true })).toBeVisible();
 	const collapsed = await pose(page);
 	for (let i=0; i<3; i++) expect(collapsed.position[i]).toBeCloseTo(before.position[i], 4);
+	const firstRow = page.locator('[data-inspection-item] button').first();
+	await firstRow.click(); await expect(firstRow).toHaveAttribute('aria-pressed', 'true');
+	await firstRow.click(); await expect(firstRow).toHaveAttribute('aria-pressed', 'false');
+	await expect(page.getByRole('button', { name: 'Clear selection', exact: true })).toHaveCount(0);
 });
 
 for (const id of ['micro', 'medi', 'maxi']) test(`playground ${id} places assembly copy left of the model and controls`, async ({ page }, info) => {
