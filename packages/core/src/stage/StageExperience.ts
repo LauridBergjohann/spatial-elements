@@ -420,6 +420,7 @@ export class StageExperience {
 	private readonly touchMove = (event: TouchEvent) => this.interaction.handleTouchMove(event);
 	private readonly touchEnd = (event: TouchEvent) => this.interaction.handleTouchEnd(event);
 	private readonly detailClick = (event: MouseEvent) => this.interaction.handleClick(event);
+	private readonly detailDoubleClick = (event: MouseEvent) => this.interaction.handleDoubleClick(event);
 	private readonly wheel = (event: WheelEvent) => this.handleWheel(event);
 	private readonly scroll = (frame: StageScrollFrame) => this.handleScrollFrame(frame);
 	private readonly finishScroll = () => {
@@ -906,6 +907,7 @@ export class StageExperience {
 		document.addEventListener('visibilitychange', this.visibilityChange);
 		this.backgroundCanvas.addEventListener('pointerdown', this.pointerDown, { capture: true });
 		window.addEventListener('click', this.detailClick, true);
+		window.addEventListener('dblclick', this.detailDoubleClick, true);
 		window.addEventListener('touchstart', this.touchStart, { capture: true, passive: false });
 		window.addEventListener('touchmove', this.touchMove, { capture: true, passive: false });
 		window.addEventListener('touchend', this.touchEnd, true);
@@ -952,6 +954,7 @@ export class StageExperience {
 		});
 		window.removeEventListener('wheel', this.wheel, { capture: true });
 		window.removeEventListener('click', this.detailClick, true);
+		window.removeEventListener('dblclick', this.detailDoubleClick, true);
 		window.removeEventListener('touchstart', this.touchStart, true);
 		window.removeEventListener('touchmove', this.touchMove, true);
 		window.removeEventListener('touchend', this.touchEnd, true);

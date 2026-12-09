@@ -175,7 +175,13 @@ export class DetailInspection {
 		this.session?.hoverTarget(hit?.session === this.session ? hit.targetId : undefined);
 	}
 	select(hit: SpatialInspectionHit) {
-		if (hit.session !== this.session || !this.group.visible) return false;
+		if (hit.session !== this.session || !this.group.visible || !this.session.available) return false;
+		const item = this.session.index.owners.get(hit.targetId);
+		if (item && item === this.session.state.selectedItemId) {
+			this.session.selectItem(undefined);
+			this.requestRender();
+			return true;
+		}
 		const handled = this.session.selectTarget(hit.targetId);
 		if (handled) this.requestRender();
 		return handled;

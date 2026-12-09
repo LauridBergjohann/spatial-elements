@@ -629,7 +629,7 @@ test('touchcancel terminates navigation and an HTML single contact stays native'
 test('inspection clicks consume tap zoom, respect HTML occlusion, and never select after a model drag', () => {
  const {owner,ports}=detailFixture();
  const hit={targetId:'a',session:{}} as import('../spatial-element/spatialInspection.js').SpatialInspectionHit;
- ports.inspection={pick:vi.fn(()=>hit),hover:vi.fn(),select:vi.fn(()=>true)};
+ ports.inspection={active:()=>true,pick:vi.fn(()=>hit),hover:vi.fn(),select:vi.fn(()=>true)};
  const enlarged=vi.spyOn(owner,'toggleEnlargedView');
  const down={...pointer(1,'mouse'),button:0} as PointerEvent;
  const up={...down,type:'pointerup'} as PointerEvent;
@@ -644,7 +644,7 @@ test('inspection clicks consume tap zoom, respect HTML occlusion, and never sele
 test('the separate detail touch path selects only single taps, not multitouch, cancelled or scrolled contacts', () => {
  const {owner,ports}=detailFixture();
  const hit={targetId:'a',session:{}} as import('../spatial-element/spatialInspection.js').SpatialInspectionHit;
- ports.inspection={pick:vi.fn(()=>hit),hover:vi.fn(),select:vi.fn(()=>true)};
+ ports.inspection={active:()=>true,pick:vi.fn(()=>hit),hover:vi.fn(),select:vi.fn(()=>true)};
  const end=()=>({...touches([],'touchend'),changedTouches:[{identifier:1,clientX:50,clientY:50}]} as unknown as TouchEvent);
  owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchEnd(end());
  expect(ports.inspection.select).toHaveBeenCalledOnce();expect(owner.viewResetActive).toBe(false);
@@ -653,4 +653,79 @@ test('the separate detail touch path selects only single taps, not multitouch, c
  owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchEnd(touches([],'touchcancel'));
  owner.handleTouchStart(touches([[1,50,50]],'touchstart'));owner.handleTouchMove(touches([[1,70,50]]));owner.handleTouchEnd(end());
  expect(ports.inspection.select).toHaveBeenCalledOnce();owner.dispose();
+});
+
+function detailClick(f: ReturnType<typeof detailFixture>, detail = 1, x = 50) {
+	const down = { ...pointer(1, 'mouse'), clientX: x, button: 0, target: f.ports.canvas } as PointerEvent;
+	f.owner.handlePointerDown(down);
+	f.owner.handlePointerUp({ ...down, type: 'pointerup' } as PointerEvent);
+	const click = { ...down, type: 'click', detail, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as MouseEvent;
+	f.owner.handleClick(click);
+	return click;
+}
+
+test.each([false, true])('geometry clicks toggle once outside inspection, and only on double-click inside (inspection=%s)', inspection => {
+	const f = detailFixture();
+	f.ports.inspection = { active: () => inspection, pick: () => undefined, hover: vi.fn(), select: vi.fn() };
+	const toggle = vi.spyOn(f.owner, 'toggleEnlargedView').mockImplementation(() => {});
+	detailClick(f);
+	expect(toggle).toHaveBeenCalledTimes(inspection ? 0 : 1);
+	const second = detailClick(f, 2);
+	f.owner.handleDoubleClick({ ...second, type: 'dblclick' } as MouseEvent);
+	expect(toggle).toHaveBeenCalledOnce();
+	// An independent click sequence can zoom back out, using the same policy.
+	detailClick(f);
+	if (inspection) f.owner.handleDoubleClick({ ...detailClick(f, 2), type: 'dblclick' } as MouseEvent);
+	expect(toggle).toHaveBeenCalledTimes(2);
+	f.owner.dispose();
+});
+
+test('the second click leaves the first zoom animation running and an actual drag interrupts it', () => {
+	const f = detailFixture();
+	detailClick(f);
+	expect(f.owner.viewResetActive).toBe(true);
+	const down = { ...pointer(1, 'mouse'), button: 0, target: f.ports.canvas } as PointerEvent;
+	f.owner.handlePointerDown(down);
+	expect(f.owner.viewResetActive).toBe(true);
+	f.owner.handlePointerMove({ ...down, clientX: 70, type: 'pointermove' } as PointerEvent);
+	expect(f.owner.viewResetActive).toBe(false);
+	f.owner.dispose();
+});
+
+test('empty canvas, HTML clicks, dragging and cancelled clicks never become zoom gestures', () => {
+	const f = detailFixture();
+	const toggle = vi.spyOn(f.owner, 'toggleEnlargedView').mockImplementation(() => {});
+	detailClick(f, 1, 80);
+	f.owner.handleDoubleClick({ ...detailClick(f, 2, 80), type: 'dblclick' } as MouseEvent);
+	vi.mocked(f.owner.isPointerOccludedByHtml).mockReturnValue(true);
+	detailClick(f);
+	f.owner.handleDoubleClick({ ...detailClick(f, 2), type: 'dblclick' } as MouseEvent);
+	vi.mocked(f.owner.isPointerOccludedByHtml).mockReturnValue(false);
+	const down = { ...pointer(1, 'mouse'), button: 0, target: f.ports.canvas } as PointerEvent;
+	for (const cancel of [false, true]) {
+		f.owner.handlePointerDown(down);
+		if (!cancel) f.owner.handlePointerMove({ ...down, clientX: 70 } as PointerEvent);
+		f.owner.handlePointerUp({ ...down, type: cancel ? 'pointercancel' : 'pointerup' } as PointerEvent);
+		f.owner.handleClick({ ...down, detail: 1 } as unknown as MouseEvent);
+	}
+	expect(toggle).not.toHaveBeenCalled();
+	f.owner.dispose();
+});
+
+test.each([false, true])('touch double-tap zooms once without compatibility-click duplication (inspection=%s)', inspection => {
+	const f = detailFixture();
+	f.ports.inspection = { active: () => inspection, pick: () => undefined, hover: vi.fn(), select: vi.fn() };
+	const now = vi.spyOn(performance, 'now').mockReturnValue(100);
+	const toggle = vi.spyOn(f.owner, 'toggleEnlargedView').mockImplementation(() => {});
+	const tap = () => {
+		f.owner.handleTouchStart(touches([[1, 50, 50]], 'touchstart'));
+		f.owner.handleTouchEnd({ ...touches([], 'touchend'), changedTouches: [{ identifier: 1, clientX: 50, clientY: 50 }] } as unknown as TouchEvent);
+	};
+	tap(); expect(toggle).toHaveBeenCalledTimes(inspection ? 0 : 1);
+	now.mockReturnValue(250); tap(); expect(toggle).toHaveBeenCalledOnce();
+	const compatibility = { detail: 1, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as MouseEvent;
+	f.owner.handleClick(compatibility);
+	expect(compatibility.preventDefault).toHaveBeenCalledOnce();
+	expect(toggle).toHaveBeenCalledOnce();
+	f.owner.dispose();
 });

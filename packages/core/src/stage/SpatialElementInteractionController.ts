@@ -62,6 +62,11 @@ export class SpatialElementInteractionController {
 	private pinch?: { distance: number; zoom: boolean; pan: boolean };
 	private zoomAnchor?: { point: THREE.Vector3; client: THREE.Vector2; until: number };
 	private tap?: { id: number; x: number; y: number; time: number };
+	private pendingZoomClick?: { x: number; y: number; time: number };
+	private firstZoomClick?: { x: number; y: number; time: number; zoomed: boolean };
+	private doubleClickReady = false;
+	private touchTap?: { id: number; x: number; y: number; time: number; scrollY: number };
+	private previousTouchTap?: { x: number; y: number; time: number; scrollY: number; zoomed: boolean };
 	private zoomScroll?: { focus: number; scrollY: number; uiProgress: number };
 	private previousZoomFocus = 0;
 	private readonly trackpadGesture = new TrackpadGesture();
@@ -74,6 +79,7 @@ export class SpatialElementInteractionController {
 	get viewportCentering() { return this._viewportCentering; }
 	setFullscreen(fullscreen: boolean) {
 		this.touchInertia.stop();
+		this.clearTapSequence();
 		this.fullscreen = fullscreen;
 		this.cancelledWheelUntil = -Infinity;
 		this.wheelGesture.reset();
@@ -135,6 +141,7 @@ export class SpatialElementInteractionController {
 		this.lastWheelTime = this.cancelledWheelUntil = -Infinity;
 		this._viewportCentering = 0;
 		this.tap = undefined;
+		this.clearTapSequence();
 		this.wheelGesture.reset();
 		this.endPinch();
 		this.zoomScroll = undefined;
@@ -516,6 +523,7 @@ export class SpatialElementInteractionController {
 		if (this.tap?.id === event.pointerId && Math.hypot(event.clientX - this.tap.x, event.clientY - this.tap.y) >= 6) this.tap = undefined;
 		const start = this._interactionPointers.get(event.pointerId);
 		if (start && (event.clientX !== start.x || event.clientY !== start.y)) {
+			this._viewResetActive = false;
 			this.cancelledWheelUntil = -Infinity;
 			this.guidance.interact();
 			this.ports.onManualMovement?.(); this.needsOrbitReset = true;
@@ -544,6 +552,7 @@ export class SpatialElementInteractionController {
 	}
 	handlePointerDown(event: PointerEvent) {
 		if (event.pointerType === 'touch' && this.ports.readGeometry().detail) return;
+		this.pendingZoomClick = undefined;
 		if (this.ports.inspection) this.inspectionGesture.start(event.button === 0 && !this._interactionPointers.size ? this.pickInspection(event.clientX, event.clientY) : undefined,
 			event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY);
 		this.ports.inspection?.hover();
@@ -565,7 +574,6 @@ export class SpatialElementInteractionController {
 			this.clearWheelZoom();
 			this.clearZoomReset();
 			this.normalizeCameraFovForOrbitControls();
-			this._viewResetActive = false;
 		}
 		this._modelInteractionActive = this._interactionPointers.size > 0;
 		this.setModelHover(event.pointerType === 'mouse' && hit);
@@ -583,8 +591,8 @@ export class SpatialElementInteractionController {
 		const inspectionHit = this.ports.inspection && event.pointerType !== 'touch' && event.type === 'pointerup'
 			? this.inspectionGesture.finish(event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY) : undefined;
 		if (event.type === 'pointercancel') this.inspectionGesture.cancel();
-		const handled = inspectionHit && this.pickInspection(event.clientX, event.clientY)?.targetId === inspectionHit.targetId && this.ports.inspection?.select(inspectionHit);
-		const tap = handled ? undefined : this.tap;
+		if (inspectionHit && this.pickInspection(event.clientX, event.clientY)?.targetId === inspectionHit.targetId) this.ports.inspection?.select(inspectionHit);
+		const tap = this.tap;
 		this.tap = undefined;
 		this._interactionPointers.delete(event.pointerId);
 		this._modelInteractionActive = this._interactionPointers.size > 0;
@@ -599,7 +607,11 @@ export class SpatialElementInteractionController {
 		// The down event already picked the geometry. A moving/damped camera can
 		// move that surface away before release; that does not cancel a stationary tap.
 		if (tap?.id === event.pointerId && event.type === 'pointerup' && performance.now() - tap.time < 500 &&
-			Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 6) this.toggleEnlargedView();
+			Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 6) {
+			// Use the following native click's count to distinguish its second
+			// release from a separate single click, without delaying the first.
+			this.pendingZoomClick = { x: tap.x, y: tap.y, time: performance.now() };
+		}
 		this.requestRender();
 	}
 	handleTouchStart(event: TouchEvent) {
@@ -670,6 +682,7 @@ export class SpatialElementInteractionController {
 	}
 	handleTouchEnd(event: TouchEvent) {
 		if (this.ports.readGeometry().detail) {
+			if (event.type === 'touchcancel') this.previousTouchTap = undefined;
 			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model' && !this.reducedMotion?.matches) {
 				if (this.touchInertia.release(event.timeStamp || performance.now())) this.requestRender();
 			} else if (event.type === 'touchcancel' || !event.touches.length) this.touchInertia.stop();
@@ -680,7 +693,20 @@ export class SpatialElementInteractionController {
 					this.suppressTouchClickUntil = performance.now() + 800;
 					if (event.cancelable) event.preventDefault();
 				}
+				const tap = this.touchTap;
+				if (touch && tap && touch.identifier === tap.id && performance.now() - tap.time < 500 &&
+					Math.abs(window.scrollY - tap.scrollY) < 1 && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) < 6) {
+					const previous = this.previousTouchTap, now = performance.now();
+					const double = previous && now - previous.time < 350 && Math.abs(previous.scrollY - window.scrollY) < 1 &&
+						Math.hypot(previous.x - tap.x, previous.y - tap.y) < 24;
+					const zoom = double ? !previous.zoomed : !this.ports.inspection?.active?.();
+					if (zoom) this.toggleEnlargedView();
+					this.previousTouchTap = double ? undefined : { x: tap.x, y: tap.y, time: now, scrollY: window.scrollY, zoomed: zoom };
+					this.suppressTouchClickUntil = now + 800;
+					if (event.cancelable) event.preventDefault();
+				}
 			}
+			this.touchTap = undefined;
 			this.inspectionGesture.cancel();
 			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.nativeTouch = false; this.pendingTouchRelease = undefined; this.clearWheelZoom(); }
 			else this.beginDetailTouch(event, this.detailTouch?.owner === 'model');
@@ -696,7 +722,34 @@ export class SpatialElementInteractionController {
 	handleClick(event: MouseEvent) {
 		if (event.detail !== 0 && performance.now() < this.suppressTouchClickUntil) {
 			event.preventDefault(); event.stopImmediatePropagation();
+			return;
 		}
+		const tap = this.pendingZoomClick;
+		this.pendingZoomClick = undefined;
+		const valid = Boolean(tap && performance.now() - tap.time < 500 && event.button === 0 &&
+			this.canInteract && event.target === this.backgroundCanvas && !this.isPointerOccludedByHtml(event.clientX, event.clientY));
+		if (event.detail === 2) { this.doubleClickReady = valid; return; }
+		this.doubleClickReady = false;
+		if (!valid || event.detail !== 1) { this.firstZoomClick = undefined; return; }
+		const zoomed = !this.ports.inspection?.active?.();
+		this.firstZoomClick = { x: event.clientX, y: event.clientY, time: performance.now(), zoomed };
+		if (zoomed) this.toggleEnlargedView();
+	}
+	handleDoubleClick(event: MouseEvent) {
+		const first = this.firstZoomClick;
+		this.firstZoomClick = undefined;
+		const valid = this.doubleClickReady && first && performance.now() - first.time < 1500 &&
+			Math.hypot(event.clientX - first.x, event.clientY - first.y) < 24 &&
+			this.canInteract && event.target === this.backgroundCanvas && !this.isPointerOccludedByHtml(event.clientX, event.clientY);
+		this.doubleClickReady = false;
+		if (!valid) return;
+		event.preventDefault();
+		if (!first.zoomed) this.toggleEnlargedView();
+	}
+	private clearTapSequence() {
+		this.tap = undefined;
+		this.pendingZoomClick = this.firstZoomClick = this.touchTap = this.previousTouchTap = undefined;
+		this.doubleClickReady = false;
 	}
 	private touchSample(event: TouchEvent) {
 		const touches = Array.from(event.touches).sort((a, b) => a.identifier - b.identifier);
@@ -721,6 +774,10 @@ export class SpatialElementInteractionController {
 		const target = document.elementFromPoint(sample.x, sample.y);
 		const ui = isStageUiTarget(target) || this.isPointerOccludedByHtml(sample.x, sample.y);
 		const owner = multiple || releasing ? 'model' : ui ? 'ui' : this.hitTestModel(sample.x, sample.y, target, true) ? 'model' : 'scroll';
+		if (!multiple && !releasing && !this.detailTouch && owner === 'model' && !this.fullscreen) {
+			this.touchTap = { id: event.touches[0].identifier, x: sample.x, y: sample.y, time: performance.now(), scrollY: window.scrollY };
+		} else this.touchTap = undefined;
+		if (multiple || owner !== 'model') this.previousTouchTap = undefined;
 		this.detailTouch = { ...sample, owner };
 		if (this.needsOrbitReset) { this.recreateOrbitControls(); this.needsOrbitReset = false; }
 		this.clearWheelZoom(); this.clearZoomReset(); this.preview.clear();
@@ -739,6 +796,9 @@ export class SpatialElementInteractionController {
 		event.stopImmediatePropagation();
 		const dx = sample.x - previous.x, dy = sample.y - previous.y;
 		this.detailTouch = { ...sample, owner: previous.owner };
+		if (this.touchTap && Math.hypot(sample.x - this.touchTap.x, sample.y - this.touchTap.y) >= 6) {
+			this.touchTap = this.previousTouchTap = undefined;
+		}
 		const multiple = event.touches.length >= 2;
 		if (!dx && !dy && (!multiple || sample.spread === previous.spread)) return;
 		if (this.pendingTouchRelease !== undefined) {
@@ -800,6 +860,7 @@ export class SpatialElementInteractionController {
 	}
 	handleWheel(event: WheelEvent) {
 		this.inspectionGesture.cancel();
+		this.clearTapSequence();
 		if (!this._controls || !this.canInteract || (event.deltaY === 0 && event.deltaX === 0)) return;
 		this.touchInertia.stop();
 		const now = performance.now();
@@ -1187,6 +1248,7 @@ export class SpatialElementInteractionController {
 	}
 	handlePointerLeave() {
 		this.touchInertia.stop();
+		this.clearTapSequence();
 		this.setInspectionHover(false); this.nativeTouch = false;
 		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
 		this.detailTouch = undefined;

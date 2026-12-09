@@ -17,6 +17,22 @@ const definition: SpatialInspectionDefinition = {
 	items: [{ id: 'pair', targetIds: ['b', 'a'] }],
 	targets: ['b', 'a'].map((id) => ({ id, region: { center: [0, 0, 0.7], size: [0.3, 0.3, 0.1] } }))
 };
+test('selecting another surface of the same selected part deselects it without another list reveal', () => {
+	const session = new SpatialInspectionSession(definition);
+	const requestRender = vi.fn(), inspector = new DetailInspection(requestRender), model = new Group();
+	inspector.update(session, model, [model], 'one', new Matrix4());
+	expect(inspector.select({ session, targetId: 'a' })).toBe(true);
+	expect(session.state.selectedItemId).toBe('pair');
+	const revision = session.state.modelSelectionRevision;
+	expect(inspector.select({ session, targetId: 'b' })).toBe(true);
+	expect(session.state.selectedItemId).toBeUndefined();
+	expect(session.state.modelSelectionRevision).toBe(revision);
+	expect(inspector.select({ session, targetId: 'a' })).toBe(true);
+	expect(session.state.selectedItemId).toBe('pair');
+	expect(session.state.modelSelectionRevision).toBe(revision + 1);
+	expect(requestRender).toHaveBeenCalledTimes(3);
+	inspector.dispose();
+});
 test('nearest visible regions are deterministic, product-occluded from behind, and follow the common frame through LOD replacement', () => {
 	const s = new SpatialInspectionSession(definition),
 		inspector = new DetailInspection(() => {}),
