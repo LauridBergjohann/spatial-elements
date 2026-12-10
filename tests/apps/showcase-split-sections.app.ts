@@ -70,7 +70,6 @@ test('3XL keeps a compact document with square embedded surfaces', async ({ page
 	const root = page.locator('[data-spatial-element-root]');
 	const focus = () => root.evaluate(node => parseFloat((node as HTMLElement).style.getPropertyValue('--spatial-split-focus-y')));
 	await expect.poll(focus).toBeGreaterThan(182);
-	const initialFocus = await focus();
 	const gap = await page.evaluate(() => document.getElementById('product')!.getBoundingClientRect().top - document.querySelector('[data-spatial-summary-aside]')!.getBoundingClientRect().bottom);
 	expect(Math.abs(gap)).toBeLessThan(24);
 	for (const selector of ['#product > .ps-section-surface', '[data-spatial-split-section]', '.spatial-split-content']) {
@@ -80,8 +79,24 @@ test('3XL keeps a compact document with square embedded surfaces', async ({ page
 		expect(corners.length).toBeGreaterThan(0);
 		for (const corner of corners.flat()) expect(corner).toBe('0px');
 	}
+	const readingCentre = await page.evaluate(() => {
+		const top = parseFloat(getComputedStyle(document.querySelector('[data-spatial-detail-pane-body]')!).paddingTop);
+		const bottom = innerHeight - parseFloat(getComputedStyle(document.querySelector('.spatial-element-pane-cover-bottom')!).height);
+		return (top + bottom) / 2;
+	});
+	// Do not compare against the initial sample: layout can already place the
+	// focus at its reading-centre cap. Exercise resize invalidation from a
+	// deliberately short introduction, then verify the cap for long content.
+	await page.locator('#product').evaluate(node => {
+		node.style.height = '0px';
+		node.style.minHeight = '0px';
+		node.style.overflow = 'hidden';
+	});
+	await expect.poll(focus).toBeLessThan(readingCentre - 1);
 	await page.locator('#product').evaluate(node => node.style.minHeight = '1400px');
-	await expect.poll(focus).toBeGreaterThan(initialFocus);
+	await expect.poll(focus).toBeCloseTo(readingCentre, 1);
+	await page.locator('#product').evaluate(node => node.style.minHeight = '1800px');
+	await expect.poll(focus).toBeCloseTo(readingCentre, 1);
 	await page.setViewportSize({ width: 1440, height: 1000 });
 	await expect(page.locator('#' + ids[0])).toHaveAttribute('data-composition', 'flow');
 	await expect.poll(() => root.evaluate(node => (node as HTMLElement).style.getPropertyValue('--spatial-split-focus-y'))).toBe('');
