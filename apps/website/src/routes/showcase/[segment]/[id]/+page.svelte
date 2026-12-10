@@ -1,10 +1,12 @@
 <script lang="ts">
-	import { SpatialElementPage, Section } from '@spatial-elements/sveltekit';
+	import { SpatialElementPage, Section, SpatialFeatureSection } from '@spatial-elements/sveltekit';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import Play from '@lucide/svelte/icons/play';
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
 	import ShowcaseOrder from '#lib/showcase/ShowcaseOrder.svelte';
 	import { useShowcaseOrders } from '#lib/showcase/showcaseOrders.svelte.ts';
+	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
+	import { zyklopSplitSections } from '#lib/showcase/zyklopSplitSections.ts';
 	const orders = useShowcaseOrders();
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
@@ -20,13 +22,20 @@
 	<Section
 		section={{
 			id: 'product',
-			title: 'About the product',
-			headline: data.product.title,
+			title: data.element.id === 'zyklop-speed' ? 'Features' : 'About the product',
+			headline: data.element.id === 'zyklop-speed' ? 'Features' : data.product.title,
 			background: { color: 'standard', size: 'standard' }
 		}}
 	>
 		<div class="prose">
 			<p>{data.product.description}</p>
+			{#if data.inspection}
+				<p>
+					<a href={'#' + data.inspection.anchor}>
+						Explore {data.inspection.title.toLowerCase()} in 3D
+					</a>
+				</p>
+			{/if}
 			<p>
 				<a class="manufacturer-link" href={data.product.sourceUrl}>
 					Product information from {data.product.manufacturer.name}<ArrowUpRight size={16} />
@@ -35,28 +44,64 @@
 		</div>
 	</Section>
 
-	<Section
-		section={{
-			id: 'explore',
-			title: 'Explore the details',
-			headline: 'Take a closer look',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
-		<div class="prose">
-			<p>
-				This sample product story connects the interactive view with ordinary page content. Try
-				rotating the model, selecting a photograph and returning to the 3D view.
-			</p>
-			<ul>
-				{#each data.product.features as feature}<li>{feature}</li>{/each}
-			</ul>
-			<p>
-				Use the section menu to move between this introduction, the available media and the
-				demonstration notes. The model and its controls remain part of the same page.
-			</p>
-		</div>
-	</Section>
+	{#if data.element.id === 'zyklop-speed'}
+		{#each zyklopSplitSections as feature, index (feature.id)}
+			<SpatialFeatureSection
+				id={feature.id}
+				title={feature.title}
+				headingLevel={3}
+				view={feature.view}
+				callout={feature.callout}
+				contentSide={index % 2 === 0 ? 'right' : 'left'}
+			>
+				<div class="zyklop-feature">
+					<div>
+						<h3>{feature.title}</h3>
+						<p>{feature.description}</p>
+					</div>
+					<picture>
+						{#if feature.image.endsWith('.avif')}<source
+								media="(prefers-reduced-motion: reduce)"
+								srcset={feature.image.replace('.avif', '-still.webp')}
+							/>{/if}
+						<img
+							src={feature.image}
+							width={feature.width}
+							height={feature.height}
+							alt={feature.title + ' - Zyklop Speed in action'}
+							loading="lazy"
+							decoding="async"
+						/>
+					</picture>
+				</div>
+			</SpatialFeatureSection>
+		{/each}
+	{:else if data.inspection}
+		<ShowcaseInspection data={data.inspection} />
+	{:else}
+		<Section
+			section={{
+				id: 'explore',
+				title: 'Explore the details',
+				headline: 'Take a closer look',
+				background: { color: 'standard', size: 'standard' }
+			}}
+		>
+			<div class="prose">
+				<p>
+					This sample product story connects the interactive view with ordinary page content. Try
+					rotating the model, selecting a photograph and returning to the 3D view.
+				</p>
+				<ul>
+					{#each data.product.features as feature}<li>{feature}</li>{/each}
+				</ul>
+				<p>
+					Use the section menu to move between this introduction, the available media and the
+					demonstration notes. The model and its controls remain part of the same page.
+				</p>
+			</div>
+		</Section>
+	{/if}
 
 	{#if data.product.photos.length}
 		<Section
@@ -123,7 +168,7 @@
 	<Section
 		section={{
 			id: 'demo-notice',
-			title: 'About this demonstration',
+			title: 'About',
 			headline: 'A demonstration, not a shop',
 			background: { color: 'standard', size: 'standard' }
 		}}
@@ -153,6 +198,31 @@
 </SpatialElementPage>
 
 <style>
+	.zyklop-feature {
+		display: grid;
+		gap: 20px;
+		min-width: 0;
+	}
+	.zyklop-feature h3 {
+		margin: 0 0 16px;
+	}
+	.zyklop-feature p {
+		line-height: 1.65;
+		margin: 0;
+	}
+	.zyklop-feature img {
+		width: 100%;
+		max-height: 350px;
+		object-fit: contain;
+		border-radius: var(--ps-radius, 12px);
+	}
+	@container ps-content (min-width: 880px) {
+		:global([data-composition='split']) .zyklop-feature {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			align-items: center;
+		}
+	}
+
 	.manufacturer-link,
 	.video-link span {
 		display: inline-flex;

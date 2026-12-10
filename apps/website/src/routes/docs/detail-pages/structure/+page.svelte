@@ -116,4 +116,30 @@
 			</p>
 		</div>
 	</Section>
+	<Section
+		section={{
+			id: 'split-sections',
+			title: 'Spatial detail sections',
+			headline: 'Connect your model to the story',
+			background: { color: 'standard' }
+		}}
+	>
+		<div class="prose">
+			<p>
+				Use <code>SpatialFeatureSection</code> for explanations and optional connector lines,
+				<code>SpatialAssemblySection</code>
+				for cumulative building steps, and <code>SpatialInspectionSection</code> for selectable parts.
+			</p>
+			<p>
+				<a href="/docs/detail-pages/spatial-sections/">
+					Learn the three spatial section types, their data contracts and responsive behaviour.
+				</a>
+			</p>
+			<h3 id="assembly-sections">Assembly and inspection</h3>
+			<p>
+				The dedicated guide includes working component examples, sequence requirements, inspection
+				targets and selection state.
+			</p>
+		</div>
+	</Section>
 </WebsitePage>

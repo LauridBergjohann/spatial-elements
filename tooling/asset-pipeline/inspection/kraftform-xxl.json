@@ -1,0 +1,5474 @@
+{
+  "id": "kraftform-xxl",
+  "source": "wera kraftform xxl/kraftform-xxl.glb",
+  "sourceSha256": "583125d5d7993c239c476892145640e36e6b862f09826b91d20ef6471bc01000",
+  "frameRevision": "kraftform-xxl-source-frame-2",
+  "variant": "Kraftform XXL 2 — 05051011001",
+  "sourceUrl": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05051011001.pdf",
+  "note": "12 tools plus two racks. Source inscriptions and separate tool nodes identify XXL 2, not XXL. Manufacturer contents p.4.",
+  "rows": [
+    {
+      "id": "ph2",
+      "label": "Phillips screwdriver",
+      "detail": "PH 2 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:ph2"
+      ]
+    },
+    {
+      "id": "pz1",
+      "label": "Pozidriv screwdriver",
+      "detail": "PZ 1 × 80 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:pz1"
+      ]
+    },
+    {
+      "id": "pz2",
+      "label": "Pozidriv screwdriver",
+      "detail": "PZ 2 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:pz2"
+      ]
+    },
+    {
+      "id": "tx15",
+      "label": "TORX screwdriver",
+      "detail": "TX 15 × 80 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tx15"
+      ]
+    },
+    {
+      "id": "tx20",
+      "label": "TORX screwdriver",
+      "detail": "TX 20 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tx20"
+      ]
+    },
+    {
+      "id": "tx25",
+      "label": "TORX screwdriver",
+      "detail": "TX 25 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tx25"
+      ]
+    },
+    {
+      "id": "slot4",
+      "label": "Slotted screwdriver",
+      "detail": "0.8 × 4 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:slot4"
+      ]
+    },
+    {
+      "id": "chisel55",
+      "label": "Slotted chiseldriver",
+      "detail": "1 × 5.5 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:chisel55"
+      ]
+    },
+    {
+      "id": "chisel7",
+      "label": "Slotted chiseldriver",
+      "detail": "1.2 × 7 × 125 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:chisel7"
+      ]
+    },
+    {
+      "id": "vde25",
+      "label": "Insulated slotted screwdriver",
+      "detail": "0.4 × 2.5 × 80 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:vde25"
+      ]
+    },
+    {
+      "id": "vde35",
+      "label": "Insulated slotted screwdriver",
+      "detail": "0.6 × 3.5 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:vde35"
+      ]
+    },
+    {
+      "id": "tester",
+      "label": "Single-pole phase tester",
+      "detail": "247 · 0.5 × 3 × 70 mm",
+      "description": "Single-pole phase indicator supplied with this set.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tester"
+      ]
+    },
+    {
+      "id": "racks",
+      "label": "Screwdriver racks",
+      "detail": "190 × 50 mm",
+      "quantity": 2,
+      "targetIds": [
+        "kraftform-xxl:rack-1",
+        "kraftform-xxl:rack-2"
+      ],
+      "description": "Storage racks for the screwdriver set."
+    }
+  ],
+  "targets": [
+    {
+      "id": "kraftform-xxl:ph2",
+      "components": [
+        {
+          "node": "2_rot_green.001",
+          "primitive": 0,
+          "fingerprint": "2d2aa97ac808f6c3609a"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 0,
+          "fingerprint": "0b005271fa05a06603df"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 1,
+          "fingerprint": "c67df914717ad059cfd4"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 2,
+          "fingerprint": "521526ef99b6cfc34e39"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 3,
+          "fingerprint": "0274edc48fb072c38e27"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 4,
+          "fingerprint": "7e22c3bd80c35c867da2"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 5,
+          "fingerprint": "cd3b011c07c557c9035e"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 6,
+          "fingerprint": "d480b69ecf8aea2e5605"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 7,
+          "fingerprint": "4725639078f93e263b4e"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 8,
+          "fingerprint": "c192a358c33b55de56f2"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 9,
+          "fingerprint": "deebb03dbde1941d0367"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 10,
+          "fingerprint": "dece07e837d49ca78621"
+        },
+        {
+          "node": "2_rot_green.001",
+          "primitive": 10,
+          "fingerprint": "ee844a48d54320271328"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:pz1",
+      "components": [
+        {
+          "node": "1_green.001",
+          "primitive": 0,
+          "fingerprint": "71b8e2e2c0f894c357a4"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 0,
+          "fingerprint": "f27bfbaefe5e2a5b7051"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 1,
+          "fingerprint": "a1929af9b1901f50187f"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 1,
+          "fingerprint": "1e4708e06247d5923d6d"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 2,
+          "fingerprint": "31924890ae084c2defdd"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 3,
+          "fingerprint": "2cb17575152d42934482"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 4,
+          "fingerprint": "789c2a5310ee9a3a2a3c"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 5,
+          "fingerprint": "03dd43b52387b6397352"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 5,
+          "fingerprint": "c53500f9b0a1e25e7e66"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 6,
+          "fingerprint": "7cb0bf0c3a9ec0631f10"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 7,
+          "fingerprint": "2ceb748e91749fe48e84"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 8,
+          "fingerprint": "a2295127e0513a2ccd13"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 9,
+          "fingerprint": "9bc236c9411f7fba8d29"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 10,
+          "fingerprint": "2ac3ecec810f05b144bc"
+        },
+        {
+          "node": "1_green.001",
+          "primitive": 10,
+          "fingerprint": "81b57ba261cb4ce07c15"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:pz2",
+      "components": [
+        {
+          "node": "2_white_green.001",
+          "primitive": 0,
+          "fingerprint": "5ed1db75a3a8ca96cf7a"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 1,
+          "fingerprint": "5a1931d334fd135af86d"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 1,
+          "fingerprint": "eac6913b4460d4e6ffee"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 2,
+          "fingerprint": "dbcc0a0b308bbb7c9959"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 2,
+          "fingerprint": "e22e8732c60d30ec7383"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 3,
+          "fingerprint": "1326301f684b79d818f6"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 4,
+          "fingerprint": "8cc8012b191790b588f8"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 5,
+          "fingerprint": "0a2290b280edd55db9a5"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 6,
+          "fingerprint": "511f3bc05f5334041c35"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 6,
+          "fingerprint": "aefa582eb25670aeb475"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 7,
+          "fingerprint": "cd4e666765bf3e11e309"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 8,
+          "fingerprint": "37749533f99c0835298c"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 9,
+          "fingerprint": "a9254742cb97120273e5"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 10,
+          "fingerprint": "f1677b0fbf2950528efc"
+        },
+        {
+          "node": "2_white_green.001",
+          "primitive": 10,
+          "fingerprint": "fdeb85226a3cb24a17f7"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:tx15",
+      "components": [
+        {
+          "node": "15_green.001",
+          "primitive": 0,
+          "fingerprint": "2737171aa36be1942205"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 1,
+          "fingerprint": "460bd9efb36a92f355c9"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 2,
+          "fingerprint": "33d23507c91c2cde2f49"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 2,
+          "fingerprint": "d4268ea6e006f1b2c290"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 2,
+          "fingerprint": "8526c29574e5981eeed6"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 3,
+          "fingerprint": "b103c29ee9b3d9a40f65"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 4,
+          "fingerprint": "9aa52ad8e73fd9bed64b"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 5,
+          "fingerprint": "d6ae60e724a826cd0fc4"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 6,
+          "fingerprint": "1e7fc548592d0cd92802"
+        },
+        {
+          "node": "15_green.001",
+          "primitive": 7,
+          "fingerprint": "7f175f5cfd15816a1a94"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:tx20",
+      "components": [
+        {
+          "node": "20_green.001",
+          "primitive": 0,
+          "fingerprint": "5f38bef84d170edc69ec"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 0,
+          "fingerprint": "5b320910d70601972d6a"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 1,
+          "fingerprint": "d7031271f497a24a5cca"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 2,
+          "fingerprint": "4e2986ef0d55c53d4ebe"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 3,
+          "fingerprint": "a981ff9c1e19b4cf4248"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 4,
+          "fingerprint": "a507d4f26d3682e2f511"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 5,
+          "fingerprint": "d280931fc4acbd0a48fe"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 6,
+          "fingerprint": "baacf1fb5457fe4de708"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 7,
+          "fingerprint": "6197b027191b7ccec4a4"
+        },
+        {
+          "node": "20_green.001",
+          "primitive": 8,
+          "fingerprint": "ed3be80469cc131522ff"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:tx25",
+      "components": [
+        {
+          "node": "25_green.001",
+          "primitive": 0,
+          "fingerprint": "af497d6951b1aae2a631"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 1,
+          "fingerprint": "cf5de8f4b3b34dd9ff2c"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 2,
+          "fingerprint": "6a66063261983791cbce"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 2,
+          "fingerprint": "9770dd229633125b5d73"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 3,
+          "fingerprint": "d57f69d94740eb4fe870"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 4,
+          "fingerprint": "5c56de1569cfddd84e1a"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 5,
+          "fingerprint": "3246375a44ca8b7df7a0"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 6,
+          "fingerprint": "57e7f435b83407ce4a77"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 7,
+          "fingerprint": "21fb96814d5e5d8ea5b0"
+        },
+        {
+          "node": "25_green.001",
+          "primitive": 8,
+          "fingerprint": "ab4638b69d9dbc88340d"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:slot4",
+      "components": [
+        {
+          "node": "4_0_Green.001",
+          "primitive": 0,
+          "fingerprint": "f114b6b4615cdd587c31"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 0,
+          "fingerprint": "ea5e2f1c2e974bb96552"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 1,
+          "fingerprint": "c4aa65c026adbbd6a432"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 2,
+          "fingerprint": "3c47bbe5352500776f27"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 3,
+          "fingerprint": "ddd0051a1d4e395d08a1"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 4,
+          "fingerprint": "85509ed136234b5a5e21"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 5,
+          "fingerprint": "9a3a597d243dc9b550ab"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 6,
+          "fingerprint": "588602885633615053ed"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 7,
+          "fingerprint": "405ee557865dd1842c58"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 7,
+          "fingerprint": "fd680076f787d6481e6a"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 8,
+          "fingerprint": "e2597a2a62d555b8a725"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 9,
+          "fingerprint": "4306213245a6fe7ad2ef"
+        },
+        {
+          "node": "4_0_Green.001",
+          "primitive": 10,
+          "fingerprint": "be21af7c6d7132d6b22b"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:chisel55",
+      "components": [
+        {
+          "node": "yellow_small.001",
+          "primitive": 0,
+          "fingerprint": "6786477b486f2684f608"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 1,
+          "fingerprint": "9b5c9a6a461d7111c893"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 1,
+          "fingerprint": "151dc7d588575428fba6"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 1,
+          "fingerprint": "1b7aa0f39f75250da56a"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 2,
+          "fingerprint": "f57c9b77c5c452ced757"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 2,
+          "fingerprint": "64ebb7a1fedbbb61349e"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 3,
+          "fingerprint": "30e3685bd62ad1091b48"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 4,
+          "fingerprint": "e65664b4dc6c5742147f"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 5,
+          "fingerprint": "bd516f2b2366f2ef9cfa"
+        },
+        {
+          "node": "yellow_small.001",
+          "primitive": 6,
+          "fingerprint": "7c61c8875822c5960627"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:chisel7",
+      "components": [
+        {
+          "node": "yellow_big.001",
+          "primitive": 0,
+          "fingerprint": "ac60c4924905f5349555"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 0,
+          "fingerprint": "47788dfaf407a6382c41"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 0,
+          "fingerprint": "7d97dbd7f78495bfff32"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 1,
+          "fingerprint": "c1b1a50085177b910199"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 2,
+          "fingerprint": "afd52d12b0ba786ddfce"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 2,
+          "fingerprint": "671e5677344bffedc572"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 3,
+          "fingerprint": "70b1f6586eb25ffdd96c"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 4,
+          "fingerprint": "24718a4c6fcaeea4f304"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 5,
+          "fingerprint": "f36bdd069dc1d2234729"
+        },
+        {
+          "node": "yellow_big.001",
+          "primitive": 6,
+          "fingerprint": "1f4fb16274959a650c39"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:vde25",
+      "components": [
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 0,
+          "fingerprint": "b88184d8eaf6eb301ad1"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 1,
+          "fingerprint": "0c6d4ec2fa9cc0e22d7e"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 2,
+          "fingerprint": "7ec6b50c24202fe695ba"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 2,
+          "fingerprint": "04ca91eee549718b3d84"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 3,
+          "fingerprint": "bc0c93c15399fb05de73"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 4,
+          "fingerprint": "ade5882697db69a47891"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 5,
+          "fingerprint": "9c563b8256ef472a53e3"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 5,
+          "fingerprint": "beb4aab12596da6aedaf"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 6,
+          "fingerprint": "51cbad610bc6d209f0e6"
+        },
+        {
+          "node": "SF_10204_000_0000940_160i_.001",
+          "primitive": 7,
+          "fingerprint": "d0c96f2edf5fba4a480c"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:vde35",
+      "components": [
+        {
+          "node": "3_5_red.001",
+          "primitive": 0,
+          "fingerprint": "a153887819475a747cac"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 1,
+          "fingerprint": "014108d0d73a32a591bd"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 2,
+          "fingerprint": "7b1c4085ee2fbf9ffd8d"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 2,
+          "fingerprint": "4039a7c92f7baf6002e8"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 3,
+          "fingerprint": "ed6ecdefc1b2f3a4c1bc"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 4,
+          "fingerprint": "7fc2fab9df701ab14a63"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 5,
+          "fingerprint": "5a2eff7ecd382723c7ac"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 5,
+          "fingerprint": "cbc8af61eabc677f5764"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 6,
+          "fingerprint": "29311102b53b73373f92"
+        },
+        {
+          "node": "3_5_red.001",
+          "primitive": 7,
+          "fingerprint": "a5db92fdc5a54309e80e"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:tester",
+      "components": [
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "17ab965489bd5963243b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "63948b306b812db1ca35"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e8cc84c80d6716886abe"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c2a0dc2e1e5b70daad1e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "332d5388e606d0bffbcd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2582286b695e91d9e5d8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1c15563ac89ee0b2681c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bd5f84fa38643e9c2e45"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a31ad0ef7a3b2a09b46b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "406b778d3c1c0e6af08e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8dec5985634d6cc3b97a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8df24208b0a08e4c9272"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8bb16c627bfeafe99f44"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8fbccaa500c0999207f4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0351318a1ffb1aa13f4d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c931867183a1411f259f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c467b74d8e562edc66f3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7273ad004cf95507a5e1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "69e9ea914c1a9af355ee"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2fa4dbc7f1653da6919f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "887834ed9c6175aef8ac"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "94df91fdae514ba57fd0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4e2e91f133c61f88062c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "09bfb63c4064f58a4696"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "48889fc0f213e998f196"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c7f4ad7a2ff813f7d187"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a1a3344a23ea21a92c43"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a3e88ba06ed986cc3ed5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7d77b5c420c9f53f9401"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e22ae96d394b177776f0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3423b2c3cda6fee8c542"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "186900c6df0df94cd2c1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5f84ce86387b70e29b4a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "847afddd7e16dfa0b174"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8b1f0a3b96151d48a825"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2f8ffedbd5507a3cece6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8a03f706b4a1f45b8922"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9f2a261e1fb976c0bb7d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7e8b400e67090b972746"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b8c1c6268b862940c2f5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "123a93859eb14c8f66ba"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0e6a04fb4b7ee6c6d298"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "70e5ab127f85a4437915"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b8253f52a93946692bc5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "03abf8288d758bfae694"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3e5cefd6fb40c59d1884"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "20939a614567cb31b9d6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cc1a061c03fdec4824a6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f0b3398f6c3ba20e7146"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3c81524245d4aa463d14"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9667aa5259fb6adc3554"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bb681a0d5a1df46babb5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2d6866b6f338828c0dbc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c69b65688b0a4395ec6c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5cc50bd2dd2f424fb661"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "272adae63cdf32b27013"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "be0d9a7928d074d98299"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "07b1e82843148ccc5e70"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5d61cef192f10f4b1760"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "375fa500d05231a946e1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ca8585298ca202a3de4a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5ca2b684ad234e753e33"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d7d1b5c637024a0c2c56"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a3811e47697a949a7399"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ed91ef32ec237709283a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f459ed9eed799ae80723"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ab82c4fbe7eed7bb1476"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9565d5b2708ff6f71b85"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "46e0226ae1c28b3a0366"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "01f6219a81f62f615284"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e00cd27e98c123783536"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9285f07d28375cf83b3f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8b5ad9f95e8a2f7d5a95"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0374be3f0560829be6ee"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9bfd65cde47ad49483d7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5817769cc0357c5dea7c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ce84100fbcf1d48073fe"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b56a8e053330f2fb7be5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4ce76810aefb4cf845b5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "196420688f55bd017259"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "eddf48d2906de0b2e00d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "604c488d0bc13e0f8e21"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "822cfbe8dd2d6dee95e1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d73a0a1f8df308b7b8d5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a3a9f645e7038330fd2e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fccabc8347cef5ecf6d9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9c6125cda732ae442a29"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e594665ff60aa97bb51e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bbe8ae9f4c5fd893273a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "14432bfa2aa2c7258255"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a90313baf1909672d61b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e7307410bcc1baf18b21"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "348472643f7aa06db7d1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ea356b96baa4428e002b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "32a4842a46c70ac03af2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c44a821090f2ffb89d5b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9e04cf7f63f44d0bb1b1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7b5137eabd9aeb52f9f7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3de1dfbc887e72a7b6c8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ebbcab7a26c29934d9f0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fb6a743b5ef407dc03d4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "955631be8fa187ff6395"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e7ec1017fa84e327db78"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d0365bb22dbb561e50e0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5865350bd0a059008449"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "74156a6e19687adb10db"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "66f66a492df7bbf2dd23"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1e87c78ba39084cda145"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e05104c3317a5982c9a5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "982bc924053fc64d2e6f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bae27e8889faaca9ca97"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "23e506f377b5bedbbbfc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1874af92630168248dd2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d095dfa2fb4aa83a5646"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5bf28feeb633dcdef106"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bd1331406ab6e64e8be0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0d1112b19461777dd89c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "504e751b086441ed5ebe"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "19a7e7bdf23a7e7c8c75"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "45698a821057534e226d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e59448d6322dcd8b6bcc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "93792d6d9914506fd8d2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c6aa07d0f3bc57648c4e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fda76bdf2ad295cc7aab"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "63f2d147e3e8c461d9b8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "03d56e1f0aefa86f2d73"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6f8412deac1a6d0b0f55"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "114c08c36196c77cdcad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a4abe1a2ede62dc0e648"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "91a59b4d040cdbcb1bc7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "22edbb4a7f42d1a83b8c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "76a55fca5fe6c5537c0d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e9b35b67586123fc41e4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0cc6845e578f6a5437bf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2eb3df141b85858ec631"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8edd07d57e312eceab4e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2e9ed8142155c89fa7a3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "dfe98b4348c86276f436"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2e6970347e0eb2ef2d14"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0c0b350946b5a845dc7f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e446a02e40710a5457b2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ceb162c46ec08fa0c26e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8aa2213246ce83d7e51b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1abd6423ce4fa7af2644"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5cadd938e3125a5a9354"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "43d1591f0392668e3c24"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d0613bb2dcddbd01751d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8f4d6210a1713fec254a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "97ea2343caf364e26a7b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0f65fa34598ad97d92e3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b8becad9e11b46b06731"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9f90db89caa8761707fc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "26c697e1a312dfb709d7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "266804a7fcbae2052c75"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "da91573d82aafacf724e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9da2d860dc6436648503"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e759af27cc806aa3cf0c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c5fce7d5ad58761b2a66"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6e464cd4b8201b8ca8ac"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d1700e1a6ecb9304ac3a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f5acaefad87c1a6c7319"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "43383aa3732a0a9b58da"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "398eaef742412a7cf1e7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ec556ba6aa9275ec6912"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5cc72a6e102d1813aaed"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6b8619e7c7682247800b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "dad056173dc1e4567694"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "936fdfa60f55fb2df826"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a4e51e46cfb7c9e2e0c0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1a1caf321694f5bf078d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c6b89f876cae897df80e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e2a8e282a9eabfc8d6f3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "881a793efff8b50d738b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7f925486b078405e7c10"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "da3b857e7c444f631664"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1f39a2df576439184cff"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "964c754c3d7deacf42e0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c7b709a703c8173413b5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1802df59fabe4093ec5b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7011f5afcc919089218d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d8fd611cf670c55676db"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5a7690d7eec5527782aa"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ca352fcaaa7c1666037a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5a55e044dfaf8bbad955"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "aae77c9c4613c8d3fbad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e531ba6fad15e30a92fc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e03bc79f5d78a3dac6df"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0c99a4b3870910a57dd9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f16840d8f42f6958e6f8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6f7d16878665b441fbaf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b584e050d950116dcaef"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "711d01dc378956e9dd22"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c9e578e3967b43e290d7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1f7a7a01d4684fff5e7e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ca2cc133e511ef65a1eb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "52c5746885f52465b7df"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "22230d70cff03128d52a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "66f7ba5e4e33e54a572b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cfbbca2d822c48acb87e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e8ce98f04529dbe82e8b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f9bd63e9d98c11ac3a5e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7fbfad93f2d8b06b6ca9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2cafbdd5da4cbabc23c1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "25864687397675b0e405"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f64d62dee1d813726902"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b32238ffd09982607341"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "24454499d5fcb216f2c3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "196af13afe9305fa9c32"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c93da2168b68b6687fc4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "024791c34f0be1235667"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f056fd8986efc57d5fbf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7ced75bd27d6fae363e9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a0bdbe56162f5d1f0a42"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "25845d8a2d6987cf43b6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7025da502b05aef5670a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f2546d1f31574cbfb8cd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "97ffca38d18934172202"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "60790bd0a5c2e60976ab"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b9e85a0ef19a4921c932"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "60875a22b87d4676fb94"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "db67fdb18d5eff75bd55"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fed79f7afe5406a85de1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "248e8293c50c97276a3f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bbd0656c3e8b33a10fba"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "64e75f64522ae57d2bdb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d397205514545974744a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5566bef73f0d695c4362"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "30fbf21ff8abce58cbb8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3a63ed30261cdbe33d27"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5e46acd8d980e08ecbf1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0f6d64a8e64520e07b20"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "07dd18c5556ce9a35f36"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ebb735dd1ad78cdf7057"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8507070ab6696f0b6653"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d95827bd882559369394"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "501bcc770ffb57ece1e5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e936c6ebd58cb78bab9a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "390fae5a7818e9c3878c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "36e690d35025327aa8df"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "884396975e43bd95908d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "583456f43cbef4cabccf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "396538271e691891f0ad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "71ff0c7e5b9afe06997c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "453d412ae8e65d93cb00"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "007427b8fd177285a841"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bcd5adc8221196cf6871"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cfdfe6bcf6530562ccf8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e2d8b3a5bc48db2be5f5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "21ce2032f55816f5c8f8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "895ea968b3835e89af5e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9608c919964252af0927"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b882bb0a7f843b47c627"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "896808763c7b86ee8e81"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3c8a62d80c40cf9cc8c0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ecb90dc860132d8bf4cb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c40df4669f1638db0186"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c2d0a3886962440b8c31"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ce909ff3adac6e530360"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7443f83668b0d4b7bf1e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9cb7521ba533f63d2686"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d179984fcea316761259"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9916f91f0b5330a2f206"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "516489e5c948e8dc42bf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "58b26922101fa03cddad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "10c99d2ae18f498021c8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c00c60939bbc2e441efc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "886e87adfa20f9c6b9d7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "88fdd7ee3d4e488f0528"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "455ae5bbe8b9d6c0e77f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7b7674e3bde9fb58ef0d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "78e533038ea8a44f92e1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4255fc5271d318d152b7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e4e645586555bcc0cb06"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "46cd6023329d0183adff"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "355f21ff234d6397fc00"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9201a6c936579794f078"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "24aafce3b89f2a8eb5f3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2e78b08270f32be4abef"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "dd4e24f8db45004a8f75"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e66331aeb4de76d65107"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "85107174a0872fe0b7c4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "82c3e1e1156a067e1409"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "56ba6b92357b6d65601e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ad558441e62e0d50dee4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "84aac62b51d6afae4dc6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "13b5b6d8713c8ff7be61"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3620219c6639473e0d6b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6be4d8b4260dea24c392"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bb8473c51e73f1b9a313"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "67456d4719fe8d20a2cb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "841021788230594fe6bd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "84c095b4c2379bc896e9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1bfe7cbe6fcf540a8de3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c17b23397eb421cba4ef"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "017f1ae3041ce93c4799"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "974ca9faf73e4ace2081"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ae942afe231c39e55d9b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "59801eefa7af323c7906"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c2f8006853f5f06b0617"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f63dd3747c722bd403df"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "408af5b0a579143e206f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9eb5776f211ba494bb86"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "214082326e24f102646c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ba68c8c6a655da044c8e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8ba21db149d09c91b94e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "548df8463bb9deca87bf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bb2ec734f3774bfea403"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "be4f8c1f2a58f0ca6ed7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b4f407219a98ced63473"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "52157fe626512017854a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cb09a53c91ed69350169"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "41873856124e70d172db"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7a4bdba6e8b28f336e4c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d39fff20718221a20ce4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "521153fe1626861355af"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f5dd041e1b5ca938fda6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b399ba79d8c519e86a70"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3bb218c2cbe1d6b5f335"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "be3f2fef8433f91d5217"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d695c4dae98e8481df67"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "07d69f66f8d852376000"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3b4caf307a3d8b8ba987"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3ce1e8b320a4bebd0083"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1d4859b32b73baa1078d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "595284a1ae0b00bc397c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "815d2f1da0d928c56cd5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f0031062c38c3d7bfbcd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "19c9f122840bc848900b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7fac57089c016945e118"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7fc9b3043a60e9280fbe"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "34d0f87a54d269dc36a7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "563e4e89304172099f89"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "534e505b9466f0b8d85c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1507414674726f9c478c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "906709c37a02dce23b8d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "921efb43625ecf5e967a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1b6db99931b8e93f9be2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "67442b7a6d0dca5be945"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "29c9adbdb010b8a099ca"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "435aff3b71f7f26df6fa"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "88e59fa9ba7ceac1ebf6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b283f3f9668b6e32df3a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "449849e320be1fba87cc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a1a32a4e2271bf123dd7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d49c05ebd6d6f51e816a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "308eae91163ee1351a7a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b40b2ab40d1c64089082"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ded3c1df08ccf717d51b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6f6b60850f95f5c545a0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ccc2bbc520ead997c149"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a80f28bab5cd42b86fb2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f556750626d826a4c7a1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8e69c9902718ba39403c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "20e77d73b387f8254d32"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d17676671005c440da0c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2f46ed221ebe7260dfad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "17cc72bb2d696387d5da"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d8a30baa132d294bbdae"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bf9e365ebfa66151ff00"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "827f6bcc11f63dff5489"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "72ee56bae97ae16dd29f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3b5f4a72ea34e73e737d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3fde872060f4c9802fb7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f3ae92955fa06feaf82b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d7cb5fbb89cc2fdb494d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f0aacd1bdf3a0738fc30"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8a7f4afe7e72348b0615"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d3706d1e03f0a513d2e3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c0062390171144b424c2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2e39fef3e274229d5856"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e766e4ec81832d86bf6e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "72f63a4ef83e00690c91"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "21ad4548e1c785ef3460"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ffa7402950b981a66574"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "711cd6c6c82c5b5cafaf"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4dfd220d33c5593fae9a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1742653169caa42cee14"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "50e4f7bce17012318df7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e74b443e7c2a3d821d31"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "708cdd5c0536aeeabda5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "34353a630370ee395818"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f2c38e618fde498fc4aa"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "356f4cef2e367a584193"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "46b12804117048f5a1a2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1803462ecbf9816d390a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "07de66d8e696f527d5c1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "27e2ee922ac00b1d04ad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "77cf665ff8784ba454ec"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b54335b8d7322d969869"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "16dcd2ee2c6d58b5cf38"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9f563b6ac4c7556ff115"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c9f8916201977a67256b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "31c491fc93cdf442535d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "029eaac8cd7858ef3d2b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "482df921cdceb147ee49"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "da55b0d4aa4239d95410"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "01404b4af98d9a2b7b8f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "80c375bc022590d841de"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "286af952a031f6425b90"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "01f3336babf9aad26a72"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0603f4390332e46d6d47"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "53868b9da38945acd5c9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c64fc163e5cf9d1c4434"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "291b6d6d5cecd50a33ad"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ed144ff12696b11b39a7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "aee1cbf29423021051d1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "87dd4483c2cf7f53343d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cf97b963db70c93fd978"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "37c4d32ef715522b93b7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "757013732f34a16c82ec"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9cbfb1dd267a7dce6bdd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f2dbd62e2f477a81ebfc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6d32a879b0aba397ca23"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6be5a37d753db8e3a0dc"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a45e897c414c54db54be"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "66da18ce72822911234b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2b585e55440d1f182867"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cb8c28c0796be83f0c89"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "730a433abbfb40440ba8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "709311f3f42a29ced174"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4dfd6f5f6b0715f1ce3d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a2207d181ed3c4d5466c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e0c5c751f25833420738"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "87432338d6f1ae27e122"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "89122ecfc7cdcbbc776e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "193d300408f6465c6f34"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "16f45c5e97dcbcdc2d33"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "488a023875c85cd0335d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fac513e8319f24bdac32"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a9682a33781ba8eed0f7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e9b6bee32041868b3ab5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "743c3480df4fbe75fe5d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "96ac941aa4719cbae9f4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c7bde1366816dce76518"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9b290cb45c9e57fcc1e7"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "be77c39c01e722c18473"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0ddf49feb51395cb4b92"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f331be69b10af102434c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3c6f75acee0e3b3d2a69"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "de9385fb242f718a5467"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "339223f8d1ab608361a2"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "edc14abb7b640c8149ac"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8d53d063292726aeb9ed"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0343c7a2b0cfcef32836"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "83f2b63a5e02c34a9fec"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0d19de0d978f6c1495d3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8dd9f2b51f4fd9c3db6b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fa3e3d5a707214b079c5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7fa8b44b41c5740078f1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "62b0468c5c198292bb3e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7dfa659122c83dc1d708"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d12323985aefdfb76552"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7eb83f39bd3f688ce4b0"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a333568bf5244c3a286e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0c009542a47757d2f49c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5eab6f57d6e94d589223"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "38ea105d27b4dc56cf85"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6236d6124badfd1c730c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3745b48a1743c3bfcc8e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ec1dd5c5c29ef55acf04"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "53847fe2d3231c28f5eb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9f27e13f3ae9abd0a754"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "631c1c85914ec628e2d3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "05279d6375ef3e7c7d49"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e89f684b5f54829e84a9"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6619e8a2e2aef1a5655f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "98f3604fb9810bfaf86e"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8dfb7816d8360e388607"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6055ee2a620b4ca73c5a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e1e8635d148ef5ee6755"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "66e36826ad54addb1dde"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "82b870ef73745bf78411"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f8d52e160166d80ce10c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "82322cfe9f4564f8445d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f28359cbeb0fda7af10b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "7e2e4e2594241ac1e461"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a4ff41e12400adc50afd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b56f990a603e86987730"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c5f055c1f0d49993044b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "65faeb54c72323ce8659"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "86c1aedeb98213eac7be"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "27a657f84bfbc68e3978"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "52d90b2167d8983f84ab"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d9280ce2a54a554da695"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3ad5879353a9638a6151"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bc3dae52b55eb3447190"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4fe2f6fcd5e22df70790"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c627f34d14071a21f164"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "dba64e8154228a63a7fb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "9cfb990c82ef33dc8b9b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "674be1608449eb8620ab"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2956a4b96385bba383eb"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5e892899736d6965a3e3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f36359f6930d0cce90ee"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1b7060508e71477f3155"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b8df76470fa0eb3bdf72"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "85e0612e59351cd2044f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1745d26ce3d5cdf6e45a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "33731560fd7306671071"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a8b0b78d7e3eedf7d505"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "5741c55ed6989a2434c8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c8615f36177879112f57"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4c2cd0329414ad8a5f52"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "df1cde5ccf9ce4df02e5"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bb0659b063a56df2c713"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "93f6ce2a702eede6de92"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3a7c31532e7181c83678"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "e33cdb3e9352b9a7b539"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "ce84fec5116c8cc75da1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "29e68acfbb13cebd62a3"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "950cf1eddad6d6c4b32f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "1da1fdd8128d8e9087a8"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "eedeb2e82fd691b3d694"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3c0ef6d3ea4517bab97c"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "662c51e608e488d0cf14"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f5040a7a804dc6bf1b4b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "013897686b962e2ec508"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "db3849b1e7dcf73deb86"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3a83205eb0d8390fb00b"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d202de3f48c40e821758"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "61cad520836852fb7e25"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "76957dd7c540ae219b9d"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "05be014160c40ab0d421"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "cde066813951acb3d5ea"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "72691e6ba842530d9045"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d808b391936fa437ad53"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "230f64b30f874753afa4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d945e06a4c65ca9104f1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "6af8d94201e954148117"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "f37a9415d4bfb5a1dd19"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "3d1bf1dbb4310d12b222"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "4986de4ba2751c0321c6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8bb9dddd30d5312b360a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d905f0fab404ffdfc486"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "751d5c9ca28aaa4d1787"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "90b6298a30e766c1904f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "10b489143fc92b860e85"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d7c809920ca38e07b4bd"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "85cb88c56e6d0e511242"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "360bd87db7bbe78b8aac"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d97da3d849fbcb87b714"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fa0726e936f682836638"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "bfa19b612f265e42f2ab"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "39e459eb9f0a5f00a2c6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "60e6eaf2d1d313b8f5c4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "73f940a61ac689fb752f"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "259091b8235369c24ab6"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "0ad04274784c439096ee"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d753de3d95c49b766fb1"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "8cd118e9a02e8489f831"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "c920eae398944c1fcb64"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "b2bf0df82b78e0401550"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "2232b56214e18dd8b5be"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "d20f7cc43414a0842547"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "90ced3d062f8e4e9ea83"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "fe56ff1c1b1107e70d7a"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "25c509c68061f257b6b4"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "dffe94b98fcf1feb7172"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "399f20f8bb305bfcdb70"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "07ead4a8285a81e48527"
+        },
+        {
+          "node": "SF_10204_000_0000941_coper.001",
+          "primitive": 0,
+          "fingerprint": "a487b63866bc621d6831"
+        },
+        {
+          "node": "SF_10204_000_0000941_Goldmetal.001",
+          "primitive": 0,
+          "fingerprint": "4e2f962ba1fcd04c105d"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "23e041a255055c180573"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "e7a1a183a0fe77573f1f"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "bc14904f7b00bbcc29e4"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "00cb3b1912a75f3093a4"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "c4863a6d312129603791"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "be47c7cf8f6ce261dac9"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "05e137fd96a98103418b"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "9acc203923fb35b5b6dd"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "a8c57f012d1de7592ccf"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "4996af822f045b382f50"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "38a6c50e7e693b229c20"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "4df509ac6fd19be99f78"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "692bf8cf669eb8af2a8f"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "e69779c82ba5db0e8ec9"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "6dc4b004c976943b6cae"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "6e67b25c1c03a7217b20"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "32459aa2f413dd5291a6"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "84169b955580c9e365a0"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "ea935db8ea1a7c5acb75"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "84a25f2b6eb8e4bb78e7"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "5e21c441649e0346e053"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "59d18189cce2fd51dbdd"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "69a9f2b705166e70c01a"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "c654ece93466af67fb33"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "a2c92d4e79b07c9c8ebb"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "5135ba5e73d94c3dc73d"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "6f3be7183193cbd5c21f"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "db6b4f5cdd3df86cf64e"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "80f8632f18ed62a592fa"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "467c16f070a52775edc8"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "8b2012137cadc6cc88df"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "c13a76de13f3e93d0198"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "125099235614df80578a"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "239906fd7e45350dc110"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "69e8467dc18227b2e867"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "29ad5fac853eae419ec2"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "98106089d2f433a9fa01"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "ef81785e573377bf7c06"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "1c171d320005cb8ca54b"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "988fb8117baeb8a68436"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "ceffddc26f4d5c21770c"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "25f4e1287e49f5566aed"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "57388abbf278d06c0ea4"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "e7b7f3226fd1e156bc79"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "ba3dd73f519d370194e5"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "17e2ebcd43ca4fc4bfe0"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "d522f471bb0428a5e652"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "8d126b1cbc9c5c22cc6d"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "b3cda9fddb951329bd4e"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "b25afa58deff433bcac7"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "1ab7d09663a1c2c293ef"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "95457a12380e3d4412b5"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "287ce889921b35b30a7c"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "6d4eda6811546e6504e1"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "cf060e674a458d5014b1"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "308ff9a23decf48feeb2"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "c99066ca0b2d7a2beff6"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "cdfd87da8b89ad716dc3"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "078a85038f6230f729c1"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "195e65462e338fdbb7f7"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "32b97a70b5499f75cde5"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "bee576fad8ba373eecd7"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "138e319d86c8e4c76a39"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "a39cee8c3ae9daa478f3"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "6dfdc4097ed0458894e1"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "51a939096b225a19a912"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "c59da944ab95887c772f"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "c27a0e7f716d4583c9cb"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 0,
+          "fingerprint": "ad678d39cdb5c7049997"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 1,
+          "fingerprint": "0d6a9d28fb6ecb79cd7e"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 1,
+          "fingerprint": "6474d20be118cf6eac0f"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 1,
+          "fingerprint": "b50d2c948d06f21a2d75"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 1,
+          "fingerprint": "85f2272a9cd565e8f16f"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 1,
+          "fingerprint": "edab08d7bd50b0a60cbb"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 2,
+          "fingerprint": "78b99b174e263217e329"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 2,
+          "fingerprint": "379f953b24762bdb3152"
+        },
+        {
+          "node": "SF_10204_000_0000941_Metal.001",
+          "primitive": 2,
+          "fingerprint": "541c7c7790a396ddd4ab"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.000",
+          "primitive": 0,
+          "fingerprint": "a00c4de44bc8c8ac51df"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "e2189d8d3fef294ff99c"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "01a80ddc3492ceef6160"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "1bee3eec7336c2478711"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "36848c903aa1a0fe1439"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "10e980c66787aa83c058"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "6d225c0ce6d3596a3f5f"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "2162c237a23133fdb3b8"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "2f583bd5c17f006a8fc1"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "07d9c17be07161290ea8"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "ec774f3adae5ec27c7d2"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "4bc2addc7e0da1c69f73"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "bb3993c02c23351dca06"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 0,
+          "fingerprint": "760e3b5b00501964dbcc"
+        },
+        {
+          "node": "SF_10204_000_0000941_plastic_.001",
+          "primitive": 1,
+          "fingerprint": "3f06b4b4c6368f661a0b"
+        },
+        {
+          "node": "SF_10204_000_0000941_resister.001",
+          "primitive": 0,
+          "fingerprint": "08b98c75288c9b25d761"
+        },
+        {
+          "node": "SF_10204_000_0000941_resister.001",
+          "primitive": 0,
+          "fingerprint": "f5cd342d19fcba874fc7"
+        },
+        {
+          "node": "SF_10204_000_0000941_resister.001",
+          "primitive": 0,
+          "fingerprint": "8ce4ca0ab0ba1f604861"
+        },
+        {
+          "node": "SF_10204_000_0000941_resister.001",
+          "primitive": 1,
+          "fingerprint": "1f08b236726f66638bcf"
+        },
+        {
+          "node": "SF_10204_000_0000941_resister.001",
+          "primitive": 2,
+          "fingerprint": "b1b712815d99dedb7bc4"
+        },
+        {
+          "node": "SF_10204_000_0000941_Spring.001",
+          "primitive": 0,
+          "fingerprint": "fbc89cadb7c6bb6fd68a"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:rack-1",
+      "components": [
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "2681670ffa0f2eed66bc"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "c64e9f44c888aa9d8f85"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d17c3ebddcb90252daaf"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "c26052aabc726e6561e9"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "4162a0b6eff6639964b2"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "e66a6e4fc0dbdd585acb"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "1db43ed366fafca56d55"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "4655109829442aee11ae"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9614ae497ad73ad4ba55"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9ca0ffb642b51dfe5ffa"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "88cb0609dc4dbe6434d2"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d7a10168062e552f15c5"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "82fdd9ea76d353c6f632"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "1658a0e3622444444df4"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d5838b034e8a2eea2574"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "654474e4929187821132"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "50ffcf538a93afbede0b"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b5e89ec2e2189f4ec30f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "31a30b2ce4d31f7802f7"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d31f05bc128ff55c1645"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "204013c2aa97ba508d0b"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "915e619a93117f4db956"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "63def724bf517d3d8e52"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d401349e5b857a072dc8"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "fd933529a0e9e998fa14"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "13c15d217f52553bbefe"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9ab675657d1fac92a740"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "5888fca4cfab058bd1f5"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "dfbd6d199b1224400cae"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "65becdc20fc23bfa0b73"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "af3e167929b814687d9e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "146814f05584476bd8f7"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "ebe853cf04cc805debdd"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d0def8b4ff69e2802651"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "0f54d0985415e5c9c4e2"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "ed203e66cffb1fda3dfb"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "42a2165f33e8f17f8c99"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "86eab8fdb74bd9fd5d84"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "cb8e8c2d5c465b0a886e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "45bf1a5db0e304c0562b"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d7b315f2a52435979e95"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "0d05fd4c9b32a2b64a38"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "6cc56a12ebd09952558e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "40ea731028d0296f0ef4"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "5125c8da4854a2c4f585"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9271a0cc9ace567c7803"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "1d8c928e3cea6f54dcd4"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "13f829bff45fbf9d2c2f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "438c69f7fb0a015b871d"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "3014624b0090b9100bfa"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "a53302483c6d4f4d5be5"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "c3c6a48a97bd9098964e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "016ad4879f659046d06e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "4b854dff95f7db91fa03"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d99b16423e41409353f7"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "ae3c5816c628fb755fe7"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "e9ec918dfa3b1221d8ec"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "4e9ef5a4aa12e2371fe7"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "24a7cbc07f803fdb5424"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "f954af8a95a2ea0edc4c"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "a2176cba172a85cb1618"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "4ae0b61a3bebd412b678"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "69b1f8ad73a3a123f41f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d145bbe6ce26feb2d737"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "56695a6b5cd29174ef9a"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "3531d2bf9f37caf2fd50"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "0258b5195605a7d107dc"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b944e0dbb2c52f00b893"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "c7bb9a26fe50fe8a3c8b"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "63571acbaed82394e94e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "60436d59b1835253c55c"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9b1814af8f279035eeba"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "8e6e6b3d2dd26e94cc84"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "bc7d36ce5d6be408cddc"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "fd18c69141dca0691689"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d725f7258bef51d9d429"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "1e6477220d0ca45449e2"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "7b88bfc60a6e84ee0f59"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "a90acb485d7db6de0342"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "10a2aa419a6637c1b853"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b5e7d7b83e314da578f1"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "4b3a5febc0d61fc80175"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "00a43e1c811449d27e8f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "403a7d97d3038ddb7490"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "6c312d9a126c55b29972"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d2a33233d3fc3dc05936"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "ca7f12267f4f37d8acef"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9fdcfe9da7f19996054e"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b729cde00819ea387dfc"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "f8bffd9e0fb56807b1bc"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "0d0f58faaff369e8de20"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "f8ae161d853cdc2e79b5"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "68f2ffe93a2c187cc47d"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "a8020f149848632aeedb"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "f1d14f27d6cf9e8b2ae7"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "7a44743e77bc48401f5a"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "a87ec64beae90898e76c"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "bf69dc30a6562125766c"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d564e05434da2bd06446"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "810688e5acf9ab301975"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "d7ff7b56eab44ea985da"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "7292f4ebffac5a93081d"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b9e03422b409c582bfc8"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "69f5634e96630011a7c2"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "66c3eed196a6688c9f2a"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "5c1082efe42f69982ee1"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "00e6289a99999de0f278"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "e3c323ed12e53b425360"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "0dad1eb2fc5dfad8ef1f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "ed0b0ad184fe3e2f94a0"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "8e8e0b431320230d4bb0"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "22bf45915ee92c487d96"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "094e77ea69f61deca3df"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "721d55c7249988364093"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b872b191b402d8848c3f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b8ea2f611913fd8ba426"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "3359a6eb07a27d49644d"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "7b562454d90962babf7f"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9800e2d823b11a6c4527"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "c3b48efc00b14604003c"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "a8daa4ee5a2a5a009d1c"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "22003ef3f27ab2a2d475"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "b90e1231fdf7e2267f29"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9fe091fb85424bf0b579"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "cfd404401d5fa6c5f300"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "825c07e8f2e15768436d"
+        },
+        {
+          "node": "Halterung_bearbeitet.002",
+          "primitive": 0,
+          "fingerprint": "9f9788470cc44b68bf76"
+        },
+        {
+          "node": "Streben.001",
+          "primitive": 0,
+          "fingerprint": "04d5ea464a8755e3170a"
+        },
+        {
+          "node": "Streben.001",
+          "primitive": 0,
+          "fingerprint": "e2df1b61fbf8cecfc48a"
+        },
+        {
+          "node": "Streben.001",
+          "primitive": 0,
+          "fingerprint": "74be8fda7cce83bffcb5"
+        },
+        {
+          "node": "Streben.001",
+          "primitive": 0,
+          "fingerprint": "ba7619f90f2fbaaa93d2"
+        },
+        {
+          "node": "Streben.001",
+          "primitive": 0,
+          "fingerprint": "da9ed2b13422fe622adc"
+        },
+        {
+          "node": "Streben.001",
+          "primitive": 0,
+          "fingerprint": "6af2f10dbe4044e35018"
+        }
+      ]
+    },
+    {
+      "id": "kraftform-xxl:rack-2",
+      "components": [
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "328dbf9eea27be29de2d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "fe5fa33ad56e35189de4"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f2c00935090e5597648c"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "23afc6ac7039a507988d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "407df0dc7bbe253941ae"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c46a4ba25cc0ba22266b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5855889fc4582cc3d476"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "80de30133a2dcf60ad1b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "aebc842be614d80fae49"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "e718aaadcfc41f69a02e"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "eb916015bc0207066869"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f36dda760b770231efb4"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "47919f57b34afab059df"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5f5a0d1591ca2e6c4bef"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "89f7f5c63783e4a73d4d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "9a30eecab9e2894273fe"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "22d9165f3c152f097d6e"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "dbb08915f97ff3a74295"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "3728df445d978abd8d33"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "99e1c4f2b3aff8490928"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5012cfa8df6211978c83"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "900e5430c882a2de7811"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "73a9da2266b3141d82f7"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "e0e022f73897a7763fd1"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "50ef2efea3183da3406b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "80070527b399d88dcbf4"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "3d837033d4a45397cdb3"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "505cf487f3f5842d4a86"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "9a31ea0f3a3c20662129"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "32c3b2cc8234b76dfbff"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "50a77014fd826e8ecea4"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c55a267e1470ede2edea"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f092f74fc739682da05b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "0fe49b0445c05fb30492"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "7aac48d5764f0cfe2e8a"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "57dab83f6eb88c7d6ae5"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "997bbe3f2a3d5448d797"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "a76e7d432feaed326b55"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "b0982dd531cf1e30ff08"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "e393966e3cee143a29a1"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "70d4fe131f520ce176ed"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "8d655e518eb231d0c744"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "12448fec17931306d9e8"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "3294a02e9852777d74e2"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "00a3bf75fd060fce8226"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "b2551417790bec368ef3"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "52ef8e2ef62490806746"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "1502c5eb41bdb6fb9153"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "7d76faa80867baa13546"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "2451c2f954be2128ac79"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f916e72579d7cb2658cc"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "0d24780287290d928c06"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c0ddd9836afbd3fd6c39"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "ce3a98cee7bde22b10cb"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "9a1cba957c5ed59053c0"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "6b18ff35930fc866b1ba"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "68dba01b223d42a14ba7"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "cf2e3e97999b9b0c22ec"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "2a151a7b24462bae37eb"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "37ad83afc8cfd16dcb78"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "bdcc95589c2c03fc97d3"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "a6e76b7a016188883f14"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "40cba042704262c001fb"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "fbf3c5771248ee8b91fe"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "820cf1b323d3936b533e"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "60bd0fb6c94aea0756db"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "add722be1acd630bd3a5"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "a041b5ef8fad0ce4de3b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "2e26e6470799066013f6"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f42f47e80254aadb9270"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "02ec4d9436e2b3888b52"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "0ff145c633e76898080b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5e266bc6c9e323484552"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "1beed400e6398c3efafa"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "51116c73323f45674d1e"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f186f3c6bbfe7c428b5a"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5364e3c777f045766330"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "da3530c7a8bdca956554"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "720d05d8d7333604266d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "fc5ebde7ee156a795567"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "1aa5f4e08dc9d01c6a7a"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "3b86fcd685aaafb98508"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "8a31980b2fb6df695c50"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "39526c674a2f80728ecd"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f99199d2ea4cc0ea6a79"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "8044d24092f27bb9de4f"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5ce6f61885380dddd076"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5b789a2d97c42627194d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5f08f4fc4dbb907f99b8"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "d87fd606c1870a4298ab"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "ab909b27ec3ed575a6da"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "ba8051757ca227cc825b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "6260f6e000ec7b1ea7dc"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "d13eabf5ea27268f7f1d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "28ce01782a9a1601853b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5c26c5faf410022d8afa"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "1cf5f298c4073f64017f"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "1f63e38c910e2e544acb"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "3432e8b3053ca49e25d6"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "eade02db1c4dfe9640a1"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c3ee216938e5f8c6a581"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "59e545b7072e1654ab6d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "18a6aba9359a2a2e1210"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "e48a1a55acac83a0dca0"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "4ab9ce56e97932372745"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "3c132b51cadbae2827af"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5fef66673224c5a542d2"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "5d31b6f27f16577f2f00"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "4f85477ae2df41a4c638"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "308e2c7b5d367b60c239"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "396a86994332ba6d270a"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c11d7f5712f9eaad70dc"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "7ecea31f011b4b7ac1e4"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "0625c3556a5ba9d86338"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "904eeed753ff2f303bfe"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "55ceae1ccf3aa28ff97c"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "1af5329507fdd951dda4"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "0b0a3eb70fedfc290155"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "74f108eacab8aad3b14d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "f5ff9078b896b88ffba1"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "49bc97c62ce06c50ca9b"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c16fdd1792caac7c7d9f"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "c76aca6718d99baba32d"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "52be6c41fc764c2855e1"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "84f8317dbc63f4d0ba7f"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "4266252471c88cf692ea"
+        },
+        {
+          "node": "Halterung_bearbeitet.003",
+          "primitive": 0,
+          "fingerprint": "4d5fc92e4c14983da02c"
+        },
+        {
+          "node": "Streben02.001",
+          "primitive": 0,
+          "fingerprint": "79fa00f15c6a79720d41"
+        },
+        {
+          "node": "Streben02.001",
+          "primitive": 0,
+          "fingerprint": "1c81642388bc6e671fa3"
+        },
+        {
+          "node": "Streben02.001",
+          "primitive": 0,
+          "fingerprint": "28bc5402853ff8054b78"
+        },
+        {
+          "node": "Streben02.001",
+          "primitive": 0,
+          "fingerprint": "8aae893996d793d65d76"
+        },
+        {
+          "node": "Streben02.001",
+          "primitive": 0,
+          "fingerprint": "331be989ca6c8653ce35"
+        },
+        {
+          "node": "Streben02.001",
+          "primitive": 0,
+          "fingerprint": "c644d00417410080753a"
+        }
+      ]
+    }
+  ]
+}

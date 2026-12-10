@@ -38,18 +38,18 @@ function fixture(request?: () => Promise<void>) {
 	return { owner, element, document, window, changed, focus };
 }
 
-test('missing API keeps fallback active; Escape restores styles, focus and scroll', () => {
+test('missing API keeps fallback active; Escape preserves document scroll and restores focus', () => {
 	const { owner, element, document, window, changed, focus } = fixture();
 	document.body.style.setProperty('overflow', 'auto', 'important');
 	owner.setFullscreen(true);
 	expect(element.attributes.has('data-stage-fullscreen')).toBe(true);
-	expect(document.documentElement.style.getPropertyValue('overflow')).toBe('hidden');
+	expect(document.documentElement.style.getPropertyValue('overflow')).toBe('');
 	window.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), { key: 'Escape' }));
 	expect(element.attributes.has('data-stage-fullscreen')).toBe(false);
 	expect(document.documentElement.style.getPropertyValue('overflow')).toBe('');
 	expect(document.body.style.getPropertyValue('overflow')).toBe('auto');
 	expect(document.body.style.getPropertyPriority('overflow')).toBe('important');
-	expect(window.scrollTo).toHaveBeenCalledWith({ left: 0, top: 175, behavior: 'instant' });
+	expect(window.scrollTo).not.toHaveBeenCalled();
 	expect(focus.focus).toHaveBeenCalledWith({ preventScroll: true });
 	expect(changed.mock.calls).toEqual([[true], [false]]);
 	owner.dispose();
@@ -68,7 +68,7 @@ test('denied native request retains the fallback and teardown restores the docum
 test('browser native exit synchronizes the selected view', async () => {
 	const { owner, element, document, changed } = fixture(async () => {});
 	owner.setFullscreen(true);
-	document.fullscreenElement = element;
+	document.fullscreenElement = document.documentElement;
 	document.dispatchEvent(new Event('fullscreenchange'));
 	await Promise.resolve();
 	document.fullscreenElement = null;
@@ -82,7 +82,7 @@ test('a native request finishing after teardown exits fullscreen without reactiv
 	const { owner, element, document, changed } = fixture(() => new Promise<void>((resolve) => { finish = resolve; }));
 	owner.setFullscreen(true);
 	owner.dispose();
-	document.fullscreenElement = element;
+	document.fullscreenElement = document.documentElement;
 	finish();
 	await Promise.resolve();
 	expect(document.exitFullscreen).toHaveBeenCalledOnce();

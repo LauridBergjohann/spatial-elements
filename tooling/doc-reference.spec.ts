@@ -21,8 +21,10 @@ test('documentation references are reproducible without package builds and with 
 		// Share installed dependencies, but deliberately do not copy workspace dist directories.
 		symlinkSync(join(root, 'node_modules'), join(fixture, 'node_modules'), 'junction');
 		const check = () => {
+			// This builds a fresh TypeScript program alongside the full worker pool.
+			// Test reproducibility, not a 30-second machine-speed budget.
 			const result = spawnSync(process.execPath, ['scripts/generate-doc-reference.mjs', '--check'], {
-				cwd: fixture, encoding: 'utf8', timeout: 30000
+				cwd: fixture, encoding: 'utf8', timeout: 120000
 			});
 			expect(result.status, `${result.error ?? ''}\n${result.stdout}\n${result.stderr}`).toBe(0);
 		};
@@ -42,4 +44,4 @@ test('documentation references are reproducible without package builds and with 
 		// This is only the unique fixture created above; rm does not follow its dependency junction.
 		rmSync(fixture, { recursive: true, force: true });
 	}
-}, 90000);
+}, 300000);

@@ -1,0 +1,777 @@
+{
+  "id": "kraftform-kompakt",
+  "title": "Set contents",
+  "anchor": "set-contents",
+  "view": {
+    "azimuth": 0,
+    "elevation": 75,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the Kraftform Kompakt W 1 maintenance components. Select a row or point to a tool.",
+  "rows": [
+    {
+      "id": "ratchet",
+      "label": "Zyklop Speed ratchet",
+      "detail": "8000 A · 1/4 inch",
+      "description": "Swivelling-head drive for sockets and adaptors.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:ratchet"
+      ]
+    },
+    {
+      "id": "vde-handle",
+      "label": "Insulated blade holder",
+      "detail": "817 VDE",
+      "description": "Handle for the interchangeable insulated blades.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:vde-handle"
+      ]
+    },
+    {
+      "id": "joker",
+      "label": "Joker double open-ended wrench",
+      "detail": "10 × 13 mm",
+      "description": "Two metric open ends in one tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:joker"
+      ]
+    },
+    {
+      "id": "extension",
+      "label": "Short extension",
+      "detail": "8794 SA · 75 mm",
+      "description": "Extends the reach of the ratchet.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:extension"
+      ]
+    },
+    {
+      "id": "adapter",
+      "label": "Square-to-hex adaptor",
+      "detail": "8784 A1",
+      "description": "Connects hex-shank bits to the ratchet square drive.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:adapter"
+      ]
+    },
+    {
+      "id": "gripper",
+      "label": "Screw gripper",
+      "detail": "1440",
+      "description": "Holds a screw on the driver while positioning it.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:gripper"
+      ]
+    },
+    {
+      "id": "tester",
+      "label": "Single-pole phase tester",
+      "detail": "247",
+      "description": "Single-pole phase indicator supplied with this set.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:tester"
+      ]
+    },
+    {
+      "id": "socket-5.5",
+      "label": "Zyklop socket",
+      "detail": "5.5 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-5.5"
+      ]
+    },
+    {
+      "id": "socket-6",
+      "label": "Zyklop socket",
+      "detail": "6 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-6"
+      ]
+    },
+    {
+      "id": "socket-7",
+      "label": "Zyklop socket",
+      "detail": "7 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-7"
+      ]
+    },
+    {
+      "id": "socket-8",
+      "label": "Zyklop socket",
+      "detail": "8 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-8"
+      ]
+    },
+    {
+      "id": "socket-10",
+      "label": "Zyklop socket",
+      "detail": "10 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-10"
+      ]
+    },
+    {
+      "id": "socket-11",
+      "label": "Zyklop socket",
+      "detail": "11 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-11"
+      ]
+    },
+    {
+      "id": "socket-12",
+      "label": "Zyklop socket",
+      "detail": "12 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-12"
+      ]
+    },
+    {
+      "id": "socket-13",
+      "label": "Zyklop socket",
+      "detail": "13 mm · 1/4 inch",
+      "description": "Removable drive for hex-head fasteners.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:socket-13"
+      ]
+    },
+    {
+      "id": "bit-holder",
+      "label": "Universal bit holder",
+      "detail": "893/4/1 K",
+      "description": "Holds interchangeable hex-shank screwdriver bits.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-holder"
+      ]
+    },
+    {
+      "id": "bit-hex-6",
+      "label": "Screwdriver bit",
+      "detail": "Hex 6 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-hex-6"
+      ]
+    },
+    {
+      "id": "bit-hex-5",
+      "label": "Screwdriver bit",
+      "detail": "Hex 5 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-hex-5"
+      ]
+    },
+    {
+      "id": "bit-hex-4",
+      "label": "Screwdriver bit",
+      "detail": "Hex 4 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-hex-4"
+      ]
+    },
+    {
+      "id": "bit-hex-3",
+      "label": "Screwdriver bit",
+      "detail": "Hex 3 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-hex-3"
+      ]
+    },
+    {
+      "id": "bit-tx-25",
+      "label": "Screwdriver bit",
+      "detail": "TX 25 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-tx-25"
+      ]
+    },
+    {
+      "id": "bit-pz-2",
+      "label": "Screwdriver bit",
+      "detail": "PZ 2 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-pz-2"
+      ]
+    },
+    {
+      "id": "bit-pz-1",
+      "label": "Screwdriver bit",
+      "detail": "PZ 1 · 25 mm",
+      "description": "Interchangeable drive tip for the specified screw profile.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:bit-pz-1"
+      ]
+    },
+    {
+      "id": "blade-slot25",
+      "label": "Insulated interchangeable blade",
+      "detail": "Slotted 0.4 × 2.5",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-slot25"
+      ]
+    },
+    {
+      "id": "blade-slot35",
+      "label": "Insulated interchangeable blade",
+      "detail": "Slotted 0.6 × 3.5",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-slot35"
+      ]
+    },
+    {
+      "id": "blade-slot4",
+      "label": "Insulated interchangeable blade",
+      "detail": "Slotted 0.8 × 4",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-slot4"
+      ]
+    },
+    {
+      "id": "blade-slot55",
+      "label": "Insulated interchangeable blade",
+      "detail": "Slotted 1 × 5.5",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-slot55"
+      ]
+    },
+    {
+      "id": "blade-pz1",
+      "label": "Insulated interchangeable blade",
+      "detail": "PZ 1",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-pz1"
+      ]
+    },
+    {
+      "id": "blade-pz2",
+      "label": "Insulated interchangeable blade",
+      "detail": "PZ 2",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-pz2"
+      ]
+    },
+    {
+      "id": "blade-tx10",
+      "label": "Insulated interchangeable blade",
+      "detail": "TX 10",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-tx10"
+      ]
+    },
+    {
+      "id": "blade-tx15",
+      "label": "Insulated interchangeable blade",
+      "detail": "TX 15",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-tx15"
+      ]
+    },
+    {
+      "id": "blade-tx20",
+      "label": "Insulated interchangeable blade",
+      "detail": "TX 20",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-tx20"
+      ]
+    },
+    {
+      "id": "blade-tx25",
+      "label": "Insulated interchangeable blade",
+      "detail": "TX 25",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-tx25"
+      ]
+    },
+    {
+      "id": "blade-ph1",
+      "label": "Insulated interchangeable blade",
+      "detail": "PH 1",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-ph1"
+      ]
+    },
+    {
+      "id": "blade-ph2",
+      "label": "Insulated interchangeable blade",
+      "detail": "PH 2",
+      "description": "Blade, insulation and printed marking are selected together.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:blade-ph2"
+      ]
+    },
+    {
+      "id": "case",
+      "label": "Textile storage case",
+      "detail": "With straps, pockets and bit rack",
+      "description": "Storage components stay separate from the tools.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt:case"
+      ]
+    },
+    {
+      "id": "strip",
+      "label": "Hook-and-loop strip",
+      "detail": "240 × 50 mm",
+      "quantity": 1,
+      "targetIds": [],
+      "coverage": "Documented accessory; no separate strip is present in the supplied model.",
+      "description": "Documented accessory; no separate strip is present in the supplied model."
+    }
+  ],
+  "definition": {
+    "frameRevision": "kraftform-kompakt-source-frame-2",
+    "geometry": {
+      "url": "/assets/inspection/kraftform-kompakt.bin",
+      "sha256": "cd741cdfed321c506bccc9229a60d65b43bc22bbb9e4376ee2a92a92e144b1f0"
+    },
+    "targets": [
+      {
+        "id": "kraftform-kompakt:ratchet",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:vde-handle",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:joker",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:extension",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:adapter",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:gripper",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:tester",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-5.5",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-6",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-7",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-8",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-10",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-11",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-12",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:socket-13",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-holder",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-hex-6",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-hex-5",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-hex-4",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-hex-3",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-tx-25",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-pz-2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:bit-pz-1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-slot25",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-slot35",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-slot4",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-slot55",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-pz1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-pz2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-tx10",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-tx15",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-tx20",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-tx25",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-ph1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:blade-ph2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt:case",
+        "surface": true
+      }
+    ],
+    "items": [
+      {
+        "id": "ratchet",
+        "targetIds": [
+          "kraftform-kompakt:ratchet"
+        ]
+      },
+      {
+        "id": "vde-handle",
+        "targetIds": [
+          "kraftform-kompakt:vde-handle"
+        ]
+      },
+      {
+        "id": "joker",
+        "targetIds": [
+          "kraftform-kompakt:joker"
+        ]
+      },
+      {
+        "id": "extension",
+        "targetIds": [
+          "kraftform-kompakt:extension"
+        ]
+      },
+      {
+        "id": "adapter",
+        "targetIds": [
+          "kraftform-kompakt:adapter"
+        ]
+      },
+      {
+        "id": "gripper",
+        "targetIds": [
+          "kraftform-kompakt:gripper"
+        ]
+      },
+      {
+        "id": "tester",
+        "targetIds": [
+          "kraftform-kompakt:tester"
+        ]
+      },
+      {
+        "id": "socket-5.5",
+        "targetIds": [
+          "kraftform-kompakt:socket-5.5"
+        ]
+      },
+      {
+        "id": "socket-6",
+        "targetIds": [
+          "kraftform-kompakt:socket-6"
+        ]
+      },
+      {
+        "id": "socket-7",
+        "targetIds": [
+          "kraftform-kompakt:socket-7"
+        ]
+      },
+      {
+        "id": "socket-8",
+        "targetIds": [
+          "kraftform-kompakt:socket-8"
+        ]
+      },
+      {
+        "id": "socket-10",
+        "targetIds": [
+          "kraftform-kompakt:socket-10"
+        ]
+      },
+      {
+        "id": "socket-11",
+        "targetIds": [
+          "kraftform-kompakt:socket-11"
+        ]
+      },
+      {
+        "id": "socket-12",
+        "targetIds": [
+          "kraftform-kompakt:socket-12"
+        ]
+      },
+      {
+        "id": "socket-13",
+        "targetIds": [
+          "kraftform-kompakt:socket-13"
+        ]
+      },
+      {
+        "id": "bit-holder",
+        "targetIds": [
+          "kraftform-kompakt:bit-holder"
+        ]
+      },
+      {
+        "id": "bit-hex-6",
+        "targetIds": [
+          "kraftform-kompakt:bit-hex-6"
+        ]
+      },
+      {
+        "id": "bit-hex-5",
+        "targetIds": [
+          "kraftform-kompakt:bit-hex-5"
+        ]
+      },
+      {
+        "id": "bit-hex-4",
+        "targetIds": [
+          "kraftform-kompakt:bit-hex-4"
+        ]
+      },
+      {
+        "id": "bit-hex-3",
+        "targetIds": [
+          "kraftform-kompakt:bit-hex-3"
+        ]
+      },
+      {
+        "id": "bit-tx-25",
+        "targetIds": [
+          "kraftform-kompakt:bit-tx-25"
+        ]
+      },
+      {
+        "id": "bit-pz-2",
+        "targetIds": [
+          "kraftform-kompakt:bit-pz-2"
+        ]
+      },
+      {
+        "id": "bit-pz-1",
+        "targetIds": [
+          "kraftform-kompakt:bit-pz-1"
+        ]
+      },
+      {
+        "id": "blade-slot25",
+        "targetIds": [
+          "kraftform-kompakt:blade-slot25"
+        ]
+      },
+      {
+        "id": "blade-slot35",
+        "targetIds": [
+          "kraftform-kompakt:blade-slot35"
+        ]
+      },
+      {
+        "id": "blade-slot4",
+        "targetIds": [
+          "kraftform-kompakt:blade-slot4"
+        ]
+      },
+      {
+        "id": "blade-slot55",
+        "targetIds": [
+          "kraftform-kompakt:blade-slot55"
+        ]
+      },
+      {
+        "id": "blade-pz1",
+        "targetIds": [
+          "kraftform-kompakt:blade-pz1"
+        ]
+      },
+      {
+        "id": "blade-pz2",
+        "targetIds": [
+          "kraftform-kompakt:blade-pz2"
+        ]
+      },
+      {
+        "id": "blade-tx10",
+        "targetIds": [
+          "kraftform-kompakt:blade-tx10"
+        ]
+      },
+      {
+        "id": "blade-tx15",
+        "targetIds": [
+          "kraftform-kompakt:blade-tx15"
+        ]
+      },
+      {
+        "id": "blade-tx20",
+        "targetIds": [
+          "kraftform-kompakt:blade-tx20"
+        ]
+      },
+      {
+        "id": "blade-tx25",
+        "targetIds": [
+          "kraftform-kompakt:blade-tx25"
+        ]
+      },
+      {
+        "id": "blade-ph1",
+        "targetIds": [
+          "kraftform-kompakt:blade-ph1"
+        ]
+      },
+      {
+        "id": "blade-ph2",
+        "targetIds": [
+          "kraftform-kompakt:blade-ph2"
+        ]
+      },
+      {
+        "id": "case",
+        "targetIds": [
+          "kraftform-kompakt:case"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "url": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05135926001.pdf",
+    "label": "Manufacturer set contents"
+  },
+  "provenance": {
+    "variant": "Kraftform Kompakt W 1 maintenance — model with KK 60 iS blades",
+    "note": "35 tools plus textile case. Profiles checked against source inscriptions. Current manufacturer sheet uses revised blade names/lengths; model retains earlier KK 60 iS markings. No exact blade article numbers or current lengths assigned.",
+    "source": "wera kraftform kompakt/kraftform-kompakt.glb",
+    "sourceSha256": "7ef0c6229ab725ad61ef1628c6ea9162470a1772ced104a18071dda206da2e3e",
+    "recipe": "tooling/asset-pipeline/inspection/kraftform-kompakt.json",
+    "lowSha256": "a322e40627a1ce2527f2bb0c5f2ffc4b8729b5a7194e720cbcb1d2feb116a9a9",
+    "highSha256": "96a7ebac643fd7258505809c5d1d0a26f0e575e93cdce44d34be3b11701af3e0",
+    "coverage": {
+      "sourceComponents": 2368,
+      "assignedComponents": 2368
+    },
+    "costs": {
+      "transferBytes": 1958845,
+      "vertices": 243224,
+      "triangles": 437393,
+      "decodedBytes": 8167404,
+      "idleDrawCalls": 0
+    }
+  }
+}

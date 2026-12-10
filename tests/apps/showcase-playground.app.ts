@@ -70,8 +70,8 @@ test('Brick Playground has three local models, detail metadata and an accessible
 		await page.getByRole('link', { name: model.title, exact: true }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(model.title);
 		await expect(page.locator('input[type=range]')).toBeDisabled();
-		await expect(page.locator('[data-building-controls] output')).toHaveText(
-			`${model.steps} / ${model.steps}`
+		await expect(page.getByRole('status', { name: `Step ${model.steps} of ${model.steps}` })).toHaveText(
+			`Step ${model.steps}/${model.steps}`
 		);
 		await expect(page.locator('.feature-list')).toContainText(`${model.bricks} bricks`);
 		await expect(page.locator(`img[src$="${model.id}-poster.webp"]`).first()).toBeVisible();

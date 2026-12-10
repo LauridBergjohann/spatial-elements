@@ -1,0 +1,206 @@
+{
+  "id": "kraftform-kompakt-20",
+  "title": "Set contents",
+  "anchor": "set-contents",
+  "view": {
+    "azimuth": 0,
+    "elevation": 20,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the Kraftform Kompakt 20 Tool Finder 1 with pouch components. Select a row or point to a tool.",
+  "rows": [
+    {
+      "id": "slot55",
+      "label": "Slotted bit",
+      "detail": "0.8 × 5.5 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:slot55"
+      ]
+    },
+    {
+      "id": "ph1",
+      "label": "Phillips bit",
+      "detail": "PH 1 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:ph1"
+      ]
+    },
+    {
+      "id": "ph2",
+      "label": "Phillips bit",
+      "detail": "PH 2 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:ph2"
+      ]
+    },
+    {
+      "id": "pz1",
+      "label": "Pozidriv bit",
+      "detail": "PZ 1 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:pz1"
+      ]
+    },
+    {
+      "id": "pz2",
+      "label": "Pozidriv bit",
+      "detail": "PZ 2 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:pz2"
+      ]
+    },
+    {
+      "id": "tx25",
+      "label": "TORX bit",
+      "detail": "TX 25 × 25 mm",
+      "description": "Bit with its colour-coded profile marking.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:tx25"
+      ]
+    },
+    {
+      "id": "holder",
+      "label": "Kraftform bit holder",
+      "detail": "Telescopic Rapidaptor blade and bit magazine",
+      "description": "The handle, magazine and telescopic blade form one holder assembly.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-kompakt-20:holder"
+      ]
+    },
+    {
+      "id": "pouch",
+      "label": "Storage pouch",
+      "detail": "Documented accessory",
+      "quantity": 1,
+      "targetIds": [],
+      "coverage": "Included in the documented set; not present in this 3D model.",
+      "description": "Included in the documented set; not present in this 3D model."
+    },
+    {
+      "id": "strip",
+      "label": "Hook-and-loop strip",
+      "detail": "70 × 50 mm",
+      "quantity": 1,
+      "targetIds": [],
+      "coverage": "Included in the documented set; not present in this 3D model.",
+      "description": "Included in the documented set; not present in this 3D model."
+    }
+  ],
+  "definition": {
+    "frameRevision": "kraftform-kompakt-20-source-frame-2",
+    "geometry": {
+      "url": "/assets/inspection/kraftform-kompakt-20.bin",
+      "sha256": "ff6079ab083f09ef4fbcb95c7818fe7424f0070a9b67563bf8d2b83dd88b38c7"
+    },
+    "targets": [
+      {
+        "id": "kraftform-kompakt-20:slot55",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt-20:ph1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt-20:ph2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt-20:pz1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt-20:pz2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt-20:tx25",
+        "surface": true
+      },
+      {
+        "id": "kraftform-kompakt-20:holder",
+        "surface": true
+      }
+    ],
+    "items": [
+      {
+        "id": "slot55",
+        "targetIds": [
+          "kraftform-kompakt-20:slot55"
+        ]
+      },
+      {
+        "id": "ph1",
+        "targetIds": [
+          "kraftform-kompakt-20:ph1"
+        ]
+      },
+      {
+        "id": "ph2",
+        "targetIds": [
+          "kraftform-kompakt-20:ph2"
+        ]
+      },
+      {
+        "id": "pz1",
+        "targetIds": [
+          "kraftform-kompakt-20:pz1"
+        ]
+      },
+      {
+        "id": "pz2",
+        "targetIds": [
+          "kraftform-kompakt-20:pz2"
+        ]
+      },
+      {
+        "id": "tx25",
+        "targetIds": [
+          "kraftform-kompakt-20:tx25"
+        ]
+      },
+      {
+        "id": "holder",
+        "targetIds": [
+          "kraftform-kompakt-20:holder"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "url": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05051016001.pdf",
+    "label": "Manufacturer set contents"
+  },
+  "provenance": {
+    "variant": "Kraftform Kompakt 20 Tool Finder 1 with pouch — 05051016001",
+    "note": "Seven tools represented. The documented pouch and hook-and-loop strip have no geometry. Source magazine is open; do not merge pockets into bit targets.",
+    "source": "wera kraftform kompakt 20/kraftform-kompakt-20.glb",
+    "sourceSha256": "00afb14ad659db40e308bebf2f0dff30a79d658ba9a495d9ebba5f72d0d98640",
+    "recipe": "tooling/asset-pipeline/inspection/kraftform-kompakt-20.json",
+    "lowSha256": "117bb6f3e1292fd4593b118a171a6c09f1616d47ffabc8f5a1899c23688c5f09",
+    "highSha256": "6717ca087d9e99c88db76af6112f0d6ab8d7fdc4715cade84ff1cb1946e3976d",
+    "coverage": {
+      "sourceComponents": 51,
+      "assignedComponents": 51
+    },
+    "costs": {
+      "transferBytes": 601092,
+      "vertices": 76477,
+      "triangles": 147966,
+      "decodedBytes": 2693316,
+      "idleDrawCalls": 0
+    }
+  }
+}

@@ -40,8 +40,8 @@
 		}}
 	>
 		<p>
-			Choose a car, rotate it to find your favourite angle, then use the building slider to explore
-			it one step at a time. Every model starts with a few bricks.
+			Choose a car, rotate it to find your favourite angle, then open its assembly instructions to
+			explore it one step at a time. Every model starts with a few bricks.
 		</p>
 		<p>
 			These original designs were created by Laurid Bergjohann. Model geometry uses the <a

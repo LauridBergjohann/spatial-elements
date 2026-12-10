@@ -42,7 +42,7 @@ test('model commands invalidate rendered captures and picking, preserve framing 
 	const minimap = { sourceRoot: root.clone(true), spatialElementRoot: root.clone(true), overlayCaptureDirty: false, panelCaptureDirty: false, overlayCaptureValid: true, panelCaptureValid: true };
 	sequence.sync([root, minimap.sourceRoot, minimap.spatialElementRoot]);
 	const fields = {
-		modelSequence: sequence, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0,minimap]]),
+		modelSequence: sequence, minimapFocus: 1, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0,minimap]]),
 		presentation: { invalidateSceneEndpoints: vi.fn() },
 		pipeline: { invalidateModelContent: vi.fn(), createModelOutline: vi.fn() },
 		collectModelPickTargets: vi.fn(), requestRender: vi.fn(), catalogHandoff: false
@@ -60,6 +60,59 @@ test('model commands invalidate rendered captures and picking, preserve framing 
 	Object.assign(stage, { catalogHandoff: true });
 	expect(stage.setModelSequenceStep('brick', 2)).toBe(false);
 	expect(stage.setModelSequenceStep('old-brick', 2)).toBe(false);
+});
+
+test('assembly activity and preview morph apply distinct states without mutating remembered selection', () => {
+	const root = new THREE.Group();
+	for (let step = 1; step <= 3; step++) { const node = new THREE.Group(); node.userData.spatialSequenceStep = step; root.add(node); }
+	const sequence = new ModelSequenceController(); sequence.configure('brick', { steps: 3 });
+	const minimap = { sourceRoot: root.clone(true), spatialElementRoot: root.clone(true), overlayCaptureDirty: false, panelCaptureDirty: false, overlayCaptureValid: true, panelCaptureValid: true };
+	let assembly: { id: string; selectedStep: number; progress: number } | undefined;
+	const fields = {
+		modelSequence: sequence, minimapFocus: 0, pageModelReady: true, model: root, assetInstance: { scene: root }, minimaps: new Map([[0, minimap]]),
+		readDetailSections: () => ({ assembly, assemblyPresentation: assembly }),
+		presentation: { invalidateSceneEndpoints: vi.fn() }, pipeline: { invalidateModelContent: vi.fn(), createModelOutline: vi.fn() },
+		collectModelPickTargets: vi.fn(), requestRender: vi.fn(), catalogHandoff: false
+	};
+	const stage = Object.create(StageExperience.prototype);
+	for (const [name, value] of Object.entries(fields)) Object.defineProperty(stage, name, { value, writable: true, configurable: true });
+	const check = (main: number, preview: number) => {
+		for (let frame = 0; frame < 60; frame++) stage.syncModelSequence(1 / 60);
+		for (const [model, step] of [[root, main], [minimap.sourceRoot, preview], [minimap.spatialElementRoot, preview]] as const)
+			expect(model.children.map(n => n.visible)).toEqual([1, 2, 3].map(n => n <= step));
+	};
+	check(3, 3);
+	assembly = { id: 'assembly', selectedStep: 1, progress: 1 }; check(1, 3);
+	assembly.selectedStep = 2; check(2, 3);
+	stage.minimapFocus = 1; check(2, 2);
+	assembly.selectedStep = 1; check(1, 1);
+	stage.minimapFocus = 0.5; check(1, 3);
+	stage.minimapFocus = 0.3; check(1, 3);
+	stage.minimapFocus = 0; check(1, 3);
+	stage.minimapFocus = 1; check(1, 1);
+	const remembered = assembly;
+	assembly = undefined; check(3, 3);
+	expect(remembered.selectedStep).toBe(1);
+	stage.minimapFocus = 0; assembly = remembered; check(1, 3);
+	const revision = fields.pipeline.createModelOutline.mock.calls.length;
+	check(1, 3);
+	expect(fields.pipeline.createModelOutline).toHaveBeenCalledTimes(revision);
+	// Same frame new preview instance is fully synchronized, including the blur source.
+	minimap.sourceRoot = root.clone(true); minimap.spatialElementRoot = root.clone(true);
+	check(1, 3);
+	expect(minimap.overlayCaptureValid).toBe(false); expect(minimap.panelCaptureValid).toBe(false);
+	// Zoom does not run a second, competing assembly timeline.
+	for (const progress of [0.2, 0.49, 0.5, 0.8]) {
+		assembly.progress = progress;
+		stage.panelUiFocus = 0; stage.minimapFocus = 0; for (let frame = 0; frame < 60; frame++) stage.syncModelSequence(1 / 60);
+		expect(sequence.transition(root)?.progress).toBe(progress);
+		stage.panelUiFocus = 0.5; for (let frame = 0; frame < 60; frame++) stage.syncModelSequence(1 / 60);
+		expect(sequence.transition(root)?.progress).toBe(progress);
+		stage.panelUiFocus = 1; stage.minimapFocus = 1;
+		check(3, 3);
+		expect(sequence.transition(root)?.progress).toBe(progress);
+		expect(sequence.transition(minimap.spatialElementRoot)?.progress).toBe(progress);
+	}
 });
 
 vi.mock('three/webgpu', async (original) => ({
@@ -123,7 +176,7 @@ test.each([false, true])('a list frame waits for backend initialization (force: 
 
 test('appearance updates restore element background defaults and preserve camera and lighting', () => {
 	vi.stubGlobal('window', { innerWidth: 100, innerHeight: 100, location: { search: '' } });
-	vi.stubGlobal('document', { hidden: false, createElement: () => ({ style: {} }) });
+	vi.stubGlobal('document', { hidden: false, createElement: () => ({ style: {} }), createElementNS: () => ({ style: {}, dataset: {}, setAttribute() {}, replaceChildren() {} }) });
 	vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
 	const experience = new StageExperience({} as HTMLElement);
 	const stage = experience as unknown as {
@@ -163,7 +216,7 @@ test.each(['wheel', 'spacemouse'] as const)(
 	'%s bursts immediately before rendering do not shorten the animation frame delta',
 	(input) => {
 		vi.stubGlobal('window', { innerWidth: 100, innerHeight: 100, location: { search: '' } });
-		vi.stubGlobal('document', { hidden: false, createElement: () => ({ style: {} }) });
+		vi.stubGlobal('document', { hidden: false, createElement: () => ({ style: {} }), createElementNS: () => ({ style: {}, dataset: {}, setAttribute() {}, replaceChildren() {} }) });
 		vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
 		const now = vi.spyOn(performance, 'now').mockReturnValue(0);
 		const experience = new StageExperience({} as HTMLElement);

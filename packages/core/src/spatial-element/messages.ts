@@ -50,7 +50,7 @@ export const defaultSpatialMessages: Readonly<{
 		zoom: 'Zoom',
 		pan: 'Pan',
 		mouseRotate: 'Drag with the left mouse button',
-		mouseZoom: 'Use the scroll wheel',
+		mouseZoom: 'Ctrl / Command + scroll wheel, or pinch on a trackpad to zoom',
 		mousePan: 'Drag with the right mouse button',
 		mouseNavigationHint: 'Alternatively, use a {spacemouse} to navigate.',
 		spaceMousePermission: 'To use your SpaceMouse, allow this website to access the local 3Dconnexion driver. Select OK to try again and allow access when your browser asks.',

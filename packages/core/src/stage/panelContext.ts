@@ -65,6 +65,8 @@ export interface StagePanelRegistration {
 	/** Runs synchronously before the native panel surface is measured and drawn. */
 	updateNativeLayout?(): void;
 	getVisible?(): boolean;
+	/** Transient presentation alpha, read per frame without rebuilding a material. */
+	getPresentationOpacity?(): number;
 	/** Selection is read without rebuilding the minimap model. */
 	getMinimapSelected?(): boolean;
 	getMinimapOptions(): StagePanelMinimapOptions | undefined;
@@ -87,6 +89,8 @@ export interface StageViewportRegistration {
 }
 
 export interface StageContext {
+	refreshDetailSections?(): void;
+	registerDetailSections?(read: () => import('../spatial-element/spatialSplitSection.js').DetailSectionFrame | undefined): () => void;
 	/** Reactive, detail-only model state. Unavailable during SSR or model preparation. */
 	getModelSequence?(key: string): import('./ModelSequenceController.js').SpatialModelSequenceState | undefined;
 	setModelSequenceStep?(key: string, step: number): boolean;

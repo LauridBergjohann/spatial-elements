@@ -1,3 +1,4 @@
+import { zyklopSplitSections } from './zyklopSplitSections';
 import assets from './geometry-assets.json';
 import presentations from './presentation.json';
 import { geometryFromLodPair, type SpatialElementLodPair } from '@spatial-elements/core';
@@ -21,7 +22,14 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 		title: product.title,
 		pageTitle: product.title + ' | Spatial Elements',
 		eyebrow: product.productNumber ?? product.manufacturer.name + ' \u00b7 Demonstration',
-		features: product.features.map((label) => ({ label, marker: '•' })),
+		features:
+			product.id === 'zyklop-speed'
+				? zyklopSplitSections.map(({ title, id }) => ({
+						label: title,
+						href: '#' + id,
+						marker: '•'
+					}))
+				: product.features.map((label) => ({ label, marker: '•' })),
 		hdr: showcaseHdr,
 		geometry: geometryFromLodPair(asset.pair as unknown as SpatialElementLodPair),
 		fallbackImage: `/assets/showcase/${product.id}/${product.id}-poster.webp`,

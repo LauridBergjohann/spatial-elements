@@ -45,7 +45,7 @@ interface SpatialListSource {
 	id: string;
 	eyebrow?: string;
 	title: string;
-	features?: readonly { label: string; marker?: string }[];
+	features?: readonly import('./types.js').SpatialElementFeature[];
 	action?: SpatialElementData['action'];
 	minimap?: SpatialElementData['minimap'];
 }

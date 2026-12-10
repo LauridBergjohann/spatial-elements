@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Group } from 'three';
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
+import { prepareMinimapModel, disposeMinimapModelMaterials } from './minimap/MinimapModel.js';
 import {
 	ModelSequenceController,
 	restoreModelSequenceVisibility
@@ -15,6 +16,62 @@ function model(steps = 3) {
 	return root;
 }
 describe('instance model sequences', () => {
+	it('renders endpoints without changing materials and restores visibility after a failed draw', () => {
+		const root = model(), material = new MeshBasicMaterial({ opacity: 0.8, transparent: true });
+		const geometry = new BoxGeometry();
+		for (const part of root.children) part.add(new Mesh(geometry, material));
+		root.children[2].visible = false;
+		const sequence = new ModelSequenceController(); sequence.configure('brick', { steps: 3 });
+		const sync = (blend: number) => sequence.sync([{ root, step: 1, blend }]);
+		for (const progress of [0, 0.25, 0.75, 0.5]) {
+			sync(progress);
+			expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+			for (const part of root.children) expect((part.children[0] as Mesh).material).toBe(material);
+			expect(material.opacity).toBe(0.8);
+		}
+		expect(sequence.transition(root)).toEqual({ progress: 0.5 });
+		expect(() => sequence.withEndpoint([root], false, () => {
+			expect(root.children.map(n => n.visible)).toEqual([true, false, false]);
+			sequence.withEndpoint([root], true, () => expect(root.children.map(n => n.visible)).toEqual([true, true, false]));
+			expect(root.children[1].visible).toBe(false);
+			throw new Error('render failed');
+		})).toThrow('render failed');
+		expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+		sync(1); expect(sequence.transition(root)).toBeUndefined();
+		expect(root.children.map(n => n.visible)).toEqual([true, false, false]);
+		const preview = root.clone(true); restoreModelSequenceVisibility(preview);
+		expect(preview.children.map(n => n.visible)).toEqual([true, true, false]);
+		const materials = prepareMinimapModel(preview);
+		sequence.sync([{ root, step: 1, blend: 1 }, { root: preview, step: 1, blend: 0.5 }]);
+		materials.forEach(state => state.setOpacity(0.5));
+		expect((preview.children[1].children[0] as Mesh<BoxGeometry, MeshBasicMaterial>).material.opacity).toBeCloseTo(0.4);
+		sequence.reset();
+		expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+		expect(material.opacity).toBe(0.8);
+		disposeMinimapModelMaterials(preview); geometry.dispose(); material.dispose();
+	});
+	it('binds distinct main/preview states, tracks revisions and synchronizes late clones before rendering', () => {
+		const source = model(), main = source.clone(true), preview = source.clone(true), blur = source.clone(true);
+		source.children[2].visible = main.children[2].visible = preview.children[2].visible = blur.children[2].visible = false;
+		const sequence = new ModelSequenceController();
+		sequence.configure('brick', { steps: 3 });
+		sequence.applyStep(1); // retained before availability
+		const roots = (step: number) => [main, { root: preview, step }, { root: blur, step }];
+		sequence.sync(roots(3));
+		expect(main.children.map(n => n.visible)).toEqual([true, false, false]);
+		for (const root of [preview, blur, source]) expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+		sequence.sync(roots(1));
+		expect([...sequence.changedRoots]).toEqual([preview, blur]);
+		expect(sequence.sync(roots(1))).toBe(false);
+		const late = main.clone(true);
+		restoreModelSequenceVisibility(late);
+		expect(late.children.map(n => n.visible)).toEqual([true, true, false]);
+		sequence.sync([...roots(1), late]);
+		expect(late.children.map(n => n.visible)).toEqual([true, false, false]);
+		sequence.applyStep(3); sequence.sync(roots(3));
+		expect(sequence.changedRoots.has(late)).toBe(true); // released instance restored explicitly
+		for (const root of [main, preview, blur, late]) expect(root.children.map(n => n.visible)).toEqual([true, true, false]);
+	});
 	it('keeps Low, late High and minimaps in the same step without changing the source or its frame', () => {
 		const source = model(),
 			low = source.clone(true),

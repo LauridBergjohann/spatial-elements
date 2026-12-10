@@ -1,11 +1,16 @@
 <script lang="ts">
 	import { getContext, onMount, setContext } from 'svelte';
+	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitRegistration, type DetailSectionFrame } from '@spatial-elements/core/spatial-element/spatialSplitSection';
+	import type { StageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
 	import ShoppingCart from '@lucide/svelte/icons/shopping-cart';
 	import { SpatialElementPaneController } from '@spatial-elements/core/spatial-element/SpatialElementPaneController';
 	import { SpatialElementHeaderFields } from '@spatial-elements/core/spatial-element/SpatialElementHeaderFields';
 	import './headerFields.css';
 	import { resolveActiveDetailSection } from '@spatial-elements/core/spatial-element/activeDetailSection';
-	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
+	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation, detailNavigationParentId, type DetailNavigationFrame } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
+	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
+	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
+	import { resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
 		type CatalogEndpointRegistry
@@ -49,7 +54,7 @@
 		headerDetails?: Snippet;
 		/** Shared header action icon. Use the same snippet as the summary actionIcon. */
 		actionIcon?: Snippet;
-		/** Detail sections; Section components automatically populate the tab navigation. */
+		/** Detail sections; sections with headingLevel 2 populate the tab navigation. */
 		children?: Snippet;
 	}
 	let { spatialElement: element, children, headerDetails, actionIcon }: Props = $props();
@@ -64,6 +69,13 @@
 		mediaSelection?.elementId === spatialElement.id && media.id === mediaSelection.mediaId) ?? spatialElement.media[0]);
 	function selectMedia(media: SpatialElementMediaItem) {
 		mediaSelection = { elementId: spatialElement.id, mediaId: media.id };
+		// Photo/video mode suspends the stage's story callbacks. Release its
+		// display ownership now, without waiting for another scroll event.
+		if (media.kind !== 'minimap') {
+			contentPresentation = assemblyPresentation = undefined;
+			activeSpatialId = activeAssemblyId = activeInspectionId = undefined;
+			if (navigationFrame) activeSectionId = navigationPresentation.update(navigationFrame).activeId;
+		}
 	}
 	$effect(() => { if (mediaSelection?.elementId !== element?.id) mediaSelection = undefined; });
 	// During route teardown Kit can clear the outgoing page's data before unmount.
@@ -73,6 +85,9 @@
 	const stageContext = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	let sections = $state<SpatialElementSectionNavigationItem[]>([]);
 	let activeSectionId = $state<string | undefined>(SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
+	let activeSpatialId = $state<string>();
+	let activeAssemblyId = $state<string>();
+	let activeInspectionId = $state<string>();
 	let mainElement: HTMLElement;
 	let tabList = $state<HTMLElement>();
 	let splitPane = $state(false);
@@ -82,17 +97,64 @@
 		? `#${brand.panelTheme.tint.toString(16).padStart(6, '0')}`
 		: typeof brand.panelTheme.tint === 'object' ? brand.panelTheme.tint.getStyle()
 			: brand.panelTheme.tint ?? '#ffffff');
+	const spatialSections = new Set<() => SpatialSplitRegistration>();
+	let detailFrame: DetailSectionFrame | undefined;
+	let contentPresentation = $state<DetailSectionFrame['contentPresentation']>();
+	let assemblyPresentation = $state<DetailSectionFrame['assemblyPresentation']>();
+	let sectionGeometry: { id: string; top: number; bottom: number; contentTop: number; contentBottom: number }[] | undefined;
+	const modelGeometry = new Map<string, { left: number; top: number; width: number; height: number }>();
+	let scrollIntent = 0;
+	let lastNativeScrollY = 0;
+	setContext(SPATIAL_SPLIT_CONTEXT, {
+		register(read: () => SpatialSplitRegistration) {
+			spatialSections.add(read); scheduleScrollSpy();
+			const resize = new ResizeObserver(scheduleScrollSpy);
+			resize.observe(read().element);
+			resize.observe(read().modelArea);
+			return () => { resize.disconnect(); spatialSections.delete(read); scheduleScrollSpy(); };
+		},
+		activeId: () => activeSpatialId,
+		assemblyActiveId: () => activeAssemblyId,
+		inspectionActiveId: () => activeInspectionId,
+		presentationOpacity: (id: string) => stageContext?.isEnhanced?.() && contentPresentation?.ownerId === id ? contentPresentation.opacity : 0,
+		assemblyOpacity: (id: string) => assemblyPresentation?.id === id ? assemblyPresentation.progress : 0,
+		sectionBounds: (id: string) => {
+			const bound = sectionGeometry?.find(section => section.id === id);
+			const y = getStageVisualScrollPosition().scrollY;
+			return bound ? { top: bound.top - y, bottom: bound.bottom - y } : undefined;
+		},
+		elementKey: () => `${brand.id}:${spatialElement.id}`,
+		sequence: () => {
+			const definition = spatialElement.modelSequence;
+			if (!definition) return undefined;
+			const key = `${brand.id}:${spatialElement.id}`;
+			return { key, steps: definition.steps, ready: stageContext?.getModelSequence?.(key)?.ready ?? false };
+		},
+		refresh: scheduleScrollSpy,
+		fallback: () => spatialElement.fallbackImage,
+		composition: () => splitPane ? 'split' : 'flow'
+	});
 	let navigationTargetId: string | undefined;
+	let navigation: DetailSectionFrame['navigation'];
+	let navigationToken = 0;
+	let navigationFinished = false;
 	let scrollSpyFrame = 0;
-	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections]);
+	const navigationSections = $derived([SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections.filter(section => section.headingLevel === 2)]);
+	const navigationPresentation = new DetailNavigationPresentation();
+	let navigationFrame: DetailNavigationFrame | undefined;
+	setContext(DETAIL_NAVIGATION_PRESENTATION, navigationPresentation);
 
+	function navigationParentId(id: string | undefined) {
+		return detailNavigationParentId(sections, id);
+	}
+	const activeNavigationId = $derived(navigationParentId(activeSectionId));
 	const sectionRegistry = new SpatialElementSectionRegistry((nextSections) => {
 		sections = nextSections;
 	});
 	setContext(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, sectionRegistry);
 
 	$effect(() => {
-		if (!navigationSections.some(({ id }) => id === activeSectionId)) {
+		if (activeSectionId !== 'overview' && !sections.some(({ id }) => id === activeSectionId)) {
 			activeSectionId = SPATIAL_ELEMENT_OVERVIEW_SECTION.id;
 		}
 	});
@@ -104,46 +166,182 @@
 		mainElement.querySelector<HTMLElement>('[data-spatial-detail-pane-body] [data-catalog-rich-shared="primary-action"]')?.click();
 	}
 
-	function updateActiveSection() {
-		if (navigationTargetId || !mainElement?.isConnected) return;
+	function updateActiveSection(frame?: StageScrollFrame) {
+		if (!mainElement?.isConnected) return;
+		const nativeY = frame?.targetScrollY ?? window.scrollY;
+		// Anchor navigation is intentional scrolling; layout restoration uses the
+		// same source marker but has no active navigation target.
+		if (frame && nativeY !== lastNativeScrollY && (frame.inputSource !== 'navigation' || navigationTargetId)) scrollIntent++;
+		lastNativeScrollY = nativeY;
 		const metrics = stageContext?.getLayoutMetrics?.('stable');
-		const pane = metrics ? resolveDetailLayout(metrics).pane : undefined;
+		const layout = metrics ? resolveDetailLayout(metrics) : undefined;
+		const pane = layout?.pane;
+		if (layout) {
+			mainElement.style.setProperty('--spatial-split-panel-width', layout.summary.width + 'px');
+		}
+		if (layout?.summary.placement === 'floating') {
+			const available = layout.base.available;
+			const inset = available.x + available.width - layout.summary.x - layout.summary.width;
+			mainElement.style.setProperty('--spatial-split-width', (available.width - 2 * inset) + 'px');
+			mainElement.style.setProperty('--spatial-split-offset', (available.x + inset - layout.content.x) + 'px');
+			mainElement.style.setProperty('--spatial-split-padding', '0px');
+		} else {
+			for (const name of ['width', 'offset', 'padding']) mainElement.style.removeProperty('--spatial-split-' + name);
+		}
 		const offset = pane?.body.y ?? (
 			Number.parseFloat(
 				getComputedStyle(mainElement).getPropertyValue('--spatial-element-section-scroll-offset')
 			) || 24);
 		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
-		const bounds = sections.flatMap(section => {
-			const rect = document.getElementById(section.id)?.getBoundingClientRect();
-			return rect ? [{ id: section.id, top: rect.top, bottom: rect.bottom }] : [];
-		});
+		const readingHeight = Math.max(1, readingBottom - offset);
+		const sectionLayout = layout && resolveDetailSectionLayout(layout, offset, readingBottom);
+		if (sectionLayout) {
+			mainElement.style.setProperty('--spatial-split-model-height', sectionLayout.modelHeight + 'px');
+			mainElement.style.setProperty('--spatial-split-panel-max-height', sectionLayout.panelMaxHeight + 'px');
+			mainElement.toggleAttribute('data-spatial-split-compact', sectionLayout.compact);
+		}
+		mainElement.style.setProperty('--spatial-split-reading-height', readingHeight + 'px');
+		const paneSectionHeight = sectionLayout?.paneSectionHeight ?? 360;
+		mainElement.style.setProperty('--spatial-split-pane-height', paneSectionHeight + 'px');
+		const y = getStageVisualScrollPosition().scrollY;
+		if (!sectionGeometry) {
+			sectionGeometry = sections.flatMap(section => {
+				const element = document.getElementById(section.id);
+				if (!element) return [];
+				const rect = element.getBoundingClientRect();
+				const top = (paneController?.neutralY(rect.top) ?? rect.top) + y;
+				const bottom = (paneController?.neutralY(rect.bottom) ?? rect.bottom) + y;
+				const content = element.querySelector<HTMLElement>('[data-spatial-split-content]');
+				const model = element.querySelector<HTMLElement>('.spatial-split-model-region');
+				// Offset metrics ignore zoom transforms. On stacked mobile layouts the
+				// model slot is the first reading viewport; beside it, use the actual copy.
+				const stacked = content && model && content.offsetTop >= model.offsetTop + model.offsetHeight;
+				const reading = stacked ? model : content;
+				return [{ id: section.id, top, bottom, contentTop: reading ? top + reading.offsetTop : top,
+					contentBottom: reading && !stacked ? top + reading.offsetTop + reading.offsetHeight : bottom }];
+			});
+			modelGeometry.clear();
+			for (const read of spatialSections) {
+				const section = read(), rect = section.modelArea.getBoundingClientRect();
+				modelGeometry.set(section.id, { left: rect.left, top: rect.top + y, width: rect.width, height: rect.height });
+			}
+		}
+		const bounds = sectionGeometry.map(bound => ({ ...bound, top: bound.top - y, bottom: bound.bottom - y }));
 		const scrollOwner = document.scrollingElement ?? document.documentElement;
 		const nextActiveId = resolveActiveDetailSection(bounds, offset, readingBottom,
 			getStageVisualScrollPosition().scrollY,
 			Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight),
 			SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
-		if (nextActiveId !== activeSectionId) activeSectionId = nextActiveId;
+		const registrations = [...spatialSections].map(read => read());
+		const views = new Map(registrations.map(item => [item.id, item]));
+		if (views.has(nextActiveId) && selectedMedia.kind !== 'minimap') selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
+		const maxY = Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight);
+		if (navigationFinished && navigation && Math.abs(y - navigation.toY) < 1) {
+			navigation = undefined; navigationFinished = false;
+		}
+		navigationFrame = {
+			sections: sectionGeometry.map(bound => ({ ...bound, headingLevel: sections.find(section => section.id === bound.id)?.headingLevel })),
+			scrollY: y, maxScrollY: maxY, readingTop: offset, readingBottom,
+			navigation: navigation && { ...navigation, targetId: navigationParentId(navigation.targetId) }
+		};
+		const spatialBounds = bounds.filter(bound => views.has(bound.id));
+		// The model and bounded panel form one station on phones. A tall 3XL
+		// inventory starts its station near the heading rather than halfway down the list.
+		const poseCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
+			? bound.top + Math.min(paneSectionHeight, bound.bottom - bound.top) / 2 : (bound.top + bound.bottom) / 2;
+		const first = spatialBounds[0];
+		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, poseCentre(first) + y) : undefined;
+		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
+		if (overview) mainElement.style.setProperty('--spatial-split-focus-y', focusLine + 'px');
+		else mainElement.style.removeProperty('--spatial-split-focus-y');
+		// Reserve camera travel without adding blank space to the reading pane.
+		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.contentTop - readingBottom + Math.min(80, readingHeight * 0.1)) : 0;
+		if (!stageContext?.isEnhanced?.()) {
+			activeSpatialId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: views.has(bound.id) })), focusLine, y, maxY, overviewEnd);
+			activeAssemblyId = activeSpatialId && views.get(activeSpatialId)?.assembly ? activeSpatialId : undefined;
+			activeInspectionId = activeSpatialId && views.get(activeSpatialId)?.inspection ? activeSpatialId : undefined;
+		}
+		// Enhanced content publishes menu and panel selection together when the
+		// stage has resolved this exact story frame. Fallback remains document-led.
+		if (!stageContext?.isEnhanced?.() || !registrations.length || selectedMedia.kind !== 'minimap') {
+			activeSectionId = navigationPresentation.update(navigationFrame).activeId;
+			contentPresentation = undefined;
+			if (stageContext?.isEnhanced?.()) activeSpatialId = activeAssemblyId = activeInspectionId = undefined;
+		}
+		const assembly = activeAssemblyId ? views.get(activeAssemblyId)?.assembly : undefined;
+		// The overview uses the same manual-zoom handoff even without spatial sections.
+		detailFrame = {
+			inspection: activeInspectionId ? views.get(activeInspectionId)?.inspection : undefined,
+			assembly: assembly && activeAssemblyId ? { id: activeAssemblyId, selectedStep: assembly.selectedStep } : undefined,
+			onPresentation: acceptPresentation,
+			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
+			scrollSettled: frame?.settled ?? Math.abs(y - nativeY) < 0.1,
+			readingHeight, readingTop: offset, readingBottom, fixedStage: Boolean(pane), documentStage: sectionLayout?.compact,
+			callouts: registrations, navigation,
+			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
+				id: bound.id, scrollY: Math.min(maxY, Math.max(0, poseCentre(bound) + y - focusLine)),
+				transitionStart: index === 0 ? overviewEnd :
+					views.get(spatialBounds[index - 1].id)?.inspection ? spatialBounds[index - 1].bottom + y - readingBottom : undefined, view: views.get(bound.id)?.view,
+				top: bound.contentTop, bottom: bound.contentBottom
+			}))],
+			modelArea: pane ? undefined : views.get(nextActiveId)?.modelArea
+		};
+		// Without spatial sections the existing hero viewport still owns culling.
+		if (layout && spatialBounds.length) {
+			const { x: left, y: top, width, height } = layout.mediaFit;
+			for (const anchor of detailFrame.anchors) {
+				const r = pane ? undefined : modelGeometry.get(anchor.id);
+				const h = r ? Math.min(r.height, height) : height;
+				const w = r ? Math.min(r.width, width) : width;
+				anchor.modelFrame = r ? { left: r.left + (r.width - w) / 2,
+					top: sectionLayout?.compact ? r.top - y : offset + (readingHeight - h) / 2, width: w, height: h }
+					: { left, top, width, height };
+			}
+		}
+		if (!frame) stageContext?.refreshDetailSections?.();
+	}
+	function acceptPresentation(frame: DetailSectionFrame) {
+		if (JSON.stringify(assemblyPresentation) !== JSON.stringify(frame.assemblyPresentation)) assemblyPresentation = frame.assemblyPresentation;
+		const current = navigationFrame && navigationPresentation.update({ ...navigationFrame,
+			scrollY: frame.documentScrollY ?? frame.scrollY, spatial: frame });
+		frame.contentPresentation = current && { ownerId: current.spatialOwnerId, opacity: current.opacity };
+		if (JSON.stringify(contentPresentation) !== JSON.stringify(frame.contentPresentation)) contentPresentation = frame.contentPresentation;
+		if (current) activeSectionId = current.activeId;
+		activeSpatialId = current?.spatialOwnerId;
+		activeAssemblyId = frame.assembly?.id;
+		activeInspectionId = frame.inspection ? frame.story?.ownerId : undefined;
 	}
 
-	function handleSectionNavigation(sectionId: string) {
-		if (!navigationSections.some(({ id }) => id === sectionId)) return;
-		activeSectionId = sectionId;
+	function handleSectionNavigation(sectionId: string, targetY?: number) {
+		if (sectionId !== 'overview' && !sections.some(({ id }) => id === sectionId)) return;
+		if (targetY !== undefined) {
+			navigation = { token: ++navigationToken, fromY: getStageVisualScrollPosition().scrollY, toY: targetY, targetId: sectionId };
+			navigationFinished = false;
+		}
 		navigationTargetId = sectionId;
 		mainElement.toggleAttribute('data-spatial-element-tab-navigation-active', true);
+		updateActiveSection();
 	}
 
-	function completeSectionNavigation(sectionId: string) {
+	function completeSectionNavigation(sectionId: string, cancelled = false) {
 		if (navigationTargetId !== sectionId) return;
 		navigationTargetId = undefined;
+		navigationFinished = true;
+		if (cancelled) navigation = undefined;
 		mainElement.removeAttribute('data-spatial-element-tab-navigation-active');
 		scheduleScrollSpy();
 	}
 	function scheduleScrollSpy() {
+		sectionGeometry = undefined;
 		cancelAnimationFrame(scrollSpyFrame);
-		scrollSpyFrame = requestAnimationFrame(updateActiveSection);
+		scrollSpyFrame = requestAnimationFrame(() => updateActiveSection());
 	}
 
 	onMount(() => {
+		lastNativeScrollY = window.scrollY;
+		const unregisterSections = stageContext?.registerDetailSections?.(() => detailFrame);
+		const sectionResize = new ResizeObserver(scheduleScrollSpy);
+		sectionResize.observe(mainElement);
 		const headerFields = new SpatialElementHeaderFields(mainElement);
 		headerFields.start();
         const orderSections = () => sectionRegistry.order([...mainElement.querySelectorAll<HTMLElement>('[data-ps-section]')].map(node => node.id));
@@ -161,11 +359,13 @@
 			() => dock.getPresentation().composition
 		);
 		const handleAnchorNavigation = (event: Event) => {
-			handleSectionNavigation((event as CustomEvent<StageAnchorNavigationDetail>).detail.targetId);
+			const detail = (event as CustomEvent<StageAnchorNavigationDetail>).detail;
+			handleSectionNavigation(detail.targetId, detail.targetY);
 		};
 		const handleAnchorNavigationEnd = (event: Event) => {
 			completeSectionNavigation(
-				(event as CustomEvent<StageAnchorNavigationDetail>).detail.targetId
+				(event as CustomEvent<StageAnchorNavigationDetail>).detail.targetId,
+				(event as CustomEvent<StageAnchorNavigationDetail>).detail.cancelled
 			);
 		};
 		window.addEventListener(STAGE_ANCHOR_NAVIGATION_EVENT, handleAnchorNavigation);
@@ -182,6 +382,7 @@
 		return () => {
 			headerFields.destroy();
 			sectionOrder.disconnect();
+			sectionResize.disconnect(); unregisterSections?.(); spatialSections.clear();
 			unregisterMedia?.();
 			paneController?.destroy();
 			cancelAnimationFrame(scrollSpyFrame);
@@ -205,6 +406,7 @@
 	data-spatial-element-root
 	data-spatial-element-id={spatialElement.id}
 	data-brand-id={spatialElement.brandId}
+	data-spatial-split-context={spatialSections.size > 0 || undefined}
 	data-spatial-selected-media={selectedMedia.kind}
 	data-spatial-content-zooming={contentFocus > 0 || undefined}
 	style:--spatial-pane-tint={paneTint}
@@ -276,7 +478,8 @@
 		</div>
 		</div>
 		<!-- Read after the section snippet has registered its metadata during SSR. -->
-		<SpatialElementTabs bind:tabList {activeSectionId} sections={[SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections]} />
+		<SpatialElementTabs bind:tabList activeSectionId={activeNavigationId}
+			sections={[SPATIAL_ELEMENT_OVERVIEW_SECTION, ...sections.filter(section => section.headingLevel === 2)]} />
 	</div>
 	</div>
 	</div>
@@ -286,6 +489,7 @@
 </main>
 
 <style>
+	.spatial-element-main:has(:global([data-spatial-split-section])) { --spatial-detail-content-travel: 0px !important; --spatial-detail-content-fallback-travel: 0px !important; }
 	.spatial-element-main {
 		--spatial-element-section-scroll-offset: 150px;
 		width: 100%;

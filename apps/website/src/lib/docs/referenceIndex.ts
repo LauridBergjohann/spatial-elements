@@ -11,6 +11,13 @@ export const referenceTargets: Record<string, string> = {
 	SpatialElementAction: '/docs/reference/types/#spatial-element-action',
 	SpatialElementBreadcrumb: '/docs/reference/types/#spatial-element-breadcrumb',
 	SpatialElementMediaItem: '/docs/reference/types/#spatial-element-media-item',
+	SpatialInspectionDefinition: '/docs/reference/types/#spatial-inspection-definition',
+	SpatialInspectionItem: '/docs/reference/types/#spatial-inspection-item',
+	SpatialInspectionTarget: '/docs/reference/types/#spatial-inspection-target',
+	SpatialInspectionContentState: '/docs/reference/types/#spatial-inspection-content-state',
+	SpatialSectionView: '/docs/reference/types/#spatial-section-view',
+	SpatialAssemblyContentState: '/docs/reference/types/#spatial-assembly-content-state',
+	SpatialSectionCallout: '/docs/reference/types/#spatial-section-callout',
 	SpatialCollectionPose: '/docs/reference/types/#spatial-collection-pose',
 	SpatialElementSectionDefinition: '/docs/reference/types/#spatial-element-section-definition',
 	SpatialElementSectionStyle: '/docs/reference/types/#spatial-element-section-style',
@@ -58,6 +65,9 @@ export const referenceTargets: Record<string, string> = {
 	SpatialElementPage: '/docs/reference/components/#spatial-element-page',
 	SpatialCardGridSection: '/docs/reference/components/#spatial-card-grid-section',
 	SpatialCarouselSection: '/docs/reference/components/#spatial-carousel-section',
+	SpatialFeatureSection: '/docs/reference/components/#spatial-feature-section',
+	SpatialAssemblySection: '/docs/reference/components/#spatial-assembly-section',
+	SpatialInspectionSection: '/docs/reference/components/#spatial-inspection-section',
 	Section: '/docs/reference/components/#section',
 	SectionDefinition:
 		'https://page-sections.bergjohann.com/docs/reference/types/#section-definition',
@@ -148,6 +158,48 @@ export const referenceDocuments = [
 		title: 'SpatialElementMediaItem',
 		href: '/docs/reference/types/#spatial-element-media-item',
 		description: 'Media entries rendered in the element rail.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialInspectionDefinition',
+		href: '/docs/reference/types/#spatial-inspection-definition',
+		description: 'Fields and declaration of SpatialInspectionDefinition',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialInspectionItem',
+		href: '/docs/reference/types/#spatial-inspection-item',
+		description: 'Fields and declaration of SpatialInspectionItem',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialInspectionTarget',
+		href: '/docs/reference/types/#spatial-inspection-target',
+		description: 'Canonical asset-pair coordinates, before Stage model rotation/fit.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialInspectionContentState',
+		href: '/docs/reference/types/#spatial-inspection-content-state',
+		description: 'Fields and declaration of SpatialInspectionContentState',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialSectionView',
+		href: '/docs/reference/types/#spatial-section-view',
+		description: 'Camera angles follow StageCameraSettings; focus uses the fitted world bounds.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialAssemblyContentState',
+		href: '/docs/reference/types/#spatial-assembly-content-state',
+		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialSectionCallout',
+		href: '/docs/reference/types/#spatial-section-callout',
+		description: 'Fields and declaration of SpatialSectionCallout',
 		group: 'Reference'
 	},
 	{
@@ -429,6 +481,24 @@ export const referenceDocuments = [
 		title: 'SpatialCarouselSection',
 		href: '/docs/reference/components/#spatial-carousel-section',
 		description: 'Fields and declaration of SpatialCarouselSection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialFeatureSection',
+		href: '/docs/reference/components/#spatial-feature-section',
+		description: 'Fields and declaration of SpatialFeatureSection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialAssemblySection',
+		href: '/docs/reference/components/#spatial-assembly-section',
+		description: 'Fields and declaration of SpatialAssemblySection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialInspectionSection',
+		href: '/docs/reference/components/#spatial-inspection-section',
+		description: 'Fields and declaration of SpatialInspectionSection',
 		group: 'Reference'
 	},
 	{

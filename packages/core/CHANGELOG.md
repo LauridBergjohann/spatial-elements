@@ -1,5 +1,21 @@
 # @spatial-elements/core
 
+## 1.0.0-beta.20
+
+### Added
+
+- Shared detail-section camera views, responsive framing and optional feature-to-model connectors on one stage.
+- Cumulative Assembly presentation with remembered steps, scroll-controlled vertical wipes and zoom-controlled minimap wipes. Main model, preview and minimap retain stable full-product bounds and authored materials.
+- Inspection definitions for canonical connection regions and versioned, lazily loaded exact part surfaces. Semantic picking persists across LODs; hover and selected outlines include contrasting and occluded edges.
+
+### Improved
+
+- Use one document clock for pose, framing, section emphasis and navigation, with easeInOutQuad and direct paths across skipped sections. Preserve manual interaction and terminal poses without vertical correction jumps. Keep the 3XL model pane stationary.
+- Give Assembly fades 80% of each scroll leg and a 400 ms full-range presentation speed limit for coarse input. Complete only unfinished content/controls after a pause; never continue camera positioning. Hide Assembly emphasis when its visible content has faded out.
+- Restore native touch-page momentum on empty stage areas, touch rotation/pan inertia and stronger precision pinch zoom. Support Command+wheel on macOS, Ctrl+wheel, and double-click zoom; inspection single clicks select parts.
+- Reuse transition buffers, render targets, outline geometry and warmed pipelines. Exact endpoints require no additional transition draws.
+- Respect reduced motion, HTML fallbacks and stable responsive layout. Choose the compact zoom minimap corner from its preview position.
+
 ## 1.0.0-beta.19
 
 ### Patch Changes

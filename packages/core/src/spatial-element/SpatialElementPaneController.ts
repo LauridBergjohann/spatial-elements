@@ -63,7 +63,6 @@ export class SpatialElementPaneController {
 	private focusDirty = true;
 	private focusPresentation?: ReturnType<typeof createPaneFocusPresentation>;
 	private focusPose = { x: 0, y: 0, scale: 1, opacity: 1, blur: 0, pivotY: 0 };
-	private savedScroll?: { x: number; y: number };
 	private sectionPositions: { element: HTMLElement; top: number }[] = [];
 	private restoreAnchor?: { element: HTMLElement; offset: number };
 	private resizeAnchor?: { element: HTMLElement; offset: number };
@@ -99,14 +98,9 @@ export class SpatialElementPaneController {
 	setHidden(hidden: boolean) {
 		if (this.hidden === hidden) return;
 		this.hidden = hidden;
-		if (hidden && this.layout?.composition === 'split') this.savedScroll = { x: window.scrollX, y: window.scrollY };
 		this.root.toggleAttribute('data-spatial-detail-pane-hidden', hidden);
 		for (const region of this.hiddenRegions) region.inert = hidden;
-		if (!hidden && this.savedScroll) {
-			window.scrollTo({ left: this.savedScroll.x, top: this.savedScroll.y, behavior: 'instant' });
-			syncStageScrollToNative();
-			this.savedScroll = undefined;
-		}
+
 	}
 
 	setFocus(focus: number, fullscreen = false) {
@@ -224,7 +218,7 @@ export class SpatialElementPaneController {
 	}
 
 	/** Measurements remain in document coordinates while the pane moves in paint. */
-	private neutralY(y: number) {
+	neutralY(y: number) {
 		const { scale, pivotY, y: offset } = this.focusPose;
 		return pivotY + (y - pivotY - offset) / scale;
 	}

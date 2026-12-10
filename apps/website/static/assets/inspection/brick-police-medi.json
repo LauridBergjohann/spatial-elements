@@ -1,0 +1,3787 @@
+{
+  "id": "brick-police-medi",
+  "title": "Parts list",
+  "anchor": "parts-list",
+  "view": {
+    "azimuth": 25,
+    "elevation": 32
+  },
+  "introduction": "Every part in the complete build, grouped by original LDraw part and colour.",
+  "rows": [
+    {
+      "id": "6157.dat:0",
+      "label": "Plate  2 x  2 with 2 Wheel Pins Extended without Wishbones",
+      "detail": "6157.dat",
+      "rendered": "6157.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:0",
+        "brick-police-medi:3"
+      ]
+    },
+    {
+      "id": "63082.dat:0",
+      "label": "Plate  2 x  2 with Socket Joint-8 Square and Axlehole",
+      "detail": "63082.dat",
+      "rendered": "63082.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:1"
+      ]
+    },
+    {
+      "id": "3022.dat:0",
+      "label": "Plate  2 x  2",
+      "detail": "3022.dat",
+      "rendered": "3022.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:2",
+        "brick-police-medi:46"
+      ]
+    },
+    {
+      "id": "3021.dat:0",
+      "label": "Plate  2 x  3",
+      "detail": "3021.dat",
+      "rendered": "3021.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:4"
+      ]
+    },
+    {
+      "id": "3832.dat:0",
+      "label": "Plate  2 x 10",
+      "detail": "3832.dat",
+      "rendered": "3832.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:5"
+      ]
+    },
+    {
+      "id": "3023.dat:0",
+      "label": "~Moved to 3023b",
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:6",
+        "brick-police-medi:77"
+      ]
+    },
+    {
+      "id": "99781.dat:0",
+      "label": "Bracket  1 x  2 -  1 x  2 Down",
+      "detail": "99781.dat",
+      "rendered": "99781.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:7"
+      ]
+    },
+    {
+      "id": "3031.dat:272",
+      "label": "Plate  4 x  4",
+      "detail": "3031.dat",
+      "rendered": "3031.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:8"
+      ]
+    },
+    {
+      "id": "3023.dat:272",
+      "label": "~Moved to 3023b",
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:9",
+        "brick-police-medi:10"
+      ]
+    },
+    {
+      "id": "4070.dat:272",
+      "label": "Brick  1 x  1 with Headlight",
+      "detail": "4070.dat",
+      "rendered": "4070.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:11",
+        "brick-police-medi:12"
+      ]
+    },
+    {
+      "id": "3710.dat:368",
+      "label": "Plate  1 x  4",
+      "detail": "3710.dat",
+      "rendered": "3710.dat",
+      "color": {
+        "name": "Neon Yellow",
+        "hex": "#EDFF21"
+      },
+      "colorCode": 368,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:13",
+        "brick-police-medi:15"
+      ]
+    },
+    {
+      "id": "3023.dat:368",
+      "label": "~Moved to 3023b",
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Neon Yellow",
+        "hex": "#EDFF21"
+      },
+      "colorCode": 368,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:14",
+        "brick-police-medi:16"
+      ]
+    },
+    {
+      "id": "30374.dat:0",
+      "label": "Bar  4L Lightsaber Blade",
+      "detail": "30374.dat",
+      "rendered": "30374.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:17",
+        "brick-police-medi:107"
+      ]
+    },
+    {
+      "id": "32803.dat:0",
+      "label": "Slope Brick Curved  2 x  2 Inverted",
+      "detail": "32803.dat",
+      "rendered": "32803.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:18",
+        "brick-police-medi:19"
+      ]
+    },
+    {
+      "id": "32803.dat:72",
+      "label": "Slope Brick Curved  2 x  2 Inverted",
+      "detail": "32803.dat",
+      "rendered": "32803.dat",
+      "color": {
+        "name": "Dark Bluish Grey",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:20",
+        "brick-police-medi:21",
+        "brick-police-medi:22",
+        "brick-police-medi:23"
+      ]
+    },
+    {
+      "id": "2310.dat:272",
+      "label": "Slope Brick 45  2 x  1 Inverted with 0.667 Cutout",
+      "detail": "2310.dat",
+      "rendered": "2310.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:24",
+        "brick-police-medi:25",
+        "brick-police-medi:26",
+        "brick-police-medi:27"
+      ]
+    },
+    {
+      "id": "3003.dat:272",
+      "label": "Brick  2 x  2",
+      "detail": "3003.dat",
+      "rendered": "3003.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:28"
+      ]
+    },
+    {
+      "id": "63965.dat:72",
+      "label": "~Bar  6L with Thick Stop (Obsolete)",
+      "detail": "63965.dat",
+      "rendered": "63965.dat",
+      "color": {
+        "name": "Dark Bluish Grey",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:29",
+        "brick-police-medi:32"
+      ]
+    },
+    {
+      "id": "61252.dat:72",
+      "label": "Plate  1 x  1 with Clip Horizontal (Thick C-Clip)",
+      "detail": "61252.dat",
+      "rendered": "61252.dat",
+      "color": {
+        "name": "Dark Bluish Grey",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:30",
+        "brick-police-medi:31",
+        "brick-police-medi:33",
+        "brick-police-medi:34"
+      ]
+    },
+    {
+      "id": "98282.dat:272",
+      "label": "Car Mudguard  4 x  2.5 x  1",
+      "detail": "98282.dat",
+      "rendered": "98282.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:35",
+        "brick-police-medi:36",
+        "brick-police-medi:37",
+        "brick-police-medi:38"
+      ]
+    },
+    {
+      "id": "3020.dat:272",
+      "label": "Plate  2 x  4",
+      "detail": "3020.dat",
+      "rendered": "3020.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:39",
+        "brick-police-medi:44",
+        "brick-police-medi:68",
+        "brick-police-medi:118.0"
+      ]
+    },
+    {
+      "id": "3022.dat:71",
+      "label": "Plate  2 x  2",
+      "detail": "3022.dat",
+      "rendered": "3022.dat",
+      "color": {
+        "name": "Light Bluish Grey",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:40"
+      ]
+    },
+    {
+      "id": "3004.dat:272",
+      "label": "Brick  1 x  2",
+      "detail": "3004.dat",
+      "rendered": "3004.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:41",
+        "brick-police-medi:72"
+      ]
+    },
+    {
+      "id": "33909.dat:15",
+      "label": "Plate  2 x  2 with 2 Studs on One Edge",
+      "detail": "33909.dat",
+      "rendered": "33909.dat",
+      "color": {
+        "name": "White",
+        "hex": "#F4F4F4"
+      },
+      "colorCode": 15,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:42"
+      ]
+    },
+    {
+      "id": "3829c01.dat:15",
+      "label": "Car Steering Stand and Wheel (Complete)",
+      "detail": "3829c01.dat",
+      "rendered": "3829c01.dat",
+      "color": {
+        "name": "White",
+        "hex": "#F4F4F4"
+      },
+      "colorCode": 15,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:43"
+      ]
+    },
+    {
+      "id": "3710.dat:272",
+      "label": "Plate  1 x  4",
+      "detail": "3710.dat",
+      "rendered": "3710.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:45"
+      ]
+    },
+    {
+      "id": "6231.dat:272",
+      "label": "Panel  1 x  1 x  1 Corner with Rounded Corners",
+      "detail": "6231.dat",
+      "rendered": "6231.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:47",
+        "brick-police-medi:48",
+        "brick-police-medi:60",
+        "brick-police-medi:61"
+      ]
+    },
+    {
+      "id": "3822.dat:272",
+      "label": "Door  1 x  3 x  1 Left",
+      "detail": "3822.dat",
+      "rendered": "3822.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:49"
+      ]
+    },
+    {
+      "id": "3821.dat:272",
+      "label": "Door  1 x  3 x  1 Right",
+      "detail": "3821.dat",
+      "rendered": "3821.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:50"
+      ]
+    },
+    {
+      "id": "3005.dat:272",
+      "label": "Brick  1 x  1",
+      "detail": "3005.dat",
+      "rendered": "3005.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 6,
+      "targetIds": [
+        "brick-police-medi:51",
+        "brick-police-medi:52",
+        "brick-police-medi:53",
+        "brick-police-medi:54",
+        "brick-police-medi:91",
+        "brick-police-medi:92"
+      ]
+    },
+    {
+      "id": "3068b.dat:72",
+      "label": "Tile  2 x  2 with Groove",
+      "detail": "3068b.dat",
+      "rendered": "3068b.dat",
+      "color": {
+        "name": "Dark Bluish Grey",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:55"
+      ]
+    },
+    {
+      "id": "3794b.dat:72",
+      "label": "Plate  1 x  2 with Groove with 1 Centre Stud",
+      "detail": "3794b.dat",
+      "rendered": "3794b.dat",
+      "color": {
+        "name": "Dark Bluish Grey",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:56",
+        "brick-police-medi:57"
+      ]
+    },
+    {
+      "id": "15207.dat:272",
+      "label": "Panel  1 x  4 x  1 with Rounded Corners, Thin Wall",
+      "detail": "15207.dat",
+      "rendered": "15207.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:58",
+        "brick-police-medi:59"
+      ]
+    },
+    {
+      "id": "4865a.dat:272",
+      "label": "Panel  1 x  2 x  1 with Square Corners",
+      "detail": "4865a.dat",
+      "rendered": "4865a.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:62"
+      ]
+    },
+    {
+      "id": "3024.dat:272",
+      "label": "Plate  1 x  1",
+      "detail": "3024.dat",
+      "rendered": "3024.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:63",
+        "brick-police-medi:64",
+        "brick-police-medi:78",
+        "brick-police-medi:79"
+      ]
+    },
+    {
+      "id": "44728.dat:272",
+      "label": "Bracket  1 x  2 -  2 x  2 Down",
+      "detail": "44728.dat",
+      "rendered": "44728.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:65"
+      ]
+    },
+    {
+      "id": "36841.dat:272",
+      "label": "Bracket  1 x  1 -  1 x  1 Down",
+      "detail": "36841.dat",
+      "rendered": "36841.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:66",
+        "brick-police-medi:67"
+      ]
+    },
+    {
+      "id": "85984.dat:0",
+      "label": "Slope Brick 31  1 x  2 x  0.667",
+      "detail": "85984.dat",
+      "rendered": "85984.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:69"
+      ]
+    },
+    {
+      "id": "2420.dat:272",
+      "label": "Plate  2 x  2 Corner",
+      "detail": "2420.dat",
+      "rendered": "2420.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:70",
+        "brick-police-medi:71"
+      ]
+    },
+    {
+      "id": "36840.dat:0",
+      "label": "Bracket  1 x  1 -  1 x  1 Up",
+      "detail": "36840.dat",
+      "rendered": "36840.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:73",
+        "brick-police-medi:74"
+      ]
+    },
+    {
+      "id": "85984pc2.dat:71",
+      "label": "Slope Brick 31  1 x  2 x  0.667 with Black Oval Dashboard with Silver, Medium Azure and Red Gauges Pattern",
+      "detail": "85984pc2.dat",
+      "rendered": "85984pc2.dat",
+      "color": {
+        "name": "Light Bluish Grey",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:75"
+      ]
+    },
+    {
+      "id": "41740.dat:272",
+      "label": "Plate  1 x  4 with Two Studs and Groove",
+      "detail": "41740.dat",
+      "rendered": "41740.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:76"
+      ]
+    },
+    {
+      "id": "54200.dat:0",
+      "label": "Slope Brick 31  1 x  1 x  0.667",
+      "detail": "54200.dat",
+      "rendered": "54200.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:80",
+        "brick-police-medi:81"
+      ]
+    },
+    {
+      "id": "54200.dat:47",
+      "label": "Slope Brick 31  1 x  1 x  0.667",
+      "detail": "54200.dat",
+      "rendered": "54200.dat",
+      "color": {
+        "name": "Trans Clear",
+        "hex": "#FCFCFC"
+      },
+      "colorCode": 47,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:82",
+        "brick-police-medi:83"
+      ]
+    },
+    {
+      "id": "2555.dat:0",
+      "label": "Tile  1 x  1 with Clip",
+      "detail": "2555.dat",
+      "rendered": "2555.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:84",
+        "brick-police-medi:85",
+        "brick-police-medi:108.1",
+        "brick-police-medi:108.2"
+      ]
+    },
+    {
+      "id": "3070b.dat:46",
+      "label": "Tile  1 x  1 with Groove",
+      "detail": "3070b.dat",
+      "rendered": "3070b.dat",
+      "color": {
+        "name": "Trans Yellow",
+        "hex": "#F5CD2F"
+      },
+      "colorCode": 46,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:86",
+        "brick-police-medi:87"
+      ]
+    },
+    {
+      "id": "60897.dat:272",
+      "label": "Plate  1 x  1 with Clip Vertical (Thick C-Clip)",
+      "detail": "60897.dat",
+      "rendered": "60897.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:88",
+        "brick-police-medi:89"
+      ]
+    },
+    {
+      "id": "2362b.dat:43",
+      "label": "Panel  1 x  2 x  3 with Hollow Studs",
+      "detail": "2362b.dat",
+      "rendered": "2362b.dat",
+      "color": {
+        "name": "Trans Light Blue",
+        "hex": "#AEE9EF"
+      },
+      "colorCode": 43,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:90"
+      ]
+    },
+    {
+      "id": "87087.dat:272",
+      "label": "Brick  1 x  1 with Stud on 1 Side",
+      "detail": "87087.dat",
+      "rendered": "87087.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:93",
+        "brick-police-medi:94"
+      ]
+    },
+    {
+      "id": "3794b.dat:272",
+      "label": "Plate  1 x  2 with Groove with 1 Centre Stud",
+      "detail": "3794b.dat",
+      "rendered": "3794b.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:95"
+      ]
+    },
+    {
+      "id": "54200.dat:272",
+      "label": "Slope Brick 31  1 x  1 x  0.667",
+      "detail": "54200.dat",
+      "rendered": "54200.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:96",
+        "brick-police-medi:97",
+        "brick-police-medi:98",
+        "brick-police-medi:99"
+      ]
+    },
+    {
+      "id": "3069b.dat:71",
+      "label": "Tile  1 x  2 with Groove",
+      "detail": "3069b.dat",
+      "rendered": "3069b.dat",
+      "color": {
+        "name": "Light Bluish Grey",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:100"
+      ]
+    },
+    {
+      "id": "35654.dat:0",
+      "label": "Bar  1 x  4 x  2.5 Grille",
+      "detail": "35654.dat",
+      "rendered": "35654.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:101"
+      ]
+    },
+    {
+      "id": "3823.dat:43",
+      "label": "Windscreen  2 x  4 x  2",
+      "detail": "3823.dat",
+      "rendered": "3823.dat",
+      "color": {
+        "name": "Trans Light Blue",
+        "hex": "#AEE9EF"
+      },
+      "colorCode": 43,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:102"
+      ]
+    },
+    {
+      "id": "45677.dat:272",
+      "label": "Wedge  4 x  4 x  0.667 Curved",
+      "detail": "45677.dat",
+      "rendered": "45677.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:103",
+        "brick-police-medi:104.2"
+      ]
+    },
+    {
+      "id": "2420.dat:0",
+      "label": "Plate  2 x  2 Corner",
+      "detail": "2420.dat",
+      "rendered": "2420.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:104.0",
+        "brick-police-medi:104.1"
+      ]
+    },
+    {
+      "id": "15068.dat:0",
+      "label": "Slope Brick Curved  2 x  2 x  0.667",
+      "detail": "15068.dat",
+      "rendered": "15068.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:104.3"
+      ]
+    },
+    {
+      "id": "3069b.dat:36",
+      "label": "Tile  1 x  2 with Groove",
+      "detail": "3069b.dat",
+      "rendered": "3069b.dat",
+      "color": {
+        "name": "Trans Red",
+        "hex": "#C91A09"
+      },
+      "colorCode": 36,
+      "quantity": 3,
+      "targetIds": [
+        "brick-police-medi:104.4",
+        "brick-police-medi:118.8",
+        "brick-police-medi:118.9"
+      ]
+    },
+    {
+      "id": "3069b.dat:33",
+      "label": "Tile  1 x  2 with Groove",
+      "detail": "3069b.dat",
+      "rendered": "3069b.dat",
+      "color": {
+        "name": "Trans Dark Blue",
+        "hex": "#0020A0"
+      },
+      "colorCode": 33,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:104.5"
+      ]
+    },
+    {
+      "id": "61252.dat:272",
+      "label": "Plate  1 x  1 with Clip Horizontal (Thick C-Clip)",
+      "detail": "61252.dat",
+      "rendered": "61252.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:105"
+      ]
+    },
+    {
+      "id": "1748.dat:0",
+      "label": "Tile  1 x  2 Half Round",
+      "detail": "1748.dat",
+      "rendered": "1748.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:106"
+      ]
+    },
+    {
+      "id": "21445.dat:0",
+      "label": "Plate  1 x  2 with 1 Wheel Pin",
+      "detail": "21445.dat",
+      "rendered": "21445.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:108.0"
+      ]
+    },
+    {
+      "id": "56890.dat:256",
+      "label": "Tyre 12/ 61 x 11 Balloon",
+      "detail": "56890.dat",
+      "rendered": "56890.dat",
+      "color": {
+        "name": "Rubber Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 256,
+      "quantity": 5,
+      "targetIds": [
+        "brick-police-medi:108.3",
+        "brick-police-medi:122",
+        "brick-police-medi:124",
+        "brick-police-medi:126",
+        "brick-police-medi:128"
+      ]
+    },
+    {
+      "id": "6014b.dat:0",
+      "label": "Wheel Rim 12 x 11 with Notched Hole",
+      "detail": "6014b.dat",
+      "rendered": "6014b.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 5,
+      "targetIds": [
+        "brick-police-medi:108.4",
+        "brick-police-medi:123",
+        "brick-police-medi:125",
+        "brick-police-medi:127",
+        "brick-police-medi:129"
+      ]
+    },
+    {
+      "id": "77845.dat:0",
+      "label": "Plate  1 x  4 Round Ends with  2 Open Studs on Ends",
+      "detail": "77845.dat",
+      "rendered": "77845.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:109.0"
+      ]
+    },
+    {
+      "id": "65578.dat:0",
+      "label": "Plate  1 x  1 Round with Angled Bar",
+      "detail": "65578.dat",
+      "rendered": "65578.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:109.1",
+        "brick-police-medi:109.2"
+      ]
+    },
+    {
+      "id": "98138.dat:46",
+      "label": "Tile  1 x  1 Round with Groove",
+      "detail": "98138.dat",
+      "rendered": "98138.dat",
+      "color": {
+        "name": "Trans Yellow",
+        "hex": "#F5CD2F"
+      },
+      "colorCode": 46,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:109.3",
+        "brick-police-medi:109.4",
+        "brick-police-medi:109.5",
+        "brick-police-medi:109.6"
+      ]
+    },
+    {
+      "id": "11090.dat:0",
+      "label": "Bar Tube with Clip",
+      "detail": "11090.dat",
+      "rendered": "11090.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 4,
+      "targetIds": [
+        "brick-police-medi:109.7",
+        "brick-police-medi:109.8",
+        "brick-police-medi:114",
+        "brick-police-medi:116"
+      ]
+    },
+    {
+      "id": "61252.dat:0",
+      "label": "Plate  1 x  1 with Clip Horizontal (Thick C-Clip)",
+      "detail": "61252.dat",
+      "rendered": "61252.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:110",
+        "brick-police-medi:112"
+      ]
+    },
+    {
+      "id": "98138.dat:47",
+      "label": "Tile  1 x  1 Round with Groove",
+      "detail": "98138.dat",
+      "rendered": "98138.dat",
+      "color": {
+        "name": "Trans Clear",
+        "hex": "#FCFCFC"
+      },
+      "colorCode": 47,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:111",
+        "brick-police-medi:113"
+      ]
+    },
+    {
+      "id": "87994.dat:0",
+      "label": "Bar  3L",
+      "detail": "87994.dat",
+      "rendered": "87994.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:115",
+        "brick-police-medi:117"
+      ]
+    },
+    {
+      "id": "73825.dat:272",
+      "label": "Bracket  1 x  1 -  2 x  1 Up",
+      "detail": "73825.dat",
+      "rendered": "73825.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:118.1",
+        "brick-police-medi:118.2"
+      ]
+    },
+    {
+      "id": "6019.dat:272",
+      "label": "Plate  1 x  1 with Clip Horizontal (Thick U-Clip)",
+      "detail": "6019.dat",
+      "rendered": "6019.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:118.3",
+        "brick-police-medi:118.4"
+      ]
+    },
+    {
+      "id": "3070a.dat:272",
+      "label": "Tile  1 x  1 without Groove",
+      "detail": "3070a.dat",
+      "rendered": "3070a.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:118.5",
+        "brick-police-medi:118.6"
+      ]
+    },
+    {
+      "id": "3068b.dat:272",
+      "label": "Tile  2 x  2 with Groove",
+      "detail": "3068b.dat",
+      "rendered": "3068b.dat",
+      "color": {
+        "name": "Dark Blue",
+        "hex": "#19325A"
+      },
+      "colorCode": 272,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:118.7"
+      ]
+    },
+    {
+      "id": "61482.dat:71",
+      "label": "Minifig Handcuffs",
+      "detail": "61482.dat",
+      "rendered": "61482.dat",
+      "color": {
+        "name": "Light Bluish Grey",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:119"
+      ]
+    },
+    {
+      "id": "3962a.dat:0",
+      "label": "Minifig Radio with Short Handle",
+      "detail": "3962a.dat",
+      "rendered": "3962a.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:120"
+      ]
+    },
+    {
+      "id": "30150.dat:15",
+      "label": "Container Adventurers Chest",
+      "detail": "30150.dat",
+      "rendered": "30150.dat",
+      "color": {
+        "name": "White",
+        "hex": "#F4F4F4"
+      },
+      "colorCode": 15,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.0"
+      ]
+    },
+    {
+      "id": "2555.dat:71",
+      "label": "Tile  1 x  1 with Clip",
+      "detail": "2555.dat",
+      "rendered": "2555.dat",
+      "color": {
+        "name": "Light Bluish Grey",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.1"
+      ]
+    },
+    {
+      "id": "62808.dat:383",
+      "label": "~Moved to 40359a",
+      "detail": "62808.dat",
+      "rendered": "62808.dat",
+      "color": {
+        "name": "Chrome Silver",
+        "hex": "#CECECE"
+      },
+      "colorCode": 383,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.2"
+      ]
+    },
+    {
+      "id": "bl_98138pb182.dat:84",
+      "label": "Tile round 1 x 1 with original print",
+      "detail": "bl_98138pb182.dat",
+      "rendered": "98138.dat",
+      "color": {
+        "name": "Medium Nougat",
+        "hex": "#AA7D55"
+      },
+      "colorCode": 84,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.3"
+      ]
+    },
+    {
+      "id": "98138pd11.dat:84",
+      "label": "~Moved to 98138p80",
+      "detail": "98138pd11.dat",
+      "rendered": "98138pd11.dat",
+      "color": {
+        "name": "Medium Nougat",
+        "hex": "#AA7D55"
+      },
+      "colorCode": 84,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.4"
+      ]
+    },
+    {
+      "id": "20398c01.dat:15",
+      "label": "Cup with dome lid",
+      "detail": "20398c01.dat",
+      "rendered": "3899.dat",
+      "color": {
+        "name": "White",
+        "hex": "#F4F4F4"
+      },
+      "colorCode": 15,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.5"
+      ]
+    },
+    {
+      "id": "3068bptd.dat:15",
+      "label": "Tile 2 x 2 with original print",
+      "detail": "3068bptd.dat",
+      "rendered": "3068b.dat",
+      "color": {
+        "name": "White",
+        "hex": "#F4F4F4"
+      },
+      "colorCode": 15,
+      "quantity": 1,
+      "targetIds": [
+        "brick-police-medi:121.6"
+      ]
+    },
+    {
+      "id": "26603.dat:15",
+      "label": "Tile  2 x  3",
+      "detail": "26603.dat",
+      "rendered": "26603.dat",
+      "color": {
+        "name": "White",
+        "hex": "#F4F4F4"
+      },
+      "colorCode": 15,
+      "quantity": 2,
+      "targetIds": [
+        "brick-police-medi:121.7",
+        "brick-police-medi:121.8"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "d3613f9515dffd7a2492dfb647dbd4e60a6cdada9c1309338ebe4d455831fee6",
+    "geometry": {
+      "url": "/assets/inspection/brick-police-medi.bin",
+      "sha256": "2bf5c7fd4a0608ef4156a1e99aa58c9309a2f5d355808c7f8757509fa7907e5e"
+    },
+    "items": [
+      {
+        "id": "6157.dat:0",
+        "targetIds": [
+          "brick-police-medi:0",
+          "brick-police-medi:3"
+        ]
+      },
+      {
+        "id": "63082.dat:0",
+        "targetIds": [
+          "brick-police-medi:1"
+        ]
+      },
+      {
+        "id": "3022.dat:0",
+        "targetIds": [
+          "brick-police-medi:2",
+          "brick-police-medi:46"
+        ]
+      },
+      {
+        "id": "3021.dat:0",
+        "targetIds": [
+          "brick-police-medi:4"
+        ]
+      },
+      {
+        "id": "3832.dat:0",
+        "targetIds": [
+          "brick-police-medi:5"
+        ]
+      },
+      {
+        "id": "3023.dat:0",
+        "targetIds": [
+          "brick-police-medi:6",
+          "brick-police-medi:77"
+        ]
+      },
+      {
+        "id": "99781.dat:0",
+        "targetIds": [
+          "brick-police-medi:7"
+        ]
+      },
+      {
+        "id": "3031.dat:272",
+        "targetIds": [
+          "brick-police-medi:8"
+        ]
+      },
+      {
+        "id": "3023.dat:272",
+        "targetIds": [
+          "brick-police-medi:9",
+          "brick-police-medi:10"
+        ]
+      },
+      {
+        "id": "4070.dat:272",
+        "targetIds": [
+          "brick-police-medi:11",
+          "brick-police-medi:12"
+        ]
+      },
+      {
+        "id": "3710.dat:368",
+        "targetIds": [
+          "brick-police-medi:13",
+          "brick-police-medi:15"
+        ]
+      },
+      {
+        "id": "3023.dat:368",
+        "targetIds": [
+          "brick-police-medi:14",
+          "brick-police-medi:16"
+        ]
+      },
+      {
+        "id": "30374.dat:0",
+        "targetIds": [
+          "brick-police-medi:17",
+          "brick-police-medi:107"
+        ]
+      },
+      {
+        "id": "32803.dat:0",
+        "targetIds": [
+          "brick-police-medi:18",
+          "brick-police-medi:19"
+        ]
+      },
+      {
+        "id": "32803.dat:72",
+        "targetIds": [
+          "brick-police-medi:20",
+          "brick-police-medi:21",
+          "brick-police-medi:22",
+          "brick-police-medi:23"
+        ]
+      },
+      {
+        "id": "2310.dat:272",
+        "targetIds": [
+          "brick-police-medi:24",
+          "brick-police-medi:25",
+          "brick-police-medi:26",
+          "brick-police-medi:27"
+        ]
+      },
+      {
+        "id": "3003.dat:272",
+        "targetIds": [
+          "brick-police-medi:28"
+        ]
+      },
+      {
+        "id": "63965.dat:72",
+        "targetIds": [
+          "brick-police-medi:29",
+          "brick-police-medi:32"
+        ]
+      },
+      {
+        "id": "61252.dat:72",
+        "targetIds": [
+          "brick-police-medi:30",
+          "brick-police-medi:31",
+          "brick-police-medi:33",
+          "brick-police-medi:34"
+        ]
+      },
+      {
+        "id": "98282.dat:272",
+        "targetIds": [
+          "brick-police-medi:35",
+          "brick-police-medi:36",
+          "brick-police-medi:37",
+          "brick-police-medi:38"
+        ]
+      },
+      {
+        "id": "3020.dat:272",
+        "targetIds": [
+          "brick-police-medi:39",
+          "brick-police-medi:44",
+          "brick-police-medi:68",
+          "brick-police-medi:118.0"
+        ]
+      },
+      {
+        "id": "3022.dat:71",
+        "targetIds": [
+          "brick-police-medi:40"
+        ]
+      },
+      {
+        "id": "3004.dat:272",
+        "targetIds": [
+          "brick-police-medi:41",
+          "brick-police-medi:72"
+        ]
+      },
+      {
+        "id": "33909.dat:15",
+        "targetIds": [
+          "brick-police-medi:42"
+        ]
+      },
+      {
+        "id": "3829c01.dat:15",
+        "targetIds": [
+          "brick-police-medi:43"
+        ]
+      },
+      {
+        "id": "3710.dat:272",
+        "targetIds": [
+          "brick-police-medi:45"
+        ]
+      },
+      {
+        "id": "6231.dat:272",
+        "targetIds": [
+          "brick-police-medi:47",
+          "brick-police-medi:48",
+          "brick-police-medi:60",
+          "brick-police-medi:61"
+        ]
+      },
+      {
+        "id": "3822.dat:272",
+        "targetIds": [
+          "brick-police-medi:49"
+        ]
+      },
+      {
+        "id": "3821.dat:272",
+        "targetIds": [
+          "brick-police-medi:50"
+        ]
+      },
+      {
+        "id": "3005.dat:272",
+        "targetIds": [
+          "brick-police-medi:51",
+          "brick-police-medi:52",
+          "brick-police-medi:53",
+          "brick-police-medi:54",
+          "brick-police-medi:91",
+          "brick-police-medi:92"
+        ]
+      },
+      {
+        "id": "3068b.dat:72",
+        "targetIds": [
+          "brick-police-medi:55"
+        ]
+      },
+      {
+        "id": "3794b.dat:72",
+        "targetIds": [
+          "brick-police-medi:56",
+          "brick-police-medi:57"
+        ]
+      },
+      {
+        "id": "15207.dat:272",
+        "targetIds": [
+          "brick-police-medi:58",
+          "brick-police-medi:59"
+        ]
+      },
+      {
+        "id": "4865a.dat:272",
+        "targetIds": [
+          "brick-police-medi:62"
+        ]
+      },
+      {
+        "id": "3024.dat:272",
+        "targetIds": [
+          "brick-police-medi:63",
+          "brick-police-medi:64",
+          "brick-police-medi:78",
+          "brick-police-medi:79"
+        ]
+      },
+      {
+        "id": "44728.dat:272",
+        "targetIds": [
+          "brick-police-medi:65"
+        ]
+      },
+      {
+        "id": "36841.dat:272",
+        "targetIds": [
+          "brick-police-medi:66",
+          "brick-police-medi:67"
+        ]
+      },
+      {
+        "id": "85984.dat:0",
+        "targetIds": [
+          "brick-police-medi:69"
+        ]
+      },
+      {
+        "id": "2420.dat:272",
+        "targetIds": [
+          "brick-police-medi:70",
+          "brick-police-medi:71"
+        ]
+      },
+      {
+        "id": "36840.dat:0",
+        "targetIds": [
+          "brick-police-medi:73",
+          "brick-police-medi:74"
+        ]
+      },
+      {
+        "id": "85984pc2.dat:71",
+        "targetIds": [
+          "brick-police-medi:75"
+        ]
+      },
+      {
+        "id": "41740.dat:272",
+        "targetIds": [
+          "brick-police-medi:76"
+        ]
+      },
+      {
+        "id": "54200.dat:0",
+        "targetIds": [
+          "brick-police-medi:80",
+          "brick-police-medi:81"
+        ]
+      },
+      {
+        "id": "54200.dat:47",
+        "targetIds": [
+          "brick-police-medi:82",
+          "brick-police-medi:83"
+        ]
+      },
+      {
+        "id": "2555.dat:0",
+        "targetIds": [
+          "brick-police-medi:84",
+          "brick-police-medi:85",
+          "brick-police-medi:108.1",
+          "brick-police-medi:108.2"
+        ]
+      },
+      {
+        "id": "3070b.dat:46",
+        "targetIds": [
+          "brick-police-medi:86",
+          "brick-police-medi:87"
+        ]
+      },
+      {
+        "id": "60897.dat:272",
+        "targetIds": [
+          "brick-police-medi:88",
+          "brick-police-medi:89"
+        ]
+      },
+      {
+        "id": "2362b.dat:43",
+        "targetIds": [
+          "brick-police-medi:90"
+        ]
+      },
+      {
+        "id": "87087.dat:272",
+        "targetIds": [
+          "brick-police-medi:93",
+          "brick-police-medi:94"
+        ]
+      },
+      {
+        "id": "3794b.dat:272",
+        "targetIds": [
+          "brick-police-medi:95"
+        ]
+      },
+      {
+        "id": "54200.dat:272",
+        "targetIds": [
+          "brick-police-medi:96",
+          "brick-police-medi:97",
+          "brick-police-medi:98",
+          "brick-police-medi:99"
+        ]
+      },
+      {
+        "id": "3069b.dat:71",
+        "targetIds": [
+          "brick-police-medi:100"
+        ]
+      },
+      {
+        "id": "35654.dat:0",
+        "targetIds": [
+          "brick-police-medi:101"
+        ]
+      },
+      {
+        "id": "3823.dat:43",
+        "targetIds": [
+          "brick-police-medi:102"
+        ]
+      },
+      {
+        "id": "45677.dat:272",
+        "targetIds": [
+          "brick-police-medi:103",
+          "brick-police-medi:104.2"
+        ]
+      },
+      {
+        "id": "2420.dat:0",
+        "targetIds": [
+          "brick-police-medi:104.0",
+          "brick-police-medi:104.1"
+        ]
+      },
+      {
+        "id": "15068.dat:0",
+        "targetIds": [
+          "brick-police-medi:104.3"
+        ]
+      },
+      {
+        "id": "3069b.dat:36",
+        "targetIds": [
+          "brick-police-medi:104.4",
+          "brick-police-medi:118.8",
+          "brick-police-medi:118.9"
+        ]
+      },
+      {
+        "id": "3069b.dat:33",
+        "targetIds": [
+          "brick-police-medi:104.5"
+        ]
+      },
+      {
+        "id": "61252.dat:272",
+        "targetIds": [
+          "brick-police-medi:105"
+        ]
+      },
+      {
+        "id": "1748.dat:0",
+        "targetIds": [
+          "brick-police-medi:106"
+        ]
+      },
+      {
+        "id": "21445.dat:0",
+        "targetIds": [
+          "brick-police-medi:108.0"
+        ]
+      },
+      {
+        "id": "56890.dat:256",
+        "targetIds": [
+          "brick-police-medi:108.3",
+          "brick-police-medi:122",
+          "brick-police-medi:124",
+          "brick-police-medi:126",
+          "brick-police-medi:128"
+        ]
+      },
+      {
+        "id": "6014b.dat:0",
+        "targetIds": [
+          "brick-police-medi:108.4",
+          "brick-police-medi:123",
+          "brick-police-medi:125",
+          "brick-police-medi:127",
+          "brick-police-medi:129"
+        ]
+      },
+      {
+        "id": "77845.dat:0",
+        "targetIds": [
+          "brick-police-medi:109.0"
+        ]
+      },
+      {
+        "id": "65578.dat:0",
+        "targetIds": [
+          "brick-police-medi:109.1",
+          "brick-police-medi:109.2"
+        ]
+      },
+      {
+        "id": "98138.dat:46",
+        "targetIds": [
+          "brick-police-medi:109.3",
+          "brick-police-medi:109.4",
+          "brick-police-medi:109.5",
+          "brick-police-medi:109.6"
+        ]
+      },
+      {
+        "id": "11090.dat:0",
+        "targetIds": [
+          "brick-police-medi:109.7",
+          "brick-police-medi:109.8",
+          "brick-police-medi:114",
+          "brick-police-medi:116"
+        ]
+      },
+      {
+        "id": "61252.dat:0",
+        "targetIds": [
+          "brick-police-medi:110",
+          "brick-police-medi:112"
+        ]
+      },
+      {
+        "id": "98138.dat:47",
+        "targetIds": [
+          "brick-police-medi:111",
+          "brick-police-medi:113"
+        ]
+      },
+      {
+        "id": "87994.dat:0",
+        "targetIds": [
+          "brick-police-medi:115",
+          "brick-police-medi:117"
+        ]
+      },
+      {
+        "id": "73825.dat:272",
+        "targetIds": [
+          "brick-police-medi:118.1",
+          "brick-police-medi:118.2"
+        ]
+      },
+      {
+        "id": "6019.dat:272",
+        "targetIds": [
+          "brick-police-medi:118.3",
+          "brick-police-medi:118.4"
+        ]
+      },
+      {
+        "id": "3070a.dat:272",
+        "targetIds": [
+          "brick-police-medi:118.5",
+          "brick-police-medi:118.6"
+        ]
+      },
+      {
+        "id": "3068b.dat:272",
+        "targetIds": [
+          "brick-police-medi:118.7"
+        ]
+      },
+      {
+        "id": "61482.dat:71",
+        "targetIds": [
+          "brick-police-medi:119"
+        ]
+      },
+      {
+        "id": "3962a.dat:0",
+        "targetIds": [
+          "brick-police-medi:120"
+        ]
+      },
+      {
+        "id": "30150.dat:15",
+        "targetIds": [
+          "brick-police-medi:121.0"
+        ]
+      },
+      {
+        "id": "2555.dat:71",
+        "targetIds": [
+          "brick-police-medi:121.1"
+        ]
+      },
+      {
+        "id": "62808.dat:383",
+        "targetIds": [
+          "brick-police-medi:121.2"
+        ]
+      },
+      {
+        "id": "bl_98138pb182.dat:84",
+        "targetIds": [
+          "brick-police-medi:121.3"
+        ]
+      },
+      {
+        "id": "98138pd11.dat:84",
+        "targetIds": [
+          "brick-police-medi:121.4"
+        ]
+      },
+      {
+        "id": "20398c01.dat:15",
+        "targetIds": [
+          "brick-police-medi:121.5"
+        ]
+      },
+      {
+        "id": "3068bptd.dat:15",
+        "targetIds": [
+          "brick-police-medi:121.6"
+        ]
+      },
+      {
+        "id": "26603.dat:15",
+        "targetIds": [
+          "brick-police-medi:121.7",
+          "brick-police-medi:121.8"
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "id": "brick-police-medi:0",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:1",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:2",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:3",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:4",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:5",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:6",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:7",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:8",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:9",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:10",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:11",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:12",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:13",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:14",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:15",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:16",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:17",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:18",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:19",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:20",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:21",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:22",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:23",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:24",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:25",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:26",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:27",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:28",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:29",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:30",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:31",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:32",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:33",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:34",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:35",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:36",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:37",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:38",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:39",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:40",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:41",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:42",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:43",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:44",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:45",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:46",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:47",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:48",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:49",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:50",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:51",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:52",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:53",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:54",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:55",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:56",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:57",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:58",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:59",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:60",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:61",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:62",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:63",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:64",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:65",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:66",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:67",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:68",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:69",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:70",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:71",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:72",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:73",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:74",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:75",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:76",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:77",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:78",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:79",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:80",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:81",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:82",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:83",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:84",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:85",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:86",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:87",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:88",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:89",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:90",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:91",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:92",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:93",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:94",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:95",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:96",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:97",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:98",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:99",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:100",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:101",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:102",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:103",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:104.0",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:104.1",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:104.2",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:104.3",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:104.4",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:104.5",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:105",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:106",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:107",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:108.0",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:108.1",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:108.2",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:108.3",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:108.4",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.0",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.1",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.2",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.3",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.4",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.5",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.6",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.7",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:109.8",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:110",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:111",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:112",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:113",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:114",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:115",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:116",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:117",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.0",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.1",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.2",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.3",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.4",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.5",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.6",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.7",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.8",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:118.9",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:119",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:120",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.0",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.1",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.2",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.3",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.4",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.5",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.6",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.7",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:121.8",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:122",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:123",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:124",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:125",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:126",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:127",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:128",
+        "surface": true
+      },
+      {
+        "id": "brick-police-medi:129",
+        "surface": true
+      }
+    ]
+  },
+  "provenance": {
+    "source": "tooling/asset-pipeline/bricks/models/Police Car Medi.ldr",
+    "sourceSha256": "e4e3aca756c0ada17f426810cde59ce50259ae3aaed31fe53a3fd4b634933cca",
+    "specification": "https://www.ldraw.org/article/218.html",
+    "instances": [
+      {
+        "id": "brick-police-medi:0",
+        "original": "6157.dat",
+        "rendered": "6157.dat",
+        "color": 0,
+        "itemId": "6157.dat:0"
+      },
+      {
+        "id": "brick-police-medi:1",
+        "original": "63082.dat",
+        "rendered": "63082.dat",
+        "color": 0,
+        "itemId": "63082.dat:0"
+      },
+      {
+        "id": "brick-police-medi:2",
+        "original": "3022.dat",
+        "rendered": "3022.dat",
+        "color": 0,
+        "itemId": "3022.dat:0"
+      },
+      {
+        "id": "brick-police-medi:3",
+        "original": "6157.dat",
+        "rendered": "6157.dat",
+        "color": 0,
+        "itemId": "6157.dat:0"
+      },
+      {
+        "id": "brick-police-medi:4",
+        "original": "3021.dat",
+        "rendered": "3021.dat",
+        "color": 0,
+        "itemId": "3021.dat:0"
+      },
+      {
+        "id": "brick-police-medi:5",
+        "original": "3832.dat",
+        "rendered": "3832.dat",
+        "color": 0,
+        "itemId": "3832.dat:0"
+      },
+      {
+        "id": "brick-police-medi:6",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 0,
+        "itemId": "3023.dat:0"
+      },
+      {
+        "id": "brick-police-medi:7",
+        "original": "99781.dat",
+        "rendered": "99781.dat",
+        "color": 0,
+        "itemId": "99781.dat:0"
+      },
+      {
+        "id": "brick-police-medi:8",
+        "original": "3031.dat",
+        "rendered": "3031.dat",
+        "color": 272,
+        "itemId": "3031.dat:272"
+      },
+      {
+        "id": "brick-police-medi:9",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 272,
+        "itemId": "3023.dat:272"
+      },
+      {
+        "id": "brick-police-medi:10",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 272,
+        "itemId": "3023.dat:272"
+      },
+      {
+        "id": "brick-police-medi:11",
+        "original": "4070.dat",
+        "rendered": "4070.dat",
+        "color": 272,
+        "itemId": "4070.dat:272"
+      },
+      {
+        "id": "brick-police-medi:12",
+        "original": "4070.dat",
+        "rendered": "4070.dat",
+        "color": 272,
+        "itemId": "4070.dat:272"
+      },
+      {
+        "id": "brick-police-medi:13",
+        "original": "3710.dat",
+        "rendered": "3710.dat",
+        "color": 368,
+        "itemId": "3710.dat:368"
+      },
+      {
+        "id": "brick-police-medi:14",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 368,
+        "itemId": "3023.dat:368"
+      },
+      {
+        "id": "brick-police-medi:15",
+        "original": "3710.dat",
+        "rendered": "3710.dat",
+        "color": 368,
+        "itemId": "3710.dat:368"
+      },
+      {
+        "id": "brick-police-medi:16",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 368,
+        "itemId": "3023.dat:368"
+      },
+      {
+        "id": "brick-police-medi:17",
+        "original": "30374.dat",
+        "rendered": "30374.dat",
+        "color": 0,
+        "itemId": "30374.dat:0"
+      },
+      {
+        "id": "brick-police-medi:18",
+        "original": "32803.dat",
+        "rendered": "32803.dat",
+        "color": 0,
+        "itemId": "32803.dat:0"
+      },
+      {
+        "id": "brick-police-medi:19",
+        "original": "32803.dat",
+        "rendered": "32803.dat",
+        "color": 0,
+        "itemId": "32803.dat:0"
+      },
+      {
+        "id": "brick-police-medi:20",
+        "original": "32803.dat",
+        "rendered": "32803.dat",
+        "color": 72,
+        "itemId": "32803.dat:72"
+      },
+      {
+        "id": "brick-police-medi:21",
+        "original": "32803.dat",
+        "rendered": "32803.dat",
+        "color": 72,
+        "itemId": "32803.dat:72"
+      },
+      {
+        "id": "brick-police-medi:22",
+        "original": "32803.dat",
+        "rendered": "32803.dat",
+        "color": 72,
+        "itemId": "32803.dat:72"
+      },
+      {
+        "id": "brick-police-medi:23",
+        "original": "32803.dat",
+        "rendered": "32803.dat",
+        "color": 72,
+        "itemId": "32803.dat:72"
+      },
+      {
+        "id": "brick-police-medi:24",
+        "original": "2310.dat",
+        "rendered": "2310.dat",
+        "color": 272,
+        "itemId": "2310.dat:272"
+      },
+      {
+        "id": "brick-police-medi:25",
+        "original": "2310.dat",
+        "rendered": "2310.dat",
+        "color": 272,
+        "itemId": "2310.dat:272"
+      },
+      {
+        "id": "brick-police-medi:26",
+        "original": "2310.dat",
+        "rendered": "2310.dat",
+        "color": 272,
+        "itemId": "2310.dat:272"
+      },
+      {
+        "id": "brick-police-medi:27",
+        "original": "2310.dat",
+        "rendered": "2310.dat",
+        "color": 272,
+        "itemId": "2310.dat:272"
+      },
+      {
+        "id": "brick-police-medi:28",
+        "original": "3003.dat",
+        "rendered": "3003.dat",
+        "color": 272,
+        "itemId": "3003.dat:272"
+      },
+      {
+        "id": "brick-police-medi:29",
+        "original": "63965.dat",
+        "rendered": "63965.dat",
+        "color": 72,
+        "itemId": "63965.dat:72"
+      },
+      {
+        "id": "brick-police-medi:30",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 72,
+        "itemId": "61252.dat:72"
+      },
+      {
+        "id": "brick-police-medi:31",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 72,
+        "itemId": "61252.dat:72"
+      },
+      {
+        "id": "brick-police-medi:32",
+        "original": "63965.dat",
+        "rendered": "63965.dat",
+        "color": 72,
+        "itemId": "63965.dat:72"
+      },
+      {
+        "id": "brick-police-medi:33",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 72,
+        "itemId": "61252.dat:72"
+      },
+      {
+        "id": "brick-police-medi:34",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 72,
+        "itemId": "61252.dat:72"
+      },
+      {
+        "id": "brick-police-medi:35",
+        "original": "98282.dat",
+        "rendered": "98282.dat",
+        "color": 272,
+        "itemId": "98282.dat:272"
+      },
+      {
+        "id": "brick-police-medi:36",
+        "original": "98282.dat",
+        "rendered": "98282.dat",
+        "color": 272,
+        "itemId": "98282.dat:272"
+      },
+      {
+        "id": "brick-police-medi:37",
+        "original": "98282.dat",
+        "rendered": "98282.dat",
+        "color": 272,
+        "itemId": "98282.dat:272"
+      },
+      {
+        "id": "brick-police-medi:38",
+        "original": "98282.dat",
+        "rendered": "98282.dat",
+        "color": 272,
+        "itemId": "98282.dat:272"
+      },
+      {
+        "id": "brick-police-medi:39",
+        "original": "3020.dat",
+        "rendered": "3020.dat",
+        "color": 272,
+        "itemId": "3020.dat:272"
+      },
+      {
+        "id": "brick-police-medi:40",
+        "original": "3022.dat",
+        "rendered": "3022.dat",
+        "color": 71,
+        "itemId": "3022.dat:71"
+      },
+      {
+        "id": "brick-police-medi:41",
+        "original": "3004.dat",
+        "rendered": "3004.dat",
+        "color": 272,
+        "itemId": "3004.dat:272"
+      },
+      {
+        "id": "brick-police-medi:42",
+        "original": "33909.dat",
+        "rendered": "33909.dat",
+        "color": 15,
+        "itemId": "33909.dat:15"
+      },
+      {
+        "id": "brick-police-medi:43",
+        "original": "3829c01.dat",
+        "rendered": "3829c01.dat",
+        "color": 15,
+        "itemId": "3829c01.dat:15"
+      },
+      {
+        "id": "brick-police-medi:44",
+        "original": "3020.dat",
+        "rendered": "3020.dat",
+        "color": 272,
+        "itemId": "3020.dat:272"
+      },
+      {
+        "id": "brick-police-medi:45",
+        "original": "3710.dat",
+        "rendered": "3710.dat",
+        "color": 272,
+        "itemId": "3710.dat:272"
+      },
+      {
+        "id": "brick-police-medi:46",
+        "original": "3022.dat",
+        "rendered": "3022.dat",
+        "color": 0,
+        "itemId": "3022.dat:0"
+      },
+      {
+        "id": "brick-police-medi:47",
+        "original": "6231.dat",
+        "rendered": "6231.dat",
+        "color": 272,
+        "itemId": "6231.dat:272"
+      },
+      {
+        "id": "brick-police-medi:48",
+        "original": "6231.dat",
+        "rendered": "6231.dat",
+        "color": 272,
+        "itemId": "6231.dat:272"
+      },
+      {
+        "id": "brick-police-medi:49",
+        "original": "3822.dat",
+        "rendered": "3822.dat",
+        "color": 272,
+        "itemId": "3822.dat:272"
+      },
+      {
+        "id": "brick-police-medi:50",
+        "original": "3821.dat",
+        "rendered": "3821.dat",
+        "color": 272,
+        "itemId": "3821.dat:272"
+      },
+      {
+        "id": "brick-police-medi:51",
+        "original": "3005.dat",
+        "rendered": "3005.dat",
+        "color": 272,
+        "itemId": "3005.dat:272"
+      },
+      {
+        "id": "brick-police-medi:52",
+        "original": "3005.dat",
+        "rendered": "3005.dat",
+        "color": 272,
+        "itemId": "3005.dat:272"
+      },
+      {
+        "id": "brick-police-medi:53",
+        "original": "3005.dat",
+        "rendered": "3005.dat",
+        "color": 272,
+        "itemId": "3005.dat:272"
+      },
+      {
+        "id": "brick-police-medi:54",
+        "original": "3005.dat",
+        "rendered": "3005.dat",
+        "color": 272,
+        "itemId": "3005.dat:272"
+      },
+      {
+        "id": "brick-police-medi:55",
+        "original": "3068b.dat",
+        "rendered": "3068b.dat",
+        "color": 72,
+        "itemId": "3068b.dat:72"
+      },
+      {
+        "id": "brick-police-medi:56",
+        "original": "3794b.dat",
+        "rendered": "3794b.dat",
+        "color": 72,
+        "itemId": "3794b.dat:72"
+      },
+      {
+        "id": "brick-police-medi:57",
+        "original": "3794b.dat",
+        "rendered": "3794b.dat",
+        "color": 72,
+        "itemId": "3794b.dat:72"
+      },
+      {
+        "id": "brick-police-medi:58",
+        "original": "15207.dat",
+        "rendered": "15207.dat",
+        "color": 272,
+        "itemId": "15207.dat:272"
+      },
+      {
+        "id": "brick-police-medi:59",
+        "original": "15207.dat",
+        "rendered": "15207.dat",
+        "color": 272,
+        "itemId": "15207.dat:272"
+      },
+      {
+        "id": "brick-police-medi:60",
+        "original": "6231.dat",
+        "rendered": "6231.dat",
+        "color": 272,
+        "itemId": "6231.dat:272"
+      },
+      {
+        "id": "brick-police-medi:61",
+        "original": "6231.dat",
+        "rendered": "6231.dat",
+        "color": 272,
+        "itemId": "6231.dat:272"
+      },
+      {
+        "id": "brick-police-medi:62",
+        "original": "4865a.dat",
+        "rendered": "4865a.dat",
+        "color": 272,
+        "itemId": "4865a.dat:272"
+      },
+      {
+        "id": "brick-police-medi:63",
+        "original": "3024.dat",
+        "rendered": "3024.dat",
+        "color": 272,
+        "itemId": "3024.dat:272"
+      },
+      {
+        "id": "brick-police-medi:64",
+        "original": "3024.dat",
+        "rendered": "3024.dat",
+        "color": 272,
+        "itemId": "3024.dat:272"
+      },
+      {
+        "id": "brick-police-medi:65",
+        "original": "44728.dat",
+        "rendered": "44728.dat",
+        "color": 272,
+        "itemId": "44728.dat:272"
+      },
+      {
+        "id": "brick-police-medi:66",
+        "original": "36841.dat",
+        "rendered": "36841.dat",
+        "color": 272,
+        "itemId": "36841.dat:272"
+      },
+      {
+        "id": "brick-police-medi:67",
+        "original": "36841.dat",
+        "rendered": "36841.dat",
+        "color": 272,
+        "itemId": "36841.dat:272"
+      },
+      {
+        "id": "brick-police-medi:68",
+        "original": "3020.dat",
+        "rendered": "3020.dat",
+        "color": 272,
+        "itemId": "3020.dat:272"
+      },
+      {
+        "id": "brick-police-medi:69",
+        "original": "85984.dat",
+        "rendered": "85984.dat",
+        "color": 0,
+        "itemId": "85984.dat:0"
+      },
+      {
+        "id": "brick-police-medi:70",
+        "original": "2420.dat",
+        "rendered": "2420.dat",
+        "color": 272,
+        "itemId": "2420.dat:272"
+      },
+      {
+        "id": "brick-police-medi:71",
+        "original": "2420.dat",
+        "rendered": "2420.dat",
+        "color": 272,
+        "itemId": "2420.dat:272"
+      },
+      {
+        "id": "brick-police-medi:72",
+        "original": "3004.dat",
+        "rendered": "3004.dat",
+        "color": 272,
+        "itemId": "3004.dat:272"
+      },
+      {
+        "id": "brick-police-medi:73",
+        "original": "36840.dat",
+        "rendered": "36840.dat",
+        "color": 0,
+        "itemId": "36840.dat:0"
+      },
+      {
+        "id": "brick-police-medi:74",
+        "original": "36840.dat",
+        "rendered": "36840.dat",
+        "color": 0,
+        "itemId": "36840.dat:0"
+      },
+      {
+        "id": "brick-police-medi:75",
+        "original": "85984pc2.dat",
+        "rendered": "85984pc2.dat",
+        "color": 71,
+        "itemId": "85984pc2.dat:71"
+      },
+      {
+        "id": "brick-police-medi:76",
+        "original": "41740.dat",
+        "rendered": "41740.dat",
+        "color": 272,
+        "itemId": "41740.dat:272"
+      },
+      {
+        "id": "brick-police-medi:77",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 0,
+        "itemId": "3023.dat:0"
+      },
+      {
+        "id": "brick-police-medi:78",
+        "original": "3024.dat",
+        "rendered": "3024.dat",
+        "color": 272,
+        "itemId": "3024.dat:272"
+      },
+      {
+        "id": "brick-police-medi:79",
+        "original": "3024.dat",
+        "rendered": "3024.dat",
+        "color": 272,
+        "itemId": "3024.dat:272"
+      },
+      {
+        "id": "brick-police-medi:80",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 0,
+        "itemId": "54200.dat:0"
+      },
+      {
+        "id": "brick-police-medi:81",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 0,
+        "itemId": "54200.dat:0"
+      },
+      {
+        "id": "brick-police-medi:82",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 47,
+        "itemId": "54200.dat:47"
+      },
+      {
+        "id": "brick-police-medi:83",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 47,
+        "itemId": "54200.dat:47"
+      },
+      {
+        "id": "brick-police-medi:84",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 0,
+        "itemId": "2555.dat:0"
+      },
+      {
+        "id": "brick-police-medi:85",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 0,
+        "itemId": "2555.dat:0"
+      },
+      {
+        "id": "brick-police-medi:86",
+        "original": "3070b.dat",
+        "rendered": "3070b.dat",
+        "color": 46,
+        "itemId": "3070b.dat:46"
+      },
+      {
+        "id": "brick-police-medi:87",
+        "original": "3070b.dat",
+        "rendered": "3070b.dat",
+        "color": 46,
+        "itemId": "3070b.dat:46"
+      },
+      {
+        "id": "brick-police-medi:88",
+        "original": "60897.dat",
+        "rendered": "60897.dat",
+        "color": 272,
+        "itemId": "60897.dat:272"
+      },
+      {
+        "id": "brick-police-medi:89",
+        "original": "60897.dat",
+        "rendered": "60897.dat",
+        "color": 272,
+        "itemId": "60897.dat:272"
+      },
+      {
+        "id": "brick-police-medi:90",
+        "original": "2362b.dat",
+        "rendered": "2362b.dat",
+        "color": 43,
+        "itemId": "2362b.dat:43"
+      },
+      {
+        "id": "brick-police-medi:91",
+        "original": "3005.dat",
+        "rendered": "3005.dat",
+        "color": 272,
+        "itemId": "3005.dat:272"
+      },
+      {
+        "id": "brick-police-medi:92",
+        "original": "3005.dat",
+        "rendered": "3005.dat",
+        "color": 272,
+        "itemId": "3005.dat:272"
+      },
+      {
+        "id": "brick-police-medi:93",
+        "original": "87087.dat",
+        "rendered": "87087.dat",
+        "color": 272,
+        "itemId": "87087.dat:272"
+      },
+      {
+        "id": "brick-police-medi:94",
+        "original": "87087.dat",
+        "rendered": "87087.dat",
+        "color": 272,
+        "itemId": "87087.dat:272"
+      },
+      {
+        "id": "brick-police-medi:95",
+        "original": "3794b.dat",
+        "rendered": "3794b.dat",
+        "color": 272,
+        "itemId": "3794b.dat:272"
+      },
+      {
+        "id": "brick-police-medi:96",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 272,
+        "itemId": "54200.dat:272"
+      },
+      {
+        "id": "brick-police-medi:97",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 272,
+        "itemId": "54200.dat:272"
+      },
+      {
+        "id": "brick-police-medi:98",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 272,
+        "itemId": "54200.dat:272"
+      },
+      {
+        "id": "brick-police-medi:99",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 272,
+        "itemId": "54200.dat:272"
+      },
+      {
+        "id": "brick-police-medi:100",
+        "original": "3069b.dat",
+        "rendered": "3069b.dat",
+        "color": 71,
+        "itemId": "3069b.dat:71"
+      },
+      {
+        "id": "brick-police-medi:101",
+        "original": "35654.dat",
+        "rendered": "35654.dat",
+        "color": 0,
+        "itemId": "35654.dat:0"
+      },
+      {
+        "id": "brick-police-medi:102",
+        "original": "3823.dat",
+        "rendered": "3823.dat",
+        "color": 43,
+        "itemId": "3823.dat:43"
+      },
+      {
+        "id": "brick-police-medi:103",
+        "original": "45677.dat",
+        "rendered": "45677.dat",
+        "color": 272,
+        "itemId": "45677.dat:272"
+      },
+      {
+        "id": "brick-police-medi:104.0",
+        "original": "2420.dat",
+        "rendered": "2420.dat",
+        "color": 0,
+        "itemId": "2420.dat:0"
+      },
+      {
+        "id": "brick-police-medi:104.1",
+        "original": "2420.dat",
+        "rendered": "2420.dat",
+        "color": 0,
+        "itemId": "2420.dat:0"
+      },
+      {
+        "id": "brick-police-medi:104.2",
+        "original": "45677.dat",
+        "rendered": "45677.dat",
+        "color": 272,
+        "itemId": "45677.dat:272"
+      },
+      {
+        "id": "brick-police-medi:104.3",
+        "original": "15068.dat",
+        "rendered": "15068.dat",
+        "color": 0,
+        "itemId": "15068.dat:0"
+      },
+      {
+        "id": "brick-police-medi:104.4",
+        "original": "3069b.dat",
+        "rendered": "3069b.dat",
+        "color": 36,
+        "itemId": "3069b.dat:36"
+      },
+      {
+        "id": "brick-police-medi:104.5",
+        "original": "3069b.dat",
+        "rendered": "3069b.dat",
+        "color": 33,
+        "itemId": "3069b.dat:33"
+      },
+      {
+        "id": "brick-police-medi:105",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 272,
+        "itemId": "61252.dat:272"
+      },
+      {
+        "id": "brick-police-medi:106",
+        "original": "1748.dat",
+        "rendered": "1748.dat",
+        "color": 0,
+        "itemId": "1748.dat:0"
+      },
+      {
+        "id": "brick-police-medi:107",
+        "original": "30374.dat",
+        "rendered": "30374.dat",
+        "color": 0,
+        "itemId": "30374.dat:0"
+      },
+      {
+        "id": "brick-police-medi:108.0",
+        "original": "21445.dat",
+        "rendered": "21445.dat",
+        "color": 0,
+        "itemId": "21445.dat:0"
+      },
+      {
+        "id": "brick-police-medi:108.1",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 0,
+        "itemId": "2555.dat:0"
+      },
+      {
+        "id": "brick-police-medi:108.2",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 0,
+        "itemId": "2555.dat:0"
+      },
+      {
+        "id": "brick-police-medi:108.3",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-police-medi:108.4",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 0,
+        "itemId": "6014b.dat:0"
+      },
+      {
+        "id": "brick-police-medi:109.0",
+        "original": "77845.dat",
+        "rendered": "77845.dat",
+        "color": 0,
+        "itemId": "77845.dat:0"
+      },
+      {
+        "id": "brick-police-medi:109.1",
+        "original": "65578.dat",
+        "rendered": "65578.dat",
+        "color": 0,
+        "itemId": "65578.dat:0"
+      },
+      {
+        "id": "brick-police-medi:109.2",
+        "original": "65578.dat",
+        "rendered": "65578.dat",
+        "color": 0,
+        "itemId": "65578.dat:0"
+      },
+      {
+        "id": "brick-police-medi:109.3",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-police-medi:109.4",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-police-medi:109.5",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-police-medi:109.6",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-police-medi:109.7",
+        "original": "11090.dat",
+        "rendered": "11090.dat",
+        "color": 0,
+        "itemId": "11090.dat:0"
+      },
+      {
+        "id": "brick-police-medi:109.8",
+        "original": "11090.dat",
+        "rendered": "11090.dat",
+        "color": 0,
+        "itemId": "11090.dat:0"
+      },
+      {
+        "id": "brick-police-medi:110",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 0,
+        "itemId": "61252.dat:0"
+      },
+      {
+        "id": "brick-police-medi:111",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 47,
+        "itemId": "98138.dat:47"
+      },
+      {
+        "id": "brick-police-medi:112",
+        "original": "61252.dat",
+        "rendered": "61252.dat",
+        "color": 0,
+        "itemId": "61252.dat:0"
+      },
+      {
+        "id": "brick-police-medi:113",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 47,
+        "itemId": "98138.dat:47"
+      },
+      {
+        "id": "brick-police-medi:114",
+        "original": "11090.dat",
+        "rendered": "11090.dat",
+        "color": 0,
+        "itemId": "11090.dat:0"
+      },
+      {
+        "id": "brick-police-medi:115",
+        "original": "87994.dat",
+        "rendered": "87994.dat",
+        "color": 0,
+        "itemId": "87994.dat:0"
+      },
+      {
+        "id": "brick-police-medi:116",
+        "original": "11090.dat",
+        "rendered": "11090.dat",
+        "color": 0,
+        "itemId": "11090.dat:0"
+      },
+      {
+        "id": "brick-police-medi:117",
+        "original": "87994.dat",
+        "rendered": "87994.dat",
+        "color": 0,
+        "itemId": "87994.dat:0"
+      },
+      {
+        "id": "brick-police-medi:118.0",
+        "original": "3020.dat",
+        "rendered": "3020.dat",
+        "color": 272,
+        "itemId": "3020.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.1",
+        "original": "73825.dat",
+        "rendered": "73825.dat",
+        "color": 272,
+        "itemId": "73825.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.2",
+        "original": "73825.dat",
+        "rendered": "73825.dat",
+        "color": 272,
+        "itemId": "73825.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.3",
+        "original": "6019.dat",
+        "rendered": "6019.dat",
+        "color": 272,
+        "itemId": "6019.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.4",
+        "original": "6019.dat",
+        "rendered": "6019.dat",
+        "color": 272,
+        "itemId": "6019.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.5",
+        "original": "3070a.dat",
+        "rendered": "3070a.dat",
+        "color": 272,
+        "itemId": "3070a.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.6",
+        "original": "3070a.dat",
+        "rendered": "3070a.dat",
+        "color": 272,
+        "itemId": "3070a.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.7",
+        "original": "3068b.dat",
+        "rendered": "3068b.dat",
+        "color": 272,
+        "itemId": "3068b.dat:272"
+      },
+      {
+        "id": "brick-police-medi:118.8",
+        "original": "3069b.dat",
+        "rendered": "3069b.dat",
+        "color": 36,
+        "itemId": "3069b.dat:36"
+      },
+      {
+        "id": "brick-police-medi:118.9",
+        "original": "3069b.dat",
+        "rendered": "3069b.dat",
+        "color": 36,
+        "itemId": "3069b.dat:36"
+      },
+      {
+        "id": "brick-police-medi:119",
+        "original": "61482.dat",
+        "rendered": "61482.dat",
+        "color": 71,
+        "itemId": "61482.dat:71"
+      },
+      {
+        "id": "brick-police-medi:120",
+        "original": "3962a.dat",
+        "rendered": "3962a.dat",
+        "color": 0,
+        "itemId": "3962a.dat:0"
+      },
+      {
+        "id": "brick-police-medi:121.0",
+        "original": "30150.dat",
+        "rendered": "30150.dat",
+        "color": 15,
+        "itemId": "30150.dat:15"
+      },
+      {
+        "id": "brick-police-medi:121.1",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 71,
+        "itemId": "2555.dat:71"
+      },
+      {
+        "id": "brick-police-medi:121.2",
+        "original": "62808.dat",
+        "rendered": "62808.dat",
+        "color": 383,
+        "itemId": "62808.dat:383"
+      },
+      {
+        "id": "brick-police-medi:121.3",
+        "original": "bl_98138pb182.dat",
+        "rendered": "98138.dat",
+        "color": 84,
+        "itemId": "bl_98138pb182.dat:84"
+      },
+      {
+        "id": "brick-police-medi:121.4",
+        "original": "98138pd11.dat",
+        "rendered": "98138pd11.dat",
+        "color": 84,
+        "itemId": "98138pd11.dat:84"
+      },
+      {
+        "id": "brick-police-medi:121.5",
+        "original": "20398c01.dat",
+        "rendered": "3899.dat",
+        "color": 15,
+        "itemId": "20398c01.dat:15"
+      },
+      {
+        "id": "brick-police-medi:121.6",
+        "original": "3068bptd.dat",
+        "rendered": "3068b.dat",
+        "color": 15,
+        "itemId": "3068bptd.dat:15"
+      },
+      {
+        "id": "brick-police-medi:121.7",
+        "original": "26603.dat",
+        "rendered": "26603.dat",
+        "color": 15,
+        "itemId": "26603.dat:15"
+      },
+      {
+        "id": "brick-police-medi:121.8",
+        "original": "26603.dat",
+        "rendered": "26603.dat",
+        "color": 15,
+        "itemId": "26603.dat:15"
+      },
+      {
+        "id": "brick-police-medi:122",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-police-medi:123",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 0,
+        "itemId": "6014b.dat:0"
+      },
+      {
+        "id": "brick-police-medi:124",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-police-medi:125",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 0,
+        "itemId": "6014b.dat:0"
+      },
+      {
+        "id": "brick-police-medi:126",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-police-medi:127",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 0,
+        "itemId": "6014b.dat:0"
+      },
+      {
+        "id": "brick-police-medi:128",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-police-medi:129",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 0,
+        "itemId": "6014b.dat:0"
+      }
+    ],
+    "costs": {
+      "transferBytes": 1110897,
+      "vertices": 158700,
+      "triangles": 299812,
+      "decodedBytes": 5502144,
+      "idleDrawCalls": 0
+    },
+    "note": "Library composite parts count once at the original model reference boundary. Existing replacement geometry does not change original part identity. Shared canonical surfaces serve Low and High; visible assembly GLBs retain their existing step/material batching.",
+    "lowSha256": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
+    "highSha256": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692"
+  }
+}

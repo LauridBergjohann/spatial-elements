@@ -1,0 +1,73 @@
+# Inspection sections
+
+The public Svelte component `SpatialInspectionSection` uses `SpatialSectionFrame`, the shared scene/camera, responsive layout, scroll poses, section navigation and zoom-cleared panels. Feature/Assembly props do not expose its internal session.
+
+## Item and target
+
+Pass `inspection: SpatialInspectionDefinition` alongside `id`, `title`, `view` and optional `contentSide` / `headingLevel`. Feature, Assembly and Inspection all accept `contentSide="left" | "right"` (right by default); compact stacked layouts and the 3XL document keep their standard order. The definition contains:
+
+- `frameRevision`: the verified model pair's canonical revision.
+- `items: { id, targetIds }[]`: stable semantic entries. One entry may reference several targets.
+- `targets: { id, region: { center, size } }[]`: stable spatial identities with shallow axis-aligned box regions. Coordinates and sizes use the canonical pair's units, after `assetToFrame` and before stage rotation/fit. All three size components must be positive.
+- Alternatively, `{ id, surface: true }` identifies an exact instance in `geometry: { url, sha256 }`. A surface can combine disconnected meshes and materials. Its ID is semantic, never a triangle range. See the [rollout and authoring guide](inspection-rollout.md) for generation.
+
+Every target belongs to exactly one item. Missing/duplicate IDs, unresolved references, conflicting ownership, unassigned targets and invalid coordinates throw during definition indexing. An incompatible model frame leaves interaction unavailable and emits a diagnostic. Replace the definition immutably when changing it. The caller owns labels, descriptions and markup; the component knows no product-specific columns or IDs.
+
+## Content snippet
+
+The snippet receives `active`, `ready`, `hoveredItemId`, `hoveredTargetId`, `selectedItemId`, `modelSelectionRevision`, `setHoveredItem(id?)` and `selectItem(id?)`.
+
+```svelte
+<SpatialInspectionSection id="connections" title="Connections" {view} {inspection}>
+  {#snippet children(state)}
+    {#each entries as entry (entry.id)}
+      <button
+        disabled={!state.active || !state.ready}
+        aria-pressed={state.selectedItemId === entry.id}
+        onpointerenter={() => state.setHoveredItem(entry.id)}
+        onpointerleave={() => state.setHoveredItem()}
+        onfocus={() => state.setHoveredItem(entry.id)}
+        onblur={() => state.setHoveredItem()}
+        onclick={() => state.selectItem(entry.id)}
+      >{entry.label}</button>
+    {/each}
+  {/snippet}
+</SpatialInspectionSection>
+```
+
+Here `entries` supplies caller-owned labels keyed by the same item IDs as `inspection.items`. Style its hover and selected states using `state.hoveredItemId` and `state.selectedItemId`; add a button calling `state.selectItem()` to clear selection.
+
+`active` is the bounded model-interaction owner, not simply the last camera pose. `ready` means the matching model frame is available. Actions are ignored when inactive/unavailable. Selecting the same item keeps it selected; `selectItem(undefined)` explicitly clears it. Hover never replaces the stored selection. HTML preview takes precedence over model hover while the pointer/focus is in the content. Use real buttons with `aria-pressed`, focus styling, Enter/Space activation and explicit clear selection. Descriptions remain ordinary readable HTML even when the buttons are disabled.
+
+The showcase uses `ShowcaseInspection.svelte` and `InspectionTable.svelte`, with a responsive preview of approximately three entries on phones through twenty on 3XL. Actual row heights and the available panel height constrain that count. The final preview row fades towards a centred accent-colour **Show all** button. Opening the inventory reveals an internal scrollbar without changing the panel or document height; **Show less** restores the preview. The table heading stays visible inside the scroller and both actions remain below it. The panel budget includes heading, search, source link and padding, so the complete panel fits alongside the 3D view. No document-scroll listener or simulated sticky transform is needed for the list.
+
+Selecting an already selected entry, in the list or on the model, clears the selection. Every successful model pick increments `modelSelectionRevision`; a newly selected item clears the filter, opens the inventory if necessary and scrolls the row into view **inside the list**, preserving the page position and model pose. Hover and HTML selection do not trigger this reveal. The independent ASV101 definition remains in `asv101Inspection.ts` and its pilot uses the same table. Both sides call the same session rather than dispatching synthetic table clicks.
+
+## Picking and lifetime
+
+A section owns one local session for its product/section identity during the current page visit. The stage leases only the inspection crossing the shared reading line, using the same bounded policy as assembly controls. Leaving clears both hover sources, removes all markers from rendering and picking, and preserves selection. Returning begins without hover and restores selection. Disposal permanently invalidates callbacks. An old section cannot clear or select a newer owner's targets.
+
+Inspection helpers are separate from asset roots and the product scene. Their matrix follows the model plus authored rotation in the existing render cycle. They cannot enter model bounds, assembly traversal, cached product materials, header previews or minimaps. An item with multiple targets outlines them together: one CSS pixel for hover, three for selection, using the section accent. A one-pixel outer edge uses white for dark accents and black for light accents, retaining contrast on similarly coloured geometry. Product-depth comparison renders occluded edges at 30% intensity and visible edges at full intensity. No filled overlay or idle markers remain, including for region targets.
+
+The lazy outline pass captures product depth and the selected/hovered surface mask, then composites a small screen-space silhouette kernel. The neutral edge reuses these captures, adding mask samples but no extra scene passes. It omits the glow and blur pyramid of the general-purpose Three.js outline example. No captures run without a highlight. Two render targets are reused while the inspector is active, included in the stage's resource inventory and disposed on deactivation. Actual GPU cost still depends on product complexity, output size and the stage's capture passes.
+
+Compressed exact geometry and the BVH module load on activation; SHA-256, frame revision and complete target IDs are checked before `ready`. Deactivation aborts outstanding loads and disposes local surfaces, outline targets and raycast indices. A late response cannot reattach to another owner. BVHs use independent geometry wrappers and indirect indices, preserving shared render geometry, materials and batching.
+
+Picking intersects the inspection geometry, sorts nearest first with stable ID tie-breaking, then rejects hits behind the visible product or HTML UI. No selection is inferred from the boolean navigation hit gate. Mouse and detail-touch paths share a short tap candidate (under 6px and 500ms), cancelled by drag, scrolling, wheel, multiple contacts, cancellation or focus loss. A handled semantic tap consumes the existing enlargement click. Ordinary orbit, pan, Ctrl-wheel, touch and SpaceMouse keep their existing paths. Pointer preview motion is suppressed during inspection so hover cannot rotate the product.
+
+An inspection is a spatial successor in the central assembly presentation envelope: a preceding assembly restores the complete model at its outgoing boundary. It retains its selected build for return. A last assembly followed only by ordinary content still holds its build. Inspector cleanup never sets sequence visibility.
+
+## ASV101 coordinate provenance and extension
+
+The pilot uses pair `asv101-metres-front-1` and the existing unchanged GLBs. High SHA256: `867b688080209a3042959a6869f8eb082e19f75236696ac092656b9cb88ae1cd`; low SHA256: `4cc9a7160682bf6cc59cbb0a736534ca872e43a633d9a03cd2398fad28f38eae`. Raw screw-head connected components and terminal housing bounds were measured from the decoded high model; exact measurements and the asset-to-frame translation are recorded with the data. Slabs sit just above the terminal housings, with the same visible and pickable footprint. The schematic in [Wurm ASV101 V1.0.0, 2018-01, page 3](https://infocenter.wurm.de/Content/Download/17403) establishes the grouping:
+
+| Item | Targets | Terminals |
+| --- | --- | --- |
+| Control outputs | out1, out2 | 7-8, 5-6 |
+| Operation feedback | operation-feedback | 1-2 |
+| 0-10 V control input | control-input | 9-10 |
+| Power supply | power-supply | 3-4 |
+
+To add a connection, verify its function in the product documentation, measure its geometry in the same canonical frame, add a unique region target and assign it to exactly one item. Add the caller's row/button and description. Verify both LODs, front/back occlusion and transformed picking in the browser. A new asset revision requires reviewing the coordinates and updating `frameRevision`.
+
+Wurm uses connection regions, while brick instances and Wera tools use exact surface resources. The item-to-many-target contract is shared. The [rollout report](inspection-rollout.md) documents all thirteen configurations, sources, costs and concrete coverage gaps; no generic editor or extraction animation is introduced.

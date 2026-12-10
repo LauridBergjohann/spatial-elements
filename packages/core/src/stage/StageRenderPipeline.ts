@@ -8,6 +8,7 @@ import { clearFullTarget, withRendererState, withVisibility } from './rendererSt
 import { BackgroundLayerOutput } from './BackgroundLayerOutput.js';
 import { CatalogWarmOutputContext } from '../catalog/CatalogWarmOutputContext.js';
 import { HeldSceneCapture } from './HeldSceneCapture.js';
+import { SequenceTransitionPass, type SequenceTransition } from './SequenceTransitionPass.js';
 
 import type { StagePanelRuntime } from './StagePanelRuntime.js';
 
@@ -60,6 +61,10 @@ export interface DeferredScrollWarmup {
 const SCROLL_RENDER_SCALE = 0.82;
 
 export interface StageRenderPorts {
+	renderInspection?(): void;
+	hasModelSequence?(): boolean;
+	sequenceTransition?(): SequenceTransition | undefined;
+	withSequenceEndpoint?(complete: boolean, draw: () => void): void;
 	pageBackground?: string;
 	renderSettings?: StageRenderSettings;
 	renderer: THREE.WebGPURenderer;
@@ -290,6 +295,7 @@ export class StageRenderPipeline {
 
 	getRenderTargets() {
 		return [
+			...this.sequenceTransition.targets,
 			...(this.backgroundOutput?.getRenderTargets() ?? []),
 			...(this.outlineMaskTarget ? [this.outlineMaskTarget] : []),
 			...[this.fullQualityTargets, this.scrollQualityTargets].flatMap((set) =>
@@ -369,6 +375,7 @@ export class StageRenderPipeline {
 	private _minimapSceneRenderPasses = 0;
 	private outlineMaskModel?: Object3D;
 	private outlineSourceModel?: Object3D;
+	private outlineNodes: { source: Object3D; mask: Object3D }[] = [];
 	private outlineMaskMaterial?: THREE.MeshBasicMaterial;
 	private outlineCompositeMaterial?: THREE.MeshBasicNodeMaterial;
 	private outlineQuad?: THREE.QuadMesh;
@@ -453,6 +460,12 @@ export class StageRenderPipeline {
 		this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
 	}
 	createModelOutline(model: Object3D) {
+		// Sequence endpoints change visibility, not geometry. Re-cloning here used
+		// to rebuild hundreds of objects exactly as the assembly wipe finished.
+		if (this.outlineSourceModel === model && this.outlineMaskModel) {
+			this.syncOutlineVisibility();
+			return;
+		}
 		this.outlineMaskModel?.removeFromParent();
 		this.outlineMaskMaterial ??= new THREE.MeshBasicMaterial({
 			color: 0xffffff,
@@ -463,16 +476,16 @@ export class StageRenderPipeline {
 		});
 
 		const maskModel = model.clone(true);
-		maskModel.traverse((child) => {
-			if (!isMesh(child)) return;
-
-			const sourceMesh = this.findSourceMeshByName(model, child.name);
-			const include = sourceMesh
-				? this.ports.isInteractionMesh(sourceMesh)
-				: this.ports.isInteractionMesh(child);
-			child.visible = include;
-			child.material = this.outlineMaskMaterial!;
-		});
+		this.outlineNodes = [];
+		const pair = (source: Object3D, mask: Object3D) => {
+			this.outlineNodes.push({ source, mask });
+			if (isMesh(mask)) mask.material = this.outlineMaskMaterial!;
+			for (let index = 0; index < source.children.length; index++) pair(source.children[index], mask.children[index]);
+		};
+		// Clones retain child order; pairing once is linear and also works with
+		// duplicate glTF mesh names (name-based searches were quadratic).
+		pair(model, maskModel);
+		this.syncOutlineVisibility();
 
 		this.outlineMaskModel = maskModel;
 		this.outlineSourceModel = model;
@@ -499,13 +512,10 @@ export class StageRenderPipeline {
 		// High refinement can replace the silhouette long after the last window resize.
 		this.resizeOutline(this.outlineWidth, this.outlineHeight);
 	}
-	private findSourceMeshByName(root: Object3D, name: string) {
-		let source: Mesh | undefined;
-		root.traverse((child) => {
-			if (!source && isMesh(child) && child.name === name) source = child;
-		});
-
-		return source;
+	private syncOutlineVisibility() {
+		for (const { source, mask } of this.outlineNodes)
+			mask.visible = source.visible && (!isMesh(source) || this.ports.isInteractionMesh(source));
+		this.outlineMaskValid = false;
 	}
 	private createOutlineOpacity(mask: THREE.TextureNode) {
 		return createOutlineOpacity(mask, {
@@ -715,6 +725,7 @@ export class StageRenderPipeline {
 					this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
 					this.ports.renderer.setRenderTarget(targets.sceneCapture);
 					this.ports.renderStage();
+					this.prepareSequenceTransition(targets.sceneCapture);
 					this.renderPanelBlurCaptures(targets, true);
 					this.renderBackgroundOutput(!this.backgroundOutputHeld);
 					this._renderTargetSetWarmups += 1;
@@ -810,6 +821,7 @@ export class StageRenderPipeline {
 				renderer.setScissorTest(false);
 				renderer.setRenderTarget(this.scrollQualityTargets!.sceneCapture);
 				this.ports.renderStage();
+				this.prepareSequenceTransition(this.scrollQualityTargets!.sceneCapture);
 				this.renderPanelBlurCaptures(this.scrollQualityTargets!, true);
 				// Full reveal already drew the same display/panel materials and Canvas
 				// contexts. Scroll only replaces their sampled textures with matching
@@ -839,6 +851,7 @@ export class StageRenderPipeline {
 			renderer.setRenderTarget(targets.sceneCapture);
 			renderer.setScissorTest(false);
 			this.ports.renderStage();
+			this.prepareSequenceTransition(targets.sceneCapture);
 			this.renderPanelBlurCaptures(targets, true);
 			const maskCanvas = (canvas: THREE.CanvasTarget) => {
 				renderer.setCanvasTarget(canvas);
@@ -1109,7 +1122,7 @@ export class StageRenderPipeline {
 					});
 
 					if (
-						active.overlayComposite.visible &&
+						(active.overlayComposite.visible || active.sequenceTransition?.mesh.visible) &&
 						(!active.overlayCaptureValid ||
 							(this.measurementMode !== 'reuse-capture' && active.overlayCaptureDirty))
 					) {
@@ -1130,14 +1143,22 @@ export class StageRenderPipeline {
 					}
 					this.ports.renderer.clearDepth();
 					const spatialElementVisible = active.spatialElementRoot.visible;
+					const sequenceImage = active.sequenceTransition?.mesh;
+					const sequenceImageVisible = sequenceImage?.visible;
 					if (
 						this.ports.frame().catalogDockTarget &&
 						this.ports.frame().catalogHandoff &&
 						!this.ports.frame().catalogMotionComplete
-					)
+					) {
 						active.spatialElementRoot.visible = false;
-					this.ports.renderer.render(this.ports.minimapScene(), active.screenCamera);
-					active.spatialElementRoot.visible = spatialElementVisible;
+						if (sequenceImage) sequenceImage.visible = false;
+					}
+					try {
+						this.ports.renderer.render(this.ports.minimapScene(), active.screenCamera);
+					} finally {
+						active.spatialElementRoot.visible = spatialElementVisible;
+						if (sequenceImage) sequenceImage.visible = sequenceImageVisible!;
+					}
 					this._minimapSceneRenderPasses += 1;
 				});
 
@@ -1282,7 +1303,21 @@ export class StageRenderPipeline {
 		return size.x > 0 && size.y > 0 && viewport.x === 0 && viewport.y === 0 &&
 			viewport.z === size.x && viewport.w === size.y;
 	}
+	private readonly sequenceTransition = new SequenceTransitionPass('vertical');
+	private prepareSequenceTransition(target: THREE.RenderTarget) {
+		if (this.ports.hasModelSequence?.()) this.sequenceTransition.prepare(this.ports.renderer, target);
+	}
+	get sequenceTransitionStats() { return this.sequenceTransition.stats; }
+	releaseSequenceTransition() { this.sequenceTransition.releaseTargets(); }
 	renderStageContents() {
+		const transition = this.ports.sequenceTransition?.();
+		const destination = this.ports.renderer.getRenderTarget();
+		if (transition && destination && this.ports.frame().detailMediaActive !== false && !this.ports.frame().catalogHandoff) {
+			this.sequenceTransition.render(this.ports.renderer, destination, transition.progress,
+				complete => this.ports.withSequenceEndpoint!(complete, () => this.renderStageEndpoint()), transition.fromBottom);
+		} else this.renderStageEndpoint();
+	}
+	private renderStageEndpoint() {
 		this.ports.renderer.clear();
 		if (this.ports.frame().detailMediaActive === false) {
 			this.backgroundCoverOpacity.value = 1;
@@ -1299,6 +1334,7 @@ export class StageRenderPipeline {
 		) {
 			this.ports.renderer.clearDepth();
 			this.ports.renderer.render(this.ports.scene, this.ports.camera);
+			this.ports.renderInspection?.();
 			this._stageModelRenderPasses += 1;
 		}
 	}
@@ -1311,6 +1347,7 @@ export class StageRenderPipeline {
 		this.outlineMaskTarget?.dispose();
 		this.outlineMaskModel = undefined;
 		this.outlineSourceModel = undefined;
+		this.outlineNodes = [];
 		this.outlineMaskMaterial = undefined;
 		this.outlineCompositeMaterial = undefined;
 		this.outlineMaskTarget = undefined;
@@ -1348,6 +1385,7 @@ export class StageRenderPipeline {
 	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;
+		this.sequenceTransition.dispose();
 		this.invalidateCatalogWarmOutput();
 		this.backgroundOutput?.dispose();
 		this.releaseOutline();

@@ -181,6 +181,21 @@ export function resolveDetailLayout(input: ResponsiveLayoutInput) {
 	};
 }
 
+/** A compact split shares one reading viewport between model and bounded panel. */
+export function resolveDetailSectionLayout(layout: ReturnType<typeof resolveDetailLayout>, readingTop: number, readingBottom: number) {
+	const readingHeight = Math.max(1, readingBottom - readingTop);
+	const compact = layout.layout === 'xs' || layout.layout === 's';
+	const availableHeight = Math.max(1, readingHeight - 24);
+	const modelHeight = compact ? Math.min(300, availableHeight * 0.4) : layout.mediaFit.height;
+	const summaryMax = layout.summary.height.kind === 'natural' ? layout.summary.height.maxHeight : layout.summary.height.value;
+	return {
+		compact, modelHeight,
+		panelMaxHeight: compact ? Math.max(1, availableHeight - modelHeight - 16)
+			: layout.pane ? readingHeight : Math.min(summaryMax ?? availableHeight, availableHeight),
+		paneSectionHeight: Math.max(240, Math.min(480, readingHeight * 0.45))
+	};
+}
+
 /** Ordinary-section carousel geometry; its title strip does not change when the eyebrow changes. */
 export function resolveCarouselLayout(input: CarouselLayoutInput) {
 	const base = resolveResponsiveLayout(input);

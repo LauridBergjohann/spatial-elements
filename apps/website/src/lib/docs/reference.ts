@@ -643,7 +643,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A single line in the spatial-element-summary feature list.',
 		declaration:
-			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n}',
+			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional detail anchor or link explaining this feature. */\n\thref?: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -654,6 +654,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-element-feature-href',
+						type: 'string',
+						optional: true,
+						description: 'Optional detail anchor or link explaining this feature.'
 					},
 					{
 						name: 'marker',
@@ -882,6 +889,327 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{ name: 'poster', id: '', type: 'string', optional: true, description: '' }
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionDefinition',
+		id: 'spatial-inspection-definition',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\ttargets: readonly SpatialInspectionTarget[];\n\t/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */\n\tgeometry?: { url: string; sha256: string };\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'frameRevision',
+						id: 'spatial-inspection-definition-frame-revision',
+						type: 'string',
+						optional: false,
+						description:
+							'Must match the verified LOD pair revision. Never silently reuse stale coordinates.'
+					},
+					{
+						name: 'items',
+						id: 'spatial-inspection-definition-items',
+						type: 'readonly SpatialInspectionItem[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'targets',
+						id: 'spatial-inspection-definition-targets',
+						type: 'readonly SpatialInspectionTarget[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'geometry',
+						id: 'spatial-inspection-definition-geometry',
+						type: '{ url: string; sha256: string }',
+						optional: true,
+						description:
+							'Gzip-compressed canonical surface data. Loaded only while this inspection is active.'
+					},
+					{
+						name: 'geometry.url',
+						id: 'spatial-inspection-definition-geometry-url',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'geometry.sha256',
+						id: 'spatial-inspection-definition-geometry-sha256',
+						type: 'string',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionItem',
+		id: 'spatial-inspection-item',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialInspectionItem {\n\tid: string;\n\ttargetIds: readonly string[];\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-inspection-item-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'targetIds',
+						id: 'spatial-inspection-item-target-ids',
+						type: 'readonly string[]',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionTarget',
+		id: 'spatial-inspection-target',
+		kind: 'type',
+		description: 'Canonical asset-pair coordinates, before Stage model rotation/fit.',
+		declaration:
+			"type SpatialInspectionTarget =\n\t| {\n\t\t\tid: string;\n\t\t\tregion: {\n\t\t\t\tcenter: readonly [number, number, number];\n\t\t\t\tsize: readonly [number, number, number];\n\t\t\t};\n\t\t\tsurface?: never;\n\t  }\n\t| {\n\t\t\tid: string;\n\t\t\t/** Exact, potentially multi-material instance in the definition's geometry resource. */\n\t\t\tsurface: true;\n\t\t\tregion?: never;\n\t  };",
+		variants: [
+			{
+				label: 'Alternative 1',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-inspection-target-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'region',
+						id: 'spatial-inspection-target-region',
+						type: '{ center: readonly [number, number, number]; size: readonly [number, number, number]; }',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'region.center',
+						id: 'spatial-inspection-target-region-center',
+						type: 'readonly [number, number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'region.size',
+						id: 'spatial-inspection-target-region-size',
+						type: 'readonly [number, number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface',
+						id: 'spatial-inspection-target-surface',
+						type: 'never',
+						optional: true,
+						description: ''
+					}
+				]
+			},
+			{
+				label: 'Alternative 2',
+				fields: [
+					{ name: 'id', id: '', type: 'string', optional: false, description: '' },
+					{
+						name: 'surface',
+						id: '',
+						type: 'true',
+						optional: false,
+						description:
+							"Exact, potentially multi-material instance in the definition's geometry resource."
+					},
+					{ name: 'region', id: '', type: 'never', optional: true, description: '' }
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionContentState',
+		id: 'spatial-inspection-content-state',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialInspectionContentState {\n\tactive: boolean;\n\tready: boolean;\n\thoveredItemId?: string;\n\tselectedItemId?: string;\n\t/** Increments for every successful 3D pick, including reselecting the same item. */\n\tmodelSelectionRevision?: number;\n\thoveredTargetId?: string;\n\t/** Undefined clears only the transient preview. Ignored when inactive/unavailable. */\n\tsetHoveredItem(id?: string): void;\n\t/** Undefined explicitly clears selection. Selecting the same item keeps it selected. */\n\tselectItem(id?: string): void;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'active',
+						id: 'spatial-inspection-content-state-active',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'ready',
+						id: 'spatial-inspection-content-state-ready',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hoveredItemId',
+						id: 'spatial-inspection-content-state-hovered-item-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'selectedItemId',
+						id: 'spatial-inspection-content-state-selected-item-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'modelSelectionRevision',
+						id: 'spatial-inspection-content-state-model-selection-revision',
+						type: 'number',
+						optional: true,
+						description:
+							'Increments for every successful 3D pick, including reselecting the same item.'
+					},
+					{
+						name: 'hoveredTargetId',
+						id: 'spatial-inspection-content-state-hovered-target-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialSectionView',
+		id: 'spatial-section-view',
+		kind: 'type',
+		description: 'Camera angles follow StageCameraSettings; focus uses the fitted world bounds.',
+		declaration:
+			"interface SpatialSectionView extends Pick<StageCameraSettings, 'azimuth' | 'elevation'> {\n\t/** Fractions of the model's post-rotation bounding box: [0.5, 0.5, 0.5] is its centre. */\n\tfocus?: readonly [number, number, number];\n\t/** Magnification relative to the fitted overview. Must be positive. */\n\tzoom?: number;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'focus',
+						id: 'spatial-section-view-focus',
+						type: 'readonly [number, number, number]',
+						optional: true,
+						description:
+							"Fractions of the model's post-rotation bounding box: [0.5, 0.5, 0.5] is its centre."
+					},
+					{
+						name: 'zoom',
+						id: 'spatial-section-view-zoom',
+						type: 'number',
+						optional: true,
+						description: 'Magnification relative to the fitted overview. Must be positive.'
+					},
+					{
+						name: 'azimuth',
+						id: 'spatial-section-view-azimuth',
+						type: 'number',
+						optional: true,
+						description: 'Horizontal viewing angle in degrees. Positive values view from the right.'
+					},
+					{
+						name: 'elevation',
+						id: 'spatial-section-view-elevation',
+						type: 'number',
+						optional: true,
+						description: 'Vertical viewing angle in degrees. Positive values view from above.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialAssemblyContentState',
+		id: 'spatial-assembly-content-state',
+		kind: 'type',
+		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
+		declaration:
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\tactive: boolean;\n\tready: boolean;\n\t/** Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'selectedStep',
+						id: 'spatial-assembly-content-state-selected-step',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'steps',
+						id: 'spatial-assembly-content-state-steps',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'active',
+						id: 'spatial-assembly-content-state-active',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'ready',
+						id: 'spatial-assembly-content-state-ready',
+						type: 'boolean',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialSectionCallout',
+		id: 'spatial-section-callout',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialSectionCallout {\n\t/** Fixed point in the model's post-rotation bounding box, as fractions [x, y, z]. */\n\tanchor: readonly [number, number, number];\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'anchor',
+						id: 'spatial-section-callout-anchor',
+						type: 'readonly [number, number, number]',
+						optional: false,
+						description:
+							"Fixed point in the model's post-rotation bounding box, as fractions [x, y, z]."
+					}
 				]
 			}
 		]
@@ -3782,7 +4110,7 @@ export const reference: ReferenceEntry[] = [
 						type: 'Snippet',
 						optional: true,
 						description:
-							'Detail sections; Section components automatically populate the tab navigation.'
+							'Detail sections; sections with headingLevel 2 populate the tab navigation.'
 					}
 				]
 			}
@@ -3916,6 +4244,196 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Reports the selected occurrence key and original element ID after a selection changes.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialFeatureSection',
+		id: 'spatial-feature-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialFeatureSection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-feature-section-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-feature-section-title',
+						type: 'string',
+						optional: false,
+						description: 'Accessible section name and navigation label.'
+					},
+					{
+						name: 'headingLevel',
+						id: 'spatial-feature-section-heading-level',
+						type: '2 | 3 | 4 | 5 | 6',
+						optional: true,
+						description:
+							'Only level 2 appears in the detail submenu. Match the heading in children.'
+					},
+					{
+						name: 'contentSide',
+						id: 'spatial-feature-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description:
+							'Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order.'
+					},
+					{
+						name: 'view',
+						id: 'spatial-feature-section-view',
+						type: 'SpatialSectionView',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'callout',
+						id: 'spatial-feature-section-callout',
+						type: 'SpatialSectionCallout',
+						optional: true,
+						description:
+							'Optional model-to-heading connector. Active panel emphasis remains when omitted.'
+					},
+					{
+						name: 'children',
+						id: 'spatial-feature-section-children',
+						type: 'Snippet',
+						optional: false,
+						description: 'Unrestricted HTML/Svelte content, kept in normal document flow.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialAssemblySection',
+		id: 'spatial-assembly-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialAssemblySection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'children',
+						id: 'spatial-assembly-section-children',
+						type: 'Snippet<[SpatialAssemblyContentState]>',
+						optional: false,
+						description:
+							'Unrestricted content receives the remembered step and current availability.'
+					},
+					{
+						name: 'id',
+						id: 'spatial-assembly-section-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-assembly-section-title',
+						type: 'string',
+						optional: false,
+						description: 'Accessible section name and navigation label.'
+					},
+					{
+						name: 'headingLevel',
+						id: 'spatial-assembly-section-heading-level',
+						type: '2 | 3 | 4 | 5 | 6',
+						optional: true,
+						description:
+							'Only level 2 appears in the detail submenu. Match the heading in children.'
+					},
+					{
+						name: 'contentSide',
+						id: 'spatial-assembly-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description:
+							'Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order.'
+					},
+					{
+						name: 'view',
+						id: 'spatial-assembly-section-view',
+						type: 'SpatialSectionView',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialInspectionSection',
+		id: 'spatial-inspection-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialInspectionSection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'inspection',
+						id: 'spatial-inspection-section-inspection',
+						type: 'SpatialInspectionDefinition',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'children',
+						id: 'spatial-inspection-section-children',
+						type: 'Snippet<[SpatialInspectionContentState]>',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'id',
+						id: 'spatial-inspection-section-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable lowercase anchor, unique within this SpatialElementPage.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-inspection-section-title',
+						type: 'string',
+						optional: false,
+						description: 'Accessible section name and navigation label.'
+					},
+					{
+						name: 'headingLevel',
+						id: 'spatial-inspection-section-heading-level',
+						type: '2 | 3 | 4 | 5 | 6',
+						optional: true,
+						description:
+							'Only level 2 appears in the detail submenu. Match the heading in children.'
+					},
+					{
+						name: 'contentSide',
+						id: 'spatial-inspection-section-content-side',
+						type: "'left' | 'right'",
+						optional: true,
+						description:
+							'Panel side in two-column flow layouts. Defaults to right; compact and 3XL layouts keep their document order.'
+					},
+					{
+						name: 'view',
+						id: 'spatial-inspection-section-view',
+						type: 'SpatialSectionView',
+						optional: false,
+						description: ''
 					}
 				]
 			}

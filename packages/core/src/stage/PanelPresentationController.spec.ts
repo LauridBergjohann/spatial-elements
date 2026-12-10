@@ -9,6 +9,51 @@ import { resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
+test('transient section opacity updates the existing panel without replacing its material', () => {
+	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900 });
+	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;
+	const alpha = vi.fn(); let opacity = 1;
+	const panel = { group: new THREE.Group(), pointerLift: 0, pointerReactive: false,
+		options: resolveLiquidGlassPanelOptions({ width: 120, height: 40 }), surface: 'glass',
+		glass: { setVisibilityAlpha: alpha } } as unknown as StagePanelRuntime;
+	const material = panel.glass;
+	const owner = new PanelPresentationController({ camera,
+		registrations: () => [{ getPresentationOpacity: () => opacity }], minimaps: () => new Map(),
+		frame: () => ({ pointer: { active: false }, minimapFocus: 0, uiFocus: 0, presentation: { active: false } }),
+		visible: () => true, transitionOpacity: () => 1
+	} as unknown as PanelPresentationPorts);
+	owner.add(panel);
+	for (const value of [1, 0.7, 0.25, 0, 0.3, 1]) {
+		opacity = value; owner.updatePanelPointerInteraction(1 / 60);
+		expect(alpha).toHaveBeenLastCalledWith(value); expect(panel.glass).toBe(material);
+	}
+});
+
+test('zoom reveals a dock-hidden minimap surface and reverses without changing its dock state', () => {
+	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, location: { search: '' } });
+	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;
+	let focus = 0, fullscreen = false;
+	const alpha = vi.fn();
+	const minimap = { baseWidth: 120, baseHeight: 120, baseRadius: 12, pointerReveal: 0,
+		layer: new THREE.Group(), options: { expandedHeight: 220 } } as StageMinimapState;
+	const panel = { group: new THREE.Group(), pointerLift: 0, pointerReactive: false,
+		options: resolveLiquidGlassPanelOptions({ width: 120, height: 120 }),
+		surface: 'glass', glass: { setVisibilityAlpha: alpha, setVisualSize: vi.fn() }
+	} as unknown as StagePanelRuntime;
+	const owner = new PanelPresentationController({ camera,
+		registrations: () => [{ getSurfaceOpacity: () => 0 }], minimaps: () => new Map([[0, minimap]]),
+		frame: () => ({ pointer: { active: false }, minimapFocus: focus, uiFocus: focus, fullscreen, presentation: { active: false } }),
+		visible: () => true, transitionOpacity: () => 1, updateMinimap: vi.fn()
+	} as unknown as PanelPresentationPorts);
+	owner.add(panel);
+	for (const value of [0, 0.25, 0.5, 1, 0.5, 0]) {
+		focus = value; owner.updatePanelPointerInteraction(1 / 60);
+		expect(alpha).toHaveBeenLastCalledWith(value);
+	}
+	fullscreen = true; owner.updatePanelPointerInteraction(1 / 60);
+	expect(alpha).toHaveBeenLastCalledWith(1);
+});
+
 test('a panel animation frame resolves responsive zoom geometry once and refreshes it next frame', () => {
 	let width = 1700;
 	const browser = { innerWidth: width, innerHeight: 900, location: { search: '' } };
@@ -82,8 +127,40 @@ test.each([[320, 112, 8], [600, 112, 8], [840, 168, 8], [1200, 178, 8], [1600, 2
 		expect(end.focusOffset.z).toBe(0);
 		expect(end.visualWidth).toBe(size); expect(end.visualHeight).toBe(size);
 		expect(end.centerX - size / 2).toBe(inset);
-		expect(end.centerY - size / 2).toBe(width < 840 ? 900 - inset - size : inset);
+		// This source is already in the upper half, including on compact screens.
+		expect(end.centerY - size / 2).toBe(inset);
 	});
+
+test.each([390, 700])('compact minimap keeps the corner chosen from its unzoomed source through zoom/out and resize at %ipx', width => {
+	let height = 900, focus = 0;
+	vi.stubGlobal('window', { innerWidth: width, innerHeight: height, location: { search: '' } });
+	const camera = new THREE.PerspectiveCamera(); camera.position.z = 1400;
+	const minimap = { baseWidth: 80, baseHeight: 80, options: { expandedHeight: 112 } } as StageMinimapState;
+	const panel = { options: resolveLiquidGlassPanelOptions({ width: 80, height: 80,
+		position: { x: 48 - width / 2, y: height / 2 - 38 } }) } as StagePanelRuntime;
+	const controller = new PanelPresentationController({ camera,
+		minimaps: () => new Map([[0, minimap]]), registrations: () => [], visible: () => true,
+		zoomLayout: () => resolveZoomLayout({ width, height, safeArea: { top: 24, bottom: 12 } }),
+		frame: () => ({ minimapFocus: focus, fullscreen: false })
+	} as unknown as PanelPresentationPorts);
+	const top = () => { const layout = controller.getPanelPointerLayout(panel, 0, width, height, focus); return layout.centerY - layout.visualHeight / 2; };
+	expect(top()).toBe(-2);
+	focus = 0.001;
+	expect(top()).toBeGreaterThan(-2); expect(top()).toBeLessThan(-1.9);
+	// Crossing the screen midpoint while still zoomed must not choose a new corner.
+	panel.options.position.y = height / 2 - 650;
+	for (focus of [0.2, 0.5, 1, 0.7, 0.2]) {
+		expect(top()).toBeCloseTo(THREE.MathUtils.lerp(610, 32, focus), 8);
+	}
+	height = 700; panel.options.position.y = height / 2 - 570; focus = 1;
+	expect(top()).toBe(32);
+	// Only the fully returned resting state starts a new gesture from the lower rail.
+	focus = 0; expect(top()).toBe(530);
+	focus = 1; expect(top()).toBe(height - 12 - 8 - 112);
+	height = 1000; panel.options.position.y = height / 2 - 40;
+	expect(top()).toBe(height - 12 - 8 - 112);
+	focus = 0; top(); focus = 1; expect(top()).toBe(32);
+});
 
 test('unzoomed corner controls follow the document offscreen instead of pinning their summary', () => {
 	vi.stubGlobal('window', { innerWidth: 1440, innerHeight: 900, location: { search: '' } });

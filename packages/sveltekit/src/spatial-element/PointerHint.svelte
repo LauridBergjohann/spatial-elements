@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { MODEL_INPUT_EVENT } from '@spatial-elements/core/stage/interactionGuidance';
 	import MoveHorizontal from '@lucide/svelte/icons/move-horizontal';
 	import Search from '@lucide/svelte/icons/search';
 	import Rotate3D from '@lucide/svelte/icons/rotate-3d';
@@ -46,6 +47,11 @@
 		window.addEventListener('pointercancel', hide);
 		window.addEventListener('keydown', hide);
 		window.addEventListener('scroll', hide, true);
+		// Inspection picking is frame-batched and can change under a stationary
+		// pointer. Follow the stage's cursor immediately when that result changes.
+		const shell = badge.closest('.brand-stage-shell')!;
+		const cursorChanged = () => { cancelAnimationFrame(frame); update(); };
+		shell.addEventListener(MODEL_INPUT_EVENT, cursorChanged, true);
 		document.documentElement.addEventListener('pointerleave', hide);
 		const observer = new MutationObserver(hide);
 		observer.observe(badge.closest('.brand-stage-shell')!, {subtree:true, attributes:true, attributeFilter:['data-catalog-transition']});
@@ -59,6 +65,7 @@
 			window.removeEventListener('pointercancel', hide);
 			window.removeEventListener('keydown', hide);
 			window.removeEventListener('scroll', hide, true);
+			shell.removeEventListener(MODEL_INPUT_EVENT, cursorChanged, true);
 			document.documentElement.removeEventListener('pointerleave', hide);
 		};
 	});

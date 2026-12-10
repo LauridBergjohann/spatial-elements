@@ -1,0 +1,34 @@
+{
+  "source": "User-supplied Wera feature media in assets/split-section; original files retained unchanged.",
+  "files": [
+    {
+      "file": "zyklop_frei_schwenkbar.avif",
+      "sha256": "09bf70e285f560c7f077d8015a07d7fbc8dc8c6810c46ad5a383faa86270ee77",
+      "still": "zyklop_frei_schwenkbar-still.webp"
+    },
+    {
+      "file": "zyklop_kugelarretierung.avif",
+      "sha256": "6972fde9dd3ce90e48fd6ca4f876df376000adee5694184c78deea568c6ad43e",
+      "still": "zyklop_kugelarretierung-still.webp"
+    },
+    {
+      "file": "zyklop_niedriger_rueckschwenkwinkel.avif",
+      "sha256": "84a46c20dc121184876a5c3b955f887b69574f89bca677561c08d9dc6fb9fa74",
+      "still": "zyklop_niedriger_rueckschwenkwinkel-still.webp"
+    },
+    {
+      "file": "zyklop_schnelldreher.avif",
+      "sha256": "9155d8f684e430637cffc1cf3fc8f1fcf5dffbb1f0f9c8baaac0f61efbaf0a7f",
+      "still": "zyklop_schnelldreher-still.webp"
+    },
+    {
+      "file": "zyklop_schraubendreher.webp",
+      "sha256": "f2a6ebfd6e2d66966713db7da9ceb11ee5bdfaff7dd78720a00421b4d00d6886"
+    },
+    {
+      "file": "zyklop_umschaltbar.avif",
+      "sha256": "84719635e32e7f33931dedbfba73ead774b47aa5033fd7b4eee89565aaae46a5",
+      "still": "zyklop_umschaltbar-still.webp"
+    }
+  ]
+}

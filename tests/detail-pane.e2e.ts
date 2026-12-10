@@ -101,11 +101,15 @@ test('3XL real WebGPU geometry stays fixed while pane DOM clips, grows and cross
 	});
 	// Drive the real damped wheel path: setView intentionally installs an instant pose.
 	await page.mouse.move(fitAfter.x + fitAfter.width / 2, fitAfter.y + fitAfter.height / 2);
+	await page.keyboard.down('Control');
 	await page.mouse.wheel(0, -1600);
+	await page.keyboard.up('Control');
 	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().focus)).toBeGreaterThan(0.01);
 	// The authored dolly range can require more than one wheel gesture to clear UI.
 	for (let step = 0; step < 6 && await page.evaluate(() => window.__stageVisualTest!.getState().uiFocus < 0.98); step++) {
+		await page.keyboard.down('Control');
 		await page.mouse.wheel(0, -1600);
+		await page.keyboard.up('Control');
 		await page.waitForTimeout(120);
 	}
 	await expect(page.locator('[data-spatial-detail-pane-body]')).toHaveAttribute('inert', '');

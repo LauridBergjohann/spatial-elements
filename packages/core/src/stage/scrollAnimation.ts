@@ -6,9 +6,11 @@ export const STAGE_ANCHOR_NAVIGATION_END_EVENT = 'stage-anchor-navigation-end';
 
 export interface StageAnchorNavigationDetail {
 	targetId: string;
+	targetY?: number;
+	cancelled?: boolean;
 }
 
-/** Ease-out cubic used by the scroll timeline; the tab indicator shares its duration and curve. */
+/** Ease-out cubic used by the scroll timeline. Other consumers use its actual scroll position. */
 export function easeStageAnchorScroll(progress: number) {
 	const clampedProgress = Math.min(Math.max(Number.isFinite(progress) ? progress : 0, 0), 1);
 	return 1 - Math.pow(1 - clampedProgress, 3);

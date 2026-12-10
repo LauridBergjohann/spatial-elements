@@ -4,7 +4,7 @@
 export function preventBrowserPinch(root: HTMLElement) {
 	const belongs = (event: Event) => event.target instanceof Node && root.contains(event.target);
 	const wheel = (event: WheelEvent) => {
-		if (event.ctrlKey && belongs(event)) event.preventDefault();
+		if ((event.ctrlKey || event.metaKey) && belongs(event)) event.preventDefault();
 	};
 	const touch = (event: TouchEvent) => {
 		if (event.touches.length > 1 && belongs(event)) event.preventDefault();

@@ -1,4 +1,6 @@
 import type { Object3D } from 'three';
+import { restoreClonedOpacity } from './meshOpacity.js';
+import type { SequenceTransition } from './SequenceTransitionPass.js';
 
 /** Cumulative, one-based model states authored as glTF node extras.spatialSequenceStep. */
 export interface SpatialModelSequence {
@@ -21,12 +23,14 @@ export interface SpatialModelSequenceControls extends SpatialModelSequenceState 
 interface Binding {
 	nodes: { node: Object3D; step: number; visible: boolean }[];
 	applied: number;
+	blend: number;
 	valid: boolean;
 }
 const authoredVisibility = '__spatialSequenceAuthoredVisibility';
 
 /** Restore cloned instance visibility before measuring a new minimap's canonical frame. */
 export function restoreModelSequenceVisibility(root: Object3D) {
+	restoreClonedOpacity(root);
 	root.traverse((node) => {
 		if (typeof node.userData[authoredVisibility] !== 'boolean') return;
 		node.visible = node.userData[authoredVisibility];
@@ -34,9 +38,15 @@ export function restoreModelSequenceVisibility(root: Object3D) {
 	});
 }
 
-/** Owns instance visibility only; never edits geometry, transforms, or cache-owned source scenes. */
+/** Owns endpoint visibility; renderers blend images without changing materials. */
 export class ModelSequenceController {
+	/** Exact presentation revisions from the latest sync, including restored releases. */
+	readonly changedRoots = new Set<Object3D>();
+	/** Visibility/picking changes only, excluding intermediate transition revisions. */
+	readonly visibilityChangedRoots = new Set<Object3D>();
 	private bindings = new Map<Object3D, Binding>();
+	private endpointDepth = 0;
+	private readonly endpointFrames: { nodes: Object3D[]; visible: boolean[] }[] = [];
 	private key?: string;
 	private value?: SpatialModelSequenceState;
 	constructor(
@@ -58,19 +68,25 @@ export class ModelSequenceController {
 		this.changed(this.key, this.value);
 	}
 	/** Refresh after model replacement, LOD refinement, or minimap creation. */
-	sync(roots: readonly Object3D[], available = true): boolean {
+	sync(roots: readonly (Object3D | { root: Object3D; step: number; blend?: number })[], available = true): boolean {
+		this.changedRoots.clear();
+		this.visibilityChangedRoots.clear();
 		if (!this.value) return false;
 		let changed = false;
-		const current = new Set(roots);
+		const current = new Map(roots.map(entry => 'root' in entry
+			? [entry.root, { step: Math.max(1, Math.min(this.value!.steps, Math.round(entry.step))), blend: Math.max(0, Math.min(1, entry.blend ?? 1)) }] as const
+			: [entry, { step: this.value!.step, blend: 1 }] as const));
 		for (const [root, binding] of this.bindings)
 			if (!current.has(root)) {
+				if (binding.blend > 0) { changed = true; this.changedRoots.add(root); }
 				for (const entry of binding.nodes) {
+					if (entry.node.visible !== entry.visible) { changed = true; this.changedRoots.add(root); this.visibilityChangedRoots.add(root); }
 					entry.node.visible = entry.visible;
 					delete entry.node.userData[authoredVisibility];
 				}
 				this.bindings.delete(root);
 			}
-		for (const root of current) {
+		for (const [root, { step, blend }] of current) {
 			let binding = this.bindings.get(root);
 			if (!binding) {
 				const nodes: Binding['nodes'] = [],
@@ -91,25 +107,67 @@ export class ModelSequenceController {
 					steps.add(step);
 					nodes.push({ node, step, visible });
 				});
-				binding = { nodes, applied: -1, valid: valid && steps.size === this.value.steps };
+				binding = { nodes, applied: -1, blend: -1, valid: valid && steps.size === this.value.steps };
 				this.bindings.set(root, binding);
 			}
-			if (!binding.valid || binding.applied === this.value.step) continue;
-			for (const entry of binding.nodes)
-				entry.node.visible = entry.visible && entry.step <= this.value.step;
-			binding.applied = this.value.step;
+			if (!binding.valid || (binding.applied === step && binding.blend === blend)) continue;
+			// Intermediate wipe frames only update a uniform. Visibility changes at
+			// an endpoint or a new step, never once per part per animation frame.
+			if (binding.applied !== step || (binding.blend === 1) !== (blend === 1)) for (const entry of binding.nodes) {
+				const visible = entry.visible && (entry.step <= step || blend < 1);
+				if (entry.node.visible !== visible) this.visibilityChangedRoots.add(root);
+				entry.node.visible = visible;
+			}
+			binding.applied = step;
+			binding.blend = blend;
+			this.changedRoots.add(root);
 			changed = true;
 		}
 		const ready =
-			available && current.size > 0 && [...current].every((root) => this.bindings.get(root)!.valid);
+			available && current.size > 0 && [...current.keys()].every((root) => this.bindings.get(root)!.valid);
 		if (ready !== this.value.ready) {
 			this.value = { ...this.value, ready };
 			this.changed(this.key, this.value);
 		}
 		return changed;
 	}
+	transition(root?: Object3D): SequenceTransition | undefined {
+		const binding = root && this.bindings.get(root);
+		return binding?.valid && binding.applied < (this.value?.steps ?? 0) && binding.blend > 0 && binding.blend < 1
+			? { progress: binding.blend } : undefined;
+	}
+	/** Borrow endpoint visibility for a draw, restoring it even after renderer failure. */
+	withEndpoint<T>(roots: readonly Object3D[], complete: boolean, draw: () => T): T {
+		// Reuse a tiny stack even for nested captures. Creating one restore object
+		// per brick twice per frame made the assembly wipe a source of GC pressure.
+		const restore = this.endpointFrames[this.endpointDepth++] ??= { nodes: [], visible: [] };
+		let count = 0;
+		try {
+			for (const root of roots) {
+				const binding = this.bindings.get(root);
+				if (!binding?.valid) continue;
+				for (const entry of binding.nodes) {
+					const visible = entry.visible && (complete || entry.step <= binding.applied);
+					if (entry.node.visible === visible) continue;
+					restore.nodes[count] = entry.node; restore.visible[count++] = entry.node.visible;
+					entry.node.visible = visible;
+				}
+			}
+			return draw();
+		} finally {
+			for (let index = count - 1; index >= 0; index--) restore.nodes[index].visible = restore.visible[index];
+			restore.nodes.length = restore.visible.length = 0;
+			this.endpointDepth--;
+		}
+	}
 	setStep(key: string, step: number): boolean {
 		if (this.key !== key || !this.value?.ready || !Number.isFinite(step)) return false;
+		return this.applyStep(step);
+	}
+	/** Central presentation target, also retained while a representation is loading.
+	 * This is effective scene state, never the assembly section's remembered choice. */
+	applyStep(step: number): boolean {
+		if (!this.value || !Number.isFinite(step)) return false;
 		step = Math.max(1, Math.min(this.value.steps, Math.round(step)));
 		if (step !== this.value.step) {
 			this.value = { ...this.value, step };
@@ -118,11 +176,14 @@ export class ModelSequenceController {
 		return true;
 	}
 	reset() {
-		for (const binding of this.bindings.values())
+		this.changedRoots.clear();
+		this.visibilityChangedRoots.clear();
+		for (const binding of this.bindings.values()) {
 			for (const entry of binding.nodes) {
 				entry.node.visible = entry.visible;
 				delete entry.node.userData[authoredVisibility];
 			}
+		}
 		this.bindings.clear();
 		this.key = undefined;
 		this.value = undefined;

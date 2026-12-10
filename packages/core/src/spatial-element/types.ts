@@ -144,6 +144,8 @@ export interface SpatialTheme {
 /** A single line in the spatial-element-summary feature list. */
 export interface SpatialElementFeature {
 	label: string;
+	/** Optional detail anchor or link explaining this feature. */
+	href?: string;
 	/** Optional short marker displayed before the feature text. */
 	marker?: string;
 }
@@ -209,7 +211,7 @@ export interface SpatialElementSectionDefinition extends Omit<SectionDefinition,
 /** Minimal section metadata consumed by generated element navigation. */
 export type SpatialElementSectionNavigationItem = Pick<
 	SpatialElementSectionDefinition,
-	'id' | 'title'
+	'id' | 'title' | 'headingLevel'
 >;
 
 /**

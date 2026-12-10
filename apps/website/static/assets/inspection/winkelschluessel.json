@@ -1,0 +1,248 @@
+{
+  "id": "winkelschluessel",
+  "title": "Set contents",
+  "anchor": "set-contents",
+  "view": {
+    "azimuth": 0,
+    "elevation": 20,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the 950/9 Hex-Plus Multicolour 2 components. Select a row or point to a tool.",
+  "rows": [
+    {
+      "id": "hex-1.5",
+      "label": "Hex-Plus L-key",
+      "detail": "1.5 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-1.5"
+      ]
+    },
+    {
+      "id": "hex-2",
+      "label": "Hex-Plus L-key",
+      "detail": "2 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-2"
+      ]
+    },
+    {
+      "id": "hex-2.5",
+      "label": "Hex-Plus L-key",
+      "detail": "2.5 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-2.5"
+      ]
+    },
+    {
+      "id": "hex-3",
+      "label": "Hex-Plus L-key",
+      "detail": "3 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-3"
+      ]
+    },
+    {
+      "id": "hex-4",
+      "label": "Hex-Plus L-key",
+      "detail": "4 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-4"
+      ]
+    },
+    {
+      "id": "hex-5",
+      "label": "Hex-Plus L-key",
+      "detail": "5 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-5"
+      ]
+    },
+    {
+      "id": "hex-6",
+      "label": "Hex-Plus L-key",
+      "detail": "6 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-6"
+      ]
+    },
+    {
+      "id": "hex-8",
+      "label": "Hex-Plus L-key",
+      "detail": "8 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-8"
+      ]
+    },
+    {
+      "id": "hex-10",
+      "label": "Hex-Plus L-key",
+      "detail": "10 mm",
+      "description": "Colour-coded sleeve with a ball-end long arm.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:hex-10"
+      ]
+    },
+    {
+      "id": "clip",
+      "label": "Storage clip",
+      "detail": "Hinged holder",
+      "description": "Keeps the nine sizes together.",
+      "quantity": 1,
+      "targetIds": [
+        "winkelschluessel:clip"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "winkelschluessel-source-frame-2",
+    "geometry": {
+      "url": "/assets/inspection/winkelschluessel.bin",
+      "sha256": "458c11dd4c92f0b035dac461f8946a3f4e8548d644c8c74d62fc7e10c67abba5"
+    },
+    "targets": [
+      {
+        "id": "winkelschluessel:hex-1.5",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-2",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-2.5",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-3",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-4",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-5",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-6",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-8",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:hex-10",
+        "surface": true
+      },
+      {
+        "id": "winkelschluessel:clip",
+        "surface": true
+      }
+    ],
+    "items": [
+      {
+        "id": "hex-1.5",
+        "targetIds": [
+          "winkelschluessel:hex-1.5"
+        ]
+      },
+      {
+        "id": "hex-2",
+        "targetIds": [
+          "winkelschluessel:hex-2"
+        ]
+      },
+      {
+        "id": "hex-2.5",
+        "targetIds": [
+          "winkelschluessel:hex-2.5"
+        ]
+      },
+      {
+        "id": "hex-3",
+        "targetIds": [
+          "winkelschluessel:hex-3"
+        ]
+      },
+      {
+        "id": "hex-4",
+        "targetIds": [
+          "winkelschluessel:hex-4"
+        ]
+      },
+      {
+        "id": "hex-5",
+        "targetIds": [
+          "winkelschluessel:hex-5"
+        ]
+      },
+      {
+        "id": "hex-6",
+        "targetIds": [
+          "winkelschluessel:hex-6"
+        ]
+      },
+      {
+        "id": "hex-8",
+        "targetIds": [
+          "winkelschluessel:hex-8"
+        ]
+      },
+      {
+        "id": "hex-10",
+        "targetIds": [
+          "winkelschluessel:hex-10"
+        ]
+      },
+      {
+        "id": "clip",
+        "targetIds": [
+          "winkelschluessel:clip"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "url": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05133164001.pdf",
+    "label": "Manufacturer set contents"
+  },
+  "provenance": {
+    "variant": "950/9 Hex-Plus Multicolour 2 — 05133164001",
+    "note": "Nine BlackLaser keys plus clip. Both exposed metal ends, sleeve and inner shaft belong to each key; clip labels remain with the clip.",
+    "source": "wera winkelschlüssel/winkelschluessel.glb",
+    "sourceSha256": "15ed75f7d878610e80e69a08242738b0dbe0d9664260a4ecf7df0af1f8a2572b",
+    "recipe": "tooling/asset-pipeline/inspection/winkelschluessel.json",
+    "lowSha256": "6df0676af1261910451e34b6bcca53789511a6cfb7431fca9e64a09124ece730",
+    "highSha256": "126c6e284293bc5d7bbe6c030e87cf1b1239e81208561393e4071785e5cbee9c",
+    "coverage": {
+      "sourceComponents": 75,
+      "assignedComponents": 75
+    },
+    "costs": {
+      "transferBytes": 424473,
+      "vertices": 49299,
+      "triangles": 93959,
+      "decodedBytes": 1719096,
+      "idleDrawCalls": 0
+    }
+  }
+}

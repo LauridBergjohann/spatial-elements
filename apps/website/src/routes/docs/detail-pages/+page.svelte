@@ -57,6 +57,10 @@
 		<div class="prose">
 			<ol>
 				<li>
+					<a href="/docs/detail-pages/spatial-sections/">Spatial detail sections</a> - Compose features,
+					assembly instructions and selectable parts.
+				</li>
+				<li>
 					<a href="/docs/detail-pages/structure/">Structure and sections</a> — Resolve an element, add
 					its story and let sections create navigation.
 				</li>

@@ -1,5 +1,21 @@
 # @spatial-elements/sveltekit
 
+## 1.0.0-beta.20
+
+### Added
+
+- Export SpatialFeatureSection, SpatialAssemblySection and SpatialInspectionSection for composition inside SpatialElementPage, with authored views, left/right panels and unrestricted content snippets.
+- Optional Feature connectors; native Assembly step badges, Previous/Next buttons and slider; Inspection hover/selection state with modelSelectionRevision for revealing custom list entries.
+- Document all three section types at /docs/detail-pages/spatial-sections/, including data preparation, accessible controls, responsive composition and fallback behaviour.
+
+### Improved
+
+- Synchronize submenu selection and panel emphasis with the shared stage presentation. Use a left accent edge for embedded 3XL panels and remove Assembly emphasis when its content fades out.
+- Keep Assembly controls sticky within their section. Bound Assembly/Inspection panels to the reading viewport outside 3XL, share compact screens between model and panel, and retain natural-height Feature content.
+- Preserve ordinary page wheel input over content panels and local wheel scrolling inside inspection lists. The showcase inventories use adaptive previews, Show all/Show less, local selection reveal and toggle selection without extending the document.
+- Keep controls on the themed panel material and fade/blur them with model zoom. Preserve readable content and disabled unavailable controls without enhanced 3D.
+- Update @spatial-elements/core to 1.0.0-beta.20, including longer Assembly fades, coarse-input presentation limiting, precise scrolling and input fixes.
+
 ## 1.0.0-beta.19
 
 ### Patch Changes

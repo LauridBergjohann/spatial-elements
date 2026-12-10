@@ -22,6 +22,8 @@ class TestElement {
 	scrollPaddingTop = '0px';
 	scrollPaddingBottom = '0px';
 	scrollMarginTop = '0px';
+	focus = '';
+	getPropertyValue() { return this.focus; }
 	constructor(public top = 0, public height = 40) {}
 	getBoundingClientRect() { return { top: this.top, bottom: this.top + this.height, left: 0, width: 100, height: this.height }; }
 	closest(selector: string) {
@@ -37,12 +39,14 @@ class TestElement {
 
 function fixture() {
 	const scrollTo = vi.fn();
+	const windowListeners = new Map<string, EventListener>();
 	vi.stubGlobal('HTMLElement', TestElement);
 	vi.stubGlobal('CSS', { escape: (value: string) => value });
 	vi.stubGlobal('document', {});
 	vi.stubGlobal('window', {
 		innerHeight: 900, scrollX: 0, scrollY: 400, location: { hash: '' },
-		addEventListener() {}, removeEventListener() {},
+		addEventListener(name: string, callback: EventListener) { windowListeners.set(name, callback); },
+		removeEventListener(name: string) { windowListeners.delete(name); },
 		getComputedStyle: (node: TestElement) => node,
 		matchMedia: () => ({ matches: false }), scrollTo
 	});
@@ -56,8 +60,32 @@ function fixture() {
 	const region = new TestElement();
 	region.scrollPaddingTop = '182px';
 	region.scrollPaddingBottom = '60px';
-	return { controller, container, region, scrollTo };
+	return { controller, container, region, scrollTo, windowListeners };
 }
+
+test('shallow assembly history restores its fragment while route restoration retains ownership', () => {
+	const { controller, container, scrollTo, windowListeners } = fixture();
+	const frames: FrameRequestCallback[] = [];
+	vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+	vi.stubGlobal('cancelAnimationFrame', vi.fn());
+	controller.writeHash = vi.fn();
+	window.location.hash = '#assembly';
+	container.children.set('[data-spatial-assembly-section]', new TestElement());
+	container.children.set('#assembly', new TestElement(500));
+	windowListeners.get('popstate')!({} as Event);
+	expect(frames).toHaveLength(1);
+	frames.shift()!(0);
+	expect(scrollTo).toHaveBeenLastCalledWith({ top: 900, behavior: 'instant' });
+	const token = {};
+	controller.beginNavigation(token);
+	windowListeners.get('popstate')!({} as Event);
+	expect(frames).toHaveLength(0);
+	controller.endNavigation(token);
+	container.children.delete('[data-spatial-assembly-section]');
+	windowListeners.get('popstate')!({} as Event);
+	expect(frames).toHaveLength(0);
+	controller.destroy();
+});
 
 test('a document fragment clears the pane header without creating a separate scroll position', () => {
 	const { controller, container, region, scrollTo } = fixture();
@@ -110,5 +138,25 @@ test('ordinary detail content retains the full-window anchor and focus rules', (
 	target.top = 880;
 	container.listeners.get('focusin')!({ target } as unknown as Event);
 	expect(scrollTo).toHaveBeenLastCalledWith({ top: 850, behavior: 'instant' });
+	controller.destroy();
+});
+
+
+test('split fragments centre their section in the unobstructed reading region', () => {
+	const { controller, container, region, scrollTo } = fixture();
+	const target = new TestElement(500, 600);
+	target.attributes.add('data-spatial-split-section');
+	target.scrollMarginTop = '150px';
+	container.children.set('#feature', target);
+	const token = {};
+	controller.beginNavigation(token);
+	controller.restoreTarget({ hash: '#feature' }, token);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 675, behavior: 'instant' });
+	target.region = region;
+	controller.restoreTarget({ hash: '#feature' }, token);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 689, behavior: 'instant' });
+	target.focus = '350px';
+	controller.restoreTarget({ hash: '#feature' }, token);
+	expect(scrollTo).toHaveBeenLastCalledWith({ left: 0, top: 850, behavior: 'instant' });
 	controller.destroy();
 });

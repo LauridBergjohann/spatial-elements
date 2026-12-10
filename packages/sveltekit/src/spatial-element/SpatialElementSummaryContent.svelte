@@ -59,10 +59,11 @@
 			>
 				{#each spatialElement.features as feature (feature.label)}
 					<li>
-						<span class="feature-content" data-catalog-secondary>
+						<svelte:element this={feature.href ? 'a' : 'span'} class="feature-content" data-catalog-secondary
+							href={feature.href?.startsWith('#') && carousel && detailHref ? detailHref.split('#')[0] + feature.href : feature.href}>
 							<span class="feature-marker" aria-hidden="true">{feature.marker ?? 'Link'}</span>
 							<span>{feature.label}</span>
-						</span>
+						</svelte:element>
 					</li>
 				{/each}
 			</ul>{/if}

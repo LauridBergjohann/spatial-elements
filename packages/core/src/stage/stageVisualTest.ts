@@ -10,6 +10,9 @@ export interface StageVisualTestRect {
 
 export interface StageVisualTestMinimapRenderStats {
 	overlayCapturePasses: number;
+	modelScale: number;
+	viewportRingVisible: boolean;
+	viewportRingOpacity: number;
 	depthNear: number;
 	depthFar: number;
 	viewportRingInForeground: boolean;
@@ -49,6 +52,9 @@ export interface StageVisualTestController {
 	getSpatialCapture(): ReturnType<StageExperience['getSpatialCapture']> | null;
 	/** Clip matrix of the bound detail owner, after the retained source is released. */
 	getDetailProjection(kind: 'hero' | 'dock'): number[] | null;
+	getDetailPose(): ReturnType<StageExperience['getVisualTestDetailPose']> | undefined;
+	getInspection(): ReturnType<import('./DetailInspection.js').DetailInspection['snapshot']> | null;
+	getSequence(): ReturnType<StageExperience['getVisualTestSequence']> | undefined;
 	getOutlinePose(): ReturnType<StageExperience['getVisualTestOutlinePose']>;
 	releaseSpatialCapture(): void;
 	getCatalogOwnership(): ReturnType<

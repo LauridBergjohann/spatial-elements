@@ -1,3 +1,7 @@
+import { InspectionGesture } from './InspectionGesture.js';
+import { TouchModelInertia } from './TouchModelInertia.js';
+import type { SpatialInspectionHit } from '../spatial-element/spatialInspection.js';
+import { detailWheelOwner, forwardDetailWheel } from './detailInput.js';
 import * as THREE from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Mesh } from 'three';
@@ -19,12 +23,14 @@ import type { SpaceMouseAdapter, SpaceMouseNavigationUpdate } from './SpaceMouse
 import { dampAndSnap } from './damping.js';
 import { getInteractionGuidance, MODEL_INPUT_EVENT, type ModelInputState } from './interactionGuidance.js';
 import { ModelPointerPreview } from './ModelPointerPreview.js';
-import { resolveDetailGestureOwner } from '../spatial-element/spatialElementMedia.js';
 import type { SpatialElementMediaItem } from '../spatial-element/types.js';
 import { DetailWheelGesture, DETAIL_WHEEL_IDLE_MS } from './DetailWheelGesture.js';
 import { TrackpadGesture } from './TrackpadGesture.js';
+import { WheelZoomInput } from './WheelZoomInput.js';
 import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusFromProgress } from './panelFocusMath.js';
 export interface SpatialElementInteractionPorts {
+	inspection?: { active?(): boolean; pick(x: number, y: number): SpatialInspectionHit | undefined; hover(hit?: SpatialInspectionHit): void; select(hit: SpatialInspectionHit): boolean };
+	onManualMovement?(): void;
 	onSpaceMouseStateChange?: (state: import("./spaceMousePlatform.js").SpaceMouseState) => void;
 	camera: THREE.PerspectiveCamera;
 	canvas: HTMLCanvasElement;
@@ -43,6 +49,11 @@ export interface SpatialElementInteractionPorts {
 /** Owns user navigation state; consumes the facade clock and never creates a RAF loop. */
 export class SpatialElementInteractionController {
 	private disposed = false;
+	private readonly touchInertia = new TouchModelInertia();
+	private readonly touchPan = new THREE.Vector3();
+	private readonly touchOrbit = new THREE.Spherical();
+	private readonly touchOffset = new THREE.Vector3();
+	private readonly inspectionGesture = new InspectionGesture();
 	private readonly wheelGesture = new DetailWheelGesture();
 	private lastWheelTime = -Infinity;
 	private lastWheelCtrlKey = false;
@@ -51,15 +62,24 @@ export class SpatialElementInteractionController {
 	private pinch?: { distance: number; zoom: boolean; pan: boolean };
 	private zoomAnchor?: { point: THREE.Vector3; client: THREE.Vector2; until: number };
 	private tap?: { id: number; x: number; y: number; time: number };
+	private pendingZoomClick?: { x: number; y: number; time: number };
+	private firstZoomClick?: { x: number; y: number; time: number; zoomed: boolean };
+	private doubleClickReady = false;
+	private touchTap?: { id: number; x: number; y: number; time: number; scrollY: number };
+	private previousTouchTap?: { x: number; y: number; time: number; scrollY: number; zoomed: boolean };
 	private zoomScroll?: { focus: number; scrollY: number; uiProgress: number };
 	private previousZoomFocus = 0;
 	private readonly trackpadGesture = new TrackpadGesture();
+	private readonly wheelZoomInput = new WheelZoomInput();
+	private stopWheelZoomInput?: () => void;
 	private fullscreen = false;
 	private _viewportCentering = 0;
 	private _viewStartCentering = 0;
 	private _viewEndCentering = 0;
 	get viewportCentering() { return this._viewportCentering; }
 	setFullscreen(fullscreen: boolean) {
+		this.touchInertia.stop();
+		this.clearTapSequence();
 		this.fullscreen = fullscreen;
 		this.cancelledWheelUntil = -Infinity;
 		this.wheelGesture.reset();
@@ -104,17 +124,24 @@ export class SpatialElementInteractionController {
 	}
 	initialize() {
 		this._controls = this.createControls();
+		if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') this.stopWheelZoomInput = this.wheelZoomInput.connect(window);
 		this.reducedMotion = typeof window === 'undefined' ? undefined : window.matchMedia?.('(prefers-reduced-motion: reduce)');
 		this.reducedMotion?.addEventListener('change', this.motionPreferenceChanged);
 		this.stopGuidance = this.guidance.subscribe((state) => {
-			if (state.interacted) this.preview.forget();
+			if (state.interacted || state.dismissed) this.preview.forget();
 		});
 	}
 	releasePage() {
+		this.touchInertia.stop();
+		this.inspectionHover = this.nativeTouch = false;
+		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
+		this.sectionZoomReference = undefined; this.detailTouch = undefined; this.suppressTouchClickUntil = 0;
 		this.trackpadGesture.reset();
+		this.wheelZoomInput.resetGesture();
 		this.lastWheelTime = this.cancelledWheelUntil = -Infinity;
 		this._viewportCentering = 0;
 		this.tap = undefined;
+		this.clearTapSequence();
 		this.wheelGesture.reset();
 		this.endPinch();
 		this.zoomScroll = undefined;
@@ -130,7 +157,9 @@ export class SpatialElementInteractionController {
 		if (!this.disposed) this.recreateOrbitControls();
 	}
 	dispose() {
+		this.touchInertia.stop();
 		this.disposed = true;
+		this.stopWheelZoomInput?.();
 		this.stopGuidance?.();
 		this.reducedMotion?.removeEventListener('change', this.motionPreferenceChanged);
 		this._controls?.removeEventListener('change', this._controlsChange);
@@ -143,7 +172,7 @@ export class SpatialElementInteractionController {
 		this._initialControlsTarget.copy(this._controls.target);
 		this._initialCameraFov = this.camera.fov;
 		this._initialViewCaptured = true;
-		if (!this.guidance.snapshot.interacted) this.preview.capture(this.camera, this._controls.target);
+		if (!(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed)) this.preview.capture(this.camera, this._controls.target);
 	}
 	setFocusRange(rest: number, close: number) {
 		this._focusRestDistance = rest;
@@ -152,6 +181,7 @@ export class SpatialElementInteractionController {
 	/** Keep pending navigation in the new fitted range without initiating page reveal. */
 	rebaseViewportZoom(previousMin: number, previousMax: number) {
 		if (!this._controls) return;
+		if (this.sectionZoomReference !== undefined) this.sectionZoomReference *= this._controls.maxDistance / previousMax;
 		const remap = (distance: number) => THREE.MathUtils.lerp(this._controls!.maxDistance,
 			this._controls!.minDistance, THREE.MathUtils.clamp((previousMax - distance) /
 				Math.max(previousMax - previousMin, 0.001), 0, 1));
@@ -195,6 +225,7 @@ export class SpatialElementInteractionController {
 	private _spaceMouseMoving = false;
 	private spaceMouseRevealPending = false;
 	private _modelHover = false;
+	private inspectionHover = false;
 	private _modelInteractionActive = false;
 	private readonly _interactionPointers = new Map<number, { x: number; y: number }>();
 	private readonly guidance = getInteractionGuidance();
@@ -202,6 +233,7 @@ export class SpatialElementInteractionController {
 	private reducedMotion?: MediaQueryList;
 	private stopGuidance?: () => void;
 	private readonly motionPreferenceChanged = () => {
+		this.touchInertia.stop();
 		this.preview.clear();
 		this.requestRender();
 	};
@@ -226,6 +258,7 @@ export class SpatialElementInteractionController {
 	private readonly _viewEndTarget = new THREE.Vector3();
 	private _viewEndFov = 45;
 	resetView() {
+		this.touchInertia.stop();
 		if (!this._controls || !this._initialViewCaptured) return;
 		this._viewEndCentering = 0;
 		this._viewEndPosition.copy(this._initialCameraPosition);
@@ -236,6 +269,7 @@ export class SpatialElementInteractionController {
 	private startViewAnimation() {
 		if (!this._controls) return;
 		this.guidance.interact();
+		this.ports.onManualMovement?.();
 		// A click supersedes the previous wheel burst, including hardware/trackpad
 		// inertia delivered after pointerup. A fresh burst still interrupts normally.
 		if (performance.now() - this.lastWheelTime < DETAIL_WHEEL_IDLE_MS) {
@@ -288,6 +322,9 @@ export class SpatialElementInteractionController {
 		controls.enableDamping = true;
 		controls.dampingFactor = 0.06;
 		controls.zoomToCursor = true;
+		if (this.ports.readGeometry().detail) {
+			controls.touches = { ONE: null!, TWO: null! };
+		}
 		controls.enabled = false;
 		controls.addEventListener('change', this._controlsChange);
 		// Single-finger background gestures retain native page scrolling. The shell
@@ -381,12 +418,14 @@ export class SpatialElementInteractionController {
 	applySpaceMouseNavigationUpdate(update: SpaceMouseNavigationUpdate) {
 		if (!this._controls || this.disposed || !this.canInteract) return;
 		const previousFocus = this.getZoomFocusFactor();
-		if (update.viewMatrix || update.target || update.fov !== undefined) this.guidance.interact();
+		const before = [...this.camera.position.toArray(), ...this._controls.target.toArray(), ...this.camera.quaternion.toArray(), this.camera.fov];
 
 		this.clearWheelZoom();
 		this.clearZoomReset();
 		this._viewResetActive = false;
 		const previousTargetDistance = this.camera.position.distanceTo(this._controls.target);
+		const previousTarget = this._controls.target.clone();
+		const previousDirection = this.camera.position.clone().sub(previousTarget).normalize();
 
 		if (update.viewMatrix) {
 			this._spaceMouseMatrix.fromArray(update.viewMatrix);
@@ -411,6 +450,20 @@ export class SpatialElementInteractionController {
 			this.camera.fov = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(update.fov), 1, 179);
 		}
 
+		if (this.ports.readGeometry().detail && (update.viewMatrix || update.target)) {
+			// 3DxWare can dolly camera and target together. Keep the orbit focus at
+			// its depth instead of carrying it along the view axis: the camera pose
+			// stays unchanged, while wheel and SpaceMouse share the same zoom distance.
+			// The mean view axis cancels pure rotation; lateral pan remains untouched.
+			const direction = this.camera.position.clone().sub(this._controls.target).normalize();
+			const axis = previousDirection.add(direction).multiplyScalar(0.5);
+			const dolly = this._controls.target.clone().sub(previousTarget).dot(axis);
+			const distance = this.camera.position.distanceTo(this._controls.target) + dolly;
+			this._controls.target.copy(this.camera.position).addScaledVector(direction, -distance);
+			// A large driver step must stop before crossing the focus plane.
+			if (distance < this._controls.minDistance) this.camera.position.copy(this._controls.target).addScaledVector(direction, this._controls.minDistance);
+		}
+
 		const distance = this.camera.position.distanceTo(this._controls.target);
 		if (distance < this._controls.minDistance || distance > this._controls.maxDistance) {
 			this.setCameraDistance(
@@ -422,7 +475,9 @@ export class SpatialElementInteractionController {
 		this.constrainEffectiveZoom();
 		this.camera.lookAt(this._controls.target);
 		this.camera.updateMatrixWorld(true);
-		if (this.spaceMouseRevealPending && (update.viewMatrix || update.target || update.fov !== undefined)) {
+		const after = [...this.camera.position.toArray(), ...this._controls.target.toArray(), ...this.camera.quaternion.toArray(), this.camera.fov];
+		if (after.some((value, index) => Math.abs(value - before[index]) > 1e-8)) { this.guidance.interact(); this.ports.onManualMovement?.(); }
+		if (!this.ports.readGeometry().detail && this.spaceMouseRevealPending && (update.viewMatrix || update.target || update.fov !== undefined)) {
 			this.spaceMouseRevealPending = false;
 			// Zoom reveals the document progressively. Rotation/pan still reveals an
 			// offscreen viewer immediately, as it does not change the zoom clock.
@@ -433,6 +488,8 @@ export class SpatialElementInteractionController {
 		this.requestRender();
 	}
 	setSpaceMouseMoving(moving: boolean) {
+		if (moving) this.touchInertia.stop();
+		if (moving) { this.inspectionGesture.cancel(); this.ports.inspection?.hover(); }
 		if (this.disposed || (moving && !this.canInteract)) {
 			this._spaceMouseMoving = false;
 			return;
@@ -459,14 +516,18 @@ export class SpatialElementInteractionController {
 		);
 	}
 	handlePointerMove(event: PointerEvent) {
+		if (event.pointerType !== 'touch') this.inspectionGesture.move(event.pointerId, event.clientX, event.clientY);
 		// A remaining finger resumes Orbit rotation. Do not keep pulling its old
 		// two-finger anchor back into place while that rotation is being applied.
 		if (event.pointerType === 'touch' && !this.pinch && this._interactionPointers.size === 1) this.clearWheelZoom();
 		if (this.tap?.id === event.pointerId && Math.hypot(event.clientX - this.tap.x, event.clientY - this.tap.y) >= 6) this.tap = undefined;
 		const start = this._interactionPointers.get(event.pointerId);
-		if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 6) {
+		if (start && (event.clientX !== start.x || event.clientY !== start.y)) {
+			this._viewResetActive = false;
 			this.cancelledWheelUntil = -Infinity;
 			this.guidance.interact();
+			this.ports.onManualMovement?.(); this.needsOrbitReset = true;
+			start.x = event.clientX; start.y = event.clientY;
 		}
 		if (event.pointerType !== 'mouse') {
 			this.clearPointerHover();
@@ -483,13 +544,18 @@ export class SpatialElementInteractionController {
 
 		if (!this._modelInteractionActive && !this.fullscreen) {
 			this.setModelHover(this.hitTestModel(event.clientX, event.clientY, event.target));
-			if (this.canInteract && this.stageViewportVisible && !this.guidance.snapshot.interacted &&
-				!this.reducedMotion?.matches && event.target === this.backgroundCanvas) {
+			if (this.canInteract && this.stageViewportVisible && !(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed) &&
+				!this.ports.inspection?.active?.() && !this.reducedMotion?.matches && event.target === this.backgroundCanvas) {
 				this.preview.pointAt(event.clientX, event.clientY, this.camera, this.modelBounds, window.innerWidth, window.innerHeight);
 			} else this.preview.clear();
 		}
 	}
 	handlePointerDown(event: PointerEvent) {
+		if (event.pointerType === 'touch' && this.ports.readGeometry().detail) return;
+		this.pendingZoomClick = undefined;
+		if (this.ports.inspection) this.inspectionGesture.start(event.button === 0 && !this._interactionPointers.size ? this.pickInspection(event.clientX, event.clientY) : undefined,
+			event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY);
+		this.ports.inspection?.hover();
 		this.tap = undefined;
 		if (!this.fullscreen && this.ports.readGeometry().detail?.media === 'minimap' &&
 			this._interactionPointers.size === 0 && (event.button === 0 || event.pointerType === 'touch') &&
@@ -501,22 +567,31 @@ export class SpatialElementInteractionController {
 		// silhouette. Keep both fingers in the same orbit/pinch gesture.
 		const hit =
 			(event.pointerType === 'touch' && this._interactionPointers.size > 0) ||
-			this.hitTestModel(event.clientX, event.clientY, event.target);
+			this.hitTestModel(event.clientX, event.clientY, event.target, event.pointerType === 'touch' && Boolean(this.ports.readGeometry().detail));
 		if (hit) {
 			this._interactionPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 			this.backgroundCanvas.focus({ preventScroll: true });
 			this.clearWheelZoom();
 			this.clearZoomReset();
 			this.normalizeCameraFovForOrbitControls();
-			this._viewResetActive = false;
 		}
 		this._modelInteractionActive = this._interactionPointers.size > 0;
 		this.setModelHover(event.pointerType === 'mouse' && hit);
-		this.notifyModelInput();
 		this.updateControlsAvailability();
+		this.notifyModelInput();
 		this.requestRender();
 	}
 	handlePointerUp(event: PointerEvent) {
+		if (event.pointerType === 'touch' && event.type === 'pointercancel') {
+			// The browser cancels pointer delivery when native panning takes over.
+			// Retain ownership until every finger lifts, including later contacts.
+			if (this.detailTouch?.owner === 'scroll' || this.detailTouch?.owner === 'ui') this.nativeTouch = true;
+			this.detailTouch = undefined;
+		}
+		const inspectionHit = this.ports.inspection && event.pointerType !== 'touch' && event.type === 'pointerup'
+			? this.inspectionGesture.finish(event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY) : undefined;
+		if (event.type === 'pointercancel') this.inspectionGesture.cancel();
+		if (inspectionHit && this.pickInspection(event.clientX, event.clientY)?.targetId === inspectionHit.targetId) this.ports.inspection?.select(inspectionHit);
 		const tap = this.tap;
 		this.tap = undefined;
 		this._interactionPointers.delete(event.pointerId);
@@ -527,15 +602,29 @@ export class SpatialElementInteractionController {
 				event.type !== 'pointercancel' &&
 				this.hitTestModel(event.clientX, event.clientY, event.target)
 		);
-		this.notifyModelInput();
 		this.updateControlsAvailability();
+		this.notifyModelInput();
 		// The down event already picked the geometry. A moving/damped camera can
 		// move that surface away before release; that does not cancel a stationary tap.
 		if (tap?.id === event.pointerId && event.type === 'pointerup' && performance.now() - tap.time < 500 &&
-			Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 6) this.toggleEnlargedView();
+			Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 6) {
+			// Use the following native click's count to distinguish its second
+			// release from a separate single click, without delaying the first.
+			this.pendingZoomClick = { x: tap.x, y: tap.y, time: performance.now() };
+		}
 		this.requestRender();
 	}
 	handleTouchStart(event: TouchEvent) {
+		if (this.ports.readGeometry().detail) {
+			const touch = event.touches[0];
+			if (!this.detailTouch && event.touches.length === 1) this.inspectionGesture.start(this.pickInspection(touch.clientX, touch.clientY), touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
+			else this.inspectionGesture.cancel();
+			this.ports.inspection?.hover();
+			// Suppress the old gesture's compatibility click, not a deliberate new
+			// contact on a button after every previous finger has lifted.
+			if (!this.detailTouch && event.touches.length === 1) this.suppressTouchClickUntil = 0;
+			this.beginDetailTouch(event); return;
+		}
 		if (event.touches?.length >= 2 && !this.pinch) {
 			this.cancelledWheelUntil = -Infinity;
 			this.tap = undefined;
@@ -564,6 +653,11 @@ export class SpatialElementInteractionController {
 		}
 	}
 	handleTouchMove(event: TouchEvent) {
+		if (this.ports.readGeometry().detail) {
+			if (event.touches.length !== 1) this.inspectionGesture.cancel();
+			else this.inspectionGesture.move(event.touches[0].identifier, event.touches[0].clientX, event.touches[0].clientY);
+			this.moveDetailTouch(event); return;
+		}
 		if (!this.pinch || event.touches.length < 2 || !this.canInteract) return;
 		const a = event.touches[0], b = event.touches[1];
 		const x = (a.clientX + b.clientX) / 2, y = (a.clientY + b.clientY) / 2;
@@ -587,7 +681,156 @@ export class SpatialElementInteractionController {
 		this.requestRender();
 	}
 	handleTouchEnd(event: TouchEvent) {
+		if (this.ports.readGeometry().detail) {
+			if (event.type === 'touchcancel') this.previousTouchTap = undefined;
+			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model' && !this.reducedMotion?.matches) {
+				if (this.touchInertia.release(event.timeStamp || performance.now())) this.requestRender();
+			} else if (event.type === 'touchcancel' || !event.touches.length) this.touchInertia.stop();
+			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model') {
+				const touch = event.changedTouches?.[0];
+				const hit = touch && this.inspectionGesture.finish(touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
+				if (hit && this.pickInspection(touch.clientX, touch.clientY)?.targetId === hit.targetId && this.ports.inspection?.select(hit)) {
+					this.suppressTouchClickUntil = performance.now() + 800;
+					if (event.cancelable) event.preventDefault();
+				}
+				const tap = this.touchTap;
+				if (touch && tap && touch.identifier === tap.id && performance.now() - tap.time < 500 &&
+					Math.abs(window.scrollY - tap.scrollY) < 1 && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) < 6) {
+					const previous = this.previousTouchTap, now = performance.now();
+					const double = previous && now - previous.time < 350 && Math.abs(previous.scrollY - window.scrollY) < 1 &&
+						Math.hypot(previous.x - tap.x, previous.y - tap.y) < 24;
+					const zoom = double ? !previous.zoomed : !this.ports.inspection?.active?.();
+					if (zoom) this.toggleEnlargedView();
+					this.previousTouchTap = double ? undefined : { x: tap.x, y: tap.y, time: now, scrollY: window.scrollY, zoomed: zoom };
+					this.suppressTouchClickUntil = now + 800;
+					if (event.cancelable) event.preventDefault();
+				}
+			}
+			this.touchTap = undefined;
+			this.inspectionGesture.cancel();
+			if (event.type === 'touchcancel' || !event.touches.length) { this.detailTouch = undefined; this.nativeTouch = false; this.pendingTouchRelease = undefined; this.clearWheelZoom(); }
+			else this.beginDetailTouch(event, this.detailTouch?.owner === 'model');
+			return;
+		}
 		if (event.touches.length < 2) this.endPinch();
+	}
+
+	private detailTouch?: { key: string; x: number; y: number; spread: number; owner: 'model' | 'scroll' | 'ui' };
+	private nativeTouch = false;
+	private pendingTouchRelease?: number;
+	private suppressTouchClickUntil = 0;
+	handleClick(event: MouseEvent) {
+		if (event.detail !== 0 && performance.now() < this.suppressTouchClickUntil) {
+			event.preventDefault(); event.stopImmediatePropagation();
+			return;
+		}
+		const tap = this.pendingZoomClick;
+		this.pendingZoomClick = undefined;
+		const valid = Boolean(tap && performance.now() - tap.time < 500 && event.button === 0 &&
+			this.canInteract && event.target === this.backgroundCanvas && !this.isPointerOccludedByHtml(event.clientX, event.clientY));
+		if (event.detail === 2) { this.doubleClickReady = valid; return; }
+		this.doubleClickReady = false;
+		if (!valid || event.detail !== 1) { this.firstZoomClick = undefined; return; }
+		const zoomed = !this.ports.inspection?.active?.();
+		this.firstZoomClick = { x: event.clientX, y: event.clientY, time: performance.now(), zoomed };
+		if (zoomed) this.toggleEnlargedView();
+	}
+	handleDoubleClick(event: MouseEvent) {
+		const first = this.firstZoomClick;
+		this.firstZoomClick = undefined;
+		const valid = this.doubleClickReady && first && performance.now() - first.time < 1500 &&
+			Math.hypot(event.clientX - first.x, event.clientY - first.y) < 24 &&
+			this.canInteract && event.target === this.backgroundCanvas && !this.isPointerOccludedByHtml(event.clientX, event.clientY);
+		this.doubleClickReady = false;
+		if (!valid) return;
+		event.preventDefault();
+		if (!first.zoomed) this.toggleEnlargedView();
+	}
+	private clearTapSequence() {
+		this.tap = undefined;
+		this.pendingZoomClick = this.firstZoomClick = this.touchTap = this.previousTouchTap = undefined;
+		this.doubleClickReady = false;
+	}
+	private touchSample(event: TouchEvent) {
+		const touches = Array.from(event.touches).sort((a, b) => a.identifier - b.identifier);
+		const x = touches.reduce((v, t) => v + t.clientX, 0) / touches.length;
+		const y = touches.reduce((v, t) => v + t.clientY, 0) / touches.length;
+		const spread = Math.sqrt(touches.reduce((v, t) => v + (t.clientX-x)**2 + (t.clientY-y)**2, 0) / touches.length);
+		return { key: touches.map(t => t.identifier).join(','), x, y, spread };
+	}
+	private beginDetailTouch(event: TouchEvent, releasing = false) {
+		if (this.nativeTouch) return;
+		if (!event.cancelable && this.detailTouch?.owner !== 'model') {
+			this.nativeTouch = true; this.detailTouch = undefined; return;
+		}
+		const now = event.timeStamp || performance.now();
+		// Browsers dispatch two-finger release as 2 -> 1 -> 0. Keep its pan
+		// velocity until the final lift; moving the remaining finger starts fresh.
+		this.pendingTouchRelease = releasing ? now : undefined;
+		if (!releasing) this.touchInertia.begin(now);
+		if (!this.canInteract || !this._controls || !event.touches.length) return;
+		const sample = this.touchSample(event);
+		const multiple = event.touches.length >= 2;
+		const target = document.elementFromPoint(sample.x, sample.y);
+		const ui = isStageUiTarget(target) || this.isPointerOccludedByHtml(sample.x, sample.y);
+		const owner = multiple || releasing ? 'model' : ui ? 'ui' : this.hitTestModel(sample.x, sample.y, target, true) ? 'model' : 'scroll';
+		if (!multiple && !releasing && !this.detailTouch && owner === 'model' && !this.fullscreen) {
+			this.touchTap = { id: event.touches[0].identifier, x: sample.x, y: sample.y, time: performance.now(), scrollY: window.scrollY };
+		} else this.touchTap = undefined;
+		if (multiple || owner !== 'model') this.previousTouchTap = undefined;
+		this.detailTouch = { ...sample, owner };
+		if (this.needsOrbitReset) { this.recreateOrbitControls(); this.needsOrbitReset = false; }
+		this.clearWheelZoom(); this.clearZoomReset(); this.preview.clear();
+		// Claim model contact at touchstart, before the browser negotiates panning.
+		// Background contact stays native, including browser momentum after release.
+		if (owner === 'model' && event.cancelable) event.preventDefault();
+		if (multiple) this.suppressTouchClickUntil = performance.now() + 800;
+	}
+	private moveDetailTouch(event: TouchEvent) {
+		if (!this.detailTouch || !this.canInteract || !this._controls || !event.touches.length) return;
+		const sample = this.touchSample(event);
+		if (sample.key !== this.detailTouch.key) { this.beginDetailTouch(event); return; }
+		const previous = this.detailTouch;
+		if (previous.owner === 'ui' || previous.owner === 'scroll') return;
+		if (event.cancelable) event.preventDefault();
+		event.stopImmediatePropagation();
+		const dx = sample.x - previous.x, dy = sample.y - previous.y;
+		this.detailTouch = { ...sample, owner: previous.owner };
+		if (this.touchTap && Math.hypot(sample.x - this.touchTap.x, sample.y - this.touchTap.y) >= 6) {
+			this.touchTap = this.previousTouchTap = undefined;
+		}
+		const multiple = event.touches.length >= 2;
+		if (!dx && !dy && (!multiple || sample.spread === previous.spread)) return;
+		if (this.pendingTouchRelease !== undefined) {
+			this.touchInertia.begin(this.pendingTouchRelease); this.pendingTouchRelease = undefined;
+		}
+		this.ports.onManualMovement?.(); this.guidance.interact(); this._viewResetActive = false;
+		this.suppressTouchClickUntil = performance.now() + 800;
+		this.touchPan.set(0, 0, 0);
+		let theta = 0, phi = 0;
+		if (multiple) {
+			this.touchPan.copy(this._controls.target).negate();
+			this.captureZoomAnchor(previous.x, previous.y, false);
+			this.zoomAnchor!.client.set(sample.x, sample.y);
+			this.compensateZoomAnchor(); this.zoomAnchor = undefined;
+			this.touchPan.add(this._controls.target);
+			const distance = this.getEffectiveCameraDistance() * Math.max(previous.spread, 1) / Math.max(sample.spread, 1);
+			this.normalizeCameraFovForOrbitControls();
+			this.setCameraDistance(THREE.MathUtils.clamp(distance, this._controls.minDistance, this._controls.maxDistance));
+		} else {
+			const scale = 2 * Math.PI / Math.max(window.innerHeight, 1);
+			theta = -dx * scale; phi = -dy * scale;
+			this.rotateTouch(theta, phi);
+		}
+		this.touchInertia.sample(theta, phi, this.touchPan, this.getEffectiveCameraDistance(), event.timeStamp || performance.now());
+		this.camera.lookAt(this._controls.target); this.camera.updateMatrixWorld(true);
+		this.requestRender();
+	}
+	private rotateTouch(theta: number, phi: number) {
+		if (!this._controls) return;
+		this.touchOrbit.setFromVector3(this.touchOffset.copy(this.camera.position).sub(this._controls.target));
+		this.touchOrbit.theta += theta; this.touchOrbit.phi += phi; this.touchOrbit.makeSafe();
+		this.camera.position.copy(this._controls.target).add(this.touchOffset.setFromSpherical(this.touchOrbit));
 	}
 	private endPinch() {
 		if (this.pinch && this._controls) {
@@ -604,18 +847,41 @@ export class SpatialElementInteractionController {
 			(detail.split ? x < detail.paneLeft : y < (detail.contentTop ?? this.viewportFrame.y + this.viewportFrame.w))));
 	}
 	handlePointerContact(event: PointerEvent) {
+		this.touchInertia.stop();
 		if (event.pointerType !== 'mouse') this.clearPointerHover();
 	}
 	private clearPointerHover() {
 		this.preview.clear();
+		this.setInspectionHover(false);
 		const changed = this._pointer.active || this._modelHover;
 		this._pointer.active = false;
 		this.setModelHover(false);
 		if (changed) this.requestRender();
 	}
 	handleWheel(event: WheelEvent) {
+		this.inspectionGesture.cancel();
+		this.clearTapSequence();
 		if (!this._controls || !this.canInteract || (event.deltaY === 0 && event.deltaX === 0)) return;
+		this.touchInertia.stop();
 		const now = performance.now();
+		if (this.ports.readGeometry().detail) {
+			if (detailWheelOwner(event) === 'scroll') {
+				// Only Orbit's canvas listener needs suppressing. Native HTML owns
+				// list scrolling, scroll chaining and its normal event listeners.
+				if (event.target === this.backgroundCanvas) event.stopImmediatePropagation();
+				forwardDetailWheel(event, this.fullscreen);
+				return;
+			}
+			event.stopImmediatePropagation();
+			event.preventDefault();
+			if (event.deltaY !== 0) {
+				this.guidance.interact();
+				// Physical Ctrl/Command keeps the established wheel gain; browser
+				// pinch gets Orbit's precision-gesture gain without changing ownership.
+				this.queueDolly(normalizeWheelZoomDelta(event.deltaY, event.deltaMode, this.wheelZoomInput.isPinch(event, now)), event.clientX, event.clientY);
+			}
+			return;
+		}
 		const detail = this.ports.readGeometry().detail;
 		let modelHit: boolean | undefined;
 		// Only swallow the cancelled spatial gesture. The separate 3XL content
@@ -707,12 +973,13 @@ export class SpatialElementInteractionController {
 			this._controls.minDistance,
 			this._controls.maxDistance
 		);
+		if (Math.abs(targetDistance - currentDistance) > 0.0001) this.ports.onManualMovement?.();
 		this._wheelZoomTargetDistance =
 			Math.abs(targetDistance - currentDistance) > 0.0001 ? targetDistance : undefined;
 
 		// Mouse zoom-out returns to the fitted centre; a touch gesture keeps its
 		// freely movable anchor in either direction, including the damped tail.
-		this._wheelZoomOut = deltaY > 0 && !touch;
+		this._wheelZoomOut = deltaY > 0 && !touch && this.sectionZoomReference === undefined;
 		if (this._wheelZoomOut) {
 			// Outward dolly converges on the authored centre, regardless of cursor
 			// movement since zoom-in. Do not anchor it to another off-centre point.
@@ -981,6 +1248,11 @@ export class SpatialElementInteractionController {
 		this.camera.updateProjectionMatrix();
 	}
 	handlePointerLeave() {
+		this.touchInertia.stop();
+		this.clearTapSequence();
+		this.setInspectionHover(false); this.nativeTouch = false;
+		this.inspectionGesture.cancel(); this.ports.inspection?.hover();
+		this.detailTouch = undefined;
 		this.tap = undefined;
 		this.endPinch();
 		this.zoomAnchor = undefined;
@@ -997,17 +1269,34 @@ export class SpatialElementInteractionController {
 		this.updateControlsAvailability();
 		this.requestRender();
 	}
+	private pickInspection(x: number, y: number) {
+		if (!this.ports.inspection || !this.canInteract || !this.stageViewportVisible || !this.ports.readGeometry().detail || this.isPointerOccludedByHtml(x, y)) return;
+		return this.ports.inspection?.pick(x, y);
+	}
+	updateInspectionHover() {
+		if (!this.ports.inspection) { this.setInspectionHover(false); return; }
+		const hit = this._pointer.active && !this._modelInteractionActive && !this.detailTouch && !this._spaceMouseMoving
+			? this.pickInspection(this._pointer.x, this._pointer.y) : undefined;
+		this.ports.inspection.hover(hit);
+		this.setInspectionHover(Boolean(hit));
+	}
+	private setInspectionHover(hover: boolean) {
+		if (this.inspectionHover === hover) return;
+		this.inspectionHover = hover;
+		this.updateControlsAvailability();
+		// Cursor hints also update when animation moves a selectable part under
+		// a stationary pointer; no extra picking or pointer event is needed.
+		this.notifyModelInput();
+	}
 	hitTestModel(clientX: number, clientY: number, target: EventTarget | null, exact = false) {
 		// Fullscreen owns the canvas, including its empty background. UI events
 		// never reach this gate as canvas input; no geometry or DOM picking is needed.
 		if (this.fullscreen && !exact) return this.canInteract && this.stageViewportVisible && target === this.backgroundCanvas;
 		const detail = this.ports.readGeometry().detail;
-		if (!exact && detail && (detail.split || detail.paneHidden)) {
-			if (!this.canInteract || !this.stageViewportVisible) return false;
-			return resolveDetailGestureOwner({ ...detail, clientX, modelHit: false,
-				uiTarget: target !== this.backgroundCanvas || isStageUiTarget(target) || this.isPointerOccludedByHtml(clientX, clientY)
-			}) === 'model';
-		}
+		if (!exact && detail) return this.canInteract && detail.media === 'minimap' &&
+			!isStageUiTarget(target) && !this.isPointerOccludedByHtml(clientX, clientY) &&
+			(!detail.split || detail.paneHidden || clientX < detail.paneLeft);
+
 		if (
 			!this.canInteract ||
 			!this.stageViewportVisible ||
@@ -1062,8 +1351,8 @@ export class SpatialElementInteractionController {
 		if (this._modelHover === hover) return;
 
 		this._modelHover = hover;
-		this.notifyModelInput();
 		this.updateControlsAvailability();
+		this.notifyModelInput();
 		this.requestRender();
 	}
 	private notifyModelInput() {
@@ -1079,13 +1368,11 @@ export class SpatialElementInteractionController {
 		if (this._controls) {
 			this._controls.enabled = enabled;
 		}
-
+		const selectable = this.canInteract && this.inspectionHover && !this._spaceMouseMoving;
 		this.backgroundCanvas.style.cursor = this._modelInteractionActive
 			? 'grabbing'
-			: enabled
-				? 'grab'
-				: 'auto';
-		this.backgroundCanvas.style.touchAction = this.fullscreen || this.ports.readGeometry().detail?.paneHidden ? 'none' : 'manipulation';
+			: selectable ? 'pointer' : enabled ? 'grab' : 'auto';
+		this.backgroundCanvas.style.touchAction = this.fullscreen && !this.ports.readGeometry().detail ? 'none' : 'manipulation';
 	}
 	getZoomFocusFactor() {
 		if (!this._controls) return 0;
@@ -1114,6 +1401,12 @@ export class SpatialElementInteractionController {
 		this._spaceMouse?.updateFrame(now);
 		if (!this.canInteract) return { controls: false, wheel: false };
 		const controls = !this._spaceMouseMoving && Boolean(this._controls?.update());
+		const inertia = !this._spaceMouseMoving && this.touchInertia.advance(delta);
+		if (inertia && this._controls) {
+			this.rotateTouch(this.touchInertia.rotation.x, this.touchInertia.rotation.y);
+			this.camera.position.add(this.touchInertia.pan); this._controls.target.add(this.touchInertia.pan);
+			this.camera.lookAt(this._controls.target); this.camera.updateMatrixWorld(true);
+		}
 		const wheel = this.applyWheelZoom(delta);
 		this.applyZoomReset(delta);
 		this.applyViewReset(delta);
@@ -1121,8 +1414,27 @@ export class SpatialElementInteractionController {
 		this.updateControlsAvailability();
 		const preview = !this.fullscreen && !this._modelInteractionActive && !this._spaceMouseMoving &&
 			this.preview.advance(this.camera, delta, this.reducedMotion?.matches);
-		return { controls: controls || preview, wheel };
+		return { controls: controls || preview || inertia, wheel };
 	}
+	private sectionZoomReference?: number;
+	setSectionZoomReference(distance: number) {
+		this.sectionZoomReference = distance;
+		if (this._controls && !(this.guidance.snapshot.interacted || this.guidance.snapshot.dismissed))
+			this.preview.capture(this.camera, this._controls.target);
+	}
+	getSectionZoomReference() { return this.sectionZoomReference ?? this._controls?.maxDistance ?? 1; }
+	stopExternalMotion() {
+		this.touchInertia.stop();
+		// A scroll pose supersedes the introductory hover camera, including its
+		// captured distance. Keeping that snapshot would restore the hero on hover.
+		this.clearWheelZoom(); this.clearZoomReset(); this.stopViewReset(); this.preview.forget();
+		// Recreate only on the handoff, never for every scroll/render frame.
+		if (this.needsOrbitReset) {
+			this._interactionPointers.clear(); this._modelInteractionActive = false;
+			this.recreateOrbitControls(); this.needsOrbitReset = false;
+		}
+	}
+	private needsOrbitReset = false;
 	private getRevealFocus(distance = this.getEffectiveCameraDistance()) {
 		// Start at the fitted distance, before the later UI-clearance phase. The
 		// first 35% of inward dolly reveals the whole stage without a second clock.
@@ -1132,6 +1444,7 @@ export class SpatialElementInteractionController {
 	}
 	/** Couple document reveal and UI clearance to one camera-driven timeline. */
 	private revealStageOnZoom() {
+		if (this.ports.readGeometry().detail) return;
 		const focus = this.getRevealFocus();
 		if (focus > this.previousZoomFocus + 0.00001 && !this.ports.readGeometry().detail?.split) {
 			if (!this.zoomScroll && window.scrollY > 0) this.zoomScroll = {
@@ -1153,6 +1466,7 @@ export class SpatialElementInteractionController {
 		this.previousZoomFocus = focus;
 	}
 	getUiFocus(cameraFocus: number, distance = this.getEffectiveCameraDistance()) {
+		if (this.sectionZoomReference !== undefined) return THREE.MathUtils.clamp(Math.log2(this.sectionZoomReference / Math.max(distance, 0.0001)), 0, 1);
 		const normal = getStageUiFocus(cameraFocus);
 		if (!this.zoomScroll || this.ports.readGeometry().detail?.split) return normal;
 		const progress = THREE.MathUtils.clamp((this.getRevealFocus(distance) - this.zoomScroll.focus) /
@@ -1162,7 +1476,7 @@ export class SpatialElementInteractionController {
 	}
 	get outlineOpacity() {
 		const detail = this.ports.readGeometry().detail;
-		return this.fullscreen || detail?.split ? 0 : getPanelFocusOpacity(detail?.uiFocus ?? 0);
+		return this.fullscreen || detail ? 0 : 1;
 	}
 	get controls() {
 		return this._controls;

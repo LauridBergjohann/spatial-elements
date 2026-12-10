@@ -33,3 +33,17 @@ test('browser sessions share state while separate windows and server callers rem
 	expect(getInteractionGuidance(second).snapshot.interacted).toBe(false);
 	expect(getInteractionGuidance().snapshot.interacted).toBe(false);
 });
+
+test('explicit dismissal persists independently of actual model interaction', () => {
+	let value: string | null = null;
+	const storage = { getItem: () => value, setItem: (_: string, next: string) => { value = next; } };
+	const session = new InteractionGuidance(storage);
+	const listener = vi.fn();
+	session.subscribe(listener);
+	session.dismiss();
+	expect(listener).toHaveBeenLastCalledWith({ interacted: false, dismissed: true });
+	const remounted = new InteractionGuidance(storage);
+	expect(remounted.snapshot).toEqual({ interacted: false, dismissed: true });
+	remounted.interact();
+	expect(new InteractionGuidance(storage).snapshot).toEqual({ interacted: true, dismissed: true });
+});

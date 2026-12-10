@@ -1,0 +1,314 @@
+{
+  "id": "kraftform-xxl",
+  "title": "Set contents",
+  "anchor": "set-contents",
+  "view": {
+    "azimuth": 0,
+    "elevation": 20,
+    "zoom": 1.05
+  },
+  "introduction": "Explore the Kraftform XXL 2 components. Select a row or point to a tool.",
+  "rows": [
+    {
+      "id": "ph2",
+      "label": "Phillips screwdriver",
+      "detail": "PH 2 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:ph2"
+      ]
+    },
+    {
+      "id": "pz1",
+      "label": "Pozidriv screwdriver",
+      "detail": "PZ 1 × 80 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:pz1"
+      ]
+    },
+    {
+      "id": "pz2",
+      "label": "Pozidriv screwdriver",
+      "detail": "PZ 2 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:pz2"
+      ]
+    },
+    {
+      "id": "tx15",
+      "label": "TORX screwdriver",
+      "detail": "TX 15 × 80 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tx15"
+      ]
+    },
+    {
+      "id": "tx20",
+      "label": "TORX screwdriver",
+      "detail": "TX 20 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tx20"
+      ]
+    },
+    {
+      "id": "tx25",
+      "label": "TORX screwdriver",
+      "detail": "TX 25 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tx25"
+      ]
+    },
+    {
+      "id": "slot4",
+      "label": "Slotted screwdriver",
+      "detail": "0.8 × 4 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:slot4"
+      ]
+    },
+    {
+      "id": "chisel55",
+      "label": "Slotted chiseldriver",
+      "detail": "1 × 5.5 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:chisel55"
+      ]
+    },
+    {
+      "id": "chisel7",
+      "label": "Slotted chiseldriver",
+      "detail": "1.2 × 7 × 125 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:chisel7"
+      ]
+    },
+    {
+      "id": "vde25",
+      "label": "Insulated slotted screwdriver",
+      "detail": "0.4 × 2.5 × 80 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:vde25"
+      ]
+    },
+    {
+      "id": "vde35",
+      "label": "Insulated slotted screwdriver",
+      "detail": "0.6 × 3.5 × 100 mm",
+      "description": "Grip and blade form one complete tool.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:vde35"
+      ]
+    },
+    {
+      "id": "tester",
+      "label": "Single-pole phase tester",
+      "detail": "247 · 0.5 × 3 × 70 mm",
+      "description": "Single-pole phase indicator supplied with this set.",
+      "quantity": 1,
+      "targetIds": [
+        "kraftform-xxl:tester"
+      ]
+    },
+    {
+      "id": "racks",
+      "label": "Screwdriver racks",
+      "detail": "190 × 50 mm",
+      "quantity": 2,
+      "targetIds": [
+        "kraftform-xxl:rack-1",
+        "kraftform-xxl:rack-2"
+      ],
+      "description": "Storage racks for the screwdriver set."
+    }
+  ],
+  "definition": {
+    "frameRevision": "kraftform-xxl-source-frame-2",
+    "geometry": {
+      "url": "/assets/inspection/kraftform-xxl.bin",
+      "sha256": "df1b480d4c3ad9966b92931ac9ded44847af6f8f26a3bdb05b467d1cc2906173"
+    },
+    "targets": [
+      {
+        "id": "kraftform-xxl:ph2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:pz1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:pz2",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:tx15",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:tx20",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:tx25",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:slot4",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:chisel55",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:chisel7",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:vde25",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:vde35",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:tester",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:rack-1",
+        "surface": true
+      },
+      {
+        "id": "kraftform-xxl:rack-2",
+        "surface": true
+      }
+    ],
+    "items": [
+      {
+        "id": "ph2",
+        "targetIds": [
+          "kraftform-xxl:ph2"
+        ]
+      },
+      {
+        "id": "pz1",
+        "targetIds": [
+          "kraftform-xxl:pz1"
+        ]
+      },
+      {
+        "id": "pz2",
+        "targetIds": [
+          "kraftform-xxl:pz2"
+        ]
+      },
+      {
+        "id": "tx15",
+        "targetIds": [
+          "kraftform-xxl:tx15"
+        ]
+      },
+      {
+        "id": "tx20",
+        "targetIds": [
+          "kraftform-xxl:tx20"
+        ]
+      },
+      {
+        "id": "tx25",
+        "targetIds": [
+          "kraftform-xxl:tx25"
+        ]
+      },
+      {
+        "id": "slot4",
+        "targetIds": [
+          "kraftform-xxl:slot4"
+        ]
+      },
+      {
+        "id": "chisel55",
+        "targetIds": [
+          "kraftform-xxl:chisel55"
+        ]
+      },
+      {
+        "id": "chisel7",
+        "targetIds": [
+          "kraftform-xxl:chisel7"
+        ]
+      },
+      {
+        "id": "vde25",
+        "targetIds": [
+          "kraftform-xxl:vde25"
+        ]
+      },
+      {
+        "id": "vde35",
+        "targetIds": [
+          "kraftform-xxl:vde35"
+        ]
+      },
+      {
+        "id": "tester",
+        "targetIds": [
+          "kraftform-xxl:tester"
+        ]
+      },
+      {
+        "id": "racks",
+        "targetIds": [
+          "kraftform-xxl:rack-1",
+          "kraftform-xxl:rack-2"
+        ]
+      }
+    ]
+  },
+  "source": {
+    "url": "https://hybris-media.wera.de/download/pdfgenerator-datasheets/en/05051011001.pdf",
+    "label": "Manufacturer set contents"
+  },
+  "provenance": {
+    "variant": "Kraftform XXL 2 — 05051011001",
+    "note": "12 tools plus two racks. Source inscriptions and separate tool nodes identify XXL 2, not XXL. Manufacturer contents p.4.",
+    "source": "wera kraftform xxl/kraftform-xxl.glb",
+    "sourceSha256": "583125d5d7993c239c476892145640e36e6b862f09826b91d20ef6471bc01000",
+    "recipe": "tooling/asset-pipeline/inspection/kraftform-xxl.json",
+    "lowSha256": "b8c9f73e2cb5b16107e2f1289c07b393beb4b2429a4e3dfaa2b9fa4c93516c5c",
+    "highSha256": "a39386b07dd016c5a897c91f496b06f3369b37ab48a5ba342b293534f0097c65",
+    "coverage": {
+      "sourceComponents": 1052,
+      "assignedComponents": 1052
+    },
+    "costs": {
+      "transferBytes": 1894395,
+      "vertices": 239643,
+      "triangles": 461505,
+      "decodedBytes": 8413776,
+      "idleDrawCalls": 0
+    }
+  }
+}

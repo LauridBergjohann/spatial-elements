@@ -73,6 +73,13 @@ export const documents = [
 		group: 'Detail pages'
 	},
 	{
+		title: 'Spatial detail sections',
+		href: '/docs/detail-pages/spatial-sections/',
+		description:
+			'Compose features, assembly instructions and selectable parts on one shared stage.',
+		group: 'Detail pages'
+	},
+	{
 		title: 'Summary and actions',
 		href: '/docs/detail-pages/summaries/',
 		description: 'Present features and actions, or share interactive summary content.',
