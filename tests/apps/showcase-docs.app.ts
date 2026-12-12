@@ -28,7 +28,7 @@ test('home selects the supplied WebP artwork for each theme', async ({ page }, i
 
 test('learning path introduces the foundation before page and element data', async ({ page }, info) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-	const paths = ['/docs/', '/docs/foundations/', '/docs/foundations/page-sections/', '/docs/foundations/first-experience/', '/docs/foundations/page-shell/', '/docs/foundations/assets/', '/docs/foundations/layout/', '/docs/sections/', '/docs/sections/composition/', '/docs/sections/card-grid/', '/docs/sections/carousel/'];
+	const paths = ['/docs/', '/docs/foundations/', '/docs/foundations/page-sections/', '/docs/foundations/first-experience/', '/docs/foundations/page-shell/', '/docs/foundations/assets/', '/docs/foundations/layout/', '/docs/sections/', '/docs/sections/hero/', '/docs/sections/composition/', '/docs/sections/card-grid/', '/docs/sections/carousel/'];
 	await page.goto(paths[0]);
 	for (const path of paths.slice(1)) {
 		const next = page.getByRole('navigation', { name: 'Reading order' }).locator('[rel=next]');
