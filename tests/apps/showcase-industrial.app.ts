@@ -10,14 +10,18 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 		await page.goto('/showcase/industrial/');
 		if (enhanced) await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 		await expect(page.getByRole('heading', { name: 'Built for Industry', exact: true })).toBeVisible();
-		await expect(page.locator('#example-products h2')).toHaveCount(0);
+		await expect(page.locator('#example-products h2')).toHaveText('Example Products');
+		await expect(page.locator('#example-products h2')).toBeInViewport();
 		await expect(page.locator('#item-products h2, #wurm-products h2')).toHaveCount(0);
 		await expect(page.getByRole('heading', { name: 'item - Industrial Modular System', exact: true })).toBeAttached();
 		await expect(page.getByRole('heading', { name: 'wurm - refrigeration control systems', exact: true })).toBeAttached();
 		await expect(page.locator('#example-products [data-carousel-spatial-element]')).toHaveCount(4);
 		await expect(page.locator('#example-products a[href="/showcase/industrial/wurm-fkl003/"]').first()).toBeAttached();
 		await expect(page.locator('#example-products a[href="/showcase/industrial/item-impact-protector/"]').first()).toBeAttached();
-		await expect(page.locator('#item-products [data-catalog-card]')).toHaveCount(5);
+		await expect(page.locator('#item-products [data-catalog-card]')).toHaveCount(7);
+		for (const example of ['item-shelving', 'item-assembly-table']) {
+			await expect(page.locator(`#item-products a[href="/showcase/industrial/${example}/"]`).first()).toBeAttached();
+		}
 		await expect(page.locator('#wurm-products [data-catalog-card]')).toHaveCount(8);
 		await expect(page.locator('#item-products')).toContainText('0.0.026.33');
 		await expect(page.locator('#wurm-products')).toContainText('HKS-G4');
