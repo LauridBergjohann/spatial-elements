@@ -27,3 +27,29 @@ The shared HDR lighting environment is retained from the author's existing
 showcase. YouTube videos are linked to their original pages; their players are
 loaded only when the visitor selects a video. Videos are not downloaded or
 redistributed by this repository.
+
+## Showcase hero environments
+
+[Poly Haven assets](https://polyhaven.com/license) are available under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The local files
+in `showcase/hero` are derived from original HDR and material downloads.
+
+- [Empty Warehouse 01](https://polyhaven.com/a/empty_warehouse_01) by Sergej Majboroda.
+  The industrial hall uses 1K HDR lighting and a matching full 4K equirectangular WebP
+  converted from the HDR with exposure 1.45, Reinhard compression and sRGB encoding.
+- [Small Workshop](https://polyhaven.com/a/small_workshop) photographed by Dimitrios Savva,
+  processed by Jarod Guest. The 1K HDR illuminates the workbench and supplies its backdrop.
+  [Plywood](https://polyhaven.com/a/plywood) by Rob Tuytel supplies the wood grain.
+- [Poly Haven Studio](https://polyhaven.com/a/poly_haven_studio) by Greg Zaal.
+  The desk uses 1K HDR lighting and a soft-focus window detail from that panorama.
+  [Oak Veneer 03](https://polyhaven.com/a/oak_veneer_03) by Jenelle van Heerden supplies the oak.
+- [Ferndale Studio 11](https://polyhaven.com/a/ferndale_studio_11) photographed by
+  Dimitrios Savva, processed by Greg Zaal. The 1K HDR provides reflections and light only.
+  [Black Walnut Veneer 01](https://polyhaven.com/a/black_walnut_veneer_01) by
+  Jenelle van Heerden supplies the tray finish.
+
+Wood colour, OpenGL normal and roughness maps were converted to WebP. Plywood and oak
+use 2K colour and 1K detail maps, walnut uses 1K colour and 512px detail maps.
+The window backdrop, gradient, cabinet, stand and fallback renders are prepared locally.
+The freestanding shelves and assembly table are original demonstration assemblies using
+the existing item profile geometry. They have no manufacturer specifications or approvals.

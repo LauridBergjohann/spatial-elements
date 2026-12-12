@@ -701,5 +701,15 @@
 			"elevation": 0,
 			"scale": 1
 		}
+	},
+	"item-shelving": {
+		"camera": { "azimuth": -25, "elevation": 12, "fitScale": 1.12 },
+		"gridView": { "azimuth": -25, "elevation": 18, "scale": 1.06 },
+		"carouselView": { "azimuth": 25, "elevation": 16, "scale": 1 }
+	},
+	"item-assembly-table": {
+		"camera": { "azimuth": 27, "elevation": 23, "fitScale": 1.12 },
+		"gridView": { "azimuth": 27, "elevation": 18, "scale": 1.06 },
+		"carouselView": { "azimuth": 25, "elevation": 16, "scale": 1 }
 	}
 }

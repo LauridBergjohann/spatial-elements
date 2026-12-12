@@ -175,6 +175,20 @@ export class ModelSequenceController {
 		}
 		return true;
 	}
+	/** Keep a partial build on its transferred detail instances. A navigation
+	 * reset releases the controller before these nodes reach the complete table. */
+	retainSteps(roots: readonly Object3D[]) {
+		const state = this.value;
+		if (!state || state.step === state.steps) return;
+		const missing = roots.flatMap(root => this.bindings.get(root)?.nodes.filter(entry =>
+			entry.visible && !entry.node.visible && entry.step > state.step) ?? []);
+		if (!missing.length) return;
+		return (progress: number) => {
+			const through = state.step + Math.round((state.steps - state.step) * progress);
+			for (const { node, step } of missing) node.visible = step <= through;
+		};
+	}
+
 	reset() {
 		this.changedRoots.clear();
 		this.visibilityChangedRoots.clear();

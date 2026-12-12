@@ -89,6 +89,8 @@ export interface StageViewportRegistration {
 }
 
 export interface StageContext {
+	registerHero?(registration: import('../spatial-element/spatialHero.js').SpatialHeroRegistration): () => void;
+	refreshHero?(): void;
 	refreshDetailSections?(): void;
 	registerDetailSections?(read: () => import('../spatial-element/spatialSplitSection.js').DetailSectionFrame | undefined): () => void;
 	/** Reactive, detail-only model state. Unavailable during SSR or model preparation. */

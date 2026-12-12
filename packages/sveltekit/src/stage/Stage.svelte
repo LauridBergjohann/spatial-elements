@@ -163,6 +163,12 @@
 	// The device survives navigation; the destination still needs its own first
 	// submitted frame before its detail and minimap posters can fade away.
 	let isPageReady = $state(false);
+	import { hasVisibleSplitModel } from '@spatial-elements/core/spatial-element/spatialSplitSection';
+	const splitModelVisible = () => hasVisibleSplitModel(readDetailSections?.());
+	function detailModelVisible() {
+		return !catalog?.spatialElementId || splitModelVisible() ||
+			catalogEndpoints.getComposition({ brandId: catalog.brandId, spatialElementId: catalog.spatialElementId }) !== 'dock';
+	}
 	let readDetailSections: (() => import('@spatial-elements/core/spatial-element/spatialSplitSection').DetailSectionFrame | undefined) | undefined;
 	$effect(() => { experience?.setDetailSectionsReader(() => readDetailSections?.()); });
 	let fullscreen = $state(false);
@@ -171,6 +177,13 @@
 	let domLayerHidden = $state(false);
 	let domLayerOpacity = $state(1);
 	let experience = $state<StageExperience | null>(null);
+	let heroRegistration = $state.raw<import('@spatial-elements/core/spatial-element/spatialHero').SpatialHeroRegistration>();
+	$effect(() => {
+		if (!experience || !isEnhanced) return;
+		const active = experience;
+		active.setSpatialHero(heroRegistration);
+		return () => active.setSpatialHero(undefined);
+	});
 	let spaceMouseEnabled = $state(false);
 	let spaceMousePermission = $state<SpaceMousePermission>('unknown');
 	let spaceMouseDisabledByUser = false;
@@ -254,6 +267,11 @@
 	let modelSequenceState = $state<{ key?: string; state?: import('@spatial-elements/core').SpatialModelSequenceState }>({});
 	const sequenceOptions = () => activeElement?.modelSequence ? { ...activeElement.modelSequence, key: `${catalog?.brandId}:${activeElement.id}` } : undefined;
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
+		registerHero(registration) {
+			heroRegistration = registration;
+			return () => { if (heroRegistration === registration) heroRegistration = undefined; };
+		},
+		refreshHero: () => experience?.refreshHero(),
 		getModelSequence: (key) => modelSequenceState.key === key ? modelSequenceState.state : undefined,
 		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
 		refreshDetailSections: () => experience?.refreshDetailSections(),
@@ -335,7 +353,11 @@
 			adoptGeometry: (destination) => experience?.adoptCatalogPresentation(destination) ?? false,
 			beginMotion: () => experience?.beginCatalogMotion() ?? 'asynchronous',
 			backgroundPrepared: () => experience?.isCatalogBackgroundPrepared() ?? false,
-			captureGeometry: (source) => experience?.captureGeometry(source) ?? false,
+			getHeroEndpoint: id => experience?.getHeroEndpoint(id),
+			startHeroApproach: (id, history) => experience?.startHeroApproach(id, history) ?? false,
+			advanceHeroApproach: progress => experience?.advanceHeroApproach(progress),
+			splitModelVisible,
+			captureGeometry: (source, spatialHero) => experience?.captureGeometry(source, spatialHero) ?? false,
 			prepareDestination: (destination) =>
 				experience?.prepareGeometryDestination(destination) ?? false,
 			setGeometryProgress: (progress) => experience?.setCatalogGeometryProgress(progress),
@@ -385,12 +407,7 @@
 				renderSettings,
 				dracoDecoderPath,
 				catalog: Boolean(catalog),
-				heroIsPresented: () =>
-					!catalog?.spatialElementId ||
-					catalogEndpoints.getComposition({
-						brandId: catalog.brandId,
-						spatialElementId: catalog.spatialElementId
-					}) !== 'dock',
+				heroIsPresented: detailModelVisible,
 				background,
 				pageBackground: resolvedPageBackground,
 				hdr,
@@ -602,7 +619,7 @@
 		earlyTransition = candidate;
 		return candidate?.handle;
 	}
-	function captureNavigation(navigation: OnNavigate): undefined {
+	function captureNavigation(navigation: OnNavigate): Promise<void> | undefined {
 		try {
 			if (navigation.from && !destroyed) recordNavigationPage(navigation.from.url);
 			navigationTimings = { dataReady: performance.now(), captured: 0, restoring: 0, bound: 0 };
@@ -637,6 +654,7 @@
 			summaryTransfer?.hold();
 			experience?.releasePage();
 			setZoomFocusState(restingZoomFocus);
+			return transition?.firstHeroPaint;
 		} finally {
 			if (!reuseCatalogPage) isPageReady = false;
 			// Leaving fullscreen refits the live camera and restores source DOM/scroll.
@@ -709,19 +727,8 @@
 			await experience.updatePage({
 				renderSettings,
 				catalog: Boolean(catalog),
-				heroIsPresented: () =>
-					!catalog?.spatialElementId ||
-					catalogEndpoints.getComposition({
-						brandId: catalog.brandId,
-						spatialElementId: catalog.spatialElementId
-					}) !== 'dock',
-				deferDetailPreparation: Boolean(
-					catalog?.spatialElementId &&
-					catalogEndpoints.getComposition({
-						brandId: catalog.brandId,
-						spatialElementId: catalog.spatialElementId
-					}) === 'dock'
-				),
+				heroIsPresented: detailModelVisible,
+				deferDetailPreparation: !detailModelVisible(),
 				background,
 				pageBackground: resolvedPageBackground,
 				hdr,
@@ -737,9 +744,9 @@
 			if (destroyed || generation !== navigationGeneration) return;
 			if (interruptedPresentation) await settleInterruptedPresentation(generation, true);
 			if (destroyed || generation !== navigationGeneration) return;
-			if (experience.getSpatialCapture()) {
+			if (experience.getSpatialCapture() && !catalog?.spatialElementId) {
 				await Promise.race([
-					catalogReady,
+					experience.spatialHeroReady ?? catalogReady,
 					new Promise<void>((resolve) => setTimeout(resolve, 500))
 				]);
 				if (destroyed || generation !== navigationGeneration) return;
@@ -952,7 +959,14 @@
 	<ScrollNavigationBridge
 		controller={isEnhanced ? virtualScroll : undefined}
 		onEarlyStart={startEarlyNavigation}
-		onStart={() => { if (isEnhanced) navigationFeedback?.begin(); }}
+		onStart={(navigation, anchor) => {
+			if (!isEnhanced) return;
+			navigationFeedback?.begin();
+			if (navigation?.from && navigation.to) {
+				recordNavigationPage(navigation.from.url);
+				transition?.startHero(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link'));
+			}
+		}}
 		onCapture={captureNavigation}
 		onSupersede={supersedeNavigation}
 		onInterrupt={interruptNavigation}

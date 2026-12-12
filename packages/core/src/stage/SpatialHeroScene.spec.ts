@@ -1,0 +1,189 @@
+import { expect, it, vi } from 'vitest';
+import {
+	Group,
+	NoColorSpace,
+	SRGBColorSpace,
+	Texture,
+	TextureLoader,
+	type WebGPURenderer
+} from 'three/webgpu';
+import { SpatialHeroScene } from './SpatialHeroScene.js';
+import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
+import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
+import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
+
+function registration(): SpatialHeroRegistration {
+	const canvas = Object.assign(new EventTarget(), {
+		width: 100,
+		height: 100,
+		style: {}
+	}) as unknown as HTMLCanvasElement;
+	return {
+		canvas,
+		read: () => ({
+			environment: {},
+			camera: { position: [0, 1, 2], target: [0, 0, 0] },
+			elements: [
+				{
+					element: {
+						id: 'car',
+						href: '/car/',
+						title: 'Car',
+						eyebrow: '',
+						features: [],
+						geometry: { low: '/car.glb', high: '/car.glb' }
+					}
+				}
+			]
+		}),
+		frame: () => ({ width: 100, height: 100, progress: 0, reducedMotion: false }),
+		onReady: vi.fn(),
+		onHover: vi.fn()
+	};
+}
+
+it('keeps color and linear surface maps aligned and releases them on unmount', async () => {
+	const options = registration();
+	const config = options.read();
+	options.read = () => ({
+		...config,
+		elements: [],
+		environment: {
+			surface: {
+				size: [2, 1],
+				texture: 'wood',
+				normalMap: 'normal',
+				roughnessMap: 'roughness',
+				textureRepeat: [2, 1],
+				normalScale: 0.6
+			}
+		}
+	});
+	const maps = new Map<string, Texture>();
+	const load = vi.spyOn(TextureLoader.prototype, 'loadAsync').mockImplementation(async (url) => {
+		const map = new Texture();
+		vi.spyOn(map, 'dispose');
+		maps.set(url, map);
+		return map;
+	});
+	const manager = new SpatialElementAssetManager({
+		loader: { load: async () => ({ scene: new Group() }) }
+	});
+	try {
+		const hero = new SpatialHeroScene(options, vi.fn(), manager, {} as EnvironmentCache);
+		await hero.loaded;
+		expect(maps.get('wood')?.colorSpace).toBe(SRGBColorSpace);
+		for (const url of ['normal', 'roughness']) expect(maps.get(url)?.colorSpace).toBe(NoColorSpace);
+		for (const map of maps.values()) expect(map.repeat.toArray()).toEqual([2, 1]);
+		hero.dispose();
+		for (const map of maps.values()) expect(map.dispose).toHaveBeenCalledOnce();
+	} finally {
+		manager.dispose();
+		load.mockRestore();
+	}
+});
+
+it('reuses scene resources across a detail trip without retaining canvas listeners', async () => {
+	const source = registration(),
+		destination = registration();
+	const config = {
+		...source.read(),
+		elements: [],
+		environment: { surface: { size: [1, 1] as const, texture: 'wood' } }
+	};
+	source.read = destination.read = () => config;
+	const texture = new Texture();
+	const dispose = vi.spyOn(texture, 'dispose');
+	const load = vi.spyOn(TextureLoader.prototype, 'loadAsync').mockResolvedValue(texture);
+	const manager = new SpatialElementAssetManager({
+		loader: { load: async () => ({ scene: new Group() }) }
+	});
+	const hero = new SpatialHeroScene(source, vi.fn(), manager, {} as EnvironmentCache);
+	try {
+		await hero.loaded;
+		const off = vi.spyOn(source.canvas, 'removeEventListener');
+		expect(hero.suspend()).toBe(true);
+		expect(off).toHaveBeenCalledTimes(5);
+		expect(hero.resume(registration())).toBe(false);
+		expect(hero.resume(destination)).toBe(true);
+		expect(hero.canvas).toBe(destination.canvas);
+		expect(load).toHaveBeenCalledTimes(1);
+		expect(dispose).not.toHaveBeenCalled();
+	} finally {
+		hero.dispose();
+		manager.dispose();
+		load.mockRestore();
+	}
+	expect(dispose).toHaveBeenCalledOnce();
+});
+
+it('releases a hero unmounted while its shared model is still loading', async () => {
+	let complete!: (asset: { scene: Group; dispose: () => void }) => void;
+	const dispose = vi.fn(),
+		invalidate = vi.fn();
+	const manager = new SpatialElementAssetManager({
+		maxIdleEntries: 0,
+		loader: {
+			load: () =>
+				new Promise((resolve) => {
+					complete = resolve;
+				})
+		}
+	});
+	const hero = new SpatialHeroScene(registration(), invalidate, manager, {} as EnvironmentCache);
+	await vi.waitFor(() => expect(complete).toBeTypeOf('function'));
+	hero.dispose();
+	complete({ scene: new Group(), dispose });
+	await vi.waitFor(() => expect(dispose).toHaveBeenCalledTimes(1));
+	expect(invalidate).not.toHaveBeenCalled();
+	manager.dispose();
+});
+
+it('shares model resources with other stage consumers and releases the live instance', async () => {
+	const load = vi.fn(async () => ({ scene: new Group() }));
+	const manager = new SpatialElementAssetManager({ loader: { load } });
+	const other = manager.acquire({ url: '/car.glb', revision: 'url-versioned', format: 'glb' });
+	await other.ready;
+	const hero = new SpatialHeroScene(registration(), vi.fn(), manager, {} as EnvironmentCache);
+	await vi.waitFor(() => expect(hero.getStats().ready).toBe(true));
+	expect(hero.getStats().instances).toBe(1);
+	expect(load).toHaveBeenCalledTimes(1);
+	hero.dispose();
+	other.release();
+	manager.dispose();
+});
+
+it.each([true, false])(
+	'keeps only the moving instance alive until release (cancelled: %s)',
+	async (cancelled) => {
+		const options = registration();
+		options.canvas.getBoundingClientRect = () =>
+			({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+		const manager = new SpatialElementAssetManager({
+			loader: { load: async () => ({ scene: new Group() }) }
+		});
+		const environment = { pinTexture: () => undefined } as unknown as EnvironmentCache;
+		const hero = new SpatialHeroScene(options, vi.fn(), manager, environment);
+		await hero.loaded;
+		vi.spyOn(hero, 'render').mockImplementation(() => {});
+		vi.stubGlobal('innerWidth', 100);
+		vi.stubGlobal('innerHeight', 100);
+		try {
+			const capture = hero.capture('car', {} as WebGPURenderer)!;
+			expect(capture).toBeDefined();
+			expect(hero.capture('car', {} as WebGPURenderer)).toBeUndefined();
+			if (!cancelled) hero.dispose();
+			expect(manager.getStats().activeInstances).toBe(1);
+			capture.dispose();
+			if (cancelled) {
+				expect(hero.getStats().instances).toBe(1);
+				hero.dispose();
+			}
+			expect(manager.getStats().activeInstances).toBe(0);
+			expect(manager.getStats().activeLeases).toBe(0);
+		} finally {
+			vi.unstubAllGlobals();
+			manager.dispose();
+		}
+	}
+);

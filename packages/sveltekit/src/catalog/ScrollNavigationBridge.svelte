@@ -39,11 +39,11 @@
 
 	interface Props {
 		controller?: VirtualScrollController;
-		onStart?: () => void;
+		onStart?: (navigation?: BeforeNavigate, anchor?: HTMLAnchorElement) => void;
 		/** Starts only a source-only transition whose destination is already known. */
 		onEarlyStart?: (navigation: BeforeNavigate) => EarlyNavigationHandle | undefined;
-		/** Must retain the outgoing presentation before returning; never hold Kit's commit. */
-		onCapture?: (navigation: OnNavigate) => undefined;
+		/** Secure ownership synchronously. An already moving model may need one paint opportunity. */
+		onCapture?: (navigation: OnNavigate) => Promise<void> | undefined;
 		onInterrupt?: () => void;
 		/** Cancel only a still-owned visual handoff after route commit; retain destination binding. */
 		onInterruptCommitted?: (reason: EarlyNavigationCancelReason) => boolean;
@@ -282,7 +282,8 @@
 		if (!pendingNavigation) rememberPosition();
 		stopActive(navigation.to?.url, navigation.type === 'popstate' ? 'history' : navigation.willUnload ? 'leave' : 'superseded');
 		pendingNavigation = true;
-		if (supportsEarlyStart(navigation)) {
+		const anchor = navigation.type === 'link' ? earlyAnchors.get(navigation.event) : undefined;
+		if (!anchor?.hasAttribute('data-hero-link') && supportsEarlyStart(navigation)) {
 			let handle: EarlyNavigationHandle | undefined;
 			try { handle = onEarlyStart?.(navigation); }
 			catch { interruptVisuals(); }
@@ -300,7 +301,7 @@
 		}
 		if (controller?.active && !navigation.willUnload && navigation.to && navigation.from &&
 			navigation.from.url.pathname !== navigation.to.url.pathname &&
-			navigation.from.url.origin === navigation.to.url.origin) onStart?.();
+			navigation.from.url.origin === navigation.to.url.origin) onStart?.(navigation, anchor);
 		const epoch = generation;
 		void navigation.complete
 			.catch(() => {})
@@ -385,15 +386,14 @@
 			committed: false, interrupted: false
 		};
 		active = binding;
+		let firstPaint: Promise<void> | undefined;
 		try {
-			onCapture?.(navigation);
+			firstPaint = onCapture?.(navigation);
 		} catch {
 			if (epoch !== generation) return;
 			interruptVisuals();
 		}
 		if (epoch !== generation || !owner.active) return;
-		// Source ownership is secured in this call stack. Return no promise to Kit:
-		// a visual failure still restores the committed page through the same owner.
 		disableScrollHandling();
 
 		// Do not return this promise: SvelteKit must commit before it can complete.
@@ -447,6 +447,7 @@
 					rememberPosition();
 				}
 			});
+		return firstPaint;
 	});
 
 	afterNavigate((navigation) => {

@@ -1,0 +1,27 @@
+Playground spatial hero environment
+
+room.hdr: Lythwood Lounge, Greg Zaal, Poly Haven, CC0 1.0.
+https://polyhaven.com/a/lythwood_lounge
+https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/lythwood_lounge_1k.hdr
+Original 1K HDR, unchanged. Used for the visible panorama and tabletop reflections.
+The car models use the project’s brick-studio.hdr for their reflections.
+
+Oak Veneer 01, Jenelle van Heerden, Poly Haven, CC0 1.0.
+https://polyhaven.com/a/oak_veneer_01
+wood.webp (2K, WebP quality 83)
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_diff_2k.jpg
+wood-normal.webp (OpenGL, downsampled to 1K, WebP quality 92)
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_nor_gl_2k.jpg
+wood-roughness.webp (downsampled to 1K, WebP quality 65)
+https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_rough_2k.jpg
+
+License: https://creativecommons.org/publicdomain/zero/1.0/
+
+desktop.webp and portrait.webp: rendered from the actual Playground hero scene
+using scripts/profile-spatial-hero.mjs --posters. Include the above CC0 environment
+and the project's existing brick models. Brick design by Laurid Bergjohann;
+LDraw geometry attribution and licenses are listed in ../credits.txt.
+
+All runtime assets are served locally. The environment is a photographed lounge
+panorama with a real textured tabletop and interactive geometry. It is not a
+fully modelled room; fixed panorama perspective is intentional.

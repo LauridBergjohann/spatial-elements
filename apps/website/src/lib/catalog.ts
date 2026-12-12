@@ -1,5 +1,11 @@
 export const documents = [
 	{
+		title: 'Spatial Hero',
+		href: '/docs/sections/hero/',
+		description: 'Compose an immersive scene with a persistent centered page title.',
+		group: 'Content pages'
+	},
+	{
 		title: 'Documentation',
 		href: '/docs/',
 		description: 'Follow the learning path from the shared foundation to spatial detail pages.',

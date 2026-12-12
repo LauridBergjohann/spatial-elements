@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000">
+<radialGradient id="forest" cx="30%" cy="35%" r="80%"><stop stop-color="#155448"/><stop offset="0.54" stop-color="#0f302b"/><stop offset="1" stop-color="#121719"/></radialGradient>
+<rect width="100%" height="100%" fill="url(#forest)"/></svg>

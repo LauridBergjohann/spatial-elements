@@ -1,0 +1,160 @@
+import type { SpatialElementSectionDefinition, SpatialListItem } from './types.js';
+import type { SpatialElementAssetResource } from '../catalog/spatialElementAssets.js';
+
+export type SpatialHeroVector = readonly [number, number, number];
+/** Positions use the authored model units; rotations are radians. */
+export interface SpatialHeroPose {
+	position?: SpatialHeroVector;
+	rotation?: SpatialHeroVector;
+	scale?: number | SpatialHeroVector;
+}
+export interface SpatialHeroHeight {
+	/** Fraction of the small viewport height, greater than zero and at most one. */
+	viewportFraction?: number;
+	/** Optional positive upper bound in CSS pixels. */
+	maxPx?: number;
+}
+export interface SpatialGroundProjection {
+	/** Lens height above Y = 0, in scene units. */
+	captureHeight: number;
+	/** Radius of the projected environment in the same units. */
+	radius: number;
+	/** Cube face resolution. Defaults to 512. */
+	resolution?: 512 | 1024;
+}
+export interface SpatialHeroCamera {
+	/** Reduce pointer and device travel near a photographic capture point. */
+	parallax?: number;
+	/** Widen the field of view on narrower crops to retain the authored framing. */
+	minAspect?: number;
+	position: SpatialHeroVector;
+	target: SpatialHeroVector;
+	fov?: number;
+}
+/** A reusable environment, independent of the interactive elements. */
+export interface SpatialEnvironment {
+	hdr?: string;
+	intensity?: number;
+	rotation?: number;
+	/** Local image, or use the HDR panorama as the visible background. */
+	background?: string | 'hdr';
+	backgroundBlur?: number;
+	/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */
+	groundProjection?: SpatialGroundProjection;
+	exposure?: number;
+	lights?: readonly {
+		position: SpatialHeroVector;
+		color?: string;
+		intensity?: number;
+		castShadow?: boolean;
+	}[];
+	objects?: readonly (SpatialHeroPose & {
+		resource: SpatialElementAssetResource;
+		castShadow?: boolean;
+		receiveShadow?: boolean;
+	})[];
+	/** Lightweight real geometry for a tabletop or ground plane. */
+	surface?: {
+		size: readonly [number, number];
+		/** A solid slab below the specified top. All lengths are scene units. */
+		thickness?: number;
+		bevel?: number;
+		edgeLayers?: number;
+		inset?: { margin: number; color: string };
+		position?: SpatialHeroVector;
+		/** In-plane rotation in radians, applied to all material layers together. */
+		rotation?: number;
+		color?: string;
+		texture?: string;
+		textureRepeat?: readonly [number, number];
+		/** Tangent-space OpenGL normal texture and uniform relief strength. */
+		normalMap?: string;
+		normalScale?: number;
+		/** Linear green channel, multiplied by roughness. */
+		roughnessMap?: string;
+		roughness?: number;
+		/** Use the visible HDR panorama for surface lighting at this intensity. */
+		panoramaIntensity?: number;
+	};
+}
+export interface SpatialHeroElement extends SpatialHeroPose {
+	element: SpatialListItem;
+	/** Align the lowest vertex to the placement's Y coordinate after rotation. */
+	restOnSurface?: boolean;
+	/** Optional individual foot pads [x, z, diameter] in model-frame units. */
+	contacts?: readonly (readonly [number, number, number])[];
+	href?: string;
+	label?: string;
+	/** Explicit composition for portrait viewports, preserving physical scale. */
+	portrait?: SpatialHeroPose;
+}
+export interface SpatialHeroScene {
+	environment: SpatialEnvironment;
+	elements: readonly SpatialHeroElement[];
+	camera: SpatialHeroCamera;
+	portraitCamera?: SpatialHeroCamera;
+	/** Optional subtle camera movement; ignored with reduced motion. */
+	compactCamera?: SpatialHeroCamera;
+}
+export interface SpatialHeroScrollHeader {
+	height?: number;
+	backToTopLabel?: string;
+}
+export interface SpatialHeroSectionOptions extends SpatialHeroScene {
+	section: SpatialElementSectionDefinition;
+	title?: string;
+	eyebrow?: string;
+	description?: string;
+	height?: string | SpatialHeroHeight;
+	/** Keep the enclosing page's breadcrumb trail over the open hero. */
+	showBreadcrumbs?: boolean;
+	/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */
+	overlayTone?: 'dark' | 'light' | 'auto';
+	scrollHeader?: boolean | SpatialHeroScrollHeader;
+	fallbackImage: string;
+	/** Alternative composition for the static portrait fallback. */
+	portraitFallbackImage?: string;
+	scrollIndicatorLabel?: string;
+}
+
+export function spatialHeroCompactHeight(value = 80) {
+	return Number.isFinite(value) ? Math.max(48, value) : 80;
+}
+
+/** Resolve in CSS before hydration, including the space occupied by the overlaid navigation. */
+export function spatialHeroHeightCSS(height: SpatialHeroSectionOptions['height'], compact = 80) {
+	const minimum = spatialHeroCompactHeight(compact);
+	if (typeof height === 'string' && height.trim()) return `max(${minimum}px, ${height})`;
+	const { viewportFraction = 1, maxPx = 0 } = typeof height === 'object' && height ? height : {};
+	const size = viewportFraction > 0 && viewportFraction <= 1 ? viewportFraction : 1;
+	const limit = maxPx > 0 && Number.isFinite(maxPx) ? `, ${maxPx}px` : '';
+	return `max(${minimum}px, min(${size * 100}svh${limit}))`;
+}
+
+/** Stable document range. The visual height never feeds back into the scroll distance. */
+export function sampleSpatialHero(scroll: number, height: number, compactHeight = 80) {
+	const compact = spatialHeroCompactHeight(compactHeight);
+	height = Number.isFinite(height) ? Math.max(compact, height) : compact;
+	const distance = height - compact;
+	const progress = distance > 0 ? Math.max(0, Math.min(1, (scroll || 0) / distance)) : 1;
+	return {
+		progress,
+		height: height - distance * progress,
+		contentOpacity: Math.max(0, 1 - progress * 2.5)
+	};
+}
+
+/** Runtime registration contains only DOM and authoring data, never a renderer. */
+export interface SpatialHeroRegistration {
+	canvas: HTMLCanvasElement;
+	read(): SpatialHeroScene;
+	frame(): {
+		width: number;
+		height: number;
+		contentTop?: number;
+		progress: number;
+		reducedMotion: boolean;
+	};
+	onReady(ready: boolean): void;
+	onHover(index: number | undefined): void;
+}

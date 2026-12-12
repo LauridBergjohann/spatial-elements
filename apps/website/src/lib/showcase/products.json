@@ -307,5 +307,21 @@
 			"Simultaneous multi-user access"
 		],
 		"sourceUrl": "https://www.wurm.de/"
+	},
+	{
+		"id": "item-shelving",
+		"manufacturer": "item",
+		"title": "Open Shelving Unit",
+		"description": "An original Spatial Elements example built from the item Line 8 profile system. Four open shelves sit on aluminium rails above individually adjustable feet.",
+		"features": ["1,200 × 500 × 1,800 mm","Four shelves","40 × 40 mm uprights"],
+		"sourceUrl": "https://www.item24.com/en-us/profile-8-40x40-light-natural-2633"
+	},
+	{
+		"id": "item-assembly-table",
+		"manufacturer": "item",
+		"title": "Assembly Table",
+		"description": "An original Spatial Elements example using the item Line 8 profile system. The light worktop sits on a braced aluminium frame with an open front for legroom.",
+		"features": ["1,600 × 800 × 900 mm","40 mm worktop","Adjustable feet"],
+		"sourceUrl": "https://www.item24.com/en-us/profile-8-40x40-light-natural-2633"
 	}
 ]

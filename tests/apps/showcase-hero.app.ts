@@ -1,0 +1,373 @@
+import { expect, test } from '@playwright/test';
+
+for (const viewport of [
+	{ width: 1440, height: 900 },
+	{ width: 390, height: 844 }
+]) {
+	for (const colorScheme of ['light', 'dark'] as const) {
+		test(`spatial hero scroll, centering and reversal ${viewport.width} ${colorScheme}`, async ({
+			page
+		}, info) => {
+			await page.setViewportSize(viewport);
+			await page.emulateMedia({ colorScheme });
+			await page.addInitScript(
+				(mode) => localStorage.setItem('spatial-elements-theme', mode),
+				colorScheme
+			);
+			if (!process.env.SPATIAL_GPU)
+				await page.addInitScript(() =>
+					Object.defineProperty(navigator, 'gpu', { value: undefined })
+				);
+			const errors: string[] = [];
+			page.on('pageerror', (error) => errors.push(error.message));
+			await page.goto('/showcase/playground/?stage-test=1');
+			const hero = page.locator('[data-spatial-hero]');
+			await expect(hero).toHaveAttribute('data-ready', process.env.SPATIAL_GPU ? 'true' : 'false', {
+				timeout: 90_000
+			});
+			await expect(page.locator('h1')).toHaveCount(1);
+			await expect(hero).toHaveAttribute('data-overlay-tone', 'auto');
+			await expect(page.locator('h1')).toHaveCSS(
+				'color',
+				colorScheme === 'light' ? 'rgb(20, 20, 20)' : 'rgb(229, 229, 230)'
+			);
+			await page.locator('h1').evaluate((node) => {
+				(window as any).__heroTitle = node;
+			});
+			const range = viewport.height - 80;
+			for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
+				await page.evaluate((y) => window.scrollTo(0, y), range * progress);
+				await expect(hero).toHaveAttribute('data-progress', progress.toFixed(3));
+				await expect.poll(async () => (await hero.boundingBox())!.y).toBeCloseTo(0, 0);
+				const bounds = (await hero.boundingBox())!;
+				expect(bounds.height).toBeCloseTo(viewport.height - range * progress, 0);
+				const title = (await page.locator('h1').boundingBox())!;
+				expect(title.x + title.width / 2).toBeCloseTo(viewport.width / 2, 0);
+				expect(title.y).toBeGreaterThanOrEqual(0);
+				expect(title.y + title.height).toBeLessThanOrEqual(bounds.height);
+				expect(
+					await page.locator('h1').evaluate((node) => node === (window as any).__heroTitle)
+				).toBe(true);
+				await page.screenshot({
+					path: info.outputPath(`${viewport.width}-${colorScheme}-${progress * 100}.png`)
+				});
+			}
+			await expect(page.locator('[data-spatial-shell-menu]')).not.toBeInViewport();
+			await expect(hero).toHaveCSS('position', 'fixed');
+			await expect(hero).toHaveCSS('transform', 'none');
+			if (process.env.SPATIAL_GPU) {
+				const before = await page.evaluate(
+					() => window.__stageVisualTest!.getVisibilityStats().hero!
+				);
+				await page.waitForTimeout(600);
+				const after = await page.evaluate(
+					() => window.__stageVisualTest!.getVisibilityStats().hero!
+				);
+				expect(after.renderPasses).toBe(before.renderPasses);
+				expect(after.bufferWidth).toBe(viewport.width);
+				expect(after.bufferHeight).toBe(viewport.height);
+			}
+			await page.mouse.click(colorScheme === 'light' ? 16 : viewport.width / 2, 40);
+			await expect(hero).toHaveAttribute('data-progress', '0.000');
+			await page.setViewportSize({ width: viewport.height, height: viewport.width });
+			await expect.poll(async () => (await hero.boundingBox())!.height).toBe(viewport.width);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+				true
+			);
+			expect(errors).toEqual([]);
+		});
+	}
+}
+
+test('hero fallback has native navigation, history, restoration and reduced motion', async ({
+	page
+}) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.setViewportSize({ width: 390, height: 844 });
+	const engine: string[] = [];
+	page.on('request', (request) => {
+		if (/StageExperience|three_webgpu/.test(request.url())) engine.push(request.url());
+	});
+	await page.goto('/showcase/playground/');
+	const title = page.locator('h1'),
+		hero = page.locator('[data-spatial-hero]');
+	await expect(hero).toHaveAttribute('data-ready', 'false');
+	await expect
+		.poll(() =>
+			page
+				.locator('[data-spatial-hero] img')
+				.evaluate((image) => (image as HTMLImageElement).naturalWidth)
+		)
+		.toBeGreaterThan(0);
+	const font = await title.evaluate((node) => getComputedStyle(node).fontSize);
+	await page.getByRole('link', { name: 'Explore Police Car Micro', exact: true }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/brick-police-micro/);
+	await expect(hero).toHaveCount(0);
+	await page.goBack();
+	await expect(hero).toHaveAttribute('data-progress', '0.000');
+	await page.evaluate(() => scrollTo(0, 764));
+	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	expect(await title.evaluate((node) => getComputedStyle(node).fontSize)).toBe(font);
+	await page.getByRole('link', { name: 'Police Car Micro', exact: true }).click();
+	await expect(page).toHaveURL(/brick-police-micro/);
+	await page.goBack();
+	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	await page.getByRole('button', { name: 'Back to top' }).press('Enter');
+	await expect(hero).toHaveAttribute('data-progress', '0.000');
+	expect(engine).toEqual([]);
+});
+
+test('hero geometry shows the model tooltip, respects gestures and moves in both directions', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/playground/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero]');
+	await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+	const canvas = hero.locator('canvas');
+	const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	const anchor = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
+	const point = { x: anchor.x, y: anchor.y + 87 };
+	await page.mouse.move(point.x, point.y);
+	await expect(page.getByRole('tooltip')).toHaveText('Police Car Micro');
+	expect((await stats()).outline.captures).toBeGreaterThan(0);
+	expect((await stats()).motion[0]).toBeLessThan(0);
+	// On a busy GPU the camera can still be damping between two Playwright
+	// commands. Compare the exact pose at pointerleave with the later pose.
+	await canvas.evaluate((node) => {
+		node.addEventListener(
+			'pointerleave',
+			() => {
+				(window as any).leavePose = window.__stageVisualTest!.getVisibilityStats().hero!.motion;
+			},
+			{ capture: true, once: true }
+		);
+	});
+	await page.mouse.move(30, 10);
+	const leavePose = await page.evaluate(() => (window as any).leavePose);
+	expect(leavePose[0]).toBeLessThan(0);
+	await page.waitForTimeout(600);
+	expect((await stats()).motion).toEqual(leavePose);
+	await expect(page.getByRole('tooltip')).toHaveCount(0);
+	await expect.poll(async () => (await stats()).hovered).toBeUndefined();
+	await page.evaluate(() => {
+		const seen = new Set<string>();
+		(window as any).heroFlights = seen;
+		const sample = () => {
+			const capture = window.__stageVisualTest?.getSpatialCapture();
+			const direction = document.querySelector<HTMLElement>('.stage')?.dataset.catalogDirection;
+			if (direction && capture?.frames && capture.progress > 0 && capture.progress < 1)
+				seen.add(direction);
+			if (seen.size < 2) requestAnimationFrame(sample);
+		};
+		sample();
+	});
+	const flightEnded = async (direction: string) => {
+		await expect
+			.poll(() => page.evaluate((key) => (window as any).heroFlights.has(key), direction))
+			.toBe(true);
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		expect(await page.evaluate(() => window.__stageVisualTest!.getSpatialCapture())).toBeNull();
+	};
+	await page.mouse.move(point!.x, point!.y);
+	await page.mouse.down();
+	await page.mouse.move(point!.x + 25, point!.y + 25);
+	await page.mouse.move(point!.x, point!.y);
+	await page.mouse.up();
+	await expect(page).toHaveURL(/playground\/\?/);
+	await canvas.dispatchEvent('pointerdown', {
+		pointerType: 'touch',
+		clientX: point!.x,
+		clientY: point!.y
+	});
+	await canvas.dispatchEvent('pointercancel');
+	await canvas.dispatchEvent('click', { clientX: point!.x, clientY: point!.y });
+	await expect(page).toHaveURL(/playground\/\?/);
+	await page.mouse.click(point!.x, point!.y);
+	await expect(page).toHaveURL(/brick-police-micro/);
+	await expect(hero).toHaveCount(0);
+	await flightEnded('forward');
+	// Assembly controls are intentionally hidden until their content section is active.
+	// Verify the detail's complete 3D sequence is ready before leaving the hero journey.
+	await expect
+		.poll(() => page.evaluate(() => window.__stageVisualTest?.getSequence()?.effective?.ready), {
+			timeout: 60_000
+		})
+		.toBe(true);
+	await page.goBack();
+	await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+	await flightEnded('return');
+	await expect(hero.locator('h1')).toHaveCSS('outline-style', 'none');
+	expect((await stats()).renderPasses).toBeGreaterThan(2);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.waitForTimeout(500);
+	// Feed gradual orientation changes through the same filter as a physical phone.
+	await page.evaluate(async () => {
+		for (let gamma = 0; gamma <= 18; gamma += 2) {
+			window.dispatchEvent(
+				new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 40, gamma })
+			);
+			await new Promise((resolve) => setTimeout(resolve, 40));
+		}
+	});
+	await expect.poll(async () => Math.abs((await stats()).motion[0])).toBeGreaterThan(0.1);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect.poll(async () => (await stats()).motion).toEqual([0, 0]);
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+	await cdp.send('Input.dispatchTouchEvent', {
+		type: 'touchStart',
+		touchPoints: [{ x: 195, y: 600 }]
+	});
+	for (let y = 560; y >= 300; y -= 40) {
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y }] });
+		await page.waitForTimeout(20);
+	}
+	await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+	await expect(page).toHaveURL(/playground\/\?/);
+	expect(errors).toEqual([]);
+});
+
+test('history follows the large split model and falls back to the dock behind reading content', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/playground/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero][data-ready=true]');
+	const detail = page.locator('[data-spatial-element-root]');
+	await hero.waitFor({ timeout: 60_000 });
+	await page.evaluate(() => {
+		const recipes: string[] = [];
+		(window as any).flightRecipes = recipes;
+		const stage = document.querySelector<HTMLElement>('.stage')!;
+		new MutationObserver(() => {
+			if (stage.dataset.catalogTransition === 'animating' && stage.dataset.catalogRecipe)
+				recipes.push(stage.dataset.catalogRecipe);
+		}).observe(stage, { attributes: true, attributeFilter: ['data-catalog-transition'] });
+	});
+	const arrived = async (target: typeof hero, recipe: string) => {
+		await target.waitFor();
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		const recipes = await page.evaluate(() => (window as any).flightRecipes.splice(0));
+		expect(recipes).toContain(recipe);
+		await expect(page.locator('[data-spatial-motion]')).toHaveCount(0);
+	};
+	const pos = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
+	await page.mouse.click(pos.x, pos.y + 87);
+	await arrived(detail, 'list-to-hero');
+	for (const [section, endpoint] of [
+		['assembly-instructions', 'hero'],
+		['design-notes', 'dock']
+	]) {
+		await expect
+			.poll(() => page.evaluate(() => window.__stageVisualTest?.getSequence()?.effective?.ready))
+			.toBe(true);
+		await page
+			.locator('#' + section)
+			.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 190));
+		await expect(page.locator('[data-spatial-element-dock-active]')).toBeAttached();
+		await page.waitForTimeout(1200);
+		const y = await page.evaluate(() => scrollY);
+		expect(y).toBeGreaterThan(300);
+		if (section === 'assembly-instructions') {
+			const slider = page.locator('#assembly-instructions-step');
+			await expect(slider).toBeEnabled();
+			await slider.evaluate((node) => {
+				(node as HTMLInputElement).value = '4';
+				node.dispatchEvent(new Event('input', { bubbles: true }));
+			});
+			await expect
+				.poll(() => page.evaluate(() => window.__stageVisualTest?.getSequence()?.effective?.step))
+				.toBe(4);
+		}
+		await page.goBack();
+		await arrived(hero, endpoint + '-to-list');
+		await page.goForward();
+		await arrived(detail, 'list-to-' + endpoint);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+	}
+});
+
+test('hero text selection, scroll controls and WebGPU clipping at the sticky header', async ({
+	page
+}, info) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.setViewportSize({ width: 1920, height: 620 });
+	await page.goto('/showcase/playground/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero]');
+	await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 90_000 });
+	for (const text of [hero.locator('h1'), hero.locator('.support p')]) {
+		// Select real glyphs on the first line, including centered multi-line paragraphs.
+		const box = await text.evaluate((node) => {
+			const range = document.createRange();
+			range.selectNodeContents(node);
+			return range.getClientRects()[0].toJSON();
+		});
+		await page.mouse.move(box.x + 2, box.y + box.height / 2);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 10 });
+		await page.mouse.up();
+		expect(await page.evaluate(() => getSelection()?.toString().length)).toBeGreaterThan(3);
+		await page.evaluate(() => getSelection()?.removeAllRanges());
+	}
+	const down = hero.getByRole('button', { name: 'Explore the examples' });
+	await expect(down.locator('svg')).toHaveCount(1);
+	await expect(down).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await down.hover();
+	await expect(down).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await down.click();
+	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	await page.mouse.move(10, 500);
+	await page
+		.locator('[data-catalog-card]')
+		.first()
+		.evaluate((card) => window.scrollBy(0, card.getBoundingClientRect().top + 85));
+	await expect(page.locator('[data-catalog-model-ready]').first()).toBeAttached();
+	await page.waitForTimeout(800);
+	await page.screenshot({ path: info.outputPath('compact-over-grid.png') });
+	const capture = (y: number, height: number) =>
+		page.screenshot({ clip: { x: 0, y, width: 1920, height } });
+	await expect(hero.locator('.scene')).toHaveCSS('visibility', 'hidden');
+	await expect(hero).not.toHaveCSS('box-shadow', 'none');
+	const header = await capture(0, 80),
+		cards = await capture(80, 90);
+	const hide = await page.addStyleTag({
+		content: '.stage-webgpu-foreground {visibility:hidden!important}'
+	});
+	// Hiding the entire model layer must affect the cars, but no header pixel.
+	expect((await capture(0, 80)).equals(header)).toBe(true);
+	expect((await capture(80, 90)).equals(cards)).toBe(false);
+	await hide.evaluate((style) => style.remove());
+
+	// The docked heading must stay still as the document moves in both directions.
+	const motion = await hero.evaluate(async (node) => {
+		const title = node.querySelector('h1')!;
+		const start = window.scrollY;
+		const positions = new Set<number>();
+		let styleChanges = 0;
+		const observer = new MutationObserver((changes) => (styleChanges += changes.length));
+		observer.observe(node, { attributes: true, attributeFilter: ['style'] });
+		for (const delta of [0, -7, -15, -28, -43, -30, -19, -8]) {
+			window.scrollTo(0, start + delta);
+			await new Promise(requestAnimationFrame);
+			await new Promise(requestAnimationFrame);
+			positions.add(title.getBoundingClientRect().top);
+		}
+		observer.disconnect();
+		return { distance: start - window.scrollY, positions: positions.size, styleChanges };
+	});
+	expect(motion.distance).toBeGreaterThan(0);
+	expect(motion.positions).toBe(1);
+	expect(motion.styleChanges).toBe(0);
+	expect((await capture(0, 80)).equals(header)).toBe(true);
+	await page.mouse.click(1880, 34);
+	await expect(hero).toHaveAttribute('data-progress', '0.000');
+});

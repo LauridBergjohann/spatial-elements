@@ -1,0 +1,187 @@
+<script lang="ts">
+	import WebsitePage from '#lib/WebsitePage.svelte';
+	import { HeadingSection, Section } from '@page-sections/svelte';
+</script>
+
+<WebsitePage page={{ title: 'Spatial Hero' }} showContentMenu>
+	<HeadingSection
+		section={{
+			id: 'page-heading',
+			title: 'Spatial Hero',
+			headingLevel: 1,
+			introduction: 'A shared spatial scene that becomes a persistent page title.'
+		}}
+	/>
+	<Section section={{ id: 'composition', title: 'Composition', headline: 'One scene, one title' }}>
+		<p>
+			Place <a href="/docs/reference/components/#spatial-hero-section">
+				<code>SpatialHeroSection</code>
+			</a> first inside a ContentPage. Keep the existing CardGrid below it as an alternative navigation.
+			The same HTML H1 stays centered as the hero collapses to an 80px header. The main menu keeps its
+			existing brief sticky range and scrolls away. No ContentMenu is required.
+		</p>
+		<p>
+			The <a href="/showcase/playground/">Playground</a> uses the three existing police cars,
+			preserving their authored scale. Its configuration lives in
+			<code>apps/website/src/lib/showcase/playgroundHero.ts</code>.
+		</p>
+		<pre><code
+				>{`<ContentPage hdr={pageHdr} page={{ title: 'Playground' }}>
+  <SpatialHeroSection
+    section={{ id: 'hero', title: 'Playground' }}
+    description="Your existing page description"
+    environment={environment}
+    elements={items.map(element => ({ element, position: [0, 0, 0] }))}
+    camera={{ position: [0, 0.4, 0.8], target: [0, 0.05, 0] }}
+    overlayTone="auto"
+    fallbackImage="/assets/hero.webp"
+    scrollHeader={{ height: 80, backToTopLabel: 'Back to top' }}
+  />
+  <SpatialCardGridSection section={{ id: 'examples', title: 'Examples' }} list={items} />
+</ContentPage>`}</code
+			></pre>
+	</Section>
+	<Section section={{ id: 'height', title: 'Height', headline: 'Choose how much to reveal' }}>
+		<p>
+			Use the default for a complete collection. For a selection, reserve room for the next section.
+			The menu is included in the opening height. A fraction uses the small viewport height (<code>
+				svh
+			</code>) and must be greater than zero and at most one. A positive limit applies in CSS
+			pixels. Invalid values fall back to the defaults. CSS length strings still work.
+		</p>
+		<pre><code
+				>{`// Omit height for the default 100svh
+height={{ viewportFraction: 2 / 3 }}
+height={{ maxPx: 720 }}
+height={{ viewportFraction: 2 / 3, maxPx: 720 }}
+scrollHeader={{ height: 80 }}`}</code
+			></pre>
+		<p>
+			At 900px the combined example opens at 600px and collapses over 520px. At 1200px it opens at
+			720px. The compact height is the lower bound. Enable <code>showBreadcrumbs</code> to keep the
+			page trail above the scene. The <a href="/showcase/workbench/">Workbench</a> uses this layout.
+		</p>
+	</Section>
+	<Section section={{ id: 'ground', title: 'Ground projection', headline: 'A photographed floor' }}>
+		<pre><code
+				>{`const environment: SpatialEnvironment = {
+  hdr: '/assets/showcase/hero/hall.hdr',
+  background: '/assets/showcase/hero/hall.webp',
+  rotation: -2.36,
+  groundProjection: { captureHeight: 1.5, radius: 25, resolution: 1024 }
+}`}</code
+			></pre>
+		<p>
+			<a href="/showcase/industrial/">Industrial</a> uses metres. The estimated lens height above Y
+			= 0 stays constant when the layout changes. The sphere radius must exceed this height and
+			contain the camera. Use a full 2:1 equirectangular panorama or select
+			<code>background: 'hdr'</code> to reuse the lighting source. A separate display image must have
+			the same orientation. The cube face size defaults to 512 pixels.
+		</p>
+		<p>
+			Keep the camera near the capture point. The projection assumes a flat floor and distant walls.
+			Large moves distort nearby objects. Reduce <code>camera.parallax</code> for a smaller
+			displacement. Align products with <code>restOnSurface</code> and use
+			<code>contacts</code> for individual feet. A projected environment replaces the solid surface.
+		</p>
+	</Section>
+	<Section
+		section={{ id: 'environment', title: 'Environment', headline: 'Lighting and physical space' }}
+	>
+		<p>
+			<code>SpatialEnvironment</code> separates the room from its elements. Supply a local HDR for
+			cached environment lighting, intensity, Y-axis rotation in radians, exposure and optional
+			directional lights. Choose <code>background: 'hdr'</code> for a panorama, or a local image URL for
+			a separately prepared background. A local .hdr panorama can provide a different backdrop while models
+			share the detail page’s lighting. Background images should match the camera, horizon and lighting.
+		</p>
+		<p>
+			Use <code>objects</code> for static GLB/glTF resources with position, rotation, scale and
+			shadow flags. A lightweight <code>surface</code> provides a real tabletop or ground plane with
+			a local color texture. Use <code>normalMap</code> and <code>normalScale</code> for subtle
+			relief. The green channel of <code>roughnessMap</code> multiplies the surface roughness. All
+			three maps share the surface rotation and repeat settings. Set <code>panoramaIntensity</code> to
+			light the surface from the visible HDR panorama while keeping the models in studio lighting.
+		</p>
+		<p>
+			The Playground uses Lythwood Lounge and Oak Veneer 01 under CC0. See its
+			<a href="/assets/playground/credits.txt">asset credits</a>.
+		</p>
+	</Section>
+	<Section
+		section={{
+			id: 'placement',
+			title: 'Placement and navigation',
+			headline: 'Compose for the viewport'
+		}}
+	>
+		<p>
+			Each entry uses an existing SpatialListItem with position, rotation and optional scale.
+			Positions use authored model units, rotations use radians; do not normalize each model
+			independently when their physical sizes matter. <code>portraitCamera</code> and each element’s
+			<code>portrait</code>
+			pose allow a depth-based composition on phones. <code>compactCamera</code> is an optional subtle
+			desktop camera movement.
+		</p>
+		<p>
+			Hovering a model draws its silhouette in the theme accent and shows its title with the Page
+			Sections tooltip. The same links support keyboard focus and Enter. Click or tap a model to
+			open its detail page. Vertical scrolling and cancelled gestures leave the page in place. The
+			stage transfers the selected geometry between the scene and the detail view. Returning to a
+			scrolled grid uses the visible card instead.
+		</p>
+		<p>
+			The camera follows pointer movement slightly. Leaving the scene keeps the current angle.
+			Scrolling smoothly reduces the offset to zero before the header reaches its compact height.
+			With <code>deviceOrientation</code> enabled on the stage, it also follows permitted device tilt.
+			The effect stops in the compact header.
+		</p>
+	</Section>
+	<Section
+		section={{
+			id: 'fallback',
+			title: 'Fallback and accessibility',
+			headline: 'HTML remains available'
+		}}
+	>
+		<p>
+			Provide <code>fallbackImage</code> and optionally <code>portraitFallbackImage</code>, ideally
+			rendered from the actual scene. They remain visible until the GPU scene is ready and when
+			WebGPU is unavailable. The title, description, actions snippet, optional brand snippet, model
+			links, scroll indicator and clickable header are HTML. Localize the two button labels through
+			the component options.
+		</p>
+		<p>
+			Choose <code>overlayTone="light"</code> for a light shade and dark type, or
+			<code>overlayTone="dark"</code> for the default dark shade and light type. With
+			<code>overlayTone="auto"</code> the overlay follows the current theme. The whole compact header
+			returns to the top. You can select the title and description.
+		</p>
+		<p>
+			Reduced motion disables camera travel and title scaling. The same scroll-driven clipping and
+			navigation remain available. Native history and scroll restoration are preserved. Set <code>
+				scrollHeader={false}
+			</code>
+			to let the entire hero scroll away, or change <code>height</code> from its default 100svh to a CSS
+			length. Stable viewport units avoid mobile address-bar jumps; resize and orientation changes recalculate
+			the layout.
+		</p>
+	</Section>
+	<Section
+		section={{ id: 'performance', title: 'Performance', headline: 'One renderer, on demand' }}
+	>
+		<p>
+			The persistent Stage owns the hero scene, asset leases and HDR cache. A CanvasTarget provides
+			its DOM output using the existing renderer and frame scheduler. The buffer keeps the full hero
+			dimensions during scrolling; CSS clips it without stretching. It is resized only on layout
+			changes, capped at DPR 1 and 2,073,600 pixels. The compact header does not request additional
+			frames while reading.
+		</p>
+		<p>
+			Use 1K HDRs, simple surrounding geometry and baked or modest directional shadows. The selected
+			high geometry is cached and released through the existing asset manager. Every hero output,
+			material, texture, observer and event listener is released when the section unmounts. Avoid
+			large HDRs or dynamic reflections for a decorative background.
+		</p>
+	</Section>
+</WebsitePage>

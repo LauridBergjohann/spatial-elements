@@ -1,10 +1,28 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
-import { SpatialGeometryCapture, captureSpatialElementProjection } from './SpatialGeometryCapture.js';
+import { approachFraming, SpatialGeometryCapture, captureSpatialElementProjection } from './SpatialGeometryCapture.js';
 import { CatalogModelOutline } from './CatalogModelOutline.js';
 import { DEFAULT_INTERACTION_THEME } from '../stage/stageConstants.js';
 
 afterEach(() => vi.unstubAllGlobals());
+
+it('rebases compositor framing around the projected pivot without shifting depth', () => {
+	const from = new THREE.Matrix4().makeScale(1, 1, 1).setPosition(-0.7, 0.3, 0.2);
+	const to = new THREE.Matrix4().makeScale(2, 2, 1).setPosition(0.5, -0.5, 0.2);
+	const framing = approachFraming(from, to)!;
+	const source = { model: new THREE.Matrix4(), camera: new THREE.Matrix4(), clip: from };
+	const capture = new SpatialGeometryCapture(new THREE.Group(), source, {
+		environment: null, lights: [], release() {}
+	});
+	capture.freeze(framing);
+	const pose = capture.sourceProjection.clip.elements;
+	expect(pose[0]).toBeCloseTo(1.4);
+	expect(pose[12]).toBeCloseTo(-0.7 + 0.4 * 1.2);
+	expect(pose[13]).toBeCloseTo(0.3 - 0.4 * 0.8);
+	expect(pose[14]).toBe(0.2);
+	expect(from.elements[12]).toBe(-0.7);
+	capture.dispose();
+});
 
 it('renders the retained hover mask with the submitted model and transition camera', () => {
 	vi.stubGlobal('innerWidth', 1440);

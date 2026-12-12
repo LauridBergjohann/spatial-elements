@@ -538,10 +538,12 @@ export class CatalogSpatialElementLayer {
 		await this.loadVisibleSpatialElements(generation);
 	}
 
-	update(renderer: THREE.WebGPURenderer, environment: THREE.Texture | null, now: number) {
+	private contentTop = 0;
+	update(renderer: THREE.WebGPURenderer, environment: THREE.Texture | null, now: number, contentTop = 0) {
 		if (this.disposed) return false;
 		const width = Math.max(window.innerWidth, 1);
 		const height = Math.max(window.innerHeight, 1);
+		this.contentTop = Math.min(height, Math.max(0, Math.ceil(contentTop)));
 		this.camera.coordinateSystem = renderer.coordinateSystem;
 		this.camera.aspect = width / height;
 		this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 2000));
@@ -602,7 +604,7 @@ export class CatalogSpatialElementLayer {
 			actor.root.visible =
 				this.exitOpacity > 0.001 &&
 				slot.top + dy < height + margin &&
-				slot.top + dy + slot.height > -margin &&
+				slot.top + dy + slot.height > this.contentTop - margin &&
 				slot.left + dx < width &&
 				slot.left + dx + slot.width > 0;
 			if (!actor.root.visible) continue;
@@ -697,6 +699,10 @@ export class CatalogSpatialElementLayer {
 				actor.clip = actor.sectionRect
 					? { ...actor.sectionRect, left: actor.sectionRect.left + dx, top: actor.sectionRect.top + dy }
 					: { left: 0, top: 0, width, height };
+				if (this.contentTop > 0 && actor.clip.top < this.contentTop) {
+					actor.clip.height = Math.max(0, actor.clip.height + actor.clip.top - this.contentTop);
+					actor.clip.top = this.contentTop;
+				}
 				if (groundMatrix) this.ground.shadow(actor, actor.model, groundMatrix, 0.14 * pose.opacity, actor.clip);
 				if (pose.front && actor.root.visible && (!selected || pose.panelOpacity > (selected.pose?.read().panelOpacity ?? 0))) selected = actor;
 				projectCarousels.push(() => {
@@ -906,7 +912,37 @@ export class CatalogSpatialElementLayer {
 			);
 			const clipped = shown.filter((actor) => actor.clip);
 			for (const actor of clipped) actor.root.visible = false;
-			if (shown.length > clipped.length) renderer.render(this.scene, this.camera);
+			// Card models share one scene and one viewport. Keep their projection intact
+			// and discard fragments under the hero before shading. The independently
+			// retained transition model is drawn later with the original scissor.
+			if (shown.length > clipped.length) {
+				if (!this.contentTop || warmOutput) renderer.render(this.scene, this.camera);
+				else if (this.contentTop < height) {
+					const target = renderer.getRenderTarget();
+					const scissor = target ? target.scissor.clone() : renderer.getScissor(new THREE.Vector4());
+					const test = target ? target.scissorTest : renderer.getScissorTest();
+					try {
+						if (target) {
+							// Fades use an offscreen target at its own resolution.
+							const top = Math.ceil(this.contentTop * target.height / height);
+							target.scissor.set(0, top, target.width, target.height - top);
+							target.scissorTest = true;
+						} else {
+							renderer.setScissor(0, this.contentTop, width, height - this.contentTop);
+							renderer.setScissorTest(true);
+						}
+						renderer.render(this.scene, this.camera);
+					} finally {
+						if (target) {
+							target.scissor.copy(scissor);
+							target.scissorTest = test;
+						} else {
+							renderer.setScissor(scissor);
+							renderer.setScissorTest(test);
+						}
+					}
+				}
+			}
 			if (clipped.length) {
 				const oldScissor = renderer.getScissor(new THREE.Vector4());
 				const oldTest = renderer.getScissorTest();

@@ -277,6 +277,9 @@
 			activeId: nextActiveId, scrollY: y, nativeScrollY: nativeY, scrollIntent,
 			scrollSettled: frame?.settled ?? Math.abs(y - nativeY) < 0.1,
 			readingHeight, readingTop: offset, readingBottom, fixedStage: Boolean(pane), documentStage: sectionLayout?.compact,
+			// Section selection can lag behind a full-width panel crossing the fixed model.
+			modelCovered: !pane && bounds.some(bound => !views.has(bound.id) &&
+				bound.top <= focusLine && bound.bottom >= focusLine),
 			callouts: registrations, navigation,
 			anchors: [{ id: 'overview', scrollY: 0 }, ...spatialBounds.map((bound, index) => ({
 				id: bound.id, scrollY: Math.min(maxY, Math.max(0, poseCentre(bound) + y - focusLine)),

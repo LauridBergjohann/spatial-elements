@@ -156,6 +156,26 @@
 			"lowTriangles": 5500,
 			"highTriangles": 25000,
 			"normalizeFrame": true
+		},
+		{
+			"brand": "item",
+			"id": "item-shelving",
+			"generated": true,
+			"source": ".artifacts/showcase/item-shelving.glb",
+			"lowTriangles": 14500,
+			"lowNormalWeight": 0.03,
+			"highTriangles": 32000,
+			"normalizeFrame": true
+		},
+		{
+			"brand": "item",
+			"id": "item-assembly-table",
+			"generated": true,
+			"source": ".artifacts/showcase/item-assembly-table.glb",
+			"lowTriangles": 9100,
+			"lowNormalWeight": 0.03,
+			"highTriangles": 32000,
+			"normalizeFrame": true
 		}
 	]
 }

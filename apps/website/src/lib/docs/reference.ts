@@ -16,6 +16,655 @@ export interface ReferenceEntry {
 }
 export const reference: ReferenceEntry[] = [
 	{
+		name: 'SpatialEnvironment',
+		id: 'spatial-environment',
+		kind: 'type',
+		description: 'A reusable environment, independent of the interactive elements.',
+		declaration:
+			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'hdr',
+						id: 'spatial-environment-hdr',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'intensity',
+						id: 'spatial-environment-intensity',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-environment-rotation',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'background',
+						id: 'spatial-environment-background',
+						type: "string | 'hdr'",
+						optional: true,
+						description: 'Local image, or use the HDR panorama as the visible background.'
+					},
+					{
+						name: 'backgroundBlur',
+						id: 'spatial-environment-background-blur',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'groundProjection',
+						id: 'spatial-environment-ground-projection',
+						type: 'SpatialGroundProjection',
+						optional: true,
+						description:
+							'Project the panorama onto a floor at Y = 0 instead of using a solid surface.'
+					},
+					{
+						name: 'exposure',
+						id: 'spatial-environment-exposure',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'lights',
+						id: 'spatial-environment-lights',
+						type: 'readonly { position: SpatialHeroVector; color?: string; intensity?: number; castShadow?: boolean; }[]',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'objects',
+						id: 'spatial-environment-objects',
+						type: 'readonly (SpatialHeroPose & { resource: SpatialElementAssetResource; castShadow?: boolean; receiveShadow?: boolean; })[]',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface',
+						id: 'spatial-environment-surface',
+						type: '{ size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }',
+						optional: true,
+						description: 'Lightweight real geometry for a tabletop or ground plane.'
+					},
+					{
+						name: 'surface.size',
+						id: 'spatial-environment-surface-size',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface.thickness',
+						id: 'spatial-environment-surface-thickness',
+						type: 'number',
+						optional: true,
+						description: 'A solid slab below the specified top. All lengths are scene units.'
+					},
+					{
+						name: 'surface.bevel',
+						id: 'spatial-environment-surface-bevel',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.edgeLayers',
+						id: 'spatial-environment-surface-edge-layers',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.inset',
+						id: 'spatial-environment-surface-inset',
+						type: '{ margin: number; color: string }',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.inset.margin',
+						id: 'spatial-environment-surface-inset-margin',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface.inset.color',
+						id: 'spatial-environment-surface-inset-color',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface.position',
+						id: 'spatial-environment-surface-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.rotation',
+						id: 'spatial-environment-surface-rotation',
+						type: 'number',
+						optional: true,
+						description: 'In-plane rotation in radians, applied to all material layers together.'
+					},
+					{
+						name: 'surface.color',
+						id: 'spatial-environment-surface-color',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.texture',
+						id: 'spatial-environment-surface-texture',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.textureRepeat',
+						id: 'spatial-environment-surface-texture-repeat',
+						type: 'readonly [number, number]',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.normalMap',
+						id: 'spatial-environment-surface-normal-map',
+						type: 'string',
+						optional: true,
+						description: 'Tangent-space OpenGL normal texture and uniform relief strength.'
+					},
+					{
+						name: 'surface.normalScale',
+						id: 'spatial-environment-surface-normal-scale',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.roughnessMap',
+						id: 'spatial-environment-surface-roughness-map',
+						type: 'string',
+						optional: true,
+						description: 'Linear green channel, multiplied by roughness.'
+					},
+					{
+						name: 'surface.roughness',
+						id: 'spatial-environment-surface-roughness',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.panoramaIntensity',
+						id: 'spatial-environment-surface-panorama-intensity',
+						type: 'number',
+						optional: true,
+						description: 'Use the visible HDR panorama for surface lighting at this intensity.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroScene',
+		id: 'spatial-hero-scene',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialHeroScene {\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'environment',
+						id: 'spatial-hero-scene-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'elements',
+						id: 'spatial-hero-scene-elements',
+						type: 'readonly SpatialHeroElement[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-hero-scene-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-hero-scene-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-hero-scene-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: 'Optional subtle camera movement; ignored with reduced motion.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroSectionOptions',
+		id: 'spatial-hero-section-options',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'section',
+						id: 'spatial-hero-section-options-section',
+						type: 'SpatialElementSectionDefinition',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'title',
+						id: 'spatial-hero-section-options-title',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-hero-section-options-eyebrow',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'description',
+						id: 'spatial-hero-section-options-description',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'height',
+						id: 'spatial-hero-section-options-height',
+						type: 'string | SpatialHeroHeight',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'showBreadcrumbs',
+						id: 'spatial-hero-section-options-show-breadcrumbs',
+						type: 'boolean',
+						optional: true,
+						description: "Keep the enclosing page's breadcrumb trail over the open hero."
+					},
+					{
+						name: 'overlayTone',
+						id: 'spatial-hero-section-options-overlay-tone',
+						type: "'dark' | 'light' | 'auto'",
+						optional: true,
+						description:
+							'Shade and text contrast. Auto follows the shell color scheme. Defaults to dark.'
+					},
+					{
+						name: 'scrollHeader',
+						id: 'spatial-hero-section-options-scroll-header',
+						type: 'boolean | SpatialHeroScrollHeader',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-hero-section-options-fallback-image',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-hero-section-options-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Alternative composition for the static portrait fallback.'
+					},
+					{
+						name: 'scrollIndicatorLabel',
+						id: 'spatial-hero-section-options-scroll-indicator-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-hero-section-options-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'elements',
+						id: 'spatial-hero-section-options-elements',
+						type: 'readonly SpatialHeroElement[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-hero-section-options-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-hero-section-options-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-hero-section-options-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: 'Optional subtle camera movement; ignored with reduced motion.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroElement',
+		id: 'spatial-hero-element',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialHeroElement extends SpatialHeroPose {\n\telement: SpatialListItem;\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\thref?: string;\n\tlabel?: string;\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'element',
+						id: 'spatial-hero-element-element',
+						type: 'SpatialListItem',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'restOnSurface',
+						id: 'spatial-hero-element-rest-on-surface',
+						type: 'boolean',
+						optional: true,
+						description: "Align the lowest vertex to the placement's Y coordinate after rotation."
+					},
+					{
+						name: 'contacts',
+						id: 'spatial-hero-element-contacts',
+						type: 'readonly (readonly [number, number, number])[]',
+						optional: true,
+						description: 'Optional individual foot pads [x, z, diameter] in model-frame units.'
+					},
+					{
+						name: 'href',
+						id: 'spatial-hero-element-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'label',
+						id: 'spatial-hero-element-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'portrait',
+						id: 'spatial-hero-element-portrait',
+						type: 'SpatialHeroPose',
+						optional: true,
+						description: 'Explicit composition for portrait viewports, preserving physical scale.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-hero-element-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-hero-element-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'spatial-hero-element-scale',
+						type: 'number | SpatialHeroVector',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroPose',
+		id: 'spatial-hero-pose',
+		kind: 'type',
+		description: 'Positions use the authored model units; rotations are radians.',
+		declaration:
+			'interface SpatialHeroPose {\n\tposition?: SpatialHeroVector;\n\trotation?: SpatialHeroVector;\n\tscale?: number | SpatialHeroVector;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'position',
+						id: 'spatial-hero-pose-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-hero-pose-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'spatial-hero-pose-scale',
+						type: 'number | SpatialHeroVector',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroCamera',
+		id: 'spatial-hero-camera',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialHeroCamera {\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'parallax',
+						id: 'spatial-hero-camera-parallax',
+						type: 'number',
+						optional: true,
+						description: 'Reduce pointer and device travel near a photographic capture point.'
+					},
+					{
+						name: 'minAspect',
+						id: 'spatial-hero-camera-min-aspect',
+						type: 'number',
+						optional: true,
+						description: 'Widen the field of view on narrower crops to retain the authored framing.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-hero-camera-position',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'target',
+						id: 'spatial-hero-camera-target',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'fov',
+						id: 'spatial-hero-camera-fov',
+						type: 'number',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroScrollHeader',
+		id: 'spatial-hero-scroll-header',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialHeroScrollHeader {\n\theight?: number;\n\tbackToTopLabel?: string;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'height',
+						id: 'spatial-hero-scroll-header-height',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'backToTopLabel',
+						id: 'spatial-hero-scroll-header-back-to-top-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroVector',
+		id: 'spatial-hero-vector',
+		kind: 'type',
+		description: '',
+		declaration: 'type SpatialHeroVector = readonly [number, number, number];',
+		variants: [{ label: 'Fields', fields: [] }]
+	},
+	{
+		name: 'SpatialHeroHeight',
+		id: 'spatial-hero-height',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialHeroHeight {\n\t/** Fraction of the small viewport height, greater than zero and at most one. */\n\tviewportFraction?: number;\n\t/** Optional positive upper bound in CSS pixels. */\n\tmaxPx?: number;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'viewportFraction',
+						id: 'spatial-hero-height-viewport-fraction',
+						type: 'number',
+						optional: true,
+						description: 'Fraction of the small viewport height, greater than zero and at most one.'
+					},
+					{
+						name: 'maxPx',
+						id: 'spatial-hero-height-max-px',
+						type: 'number',
+						optional: true,
+						description: 'Optional positive upper bound in CSS pixels.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialGroundProjection',
+		id: 'spatial-ground-projection',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialGroundProjection {\n\t/** Lens height above Y = 0, in scene units. */\n\tcaptureHeight: number;\n\t/** Radius of the projected environment in the same units. */\n\tradius: number;\n\t/** Cube face resolution. Defaults to 512. */\n\tresolution?: 512 | 1024;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'captureHeight',
+						id: 'spatial-ground-projection-capture-height',
+						type: 'number',
+						optional: false,
+						description: 'Lens height above Y = 0, in scene units.'
+					},
+					{
+						name: 'radius',
+						id: 'spatial-ground-projection-radius',
+						type: 'number',
+						optional: false,
+						description: 'Radius of the projected environment in the same units.'
+					},
+					{
+						name: 'resolution',
+						id: 'spatial-ground-projection-resolution',
+						type: '512 | 1024',
+						optional: true,
+						description: 'Cube face resolution. Defaults to 512.'
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialElementData',
 		id: 'spatial-element-data',
 		kind: 'type',
@@ -323,20 +972,20 @@ export const reference: ReferenceEntry[] = [
 						description: 'Plain-text feature labels for compact card presentation.'
 					},
 					{
-						name: 'geometry',
-						id: 'spatial-list-item-geometry',
-						type: 'SpatialElementGeometry',
-						optional: true,
-						description:
-							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
-					},
-					{
 						name: 'hdr',
 						id: 'spatial-list-item-hdr',
 						type: 'string',
 						optional: true,
 						description:
 							'Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr.'
+					},
+					{
+						name: 'geometry',
+						id: 'spatial-list-item-geometry',
+						type: 'SpatialElementGeometry',
+						optional: true,
+						description:
+							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
 					},
 					{
 						name: 'background',
@@ -4244,6 +4893,147 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Reports the selected occurrence key and original element ID after a selection changes.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroSection',
+		id: 'spatial-hero-section',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialHeroSection component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'actions',
+						id: 'spatial-hero-section-actions',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'brand',
+						id: 'spatial-hero-section-brand',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'section',
+						id: 'spatial-hero-section-section',
+						type: 'SpatialElementSectionDefinition',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'title',
+						id: 'spatial-hero-section-title',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-hero-section-eyebrow',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'description',
+						id: 'spatial-hero-section-description',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'height',
+						id: 'spatial-hero-section-height',
+						type: 'string | SpatialHeroHeight',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'showBreadcrumbs',
+						id: 'spatial-hero-section-show-breadcrumbs',
+						type: 'boolean',
+						optional: true,
+						description: "Keep the enclosing page's breadcrumb trail over the open hero."
+					},
+					{
+						name: 'overlayTone',
+						id: 'spatial-hero-section-overlay-tone',
+						type: "'dark' | 'light' | 'auto'",
+						optional: true,
+						description:
+							'Shade and text contrast. Auto follows the shell color scheme. Defaults to dark.'
+					},
+					{
+						name: 'scrollHeader',
+						id: 'spatial-hero-section-scroll-header',
+						type: 'boolean | SpatialHeroScrollHeader',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-hero-section-fallback-image',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-hero-section-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Alternative composition for the static portrait fallback.'
+					},
+					{
+						name: 'scrollIndicatorLabel',
+						id: 'spatial-hero-section-scroll-indicator-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-hero-section-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'elements',
+						id: 'spatial-hero-section-elements',
+						type: 'readonly SpatialHeroElement[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-hero-section-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-hero-section-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-hero-section-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: 'Optional subtle camera movement; ignored with reduced motion.'
 					}
 				]
 			}
