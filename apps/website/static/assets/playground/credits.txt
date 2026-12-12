@@ -1,4 +1,5 @@
 Brick models designed by Laurid Bergjohann.
+Playground hero environment credits: hero/credits.txt
 
 Geometry derived from the LDraw.org Parts Library: https://ldraw.org/
 Converted to GLB, materials adapted, meshes merged within building steps; Low geometry simplified.

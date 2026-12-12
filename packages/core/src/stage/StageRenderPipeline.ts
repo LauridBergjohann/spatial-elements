@@ -15,7 +15,7 @@ import type { StagePanelRuntime } from './StagePanelRuntime.js';
 import * as THREE from 'three/webgpu';
 
 import { CatalogSpatialElementLayer } from '../catalog/CatalogSpatialElementLayer.js';
-import { SpatialGeometryCapture } from '../catalog/SpatialGeometryCapture.js';
+import { approachFraming, SpatialGeometryCapture, type SpatialElementProjection } from '../catalog/SpatialGeometryCapture.js';
 
 import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js';
 import {
@@ -1026,6 +1026,58 @@ export class StageRenderPipeline {
 		await device?.queue.onSubmittedWorkDone();
 		if (!this.disposed) for (const view of views) this.preparedZoomViews.add(view);
 	}
+	private approach?: { animation: Animation; started: number; canvas: HTMLCanvasElement; target: THREE.CanvasTarget;
+		framing: NonNullable<ReturnType<typeof approachFraming>> };
+
+	/** Keep translation and framing moving on the compositor during synchronous
+	 * route layout. Isolate the retained model so the rail never travels with it.
+	 * Camera rotation and shading continue in the live WebGPU scene. */
+	beginApproach(source: SpatialElementProjection, destination: SpatialElementProjection) {
+		const framing = approachFraming(source.clip, destination.clip);
+		if (!framing || !this.foregroundCanvas?.animate || this.approach) return;
+		const canvas = document.createElement('canvas');
+		canvas.setAttribute('aria-hidden', 'true');
+		canvas.dataset.spatialMotion = '';
+		Object.assign(canvas.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: '21' });
+		const target = new THREE.CanvasTarget(canvas);
+		try {
+			withRendererState(this.ports.renderer, () =>
+				this.resizeCanvasTarget(target, innerWidth, innerHeight, this.getFullPixelRatio()));
+			this.ports.container.appendChild(canvas);
+			const { dx, dy, scale } = framing;
+			const animation = canvas.animate([
+				{ transform: 'translate3d(0,0,0) scale(1)' },
+				{ transform: `translate3d(${dx * 50}%,${-dy * 50}%,0) scale(${scale})` }
+			], { duration: 260, easing: 'cubic-bezier(.28,.35,.48,1)', fill: 'both' });
+			// A pending WAAPI animation can already be moving on the compositor
+			// while its main-thread startTime is still null. Give both one epoch.
+			const started = performance.now();
+			animation.startTime = started;
+			this.approach = { animation, started, canvas, target, framing };
+		} catch {
+			target.dispose();
+			canvas.remove();
+		}
+	}
+
+	endApproach() {
+		const layer = this.approach;
+		if (!layer) return;
+		this.approach = undefined;
+		// A long route task can leave document.timeline one frame behind the compositor.
+		layer.animation.currentTime = Math.max(0, performance.now() - layer.started);
+		const progress = layer.animation.effect?.getComputedTiming().progress ?? 0;
+		layer.animation.cancel();
+		layer.canvas.remove();
+		layer.target.dispose();
+		const { dx, dy, scale } = layer.framing;
+		return { dx: dx * progress, dy: dy * progress, scale: 1 + (scale - 1) * progress };
+	}
+
+	renderMotionLayer() {
+		withRendererState(this.ports.renderer, () => this.renderForegroundLayer());
+	}
+
 	renderForegroundLayer() {
 		if (!this.foregroundCanvasTarget) return;
 
@@ -1038,6 +1090,12 @@ export class StageRenderPipeline {
 			if (entry.minimap.displayOpacity > 0) entry.capture.render(this.ports.renderer);
 		this.ports.catalogLayer()?.draw(this.ports.renderer, 'front');
 		for (const entry of this.ports.contentSecondaries()) entry.capture.render(this.ports.renderer);
+		if (this.approach) {
+			this.ports.renderer.setCanvasTarget(this.approach.target);
+			this.ports.renderer.setRenderTarget(null);
+			this.ports.renderer.setClearColor(0x000000, 0);
+			this.ports.renderer.clear();
+		}
 		this.ports.spatialCapture()?.render(this.ports.renderer);
 	}
 	renderBackgroundPanels() {
@@ -1393,6 +1451,7 @@ export class StageRenderPipeline {
 		this.disposeSceneCapture();
 		this.backgroundCoverMaterial.dispose();
 		this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
+		this.endApproach();
 		this.foregroundCanvasTarget?.dispose();
 		this.foregroundCanvasTarget = undefined;
 		this.carouselRearTarget?.dispose();

@@ -19,6 +19,7 @@ import sharp from 'sharp';
 import { createIO, readAsset, hash, stripSceneEquipment } from './showcase-io.mjs';
 import { atlasMaterials } from './showcase-atlas.mjs';
 
+import { makeIndustrialExample } from './industrial-examples.mjs';
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const argument = (name) =>
 	process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);
@@ -54,11 +55,13 @@ await MeshoptSimplifier.ready;
 
 for (const product of config.products) {
 	if (selection && selection !== product.id) continue;
-	const sourcePath = path.resolve(sourceRoot, product.source);
+	const library = product.generated ? path.resolve(repo) : sourceRoot;
+	const sourcePath = path.resolve(library, product.source);
 	assert.ok(
-		sourcePath.startsWith(sourceRoot + path.sep),
+		sourcePath.startsWith(library + path.sep),
 		'Sources must remain inside the selected source directory.'
 	);
+	if (product.generated) await makeIndustrialExample(io, product.id, staticRoot, sourcePath);
 	const original = await readAsset(io, sourcePath);
 	const equipment = stripSceneEquipment(original.document);
 	removeHelpers(original.document, product.excludeNodes);
@@ -109,7 +112,7 @@ for (const product of config.products) {
 	const decisions = product.preservationReason ? [product.preservationReason] : [];
 	for (const lod of ['low', 'high']) {
 		const sourceFile = lod === 'low' && product.lowSource ? product.lowSource : product.source;
-		const asset = await readAsset(io, path.resolve(sourceRoot, sourceFile));
+		const asset = await readAsset(io, path.resolve(library, sourceFile));
 		const document = asset.document;
 		stripSceneEquipment(document);
 		removeHelpers(document, product.excludeNodes);
@@ -217,7 +220,7 @@ for (const product of config.products) {
 		brandId: product.brand,
 		spatialElementId: product.id,
 		source: {
-			origin: 'products',
+			origin: product.generated ? 'repository' : 'products',
 			file: product.source,
 			sha256: original.costs.sha256,
 			costs: original.costs,
@@ -356,10 +359,8 @@ if (!framesOnly && (!selection || selection === 'chronograph')) {
 }
 
 async function saveManifest() {
-	const order = ['chronograph', ...config.products.map((product) => product.id)];
-	const entries = [...manifests.values()].sort(
-		(a, b) => order.indexOf(a.spatialElementId) - order.indexOf(b.spatialElementId)
-	);
+	// Preserve imported categories (including Wurm) and append newly generated products.
+	const entries = [...manifests.values()];
 	await writeFile(manifestFile, JSON.stringify(entries, null, 2) + '\n');
 	await writeFile(
 		runtimeFile,

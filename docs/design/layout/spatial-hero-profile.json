@@ -1,0 +1,457 @@
+{
+  "url": "http://127.0.0.1:4175",
+  "date": "2026-12-12T07:18:24.473Z",
+  "scenarios": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "gpu": {
+        "vendor": "intel",
+        "architecture": "gen-11",
+        "device": "",
+        "description": ""
+      },
+      "initial": {
+        "hero": {
+          "renderPasses": 1,
+          "ready": true,
+          "outline": {
+            "captures": 0,
+            "passes": 0,
+            "targets": 0,
+            "size": 0
+          },
+          "motion": [
+            0,
+            0
+          ],
+          "instances": 3,
+          "bufferWidth": 1440,
+          "bufferHeight": 900
+        },
+        "stageViewportVisible": true,
+        "visiblePanels": 1,
+        "visibleMinimaps": 0,
+        "stageModelRenderPasses": 0,
+        "panelBlurRenderPasses": 0,
+        "panelSceneRenderPasses": 0,
+        "minimapSceneRenderPasses": 0
+      },
+      "interaction": {
+        "settled": {
+          "renderPasses": 21,
+          "ready": true,
+          "hovered": 0,
+          "outline": {
+            "captures": 20,
+            "passes": 20,
+            "targets": 1,
+            "size": 320
+          },
+          "motion": [
+            -0.6259114583333334,
+            -0.22482638888888884
+          ],
+          "instances": 3,
+          "bufferWidth": 1440,
+          "bufferHeight": 900
+        },
+        "held": {
+          "renderPasses": 21,
+          "ready": true,
+          "hovered": 0,
+          "outline": {
+            "captures": 20,
+            "passes": 20,
+            "targets": 1,
+            "size": 320
+          },
+          "motion": [
+            -0.6259114583333334,
+            -0.22482638888888884
+          ],
+          "instances": 3,
+          "bufferWidth": 1440,
+          "bufferHeight": 900
+        }
+      },
+      "beforeScroll": {
+        "renderPasses": 22,
+        "ready": true,
+        "outline": {
+          "captures": 20,
+          "passes": 20,
+          "targets": 1,
+          "size": 320
+        },
+        "motion": [
+          -0.6259114583333334,
+          -0.22482638888888884
+        ],
+        "instances": 3,
+        "bufferWidth": 1440,
+        "bufferHeight": 900
+      },
+      "compact": {
+        "hero": {
+          "renderPasses": 81,
+          "ready": true,
+          "outline": {
+            "captures": 20,
+            "passes": 20,
+            "targets": 1,
+            "size": 320
+          },
+          "motion": [
+            -0.6259114583333334,
+            -0.22482638888888884
+          ],
+          "instances": 3,
+          "bufferWidth": 1440,
+          "bufferHeight": 900
+        },
+        "stageViewportVisible": true,
+        "visiblePanels": 0,
+        "visibleMinimaps": 0,
+        "stageModelRenderPasses": 0,
+        "panelBlurRenderPasses": 0,
+        "panelSceneRenderPasses": 0,
+        "minimapSceneRenderPasses": 0
+      },
+      "idle": {
+        "hero": {
+          "renderPasses": 81,
+          "ready": true,
+          "outline": {
+            "captures": 20,
+            "passes": 20,
+            "targets": 1,
+            "size": 320
+          },
+          "motion": [
+            -0.6259114583333334,
+            -0.22482638888888884
+          ],
+          "instances": 3,
+          "bufferWidth": 1440,
+          "bufferHeight": 900
+        },
+        "stageViewportVisible": true,
+        "visiblePanels": 0,
+        "visibleMinimaps": 0,
+        "stageModelRenderPasses": 0,
+        "panelBlurRenderPasses": 0,
+        "panelSceneRenderPasses": 0,
+        "minimapSceneRenderPasses": 0
+      },
+      "frameIntervalsMs": {
+        "count": 60,
+        "median": 33.399999999999636,
+        "p95": 99.59999999999854,
+        "max": 216.60000000000036
+      },
+      "cdpDelta": {
+        "taskDuration": 1.9944059999999997,
+        "scriptDuration": 1.371354,
+        "layoutCount": 64,
+        "heapBytes": 22532560
+      },
+      "targets": {
+        "liveTargets": 3,
+        "targets": [
+          {
+            "owner": "catalog",
+            "id": "a18ded1a-1979-46b1-9e63-e3265ab91fc8",
+            "width": 915,
+            "height": 572,
+            "samples": 4,
+            "depth": true,
+            "colorAttachments": 1,
+            "colorType": 1016
+          },
+          {
+            "owner": "environment",
+            "id": "e44851b2-aea4-40f0-b635-8fa80a989b4f",
+            "width": 256,
+            "height": 256,
+            "samples": 0,
+            "depth": false,
+            "colorAttachments": 1,
+            "colorType": 1016
+          },
+          {
+            "owner": "environment",
+            "id": "16273478-c701-46d8-890d-7ec44be076d0",
+            "width": 256,
+            "height": 256,
+            "samples": 0,
+            "depth": false,
+            "colorAttachments": 1,
+            "colorType": 1016
+          }
+        ],
+        "pixelRatio": 1,
+        "renderSettings": {
+          "maxPixelRatio": 1,
+          "maxPixels": 2073600
+        },
+        "canvases": [
+          {
+            "band": "background",
+            "width": 1440,
+            "height": 900,
+            "colorAttachments": 1,
+            "depthAttachments": 1
+          },
+          {
+            "band": "foreground",
+            "width": 1440,
+            "height": 900,
+            "colorAttachments": 1,
+            "depthAttachments": 1
+          }
+        ],
+        "creations": 0,
+        "resizes": 0,
+        "warmups": 0,
+        "inactiveScrollWarmups": 0,
+        "backgroundOutput": {
+          "requested": false,
+          "initialized": false,
+          "mode": "legacy",
+          "held": false,
+          "targetTextureId": null,
+          "implicitBackgroundTarget": null,
+          "catalogProfile": null,
+          "catalogProfileCurrent": false
+        },
+        "activeScale": 0
+      }
+    },
+    {
+      "name": "portrait",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "gpu": {
+        "vendor": "intel",
+        "architecture": "gen-11",
+        "device": "",
+        "description": ""
+      },
+      "initial": {
+        "hero": {
+          "renderPasses": 1,
+          "ready": true,
+          "outline": {
+            "captures": 0,
+            "passes": 0,
+            "targets": 0,
+            "size": 0
+          },
+          "motion": [
+            0,
+            0
+          ],
+          "instances": 3,
+          "bufferWidth": 390,
+          "bufferHeight": 844
+        },
+        "stageViewportVisible": true,
+        "visiblePanels": 1,
+        "visibleMinimaps": 0,
+        "stageModelRenderPasses": 0,
+        "panelBlurRenderPasses": 0,
+        "panelSceneRenderPasses": 0,
+        "minimapSceneRenderPasses": 0
+      },
+      "beforeScroll": {
+        "renderPasses": 1,
+        "ready": true,
+        "outline": {
+          "captures": 0,
+          "passes": 0,
+          "targets": 0,
+          "size": 0
+        },
+        "motion": [
+          0,
+          0
+        ],
+        "instances": 3,
+        "bufferWidth": 390,
+        "bufferHeight": 844
+      },
+      "compact": {
+        "hero": {
+          "renderPasses": 1,
+          "ready": true,
+          "outline": {
+            "captures": 0,
+            "passes": 0,
+            "targets": 0,
+            "size": 0
+          },
+          "motion": [
+            0,
+            0
+          ],
+          "instances": 3,
+          "bufferWidth": 390,
+          "bufferHeight": 844
+        },
+        "stageViewportVisible": true,
+        "visiblePanels": 0,
+        "visibleMinimaps": 0,
+        "stageModelRenderPasses": 0,
+        "panelBlurRenderPasses": 0,
+        "panelSceneRenderPasses": 0,
+        "minimapSceneRenderPasses": 0
+      },
+      "idle": {
+        "hero": {
+          "renderPasses": 1,
+          "ready": true,
+          "outline": {
+            "captures": 0,
+            "passes": 0,
+            "targets": 0,
+            "size": 0
+          },
+          "motion": [
+            0,
+            0
+          ],
+          "instances": 3,
+          "bufferWidth": 390,
+          "bufferHeight": 844
+        },
+        "stageViewportVisible": true,
+        "visiblePanels": 0,
+        "visibleMinimaps": 0,
+        "stageModelRenderPasses": 0,
+        "panelBlurRenderPasses": 0,
+        "panelSceneRenderPasses": 0,
+        "minimapSceneRenderPasses": 0
+      },
+      "frameIntervalsMs": {
+        "count": 60,
+        "median": 16.699999999999818,
+        "p95": 33.400000000000546,
+        "max": 150
+      },
+      "cdpDelta": {
+        "taskDuration": 1.055135,
+        "scriptDuration": 0.5566580000000001,
+        "layoutCount": 63,
+        "heapBytes": 22912056
+      },
+      "targets": {
+        "liveTargets": 3,
+        "targets": [
+          {
+            "owner": "catalog",
+            "id": "01e913ea-2c31-4106-b15d-e1aad24d981b",
+            "width": 390,
+            "height": 844,
+            "samples": 4,
+            "depth": true,
+            "colorAttachments": 1,
+            "colorType": 1016
+          },
+          {
+            "owner": "environment",
+            "id": "0b5455e3-8213-4ceb-984b-5112902c2361",
+            "width": 256,
+            "height": 256,
+            "samples": 0,
+            "depth": false,
+            "colorAttachments": 1,
+            "colorType": 1016
+          },
+          {
+            "owner": "environment",
+            "id": "a7e0e95e-61b6-448f-8405-fb95f84cef39",
+            "width": 256,
+            "height": 256,
+            "samples": 0,
+            "depth": false,
+            "colorAttachments": 1,
+            "colorType": 1016
+          }
+        ],
+        "pixelRatio": 1,
+        "renderSettings": {
+          "maxPixelRatio": 1,
+          "maxPixels": 2073600
+        },
+        "canvases": [
+          {
+            "band": "background",
+            "width": 390,
+            "height": 844,
+            "colorAttachments": 1,
+            "depthAttachments": 1
+          },
+          {
+            "band": "foreground",
+            "width": 390,
+            "height": 844,
+            "colorAttachments": 1,
+            "depthAttachments": 1
+          }
+        ],
+        "creations": 0,
+        "resizes": 0,
+        "warmups": 0,
+        "inactiveScrollWarmups": 0,
+        "backgroundOutput": {
+          "requested": false,
+          "initialized": false,
+          "mode": "legacy",
+          "held": false,
+          "targetTextureId": null,
+          "implicitBackgroundTarget": null,
+          "catalogProfile": null,
+          "catalogProfileCurrent": false
+        },
+        "activeScale": 0
+      }
+    }
+  ],
+  "errors": [],
+  "assets": [
+    {
+      "file": "credits.txt",
+      "bytes": 1502
+    },
+    {
+      "file": "desktop.webp",
+      "bytes": 101434
+    },
+    {
+      "file": "portrait.webp",
+      "bytes": 36794
+    },
+    {
+      "file": "room.hdr",
+      "bytes": 1538903
+    },
+    {
+      "file": "wood-normal.webp",
+      "bytes": 68078
+    },
+    {
+      "file": "wood-roughness.webp",
+      "bytes": 164440
+    },
+    {
+      "file": "wood.webp",
+      "bytes": 475540
+    }
+  ]
+}

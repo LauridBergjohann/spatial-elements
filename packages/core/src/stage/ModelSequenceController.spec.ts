@@ -16,6 +16,24 @@ function model(steps = 3) {
 	return root;
 }
 describe('instance model sequences', () => {
+	it('completes only retained build steps on the way back to the table', () => {
+		const root = model(4), preview = model(4);
+		root.children[2].visible = false;
+		const sequence = new ModelSequenceController();
+		sequence.configure('car', { steps: 4 });
+		sequence.applyStep(1);
+		sequence.sync([root, preview]);
+		const apply = sequence.retainSteps([root])!;
+		sequence.reset();
+		apply(0);
+		expect(root.children.map(n => n.visible)).toEqual([true, false, false, false]);
+		expect(preview.children.every(n => n.visible)).toBe(true);
+		apply(0.5);
+		expect(root.children.map(n => n.visible)).toEqual([true, true, false, false]);
+		apply(1);
+		expect(root.children.map(n => n.visible)).toEqual([true, true, false, true]);
+	});
+
 	it('renders endpoints without changing materials and restores visibility after a failed draw', () => {
 		const root = model(), material = new MeshBasicMaterial({ opacity: 0.8, transparent: true });
 		const geometry = new BoxGeometry();

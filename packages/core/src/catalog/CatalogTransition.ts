@@ -131,7 +131,11 @@ interface CatalogTransitionHooks {
 	adoptGeometry?(destination: CatalogGeometryDestination): boolean;
 	geometryPoint?(): { x: number; y: number } | null;
 	beginMotion?(): TransitionMode;
-	captureGeometry(source: CatalogGeometryEndpoint): boolean;
+	startHeroApproach?(id: string, history: boolean): boolean;
+	advanceHeroApproach?(progress: number): void;
+	splitModelVisible?(): boolean;
+	getHeroEndpoint?(id: string): HTMLCanvasElement | undefined;
+	captureGeometry(source: CatalogGeometryEndpoint, spatialHero?: boolean): boolean;
 	prepareDestination?(destination: CatalogGeometryDestination): boolean;
 	setGeometryProgress(progress: number): void;
 	flushFrame(): void;
@@ -167,6 +171,8 @@ interface TransitionCapture {
 		context: CatalogViewContext;
 	};
 	panelContent?: { element: HTMLElement; rect: DOMRect; panel: DOMRect; incoming: boolean }[];
+	spatialHero?: boolean;
+	approach?: { destination: string; elapsed: number; started: number; painted: Promise<void> };
 	backgroundPrepared?: boolean;
 	retarget?: boolean;
 	shellCopies?: Map<HTMLElement, HTMLElement>;
@@ -287,6 +293,7 @@ function preserveStyle(element: HTMLElement, property: string, restore: (() => v
 export class CatalogTransition {
 	private readonly sequence = new CatalogTransitionSequence();
 	private captureState?: TransitionCapture;
+	private heroOrigin?: { href: string; id: string };
 	private readonly interrupt = () => this.cancel();
 	private capturedViewport?: CatalogTransitionViewport;
 	private readonly resize = () => {
@@ -582,9 +589,62 @@ export class CatalogTransition {
 				};
 			});
 	}
-	capture(fromURL: URL, toURL: URL, type: string) {
-		this.hooks.diagnose?.('capturing');
+	/** A table has no moving summary actors. Start its real geometry while Kit
+	 * resolves the route, keeping the same lease through commit and restoration. */
+	startHero(from: URL, to: URL, type: string, clickedHero = false) {
+		if (this.captureState || !this.hooks.startHeroApproach || to.hash ||
+			(type !== 'link' && type !== 'popstate')) return;
+		const intent = resolveCatalogIntent(from, to, type, this.endpoints.navigation);
+		if (!intent) return;
+		const id = intent.identity.spatialElementId;
+		if (intent.direction === 'detail-to-list'
+			? this.heroOrigin?.id !== id || this.heroOrigin.href !== to.href
+			: !(clickedHero || (intent.history && this.heroOrigin?.id === id && this.heroOrigin.href === from.href))
+				|| !this.hooks.getHeroEndpoint?.(id)) return;
+		this.capture(from, to, type, true);
+		this.approachHero(to, id, intent.history);
+	}
+
+	private approachHero(to: URL, id: string, history: boolean) {
+		const capture = this.captureState;
+		if (!capture?.spatialHero) return;
+		const start = performance.now();
+		const approach = { destination: to.href, elapsed: 0, started: start, painted: Promise.resolve() };
+		capture.approach = approach;
+		try {
+			if (!this.hooks.startHeroApproach?.(id, history)) return;
+			// A preloaded Kit route may commit in the click microtask. Let the browser
+			// publish the isolated model first. Never wait for animation completion
+			// or a suspended tab, and consume no extra frame on a slower route.
+			approach.painted = new Promise<void>(resolve => {
+				const timeout = setTimeout(resolve, 64);
+				requestAnimationFrame(() => setTimeout(() => { clearTimeout(timeout); resolve(); }, 0));
+			});
+			const frame = (now: number) => {
+				if (!capture.owner?.isCurrent() || capture.paused || !capture.approach) return;
+				// Leave room to correct a restored endpoint after resize, layout or
+				// scroll changes. A slow network must never overshoot the final pose.
+				const elapsed = Math.min(120, Math.max(12, now - start + 12));
+				if (elapsed === approach.elapsed) {
+					capture.frame = requestAnimationFrame(frame);
+					return;
+				}
+				approach.elapsed = elapsed;
+				try {
+					this.hooks.advanceHeroApproach?.(transitionTiming(approach.elapsed, 'synchronous').motion * 0.28);
+					if (approach.elapsed < 120) capture.frame = requestAnimationFrame(frame);
+				} catch { this.cancel(); }
+			};
+			frame(start);
+		} catch { this.cancel(); }
+	}
+
+	get firstHeroPaint() { return this.captureState?.approach?.painted; }
+
+	capture(fromURL: URL, toURL: URL, type: string, heroActivation = false) {
 		const retained = this.captureState;
+		if (retained?.approach?.destination === toURL.href && !retained.paused) return false;
+		this.hooks.diagnose?.('capturing');
 
 		if (retained?.paused && retained.retarget) {
 			const journey = resolveCatalogJourney(fromURL, toURL, type, this.endpoints.navigation);
@@ -712,7 +772,12 @@ export class CatalogTransition {
 				}
 			: resolveCatalogIntent(fromURL, toURL, type, this.endpoints.navigation);
 		const reverse = intent?.direction === 'detail-to-list';
-		const contentSlot = intent
+		// The same product can be live in the header, a card and a carousel.
+		// Only the activated link (or its recorded history trip) owns the flight.
+		const hero = heroActivation && intent && !reverse && !view ? this.hooks.getHeroEndpoint?.(intent.identity.spatialElementId) : undefined;
+		const returningToHero = Boolean(reverse && this.heroOrigin?.href === toURL.href &&
+			this.heroOrigin.id === intent?.identity.spatialElementId);
+		const contentSlot = hero || returningToHero ? 'catalog.card' : intent
 			? reverse
 				? this.endpoints.getPreferredContentSlot(intent.identity)
 				: this.endpoints.getContentSlot(intent.identity)
@@ -739,6 +804,9 @@ export class CatalogTransition {
 					composition,
 					reverse ? (contentSlot?.startsWith('carousel.') ? 'carousel' : 'list') : 'hero'
 				);
+		if (!reverse && !view)
+			this.heroOrigin = hero && intent ? { href: fromURL.href, id: intent.identity.spatialElementId } : undefined;
+		if (recipe && (hero || returningToHero)) recipe.roles = [];
 		if (recipe && !reverse && contentSlot === 'carousel.neighbour') {
 			recipe.source = contentSlot;
 			recipe.roles = [];
@@ -747,15 +815,18 @@ export class CatalogTransition {
 			this.hooks.diagnose?.(recipe ? 'reduced-motion' : 'source-recipe'); return;
 		}
 		const identity = recipe.identity;
-		const dock = recipe.source === 'detail.dock';
+		// The sticky summary and the 3D viewport have independent ownership in split sections.
+		const dock = recipe.source === 'detail.dock' && !this.hooks.splitModelVisible?.();
+		if (reverse && !dock && recipe.source === 'detail.dock')
+			recipe.id = recipe.targetGeometry.startsWith('carousel.') ? 'hero-to-carousel' : 'hero-to-list';
 		const source = { ...identity, slot: recipe.source };
-		const card = this.endpoints.resolve({
+		const card = hero ?? this.endpoints.resolve({
 			...source,
 			role: reverse ? 'summary-surface' : 'container'
 		});
 		if (
 			!card ||
-			!this.endpoints.resolve({
+			!hero && !this.endpoints.resolve({
 				...source,
 				slot: reverse && !dock ? 'detail.hero' : source.slot,
 				role: 'geometry'
@@ -790,7 +861,7 @@ export class CatalogTransition {
 		}
 		const carouselTarget = composition === 'carousel'
 			? card.querySelector<HTMLElement>('.spatial-element-target') : null;
-		if (!reverse && !(composition === 'carousel'
+		if (!reverse && !hero && !(composition === 'carousel'
 			? visiblyPresented(card) || (carouselTarget && visiblyPresented(carouselTarget))
 			: fullyPresented(card))) {
 			this.hooks.diagnose?.('source-visibility'); return;
@@ -801,11 +872,10 @@ export class CatalogTransition {
 				...source,
 				slot: reverse && !dock ? 'detail.hero' : source.slot
 			});
-			if (
-				view
-					? !this.hooks.captureContentGeometry?.(view.source, view.sources.slice(1))
-					: !this.hooks.captureGeometry(endpoint)
-			) {
+			const acquired = view
+				? this.hooks.captureContentGeometry?.(view.source, view.sources.slice(1))
+				: hero || returningToHero ? this.hooks.captureGeometry(endpoint, true) : this.hooks.captureGeometry(endpoint);
+			if (!acquired) {
 				this.hooks.diagnose?.('source-geometry-not-ready'); return;
 			}
 			const token = this.sequence.begin();
@@ -817,6 +887,7 @@ export class CatalogTransition {
 			host.style.pointerEvents = 'none';
 			const capture: TransitionCapture = {
 				view,
+				spatialHero: Boolean(hero || returningToHero),
 				elapsed: 0,
 				token,
 				identity,
@@ -858,6 +929,8 @@ export class CatalogTransition {
 				);
 			}
 
+			// Read viewport metrics before adding snapshots or invalidating stage styles.
+			const viewport = readCatalogTransitionViewport();
 			document.body.appendChild(host);
 			if (reverse) {
 				for (const source of sources) {
@@ -867,8 +940,10 @@ export class CatalogTransition {
 				}
 				this.captureExitingContent(capture);
 			}
-			preserveStyle(card, 'visibility', capture.restore);
-			card.style.setProperty('visibility', 'hidden', 'important');
+			if (!hero && !returningToHero) {
+				preserveStyle(card, 'visibility', capture.restore);
+				card.style.setProperty('visibility', 'hidden', 'important');
+			}
 			if (!reverse) this.captureExitingContent(capture);
 			this.root.dataset.catalogDirection = reverse || view ? 'return' : 'forward';
 			this.setPresentation({ active: true, exitOpacity: 1, enterOpacity: 0, sharedOpacity: 0 });
@@ -879,7 +954,7 @@ export class CatalogTransition {
 			this.lockParticipants(capture);
 			capture.observer = new MutationObserver(() => this.lockParticipants(capture));
 			capture.observer.observe(this.root, { childList: true, subtree: true });
-			this.capturedViewport = readCatalogTransitionViewport();
+			this.capturedViewport = viewport;
 			window.addEventListener('resize', this.resize, { passive: true });
 			window.addEventListener('wheel', this.interrupt, { passive: true, capture: true });
 			window.addEventListener('touchmove', this.interrupt, { passive: true, capture: true });
@@ -894,8 +969,10 @@ export class CatalogTransition {
 	private captureExitingContent(capture: TransitionCapture) {
 		const copiesToAttach = document.createDocumentFragment();
 		const sourcesToHide: HTMLElement[] = [];
+		let transferCanvas: (() => void) | undefined;
 		const selector = isReturnRecipe(capture.recipe)
-			? '[data-catalog-transition-dom="enter"], [data-catalog-transition-group="enter"], [data-catalog-secondary]'
+			? '[data-catalog-transition-dom="enter"], [data-catalog-transition-group="enter"], [data-catalog-secondary]' +
+				(capture.spatialHero ? ', [data-catalog-transition-group="shared"]' : '')
 			: '[data-catalog-transition-dom="exit"], [data-catalog-shell]';
 		for (const source of this.root.querySelectorAll<HTMLElement>(selector)) {
 			if (source.parentElement?.closest(selector)) continue;
@@ -910,13 +987,14 @@ export class CatalogTransition {
 			const rect = source.getBoundingClientRect();
 			if (!hasSize(rect) || rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
 			if (!visiblyPresented(source)) continue;
-			const { copy, elements } = snapshotCatalogDom(source);
+			const { copy, elements } = snapshotCatalogDom(source, capture.spatialHero);
 			const style = elements[0].style;
 			for (const { copy: element } of elements) {
 				element.removeAttribute('id');
 				for (const attribute of [...element.attributes]) {
 					if (
 						attribute.name.startsWith('data-') &&
+						attribute.name !== 'data-overlay-tone' &&
 						attribute.name !== 'data-catalog-model-ready' &&
 						attribute.name !== 'data-catalog-poster' &&
 						![
@@ -930,6 +1008,17 @@ export class CatalogTransition {
 				}
 			}
 			for (const { source: original, copy: cloned } of elements) {
+				if (source.hasAttribute('data-spatial-hero') && original instanceof HTMLCanvasElement &&
+					cloned instanceof HTMLCanvasElement && original.parentElement?.classList.contains('scene')) {
+					// Keep the submitted WebGPU surface. Copying it through drawImage
+					// forces a GPU readback immediately after the table render.
+					transferCanvas = () => {
+						const placeholder = document.createComment('retained hero canvas');
+						original.replaceWith(placeholder);
+						cloned.replaceWith(original);
+						capture.restore.push(() => placeholder.replaceWith(original));
+					};
+				}
 				if (original.matches('[data-catalog-card], [data-carousel-spatial-element]'))
 					(cloned as HTMLElement).dataset.catalogExitOccurrence = (
 						original as HTMLElement
@@ -951,7 +1040,8 @@ export class CatalogTransition {
 				height: `${rect.height}px`,
 				margin: '0',
 				transform: 'none',
-				zIndex: source.hasAttribute('data-catalog-secondary') ? '22' : '2',
+				zIndex: source.hasAttribute('data-catalog-secondary') ||
+					(capture.spatialHero && source.hasAttribute('data-catalog-shell')) ? '22' : '2',
 				pointerEvents: 'none',
 				transition: 'none',
 				animation: 'none',
@@ -986,6 +1076,7 @@ export class CatalogTransition {
 		}
 		// Measure and copy every source before touching connected DOM. Appending or
 		// hiding one subtree before measuring the next forces repeated style/layout work.
+		transferCanvas?.();
 		this.root.appendChild(copiesToAttach);
 		for (const source of sourcesToHide) {
 			preserveStyle(source, 'visibility', capture.restore);
@@ -1032,6 +1123,10 @@ export class CatalogTransition {
 	async play(): Promise<void> {
 		const capture = this.captureState;
 		if (!capture || !this.sequence.start(capture.token)) return;
+		const approachTime = capture.approach?.elapsed
+			? Math.min(160, performance.now() - capture.approach.started) : 0;
+		capture.approach = undefined;
+		cancelAnimationFrame(capture.frame);
 		// Persistent shell nodes survive route replacement; the exit copy owns their old pose.
 		for (const shell of this.root.querySelectorAll<HTMLElement>('[data-catalog-shell]'))
 			shell.style.removeProperty('visibility');
@@ -1057,7 +1152,14 @@ export class CatalogTransition {
 		}
 		try {
 			const reverse = Boolean(capture.view) || isReturnRecipe(capture.recipe);
-			if (capture.view) {
+			const hero = reverse && capture.spatialHero && !capture.view && this.hooks.getHeroEndpoint?.(capture.identity.spatialElementId);
+			if (reverse) capture.spatialHero = Boolean(hero);
+			if (hero) {
+				// The table owns no shared summary. Fade the detail text with the outgoing page.
+				for (const actor of capture.actors) capture.exiting.push(actor.element);
+				capture.actors = [];
+				capture.recipe.roles = [];
+			} else if (capture.view) {
 				const pairs = planCatalogParticipants(
 					capture.view.sources,
 					this.contentEndpoints(capture.identity.brandId, false),
@@ -1118,10 +1220,10 @@ export class CatalogTransition {
 				capture.recipe = {
 					...capture.recipe,
 					id: slot.startsWith('carousel.')
-						? capture.recipe.source === 'detail.dock'
+						? capture.recipe.id.startsWith('dock-')
 							? 'dock-to-carousel'
 							: 'hero-to-carousel'
-						: capture.recipe.source === 'detail.dock'
+						: capture.recipe.id.startsWith('dock-')
 							? 'dock-to-list'
 							: 'hero-to-list',
 					targetGeometry: slot,
@@ -1143,17 +1245,18 @@ export class CatalogTransition {
 					this.cancel();
 					return;
 				}
+				const dock = composition === 'dock' && !this.hooks.splitModelVisible?.();
 				capture.recipe = {
 					...capture.recipe,
 					id:
-						composition === 'dock'
+						dock
 							? capture.recipe.source.startsWith('carousel.')
 								? 'carousel-to-dock'
 								: 'list-to-dock'
 							: capture.recipe.source.startsWith('carousel.')
 								? 'carousel-to-hero'
 								: 'list-to-hero',
-					targetGeometry: composition === 'dock' ? 'detail.dock' : 'detail.hero',
+					targetGeometry: dock ? 'detail.dock' : 'detail.hero',
 					targetShared: composition === 'dock' ? 'detail.dock' : 'detail.summary'
 				};
 				this.root.dataset.catalogRecipe = capture.recipe.id;
@@ -1161,7 +1264,7 @@ export class CatalogTransition {
 			const page = this.root.querySelector<HTMLElement>('[data-spatial-element-root]');
 			if (
 				(!reverse && page?.dataset.spatialElementId !== capture.identity.spatialElementId) ||
-				!this.endpoints.resolve({
+				!hero && !this.endpoints.resolve({
 					...capture.identity,
 					slot: capture.recipe.targetGeometry,
 					role: 'geometry'
@@ -1192,7 +1295,7 @@ export class CatalogTransition {
 				// Remove prepared target pixels before yielding to the first moving frame.
 				this.hooks.flushFrame();
 			}
-			if (reverse) {
+			if (reverse && !hero) {
 				// Zoom can withdraw every summary actor. The transferred GPU model
 				// still owns geometry: never expose the destination's fallback poster.
 				const geometry = this.endpoints.resolve({
@@ -1445,13 +1548,18 @@ export class CatalogTransition {
 					try {
 						// A shader compilation or slow frame must not skip the entire content reveal.
 						// The existing wall-clock timeout still bounds prolonged or hidden-page work.
-						const nextElapsed = elapsed + Math.min(Math.max(now - previous, 0), 50);
+						if (capture.spatialHero) now = performance.now();
+						const delta = capture.spatialHero && !elapsed
+							? 12 : Math.min(Math.max(now - previous, 0), 50);
+						const nextElapsed = elapsed + delta * DURATION / (DURATION - approachTime);
 						// Submit one complete destination-pose frame before background/High work.
 						elapsed = elapsed < DURATION ? Math.min(nextElapsed, DURATION) : nextElapsed;
 						capture.elapsed = elapsed;
 						previous = now;
-						const timing = transitionTiming(elapsed, mode, capture.backgroundPrepared);
+						const timing = transitionTiming(elapsed, capture.spatialHero ? 'synchronous' : mode, capture.backgroundPrepared);
 						const progress = timing.motion;
+						// The table occupies the entire viewport. Crossfade it throughout motion,
+						// even when detail refinement continues after the car has landed.
 						const enter = timing.enter;
 						// Moving actors exclusively own shared surfaces/type until the final pose.
 						for (const actor of capture.actors) {
@@ -1539,16 +1647,18 @@ export class CatalogTransition {
 							}
 						this.setPresentation({
 							active: true,
-							exitOpacity: timing.exit,
+							exitOpacity: capture.spatialHero ? 1 - enter : timing.exit,
 							enterOpacity: enter,
-							sharedOpacity: 0,
+							sharedOpacity: capture.spatialHero ? enter : 0,
 							backgroundOpacity: timing.background,
 							geometryOpacity: timing.geometry
 						});
 						this.hooks.setGeometryProgress(progress);
-						this.hooks.flushFrame();
-						if (timing.complete || matchMedia('(prefers-reduced-motion: reduce)').matches)
-							this.settle(capture.token);
+						// Cleanup already submits the live destination. A second full
+						// scene draw here would never reach the display.
+						const done = timing.complete || matchMedia('(prefers-reduced-motion: reduce)').matches;
+						if (!done || !capture.spatialHero) this.hooks.flushFrame();
+						if (done) this.settle(capture.token);
 						else capture.frame = requestAnimationFrame(frame);
 					} catch {
 						this.cancel();

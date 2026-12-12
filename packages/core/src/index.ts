@@ -18,3 +18,4 @@ export * from './spatial-element/responsiveLayout.js';
 export type { SpatialSectionView, SpatialSectionCallout } from './spatial-element/spatialSplitSection.js';
 
 export type { SpatialInspectionDefinition, SpatialInspectionItem, SpatialInspectionTarget, SpatialInspectionContentState } from './spatial-element/spatialInspection.js';
+export type { SpatialHeroHeight, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment } from './spatial-element/spatialHero.js';

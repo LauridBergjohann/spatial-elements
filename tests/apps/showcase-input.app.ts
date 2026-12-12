@@ -139,6 +139,12 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 			.first()
 			.locator('.spatial-summary-surface');
 		await expect(surface).toBeVisible();
+		// The full-height Consumer hero initially places the carousel below the viewport.
+		await page.locator('#new-products').evaluate((section) =>
+			window.scrollBy(0, section.getBoundingClientRect().top - 80)
+		);
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-progress', '1.000');
+		await expect(surface).toBeInViewport({ ratio: 0.99 });
 		await expect(page.locator('#new-products')).toHaveCSS('clip-path', 'none');
 		await expect(surface).toHaveCSS('backdrop-filter', 'blur(16px)');
 		const alpha = await surface.evaluate((node) =>

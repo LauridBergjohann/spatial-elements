@@ -1,0 +1,230 @@
+import { expect, test, type Page } from '@playwright/test';
+import type {} from '@spatial-elements/core/stage/stageVisualTest';
+
+const scenes = [
+	['industrial', 'Built for Industry', 'example-products', 3],
+	['workbench', 'Precision in Hand', 'new-products', 3],
+	['consumer', 'Everyday Tech', 'new-products', 4],
+	['exclusive', 'Beyond the Ordinary', 'collection', 1]
+] as const;
+
+for (const [segment, title, next, count] of scenes) {
+	test(`segment hero layout and reversal on ${segment}`, async ({ page }) => {
+		if (!process.env.SPATIAL_GPU)
+			await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+		const short = segment === 'industrial' || segment === 'workbench';
+		await page.setViewportSize({ width: 1920, height: 900 });
+		await page.goto('/showcase/' + segment + '/?stage-test=1');
+		const hero = page.locator('[data-spatial-hero]');
+		await expect(page.locator('.stage')).toHaveAttribute(
+			'data-stage-state',
+			process.env.SPATIAL_GPU ? 'enhanced' : 'fallback',
+			{ timeout: 90000 }
+		);
+		await expect(hero).toHaveAttribute('data-ready', process.env.SPATIAL_GPU ? 'true' : 'false', {
+			timeout: 90000
+		});
+		await expect(page.locator('h1')).toHaveText(title);
+		await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeInViewport();
+		await expect(hero.locator('[data-hero-link]')).toHaveCount(count);
+		if (!process.env.SPATIAL_GPU) {
+			await expect
+				.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
+				.toBeGreaterThan(0);
+			await expect(hero.locator('[data-hero-link]').first()).toBeInViewport();
+		}
+		const open = short ? 600 : 900;
+		await expect
+			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
+			.toBeCloseTo(open, 0);
+		for (const f of [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25, 0]) {
+			await page.evaluate((y) => scrollTo(0, y), f * (open - 80));
+			await expect(hero).toHaveAttribute('data-progress', f.toFixed(3));
+			const box = (await hero.boundingBox())!,
+				title = (await hero.locator('h1').boundingBox())!;
+			expect(box.height).toBeCloseTo(open - f * (open - 80), 0);
+			expect(title.x + title.width / 2).toBeCloseTo(960, 0);
+			await expect
+				.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
+				.toBeCloseTo(box.height, 0);
+		}
+		for (const [width, height] of [
+			[1440, 1200],
+			[390, 844],
+			[1366, 768],
+			[2560, 900]
+		]) {
+			await page.setViewportSize({ width, height });
+			await expect
+				.poll(async () => (await hero.boundingBox())!.height)
+				.toBeCloseTo(short ? Math.min(720, (height * 2) / 3) : height, 0);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+				true
+			);
+		}
+		await page.evaluate((id) => {
+			const link = document.createElement('a');
+			link.href = '#' + id;
+			document.querySelector('.stage-dom-layer')!.append(link);
+			link.click();
+			link.remove();
+		}, next);
+		await expect(hero).toHaveAttribute('data-progress', '1.000');
+		await expect(hero).toHaveCSS('position', 'fixed');
+		await page.mouse.click(15, 35);
+		await expect(hero).toHaveAttribute('data-progress', '0.000');
+	});
+}
+
+test('client navigation replaces the scene and shared section registrations', async ({ page }) => {
+	if (!process.env.SPATIAL_GPU)
+		await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.goto('/showcase/industrial/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute(
+		'data-stage-state',
+		process.env.SPATIAL_GPU ? 'enhanced' : 'fallback',
+		{ timeout: 60000 }
+	);
+	for (const [segment, title, , count] of [...scenes.slice(1), scenes[0]]) {
+		await page.evaluate((segment) => {
+			const link = document.createElement('a');
+			link.href = '/showcase/' + segment + '/?stage-test=1';
+			document.body.append(link);
+			link.click();
+			link.remove();
+		}, segment);
+		await expect(page.locator('h1')).toHaveText([title]);
+		await expect(page.locator('[data-spatial-hero]')).toHaveCount(1);
+		await expect(page.locator('[data-hero-link]')).toHaveCount(count);
+		await expect(page.locator('[data-hero-link]').first()).toHaveAttribute(
+			'href',
+			new RegExp('/showcase/' + segment + '/')
+		);
+		if (process.env.SPATIAL_GPU)
+			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true', {
+				timeout: 60000
+			});
+	}
+});
+
+test('a failed panorama leaves an accessible poster and a live carousel', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.route('**/assets/showcase/hero/hall.webp', (route) =>
+		route.fulfill({ status: 404, body: '' })
+	);
+	const failed = page.waitForEvent('console', {
+		predicate: (message) => message.text().includes('Spatial hero could not load'),
+		timeout: 60000
+	});
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/industrial/?stage-test=1');
+	await failed;
+	const hero = page.locator('[data-spatial-hero]');
+	await expect(hero).toHaveAttribute('data-ready', 'false');
+	await expect(hero.locator('img')).toBeVisible();
+	await expect
+		.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
+		.toBeGreaterThan(0);
+	expect((await hero.boundingBox())!.height).toBeCloseTo(600, 0);
+	await expect(page.locator('[data-carousel-section] .selected').first()).toHaveAttribute(
+		'data-catalog-model-ready',
+		''
+	);
+	const link = hero.locator('[data-hero-link]').first();
+	await expect(link).toBeInViewport();
+	await link.focus();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(/\/industrial\/item-shelving\//);
+});
+
+// Sample the centre of the model frame in viewport pixels before it flies to the detail.
+async function monitorFlight(page: Page) {
+	await page.evaluate(() => {
+		const trace: number[] = [];
+		(window as any).flight = trace;
+		const sample = () => {
+			const pose = window.__stageVisualTest?.getSpatialCapture();
+			const point = window.__stageVisualTest?.getCatalogPresentation()?.handoffPoint;
+			if (pose && pose.projection[15] && pose.progress < 0.6)
+				trace.push(((1 - pose.projection[13] / pose.projection[15]) * innerHeight) / 2);
+			else if (point) trace.push(point.y);
+			if (trace.length === 0) requestAnimationFrame(sample);
+		};
+		sample();
+	});
+}
+
+for (const [segment, id, index] of [
+	['industrial', 'item-impact-protector', 2],
+	['workbench', 'tool-check-plus', 0]
+] as const) {
+	test(`same product flies from the activated hero or carousel on ${segment}`, async ({ page }) => {
+		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+		test.setTimeout(150000);
+		await page.setViewportSize({ width: 1920, height: 1200 });
+		const url = '/showcase/' + segment + '/?stage-test=1';
+		await page.goto(url);
+		const hero = page.locator('[data-spatial-hero]');
+		const ready = async () => {
+			await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
+			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		};
+		await ready();
+		const cycle = async (y: number, activate: () => Promise<void>, origin: 'hero' | 'carousel') => {
+			await monitorFlight(page);
+			await activate();
+			await expect(page).toHaveURL(new RegExp('/' + id + '/'));
+			await expect
+				.poll(() => page.evaluate(() => (window as any).flight?.length ?? 0))
+				.toBeGreaterThan(0);
+			const start = await page.evaluate(() => (window as any).flight[0]);
+			if (origin === 'hero') expect(start).toBeLessThan(y);
+			else expect(start).toBeGreaterThan(y);
+			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+			await page.evaluate(() => {
+				const stage = document.querySelector<HTMLElement>('.stage')!;
+				const observer = new MutationObserver(() => {
+					if (stage.dataset.catalogTransition !== 'animating') return;
+					(window as any).returnRecipe = stage.dataset.catalogRecipe;
+					observer.disconnect();
+				});
+				(window as any).returnRecipe = undefined;
+				observer.observe(stage, { attributes: true, attributeFilter: ['data-catalog-transition'] });
+			});
+			await page.goBack();
+			await ready();
+			expect(await page.evaluate(() => (window as any).returnRecipe)).toBe(
+				origin === 'hero' ? 'hero-to-list' : 'hero-to-carousel'
+			);
+			await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(720 - y, 0);
+		};
+		const link = hero.locator('[data-hero-link="' + index + '"]');
+		const point = (await link.boundingBox())!;
+		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 122) };
+		await page.mouse.move(xy.x, xy.y);
+		await expect
+			.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero?.hovered))
+			.toBe(index);
+		await cycle(720, () => page.mouse.click(xy.x, xy.y), 'hero');
+		await page.evaluate(() => window.scrollTo(0, 175));
+		await expect(hero).toHaveAttribute('data-progress', '0.273');
+		const carousel = page.locator('[data-carousel-section]').first();
+		const selected = carousel.locator('.carousel-spatial-element.selected');
+		await page.mouse.move(900, 900);
+		const motion = () =>
+			page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!.motion);
+		const before = await motion();
+		await page.mouse.move(580, 925);
+		expect(await motion()).toEqual(before);
+		if (segment === 'industrial')
+			await carousel
+				.locator('.controls button')
+				.last()
+				.evaluate((n) => (n as HTMLButtonElement).click());
+		const summary = selected.locator('.panel-copy');
+		await expect(summary).toHaveAttribute('href', new RegExp('/' + id + '/'));
+		await expect(selected).toHaveAttribute('data-catalog-model-ready', '');
+		await page.evaluate(() => window.__stageVisualTest!.settle(30));
+		await cycle(545, () => summary.click(), 'carousel');
+	});
+}

@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.0.0-beta.21
+
+### Minor Changes
+
+- Add SpatialHeroSection with responsive opening heights, a persistent title, model navigation and optional ground-projected panoramic environments.
+
 ## 1.0.0-beta.20
 
 ### Added

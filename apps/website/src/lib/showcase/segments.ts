@@ -21,7 +21,7 @@ export const showcaseSegments = [
 	{
 		id: 'industrial',
 		image: 'industrial.webp',
-		title: ' Built for Industry',
+		title: 'Built for Industry',
 		eyebrow: 'AUTOMATION · ENGINEERING  · B2B',
 		manufacturers: ['item', 'wurm'],
 		cardSize: 'm',

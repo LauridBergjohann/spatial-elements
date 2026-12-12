@@ -29,7 +29,7 @@ export interface CatalogDomSnapshotElement {
  * makes Chrome resolve their otherwise-lazy styles and can block navigation.
  * A display:none placeholder preserves the original lack of a layout box.
  */
-export function snapshotCatalogDom(source: HTMLElement) {
+export function snapshotCatalogDom(source: HTMLElement, scoped = false) {
 	const copy = source.cloneNode(true) as HTMLElement;
 	const elements: CatalogDomSnapshotElement[] = [];
 	const visit = (original: SnapshotElement, cloned: SnapshotElement) => {
@@ -41,11 +41,23 @@ export function snapshotCatalogDom(source: HTMLElement) {
 			cloned.style.cssText = 'display:none!important;';
 			return;
 		}
-		// Retain every computed property, including authored custom properties and
-		// SVG presentation. One parse on a detached clone avoids CSSOM write loops.
-		let css = '';
-		for (const property of style) css += property + ':' + style.getPropertyValue(property) + ';';
-		cloned.style.cssText = css;
+		// A spatial hero crossfades whole sections within the same styled stage.
+		// Freeze inherited values at that boundary, keep scoped styles and inline
+		// overrides below it. Shared actors moved out of their subtree need the
+		// complete computed style (including SVG presentation) on every node.
+		if (scoped && original === source) {
+			const root = cloned.style;
+			// Do not serialize hundreds of inherited custom properties on large pages.
+			for (const name of ['display', 'box-sizing', 'background', 'border', 'border-radius',
+				'box-shadow', 'color', 'font', 'padding', 'gap', 'align-items', 'justify-content',
+				'grid-template-columns', 'flex-direction', 'overflow', 'text-align', 'line-height',
+				'--hero-shade', '--hero-text', '--ps-font-family', '--spatial-element-accent'])
+				root.setProperty(name, style.getPropertyValue(name));
+		} else if (!scoped) {
+			let css = '';
+			for (const property of style) css += property + ':' + style.getPropertyValue(property) + ';';
+			cloned.style.cssText = css;
+		}
 		const children = original.children;
 		const copies = cloned.children;
 		for (let index = 0; index < children.length; index++)

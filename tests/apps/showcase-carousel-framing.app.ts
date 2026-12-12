@@ -1,7 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 test.skip(!process.env.SPATIAL_GPU, 'Requires the explicit SPATIAL_GPU=1 run on a WebGPU-capable device.');
+
+// Position the carousel under the compact header before testing its own framing.
+async function showCarousel(page: Page) {
+	await page.evaluate(() => {
+		const first = document.querySelector<HTMLElement>('[data-carousel-section]')!;
+		window.scrollBy(0, first.getBoundingClientRect().top - 80);
+	});
+	await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-progress', '1.000');
+}
 
 test('first carousel reveals the next section across viewport sizes and stays stable while scrolling', async ({ page }, info) => {
 	await page.goto('/showcase/industrial/?stage-test=1');
@@ -11,7 +20,7 @@ test('first carousel reveals the next section across viewport sizes and stays st
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '');
 	for (const [width, height] of [[390, 670], [485, 435], [600, 700], [840, 690], [1200, 700], [1600, 760], [1920, 913], [2456, 1000]]) {
 		await page.setViewportSize({ width, height });
-		await page.evaluate(() => scrollTo(0, 0));
+		await showCarousel(page);
 		await expect.poll(() => carousel.evaluate(node => {
 			const next = node.nextElementSibling!;
 			const heading = next.querySelector('h2, h3')!;
@@ -40,7 +49,7 @@ test('full carousel summaries stay in front of overlapping selected models', asy
 	const carousel = page.locator('.carousel-drag-section').first();
 	for (const width of [700, 840, 1115, 1200, 1920, 2456]) {
 		await page.setViewportSize({ width, height: 900 });
-		await carousel.scrollIntoViewIfNeeded();
+		await showCarousel(page);
 		for (const index of [0, 1]) {
 			await carousel.locator('.controls button').nth(index).click();
 			await expect(carousel.locator('.selected')).toHaveAttribute('data-catalog-model-ready', '');
@@ -62,6 +71,7 @@ test('showcase property panels fit without scrolling at regular viewport heights
 		const carousel = page.locator('.carousel-drag-section').first();
 		for (const [width, height] of [[840, 900], [1200, 900], [1600, 900], [1920, 1080], [2456, 1080]]) {
 			await page.setViewportSize({ width, height });
+			await showCarousel(page);
 			const buttons = carousel.locator('.controls button');
 			for (let index = 0; index < await buttons.count(); index++) {
 				await buttons.nth(index).click();

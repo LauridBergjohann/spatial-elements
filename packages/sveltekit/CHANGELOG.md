@@ -1,5 +1,16 @@
 # @spatial-elements/sveltekit
 
+## 1.0.0-beta.21
+
+### Minor Changes
+
+- Add SpatialHeroSection with responsive opening heights, a persistent title, model navigation and optional ground-projected panoramic environments.
+
+### Patch Changes
+
+- Updated dependencies
+  - @spatial-elements/core@1.0.0-beta.21
+
 ## 1.0.0-beta.20
 
 ### Added

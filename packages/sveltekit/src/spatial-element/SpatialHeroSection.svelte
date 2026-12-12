@@ -1,0 +1,565 @@
+<script lang="ts">
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { tooltip } from '@page-sections/svelte';
+	import { getContext, onMount, type Snippet } from 'svelte';
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import {
+		subscribeStageScrollFrame,
+		STAGE_SCROLL_PRIORITY
+	} from '@spatial-elements/core/stage/scrollFrame';
+	import {
+		spatialHeroCompactHeight,
+		spatialHeroHeightCSS,
+		sampleSpatialHero,
+		type SpatialHeroSectionOptions
+	} from '@spatial-elements/core/spatial-element/spatialHero';
+	import { getSharedPanelBoxShadow } from '@spatial-elements/core/stage/panelShadow';
+	import { useSpatialTheme } from './brandContext.js';
+	import { useCatalogNavigation } from '../catalog/catalogNavigation.js';
+
+	const readTheme = useSpatialTheme();
+	const shadow = $derived(
+		getSharedPanelBoxShadow(
+			readTheme().dockedPanelTheme.shadowIntensity,
+			readTheme().dockedPanelTheme.shadowColor
+		)
+	);
+
+	interface Props extends SpatialHeroSectionOptions {
+		actions?: Snippet;
+		brand?: Snippet;
+	}
+	let {
+		section,
+		title,
+		eyebrow,
+		description,
+		height,
+		showBreadcrumbs = false,
+		environment,
+		elements,
+		camera,
+		portraitCamera,
+		compactCamera,
+		fallbackImage,
+		portraitFallbackImage,
+		overlayTone = 'dark',
+		scrollHeader = true,
+		scrollIndicatorLabel = 'Explore the examples',
+		actions,
+		brand
+	}: Props = $props();
+	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	const { prepare } = useCatalogNavigation();
+	function prepareModel(index: number) {
+		const { element, href } = elements[index];
+		if (!href || href === element.href) prepare(element);
+	}
+	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
+	let ready = $state(false),
+		progress = $state(0);
+	let hovered: HTMLAnchorElement | undefined;
+	function onHover(index?: number) {
+		hovered?.dispatchEvent(new PointerEvent('pointerleave'));
+		hovered =
+			index === undefined
+				? undefined
+				: (visual.querySelector<HTMLAnchorElement>(`[data-hero-link="${index}"]`) ?? undefined);
+		hovered?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+	}
+	let contentTop = 0,
+		start = 0,
+		width = 0,
+		fullHeight = 0,
+		reducedMotion = false;
+	const compactHeight = $derived(
+		spatialHeroCompactHeight(typeof scrollHeader === 'object' ? scrollHeader.height : undefined)
+	);
+	const openHeight = $derived(spatialHeroHeightCSS(height, compactHeight));
+	const topLabel = $derived(
+		typeof scrollHeader === 'object'
+			? (scrollHeader.backToTopLabel ?? 'Back to top')
+			: 'Back to top'
+	);
+	const contentOpacity = $derived(Math.max(0, 1 - progress * 2.5));
+	const headingId = $props.id();
+	function activateTitle(event: MouseEvent) {
+		// The heading sits over the full-width control so native selection still works.
+		if (
+			progress >= 0.95 &&
+			event.target instanceof Element &&
+			event.target.closest('h1') &&
+			!window.getSelection()?.toString()
+		)
+			toTop();
+	}
+	function toTop() {
+		window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
+	}
+	function nextSection() {
+		window.scrollTo({
+			top: start + fullHeight - (scrollHeader ? compactHeight : 0),
+			behavior: reducedMotion ? 'instant' : 'smooth'
+		});
+	}
+	$effect(() => {
+		const page = placeholder.closest<HTMLElement>('.content-page');
+		if (!page || !scrollHeader) return;
+		// Native anchors and the virtual document both read the section's scroll margin.
+		const previous = page.style.getPropertyValue('--ps-scroll-offset');
+		page.style.setProperty('--ps-scroll-offset', `${compactHeight}px`);
+		return () => {
+			if (previous) page.style.setProperty('--ps-scroll-offset', previous);
+			else page.style.removeProperty('--ps-scroll-offset');
+		};
+	});
+	onMount(() => {
+		const host = placeholder.closest<HTMLElement>('.stage-dom-layer');
+		if (!host) return;
+		const origin = visual.parentNode!,
+			sibling = visual.nextSibling;
+		const stageElement = host.closest<HTMLElement>('.stage');
+		visual.addEventListener('click', activateTitle);
+		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let lastScroll = window.scrollY,
+			visualScroll = window.scrollY;
+		function update(force = false) {
+			const dy = lastScroll - start;
+			const sample = scrollHeader
+				? sampleSpatialHero(dy, fullHeight, compactHeight)
+				: { progress: 0, height: fullHeight };
+			const top = scrollHeader ? Math.max(0, -dy) : -dy;
+			const docked = sample.progress === 1;
+			if (docked && progress === 1 && !force) return;
+
+			// Once docked, keep the same heading outside the translated document.
+			// Two opposite transforms can round differently during compositing.
+			const parent = docked && stageElement ? stageElement : host!;
+			if (visual.parentElement !== parent) {
+				if (typeof parent.moveBefore === 'function') parent.moveBefore(visual, null);
+				else parent.append(visual);
+			}
+			progress = sample.progress;
+			contentTop = Math.max(0, top + sample.height);
+			const enhanced = !docked && stageElement?.classList.contains('stage-virtual-scroll-active');
+			visual.style.position = enhanced ? 'absolute' : 'fixed';
+			visual.style.transform = enhanced ? `translateY(${visualScroll}px)` : '';
+			visual.style.height = `${sample.height}px`;
+			visual.style.top = `${top}px`;
+			const titleY = Math.min(
+				160,
+				Math.max(Math.min(fullHeight * 0.38, showBreadcrumbs ? 136 : 106), fullHeight * 0.19)
+			);
+			visual.toggleAttribute('data-short', fullHeight < 460);
+			visual.style.setProperty('--hero-full-height', `${fullHeight}px`);
+			visual.style.setProperty(
+				'--hero-title-y',
+				docked ? '50%' : `${titleY * (1 - progress) + (compactHeight / 2) * progress}px`
+			);
+			visual.style.setProperty(
+				'--hero-font-size',
+				`${reducedMotion ? 28 : Math.min(64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - progress) + 24 * progress}px`
+			);
+			visual.style.setProperty('--hero-crop', `${-(fullHeight - sample.height) * 0.48}px`);
+			stage?.refreshHero?.();
+		}
+		function measure() {
+			width = host!.clientWidth;
+			const rect = placeholder.getBoundingClientRect();
+			const nav =
+				parseFloat(getComputedStyle(placeholder).getPropertyValue('--ps-nav-height')) || 0;
+			start = Math.max(0, rect.top - host!.getBoundingClientRect().top - nav);
+			fullHeight = rect.height + nav;
+			reducedMotion = query.matches;
+			update(true);
+		}
+		const resize = new ResizeObserver(measure);
+		resize.observe(placeholder);
+		resize.observe(host);
+		const mode = new MutationObserver(() => update(true));
+		if (stageElement) mode.observe(stageElement, { attributes: true, attributeFilter: ['class'] });
+		query.addEventListener('change', measure);
+		measure();
+		const stop = subscribeStageScrollFrame((frame) => {
+			lastScroll = frame.targetScrollY;
+			visualScroll = frame.scrollY;
+			update();
+		}, STAGE_SCROLL_PRIORITY.dock);
+		const release = stage?.registerHero?.({
+			canvas,
+			read: () => ({ environment, elements, camera, portraitCamera, compactCamera }),
+			frame: () => ({ width, height: fullHeight, contentTop, progress, reducedMotion }),
+			onReady: (value) => {
+				ready = value;
+			},
+			onHover
+		});
+		return () => {
+			stop();
+			visual.removeEventListener('click', activateTitle);
+			release?.();
+			resize.disconnect();
+			mode.disconnect();
+			query.removeEventListener('change', measure);
+			origin.insertBefore(visual, sibling);
+		};
+	});
+</script>
+
+<section
+	bind:this={placeholder}
+	id={section.id}
+	data-spatial-hero-placeholder
+	data-hero-breadcrumbs={showBreadcrumbs || undefined}
+	data-ps-section
+	aria-labelledby={headingId}
+	style:height={`calc(${openHeight} - var(--ps-nav-height, 0px))`}
+>
+	<div
+		bind:this={visual}
+		class="spatial-hero"
+		data-spatial-hero
+		data-stage-fixed-overlay={progress === 1 ? '' : undefined}
+		data-overlay-tone={overlayTone}
+		class:withTrail={showBreadcrumbs}
+		class:compact={progress >= 0.95}
+		data-catalog-transition-dom="exit"
+		data-progress={progress.toFixed(3)}
+		data-ready={ready}
+		style:--hero-open-height={openHeight}
+		style:--hero-progress={progress}
+		style:--spatial-docked-default-shadow={shadow}
+	>
+		<div class="scene" style:filter={`blur(${progress * 5}px)`}>
+			<picture class:loaded={ready}>
+				{#if portraitFallbackImage}<source
+						media="(orientation: portrait)"
+						srcset={portraitFallbackImage}
+					/>{/if}
+				<img src={fallbackImage} alt="" fetchpriority="high" />
+			</picture>
+			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
+			<nav
+				aria-label="Models in the scene"
+				class="model-links"
+				style:opacity={contentOpacity}
+				inert={contentOpacity === 0}
+			>
+				{#each elements as placement, index (placement.element.id)}
+					<a
+						href={placement.href ?? placement.element.href}
+						data-hero-link={index}
+						onpointerenter={() => prepareModel(index)}
+						onfocusin={(event) => {
+							if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus'))
+								prepareModel(index);
+						}}
+						use:tooltip={placement.element.title}
+						aria-label={`Explore ${placement.element.title}`}
+					>
+						{placement.label ?? placement.element.title}
+					</a>
+				{/each}
+			</nav>
+		</div>
+		<div class="shade"></div>
+		{#if progress >= 0.95}
+			<button type="button" class="top" aria-label={topLabel} onclick={toTop}></button>
+		{/if}
+		<div class="copy">
+			<h1 id={headingId}>{title ?? section.title}</h1>
+			<div class="support" style:opacity={contentOpacity} inert={contentOpacity === 0}>
+				{#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
+				{#if description}<p>{description}</p>{/if}
+				{#if actions}<div class="actions">{@render actions()}</div>{/if}
+			</div>
+		</div>
+		{#if brand}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
+				{@render brand()}
+			</div>{/if}
+		{#if scrollIndicatorLabel}<button
+				type="button"
+				class="scroll"
+				aria-label={scrollIndicatorLabel}
+				onclick={nextSection}
+				style:opacity={contentOpacity}
+				inert={contentOpacity === 0}
+			>
+				<ChevronDown size={24} aria-hidden="true" />
+			</button>{/if}
+	</div>
+</section>
+
+<style>
+	section {
+		grid-column: 1 / -1;
+		min-height: 0;
+	}
+	.spatial-hero {
+		position: absolute;
+		inset: 0 0 auto;
+		height: var(--hero-open-height, 100svh);
+		width: 100%;
+		overflow: clip;
+		z-index: 20;
+		--paper: var(--spatial-element-section-standard, light-dark(#fff, #202328));
+		--ink: var(--spatial-element-ink, light-dark(#16181c, #fff));
+		--light: light-dark(var(--paper), var(--ink));
+		--dark: light-dark(var(--ink), var(--paper));
+		--hero-shade: var(--dark);
+		--hero-text: var(--light);
+		color: var(--hero-text);
+		font-family: var(--ps-font-family, system-ui, sans-serif);
+		pointer-events: none;
+		isolation: isolate;
+		background: var(--hero-shade);
+	}
+	[data-overlay-tone='light'] {
+		--hero-shade: var(--light);
+		--hero-text: var(--dark);
+	}
+	[data-overlay-tone='auto'] {
+		--hero-shade: var(--paper);
+		--hero-text: var(--ink);
+	}
+	.spatial-hero.compact {
+		box-shadow: var(
+			--ps-panel-shadow,
+			var(--spatial-element-docked-panel-box-shadow, var(--spatial-docked-default-shadow))
+		);
+	}
+	.spatial-hero[data-progress='1.000'] .scene {
+		visibility: hidden;
+	}
+	.scene {
+		position: absolute;
+		inset: 0 0 auto;
+		height: var(--hero-full-height, var(--hero-open-height, 100svh));
+		transform: translateY(var(--hero-crop, 0px));
+	}
+	picture,
+	img,
+	canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	picture.loaded {
+		visibility: hidden;
+	}
+	canvas {
+		opacity: 0;
+		touch-action: pan-y;
+		pointer-events: auto;
+	}
+	canvas.loaded {
+		opacity: 1;
+	}
+	.shade {
+		position: absolute;
+		inset: 0;
+		background-color: color-mix(
+			in srgb,
+			var(--hero-shade) calc(var(--hero-progress) * 100%),
+			transparent
+		);
+	}
+	.shade::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: calc(1 - var(--hero-progress));
+		background-image: linear-gradient(
+			color-mix(in srgb, var(--hero-shade) 80%, transparent),
+			color-mix(in srgb, var(--hero-shade) 74%, transparent) 28%,
+			transparent 58%
+		);
+	}
+	.withTrail .shade::before {
+		background-image: linear-gradient(
+			color-mix(in srgb, var(--hero-shade) 80%, transparent),
+			color-mix(in srgb, var(--hero-shade) 65%, transparent) 20%,
+			transparent 42%
+		);
+	}
+	.withTrail .copy {
+		width: calc(100% - 44px);
+	}
+	.withTrail .model-links:has(a:focus-visible),
+	.withTrail[data-ready='false'] .model-links {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 4px;
+		position: absolute;
+		inset: auto 10px 64px;
+	}
+	.withTrail[data-ready='false'] .model-links a,
+	.withTrail .model-links a:focus-visible {
+		position: static;
+		width: auto;
+		height: auto;
+		padding: 6px 10px;
+		border-radius: 8px;
+		font-size: 13px;
+		color: var(--hero-text);
+		background: var(--hero-shade);
+	}
+	.copy h1,
+	.support p {
+		pointer-events: auto;
+		user-select: text;
+		-webkit-user-select: text;
+		cursor: text;
+		color: inherit;
+	}
+	.copy h1 {
+		width: fit-content;
+		max-width: 100%;
+		margin-inline: auto;
+	}
+	/* History restoration focuses the heading for assistive technology. */
+	.copy h1:focus {
+		outline: none;
+		box-shadow: none;
+	}
+	.compact h1 {
+		cursor: pointer;
+	}
+	.copy {
+		position: absolute;
+		top: var(--hero-title-y, 140px);
+		left: 50%;
+		width: calc(100% - 112px);
+		max-width: 1050px;
+		transform: translate(-50%, -50%);
+		text-align: center;
+	}
+	h1 {
+		margin: 0;
+		font-size: var(--hero-font-size, clamp(36px, 4.5vw, 64px));
+		line-height: 1.1;
+		font-weight: 650;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+		text-shadow: 0 1px 14px color-mix(in srgb, var(--hero-shade) 45%, transparent);
+	}
+	.support {
+		position: absolute;
+		top: 100%;
+		width: 100%;
+		padding-top: 20px;
+		font-size: clamp(14px, 1.35vw, 20px);
+		line-height: 1.5;
+	}
+	p {
+		margin: 0 auto;
+		max-width: 740px;
+		text-wrap: balance;
+	}
+	.eyebrow {
+		font-size: 12px;
+		letter-spacing: 0.15em;
+		margin-bottom: 8px;
+	}
+	.actions {
+		margin-top: 20px;
+		pointer-events: auto;
+	}
+	button {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		pointer-events: auto;
+		color: inherit;
+	}
+	.top {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.scroll {
+		position: absolute;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		width: 44px;
+		height: 44px;
+		color: var(--spatial-element-accent, currentColor);
+		bottom: max(18px, env(safe-area-inset-bottom));
+		left: calc(50% - 22px);
+	}
+	.scroll:hover {
+		background: color-mix(in srgb, currentColor 12%, transparent);
+	}
+	.brand {
+		position: absolute;
+		top: 20px;
+		left: 20px;
+		pointer-events: auto;
+	}
+	.model-links {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.model-links a {
+		position: absolute;
+		left: 50%;
+		top: 60%;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		color: transparent;
+	}
+	.model-links a:focus-visible {
+		outline: 3px solid var(--spatial-element-accent, #98deff);
+		outline-offset: 4px;
+		border-radius: 50%;
+	}
+	:global(.stage[data-catalog-direction='return']) .spatial-hero {
+		--catalog-content-opacity: var(--catalog-enter-opacity, 0);
+	}
+	button:focus-visible {
+		outline: 2px solid var(--spatial-element-accent, currentColor);
+		outline-offset: -3px;
+	}
+	@media (max-width: 600px) {
+		.copy {
+			width: calc(100% - 100px);
+		}
+		.support {
+			padding-top: 16px;
+		}
+	}
+	.spatial-hero:global([data-short]) .support {
+		display: none;
+	}
+	:global(.content-page:has([data-hero-breadcrumbs])) {
+		isolation: auto;
+	}
+	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs) {
+		margin-top: 6px;
+		position: absolute;
+		width: 100%;
+		z-index: 21;
+	}
+	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs nav) {
+		pointer-events: none;
+	}
+	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs a) {
+		pointer-events: auto;
+	}
+
+	:global(
+		.content-page:has([data-spatial-hero-placeholder]:not([data-hero-breadcrumbs]))
+			> .ps-page-frame
+			> .breadcrumbs
+	) {
+		display: none;
+	}
+</style>

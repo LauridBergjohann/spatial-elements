@@ -1,7 +1,12 @@
 <script lang="ts">
-	import { ContentPage, SpatialCardGridSection, Section } from '@spatial-elements/sveltekit';
-	import { HeadingSection } from '@page-sections/svelte';
+	import {
+		ContentPage,
+		SpatialCardGridSection,
+		SpatialHeroSection,
+		Section
+	} from '@spatial-elements/sveltekit';
 	import { brickItems, brickHdr } from '#lib/showcase/bricks.ts';
+	import { playgroundHero } from '#lib/showcase/playgroundHero.ts';
 </script>
 
 <ContentPage
@@ -11,14 +16,13 @@
 		breadcrumbs: [{ label: 'Showcase', href: '/showcase/' }, { label: 'Playground' }]
 	}}
 >
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Playground',
-			headingLevel: 1,
-			introduction:
-				'Small pieces. Big possibilities. Explore original brick builds, turn them around and discover how they come together.'
-		}}
+	<SpatialHeroSection
+		section={{ id: 'page-heading', title: 'Playground', headingLevel: 1 }}
+		description="Small pieces. Big possibilities. Explore original brick builds, turn them around and discover how they come together."
+		{...playgroundHero}
+		overlayTone="auto"
+		fallbackImage="/assets/playground/hero/desktop.webp"
+		portraitFallbackImage="/assets/playground/hero/portrait.webp"
 	/>
 	<SpatialCardGridSection
 		section={{

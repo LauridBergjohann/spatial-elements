@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared detail-sections release
+## Prepared spatial hero release
 
-Both public packages are prepared as `1.0.0-beta.20`. This release adds Feature, Assembly and Inspection sections, synchronized document/pose navigation, responsive panels, inspection contours and longer Assembly transitions for coarse scrolling. The website documents all three section types under `/docs/detail-pages/spatial-sections/` and demonstrates them across the showcase.
+Both public packages are prepared as `1.0.0-beta.21`. This release adds `SpatialHeroSection` with responsive opening heights, a persistent title, model navigation and optional ground projection. The website documents the section under `/docs/sections/hero/` and demonstrates it across the five showcase pages.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 

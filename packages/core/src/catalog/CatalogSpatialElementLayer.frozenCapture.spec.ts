@@ -46,6 +46,39 @@ function fixture() {
 	};
 }
 
+test('hero clips the live card band and restores the scissor for the moving model', () => {
+	const f = fixture();
+	try {
+		Object.assign(f.layer, { contentTop: 80, exitOpacity: 1 });
+		f.draw();
+		expect(f.renderer.setScissor).toHaveBeenCalledWith(0, 80, 1440, 820);
+		expect(f.renderer.setScissorTest).toHaveBeenLastCalledWith(false);
+		expect(f.captured).toHaveLength(1);
+		Object.assign(f.layer, { contentTop: 900 });
+		f.draw();
+		expect(f.captured).toHaveLength(1);
+	} finally { f.dispose(); }
+});
+
+test('a header also clips the scaled fade buffer without changing the next pass', () => {
+	const f = fixture();
+	try {
+		Object.assign(f.layer, { contentTop: 80 });
+		let target!: THREE.RenderTarget;
+		const render = vi.mocked(f.renderer.render);
+		render.mockImplementationOnce(() => {
+			target = f.renderer.getRenderTarget()!;
+			expect(target.scissorTest).toBe(true);
+			expect(target.scissor.y).toBe(Math.ceil(80 * target.height / 900));
+			expect(target.scissor.y + target.scissor.height).toBe(target.height);
+		});
+		f.draw();
+		expect(target.scissorTest).toBe(false);
+		expect(target.scissor.y).toBe(0);
+		expect(f.renderer.getScissorTest()).toBe(false);
+	} finally { f.dispose(); }
+});
+
 test('only a frozen source reuses the actor capture while every alpha remains a live composite', () => {
 	const f = fixture();
 	try {

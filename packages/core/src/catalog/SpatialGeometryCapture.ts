@@ -37,6 +37,25 @@ export function captureSpatialElementProjection(
 	};
 }
 
+/** A uniform screen-space framing change, relative to the projected model
+ * origin. The compositor uses CSS pixels, WebGPU uses normalized clip space. */
+export function approachFraming(from: THREE.Matrix4, to: THREE.Matrix4) {
+	const project = (matrix: THREE.Matrix4) => {
+		const m = matrix.elements;
+		const x = m[12] / m[15], y = m[13] / m[15];
+		// Local vertical magnification at the pivot, independent of orbit angle.
+		const size = Math.hypot(m[1] - y * m[3], m[5] - y * m[7], m[9] - y * m[11]) / m[15];
+		return { x, y, size };
+	};
+	const a = project(from), b = project(to);
+	const travel = 0.4;
+	const scale = THREE.MathUtils.clamp(1 + travel * (b.size / a.size - 1), 0.62, 1.65);
+	const dx = (b.x - a.x) * travel + a.x * (1 - scale);
+	const dy = (b.y - a.y) * travel + a.y * (1 - scale);
+	if (![dx, dy, scale].every(Number.isFinite)) return;
+	return { dx, dy, scale };
+}
+
 /** A renderer-owned element with copied projection and independently retained asset resources. */
 export class SpatialGeometryCapture {
 	getRenderTargets() {
@@ -93,6 +112,9 @@ export class SpatialGeometryCapture {
 		release(): boolean | void;
 	};
 
+	/** Matrices are snapshots, independent of the source scene's lifetime. */
+	get sourceProjection() { return this.source; }
+
 	setTarget(target: SpatialElementProjection, progress: number, refinement: number) {
 		this.target = target;
 		this.progress = progress;
@@ -100,9 +122,15 @@ export class SpatialGeometryCapture {
 	}
 
 	/** Rebase on the exact submitted projection, without a camera or model reset. */
-	freeze() {
+	freeze(framing?: { dx: number; dy: number; scale: number }) {
 		this.sourceEnvironmentIntensity = this.scene.environmentIntensity;
 		if (this.submitted) this.source = this.submitted;
+		if (framing) {
+			const { dx, dy, scale } = framing;
+			const matrix = new THREE.Matrix4().makeScale(scale, scale, 1).setPosition(dx, dy, 0);
+			this.source = { ...this.source, clip: matrix.multiply(this.source.clip) };
+			this.submitted = this.source;
+		}
 		this.target = undefined;
 		this.progress = 0;
 		this.initialHighWeight = this.highWeight;

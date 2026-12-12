@@ -54,6 +54,8 @@ export interface DetailSectionFrame {
 	readingBottom?: number;
 	/** The 3XL model pane is independent of document translation and hero parallax. */
 	fixedStage?: boolean;
+	/** A regular, full-width section covers the model at the reading line. */
+	modelCovered?: boolean;
 	/** On compact layouts the model belongs to its document slot above the panel. */
 	documentStage?: boolean;
 	callouts?: readonly SpatialSplitRegistration[];
@@ -75,6 +77,23 @@ export interface DetailSectionFrame {
 	modelArea?: HTMLElement;
 	modelFrame?: { left: number; top: number; width: number; height: number };
 }
+/** A docked summary can coexist with a visible product. Use the same section
+ * and reading window as the camera, including before its first rendered frame. */
+export function hasVisibleSplitModel(frame?: DetailSectionFrame) {
+	if (!frame) return false;
+	if (frame.fixedStage) return true;
+	if (frame.modelCovered) return false;
+	const section = frame.anchors.find(anchor => anchor.id === frame.activeId && anchor.id !== 'overview');
+	if (!section) return false;
+	if (!frame.documentStage) return true;
+	const rect = frame.modelFrame ?? section.modelFrame;
+	if (!rect) return false;
+	const top = frame.readingTop ?? 0;
+	const bottom = frame.readingBottom ?? top + frame.readingHeight;
+	const centre = rect.top + rect.height / 2;
+	return rect.height > 0 && centre >= top && centre <= bottom;
+}
+
 export const SPATIAL_SPLIT_CONTEXT = Symbol('spatial-split-section');
 export interface SpatialSplitContext {
 	register(read: () => SpatialSplitRegistration): () => void;

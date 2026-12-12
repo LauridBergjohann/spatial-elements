@@ -40,7 +40,7 @@ function inlineStyle(changed: (property: string) => void = () => {}) {
 }
 
 describe('catalog transition eligibility and identity', () => {
-	function captureEligibility(options: { reverse?: boolean; omitEyebrow?: boolean; hiddenEyebrow?: boolean; clippedSummary?: boolean; hiddenGeometry?: boolean }) {
+	function captureEligibility(options: { reverse?: boolean; dockedSummary?: boolean; splitVisible?: boolean; omitEyebrow?: boolean; hiddenEyebrow?: boolean; clippedSummary?: boolean; hiddenGeometry?: boolean }) {
 		vi.stubGlobal('innerWidth', 430);
 		vi.stubGlobal('innerHeight', 820);
 		vi.stubGlobal('document', { activeElement: null });
@@ -57,14 +57,14 @@ describe('catalog transition eligibility and identity', () => {
 		const endpoints = {
 			navigation,
 			getContentSlot: () => 'catalog.card', getPreferredContentSlot: () => 'catalog.card',
-			getComposition: () => 'hero',
+			getComposition: () => options.dockedSummary ? 'dock' : 'hero',
 			resolve: ({ role }: { role: string }) => role === 'geometry' ? (options.hiddenGeometry ? undefined : geometry)
 				: role === 'title' ? title : role === 'eyebrow' ? (options.omitEyebrow ? undefined : eyebrow)
 					: role === 'summary-surface' || role === 'container' ? surface : undefined
 		};
 		const captureGeometry = vi.fn(() => false);
 		const transition = new CatalogTransition({} as HTMLElement, endpoints as unknown as ConstructorParameters<typeof CatalogTransition>[1],
-			{ captureGeometry } as unknown as ConstructorParameters<typeof CatalogTransition>[2]);
+			{ captureGeometry, splitModelVisible: () => options.splitVisible } as unknown as ConstructorParameters<typeof CatalogTransition>[2]);
 		const list = url('/demo/categories/list'), detail = url('/demo/elements/column');
 		transition.capture(options.reverse ? detail : list, options.reverse ? list : detail, options.reverse ? 'popstate' : 'link');
 		return captureGeometry;
@@ -75,6 +75,14 @@ describe('catalog transition eligibility and identity', () => {
 	});
 	it('allows an optional eyebrow hidden by responsive CSS without losing the model transition', () => {
 		expect(captureEligibility({ hiddenEyebrow: true })).toHaveBeenCalledWith({ brandId: 'demo', spatialElementId: 'column', slot: 'catalog.card', role: 'geometry' });
+	});
+
+	it('decides geometry independently from the docked summary', () => {
+		for (const splitVisible of [true, false]) {
+			expect(captureEligibility({ reverse: true, dockedSummary: true, splitVisible })).toHaveBeenCalledWith({
+				brandId: 'demo', spatialElementId: 'column', slot: splitVisible ? 'detail.hero' : 'detail.dock', role: 'geometry'
+			});
+		}
 	});
 
 	it('keeps the return geometry when the summary crosses the mobile fold', () => {
