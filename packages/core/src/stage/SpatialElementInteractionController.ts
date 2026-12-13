@@ -208,7 +208,34 @@ export class SpatialElementInteractionController {
 	private readonly zoomAnchorNormal = new THREE.Vector3();
 	private readonly zoomAnchorIntersection = new THREE.Vector3();
 	private readonly zoomAnchorShift = new THREE.Vector3();
-	private readonly _controlsChange = () => this.requestRender();
+	private advancingOrbit = false;
+	private readonly beforeOrbit = new THREE.Vector3();
+	private readonly beforeTarget = new THREE.Vector3();
+	private readonly beforeRotation = new THREE.Quaternion();
+	private readonly _controlsChange = () => {
+		if (!this.advancingOrbit) this.requestRender();
+	};
+
+	/** Spherical reconstruction can exceed maxDistance by one ULP. OrbitControls
+	 * then reports a zoom on every update even at an identical pose. The frame
+	 * already in progress owns its change event and schedules any real damping. */
+	private advanceOrbit() {
+		const controls = this._controls;
+		if (!controls) return false;
+		const camera = this.camera;
+		this.beforeOrbit.copy(camera.position);
+		this.beforeTarget.copy(controls.target);
+		this.beforeRotation.copy(camera.quaternion);
+		this.advancingOrbit = true;
+		try {
+			if (!controls.update()) return false;
+			return this.beforeOrbit.distanceToSquared(camera.position) > 1e-22 ||
+				this.beforeTarget.distanceToSquared(controls.target) > 1e-22 ||
+				1 - Math.abs(this.beforeRotation.dot(camera.quaternion)) > 1e-14;
+		} finally {
+			this.advancingOrbit = false;
+		}
+	}
 	private readonly _pointer = { x: 0, y: 0, active: false };
 	private readonly _modelPickTargets: Mesh[] = [];
 	private readonly _modelHits: THREE.Intersection[] = [];
@@ -1400,7 +1427,7 @@ export class SpatialElementInteractionController {
 	advance(now: number, delta: number) {
 		this._spaceMouse?.updateFrame(now);
 		if (!this.canInteract) return { controls: false, wheel: false };
-		const controls = !this._spaceMouseMoving && Boolean(this._controls?.update());
+		const controls = !this._spaceMouseMoving && this.advanceOrbit();
 		const inertia = !this._spaceMouseMoving && this.touchInertia.advance(delta);
 		if (inertia && this._controls) {
 			this.rotateTouch(this.touchInertia.rotation.x, this.touchInertia.rotation.y);

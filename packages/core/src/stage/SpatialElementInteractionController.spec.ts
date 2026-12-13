@@ -119,12 +119,12 @@ test('boolean picking stops after the first exact hit and retains miss behavior'
 });
 
 vi.mock('three/addons/controls/OrbitControls.js', () => ({
- OrbitControls: class {
+ OrbitControls: class extends THREE.EventDispatcher {
   target = new THREE.Vector3(); minDistance = 1; maxDistance = 10;
   zoomSpeed = 1; rotateSpeed = 1; panSpeed = 1; enableZoom = true; enablePan = true;
   touches = { ONE: 0, TWO: 2 };
   update = vi.fn(() => false); dispose = vi.fn();
-  addEventListener() {} removeEventListener() {} saveState() {}
+  saveState() {}
  }
 }));
 function fixture() {
@@ -157,6 +157,23 @@ function fixture() {
 		}
 	};
 }
+
+test('a rounded orbit clamp returns to idle while external changes still invalidate', () => {
+	const { owner, ports, camera } = fixture();
+	const controls = owner.controls!;
+	const update = vi.spyOn(controls, 'update').mockImplementation(() => {
+		controls.dispatchEvent({ type: 'change' });
+		return true;
+	});
+	vi.mocked(ports.requestRender).mockClear();
+	expect(owner.advance(0, 0.016).controls).toBe(false);
+	expect(ports.requestRender).not.toHaveBeenCalled();
+	update.mockImplementation(() => { camera.position.x += 0.1; return true; });
+	expect(owner.advance(16, 0.016).controls).toBe(true);
+	controls.dispatchEvent({ type: 'change' });
+	expect(ports.requestRender).toHaveBeenCalledOnce();
+	owner.dispose();
+});
 
 test('fullscreen background input bypasses picking, disables hover and retains SpaceMouse', () => {
 	const { owner, ports, camera } = fixture();

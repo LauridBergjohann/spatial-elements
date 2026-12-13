@@ -108,3 +108,68 @@ it('keeps the active geometry and restores camera layers on a live return from b
 		vi.unstubAllGlobals();
 	}
 });
+
+it('reuses both shadow maps through repeated group dissolves and frees the extra map', async () => {
+	const world = acquireWorld(
+		{ lights: [{ position: [1, 1, 1], castShadow: true }] },
+		{} as never,
+		{} as never
+	);
+	const detail = new DetailEnvironment(
+		world,
+		{},
+		'test',
+		{},
+		new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1)),
+		() => {}
+	);
+	await detail.loaded;
+	const model = new THREE.Group(),
+		camera = new THREE.PerspectiveCamera();
+	const submitted = new Set<THREE.DirectionalLight>();
+	const renderer = {
+		shadowMap: { enabled: false },
+		toneMappingExposure: 2,
+		render: (scene: THREE.Scene) => {
+			const lights = scene.children.filter(
+				(node): node is THREE.DirectionalLight =>
+					node instanceof THREE.DirectionalLight && node.visible
+			);
+			expect(lights).toHaveLength(1);
+			const light = lights[0];
+			submitted.add(light);
+			light.shadow.needsUpdate = false;
+		}
+	} as unknown as THREE.WebGPURenderer;
+	try {
+		vi.stubGlobal('innerWidth', 800);
+		vi.stubGlobal('innerHeight', 600);
+		for (const siblings of [true, false, true, false, true, false]) {
+			camera.position.z += 0.1;
+			detail.draw(
+				renderer,
+				model,
+				camera,
+				true,
+				String(siblings),
+				new THREE.Vector3(),
+				0,
+				() => {},
+				{
+					placed: new THREE.Matrix4(),
+					siblings,
+					shift: new THREE.Vector3(),
+					visibility: { support: 1, background: 1, validity: 1 }
+				}
+			);
+		}
+		expect(detail.stats.shadows).toBe(2);
+		expect(submitted.size).toBe(2);
+		const disposals = [...submitted].map((light) => vi.spyOn(light.shadow, 'dispose'));
+		detail.dispose();
+		for (const dispose of disposals) expect(dispose).toHaveBeenCalledOnce();
+	} finally {
+		detail.dispose();
+		vi.unstubAllGlobals();
+	}
+});

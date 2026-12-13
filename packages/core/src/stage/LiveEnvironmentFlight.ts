@@ -121,7 +121,7 @@ export class LiveEnvironmentFlight {
 	// Three caches render lists and node bindings per camera. Keep one GPU
 	// camera even when the predicted endpoint is corrected by real layout.
 	private readonly camera = new THREE.PerspectiveCamera();
-	private lastSiblings = false;
+
 	private canvas = document.createElement('canvas');
 	private output = new THREE.CanvasTarget(this.canvas);
 	private blend?: EnvironmentBlend;
@@ -211,7 +211,7 @@ export class LiveEnvironmentFlight {
 		const eye = this.camera.copy(sample.eye);
 		eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
 		eye.updateMatrixWorld(true);
-		const relocating = pa.elements.some((value, i) => Math.abs(pb.elements[i] - value) > 1e-6);
+		const relocating = pa.elements.some((value, i) => Math.abs(pb.elements[i] - value) > 1e-5);
 		const global = this.lead + (1 - this.lead) * t;
 		const amount = this.forward ? global : 1 - global;
 		const mix = THREE.MathUtils.smoothstep(amount, 0.06, 0.48);
@@ -245,7 +245,6 @@ export class LiveEnvironmentFlight {
 			.sub(new THREE.Vector3().setFromMatrixPosition(canonical));
 		const model = this.capture.model;
 		const draw = (siblings: boolean) => {
-			this.lastSiblings = siblings;
 			const objects = siblings ? this.source.siblings : [];
 			const parents = objects.map((o) => o.parent);
 			try {
@@ -292,12 +291,10 @@ export class LiveEnvironmentFlight {
 				// Two complete opaque endpoints only while dissolving siblings. Both use
 				// the exact same moving eye. Glass, contacts and shadow maps fade together.
 				if (mix > 0 && mix < 1 && this.source.siblings.length) {
-					// Keep the last caster set for the first draw, only one new shadow pass.
-					const first = this.lastSiblings;
-					draw(first);
+					draw(false);
 					this.blend ??= new EnvironmentBlend(true);
-					this.blend.composite(renderer, () => draw(!first), first ? mix : 1 - mix);
-				} else draw(mix === 0);
+					this.blend.composite(renderer, () => draw(true), 1 - mix);
+				} else draw(mix === 0 && this.source.siblings.length > 0);
 			});
 		} finally {
 			renderer.autoClear = autoClear;

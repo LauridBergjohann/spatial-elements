@@ -80,6 +80,27 @@ export class DetailEnvironment {
 		this.mode = mode;
 	}
 	private lastCaster = '';
+	private groupCaster = '';
+	private groupLights?: THREE.DirectionalLight[];
+	private groupEye?: THREE.PerspectiveCamera;
+
+	/** Each stable caster set needs only one shadow image during a dissolve.
+	 * Scope the second rig to this flight and share all meshes and materials. */
+	private lightsFor(group: boolean) {
+		const world = this.lease.value;
+		if (!group) return world.lights;
+		if (!this.groupLights) {
+			this.groupEye = new THREE.PerspectiveCamera();
+			this.groupLights = world.lights.map((light) => {
+				const copy = light.clone();
+				copy.shadow.needsUpdate = true;
+				this.owned.push(copy.shadow);
+				this.scene.add(copy);
+				return copy;
+			});
+		}
+		return this.groupLights;
+	}
 	private dead = false;
 	ready = false;
 	failed = false;
@@ -209,12 +230,18 @@ export class DetailEnvironment {
 		}
 		model.updateWorldMatrix(true, false);
 		camera.updateMatrixWorld();
-		const eye = flight ? camera : worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const group = flight?.siblings === true;
+		const lights = this.lightsFor(group);
+		const eye = group
+			? this.groupEye!.copy(camera)
+			: flight
+				? camera
+				: worldCamera(camera, model.matrixWorld, placed, this.eye);
 		const focusPoint = focus
 			.clone()
 			.applyMatrix4(model.matrixWorld.clone().invert())
 			.applyMatrix4(placed);
-		const previous = this.visibility;
+
 		this.visibility =
 			flight?.visibility ??
 			environmentVisibility(
@@ -236,12 +263,19 @@ export class DetailEnvironment {
 		const enabled = renderer.shadowMap.enabled,
 			type = renderer.shadowMap.type,
 			exposure = renderer.toneMappingExposure;
-		const caster = visible ? `${model.id}/${step}/${model.children.length}` : 'hidden';
+		const caster = visible
+			? `${model.id}/${step}/${model.children.length}/${support > 0}`
+			: 'hidden';
+		const changed = caster !== (group ? this.groupCaster : this.lastCaster);
 		try {
+			if (this.groupLights) {
+				for (const light of world.lights) light.visible = !group;
+				for (const light of this.groupLights) light.visible = group;
+			}
 			for (const [object, owner] of world.accessories)
 				object.visible = !!flight?.siblings || owner === this.id;
 			if (visible) {
-				if (this.lastCaster !== caster)
+				if (changed)
 					model.traverse((node) => {
 						if (isMesh(node)) node.castShadow = node.receiveShadow = true;
 					});
@@ -251,14 +285,15 @@ export class DetailEnvironment {
 				model.matrixWorldNeedsUpdate = true;
 			}
 			if (this.contact) this.contact.visible = visible;
-			if (caster !== this.lastCaster || (support === 0) !== (previous.support === 0)) {
-				this.lastCaster = caster;
-				world.invalidateShadows();
+			if (changed) {
+				if (group) this.groupCaster = caster;
+				else this.lastCaster = caster;
+				for (const light of lights) if (light.castShadow) light.shadow.needsUpdate = true;
 			}
 			renderer.shadowMap.enabled = true;
 			if (world.env.groundProjection) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
-			if (world.lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
+			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
 			const draw = () => {
 				renderer.render(this.scene, eye);
 				this.passes++;
@@ -289,6 +324,7 @@ export class DetailEnvironment {
 				}
 			}
 		} finally {
+			if (this.groupLights) for (const light of world.lights) light.visible = true;
 			for (const object of world.accessories.keys()) object.visible = true;
 			world.support.visible = true;
 			eye.layers.mask = layers;
