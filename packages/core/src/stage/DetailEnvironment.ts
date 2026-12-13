@@ -1,3 +1,5 @@
+import { EnvironmentBlend } from './EnvironmentBlend.js';
+import { environmentVisibility } from './environmentVisibility.js';
 import * as THREE from 'three/webgpu';
 import type {
 	SpatialPlacement,
@@ -71,12 +73,20 @@ export class DetailEnvironment {
 	private owned: { dispose(): void }[] = [];
 	private portrait?: boolean;
 	private placed = new THREE.Matrix4();
+	private blend?: EnvironmentBlend;
+	private visibility = { support: 1, background: 1, validity: 1 };
 	private lastCaster = '';
 	private dead = false;
 	ready = false;
 	failed = false;
 	get stats() {
-		return { ready: this.ready, passes: this.passes, shadows: this.shadows };
+		return {
+			...this.visibility,
+			eye: this.eye.position.toArray(),
+			ready: this.ready,
+			passes: this.passes,
+			shadows: this.shadows
+		};
 	}
 	passes = 0;
 	shadows = 0;
@@ -100,7 +110,10 @@ export class DetailEnvironment {
 						bounds,
 						this.owned
 					);
-				if (this.contact) this.scene.add(this.contact);
+				if (this.contact) {
+					this.contact.traverse((node) => node.layers.enable(30));
+					this.scene.add(this.contact);
+				}
 				this.ready = true;
 				changed();
 			},
@@ -119,6 +132,7 @@ export class DetailEnvironment {
 		this.dead = true;
 		this.ready = false;
 		this.owned.splice(0).forEach((item) => item.dispose());
+		this.blend?.dispose();
 		this.scene.clear();
 		this.lease.release();
 	}
@@ -138,7 +152,10 @@ export class DetailEnvironment {
 		model: THREE.Object3D,
 		camera: THREE.PerspectiveCamera,
 		visible: boolean,
-		step: string
+		step: string,
+		focus: THREE.Vector3,
+		split: number,
+		cover: (opacity: number) => void
 	) {
 		const world = this.lease.value;
 		world.mount(this.scene);
@@ -154,6 +171,18 @@ export class DetailEnvironment {
 		model.updateWorldMatrix(true, false);
 		camera.updateMatrixWorld();
 		const eye = worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const focusPoint = focus
+			.clone()
+			.applyMatrix4(model.matrixWorld.clone().invert())
+			.applyMatrix4(placed);
+		const previous = this.visibility;
+		const { support, background } = (this.visibility = environmentVisibility(
+			world.env,
+			this.options,
+			eye.position,
+			focusPoint,
+			split
+		));
 		const parent = model.parent,
 			auto = model.matrixAutoUpdate,
 			original = model.matrix.clone();
@@ -173,7 +202,7 @@ export class DetailEnvironment {
 				model.matrixWorldNeedsUpdate = true;
 			}
 			if (this.contact) this.contact.visible = visible;
-			if (caster !== this.lastCaster) {
+			if (caster !== this.lastCaster || (support === 0) !== (previous.support === 0)) {
 				this.lastCaster = caster;
 				world.invalidateShadows();
 			}
@@ -181,9 +210,39 @@ export class DetailEnvironment {
 			if (world.env.groundProjection) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (world.lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
-			renderer.render(this.scene, eye);
-			this.passes++;
+			const draw = () => {
+				renderer.render(this.scene, eye);
+				this.passes++;
+			};
+			if (support === 1) {
+				draw();
+			} else {
+				world.support.visible = support > 0;
+				if (this.contact) this.contact.visible = visible && support > 0;
+				// The shadow camera still sees the model while this pass draws only
+				// the support. All layers share a single depth buffer until composited.
+				if (background > 0) {
+					eye.layers.set(30);
+					draw();
+					eye.layers.mask = camera.layers.mask;
+					if (support > 0 && background > support && this.scene.background) {
+						this.blend ??= new EnvironmentBlend();
+						this.blend.render(renderer, this.scene, eye, (background - support) / background);
+					}
+				}
+				if (background < 1 || (!this.scene.background && !world.env.groundProjection))
+					cover(1 - background);
+				if (visible) {
+					renderer.clearDepth();
+					world.support.visible = false;
+					if (this.contact) this.contact.visible = false;
+					this.scene.background = null;
+					draw();
+				}
+			}
 		} finally {
+			world.support.visible = true;
+			eye.layers.mask = camera.layers.mask;
 			if (visible) {
 				this.scene.remove(model);
 				parent?.add(model);

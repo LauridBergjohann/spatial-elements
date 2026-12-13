@@ -222,7 +222,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	}
 };
 export function detailEnvironment(id: string, segment: string): SpatialDetailEnvironment {
-	if (id !== 'brick-police-maxi' && id !== 'zyklop-speed') return {};
+	if (!['brick-police-maxi', 'zyklop-speed', 'item-shelving'].includes(id)) return {};
 	return {
 		environment: segment === 'playground' ? playgroundEnvironment : environments[segment],
 		environmentOptions: {

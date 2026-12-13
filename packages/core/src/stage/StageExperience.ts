@@ -34,6 +34,7 @@ import { EnvironmentCache, type PreparedEnvironment } from '../catalog/Environme
 import { CatalogPreparation, type PreparedHigh } from '../catalog/CatalogPreparation.js';
 import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
+import { splitAmount } from './environmentVisibility.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
 import { acquireWorld } from './SpatialEnvironmentWorld.js';
 import * as THREE from 'three/webgpu';
@@ -913,7 +914,9 @@ export class StageExperience {
 					this.model,
 					this.camera,
 					visible,
-					`${this.refinementState}/${this.completeSequenceEndpoint ? 'all' : this.modelSequence.state?.step}`
+					`${this.refinementState}/${this.completeSequenceEndpoint ? 'all' : this.modelSequence.state?.step}`,
+					this.controls?.target ?? this.initialControlsTarget,
+					splitAmount(this.readDetailSections?.()), cover
 				);
 				if (!visible) cover(1 - this.catalogBackgroundReveal.value);
 				return true;

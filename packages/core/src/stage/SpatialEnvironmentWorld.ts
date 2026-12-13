@@ -150,6 +150,13 @@ export class SpatialEnvironmentWorld {
 	mount(scene: THREE.Scene) {
 		if (this.support.parent !== scene) {
 			scene.add(this.support, ...this.lights);
+			// Layer 30 isolates the support pass during a fade. Keep the product
+			// on layer 0 for the shared directional shadow map.
+			this.support.traverse((node) => node.layers.enable(30));
+			for (const light of this.lights) {
+				light.layers.enable(30);
+				light.shadow.camera.layers.enable(30);
+			}
 			this.invalidateShadows();
 		}
 		scene.environment = this.scene.environment;
