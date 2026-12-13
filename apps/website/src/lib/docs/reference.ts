@@ -226,7 +226,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Visibility policies are independent of environment lighting.',
 		declaration:
-			"interface SpatialEnvironmentOptions {\n\t/** Product pose in the authored world, before detail normalization. */\n\tplacement?: SpatialPlacement;\n\t/** Hide supports near grazing angles by default. */\n\tsurfaceVisibility?: 'auto' | 'always' | 'hidden';\n\t/** Appearance from the first split section onwards. Defaults to keep. */\n\tsplitSections?: 'keep' | 'background' | 'isolate';\n}",
+			"interface SpatialEnvironmentOptions {\n\t/** Product pose in the authored world, before detail normalization. */\n\tplacement?: SpatialPlacement;\n\t/** Hide supports near grazing angles by default. */\n\tsurfaceVisibility?: 'auto' | 'always' | 'hidden';\n\t/** Fade the visible room with the support at low viewing angles, keeping product lighting. */\n\tfadeBackgroundWithSurface?: boolean;\n\t/** Appearance from the first split section onwards. Defaults to keep. */\n\tsplitSections?: 'keep' | 'background' | 'isolate';\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -244,6 +244,14 @@ export const reference: ReferenceEntry[] = [
 						type: "'auto' | 'always' | 'hidden'",
 						optional: true,
 						description: 'Hide supports near grazing angles by default.'
+					},
+					{
+						name: 'fadeBackgroundWithSurface',
+						id: 'spatial-environment-options-fade-background-with-surface',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Fade the visible room with the support at low viewing angles, keeping product lighting.'
 					},
 					{
 						name: 'splitSections',
@@ -806,7 +814,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialGroundProjection {\n\t/** Lens height above Y = 0, in scene units. */\n\tcaptureHeight: number;\n\t/** Radius of the projected environment in the same units. */\n\tradius: number;\n\t/** Cube face resolution. Defaults to 512. */\n\tresolution?: 512 | 1024;\n}',
+			'interface SpatialGroundProjection {\n\t/** Lens height above Y = 0, in scene units. */\n\tcaptureHeight: number;\n\t/** Radius of the projected environment in the same units. */\n\tradius: number;\n\t/** Optional distance from the capture origin to upright walls. In scene units. */\n\twallRadius?: number;\n\t/** Cube face resolution. Defaults to 512. */\n\tresolution?: 512 | 1024;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -824,6 +832,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: false,
 						description: 'Radius of the projected environment in the same units.'
+					},
+					{
+						name: 'wallRadius',
+						id: 'spatial-ground-projection-wall-radius',
+						type: 'number',
+						optional: true,
+						description:
+							'Optional distance from the capture origin to upright walls. In scene units.'
 					},
 					{
 						name: 'resolution',

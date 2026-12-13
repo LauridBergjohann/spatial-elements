@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { Texture, TextureLoader } from 'three/webgpu';
+import { Texture, TextureLoader, CubeTexture, Mesh } from 'three/webgpu';
 import { acquireWorld } from './SpatialEnvironmentWorld.js';
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
 import type { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
@@ -24,6 +24,52 @@ it('shares a serialized world across owners and frees its maps only on last rele
 	} finally {
 		loader.mockRestore();
 	}
+});
+it('skips hidden supports on direct visits and reuses an existing full world during flight', async () => {
+	const env = { surface: { size: [1, 1] as const, texture: 'tray.webp' } };
+	const assets = {} as SpatialElementAssetManager,
+		cache = {} as EnvironmentCache;
+	const loader = vi.spyOn(TextureLoader.prototype, 'loadAsync').mockResolvedValue(new Texture());
+	try {
+		const direct = acquireWorld(env, assets, cache, 'model', true);
+		await direct.value.loaded;
+		expect(loader).not.toHaveBeenCalled();
+		const full = acquireWorld(env, assets, cache);
+		await full.value.loaded;
+		const viaHero = acquireWorld(env, assets, cache, 'model', true);
+		expect(viaHero.value).toBe(full.value);
+		expect(loader).toHaveBeenCalledOnce();
+		direct.release();
+		viaHero.release();
+		full.release();
+	} finally {
+		loader.mockRestore();
+	}
+});
+it('projects upright walls from the same cubemap and disposes the shell with the world', async () => {
+	const release = vi.fn();
+	const cache = {
+		acquireCube: () => ({ ready: Promise.resolve({ texture: new CubeTexture() }), release })
+	} as unknown as EnvironmentCache;
+	const world = acquireWorld(
+		{
+			background: 'room.webp',
+			groundProjection: { captureHeight: 1.5, radius: 25, wallRadius: 6 }
+		},
+		{} as SpatialElementAssetManager,
+		cache
+	);
+	await world.value.loaded;
+	const shell = world.value.support.children.find(
+		(node) => node instanceof Mesh && node.geometry.type === 'CylinderGeometry'
+	) as Mesh;
+	shell.geometry.computeBoundingBox();
+	expect(shell.geometry.boundingBox!.min.y).toBe(0);
+	expect(shell.geometry.boundingBox!.max.x).toBeCloseTo(6);
+	const dispose = vi.spyOn(shell.geometry, 'dispose');
+	world.release();
+	expect(dispose).toHaveBeenCalledOnce();
+	expect(release).toHaveBeenCalledOnce();
 });
 it('disposes late textures after an interrupted load', async () => {
 	const map = new Texture(),

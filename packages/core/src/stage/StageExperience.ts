@@ -2822,7 +2822,13 @@ export class StageExperience {
 		if (detail?.environment) {
 			const bounds = profile.lodPair?.bounds;
 			this.detailWorld = new DetailEnvironment(
-				acquireWorld({ ...detail.environment, hdr: profile.hdr }, this.assets, this.environments, profile.spatialElementId),
+				acquireWorld(
+					{ ...detail.environment, hdr: profile.hdr },
+					this.assets,
+					this.environments,
+					profile.spatialElementId,
+					detail.environmentOptions?.surfaceVisibility === 'hidden'
+				),
 				detail.environmentOptions ?? {},
 				profile.spatialElementId,
 				profile.model,
@@ -2847,7 +2853,9 @@ export class StageExperience {
 			? acquireWorld(
 					{ ...stage.environment, hdr: stage.environment.hdr ?? stage.hdr },
 					this.assets,
-					this.environments, stage.spatialElementId
+					this.environments,
+					stage.spatialElementId,
+					stage.environmentOptions?.surfaceVisibility === 'hidden'
 				)
 			: undefined;
 		void this.prefetchedWorld?.value.loaded.catch(() => {

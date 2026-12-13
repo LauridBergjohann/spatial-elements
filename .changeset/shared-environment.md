@@ -4,3 +4,5 @@
 ---
 
 Share SpatialHero environments and authored product placements with detail pages through the optional environment and environmentOptions fields.
+
+Use `groundProjection.wallRadius` to project indoor panoramas onto upright walls and `environmentOptions.fadeBackgroundWithSurface` to fade a room with its tabletop at low viewing angles.

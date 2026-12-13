@@ -87,7 +87,13 @@ it('keeps the active geometry and restores camera layers on a live return from b
 		shadowMap: { enabled: false },
 		toneMappingExposure: 2,
 		clearDepth: () => {},
-		render: () => masks.push(camera.layers.mask)
+		render: () => {
+			masks.push(camera.layers.mask);
+			if (camera.layers.mask === 1) {
+				expect(world.value.support.visible).toBe(false);
+				expect(model.parent).toBe(detail.scene);
+			}
+		}
 	} as unknown as THREE.WebGPURenderer;
 	try {
 		vi.stubGlobal('innerWidth', 800);
@@ -97,6 +103,16 @@ it('keeps the active geometry and restores camera layers on a live return from b
 			siblings: false,
 			shift: new THREE.Vector3(),
 			visibility: { support: 0, background: 1, validity: 1 }
+		});
+		// With the support gone, the room and product share one pass.
+		expect(masks).toEqual([1]);
+		expect(world.value.support.visible).toBe(true);
+		masks.length = 0;
+		detail.draw(renderer, model, camera, true, 'one', new THREE.Vector3(), 0, () => {}, {
+			placed: new THREE.Matrix4(),
+			siblings: false,
+			shift: new THREE.Vector3(),
+			visibility: { support: 0.5, background: 0.5, validity: 1 }
 		});
 		expect(masks).toEqual([1 << 30, 1]);
 		expect(camera.layers.mask).toBe(1);

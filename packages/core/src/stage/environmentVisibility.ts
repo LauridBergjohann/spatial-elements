@@ -52,13 +52,20 @@ export function environmentVisibility(
 			(1 - smooth(lateral / h, 5.4, 7)) *
 			smooth(distance / h, 0.08, 0.28) *
 			(1 - smooth(Math.abs(elevation), 0.8, 0.98));
+		// Stop the wall pass before the free camera crosses the room boundary.
+		const inside = ground.wallRadius
+			? (1 - smooth(lateral / ground.wallRadius, 0.73, 0.98)) *
+				(1 - smooth(height / ground.radius, 0.75, 0.98))
+			: 1;
 		validity =
+			inside *
 			smooth(height / h, 0.055, 0.31) *
 			(1 - smooth(height / h, 2.1, 3.8)) *
 			(1 - smooth(lateral / h, 3.5, 5.4)) *
 			smooth(distance / h, 0.2, 0.6) *
 			(1 - smooth(Math.abs(elevation), 0.62, 0.92));
 	}
+	if (options.fadeBackgroundWithSurface && !ground) room *= surface;
 	const support = surface * story * validity;
 	return {
 		support,

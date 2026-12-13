@@ -19,6 +19,8 @@ export interface SpatialGroundProjection {
 	captureHeight: number;
 	/** Radius of the projected environment in the same units. */
 	radius: number;
+	/** Optional distance from the capture origin to upright walls. In scene units. */
+	wallRadius?: number;
 	/** Cube face resolution. Defaults to 512. */
 	resolution?: 512 | 1024;
 }
@@ -93,6 +95,8 @@ export interface SpatialEnvironmentOptions {
 	placement?: SpatialPlacement;
 	/** Hide supports near grazing angles by default. */
 	surfaceVisibility?: 'auto' | 'always' | 'hidden';
+	/** Fade the visible room with the support at low viewing angles, keeping product lighting. */
+	fadeBackgroundWithSurface?: boolean;
 	/** Appearance from the first split section onwards. Defaults to keep. */
 	splitSections?: 'keep' | 'background' | 'isolate';
 }

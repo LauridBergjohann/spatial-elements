@@ -284,7 +284,8 @@ export class DetailEnvironment {
 				model.matrix.copy(placed);
 				model.matrixWorldNeedsUpdate = true;
 			}
-			if (this.contact) this.contact.visible = visible;
+			world.support.visible = support > 0;
+			if (this.contact) this.contact.visible = visible && support > 0;
 			if (changed) {
 				if (group) this.groupCaster = caster;
 				else this.lastCaster = caster;
@@ -298,11 +299,9 @@ export class DetailEnvironment {
 				renderer.render(this.scene, eye);
 				this.passes++;
 			};
-			if (support === 1) {
+			if (support === 1 || (support === 0 && background === 1 && !world.groundRoom)) {
 				draw();
 			} else {
-				world.support.visible = support > 0;
-				if (this.contact) this.contact.visible = visible && support > 0;
 				// The shadow camera still sees the model while this pass draws only
 				// the support. All layers share a single depth buffer until composited.
 				if (background > 0) {

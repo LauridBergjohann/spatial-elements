@@ -229,11 +229,16 @@ export class LiveEnvironmentFlight {
 		// A return from underneath must cross the plane before the table can
 		// reappear. Let only the final hero pose override the grazing-angle rule.
 		const heroWeight = 1 - THREE.MathUtils.smoothstep(amount, 0, 0.2);
+		// An intentionally hidden tray belongs only to the hero. Let it dissolve
+		// across the move even before the first measured detail frame is ready.
+		const tray = detail.options.surfaceVisibility === 'hidden';
 		const visibility = {
-			support: Math.min(
-				1 + (this.detailVisibility.support - 1) * amount,
-				THREE.MathUtils.lerp(view.support, 1, heroWeight)
-			),
+			support: tray
+				? 1 - THREE.MathUtils.smoothstep(amount, 0.08, 0.86)
+				: Math.min(
+						1 + (this.detailVisibility.support - 1) * amount,
+						THREE.MathUtils.lerp(view.support, 1, heroWeight)
+					),
 			background: Math.min(
 				1 + (this.detailVisibility.background - 1) * amount,
 				THREE.MathUtils.lerp(view.background, 1, heroWeight)

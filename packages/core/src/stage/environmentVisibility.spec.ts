@@ -19,6 +19,32 @@ it('fades using signed distance to the authored slab and the final look directio
 	expect(at(0, { surfaceVisibility: 'always' }).support).toBe(1);
 	expect(at(2, { surfaceVisibility: 'hidden' }).support).toBe(0);
 });
+it('can fade the room in lockstep with the surface without changing the default or the studio', () => {
+	const follow = { fadeBackgroundWithSurface: true };
+	expect(at(0).background).toBe(1);
+	expect(at(0, follow).background).toBe(0);
+	expect(at(1.2, follow).background).toBe(at(1.2, follow).support);
+	expect(at(2, follow).background).toBe(1);
+	expect(at(0, { surfaceVisibility: 'hidden' })).toMatchObject({ support: 0, background: 1 });
+	expect(at(2, { ...follow, splitSections: 'isolate' }, 1).background).toBe(0);
+	expect(at(2, { ...follow, splitSections: 'background' }, 1).background).toBe(1);
+});
+it('leaves the projected interior before the camera reaches an authored wall', () => {
+	const view = (x: number) =>
+		environmentVisibility(
+			{ groundProjection: { captureHeight: 1.5, radius: 25, wallRadius: 6 } },
+			{},
+			new Vector3(x, 1.5, 0),
+			new Vector3(0, 1, -4),
+			0
+		);
+	expect(view(4).support).toBe(1);
+	expect(view(5).support).toBeGreaterThan(0);
+	expect(view(5).support).toBeLessThan(1);
+	expect(view(5.9)).toMatchObject({ support: 0, background: 1 });
+	expect(view(6).support).toBe(0);
+	expect(view(4).support).toBe(1);
+});
 it('keeps only the room in background mode, and never resurrects an isolated workbench', () => {
 	expect(at(2, { splitSections: 'background' }, 1)).toMatchObject({ support: 0, background: 1 });
 	expect(at(2, { splitSections: 'keep' }, 1).support).toBe(1);

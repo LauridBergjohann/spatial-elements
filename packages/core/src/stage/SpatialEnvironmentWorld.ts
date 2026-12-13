@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { getGroundProjectedNormal } from 'three/addons/tsl/utils/GroundedSkybox.js';
-import { cameraPosition, cubeTexture, float, mat3, positionWorld } from 'three/tsl';
+import { cameraPosition, cubeTexture, float, mat3, positionWorld, vec3 } from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type {
 	SpatialEnvironment,
@@ -104,11 +104,18 @@ export function acquireWorld(
 	env: SpatialEnvironment,
 	assets: SpatialElementAssetManager,
 	cache: EnvironmentCache,
-	spatialElementId?: string
+	spatialElementId?: string,
+	omitSupport = false
 ) {
 	let entries = worlds.get(cache);
 	if (!entries) worlds.set(cache, (entries = new Map()));
 	let key = signature(env);
+	// A hero lease already includes its tray. A direct, surface-free detail
+	// only needs the lighting and backdrop, even during speculative loading.
+	if (omitSupport && !env.groundProjection && !entries.has(key)) {
+		env = { ...env, surface: undefined, objects: undefined };
+		key = signature(env);
+	}
 	if (
 		spatialElementId &&
 		!entries.has(key) &&
@@ -225,15 +232,23 @@ export class SpatialEnvironmentWorld {
 				throw new Error(
 					'Ground projection needs a panorama and a positive capture height below the radius.'
 				);
+			if (
+				ground.wallRadius !== undefined &&
+				!(ground.wallRadius > 0 && ground.wallRadius <= ground.radius)
+			)
+				throw new Error('The wall radius must be positive and within the panorama radius.');
 			const lease = this.environments.acquireCube(url, ground.resolution);
 			this.releases.push(lease.release);
 			jobs.push(
 				lease.ready.then(({ texture }) => {
 					if (this.cancelled) return;
-					const normal = getGroundProjectedNormal(
-						float(ground.radius),
-						float(ground.captureHeight)
-					);
+					// A floor under an infinitely distant sky stretches nearby columns onto
+					// the ground. Project from the original lens onto a capped cylinder
+					// instead. The cap and wall share their UV direction at the seam.
+					const wall = ground.wallRadius;
+					const normal = wall
+						? positionWorld.sub(vec3(0, ground.captureHeight, 0)).normalize()
+						: getGroundProjectedNormal(float(ground.radius), float(ground.captureHeight));
 					const rotation = new THREE.Matrix3().setFromMatrix4(
 						new THREE.Matrix4().makeRotationY(-(env.rotation ?? 0))
 					);
@@ -250,7 +265,15 @@ export class SpatialEnvironmentWorld {
 						ground.radius * 2,
 						ground.radius * 2
 					);
-					const mesh = new THREE.Mesh(geometry, material);
+					const shell = wall
+						? new THREE.CylinderGeometry(wall, wall, ground.radius, 128).translate(
+								0,
+								ground.radius / 2,
+								0
+							)
+						: geometry;
+					if (shell !== geometry) this.owned.push(shell);
+					const mesh = new THREE.Mesh(shell, material);
 					mesh.renderOrder = -1;
 					this.support.add(mesh);
 					this.owned.push(geometry, material);
