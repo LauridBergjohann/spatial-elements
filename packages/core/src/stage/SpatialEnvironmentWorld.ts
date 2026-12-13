@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { getGroundProjectedNormal } from 'three/addons/tsl/utils/GroundedSkybox.js';
-import { cubeTexture, float, mat3 } from 'three/tsl';
+import { cameraPosition, cubeTexture, float, mat3, positionWorld } from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type {
 	SpatialEnvironment,
@@ -146,6 +146,7 @@ export class SpatialEnvironmentWorld {
 	refs = 0;
 	readonly scene = new THREE.Scene();
 	readonly support = new THREE.Group();
+	groundRoom?: THREE.Scene;
 	readonly lights: THREE.DirectionalLight[] = [];
 	readonly accessories = new Map<THREE.Object3D, string>();
 	readonly solids: THREE.Object3D[] = [];
@@ -188,6 +189,7 @@ export class SpatialEnvironmentWorld {
 		this.cancelled = true;
 		this.support.removeFromParent();
 		this.support.clear();
+		this.groundRoom?.clear();
 		this.lights.forEach((l) => l.removeFromParent());
 		this.instances.splice(0).forEach((i) => i.dispose());
 		this.releases.splice(0).forEach((r) => r());
@@ -252,6 +254,21 @@ export class SpatialEnvironmentWorld {
 					mesh.renderOrder = -1;
 					this.support.add(mesh);
 					this.owned.push(geometry, material);
+
+					// Sample the same cube and azimuth without intersecting the floor.
+					// A coarser mip softens the transition and avoids another PMREM.
+					const room = new THREE.MeshBasicNodeMaterial();
+					room.side = THREE.BackSide;
+					room.depthWrite = false;
+					room.toneMapped = material.toneMapped;
+					const ray = positionWorld.sub(cameraPosition).normalize();
+					const level = Math.max(0, Math.log2(ground.resolution ?? 512) - 5);
+					room.colorNode = cubeTexture(texture, mat3(rotation).mul(ray)).level(float(level));
+					const backdrop = new THREE.Mesh(geometry, room);
+					backdrop.layers.set(30);
+					this.groundRoom = new THREE.Scene();
+					this.groundRoom.add(backdrop);
+					this.owned.push(room);
 				})
 			);
 			// A transparent receiver preserves the photographed floor under the products.

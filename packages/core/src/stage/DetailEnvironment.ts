@@ -307,7 +307,17 @@ export class DetailEnvironment {
 				// the support. All layers share a single depth buffer until composited.
 				if (background > 0) {
 					eye.layers.set(30);
-					draw();
+					const room = world.groundRoom;
+					if (room && background > support) {
+						room.position.copy(eye.position);
+						const backdrop = () => renderer.render(room, eye);
+						if (support > 0) {
+							draw();
+							this.blend ??= new EnvironmentBlend();
+							this.blend.composite(renderer, backdrop, (background - support) / background);
+						} else backdrop();
+						this.passes++;
+					} else draw();
 					eye.layers.mask = layers;
 					if (support > 0 && background > support && this.scene.background) {
 						this.blend ??= new EnvironmentBlend();

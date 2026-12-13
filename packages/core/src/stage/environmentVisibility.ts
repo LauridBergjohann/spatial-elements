@@ -40,11 +40,18 @@ export function environmentVisibility(
 					? 1
 					: angle * clearance;
 	let validity = 1;
+	let room = 1;
 	if (ground) {
 		const h = ground.captureHeight;
 		const lateral = Math.hypot(eye.x, eye.z);
-		// The photographed floor only has one capture origin. Fall back to
-		// neutral before the observer can see stretched pixels or its horizon.
+		// A softly focused panorama remains plausible over a wider range than
+		// the projected floor. Lose both before exposing the underside or sky.
+		room =
+			smooth(height / h, 0.015, 0.12) *
+			(1 - smooth(height / h, 3.8, 4.8)) *
+			(1 - smooth(lateral / h, 5.4, 7)) *
+			smooth(distance / h, 0.08, 0.28) *
+			(1 - smooth(Math.abs(elevation), 0.8, 0.98));
 		validity =
 			smooth(height / h, 0.055, 0.31) *
 			(1 - smooth(height / h, 2.1, 3.8)) *
@@ -55,7 +62,7 @@ export function environmentVisibility(
 	const support = surface * story * validity;
 	return {
 		support,
-		background: ground ? support : options.splitSections === 'isolate' ? 1 - split : 1,
+		background: Math.max(support, room * (options.splitSections === 'isolate' ? 1 - split : 1)),
 		validity
 	};
 }

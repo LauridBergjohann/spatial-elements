@@ -47,6 +47,25 @@ it('uses the displayed first leg even in a fixed stage and holds between later s
 		).toBeCloseTo(t);
 	expect(splitAmount()).toBe(0);
 });
+it('keeps the aligned hall after losing the floor and fades to neutral at extremes', () => {
+	const view = (
+		x: number,
+		y: number,
+		splitSections: SpatialEnvironmentOptions['splitSections'] = 'keep'
+	) =>
+		environmentVisibility(
+			{ groundProjection: { captureHeight: 1.5, radius: 25 } },
+			{ splitSections },
+			new Vector3(x, y, 0),
+			new Vector3(0, 1, -4),
+			1
+		);
+	expect(view(8.1, 1.5)).toMatchObject({ support: 0, background: 1 });
+	expect(view(0, 1.5, 'background')).toMatchObject({ support: 0, background: 1 });
+	expect(view(0, 1.5, 'isolate')).toMatchObject({ support: 0, background: 0 });
+	expect(view(0, -1)).toMatchObject({ support: 0, background: 0 });
+	expect(view(12, 1.5)).toMatchObject({ support: 0, background: 0 });
+});
 it('returns exactly to the photographed floor after low, extreme or close views', () => {
 	const ground = (x: number, y: number, z: number) =>
 		environmentVisibility(
