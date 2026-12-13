@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const pose = (page: Page) => page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
-async function open(page: Page) {
-	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
+async function open(page: Page, product = 'brick-police-maxi') {
+	await page.goto('/showcase/playground/' + product + '/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()?.effective?.ready)).toBe(true);
 	await page.evaluate(() => window.__stageVisualTest!.settle(30));
@@ -101,6 +101,50 @@ for (const [width, height] of [[390, 844], [768, 1024]]) test(`compact split kee
 	await atAnchor(page, 'parts-list');
 	expect(await page.evaluate(() => window.__stageVisualTest!.getState().uiFocus)).toBeLessThan(0.01);
 	await page.screenshot({ path: info.outputPath('compact-model-and-list.png') });
+});
+
+test('compact assembly tracks a drag across an Android address bar resize', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	// Isolate browser-bar movement from hardware tilt and wait for the assembly pose.
+	await page.addInitScript(() => window.addEventListener('deviceorientation', event => event.stopImmediatePropagation(), true));
+	await page.setViewportSize({ width: 390, height: 780 });
+	await open(page, 'brick-police-medi');
+	const id = 'assembly-instructions';
+	const anchor = (await pose(page)).anchors!.find(a => a.id === id)!;
+	const y = Math.round(anchor.scrollY - 125);
+	await page.evaluate(top => scrollTo(0, top), y);
+	await expect.poll(async () => Math.abs((await pose(page)).scrollY - y)).toBeLessThan(1);
+	await page.evaluate(() => window.__stageVisualTest!.settle(30));
+	const start = await dimensions(page, id);
+	const touch = await page.context().newCDPSession(page);
+	await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 22, y: 580 }] });
+	for (let i = 1; i <= 8; i++) {
+		await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 22, y: 580 - i * 9 }] });
+		await page.waitForTimeout(70);
+	}
+	await expect.poll(async () => (await pose(page)).scrollY - y).toBeGreaterThan(30);
+	await page.evaluate(() => window.__stageVisualTest!.settle(30));
+	const before = await dimensions(page, id);
+	expect(before.model.y).toBeLessThan(start.model.y - 20);
+	expect(Math.abs(before.frame.top - before.slot.y)).toBeLessThan(2);
+	// The browser chrome changes innerHeight while the small CSS viewport stays put.
+	for (const height of [840, 780]) {
+		await page.evaluate(value => {
+			Object.defineProperty(window, 'innerHeight', { configurable: true, value });
+			window.visualViewport?.dispatchEvent(new Event('resize'));
+			window.dispatchEvent(new Event('resize'));
+		}, height);
+		await page.evaluate(() => window.__stageVisualTest!.settle(12));
+		const after = await dimensions(page, id);
+		expect(after.slot.height).toBeCloseTo(before.slot.height, 1);
+		expect(after.frame.top).toBeCloseTo(before.frame.top, 1);
+		expect(Math.abs(after.model.y - before.model.y)).toBeLessThan(1);
+		expect(Math.abs(after.model.height - before.model.height)).toBeLessThan(1);
+	}
+	await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+	await page.evaluate(() => window.__stageVisualTest!.settle(30));
+	const released = await dimensions(page, id);
+	expect(Math.abs(released.model.y - before.model.y)).toBeLessThan(1);
 });
 
 test('3XL keeps one fixed stage and no hero drift before the first section', async ({ page }) => {

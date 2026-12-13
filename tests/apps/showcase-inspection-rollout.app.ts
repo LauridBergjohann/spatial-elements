@@ -78,7 +78,13 @@ test('exact brick identities survive Low/High replacement and all occurrences hi
 		await back.evaluate(node => scrollTo({ top: window.__stageVisualTest!.getDetailPose()!.scrollY + node.getBoundingClientRect().top - 300, behavior: 'instant' }));
 		await back.click();
 		await expect.poll(async () => (await read(page)).targets.length).toBe(0);
-		await page.locator('a[href="/showcase/playground/brick-police-medi/"]').first().click();
+		// Native scrollIntoView cannot reveal a card inside the virtual scroller.
+		const card = page.locator('[data-catalog-card][data-spatial-element-id="brick-police-medi"]');
+		await card.evaluate(node => scrollBy(0, node.getBoundingClientRect().top - 120));
+		await expect(card).toHaveAttribute('data-catalog-model-ready', '');
+		await card.locator('a.primary-link').click();
+		await expect(page).toHaveURL(/brick-police-medi/);
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 		await enter(page, 'parts-list');
 		const other = await read(page);
 		expect(other.selectedItemId).toBeUndefined();
@@ -120,6 +126,9 @@ for (const [segment, id] of cases)
 			timeout: 60000
 		});
 		await enter(page, config.anchor);
+		const section = page.locator('#' + config.anchor);
+		await expect(section.locator('.inspection-table')).toBeVisible();
+		await expect(section.locator('a, h2 + p, .availability')).toHaveCount(0);
 		const first = config.rows.find((r: any) => r.targetIds.length);
 		await page.locator(`[data-inspection-item="${first.id}"] button`).click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe(first.id);

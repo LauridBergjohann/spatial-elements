@@ -24,6 +24,8 @@ The generator checks the decoded 40 × 40 × 101 mm profile before extending its
 
 ## Browser verification
 
+Run `node scripts/profile-hero-highlight.mjs` against the same preview to check all five interactive heroes. Append a segment name such as `playground` to check just one page. The script waits for automatic playback to finish and logs the number of extra hero passes over 400 ms at rest. It then advances the manual sweep clock in small steps and saves frames at 318, 550 and 779 ms in `.artifacts/hero-highlight/`. Compare the idle and finished images to check that the final frame clears the outline. The compact, portrait and landscape captures show the controls. The Industrial tilt captures use synthetic orientation events.
+
 Run `node scripts/profile-showcase-scenes.mjs` with a production preview at `http://127.0.0.1:4175` or set `HERO_URL`. Chrome needs WebGPU. To regenerate the two local fallback posters per scene from a running preview, run `node tooling/asset-pipeline/render-showcase-heroes.mjs`, optionally followed by segment names. The profiling script writes per-route JSON and PNG files to `.artifacts/showcase-heroes/`. The portrait captures use a 390 × 844 browser viewport. A physical phone and its orientation sensor were not tested.
 
 Each route starts with a fresh browser context at 1920 × 900. Bytes are sums of Resource Timing `encodedBodySize` for local scene files, including the desktop poster. The last column also includes the matching high-detail product GLBs, which can be reused by detail views. Requests for scripts, shared stage assets, response headers and subsequent sections are excluded. Values depend on server compression.

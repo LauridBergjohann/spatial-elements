@@ -1,0 +1,218 @@
+// Run with node tooling/asset-pipeline/build-industrial-hall.mjs.
+// An original 30 x 48 m column-free production bay. World units are metres.
+// Use a single texture for the 26 wall bays and a separate primitive for
+// the steelwork. Run bake-hall-shadows.mjs after changing the product poses.
+import { readFile } from 'node:fs/promises';
+import { Document, NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, KHRMaterialsUnlit, EXTTextureWebP } from '@gltf-transform/extensions';
+import { meshopt } from '@gltf-transform/functions';
+import { MeshoptEncoder } from 'meshoptimizer';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+import { BoxGeometry, Color, Euler, Matrix4, Vector3 } from 'three';
+
+const folder = new URL('../../apps/website/static/assets/showcase/hero/', import.meta.url);
+const file = (name) => fileURLToPath(new URL(name, folder));
+const positions = [],
+	colors = [],
+	indices = [];
+const cube = new BoxGeometry();
+const point = new Vector3(),
+	normal = new Vector3();
+const sun = new Vector3(-1, 1.3, 0.42).normalize();
+const rotate = new Matrix4(),
+	scale = new Matrix4();
+const wall = new Matrix4();
+const clamp = (v) => Math.min(1, Math.max(0, v));
+const smooth = (a, b, x) => {
+	const t = clamp((x - a) / (b - a));
+	return t * t * (3 - 2 * t);
+};
+let seed = 2617;
+function random() {
+	seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+	return seed / 4294967296;
+}
+
+function box(x, y, z, w, h, d, color, angle = 0, glow = false) {
+	const offset = positions.length / 3,
+		base = new Color(color);
+	rotate
+		.makeRotationFromEuler(new Euler(0, 0, angle))
+		.setPosition(x, y, z)
+		.premultiply(wall);
+	scale.makeScale(w, h, d).premultiply(rotate);
+	for (let i = 0; i < cube.attributes.position.count; i++) {
+		point.fromBufferAttribute(cube.attributes.position, i).applyMatrix4(scale);
+		normal.fromBufferAttribute(cube.attributes.normal, i).transformDirection(rotate);
+		positions.push(...point.toArray());
+		// Baked occlusion at floor, eaves and flanges. Let the high lights
+		// spill down the window wall, with a cooler fill from the roof.
+		const height = point.y;
+		const distance = Math.max(15 - Math.abs(point.x), 24 - Math.abs(point.z + 8));
+		const bounce = 0.56 + 0.44 * smooth(0, 0.82, height);
+		const occlusion = 0.72 + 0.28 * smooth(0, 3.8, distance);
+		const daylight =
+			bounce * occlusion * (0.66 + 0.35 * smooth(0, 4.2, height) - 0.25 * smooth(5.5, 7.6, height));
+		const side = smooth(-10, 14, point.x);
+		const light = glow
+			? 0.95 + 0.42 * smooth(3, 5.8, height) - 0.48 * side
+			: (0.58 + 0.4 * Math.max(0, normal.dot(sun)) + normal.y * 0.16 + 0.24 * side) * daylight;
+		colors.push(...base.toArray().map((c) => Math.round(clamp(c * light) * 255)));
+	}
+	for (const i of cube.index.array) indices.push(offset + i);
+}
+const steel = 0x5b6872,
+	edge = 0x828a8f,
+	iron = 0x33404a;
+const wallPositions = [],
+	wallUV = [],
+	wallIndices = [],
+	tint = [];
+function elevation(x, z, yaw, bays, reverse) {
+	wall.makeRotationY(yaw).setPosition(x, 0, z);
+	// Perspective-correct six-metre modules, all on the actual room walls.
+	const layout = bays === 5 ? [0, 1, 2, 3, 4] : [1, 3, 2, 1, 0, 3, 2, 1];
+	if (reverse) layout.reverse();
+	for (let i = 0; i < bays; i++) {
+		const u = (i - bays / 2) * 6,
+			start = wallPositions.length / 3,
+			index = layout[i];
+		const segment = reverse ? [index + 1, index] : [index, index + 1];
+		for (const v of [0, 1])
+			for (const side of [0, 1]) {
+				point.set(u + 6 * side, v * 7.42, 0).applyMatrix4(wall);
+				wallPositions.push(...point.toArray());
+				wallUV.push(segment[side] / 5, 1 - v);
+				const brightness =
+					(v ? 0.99 : 0.76) * (x > 0 ? 0.73 : 1) * (i === 0 || i === bays - 1 ? 0.89 : 1);
+				tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * brightness * f)));
+			}
+		wallIndices.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
+		// Flanges catch skylight independently from the cladding.
+		box(u, 3.69, 0.13, 0.23, 7.38, 0.29, iron);
+		box(u, 3.69, 0.29, 0.29, 7.38, 0.05, steel);
+		box(u, 0.29, 0.21, 0.42, 0.58, 0.43, iron);
+	}
+}
+elevation(0, -32, 0, 5, true);
+elevation(0, 16, Math.PI, 5, false);
+elevation(-15, -8, Math.PI / 2, 8, false);
+elevation(15, -8, -Math.PI / 2, 8, true);
+wall.identity();
+box(0, 7.46, -8, 30.2, 0.22, 48.2, 0xa7b5bf);
+for (let z = -32; z <= 16; z += 6) {
+	for (const y of [6.22, 7.17]) {
+		box(0, y, z, 30, 0.19, 0.12, iron);
+		box(0, y - 0.095, z, 30, 0.046, 0.265, edge);
+	}
+	for (let i = 0; i < 20; i++)
+		box(i * 1.5 - 14.25, 6.7, z, 1.78, 0.086, 0.084, steel, i % 2 ? -0.565 : 0.565);
+}
+for (let x = -14; x <= 14; x += 2) box(x, 7.28, -8, 0.112, 0.14, 48, steel);
+for (let x = -12; x <= 12; x += 6) {
+	box(x, 6.035, -8, 0.132, 0.084, 48, iron);
+	for (let z = -29; z < 16; z += 6) {
+		box(x, 5.945, z, 0.27, 0.12, 3, steel);
+		box(x, 5.877, z, 0.235, 0.035, 2.91, 0xf5fbff, 0, true);
+	}
+}
+
+const doc = new Document(),
+	buffer = doc.createBuffer();
+const attr = (type, array) => doc.createAccessor().setType(type).setBuffer(buffer).setArray(array);
+const unlit = doc.createExtension(KHRMaterialsUnlit);
+const material = doc
+	.createMaterial('Painted steel and daylight')
+	.setExtension('KHR_materials_unlit', unlit.createUnlit());
+const primitive = doc
+	.createPrimitive()
+	.setMaterial(material)
+	.setAttribute('POSITION', attr('VEC3', new Float32Array(positions)))
+	.setAttribute('COLOR_0', attr('VEC3', new Uint8Array(colors)).setNormalized(true))
+	.setIndices(attr('SCALAR', new Uint32Array(indices)));
+const shell = doc.createMesh('Factory shell').addPrimitive(primitive);
+doc.createExtension(EXTTextureWebP).setRequired(true);
+const glazing = doc
+	.createTexture('Window wall')
+	.setImage(await readFile(new URL('assembly-window-wall.webp', import.meta.url)))
+	.setMimeType('image/webp');
+const panel = doc
+	.createMaterial('Clerestory')
+	.setBaseColorTexture(glazing)
+	.setExtension('KHR_materials_unlit', unlit.createUnlit());
+shell.addPrimitive(
+	doc
+		.createPrimitive()
+		.setMaterial(panel)
+		.setAttribute('POSITION', attr('VEC3', new Float32Array(wallPositions)))
+		.setAttribute('TEXCOORD_0', attr('VEC2', new Float32Array(wallUV)))
+		.setAttribute('COLOR_0', attr('VEC3', new Uint8Array(tint)).setNormalized(true))
+		.setIndices(attr('SCALAR', new Uint16Array(wallIndices)))
+);
+doc.createScene('Assembly hall').addChild(doc.createNode('Steel frame').setMesh(shell));
+await MeshoptEncoder.ready;
+await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 15 }));
+await new NodeIO()
+	.registerExtensions(ALL_EXTENSIONS)
+	.registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
+	.write(file('assembly-hall.glb'), doc);
+console.log('Assembly hall triangles', (indices.length + wallIndices.length) / 3);
+
+// Trowelled concrete, expansion joints and the soft footprints of the
+// clerestory bays. Bake once for a single texture lookup per floor pixel.
+const width = 1536,
+	height = 2458;
+const pixels = Buffer.alloc(width * height * 3);
+const noise = new Float32Array(512 * 512).map(() => random() - 0.5);
+function value(x, z, frequency) {
+	const a = x * frequency,
+		b = z * frequency;
+	const i = Math.floor(a),
+		j = Math.floor(b);
+	const u = smooth(0, 1, a - i),
+		v = smooth(0, 1, b - j);
+	const left = i & 511,
+		right = (i + 1) & 511,
+		top = (j & 511) * 512,
+		bottom = ((j + 1) & 511) * 512;
+	return (
+		(noise[top + left] * (1 - u) + noise[top + right] * u) * (1 - v) +
+		(noise[bottom + left] * (1 - u) + noise[bottom + right] * u) * v
+	);
+}
+const seam = (x, pitch) => Math.abs(x - pitch * Math.round(x / pitch));
+for (let j = 0; j < height; j++)
+	for (let i = 0; i < width; i++) {
+		const x = ((i + 0.5) * 30) / width - 15,
+			z = ((j + 0.5) * 48) / height - 32;
+		const wallDistance = Math.min(15 - Math.abs(x), z + 32, 16 - z);
+		const diffuse =
+			13 * value(x, z, 0.63) +
+			10 * value(x, z, 1.9) +
+			8 * value(x, z, 6) +
+			7 * value(x, z, 19) +
+			13 * (random() - 0.5);
+		const joint = Math.min(seam(x - 1, 5), seam(z + 1, 6));
+		const grout = 1 - 0.105 * smooth(0.024, 0.002, joint) - 0.038 * smooth(0.13, 0, joint);
+		const columnOffset =
+			15 - Math.abs(x) < Math.min(z + 32, 16 - z) ? seam(z + 2, 6) : seam(x + 3, 6);
+		const foot = 1 - 0.56 * smooth(1.42, 0.15, Math.hypot(wallDistance, columnOffset));
+		const falloff =
+			foot * (0.5 + 0.35 * smooth(0, 1.1, wallDistance) + 0.15 * smooth(1.1, 5, wallDistance));
+		const u = x - 0.18 * (z + 4),
+			v = z + 0.13 * x;
+		const sideLight = smooth(-13, -10, u) * smooth(2, -4, u);
+		const pane = smooth(0.31, 0.09, seam(v, 1.2));
+		const bar = smooth(3, 2.25, seam(v, 6)) * (1 - 0.24 * pane);
+		const skylight = smooth(2.2, 0.25, seam(x, 6)) * smooth(3, 0.6, seam(z + 2, 6));
+		const intensity = falloff * grout * (0.85 + 0.82 * sideLight * bar + 0.11 * skylight);
+		const tone = (155 + diffuse) * intensity;
+		const at = (j * width + i) * 3;
+		pixels[at] = Math.min(255, tone * 0.98);
+		pixels[at + 1] = Math.min(255, tone);
+		pixels[at + 2] = Math.min(255, tone * 1.012);
+	}
+await sharp(pixels, { raw: { width, height, channels: 3 } })
+	.webp({ quality: 89 })
+	.toFile(file('assembly-floor.webp'));

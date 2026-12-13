@@ -145,6 +145,9 @@
 	const hdr = $derived(brandId
 		? (activePage?.kind === 'content' ? activePage.hdr : activeScene?.hdr ?? '')
 		: standaloneHdr);
+	const detailEnvironment = $derived(activeScene?.environment ? {
+		environment: activeScene.environment, environmentOptions: activeScene.environmentOptions
+	} : undefined);
 	const glb = $derived(brandId ? (activeScene?.glb ?? '') : standaloneGlb);
 	const lodPair = $derived(brandId ? activeScene?.lodPair : standaloneLodPair);
 	const model = $derived(brandId ? activeElement?.model : standaloneModel);
@@ -251,6 +254,7 @@
 			resolvedPageBackground,
 			background,
 			hdr,
+			detailEnvironment,
 			glb,
 			lodPair,
 			model,
@@ -411,6 +415,8 @@
 				background,
 				pageBackground: resolvedPageBackground,
 				hdr,
+				detailEnvironment,
+				spatialElementId: activeElement?.id,
 				glb,
 				lodPair,
 				modelSequence: sequenceOptions(),
@@ -732,6 +738,8 @@
 				background,
 				pageBackground: resolvedPageBackground,
 				hdr,
+				detailEnvironment,
+				spatialElementId: activeElement?.id,
 				glb,
 				lodPair,
 				modelSequence: sequenceOptions(),
@@ -892,6 +900,7 @@
 					},
 					activeScale: 0
 				},
+			previewEnvironmentMode: (mode: 'keep' | 'background' | 'isolate') => experience?.previewEnvironmentMode(mode),
 			getVisibilityStats: () =>
 				experience?.getVisualTestVisibilityStats() ?? {
 					stageViewportVisible: false,
@@ -961,6 +970,7 @@
 		onEarlyStart={startEarlyNavigation}
 		onStart={(navigation, anchor) => {
 			if (!isEnhanced) return;
+			experience?.cancelHeroHighlight();
 			navigationFeedback?.begin();
 			if (navigation?.from && navigation.to) {
 				recordNavigationPage(navigation.from.url);

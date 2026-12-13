@@ -1,0 +1,520 @@
+import * as THREE from 'three/webgpu';
+import { getGroundProjectedNormal } from 'three/addons/tsl/utils/GroundedSkybox.js';
+import { cameraPosition, cubeTexture, float, mat3, positionWorld, vec3 } from 'three/tsl';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import type {
+	SpatialEnvironment,
+	SpatialHeroPose,
+	SpatialPlacement
+} from '../spatial-element/spatialHero.js';
+import type {
+	SpatialElementAssetManager,
+	SpatialElementAssetInstance
+} from '../catalog/assets/SpatialElementAssetManager.js';
+import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
+import { RoomFocus } from './RoomFocus.js';
+import { isMesh } from './stageSceneUtils.js';
+
+/** One shared feathered footprint, independent of the model's pick and silhouette meshes. */
+function contactTexture() {
+	const bytes = new Uint8Array(64 * 64 * 4);
+	for (let y = 0; y < 64; y++)
+		for (let x = 0; x < 64; x++) {
+			const d = Math.hypot(((x - 31.5) / 20) ** 2, ((y - 31.5) / 22) ** 2);
+			bytes[(y * 64 + x) * 4 + 3] = 192 * (1 - THREE.MathUtils.smoothstep(d, 0.18, 1.95));
+		}
+	const texture = new THREE.DataTexture(bytes, 64, 64);
+	texture.magFilter = texture.minFilter = THREE.LinearFilter;
+	texture.needsUpdate = true;
+	return texture;
+}
+
+export function pose(root: THREE.Object3D, pose: SpatialHeroPose) {
+	root.position.fromArray(pose.position ?? [0, 0, 0]);
+	root.rotation.set(...(pose.rotation ?? [0, 0, 0]));
+	if (typeof pose.scale === 'number') root.scale.setScalar(pose.scale);
+	else root.scale.fromArray(pose.scale ?? [1, 1, 1]);
+}
+
+export function createContact(
+	shadowTexture: THREE.Texture | undefined,
+	ground: boolean,
+	placement: SpatialPlacement,
+	bounds: THREE.Box3,
+	owned: { dispose(): void }[],
+	atlas?: { map: THREE.Texture; columns: number }
+) {
+	const tile = placement.shadowTile;
+	const baked = !!atlas && !!tile && tile.index >= 0 && tile.index < atlas.columns;
+	if (!shadowTexture || (!baked && placement.contacts?.length === 0)) return;
+	const extent = bounds.getSize(new THREE.Vector3()),
+		center = bounds.getCenter(new THREE.Vector3());
+	const material = new THREE.MeshBasicMaterial({
+		map: baked ? atlas.map : shadowTexture,
+		opacity: baked ? 1 : ground ? 0.35 : 1,
+		// Separate the decal from the receiver even on mobile depth buffers.
+		polygonOffset: true,
+		polygonOffsetUnits: -3,
+		transparent: true,
+		depthWrite: false,
+		toneMapped: false
+	});
+	const plane = new THREE.PlaneGeometry();
+	const contact = new THREE.Group();
+	const feet = placement.contacts;
+	const pad = (x: number, z: number, w: number, d: number) => {
+		const patch = new THREE.Mesh(plane, material);
+		patch.scale.set(w, d, 1);
+		patch.rotation.x = -Math.PI / 2;
+		patch.position.set(x, placement.restOnSurface ? 0 : bounds.min.y, z);
+		contact.add(patch);
+	};
+	if (baked) {
+		const coords = plane.attributes.uv;
+		for (let i = 0; i < coords.count; i++)
+			coords.setX(i, (coords.getX(i) + tile.index) / atlas.columns);
+		const yaw = placement.rotation?.[1] ?? 0;
+		const [x, z] = tile.offset;
+		pad(
+			x * Math.cos(yaw) - z * Math.sin(yaw),
+			x * Math.sin(yaw) + z * Math.cos(yaw),
+			tile.size,
+			tile.size
+		);
+	} else if (feet) {
+		material.opacity = 0.9;
+		for (const [x, z, diameter] of feet) pad(x, z, diameter, diameter);
+	} else pad(center.x, center.z, extent.x * 1.85, extent.z * 1.45);
+
+	owned.push(material, plane);
+	return contact;
+}
+
+export function placeContact(
+	group: THREE.Group,
+	placement: SpatialPlacement,
+	active: SpatialHeroPose
+) {
+	pose(
+		group,
+		placement.restOnSurface ? { ...active, rotation: [0, active.rotation?.[1] ?? 0, 0] } : active
+	);
+	group.position.y += 0.0002;
+}
+
+// A cache scoped to a renderer, never to a URL alone. A lease is held by each
+// mounted or suspended owner. Release on cancellation also covers late loads.
+const worlds = new WeakMap<EnvironmentCache, Map<string, SpatialEnvironmentWorld>>();
+export function signature(value: unknown): string {
+	return JSON.stringify(value, (_, v) =>
+		v && typeof v === 'object' && !Array.isArray(v)
+			? Object.fromEntries(
+					Object.keys(v)
+						.sort()
+						.map((k) => [k, v[k]])
+				)
+			: v
+	);
+}
+export function acquireWorld(
+	env: SpatialEnvironment,
+	assets: SpatialElementAssetManager,
+	cache: EnvironmentCache,
+	spatialElementId?: string,
+	omitSupport = false
+) {
+	let entries = worlds.get(cache);
+	if (!entries) worlds.set(cache, (entries = new Map()));
+	let key = signature(env);
+	// A hero lease already includes its tray. A direct, surface-free detail
+	// only needs the lighting and backdrop, even during speculative loading.
+	if (omitSupport && !env.groundProjection && !entries.has(key)) {
+		env = { ...env, surface: undefined, objects: undefined };
+		key = signature(env);
+	}
+	if (
+		spatialElementId &&
+		!entries.has(key) &&
+		env.objects?.some((o) => o.spatialElementId && o.spatialElementId !== spatialElementId)
+	) {
+		env = {
+			...env,
+			objects: env.objects.filter(
+				(o) => !o.spatialElementId || o.spatialElementId === spatialElementId
+			)
+		};
+		key = signature(env);
+	}
+	let world = entries.get(key);
+	if (!world) {
+		world = new SpatialEnvironmentWorld(env, assets, cache);
+		entries.set(key, world);
+	}
+	const value = world;
+	value.refs++;
+	let released = false;
+	return {
+		value,
+		release() {
+			if (released) return;
+			released = true;
+			if (!--value.refs) {
+				entries.delete(key);
+				value.dispose();
+			}
+		}
+	};
+}
+export class SpatialEnvironmentWorld {
+	refs = 0;
+	readonly scene = new THREE.Scene();
+	readonly support = new THREE.Group();
+	groundRoom?: THREE.Scene;
+	readonly lights: THREE.DirectionalLight[] = [];
+	readonly wideShadows: boolean;
+	readonly accessories = new Map<THREE.Object3D, string>();
+	readonly solids: THREE.Object3D[] = [];
+	readonly loaded: Promise<void>;
+	shadowTexture?: THREE.Texture;
+	shadowAtlas?: { map: THREE.Texture; columns: number };
+	focus?: RoomFocus;
+	private instances: SpatialElementAssetInstance[] = [];
+	private releases: (() => void)[] = [];
+	private owned: { dispose(): void }[] = [];
+	private cancelled = false;
+	constructor(
+		readonly env: SpatialEnvironment,
+		private assets: SpatialElementAssetManager,
+		private environments: EnvironmentCache
+	) {
+		this.wideShadows = !!env.groundProjection || env.surface?.kind === 'floor';
+		this.loaded = this.load();
+	}
+	mount(scene: THREE.Scene) {
+		if (this.support.parent !== scene) {
+			scene.add(this.support, ...this.lights);
+			// Layer 30 isolates the support pass during a fade. Keep the product
+			// on layer 0 for the shared directional shadow map.
+			this.support.traverse((node) => node.layers.enable(30));
+			for (const light of this.lights) {
+				light.layers.enable(30);
+				light.shadow.camera.layers.enable(30);
+			}
+			this.invalidateShadows();
+		}
+		scene.environment = this.scene.environment;
+		scene.environmentRotation.copy(this.scene.environmentRotation);
+		scene.environmentIntensity = this.scene.environmentIntensity;
+		scene.background = this.scene.background;
+		scene.backgroundRotation.copy(this.scene.backgroundRotation);
+		scene.backgroundBlurriness = this.scene.backgroundBlurriness;
+	}
+	invalidateShadows() {
+		for (const light of this.lights) if (light.castShadow) light.shadow.needsUpdate = true;
+	}
+	dispose() {
+		this.cancelled = true;
+		this.support.removeFromParent();
+		this.support.clear();
+		this.groundRoom?.clear();
+		this.lights.forEach((l) => l.removeFromParent());
+		this.instances.splice(0).forEach((i) => i.dispose());
+		this.releases.splice(0).forEach((r) => r());
+		this.owned.splice(0).forEach((v) => v.dispose());
+	}
+	private async load() {
+		const env = this.env;
+		this.scene.environmentIntensity = env.intensity ?? 1;
+		const panorama = env.background && /\.hdr(?:[?#]|$)/i.test(env.background);
+		const ground = env.groundProjection;
+		this.scene.environmentRotation.y = panorama && !ground ? 0 : (env.rotation ?? 0);
+		this.scene.backgroundRotation.y = env.rotation ?? 0;
+		this.scene.backgroundBlurriness = env.backgroundBlur ?? 0.12;
+		const jobs: Promise<unknown>[] = [];
+		let panoramaMap: THREE.Texture | undefined;
+		if (env.hdr) {
+			const lease = this.environments.acquire(env.hdr);
+			this.releases.push(lease.release);
+			jobs.push(
+				lease.ready.then((value) => {
+					if (this.cancelled) return;
+					this.scene.environment = value.target.texture;
+					if (!ground && env.background === 'hdr') {
+						this.scene.background = value.source;
+						panoramaMap = value.target.texture;
+					}
+				})
+			);
+		}
+		if (ground) {
+			const url = env.background && env.background !== 'hdr' ? env.background : env.hdr;
+			if (!url || !(ground.captureHeight > 0 && ground.radius > ground.captureHeight))
+				throw new Error(
+					'Ground projection needs a panorama and a positive capture height below the radius.'
+				);
+			if (
+				ground.wallRadius !== undefined &&
+				!(ground.wallRadius > 0 && ground.wallRadius <= ground.radius)
+			)
+				throw new Error('The wall radius must be positive and within the panorama radius.');
+			const lease = this.environments.acquireCube(url, ground.resolution);
+			this.releases.push(lease.release);
+			jobs.push(
+				lease.ready.then(({ texture }) => {
+					if (this.cancelled) return;
+					// A floor under an infinitely distant sky stretches nearby columns onto
+					// the ground. Project from the original lens onto a capped cylinder
+					// instead. The cap and wall share their UV direction at the seam.
+					const wall = ground.wallRadius;
+					const normal = wall
+						? positionWorld.sub(vec3(0, ground.captureHeight, 0)).normalize()
+						: getGroundProjectedNormal(float(ground.radius), float(ground.captureHeight));
+					const rotation = new THREE.Matrix3().setFromMatrix4(
+						new THREE.Matrix4().makeRotationY(-(env.rotation ?? 0))
+					);
+					const material = new THREE.MeshBasicNodeMaterial();
+					material.side = THREE.BackSide;
+					material.depthWrite = false;
+					material.toneMapped = texture.colorSpace !== THREE.SRGBColorSpace;
+					const sky = cubeTexture(texture, mat3(rotation).mul(normal));
+					material.colorNode = env.backgroundBlur
+						? sky.level(float(env.backgroundBlur * Math.log2(ground.resolution ?? 512)))
+						: sky;
+					const geometry = new THREE.BoxGeometry(
+						ground.radius * 2,
+						ground.radius * 2,
+						ground.radius * 2
+					);
+					const shell = wall
+						? new THREE.CylinderGeometry(wall, wall, ground.radius, 128).translate(
+								0,
+								ground.radius / 2,
+								0
+							)
+						: geometry;
+					if (shell !== geometry) this.owned.push(shell);
+					const mesh = new THREE.Mesh(shell, material);
+					mesh.renderOrder = -1;
+					this.support.add(mesh);
+					this.owned.push(geometry, material);
+
+					// Sample the same cube and azimuth without intersecting the floor.
+					// A coarser mip softens the transition and avoids another PMREM.
+					const room = new THREE.MeshBasicNodeMaterial();
+					room.side = THREE.BackSide;
+					room.depthWrite = false;
+					room.toneMapped = material.toneMapped;
+					const ray = positionWorld.sub(cameraPosition).normalize();
+					const level = Math.max(0, Math.log2(ground.resolution ?? 512) - 5);
+					room.colorNode = cubeTexture(texture, mat3(rotation).mul(ray)).level(float(level));
+					const backdrop = new THREE.Mesh(geometry, room);
+					backdrop.layers.set(30);
+					this.groundRoom = new THREE.Scene();
+					this.groundRoom.add(backdrop);
+					this.owned.push(room);
+				})
+			);
+			// A transparent receiver preserves the photographed floor under the products.
+			const plane = new THREE.PlaneGeometry(ground.radius * 2, ground.radius * 2);
+			const shadow = new THREE.ShadowMaterial({ opacity: 0.42, depthWrite: false });
+			const floor = new THREE.Mesh(plane, shadow);
+			floor.rotation.x = -Math.PI / 2;
+			floor.receiveShadow = true;
+			this.support.add(floor);
+			this.owned.push(plane, shadow);
+		} else if (env.background && env.background !== 'hdr') {
+			if (panorama) {
+				const backdrop = this.environments.acquire(env.background);
+				this.releases.push(backdrop.release);
+				jobs.push(
+					backdrop.ready.then((value) => {
+						if (this.cancelled) return;
+						this.scene.background = value.source;
+						panoramaMap = value.target.texture;
+					})
+				);
+			} else
+				jobs.push(
+					this.texture(env.background).then((texture) => {
+						if (!this.cancelled) this.scene.background = texture;
+					})
+				);
+		}
+		const shadowTexture = (this.shadowTexture =
+			env.surface || ground ? contactTexture() : undefined);
+		if (shadowTexture) this.owned.push(shadowTexture);
+		for (const light of env.lights ?? []) {
+			const node = new THREE.DirectionalLight(light.color ?? '#ffffff', light.intensity ?? 2);
+			node.position.fromArray(light.position);
+			node.castShadow = light.castShadow ?? false;
+			const span = this.wideShadows ? 6 : 1;
+			node.shadow.mapSize.setScalar(this.wideShadows ? 2048 : 1024);
+			Object.assign(node.shadow.camera, {
+				left: -span,
+				right: span,
+				top: span,
+				bottom: -span,
+				near: 0.01,
+				far: this.wideShadows ? 24 : 10
+			});
+			node.shadow.camera.updateProjectionMatrix();
+			node.shadow.bias = -0.00005;
+			node.shadow.normalBias = 0.0005;
+			node.shadow.radius = this.wideShadows ? 5 : 2;
+			node.shadow.autoUpdate = false;
+			this.lights.push(node);
+
+			this.owned.push(node.shadow);
+		}
+		let tabletop: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial | undefined;
+		let slab: THREE.Mesh | undefined;
+		if (env.surface && !ground) {
+			const surface = env.surface;
+			if (surface.shadowAtlas) {
+				// Hero items can finish loading first. Provide their shared texture
+				// immediately, then wait for its image before rendering the world.
+				const { texture, columns } = surface.shadowAtlas;
+				const loader = new THREE.TextureLoader();
+				jobs.push(
+					new Promise<void>((resolve, reject) => {
+						const map = loader.load(texture, () => resolve(), undefined, reject);
+						map.colorSpace = THREE.SRGBColorSpace;
+						map.anisotropy = 4;
+						this.shadowAtlas = { map, columns };
+						this.owned.push(map);
+					})
+				);
+			}
+			const lens = env.depthOfField;
+			if (lens && surface.kind === 'floor' && lens.radius > 0 && lens.far > lens.near) {
+				this.focus = new RoomFocus(lens, this.support);
+				this.owned.push(this.focus);
+			}
+			const Material = this.focus ? THREE.MeshStandardNodeMaterial : THREE.MeshStandardMaterial;
+			const material = new Material({
+				color: surface.color ?? '#ffffff',
+				roughness: surface.roughness ?? 0.65
+			});
+			tabletop = material;
+			material.normalScale.setScalar(surface.normalScale ?? 1);
+			const [width, depth] = surface.size;
+			const thickness = surface.thickness ?? 0;
+			const geometry =
+				thickness > 0
+					? new RoundedBoxGeometry(width, depth, thickness, 2, surface.bevel ?? 0.002)
+					: new THREE.PlaneGeometry(width, depth);
+			const mesh = new THREE.Mesh<THREE.BufferGeometry, THREE.Material | THREE.Material[]>(
+				geometry,
+				material
+			);
+			mesh.rotation.set(-Math.PI / 2, 0, surface.rotation ?? 0);
+			mesh.position.fromArray(surface.position ?? [0, -0.001, 0]);
+			mesh.position.y -= thickness / 2;
+			if (surface.edgeLayers && thickness > 0) {
+				const layers = Math.min(64, Math.max(2, Math.round(surface.edgeLayers)));
+				const bytes = new Uint8Array(layers * 4);
+				for (let i = 0; i < layers; i++)
+					bytes.set(i % 2 ? [180, 135, 86, 255] : [232, 200, 156, 255], i * 4);
+				const edge = new THREE.DataTexture(bytes, 1, layers);
+				edge.colorSpace = THREE.SRGBColorSpace;
+				edge.magFilter = edge.minFilter = THREE.LinearFilter;
+				edge.needsUpdate = true;
+				const band = new THREE.MeshStandardMaterial({ map: edge, roughness: 0.68 });
+				// Local +Z is the top. The four rim faces use the depth coordinate for the veneers.
+				const uv = geometry.attributes.uv,
+					pos = geometry.attributes.position;
+				for (const group of geometry.groups.slice(0, 4))
+					for (let i = group.start; i < group.start + group.count; i++)
+						uv.setY(i, pos.getZ(i) / thickness + 0.5);
+				mesh.material = [band, band, band, band, material, material];
+				this.owned.push(edge, band);
+			}
+			if (surface.inset) {
+				const { margin, color } = surface.inset;
+				const liner = new RoundedBoxGeometry(
+					width - 2 * margin,
+					depth - 2 * margin,
+					0.002,
+					2,
+					0.001
+				);
+				const felt = new THREE.MeshStandardMaterial({ color, roughness: 0.98 });
+				const inset = new THREE.Mesh(liner, felt);
+				inset.position.z = thickness / 2 + 0.0007;
+				inset.receiveShadow = true;
+				mesh.add(inset);
+				this.owned.push(liner, felt);
+			}
+			mesh.receiveShadow = true;
+			slab = mesh;
+			this.support.add(mesh);
+			this.solids.push(mesh);
+			this.owned.push(material, geometry);
+			const maps = {
+				map: surface.texture,
+				normalMap: surface.normalMap,
+				roughnessMap: surface.roughnessMap
+			};
+			for (const key of ['map', 'normalMap', 'roughnessMap'] as const) {
+				const url = maps[key];
+				if (!url) continue;
+				jobs.push(
+					this.texture(url, key === 'map').then((texture) => {
+						if (this.cancelled) return;
+						texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+						texture.repeat.fromArray(surface.textureRepeat ?? [1, 1]);
+						texture.anisotropy = 8;
+						material[key] = texture;
+					})
+				);
+			}
+		}
+
+		for (const object of env.objects ?? []) {
+			const lease = this.assets.acquire(object.resource);
+			this.releases.push(lease.release);
+			jobs.push(
+				lease.createInstance().then((instance) => {
+					if (this.cancelled) {
+						instance.dispose();
+						return;
+					}
+					this.instances.push(instance);
+					pose(instance.scene, object);
+					instance.scene.traverse((node) => {
+						if (isMesh(node)) {
+							node.castShadow = object.castShadow ?? true;
+							node.receiveShadow = object.receiveShadow ?? true;
+						}
+					});
+					if (this.focus && !object.spatialElementId) {
+						this.focus.scene.add(instance.scene);
+						return;
+					}
+					if (object.spatialElementId)
+						this.accessories.set(instance.scene, object.spatialElementId);
+					this.support.add(instance.scene);
+					this.solids.push(instance.scene);
+				})
+			);
+		}
+		await Promise.all(jobs);
+		if (!this.cancelled) {
+			// Share the cached panorama without changing reflections on the products.
+			if (tabletop && panoramaMap && env.surface?.panoramaIntensity !== undefined) {
+				tabletop.envMap = panoramaMap;
+				tabletop.envMapIntensity = env.surface.panoramaIntensity;
+				tabletop.envMapRotation.copy(this.scene.backgroundRotation);
+			}
+			if (this.focus && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
+				this.focus.addFloor(slab, tabletop, this.scene, this.lights);
+		}
+	}
+	private async texture(url: string, color = true) {
+		const texture = await new THREE.TextureLoader().loadAsync(url);
+		texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+		if (this.cancelled) texture.dispose();
+		else this.owned.push(texture);
+		return texture;
+	}
+}

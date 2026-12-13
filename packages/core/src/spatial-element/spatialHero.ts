@@ -19,6 +19,8 @@ export interface SpatialGroundProjection {
 	captureHeight: number;
 	/** Radius of the projected environment in the same units. */
 	radius: number;
+	/** Optional distance from the capture origin to upright walls. In scene units. */
+	wallRadius?: number;
 	/** Cube face resolution. Defaults to 512. */
 	resolution?: 512 | 1024;
 }
@@ -39,6 +41,9 @@ export interface SpatialEnvironment {
 	/** Local image, or use the HDR panorama as the visible background. */
 	background?: string | 'hdr';
 	backgroundBlur?: number;
+	/** Keep products sharp, blur the distant floor and unowned architecture.
+	 * Near/far are view distances. Radius is a fraction of the shorter viewport side. */
+	depthOfField?: { near: number; far: number; radius: number };
 	/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */
 	groundProjection?: SpatialGroundProjection;
 	exposure?: number;
@@ -50,11 +55,17 @@ export interface SpatialEnvironment {
 	}[];
 	objects?: readonly (SpatialHeroPose & {
 		resource: SpatialElementAssetResource;
+		/** Optional accessory owner. Only this product keeps the object on detail. */
+		spatialElementId?: string;
 		castShadow?: boolean;
 		receiveShadow?: boolean;
 	})[];
 	/** Lightweight real geometry for a tabletop or ground plane. */
 	surface?: {
+		/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */
+		kind?: 'tabletop' | 'floor';
+		/** A single row of RGBA contact shadows for static product poses. */
+		shadowAtlas?: { texture: string; columns: number };
 		size: readonly [number, number];
 		/** A solid slab below the specified top. All lengths are scene units. */
 		thickness?: number;
@@ -77,18 +88,49 @@ export interface SpatialEnvironment {
 		panoramaIntensity?: number;
 	};
 }
-export interface SpatialHeroElement extends SpatialHeroPose {
-	element: SpatialListItem;
+export interface SpatialPlacement extends SpatialHeroPose {
 	/** Align the lowest vertex to the placement's Y coordinate after rotation. */
 	restOnSurface?: boolean;
 	/** Optional individual foot pads [x, z, diameter] in model-frame units. */
 	contacts?: readonly (readonly [number, number, number])[];
-	href?: string;
-	label?: string;
+	/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.
+	 * Overrides contact pads when the shared atlas is available. */
+	shadowTile?: { index: number; size: number; offset: readonly [number, number] };
 	/** Explicit composition for portrait viewports, preserving physical scale. */
 	portrait?: SpatialHeroPose;
 }
+/** Visibility policies are independent of environment lighting. */
+export interface SpatialEnvironmentOptions {
+	/** Product pose in the authored world, before detail normalization. */
+	placement?: SpatialPlacement;
+	/** Hide supports near grazing angles by default. */
+	surfaceVisibility?: 'auto' | 'always' | 'hidden';
+	/** Fade the visible room with the support at low viewing angles, keeping product lighting. */
+	fadeBackgroundWithSurface?: boolean;
+	/** Appearance from the first split section onwards. Defaults to keep. */
+	splitSections?: 'keep' | 'background' | 'isolate';
+}
+export interface SpatialDetailEnvironment {
+	/** Opt into the same environment renderer as SpatialHeroSection. */
+	environment?: SpatialEnvironment;
+	environmentOptions?: SpatialEnvironmentOptions;
+}
+export interface SpatialHeroElement extends SpatialPlacement {
+	element: SpatialListItem;
+	href?: string;
+	label?: string;
+}
+export interface SpatialHeroHighlightOptions {
+	/** Run once after the first visible frame. Defaults to true. */
+	autoStart?: boolean;
+	/** Show the replay control in the open hero. Defaults to true. */
+	button?: boolean;
+	/** Tooltip and accessible label for the replay control. */
+	label?: string;
+}
 export interface SpatialHeroScene {
+	/** Opt into a brief silhouette sweep on interactive models. */
+	highlight?: boolean | SpatialHeroHighlightOptions;
 	environment: SpatialEnvironment;
 	elements: readonly SpatialHeroElement[];
 	camera: SpatialHeroCamera;
@@ -156,5 +198,12 @@ export interface SpatialHeroRegistration {
 		reducedMotion: boolean;
 	};
 	onReady(ready: boolean): void;
+	/** The scene binds these controls only while its canvas is attached. */
+	onHighlightControls?(controls?: {
+		present(): void;
+		play(): void;
+		focus(index?: number): void;
+		cancel(): void;
+	}): void;
 	onHover(index: number | undefined): void;
 }

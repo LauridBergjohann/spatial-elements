@@ -34,12 +34,38 @@
     elements={items.map(element => ({ element, position: [0, 0, 0] }))}
     camera={{ position: [0, 0.4, 0.8], target: [0, 0.05, 0] }}
     overlayTone="auto"
+    highlight
     fallbackImage="/assets/hero.webp"
     scrollHeader={{ height: 80, backToTopLabel: 'Back to top' }}
   />
   <SpatialCardGridSection section={{ id: 'examples', title: 'Examples' }} list={items} />
 </ContentPage>`}</code
 			></pre>
+	</Section>
+	<Section
+		section={{
+			id: 'highlight',
+			title: 'Model hints',
+			headline: 'Show which products are interactive'
+		}}
+	>
+		<p>
+			Add <code>highlight</code> to send a short band of light down the visible silhouettes of linked
+			products. It runs once after the scene appears. The scan button replays the hint without changing
+			the view. Hover and keyboard focus take priority on the corresponding product.
+		</p>
+		<pre><code
+				>{`highlight
+highlight={{ autoStart: false, label: 'Find products' }}
+highlight={{ button: false }}`}</code
+			></pre>
+		<p>
+			Without this option the hint is disabled. Both switches default to true when enabled. The
+			label sets the accessible name and tooltip, which default to “Highlight interactive models”.
+			Scrolling cancels the hint. Returning from a detail page keeps the existing scene. Reduced
+			motion suppresses automatic playback and replaces manual playback with a static outline for
+			1.4 seconds. The poster fallback retains the product links.
+		</p>
 	</Section>
 	<Section section={{ id: 'height', title: 'Height', headline: 'Choose how much to reveal' }}>
 		<p>
@@ -67,22 +93,45 @@ scrollHeader={{ height: 80 }}`}</code
 				>{`const environment: SpatialEnvironment = {
   hdr: '/assets/showcase/hero/hall.hdr',
   background: '/assets/showcase/hero/hall.webp',
-  rotation: -2.36,
-  groundProjection: { captureHeight: 1.5, radius: 25, resolution: 1024 }
+  rotation: -0.625,
+  backgroundBlur: 0.175,
+  groundProjection: { captureHeight: 1.5, radius: 25, wallRadius: 6.18, resolution: 1024 }
 }`}</code
 			></pre>
 		<p>
-			<a href="/showcase/industrial/">Industrial</a> uses metres. The estimated lens height above Y
-			= 0 stays constant when the layout changes. The sphere radius must exceed this height and
-			contain the camera. Use a full 2:1 equirectangular panorama or select
+			This example uses metres. The estimated lens height above Y = 0 stays constant when the layout
+			changes. The sphere radius must exceed this height and contain the camera. Use a full 2:1
+			equirectangular panorama or select
 			<code>background: 'hdr'</code> to reuse the lighting source. A separate display image must have
 			the same orientation. The cube face size defaults to 512 pixels.
 		</p>
 		<p>
-			Keep the camera near the capture point. The projection assumes a flat floor and distant walls.
-			Large moves distort nearby objects. Reduce <code>camera.parallax</code> for a smaller
-			displacement. Align products with <code>restOnSurface</code> and use
+			The default projection assumes a flat floor and distant walls. For an interior, set
+			<code>wallRadius</code> to the approximate distance from the lens to nearby walls or columns.
+			A vertical cylinder keeps these features upright. The detail camera gradually switches to a
+			softer panorama before crossing the wall. Use a clear area of the photo, since a single radius
+			cannot capture structures at every depth. Align products with <code>restOnSurface</code> and
+			use
 			<code>contacts</code> for individual feet. A projected environment replaces the solid surface.
+		</p>
+		<p>
+			For free rotation, <a href="/showcase/industrial/">Industrial</a> uses a modelled hall in
+			<code>objects</code>
+			and a separate concrete <code>surface</code>. Set
+			<code>surface.kind</code> to <code>'floor'</code> to keep the room visible at eye level. The
+			floor fades when the viewer approaches the ground. The default
+			<code>'tabletop'</code> also responds to the viewing angle.
+		</p>
+		<p>
+			For a modelled floor, <code>depthOfField</code> softens the room while keeping the products
+			and their accessories sharp. Set <code>near</code> and <code>far</code> to the view depths
+			where the floor starts and finishes blending into the blurred room. A <code>radius</code>
+			of <code>0.013</code> gives a blur radius of 1.3% of the shorter viewport side.
+		</p>
+		<p>
+			For fixed poses, supply a single row of shadow images in <code>surface.shadowAtlas</code>
+			and select a <code>shadowTile</code> on each placement. Keep the same light direction and product
+			orientation on every layout. Disable shadow casting on the light to avoid doubling the shadow.
 		</p>
 	</Section>
 	<Section
@@ -102,6 +151,11 @@ scrollHeader={{ height: 80 }}`}</code
 			relief. The green channel of <code>roughnessMap</code> multiplies the surface roughness. All
 			three maps share the surface rotation and repeat settings. Set <code>panoramaIntensity</code> to
 			light the surface from the visible HDR panorama while keeping the models in studio lighting.
+		</p>
+		<p>
+			To keep an accessory with one model, give its entry in <code>objects</code> the matching
+			<code>spatialElementId</code>. For example, the Brio camera owns its stand. A direct visit to
+			another desk product can skip that GLB.
 		</p>
 		<p>
 			The Playground uses Lythwood Lounge and Oak Veneer 01 under CC0. See its
@@ -129,6 +183,45 @@ scrollHeader={{ height: 80 }}`}</code
 			open its detail page. Vertical scrolling and cancelled gestures leave the page in place. The
 			stage transfers the selected geometry between the scene and the detail view. Returning to a
 			scrolled grid uses the visible card instead.
+		</p>
+		<p>
+			Share the same environment and placement data with the detail page. Keep
+			<code>hdr</code> on the element for cards and previews. Detail lighting uses
+			<code>environment.hdr</code> when supplied. A direct URL loads just the product and its room. Activating
+			that product in the matching hero moves the camera through the live scene. Cards and carousels keep
+			their own origin.
+		</p>
+		<pre><code
+				>{`const placement = {
+  restOnSurface: true,
+  position: [0.27, 0, 0.065],
+  rotation: [Math.PI / 2, 0, -0.36]
+} satisfies SpatialPlacement
+
+const detail = {
+  ...tool,
+  environment: workbench,
+  environmentOptions: {
+    placement,
+    surfaceVisibility: 'auto',
+    splitSections: 'isolate'
+  }
+} satisfies SpatialElementData`}</code
+			></pre>
+		<p>
+			The default <code>surfaceVisibility</code> is <code>auto</code>. The work surface fades near
+			grazing angles and disappears below the product. Choose <code>always</code> to keep a solid
+			support during orbit, or <code>hidden</code> to omit it. Ground projection also fades outside
+			its valid range. Set <code>fadeBackgroundWithSurface: true</code> to fade the room to the
+			theme background together with the tabletop when viewing a model from below. Use
+			<code>contacts: []</code> for a suspended product with its own stand.
+		</p>
+		<p>
+			<code>splitSections</code> controls the transition into the first split view.
+			<code>keep</code> retains the room and surface by default.
+			<code>background</code> retains the room alone. <code>isolate</code> reveals the theme
+			background while preserving reflections and lighting, as on
+			<a href="/showcase/workbench/zyklop-speed/#zyklop-kugelarretierung">Zyklop Speed</a>.
 		</p>
 		<p>
 			The camera follows pointer movement slightly. Leaving the scene keeps the current angle.

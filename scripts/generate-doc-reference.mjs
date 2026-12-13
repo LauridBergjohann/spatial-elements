@@ -36,7 +36,7 @@ for (const file of program.getSourceFiles()) {
  for (const node of file.statements) if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) definitions.set(node.name.text, node);
 }
 const names = [
- 'SpatialEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroHeight', 'SpatialGroundProjection',
+ 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',
  'SpatialElementFeature', 'SpatialElementAction', 'SpatialElementBreadcrumb', 'SpatialElementMediaItem',

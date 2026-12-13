@@ -12,20 +12,17 @@ async function showCarousel(page: Page) {
 	await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-progress', '1.000');
 }
 
-test('first carousel reveals the next section across viewport sizes and stays stable while scrolling', async ({ page }, info) => {
+test('last carousel fits below the compact header across viewport sizes and stays stable while scrolling', async ({ page }, info) => {
 	await page.goto('/showcase/industrial/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	const carousel = page.locator('.carousel-drag-section').first();
 	const selected = carousel.locator('.carousel-spatial-element.selected');
+	await showCarousel(page);
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '');
 	for (const [width, height] of [[390, 670], [485, 435], [600, 700], [840, 690], [1200, 700], [1600, 760], [1920, 913], [2456, 1000]]) {
 		await page.setViewportSize({ width, height });
 		await showCarousel(page);
-		await expect.poll(() => carousel.evaluate(node => {
-			const next = node.nextElementSibling!;
-			const heading = next.querySelector('h2, h3')!;
-			return heading.getBoundingClientRect().top;
-		})).toBeLessThanOrEqual(height - 4);
+		await expect(carousel.locator('.selected')).toBeInViewport();
 		const before = (await carousel.boundingBox())!;
 		if (width < 840) {
 			const summary = (await selected.locator('.summary').boundingBox())!;
@@ -89,12 +86,14 @@ test('carousel height is independent of preceding and following sections', async
 	const fit = carousel.locator('.selected [data-carousel-fit-anchor]');
 	for (const [width, height] of [[390, 844], [600, 900], [1200, 900], [1920, 1080]]) {
 		await page.setViewportSize({ width, height });
-		await page.evaluate(() => scrollTo(0, 0));
+		await showCarousel(page);
 		const before = (await fit.boundingBox())!;
 		const sectionHeight = (await carousel.boundingBox())!.height;
 		await carousel.evaluate(node => {
 			(node.previousElementSibling as HTMLElement).style.height = '750px';
-			(node.nextElementSibling as HTMLElement).style.height = '1500px';
+			const following = document.createElement('div');
+			following.style.height = '1500px';
+			node.after(following);
 		});
 		await expect.poll(async () => (await fit.boundingBox())!.height).toBeCloseTo(before.height, 0);
 		expect((await carousel.boundingBox())!.height).toBeCloseTo(sectionHeight, 0);
@@ -106,7 +105,7 @@ test('carousel height is independent of preceding and following sections', async
 		expect((await carousel.boundingBox())!.height).toBeCloseTo(sectionHeight, 0);
 		await carousel.evaluate(node => {
 			(node.previousElementSibling as HTMLElement).style.removeProperty('height');
-			(node.nextElementSibling as HTMLElement).style.removeProperty('height');
+			node.nextElementSibling!.remove();
 		});
 		await page.screenshot({ path: info.outputPath('consumer-' + width + '.png') });
 	}
@@ -118,6 +117,7 @@ test('carousel and detail retain the same property content dimensions', async ({
 		await page.setViewportSize({ width, height: 1000 });
 		await page.goto('/showcase/industrial/?stage-test=1');
 		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+		await showCarousel(page);
 		const source = page.locator('.carousel-drag-section .selected .summary-presentation');
 		await expect(source).toBeVisible();
 		const before = (await source.boundingBox())!;

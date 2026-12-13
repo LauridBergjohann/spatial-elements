@@ -1,3 +1,4 @@
+import { detailEnvironment, showcaseHdr } from './environments';
 import { zyklopSplitSections } from './zyklopSplitSections';
 import assets from './geometry-assets.json';
 import presentations from './presentation.json';
@@ -6,7 +7,7 @@ import type { SpatialElementData } from '@spatial-elements/sveltekit';
 import type { ShowcaseProduct } from './products';
 
 /** Shared by the product pages, category cards and the offline poster renderer. */
-export const showcaseHdr = '/assets/environments/studio.hdr';
+export { showcaseHdr };
 
 export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElementData {
 	const asset = assets.find((item) => item.spatialElementId === product.id);
@@ -31,6 +32,7 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 					}))
 				: product.features.map((label) => ({ label, marker: '•' })),
 		hdr: showcaseHdr,
+		...detailEnvironment(product.id, product.segment.id),
 		geometry: geometryFromLodPair(asset.pair as unknown as SpatialElementLodPair),
 		fallbackImage: `/assets/showcase/${product.id}/${product.id}-poster.webp`,
 		fallbackImageSize: [1024, 1024],

@@ -224,6 +224,12 @@ export class SpatialGeometryCapture {
 		}
 	}
 
+	submitLive(frame: SpatialElementProjection, progress: number) {
+		this.submitted = frame;
+		this.progress = progress;
+		this.frames++;
+	}
+
 	getSnapshot() {
 		return {
 			frames: this.frames,

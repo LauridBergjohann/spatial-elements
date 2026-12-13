@@ -17,41 +17,16 @@ function posters(name: Segment) {
 		portraitFallbackImage: base + name + '-portrait.webp'
 	};
 }
-function feet(x: number, z: number, scale: number) {
-	return [-1, 1].flatMap((i) =>
-		[-1, 1].map((j) => [(i * x) / scale, (j * z) / scale, 0.17 / scale] as const)
-	);
-}
-function wood(name: string) {
-	return {
-		texture: base + name + '-diff.webp',
-		normalMap: base + name + '-nor_gl.webp',
-		roughnessMap: base + name + '-rough.webp',
-		normalScale: 0.32,
-		roughness: 0.8
-	};
-}
-const windowLight = [
-	{ position: [-1.25, 1.9, 0.6], intensity: 1.65, castShadow: true },
-	{ position: [1, 0.6, -0.5], intensity: 0.52, color: '#e1efff' }
-] as const;
+import { environments, placements } from './environments';
 export const segmentHeroes: Partial<Record<Segment, Hero>> = {
 	industrial: {
 		...posters('industrial'),
 		height: selection,
-		environment: {
-			hdr: base + 'hall.hdr',
-			background: base + 'hall.webp',
-			rotation: -2.36,
-			intensity: 0.79,
-			groundProjection: { captureHeight: 1.5, radius: 25, resolution: 1024 },
-			backgroundBlur: 0,
-			lights: [{ position: [-3, 7, 0.2], intensity: 1.55, castShadow: true }]
-		},
+		environment: environments.industrial,
 		camera: {
 			position: [0, 1.5, 0],
-			target: [0, 0.82, -4],
-			fov: 39,
+			target: [0, 1.16, -4],
+			fov: 41,
 			minAspect: 2.32,
 			parallax: 0.35
 		},
@@ -63,116 +38,32 @@ export const segmentHeroes: Partial<Record<Segment, Hero>> = {
 			parallax: 0.3
 		},
 		elements: [
-			{
-				element: product('item-shelving'),
-				scale: 1.8,
-				restOnSurface: true,
-				contacts: feet(0.58, 0.23, 1.8),
-				position: [-2.1, 0, -4.65],
-				rotation: [0, 0.39, 0],
-				portrait: { position: [-0.91, 0, -5.32] }
-			},
-			{
-				element: product('item-assembly-table'),
-				scale: 1.6,
-				restOnSurface: true,
-				contacts: feet(0.73, 0.33, 1.6),
-				position: [1.62, 0, -3.98],
-				rotation: [0, -0.39, 0],
-				portrait: { position: [0.72, 0, -4.33] }
-			},
-			{
-				element: product('item-impact-protector'),
-				scale: 0.405,
-				restOnSurface: true,
-				position: [-2.74, 0, -3.82],
-				rotation: [0, 0.8, 0],
-				portrait: { position: [-1.18, 0, -3.74] }
-			}
+			{ element: product('item-shelving'), ...placements['item-shelving'] },
+			{ element: product('item-assembly-table'), ...placements['item-assembly-table'] },
+			{ element: product('item-impact-protector'), ...placements['item-impact-protector'] }
 		]
 	},
 	workbench: {
 		...posters('workbench'),
 		height: selection,
-		environment: {
-			hdr: base + 'small_workshop.hdr',
-			background: 'hdr',
-			rotation: -1.19,
-			intensity: 0.72,
-			backgroundBlur: 0.58,
-			objects: [
-				{
-					resource: { url: base + 'cabinet.glb', format: 'glb', revision: 'cabinet-1' },
-					position: [0, -0.045, -0.115]
-				}
-			],
-			lights: windowLight,
-			surface: {
-				size: [1.72, 0.65],
-				position: [0, 0, -0.115],
-				thickness: 0.045,
-				bevel: 0.003,
-				edgeLayers: 17,
-				...wood('plywood'),
-				textureRepeat: [3.44, 1.3]
-			}
-		},
-		camera: { position: [0, 0.63, 0.69], target: [0, 0.053, -0.085], fov: 40, minAspect: 1.75 },
+		environment: environments.workbench,
+		camera: { position: [0, 0.61, 0.465], target: [0, 0.065, -0.122], fov: 38, minAspect: 1.73 },
 		portraitCamera: {
-			position: [0, 1.09, 0.54],
-			target: [0, 0.035, -0.105],
+			position: [0, 1.12, 0.26],
+			target: [0, 0.03, -0.14],
 			fov: 48,
 			minAspect: 0.69
 		},
 		elements: [
-			{
-				element: product('tool-check-plus'),
-				restOnSurface: true,
-				position: [-0.18, 0, -0.09],
-				rotation: [0, 0.11, 0],
-				portrait: { position: [0, 0, -0.13] }
-			},
-			{
-				element: product('zyklop-speed'),
-				restOnSurface: true,
-				position: [0.27, 0, 0.065],
-				rotation: [Math.PI / 2, 0, -0.36],
-				portrait: { position: [-0.13, 0, 0.141] }
-			},
-			{
-				element: product('kraftform-kompakt-20'),
-				restOnSurface: true,
-				position: [0.305, 0, -0.072],
-				rotation: [0, 0.27, 0],
-				portrait: { position: [0.116, 0, 0.141] }
-			}
+			{ element: product('kraftform-kompakt'), ...placements['kraftform-kompakt'] },
+			{ element: product('zyklop-speed'), ...placements['zyklop-speed'] },
+			{ element: product('kraftform-kompakt-20'), ...placements['kraftform-kompakt-20'] },
+			{ element: product('joker'), ...placements.joker }
 		]
 	},
 	consumer: {
 		...posters('consumer'),
-		environment: {
-			hdr: base + 'poly_haven_studio.hdr',
-			background: base + 'window.webp',
-			rotation: -2.43,
-			intensity: 0.82,
-			surface: {
-				size: [1.6, 0.8],
-				position: [0, 0, 0],
-				thickness: 0.028,
-				bevel: 0.004,
-				color: '#d7bb9c',
-				...wood('oak_veneer_03'),
-				textureRepeat: [1.6, 0.8]
-			},
-			objects: [
-				{
-					resource: { url: base + 'stand.glb', format: 'glb', revision: 'graphite-1' },
-					position: [0.246, 0, -0.14],
-					rotation: [0, -0.2, 0]
-				}
-			],
-			lights: windowLight
-		},
+		environment: environments.consumer,
 		camera: { position: [0.098, 0.52, 0.96], target: [0, 0.15, 0], fov: 41, minAspect: 1.4 },
 		portraitCamera: {
 			position: [0, 0.81, 1.36],
@@ -181,59 +72,15 @@ export const segmentHeroes: Partial<Record<Segment, Hero>> = {
 			minAspect: 0.47
 		},
 		elements: [
-			{
-				element: product('logitech-z407'),
-				restOnSurface: true,
-				position: [-0.295, 0, -0.15],
-				scale: 0.45,
-				rotation: [0, 0.2, 0],
-				portrait: { position: [-0.086, 0, -0.19] }
-			},
-			{
-				element: product('logitech-ergo-k860'),
-				restOnSurface: true,
-				position: [0.038, 0, 0.185],
-				rotation: [0, -0.086, 0],
-				scale: 0.4572,
-				portrait: { position: [-0.045, 0, 0.172] }
-			},
-			{
-				element: product('logitech-m750'),
-				restOnSurface: true,
-				position: [0.352, 0, 0.175],
-				rotation: [0, -0.18, 0],
-				scale: 0.108,
-				portrait: { position: [0.229, 0, 0.19] }
-			},
-			{
-				element: product('logitech-brio-500'),
-				// The separate weighted stand is the part touching the oak.
-				contacts: [],
-				position: [0.246, 0.164, -0.14],
-				scale: 0.11,
-				rotation: [0, -0.2, 0]
-			}
+			{ element: product('logitech-z407'), ...placements['logitech-z407'] },
+			{ element: product('logitech-ergo-k860'), ...placements['logitech-ergo-k860'] },
+			{ element: product('logitech-m750'), ...placements['logitech-m750'] },
+			{ element: product('logitech-brio-500'), ...placements['logitech-brio-500'] }
 		]
 	},
 	exclusive: {
 		...posters('exclusive'),
-		environment: {
-			hdr: base + 'ferndale_studio_11.hdr',
-			rotation: -0.53,
-			intensity: 1.82,
-			background: base + 'forest.svg',
-			surface: {
-				size: [0.23, 0.164],
-				color: '#805436',
-				position: [0, 0, 0],
-				thickness: 0.013,
-				bevel: 0.003,
-				...wood('black_walnut_veneer_01'),
-				textureRepeat: [0.36, 0.24],
-				inset: { margin: 0.013, color: '#152520' }
-			},
-			lights: [{ position: [-0.85, 1.6, 0.5], intensity: 1.05, castShadow: true }]
-		},
+		environment: environments.exclusive,
 		camera: { position: [0.069, 0.177, 0.268], target: [0, 0.083, 0], fov: 39, minAspect: 0.94 },
 		portraitCamera: {
 			position: [0.082, 0.225, 0.326],
@@ -241,14 +88,6 @@ export const segmentHeroes: Partial<Record<Segment, Hero>> = {
 			fov: 43,
 			minAspect: 0.445
 		},
-		elements: [
-			{
-				element: product('chronograph'),
-				restOnSurface: true,
-				position: [0, 0.0017, 0],
-				scale: 0.145,
-				rotation: [0.7, 0, 0]
-			}
-		]
+		elements: [{ element: product('chronograph'), ...placements['chronograph'] }]
 	}
 };

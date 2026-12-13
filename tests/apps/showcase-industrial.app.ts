@@ -11,7 +11,7 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 		if (enhanced) await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 		await expect(page.getByRole('heading', { name: 'Built for Industry', exact: true })).toBeVisible();
 		await expect(page.locator('#example-products h2')).toHaveText('Example Products');
-		await expect(page.locator('#example-products h2')).toBeInViewport();
+		await expect(page.locator('#example-products h2')).toBeVisible();
 		await expect(page.locator('#item-products h2, #wurm-products h2')).toHaveCount(0);
 		await expect(page.getByRole('heading', { name: 'item - Industrial Modular System', exact: true })).toBeAttached();
 		await expect(page.getByRole('heading', { name: 'wurm - refrigeration control systems', exact: true })).toBeAttached();

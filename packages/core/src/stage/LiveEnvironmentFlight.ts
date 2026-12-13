@@ -1,0 +1,337 @@
+import * as THREE from 'three/webgpu';
+import type {
+	SpatialGeometryCapture,
+	SpatialElementProjection
+} from '../catalog/SpatialGeometryCapture.js';
+
+import type {
+	SpatialEnvironment,
+	SpatialHeroElement,
+	SpatialDetailEnvironment
+} from '../spatial-element/spatialHero.js';
+import { resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
+import { interpolatePose } from '../catalog/CatalogSpatialElementLayer.js';
+import { signature } from './SpatialEnvironmentWorld.js';
+import { environmentVisibility } from './environmentVisibility.js';
+import { DetailEnvironment, worldCamera } from './DetailEnvironment.js';
+import { EnvironmentBlend } from './EnvironmentBlend.js';
+import { withRendererState } from './rendererState.js';
+import type { resolveStageProfile } from './resolveStageProfile.js';
+
+type Profile = ReturnType<typeof resolveStageProfile>;
+export function compatibleWorld(
+	environment: SpatialEnvironment,
+	item: SpatialHeroElement,
+	detail: SpatialDetailEnvironment
+) {
+	const { element, href: _href, label: _label, ...placement } = item;
+	return (
+		!!element.geometry &&
+		!!detail.environment &&
+		signature(environment) ===
+			signature({ ...detail.environment, hdr: detail.environment.hdr ?? element.hdr }) &&
+		signature(placement) === signature(detail.environmentOptions?.placement ?? {})
+	);
+}
+
+export function matchesProduct(
+	item: SpatialHeroElement,
+	environment: SpatialEnvironment,
+	profile: Profile
+) {
+	const element = item.element;
+	return (
+		!!profile.detailEnvironment &&
+		profile.spatialElementId === element.id &&
+		!!element.geometry &&
+		signature(resolveSpatialElementGeometry(element.geometry)) === signature(profile.lodPair) &&
+		signature(element.model ?? {}) === signature(profile.model) &&
+		compatibleWorld(environment, item, profile.detailEnvironment)
+	);
+}
+
+/** Extract the actual (possibly cropped and off-axis) frustum from the
+ * normalized model-to-clip map. Only depth is replaced for the larger room. */
+export function flightCamera(frame: SpatialElementProjection, placement: THREE.Matrix4) {
+	const source = new THREE.PerspectiveCamera();
+	source.coordinateSystem = THREE.WebGPUCoordinateSystem;
+	frame.camera.decompose(source.position, source.quaternion, source.scale);
+	source.updateMatrixWorld();
+	const p = source.projectionMatrix
+		.copy(frame.clip)
+		.multiply(frame.model.clone().invert())
+		.multiply(frame.camera);
+	p.multiplyScalar(-1 / p.elements[11]);
+	return worldCamera(source, frame.model, placement);
+}
+
+/** Arc about the authored product origin with logarithmic dolly distance.
+ * Endpoints include the asymmetric panel framing and hero crop. */
+export function sampleFlight(
+	a: THREE.PerspectiveCamera,
+	b: THREE.PerspectiveCamera,
+	pa: THREE.Matrix4,
+	pb: THREE.Matrix4,
+	t: number
+) {
+	const placed = interpolatePose(pa, pb, t);
+	const eye = new THREE.PerspectiveCamera(45, 1, 0.0003, 1000);
+	eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
+	const v = a.position.clone().sub(new THREE.Vector3().setFromMatrixPosition(pa));
+	const w = b.position.clone().sub(new THREE.Vector3().setFromMatrixPosition(pb));
+	const distance = Math.exp(
+		THREE.MathUtils.lerp(
+			Math.log(Math.max(0.0001, v.length())),
+			Math.log(Math.max(0.0001, w.length())),
+			t
+		)
+	);
+	const arc = new THREE.Quaternion().setFromUnitVectors(v.normalize(), w.normalize());
+	eye.position
+		.setFromMatrixPosition(placed)
+		.addScaledVector(v.applyQuaternion(new THREE.Quaternion().slerp(arc, t)), distance);
+	eye.quaternion.slerpQuaternions(a.quaternion, b.quaternion, t);
+	eye.updateMatrixWorld();
+	eye.updateProjectionMatrix();
+	const p = eye.projectionMatrix.elements;
+	for (const i of [0, 1, 2, 4, 5, 6, 8, 9]) {
+		p[i] = THREE.MathUtils.lerp(a.projectionMatrix.elements[i], b.projectionMatrix.elements[i], t);
+	}
+	// Keep the focus inside the interpolated framing even on the way back
+	// from a steep underside view. Slerp alone can send it beyond the edge.
+	const point = (m: THREE.Matrix4, c: THREE.PerspectiveCamera) =>
+		new THREE.Vector3().setFromMatrixPosition(m).project(c);
+	const desired = point(pa, a).lerp(point(pb, b), t);
+	const actual = point(placed, eye);
+	p[8] += actual.x - desired.x;
+	p[9] += actual.y - desired.y;
+	eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
+	return { eye, placed };
+}
+
+export interface FlightSource {
+	item: SpatialHeroElement;
+	detail: DetailEnvironment;
+	siblings: THREE.Object3D[];
+	bottom: number;
+	valid: () => boolean;
+}
+
+export class LiveEnvironmentFlight {
+	// Three caches render lists and node bindings per camera. Keep one GPU
+	// camera even when the predicted endpoint is corrected by real layout.
+	private readonly camera = new THREE.PerspectiveCamera();
+
+	private canvas = document.createElement('canvas');
+	private output = new THREE.CanvasTarget(this.canvas);
+	private blend?: EnvironmentBlend;
+	private neutral = new THREE.MeshBasicNodeMaterial({
+		depthWrite: false,
+		depthTest: false,
+		transparent: true,
+		toneMapped: false
+	});
+	private cover = new THREE.QuadMesh(this.neutral);
+	private width = 0;
+	private height = 0;
+	private progress = 0;
+	private lead = 0;
+	private committed = false;
+	private target?: SpatialElementProjection;
+	private from: SpatialElementProjection;
+	private end?: ReturnType<typeof sampleFlight>;
+	private detailVisibility = { support: 1, background: 1, validity: 1 };
+	private disposed = false;
+	private heroBottom: number;
+	private lastFrame = -1;
+	private version = 0;
+	private heroFrame?: THREE.Matrix4;
+	constructor(
+		private source: FlightSource,
+		private capture: SpatialGeometryCapture,
+		private container: HTMLElement,
+		readonly forward: boolean,
+		background: string
+	) {
+		this.neutral.color.set(background);
+		this.from = capture.sourceProjection;
+		this.heroBottom = source.bottom;
+		this.canvas.setAttribute('aria-hidden', 'true');
+		this.canvas.dataset.environmentFlight = '';
+		this.canvas.style.cssText =
+			'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+	}
+	matches(profile: Profile) {
+		return matchesProduct(this.source.item, this.source.detail.lease.value.env, profile);
+	}
+	setDetail(detail?: DetailEnvironment) {
+		if (detail) {
+			const { support, background, validity } = detail.stats;
+			this.detailVisibility = { support, background, validity };
+		}
+	}
+	setBottom(bottom: number) {
+		this.heroBottom = bottom;
+	}
+	setTarget(target: SpatialElementProjection, t: number, approach = false) {
+		if (!approach && !this.committed) {
+			this.committed = true;
+			if (this.end) {
+				this.lead = this.progress;
+				this.heroFrame = this.end.placed;
+			}
+		}
+		this.progress = t;
+		this.target = target;
+		this.version++;
+	}
+	get stats() {
+		return {
+			live: Boolean(this.end),
+			eye: this.end?.eye.position.toArray(),
+			environment: this.source.detail.stats
+		};
+	}
+	render(renderer: THREE.WebGPURenderer) {
+		if (this.disposed || !this.source.valid() || !this.target) return false;
+		const detail = this.source.detail;
+		if (this.lastFrame === this.version && this.width === innerWidth && this.height === innerHeight)
+			return true;
+		const t = this.progress;
+		const origin = this.from;
+		const destination = this.target;
+		const canonical = detail.frame(innerWidth < innerHeight, this.capture.model);
+		const pa = this.heroFrame ?? (this.forward ? origin.model : canonical);
+		const pb = this.forward ? canonical : destination.model;
+		const start = this.committed && this.first ? this.first.eye : flightCamera(origin, pa);
+		const finish = flightCamera(destination, pb);
+		const sample = sampleFlight(start, finish, pa, pb, t);
+		if (!this.committed) this.first = sample;
+		const placed = sample.placed;
+		const eye = this.camera.copy(sample.eye);
+		eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
+		eye.updateMatrixWorld(true);
+		const relocating = pa.elements.some((value, i) => Math.abs(pb.elements[i] - value) > 1e-5);
+		const global = this.lead + (1 - this.lead) * t;
+		const amount = this.forward ? global : 1 - global;
+		const mix = THREE.MathUtils.smoothstep(amount, 0.06, 0.48);
+		const pivot = new THREE.Vector3().setFromMatrixPosition(placed);
+		const focus = eye.position
+			.clone()
+			.addScaledVector(eye.getWorldDirection(new THREE.Vector3()), eye.position.distanceTo(pivot));
+		const view = environmentVisibility(
+			detail.lease.value.env,
+			detail.options,
+			eye.position,
+			focus,
+			0
+		);
+		// A return from underneath must cross the plane before the table can
+		// reappear. Let only the final hero pose override the grazing-angle rule.
+		const heroWeight = 1 - THREE.MathUtils.smoothstep(amount, 0, 0.2);
+		// An intentionally hidden tray belongs only to the hero. Let it dissolve
+		// across the move even before the first measured detail frame is ready.
+		const tray = detail.options.surfaceVisibility === 'hidden';
+		const visibility = {
+			support: tray
+				? 1 - THREE.MathUtils.smoothstep(amount, 0.08, 0.86)
+				: Math.min(
+						1 + (this.detailVisibility.support - 1) * amount,
+						THREE.MathUtils.lerp(view.support, 1, heroWeight)
+					),
+			background: Math.min(
+				1 + (this.detailVisibility.background - 1) * amount,
+				THREE.MathUtils.lerp(view.background, 1, heroWeight)
+			),
+			validity: view.validity
+		};
+		const shift = new THREE.Vector3()
+			.setFromMatrixPosition(placed)
+			.sub(new THREE.Vector3().setFromMatrixPosition(canonical));
+		const model = this.capture.model;
+		const draw = (siblings: boolean) => {
+			const objects = siblings ? this.source.siblings : [];
+			const parents = objects.map((o) => o.parent);
+			try {
+				for (const o of objects) detail.scene.add(o);
+				detail.draw(
+					renderer,
+					model,
+					eye,
+					true,
+					String(siblings) + (relocating ? amount : ''),
+					eye.position,
+					0,
+					(opacity) => {
+						this.neutral.opacity = opacity;
+						this.cover.render(renderer);
+					},
+					{ placed, siblings, shift, visibility }
+				);
+			} finally {
+				objects.forEach((o, i) => {
+					o.removeFromParent();
+					parents[i]?.add(o);
+				});
+			}
+		};
+		const autoClear = renderer.autoClear,
+			output = renderer.getOutputRenderTarget();
+		try {
+			withRendererState(renderer, () => {
+				renderer.setCanvasTarget(this.output);
+				renderer.setRenderTarget(null);
+				renderer.setOutputRenderTarget(null);
+				if (this.width !== innerWidth || this.height !== innerHeight) {
+					this.width = innerWidth;
+					this.height = innerHeight;
+					renderer.setPixelRatio(Math.min(1, Math.sqrt(2073600 / (innerWidth * innerHeight))));
+					renderer.setSize(innerWidth, innerHeight, false);
+				}
+				renderer.setViewport(0, 0, this.width, this.height);
+				renderer.setScissorTest(false);
+				renderer.autoClear = false;
+				renderer.setClearColor(0x302a22, 1);
+				renderer.clear();
+				// Two complete opaque endpoints only while dissolving siblings. Both use
+				// the exact same moving eye. Glass, contacts and shadow maps fade together.
+				if (mix > 0 && mix < 1 && this.source.siblings.length) {
+					draw(false);
+					this.blend ??= new EnvironmentBlend(true);
+					this.blend.composite(renderer, () => draw(true), 1 - mix);
+				} else draw(mix === 0 && this.source.siblings.length > 0);
+			});
+		} finally {
+			renderer.autoClear = autoClear;
+			renderer.setOutputRenderTarget(output);
+		}
+		const bottom = Math.max(0, innerHeight - this.heroBottom) * (1 - amount);
+		this.canvas.style.clipPath = bottom > 0.1 ? 'inset(0 0 ' + bottom + 'px 0)' : 'none';
+		if (!this.canvas.isConnected) {
+			this.container.appendChild(this.canvas);
+			document.documentElement.dataset.spatialFlight = '';
+		}
+		this.end = sample;
+		this.lastFrame = this.version;
+		this.capture.submitLive(
+			{
+				model: placed,
+				camera: eye.matrixWorld.clone(),
+				clip: eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse).multiply(placed)
+			},
+			global
+		);
+		return true;
+	}
+	private first?: ReturnType<typeof sampleFlight>;
+	dispose() {
+		if (this.disposed) return;
+		this.disposed = true;
+		if (this.canvas.isConnected) delete document.documentElement.dataset.spatialFlight;
+		this.canvas.remove();
+		this.output.dispose();
+		this.blend?.dispose();
+		this.neutral.dispose();
+		this.source.detail.dispose();
+	}
+}

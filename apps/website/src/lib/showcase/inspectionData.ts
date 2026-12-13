@@ -15,10 +15,8 @@ export interface ShowcaseInspection {
 	title: string;
 	anchor: string;
 	view: SpatialSectionView;
-	introduction: string;
 	rows: InspectionRow[];
 	definition: SpatialInspectionDefinition;
-	source?: { url: string; label: string };
 }
 
 export const inspectionIds = new Set([
@@ -45,6 +43,6 @@ export async function loadShowcaseInspection(
 	if (!inspectionIds.has(id)) return;
 	const response = await fetcher(`/assets/inspection/${id}.json`);
 	if (!response.ok) throw new Error(`Missing inspection inventory: ${id}`);
-	const { provenance: _provenance, ...data } = await response.json();
-	return data;
+	const { id: product, title, anchor, view, rows, definition } = await response.json();
+	return { id: product, title, anchor, view, rows, definition };
 }

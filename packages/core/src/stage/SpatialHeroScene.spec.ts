@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import {
 	Group,
+	Matrix4,
 	NoColorSpace,
 	SRGBColorSpace,
 	Texture,
@@ -152,6 +153,52 @@ it('shares model resources with other stage consumers and releases the live inst
 	other.release();
 	manager.dispose();
 });
+
+it.each([Math.PI / 4, Math.PI / 2])(
+	'uses the same asset axes on both legs with a detail rotation of %f',
+	async (x) => {
+		const options = registration();
+		const config = options.read();
+		config.elements[0].element.model = { rotation: { x } };
+		options.read = () => config;
+		options.canvas.getBoundingClientRect = () =>
+			({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect;
+		const manager = new SpatialElementAssetManager({
+			loader: { load: async () => ({ scene: new Group() }) }
+		});
+		const environment = { pinTexture: () => undefined } as unknown as EnvironmentCache;
+		const hero = new SpatialHeroScene(options, vi.fn(), manager, environment);
+		vi.stubGlobal('innerWidth', 100);
+		vi.stubGlobal('innerHeight', 100);
+		try {
+			await hero.loaded;
+			vi.spyOn(hero, 'render').mockImplementation(() => {});
+			const model = hero.getEndpoint('car')!;
+			model.root.rotation.set(0.7, -0.15, 0.1);
+			model.root.position.set(0, 0.1, -2);
+			model.root.scale.setScalar(0.1);
+			model.root.updateMatrixWorld(true);
+			const table = model.root.matrixWorld.clone();
+			const detailPose = new Matrix4().makeRotationX(x);
+			const check = (matrix: Matrix4) => {
+				table.elements.forEach((value, i) => expect(matrix.elements[i]).toBeCloseTo(value, 8));
+			};
+			const capture = hero.capture('car', {} as WebGPURenderer)!;
+			check(capture.sourceProjection.model.clone().multiply(detailPose));
+			capture.model.matrix.makeRotationY(1.2);
+			capture.dispose();
+			const target = hero.prepareDestination('car', {} as WebGPURenderer)!;
+			check(target.model.clone().multiply(detailPose));
+			hero.reveal();
+			model.instance.scene.updateWorldMatrix(true, false);
+			check(model.instance.scene.matrixWorld);
+		} finally {
+			vi.unstubAllGlobals();
+			hero.dispose();
+			manager.dispose();
+		}
+	}
+);
 
 it.each([true, false])(
 	'keeps only the moving instance alive until release (cancelled: %s)',

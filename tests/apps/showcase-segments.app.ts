@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const scenes = [
-	['industrial', 'Built for Industry', 'example-products', 3],
-	['workbench', 'Precision in Hand', 'new-products', 3],
-	['consumer', 'Everyday Tech', 'new-products', 4],
+	['industrial', 'Built for Industry', 'item-introduction', 3],
+	['workbench', 'Precision in Hand', 'collection', 4],
+	['consumer', 'Everyday Tech', 'collection', 4],
 	['exclusive', 'Beyond the Ordinary', 'collection', 1]
 ] as const;
 
@@ -27,6 +27,33 @@ for (const [segment, title, next, count] of scenes) {
 		await expect(page.locator('h1')).toHaveText(title);
 		await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeInViewport();
 		await expect(hero.locator('[data-hero-link]')).toHaveCount(count);
+		if (segment === 'workbench') {
+			const urls = await hero
+				.locator('[data-hero-link]')
+				.evaluateAll((nodes) => nodes.map((link) => link.getAttribute('href')?.split('/').at(-2)));
+			expect(urls).toEqual(['kraftform-kompakt', 'zyklop-speed', 'kraftform-kompakt-20', 'joker']);
+		}
+		const order =
+			segment === 'industrial'
+				? [
+						'item-introduction',
+						'item-products',
+						'wurm-introduction',
+						'wurm-products',
+						'example-products'
+					]
+				: segment === 'exclusive'
+					? ['collection']
+					: ['collection', 'new-products'];
+		await expect(page.locator('[data-carousel-section]')).toHaveCount(
+			segment === 'exclusive' ? 0 : 1
+		);
+		expect(
+			await page
+				.locator(order.map((id) => '#' + id).join(','))
+				.evaluateAll((nodes) => nodes.map((n) => n.id))
+		).toEqual(order);
+		await expect(hero.locator('.scan')).toHaveCount(process.env.SPATIAL_GPU ? 1 : 0);
 		if (!process.env.SPATIAL_GPU) {
 			await expect
 				.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
@@ -37,6 +64,12 @@ for (const [segment, title, next, count] of scenes) {
 		await expect
 			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
 			.toBeCloseTo(open, 0);
+		await hero.locator('.scroll').click();
+		await expect(hero).toHaveAttribute('data-progress', '1.000');
+		await expect
+			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
+			.toBeCloseTo(80, 0);
+		await expect(hero.locator('.scan')).toBeHidden();
 		for (const f of [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25, 0]) {
 			await page.evaluate((y) => scrollTo(0, y), f * (open - 80));
 			await expect(hero).toHaveAttribute('data-progress', f.toFixed(3));
@@ -107,9 +140,9 @@ test('client navigation replaces the scene and shared section registrations', as
 	}
 });
 
-test('a failed panorama leaves an accessible poster and a live carousel', async ({ page }) => {
+test('a failed hall model leaves an accessible poster and a live carousel', async ({ page }) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
-	await page.route('**/assets/showcase/hero/hall.webp', (route) =>
+	await page.route('**/assets/showcase/hero/assembly-hall.glb', (route) =>
 		route.fulfill({ status: 404, body: '' })
 	);
 	const failed = page.waitForEvent('console', {
@@ -122,14 +155,19 @@ test('a failed panorama leaves an accessible poster and a live carousel', async 
 	const hero = page.locator('[data-spatial-hero]');
 	await expect(hero).toHaveAttribute('data-ready', 'false');
 	await expect(hero.locator('img')).toBeVisible();
+	await expect(hero.locator('.scan')).toHaveCount(0);
 	await expect
 		.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
 		.toBeGreaterThan(0);
 	expect((await hero.boundingBox())!.height).toBeCloseTo(600, 0);
-	await expect(page.locator('[data-carousel-section] .selected').first()).toHaveAttribute(
-		'data-catalog-model-ready',
-		''
-	);
+	// The carousel now follows both product groups. Its models load on approach.
+	const selected = page.locator('[data-carousel-section] .selected').first();
+	await page.locator('[data-carousel-section]').evaluate((section) => {
+		window.scrollBy(0, section.getBoundingClientRect().top - 80);
+	});
+	await expect(selected).toBeInViewport();
+	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
+	await page.evaluate(() => scrollTo(0, 0));
 	const link = hero.locator('[data-hero-link]').first();
 	await expect(link).toBeInViewport();
 	await link.focus();
@@ -156,7 +194,7 @@ async function monitorFlight(page: Page) {
 
 for (const [segment, id, index] of [
 	['industrial', 'item-impact-protector', 2],
-	['workbench', 'tool-check-plus', 0]
+	['workbench', 'joker', 3]
 ] as const) {
 	test(`same product flies from the activated hero or carousel on ${segment}`, async ({ page }) => {
 		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
@@ -171,6 +209,7 @@ for (const [segment, id, index] of [
 		};
 		await ready();
 		const cycle = async (y: number, activate: () => Promise<void>, origin: 'hero' | 'carousel') => {
+			const scrollBefore = await page.evaluate(() => scrollY);
 			await monitorFlight(page);
 			await activate();
 			await expect(page).toHaveURL(new RegExp('/' + id + '/'));
@@ -196,19 +235,20 @@ for (const [segment, id, index] of [
 			expect(await page.evaluate(() => (window as any).returnRecipe)).toBe(
 				origin === 'hero' ? 'hero-to-list' : 'hero-to-carousel'
 			);
-			await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(720 - y, 0);
+			await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scrollBefore, 0);
 		};
 		const link = hero.locator('[data-hero-link="' + index + '"]');
 		const point = (await link.boundingBox())!;
-		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 122) };
+		// The anchor sits above the projected bounds. Aim at the guard or the Joker shaft.
+		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 36) };
 		await page.mouse.move(xy.x, xy.y);
 		await expect
 			.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero?.hovered))
 			.toBe(index);
 		await cycle(720, () => page.mouse.click(xy.x, xy.y), 'hero');
-		await page.evaluate(() => window.scrollTo(0, 175));
-		await expect(hero).toHaveAttribute('data-progress', '0.273');
 		const carousel = page.locator('[data-carousel-section]').first();
+		await carousel.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 80));
+		await expect(hero).toHaveAttribute('data-progress', '1.000');
 		const selected = carousel.locator('.carousel-spatial-element.selected');
 		await page.mouse.move(900, 900);
 		const motion = () =>
@@ -216,15 +256,14 @@ for (const [segment, id, index] of [
 		const before = await motion();
 		await page.mouse.move(580, 925);
 		expect(await motion()).toEqual(before);
-		if (segment === 'industrial')
-			await carousel
-				.locator('.controls button')
-				.last()
-				.evaluate((n) => (n as HTMLButtonElement).click());
+		await carousel
+			.locator('.controls button')
+			.nth(segment === 'industrial' ? 3 : 1)
+			.evaluate((n) => (n as HTMLButtonElement).click());
 		const summary = selected.locator('.panel-copy');
 		await expect(summary).toHaveAttribute('href', new RegExp('/' + id + '/'));
 		await expect(selected).toHaveAttribute('data-catalog-model-ready', '');
 		await page.evaluate(() => window.__stageVisualTest!.settle(30));
-		await cycle(545, () => summary.click(), 'carousel');
+		await cycle(80, () => summary.click(), 'carousel');
 	});
 }

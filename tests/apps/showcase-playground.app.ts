@@ -19,18 +19,40 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
 		timeout: 60_000
 	});
-	for (const model of models) {
-		await page.getByRole('link', { name: model.title, exact: true }).click();
-		const slider = page.getByRole('slider', { name: 'Building steps' });
+	const openAssembly = async () => {
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+		const slider = page.getByRole('slider', { name: 'Building step', exact: true });
 		await expect(slider).toBeEnabled({ timeout: 60_000 });
+		await expect(page.locator('[data-spatial-assembly-controls]')).toHaveAttribute(
+			'data-presentation-opacity',
+			/^1(\.0+)?$/
+		);
+		return slider;
+	};
+	const overview = async () => {
+		await page.locator('a[href="#overview"]:visible').first().click();
+		await expect(page.getByRole('button', { name: 'Studio view', exact: true })).toBeVisible();
+	};
+	for (const model of models) {
+		const card = page.locator('[data-catalog-card][data-spatial-element-id="' + model.id + '"]');
+		await card.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 120));
+		await expect(card).toHaveAttribute('data-catalog-model-ready', '');
+		await card.getByRole('link', { name: model.title, exact: true }).click();
+		await expect(page).toHaveURL(new RegExp('/' + model.id + '/'));
+		const slider = await openAssembly();
 		await slider.fill('5');
+		await expect(slider).toHaveValue('5');
+		await overview();
 		await page.getByRole('button', { name: 'Studio view', exact: true }).click();
 		await expect(page.locator('[data-spatial-native-media="image"] img')).toBeVisible();
 		await page.getByRole('button', { name: 'Interactive 3D view', exact: true }).click();
-		await expect(slider).toHaveValue('5');
 		await expect(page.locator('[data-spatial-native-media="image"]')).toHaveCount(0);
-		await page.getByRole('button', { name: 'Show complete model' }).click();
+		await openAssembly();
+		await expect(slider).toHaveValue('5');
+		await slider.press('End');
 		await expect(slider).toHaveValue(String(model.steps));
+		await overview();
 		await page
 			.getByRole('navigation', { name: 'Breadcrumb', exact: true })
 			.filter({ visible: true })
@@ -38,18 +60,19 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 			.getByRole('link', { name: 'Playground', exact: true })
 			.click();
 		await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(3);
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 	}
 	await page.screenshot({ path: info.outputPath('studio-collection.png') });
 	await page.setViewportSize({ width: 390, height: 844 });
 	// The native link belongs to a projected card. Scroll the document as a
 	// visitor would; DOM scrollIntoView cannot position that projection for us.
-	await page.mouse.move(190, 600);
-	await page.mouse.wheel(0, 1000);
+	const maxi = page.locator('[data-catalog-card][data-spatial-element-id="brick-police-maxi"]');
+	await maxi.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 120));
+	await expect(maxi).toHaveAttribute('data-catalog-model-ready', '');
 	await expect(page.getByRole('link', { name: 'Police Car Maxi', exact: true })).toBeInViewport();
 	await page.getByRole('link', { name: 'Police Car Maxi', exact: true }).click();
-	await expect(page.getByRole('slider', { name: 'Building steps' })).toBeEnabled({
-		timeout: 60_000
-	});
+	await expect(page).toHaveURL(/brick-police-maxi/);
+	await openAssembly();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await page.screenshot({ path: info.outputPath('studio-mobile.png') });
 	expect(errors).toEqual([]);

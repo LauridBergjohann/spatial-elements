@@ -16,6 +16,11 @@ try {
 		await page.goto(base + '/showcase/' + segment + '/?stage-test=1');
 		const hero = page.locator('[data-spatial-hero][data-ready=true]');
 		await hero.waitFor({ timeout: 60000 });
+		// Avoid baking the automatic outline sweep into a static fallback.
+		await page.waitForFunction(() => {
+			const sweep = window.__stageVisualTest.getVisibilityStats().hero?.highlight;
+			return sweep && !sweep.pending && !sweep.active;
+		});
 		await page.addStyleTag({
 			content:
 				'body * { visibility: hidden !important } [data-spatial-hero] canvas { visibility: visible !important }'

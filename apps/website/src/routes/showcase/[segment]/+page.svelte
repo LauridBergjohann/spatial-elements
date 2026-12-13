@@ -26,6 +26,7 @@
 			<SpatialHeroSection
 				section={{ id: 'page-heading', title: data.segment.title, headingLevel: 1 }}
 				{...hero}
+				highlight
 				showBreadcrumbs
 				overlayTone="auto"
 			/>
@@ -37,17 +38,6 @@
 					headingLevel: 1,
 					introduction: data.segment.id === 'industrial' ? undefined : data.segment.description
 				}}
-			/>
-		{/if}
-		{#if data.segment.id !== 'exclusive'}
-			<SpatialCarouselSection
-				section={{
-					id: data.segment.id === 'industrial' ? 'example-products' : 'new-products',
-					title: data.segment.id === 'industrial' ? 'Example Products' : 'New products',
-					headline: data.segment.id === 'industrial' ? 'Example Products' : 'New products',
-					background: { color: 'transparent', size: 'full' }
-				}}
-				list={data.highlights}
 			/>
 		{/if}
 		{#if data.segment.id === 'industrial'}
@@ -91,6 +81,17 @@
 				cardSize={data.segment.cardSize}
 				cardTone="standard"
 				mediaAspect="3/2"
+			/>
+		{/if}
+		{#if data.segment.id !== 'exclusive'}
+			<SpatialCarouselSection
+				section={{
+					id: data.segment.id === 'industrial' ? 'example-products' : 'new-products',
+					title: data.segment.id === 'industrial' ? 'Example Products' : 'New products',
+					headline: data.segment.id === 'industrial' ? 'Example Products' : 'New products',
+					background: { color: 'transparent', size: 'full' }
+				}}
+				list={data.highlights}
 			/>
 		{/if}
 	</ContentPage>

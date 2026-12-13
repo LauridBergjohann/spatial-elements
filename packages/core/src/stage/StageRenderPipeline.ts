@@ -83,6 +83,7 @@ export interface StageRenderPorts {
 	minimapScene(): THREE.Scene;
 	catalogLayer(): Pick<CatalogSpatialElementLayer, 'hasRearOutput' | 'renderRear' | 'draw'> | undefined;
 	spatialCapture(): SpatialGeometryCapture | undefined;
+	renderFlight?(): boolean;
 	exitingMinimaps(): readonly { capture: SpatialGeometryCapture; minimap: StageMinimapState }[];
 	contentSecondaries(): readonly { capture: SpatialGeometryCapture }[];
 	fallbackPanelOptions(): readonly LiquidGlassPanelOptions[];
@@ -102,6 +103,7 @@ export interface StageRenderPorts {
 		backgroundReveal: number;
 	}>;
 	renderStage(): void;
+	renderEnvironment?(visible: boolean, cover: (opacity: number) => void): boolean;
 	renderMinimapBlur(minimap: StageMinimapState): void;
 	renderMinimapPanelCapture(minimap: StageMinimapState): void;
 	getPanelTransitionOpacity(panel?: StagePanelRuntime): number;
@@ -1096,7 +1098,7 @@ export class StageRenderPipeline {
 			this.ports.renderer.setClearColor(0x000000, 0);
 			this.ports.renderer.clear();
 		}
-		this.ports.spatialCapture()?.render(this.ports.renderer);
+		if (!this.ports.renderFlight?.()) this.ports.spatialCapture()?.render(this.ports.renderer);
 	}
 	renderBackgroundPanels() {
 		return withVisibility(
@@ -1382,14 +1384,27 @@ export class StageRenderPipeline {
 			this.backgroundCover.render(this.ports.renderer);
 			return;
 		}
+		const frame = this.ports.frame();
+		const visible =
+			(!frame.catalogHandoff || frame.catalogMotionComplete) &&
+			(!frame.catalog || frame.pageModelReady);
+		if (
+			this.ports.renderEnvironment?.(visible, (opacity) => {
+				this.backgroundCoverOpacity.value = opacity;
+				if (opacity > 0) this.backgroundCover.render(this.ports.renderer);
+			})
+		) {
+			if (visible) {
+				this.ports.renderInspection?.();
+				this._stageModelRenderPasses++;
+			}
+			return;
+		}
 		this.ports.renderer.render(this.ports.backgroundScene, this.ports.camera);
 		this.ports.renderer.render(this.ports.tintScene, this.ports.tintCamera);
 		this.backgroundCoverOpacity.value = 1 - this.ports.frame().backgroundReveal;
 		if (this.backgroundCoverOpacity.value > 0) this.backgroundCover.render(this.ports.renderer);
-		if (
-			(!this.ports.frame().catalogHandoff || this.ports.frame().catalogMotionComplete) &&
-			(!this.ports.frame().catalog || this.ports.frame().pageModelReady)
-		) {
+		if (visible) {
 			this.ports.renderer.clearDepth();
 			this.ports.renderer.render(this.ports.scene, this.ports.camera);
 			this.ports.renderInspection?.();

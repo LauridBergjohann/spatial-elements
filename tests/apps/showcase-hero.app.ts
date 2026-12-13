@@ -119,6 +119,94 @@ test('hero fallback has native navigation, history, restoration and reduced moti
 	expect(engine).toEqual([]);
 });
 
+test('hero scan replays once, respects focus, cancels and returns to idle', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/playground/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero]');
+	const button = hero.getByRole('button', { name: 'Highlight interactive models' });
+	const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	await expect(button).toBeVisible({ timeout: 60000 });
+	await expect.poll(async () => (await stats()).highlight.starts).toBe(1);
+	await expect.poll(async () => (await stats()).highlight.active).toBe(false);
+	const idle = await stats();
+	expect(idle.outline.captures).toBe(3);
+	await page.waitForTimeout(300);
+	expect((await stats()).renderPasses).toBe(idle.renderPasses);
+	const surface = await button.evaluate((node) => {
+		const style = getComputedStyle(node);
+		return { background: style.backgroundColor, shadow: style.boxShadow };
+	});
+	expect(surface.background).not.toBe('rgba(0, 0, 0, 0)');
+	expect(surface.shadow).not.toBe('none');
+	await expect(hero.locator('.scroll')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await button.hover();
+	await expect(page.getByRole('tooltip')).toHaveText('Highlight interactive models');
+	await button.click();
+	await page.keyboard.press('Space');
+	await page.keyboard.press('Enter');
+	await expect.poll(async () => (await stats()).highlight.starts).toBe(4);
+	expect((await stats()).motion).toEqual(idle.motion);
+	expect(await page.evaluate(() => window.scrollY)).toBe(0);
+	await expect.poll(async () => (await stats()).highlight.active).toBe(false);
+	expect((await stats()).outline.captures).toBe(idle.outline.captures);
+	const link = hero.locator('[data-hero-link="0"]');
+	await link.focus();
+	await expect.poll(async () => (await stats()).focused).toBe(0);
+	await button.evaluate((el) => (el as HTMLButtonElement).click());
+	await expect.poll(async () => (await stats()).highlight.visible).toBe(2);
+	await page.evaluate(() => scrollTo(0, 100));
+	await expect.poll(async () => (await stats()).highlight.active).toBe(false);
+	await page.evaluate(() => scrollTo(0, 400));
+	await expect(hero.locator('.scan')).toBeHidden();
+	await expect(hero.locator('.scan')).toHaveAttribute('inert', '');
+	await page.evaluate(() => scrollTo(0, 0));
+	await expect(button).toBeVisible();
+	await page.waitForTimeout(700);
+	expect((await stats()).highlight.starts).toBe(5);
+});
+
+test('manual scan stays static with reduced motion and yields to hover', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/playground/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero]');
+	const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	await expect(hero.locator('.scan')).toBeVisible({ timeout: 60000 });
+	await page.waitForTimeout(650);
+	expect((await stats()).highlight.starts).toBe(0);
+	const anchor = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
+	await page.mouse.move(anchor.x, anchor.y + 87);
+	await expect.poll(async () => (await stats()).hovered).toBe(0);
+	await hero.locator('.scan').evaluate((el) => (el as HTMLButtonElement).click());
+	await expect.poll(async () => (await stats()).highlight.visible).toBe(2);
+	const still = await stats();
+	await page.waitForTimeout(200);
+	expect((await stats()).renderPasses).toBe(still.renderPasses);
+	await expect.poll(async () => (await stats()).highlight.active).toBe(false);
+	expect((await stats()).hovered).toBe(0);
+});
+
+test.describe('touch hero', () => {
+	test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+	test('a tap on Scan replays the hint while a product tap opens its detail', async ({ page }) => {
+		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+		await page.goto('/showcase/exclusive/?stage-test=1');
+		const hero = page.locator('[data-spatial-hero]');
+		const scan = hero.locator('.scan');
+		await expect(scan).toBeVisible({ timeout: 60000 });
+		const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+		await expect.poll(async () => (await stats()).highlight.starts).toBe(1);
+		await scan.tap();
+		await expect.poll(async () => (await stats()).highlight.starts).toBe(2);
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+		await expect(scan).toHaveCSS('touch-action', 'pan-y');
+		await page.touchscreen.tap(185, 425);
+		await expect(page).toHaveURL(/exclusive\/chronograph\//);
+	});
+});
+
 test('hero geometry shows the model tooltip, respects gestures and moves in both directions', async ({
 	page
 }) => {
@@ -188,6 +276,7 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	await canvas.dispatchEvent('pointercancel');
 	await canvas.dispatchEvent('click', { clientX: point!.x, clientY: point!.y });
 	await expect(page).toHaveURL(/playground\/\?/);
+	const startsBeforeNavigation = (await stats()).highlight.starts;
 	await page.mouse.click(point!.x, point!.y);
 	await expect(page).toHaveURL(/brick-police-micro/);
 	await expect(hero).toHaveCount(0);
@@ -204,6 +293,10 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	await flightEnded('return');
 	await expect(hero.locator('h1')).toHaveCSS('outline-style', 'none');
 	expect((await stats()).renderPasses).toBeGreaterThan(2);
+	const returned = await stats();
+	expect(returned.highlight.pending).toBe(false);
+	expect(returned.highlight.active).toBe(false);
+	expect(returned.highlight.starts).toBe(startsBeforeNavigation);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.waitForTimeout(500);
 	// Feed gradual orientation changes through the same filter as a physical phone.
