@@ -117,7 +117,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		},
 		objects: [
 			{
-				productId: 'logitech-brio-500',
+				spatialElementId: 'logitech-brio-500',
 				resource: { url: base + 'stand.glb', format: 'glb', revision: 'graphite-1' },
 				position: [0.246, 0, -0.14],
 				rotation: [0, -0.2, 0]
@@ -145,6 +145,16 @@ export const environments: Record<string, SpatialEnvironment> = {
 };
 export const placements: Record<string, SpatialPlacement> = {
 	...brickPlacements,
+	// Tools outside the collection hero get the centre of the same worktop.
+	joker: { restOnSurface: true, position: [0, 0, -0.08], rotation: [0, -0.16, 0] },
+	'kraftform-xxl': { restOnSurface: true, position: [0, 0, -0.11], rotation: [0, -0.2, 0] },
+	'ph-kreuzschlitz': { restOnSurface: true, position: [0, 0, -0.06], rotation: [0, 0.16, 0] },
+	'kraftform-kompakt': { restOnSurface: true, position: [0, 0, -0.09], rotation: [0, 0.11, 0] },
+	winkelschluessel: {
+		restOnSurface: true,
+		position: [0, 0, -0.08],
+		rotation: [0, -0.18, Math.PI / 2]
+	},
 	'item-shelving': {
 		scale: 1.8,
 		restOnSurface: true,
@@ -222,13 +232,18 @@ export const placements: Record<string, SpatialPlacement> = {
 	}
 };
 export function detailEnvironment(id: string, segment: string): SpatialDetailEnvironment {
-	if (!['brick-police-maxi', 'zyklop-speed', 'item-shelving'].includes(id)) return {};
+	if (!Object.hasOwn(placements, id)) return {};
 	return {
 		environment: segment === 'playground' ? playgroundEnvironment : environments[segment],
 		environmentOptions: {
 			placement: placements[id],
 			surfaceVisibility: 'auto',
-			splitSections: segment === 'playground' ? 'keep' : 'isolate'
+			splitSections:
+				segment === 'playground'
+					? 'keep'
+					: segment === 'consumer' || segment === 'exclusive'
+						? 'background'
+						: 'isolate'
 		}
 	};
 }
