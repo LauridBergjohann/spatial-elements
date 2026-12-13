@@ -21,7 +21,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tproductId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -86,7 +86,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'objects',
 						id: 'spatial-environment-objects',
-						type: 'readonly (SpatialHeroPose & { resource: SpatialElementAssetResource; castShadow?: boolean; receiveShadow?: boolean; })[]',
+						type: 'readonly (SpatialHeroPose & { resource: SpatialElementAssetResource; productId?: string; castShadow?: boolean; receiveShadow?: boolean; })[]',
 						optional: true,
 						description: ''
 					},
@@ -215,6 +215,128 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: 'Use the visible HDR panorama for surface lighting at this intensity.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialEnvironmentOptions',
+		id: 'spatial-environment-options',
+		kind: 'type',
+		description: 'Visibility policies are independent of environment lighting.',
+		declaration:
+			"interface SpatialEnvironmentOptions {\n\t/** Product pose in the authored world, before detail normalization. */\n\tplacement?: SpatialPlacement;\n\t/** Hide supports near grazing angles by default. */\n\tsurfaceVisibility?: 'auto' | 'always' | 'hidden';\n\t/** Appearance from the first split section onwards. Defaults to keep. */\n\tsplitSections?: 'keep' | 'background' | 'isolate';\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'placement',
+						id: 'spatial-environment-options-placement',
+						type: 'SpatialPlacement',
+						optional: true,
+						description: 'Product pose in the authored world, before detail normalization.'
+					},
+					{
+						name: 'surfaceVisibility',
+						id: 'spatial-environment-options-surface-visibility',
+						type: "'auto' | 'always' | 'hidden'",
+						optional: true,
+						description: 'Hide supports near grazing angles by default.'
+					},
+					{
+						name: 'splitSections',
+						id: 'spatial-environment-options-split-sections',
+						type: "'keep' | 'background' | 'isolate'",
+						optional: true,
+						description: 'Appearance from the first split section onwards. Defaults to keep.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialPlacement',
+		id: 'spatial-placement',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'restOnSurface',
+						id: 'spatial-placement-rest-on-surface',
+						type: 'boolean',
+						optional: true,
+						description: "Align the lowest vertex to the placement's Y coordinate after rotation."
+					},
+					{
+						name: 'contacts',
+						id: 'spatial-placement-contacts',
+						type: 'readonly (readonly [number, number, number])[]',
+						optional: true,
+						description: 'Optional individual foot pads [x, z, diameter] in model-frame units.'
+					},
+					{
+						name: 'portrait',
+						id: 'spatial-placement-portrait',
+						type: 'SpatialHeroPose',
+						optional: true,
+						description: 'Explicit composition for portrait viewports, preserving physical scale.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-placement-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-placement-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'spatial-placement-scale',
+						type: 'number | SpatialHeroVector',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialDetailEnvironment',
+		id: 'spatial-detail-environment',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialDetailEnvironment {\n\t/** Opt into the same environment renderer as SpatialHeroSection. */\n\tenvironment?: SpatialEnvironment;\n\tenvironmentOptions?: SpatialEnvironmentOptions;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'environment',
+						id: 'spatial-detail-environment-environment',
+						type: 'SpatialEnvironment',
+						optional: true,
+						description: 'Opt into the same environment renderer as SpatialHeroSection.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'spatial-detail-environment-environment-options',
+						type: 'SpatialEnvironmentOptions',
+						optional: true,
+						description: ''
 					}
 				]
 			}
@@ -418,7 +540,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialHeroElement extends SpatialHeroPose {\n\telement: SpatialListItem;\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\thref?: string;\n\tlabel?: string;\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+			'interface SpatialHeroElement extends SpatialPlacement {\n\telement: SpatialListItem;\n\thref?: string;\n\tlabel?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -428,6 +550,20 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-element-element',
 						type: 'SpatialListItem',
 						optional: false,
+						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-hero-element-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'label',
+						id: 'spatial-hero-element-label',
+						type: 'string',
+						optional: true,
 						description: ''
 					},
 					{
@@ -443,20 +579,6 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly (readonly [number, number, number])[]',
 						optional: true,
 						description: 'Optional individual foot pads [x, z, diameter] in model-frame units.'
-					},
-					{
-						name: 'href',
-						id: 'spatial-hero-element-href',
-						type: 'string',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'label',
-						id: 'spatial-hero-element-label',
-						type: 'string',
-						optional: true,
-						description: ''
 					},
 					{
 						name: 'portrait',
@@ -721,11 +843,25 @@ export const reference: ReferenceEntry[] = [
 		description:
 			'Serializable element content AND its 3D presentation. Supply the same source data to\ngetSpatialListItems on a category page and SpatialElementPage on the detail page.\nOnly id, title, geometry and hdr are required. Layout-wide appearance belongs in SpatialTheme.',
 		declaration:
-			"interface SpatialElementData {\n\t/** Optional cumulative model states, controlled from the detail summary. */\n\tmodelSequence?: import('../stage/ModelSequenceController.js').SpatialModelSequence;\n\t/** Stable element identity within the shell's theme namespace; also used by findSpatialElement. */\n\tid: string;\n\t/** Optional identity assertion. When supplied, must match the enclosing theme.id. */\n\tbrandId?: string;\n\t/** Document title. Defaults to title. */\n\tpageTitle?: string;\n\t/** Short category/series label displayed above the title. Defaults to an empty string. */\n\teyebrow?: string;\n\t/** Visible element name. */\n\ttitle: string;\n\t/** Optional description used by the category card. */\n\tdescription?: string;\n\t/** Summary bullets. Defaults to an empty list. */\n\tfeatures?: SpatialElementFeature[];\n\t/** Optional primary action; omitted actions render no button. */\n\taction?: SpatialElementAction;\n\t/** Required Low/High model sources. Identical URLs share one load; both exports must share coordinates. */\n\tgeometry: SpatialElementGeometry;\n\t/** Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr. */\n\thdr: string;\n\t/** HDR background blur/tint. Does not change the theme's flat page background or model lighting. */\n\tbackground?: BackgroundSettings;\n\t/** Imported model pose, excluded meshes and material replacements. Rotations are in radians. */\n\tmodel?: StageModelSettings;\n\t/** Initial orbit in degrees and optional fit controls. Distance is fitted automatically. */\n\tcamera?: StageCameraSettings;\n\t/** Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1. */\n\tgridView?: SpatialCollectionPose;\n\t/** Independent Carousel model pose. Ground placement is fitted after applying this pose. */\n\tcarouselView?: SpatialCollectionPose;\n\t/** Advanced verified resource manifest. Omit for the normal GLB/LOD workflow. */\n\tassetManifest?: VerifiedSpatialElementAssetManifest;\n\t/** Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable. */\n\tfallbackImage?: string;\n\t/** Actual poster pixel dimensions [width, height], not physical model dimensions. */\n\tfallbackImageSize?: readonly [number, number];\n\t/** Navigation trail. Entries without href are plain text; defaults to an empty list. */\n\tbreadcrumbs?: SpatialElementBreadcrumb[];\n\t/** Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries. */\n\tmedia?: SpatialElementMediaItem[];\n\t/** Element-specific minimap fit/hover/docked pose. Colors come from the theme. */\n\tminimap?: Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>;\n}",
+			"interface SpatialElementData {\n\t/** Optional authored scene for the detail view. */\n\tenvironment?: import('./spatialHero.js').SpatialEnvironment;\n\t/** Placement and visibility of the authored scene. */\n\tenvironmentOptions?: import('./spatialHero.js').SpatialEnvironmentOptions;\n\t/** Optional cumulative model states, controlled from the detail summary. */\n\tmodelSequence?: import('../stage/ModelSequenceController.js').SpatialModelSequence;\n\t/** Stable element identity within the shell's theme namespace; also used by findSpatialElement. */\n\tid: string;\n\t/** Optional identity assertion. When supplied, must match the enclosing theme.id. */\n\tbrandId?: string;\n\t/** Document title. Defaults to title. */\n\tpageTitle?: string;\n\t/** Short category/series label displayed above the title. Defaults to an empty string. */\n\teyebrow?: string;\n\t/** Visible element name. */\n\ttitle: string;\n\t/** Optional description used by the category card. */\n\tdescription?: string;\n\t/** Summary bullets. Defaults to an empty list. */\n\tfeatures?: SpatialElementFeature[];\n\t/** Optional primary action; omitted actions render no button. */\n\taction?: SpatialElementAction;\n\t/** Required Low/High model sources. Identical URLs share one load; both exports must share coordinates. */\n\tgeometry: SpatialElementGeometry;\n\t/** Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr. */\n\thdr: string;\n\t/** HDR background blur/tint. Does not change the theme's flat page background or model lighting. */\n\tbackground?: BackgroundSettings;\n\t/** Imported model pose, excluded meshes and material replacements. Rotations are in radians. */\n\tmodel?: StageModelSettings;\n\t/** Initial orbit in degrees and optional fit controls. Distance is fitted automatically. */\n\tcamera?: StageCameraSettings;\n\t/** Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1. */\n\tgridView?: SpatialCollectionPose;\n\t/** Independent Carousel model pose. Ground placement is fitted after applying this pose. */\n\tcarouselView?: SpatialCollectionPose;\n\t/** Advanced verified resource manifest. Omit for the normal GLB/LOD workflow. */\n\tassetManifest?: VerifiedSpatialElementAssetManifest;\n\t/** Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable. */\n\tfallbackImage?: string;\n\t/** Actual poster pixel dimensions [width, height], not physical model dimensions. */\n\tfallbackImageSize?: readonly [number, number];\n\t/** Navigation trail. Entries without href are plain text; defaults to an empty list. */\n\tbreadcrumbs?: SpatialElementBreadcrumb[];\n\t/** Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries. */\n\tmedia?: SpatialElementMediaItem[];\n\t/** Element-specific minimap fit/hover/docked pose. Colors come from the theme. */\n\tminimap?: Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'environment',
+						id: 'spatial-element-data-environment',
+						type: "import('./spatialHero.js').SpatialEnvironment",
+						optional: true,
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'spatial-element-data-environment-options',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
+					},
 					{
 						name: 'modelSequence',
 						id: 'spatial-element-data-model-sequence',
@@ -907,7 +1043,7 @@ export const reference: ReferenceEntry[] = [
 		description:
 			"Category-card projection created by getSpatialListItems .\nIncludes the element's assets automatically; pass these items to SpatialCardGridSection or SpatialCarouselSection.\nDetail-only media and breadcrumbs are omitted. No catalog data belongs in the layout.",
 		declaration:
-			"interface SpatialListItem extends Partial<\n\tPick<\n\t\tSpatialElementData,\n\t\t| 'geometry'\n\t\t| 'hdr'\n\t\t| 'background'\n\t\t| 'model'\n\t\t| 'camera'\n\t\t| 'gridView'\n\t\t| 'carouselView'\n\t\t| 'minimap'\n\t\t| 'assetManifest'\n\t\t| 'fallbackImage'\n\t\t| 'fallbackImageSize'\n\t>\n> {\n\t/** @internal Runtime-only pose provider installed by a section, never serialized in route data. */\n\tpose?: import('../catalog/catalogPose.js').CatalogPoseProvider;\n\t/** Optional full summary projection, sourced from the same document as the DETAIL. */\n\tsummary?: {\n\t\tfeatures: SpatialElementFeature[];\n\t\taction?: SpatialElementAction;\n\t\t/** Optional authored link to an existing element content section. */\n\t\tsectionLink?: { href: string; label: string;\n\t\t\t/** Assert that this anchor opens the fully docked content view (3XL: pane header). */\n\t\t\ttargetPresentation?: 'dock' };\n\t};\n\t/** Stable optional key when the same element occurs twice within a section. */\n\titemKey?: string;\n\t/** @internal Presentation identity assigned by a section; assets retain element identity. */\n\toccurrence?: string;\n\t/** Stable element identity, shared with the detail document. */\n\tid: string;\n\t/** Ordinary link to the detail page. */\n\thref: string;\n\t/** Optional assertion for a fragment link opening fully docked detail content (3XL: pane header). */\n\ttargetPresentation?: 'dock';\n\t/** Short label above the title; the helper supplies an empty string when omitted. */\n\teyebrow: string;\n\t/** Visible card title. */\n\ttitle: string;\n\t/** Optional description shown below the card title. */\n\tdescription?: string;\n\t/** Plain-text feature labels for compact card presentation. */\n\tfeatures: string[];\n}",
+			"interface SpatialListItem extends Partial<\n\tPick<\n\t\tSpatialElementData,\n\t\t| 'geometry'\n\t\t| 'hdr'\n\t\t| 'environment'\n\t\t| 'environmentOptions'\n\t\t| 'background'\n\t\t| 'model'\n\t\t| 'camera'\n\t\t| 'gridView'\n\t\t| 'carouselView'\n\t\t| 'minimap'\n\t\t| 'assetManifest'\n\t\t| 'fallbackImage'\n\t\t| 'fallbackImageSize'\n\t>\n> {\n\t/** @internal Runtime-only pose provider installed by a section, never serialized in route data. */\n\tpose?: import('../catalog/catalogPose.js').CatalogPoseProvider;\n\t/** Optional full summary projection, sourced from the same document as the DETAIL. */\n\tsummary?: {\n\t\tfeatures: SpatialElementFeature[];\n\t\taction?: SpatialElementAction;\n\t\t/** Optional authored link to an existing element content section. */\n\t\tsectionLink?: { href: string; label: string;\n\t\t\t/** Assert that this anchor opens the fully docked content view (3XL: pane header). */\n\t\t\ttargetPresentation?: 'dock' };\n\t};\n\t/** Stable optional key when the same element occurs twice within a section. */\n\titemKey?: string;\n\t/** @internal Presentation identity assigned by a section; assets retain element identity. */\n\toccurrence?: string;\n\t/** Stable element identity, shared with the detail document. */\n\tid: string;\n\t/** Ordinary link to the detail page. */\n\thref: string;\n\t/** Optional assertion for a fragment link opening fully docked detail content (3XL: pane header). */\n\ttargetPresentation?: 'dock';\n\t/** Short label above the title; the helper supplies an empty string when omitted. */\n\teyebrow: string;\n\t/** Visible card title. */\n\ttitle: string;\n\t/** Optional description shown below the card title. */\n\tdescription?: string;\n\t/** Plain-text feature labels for compact card presentation. */\n\tfeatures: string[];\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1030,6 +1166,14 @@ export const reference: ReferenceEntry[] = [
 							'Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr.'
 					},
 					{
+						name: 'background',
+						id: 'spatial-list-item-background',
+						type: 'BackgroundSettings',
+						optional: true,
+						description:
+							"HDR background blur/tint. Does not change the theme's flat page background or model lighting."
+					},
+					{
 						name: 'geometry',
 						id: 'spatial-list-item-geometry',
 						type: 'SpatialElementGeometry',
@@ -1038,12 +1182,18 @@ export const reference: ReferenceEntry[] = [
 							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
 					},
 					{
-						name: 'background',
-						id: 'spatial-list-item-background',
-						type: 'BackgroundSettings',
+						name: 'environment',
+						id: 'spatial-list-item-environment',
+						type: "import('./spatialHero.js').SpatialEnvironment",
 						optional: true,
-						description:
-							"HDR background blur/tint. Does not change the theme's flat page background or model lighting."
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'spatial-list-item-environment-options',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
 					},
 					{
 						name: 'model',
@@ -4299,6 +4449,20 @@ export const reference: ReferenceEntry[] = [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'environment',
+						id: 'resolved-spatial-element-data-environment',
+						type: "import('./spatialHero.js').SpatialEnvironment",
+						optional: true,
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'resolved-spatial-element-data-environment-options',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
+					},
 					{
 						name: 'modelSequence',
 						id: 'resolved-spatial-element-data-model-sequence',

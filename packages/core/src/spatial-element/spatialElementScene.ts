@@ -5,6 +5,8 @@ import { resolveSpatialElementGeometry } from './spatialElementGeometry.js';
 type ElementAppearance = Pick<
 	SpatialElementData,
 	| 'hdr'
+	| 'environment'
+	| 'environmentOptions'
 	| 'background'
 	| 'model'
 	| 'camera'
@@ -31,6 +33,8 @@ export function getSpatialElementScene(element: SpatialElementSceneSource): Spat
 		glb: lodPair.sourceUrl,
 		lodPair,
 		hdr,
+		environment: element.environment,
+		environmentOptions: element.environmentOptions,
 		background,
 		model,
 		camera,

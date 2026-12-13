@@ -28,7 +28,9 @@ export function resolveStageProfile(
 	});
 	return Object.freeze({
 		glb,
-		hdr: options.hdr ?? previous.hdr,
+		hdr: options.detailEnvironment?.environment?.hdr ?? options.hdr ?? previous.hdr,
+		detailEnvironment: options.detailEnvironment,
+		productId: options.productId,
 		lodPair,
 		model,
 		camera: Object.freeze({ ...options.camera }),

@@ -50,6 +50,8 @@ export interface SpatialEnvironment {
 	}[];
 	objects?: readonly (SpatialHeroPose & {
 		resource: SpatialElementAssetResource;
+		/** Optional accessory owner. Only this product keeps the object on detail. */
+		productId?: string;
 		castShadow?: boolean;
 		receiveShadow?: boolean;
 	})[];
@@ -84,6 +86,20 @@ export interface SpatialPlacement extends SpatialHeroPose {
 	contacts?: readonly (readonly [number, number, number])[];
 	/** Explicit composition for portrait viewports, preserving physical scale. */
 	portrait?: SpatialHeroPose;
+}
+/** Visibility policies are independent of environment lighting. */
+export interface SpatialEnvironmentOptions {
+	/** Product pose in the authored world, before detail normalization. */
+	placement?: SpatialPlacement;
+	/** Hide supports near grazing angles by default. */
+	surfaceVisibility?: 'auto' | 'always' | 'hidden';
+	/** Appearance from the first split section onwards. Defaults to keep. */
+	splitSections?: 'keep' | 'background' | 'isolate';
+}
+export interface SpatialDetailEnvironment {
+	/** Opt into the same environment renderer as SpatialHeroSection. */
+	environment?: SpatialEnvironment;
+	environmentOptions?: SpatialEnvironmentOptions;
 }
 export interface SpatialHeroElement extends SpatialPlacement {
 	element: SpatialListItem;

@@ -71,6 +71,8 @@ export function getSpatialListItems(
 		summary: { features: [...(spatialElement.features ?? [])], action: spatialElement.action },
 		geometry: spatialElement.geometry,
 		hdr: spatialElement.hdr,
+		environment: spatialElement.environment,
+		environmentOptions: spatialElement.environmentOptions,
 		background: spatialElement.background,
 		model: spatialElement.model,
 		camera: spatialElement.camera,

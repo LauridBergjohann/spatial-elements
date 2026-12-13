@@ -1,0 +1,199 @@
+import * as THREE from 'three/webgpu';
+import type {
+	SpatialPlacement,
+	SpatialHeroPose,
+	SpatialEnvironmentOptions
+} from '../spatial-element/spatialHero.js';
+import type { StageModelSettings } from './stageTypes.js';
+import { acquireWorld, createContact, placeContact, pose } from './SpatialEnvironmentWorld.js';
+import { isMesh } from './stageSceneUtils.js';
+
+export function resolvePlacement(placement: SpatialPlacement, portrait: boolean): SpatialHeroPose {
+	return portrait ? { ...placement, ...placement.portrait } : placement;
+}
+
+/** Detail meshes already contain R * assetToFrame. Cancel only R, leaving the
+ * import matrix, sequence visibility and callout coordinates untouched. */
+export function placedFrame(
+	placement: SpatialPlacement,
+	portrait: boolean,
+	settings: StageModelSettings,
+	bounds: THREE.Box3
+) {
+	const active = resolvePlacement(placement, portrait);
+	const object = new THREE.Group();
+	pose(object, active);
+	object.updateMatrix();
+	if (placement.restOnSurface) {
+		object.position.y +=
+			(active.position?.[1] ?? 0) - bounds.clone().applyMatrix4(object.matrix).min.y;
+		object.updateMatrix();
+	}
+	const { x = 0, y = 0, z = 0 } = settings.rotation ?? {};
+	return object.matrix.multiply(
+		new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z)).invert()
+	);
+}
+
+/** Move the eye into table units instead of moving the scene under a stationary
+ * product. Keep off-axis fit, zoom, sensor and projection depth in the same frame. */
+export function worldCamera(
+	camera: THREE.PerspectiveCamera,
+	model: THREE.Matrix4,
+	placed: THREE.Matrix4,
+	out = new THREE.PerspectiveCamera()
+) {
+	const map = placed.clone().multiply(model.clone().invert());
+	const matrix = map.multiply(camera.matrixWorld);
+	const scale = new THREE.Vector3();
+	out.copy(camera);
+	matrix.decompose(out.position, out.quaternion, scale);
+	out.scale.setScalar(1);
+	out.quaternion.normalize();
+	out.updateMatrixWorld(true);
+	// Compose directly for nonuniformly scaled assets as well. A scalar multiple
+	// of a homogeneous projection leaves the clip coordinates unchanged.
+	out.projectionMatrix
+		.copy(camera.projectionMatrix)
+		.multiply(matrix.invert())
+		.multiply(out.matrixWorld)
+		.multiplyScalar(scale.y);
+	out.projectionMatrixInverse.copy(out.projectionMatrix).invert();
+	out.near *= scale.y;
+	out.far *= scale.y;
+	return out;
+}
+
+export class DetailEnvironment {
+	private readonly scene = new THREE.Scene();
+	private readonly eye = new THREE.PerspectiveCamera();
+	private contact?: THREE.Group;
+	private owned: { dispose(): void }[] = [];
+	private portrait?: boolean;
+	private placed = new THREE.Matrix4();
+	private lastCaster = '';
+	private dead = false;
+	ready = false;
+	failed = false;
+	get stats() {
+		return { ready: this.ready, passes: this.passes, shadows: this.shadows };
+	}
+	passes = 0;
+	shadows = 0;
+	readonly loaded: Promise<void>;
+	constructor(
+		readonly lease: ReturnType<typeof acquireWorld>,
+		readonly options: SpatialEnvironmentOptions,
+		readonly id: string | undefined,
+		private settings: StageModelSettings,
+		private bounds: THREE.Box3,
+		changed: () => void
+	) {
+		this.loaded = lease.value.loaded.then(
+			() => {
+				if (this.dead) return;
+				if (!bounds.isEmpty())
+					this.contact = createContact(
+						lease.value.shadowTexture,
+						!!lease.value.env.groundProjection,
+						options.placement ?? {},
+						bounds,
+						this.owned
+					);
+				if (this.contact) this.scene.add(this.contact);
+				this.ready = true;
+				changed();
+			},
+			(error) => {
+				if (!this.dead) {
+					this.failed = true;
+					console.warn('Optional detail environment unavailable', error);
+					this.dispose();
+					changed();
+				}
+			}
+		);
+	}
+	dispose() {
+		if (this.dead) return;
+		this.dead = true;
+		this.ready = false;
+		this.owned.splice(0).forEach((item) => item.dispose());
+		this.scene.clear();
+		this.lease.release();
+	}
+	frame(portrait: boolean) {
+		if (this.portrait !== portrait) {
+			this.portrait = portrait;
+			const placement = this.options.placement ?? {};
+			this.placed = placedFrame(placement, portrait, this.settings, this.bounds);
+			if (this.contact)
+				placeContact(this.contact, placement, resolvePlacement(placement, portrait));
+			this.lastCaster = '';
+		}
+		return this.placed;
+	}
+	draw(
+		renderer: THREE.WebGPURenderer,
+		model: THREE.Object3D,
+		camera: THREE.PerspectiveCamera,
+		visible: boolean,
+		step: string
+	) {
+		const world = this.lease.value;
+		world.mount(this.scene);
+		if (this.bounds.isEmpty()) {
+			const { x = 0, y = 0, z = 0 } = this.settings.rotation ?? {};
+			const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z)).invert();
+			model.updateWorldMatrix(true, true);
+			this.bounds
+				.setFromObject(model)
+				.applyMatrix4(local.multiply(model.matrixWorld.clone().invert()));
+		}
+		const placed = this.frame(innerWidth < innerHeight);
+		model.updateWorldMatrix(true, false);
+		camera.updateMatrixWorld();
+		const eye = worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const parent = model.parent,
+			auto = model.matrixAutoUpdate,
+			original = model.matrix.clone();
+		const enabled = renderer.shadowMap.enabled,
+			type = renderer.shadowMap.type,
+			exposure = renderer.toneMappingExposure;
+		const caster = visible ? `${model.id}/${step}/${model.children.length}` : 'hidden';
+		try {
+			if (visible) {
+				if (this.lastCaster !== caster)
+					model.traverse((node) => {
+						if (isMesh(node)) node.castShadow = node.receiveShadow = true;
+					});
+				this.scene.add(model);
+				model.matrixAutoUpdate = false;
+				model.matrix.copy(placed);
+				model.matrixWorldNeedsUpdate = true;
+			}
+			if (this.contact) this.contact.visible = visible;
+			if (caster !== this.lastCaster) {
+				this.lastCaster = caster;
+				world.invalidateShadows();
+			}
+			renderer.shadowMap.enabled = true;
+			if (world.env.groundProjection) renderer.shadowMap.type = THREE.PCFShadowMap;
+			renderer.toneMappingExposure = world.env.exposure ?? 1;
+			if (world.lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
+			renderer.render(this.scene, eye);
+			this.passes++;
+		} finally {
+			if (visible) {
+				this.scene.remove(model);
+				parent?.add(model);
+				model.matrixAutoUpdate = auto;
+				model.matrix.copy(original);
+				model.updateMatrixWorld(true);
+			}
+			renderer.shadowMap.enabled = enabled;
+			renderer.shadowMap.type = type;
+			renderer.toneMappingExposure = exposure;
+		}
+	}
+}

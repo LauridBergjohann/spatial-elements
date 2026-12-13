@@ -30,8 +30,8 @@ export interface SpatialElementPreparation {
 	timings?: { buildMs: number; gpuWarmMs: number };
 }
 export const preparationKey = (
-	stage: Pick<SpatialElementScene, 'hdr' | 'glb' | 'lodPair' | 'model' | 'background'>
-) => JSON.stringify([stage.hdr, stage.glb, stage.lodPair, stage.model ?? {}, { ...DEFAULT_BACKGROUND, ...stage.background }]);
+	stage: Pick<SpatialElementScene, 'hdr' | 'environment' | 'glb' | 'lodPair' | 'model' | 'background'>
+) => JSON.stringify([stage.environment?.hdr ?? stage.hdr, stage.glb, stage.lodPair, stage.model ?? {}, { ...DEFAULT_BACKGROUND, ...stage.background }]);
 
 /** At most one speculative presentation is retained; active instances are adopted by the stage. */
 export class CatalogPreparation {
@@ -55,7 +55,7 @@ export class CatalogPreparation {
 		const entry: SpatialElementPreparation = {
 			key,
 			controller: new AbortController(),
-			environment: this.environments.acquire(stage.hdr),
+			environment: this.environments.acquire(stage.environment?.hdr ?? stage.hdr),
 			backgroundState: 'loading',
 			highState: pair ? 'loading' : 'unavailable'
 		};

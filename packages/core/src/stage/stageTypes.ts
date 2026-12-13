@@ -210,6 +210,8 @@ export interface StageExperienceOptions {
 	heroIsPresented?: () => boolean;
 	background?: BackgroundSettings;
 	hdr?: string;
+	detailEnvironment?: import('../spatial-element/spatialHero.js').SpatialDetailEnvironment;
+	productId?: string;
 	glb?: string;
 	model?: StageModelSettings;
 	camera?: StageCameraSettings;

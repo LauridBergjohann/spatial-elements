@@ -24,6 +24,8 @@ export interface SpatialListItem extends Partial<
 		SpatialElementData,
 		| 'geometry'
 		| 'hdr'
+		| 'environment'
+		| 'environmentOptions'
 		| 'background'
 		| 'model'
 		| 'camera'
@@ -220,6 +222,10 @@ export type SpatialElementSectionNavigationItem = Pick<
  * Only id, title, geometry and hdr are required. Layout-wide appearance belongs in SpatialTheme.
  */
 export interface SpatialElementData {
+	/** Optional authored scene for the detail view. */
+	environment?: import('./spatialHero.js').SpatialEnvironment;
+	/** Placement and visibility of the authored scene. */
+	environmentOptions?: import('./spatialHero.js').SpatialEnvironmentOptions;
 	/** Optional cumulative model states, controlled from the detail summary. */
 	modelSequence?: import('../stage/ModelSequenceController.js').SpatialModelSequence;
 	/** Stable element identity within the shell's theme namespace; also used by findSpatialElement. */

@@ -34,6 +34,8 @@ import { EnvironmentCache, type PreparedEnvironment } from '../catalog/Environme
 import { CatalogPreparation, type PreparedHigh } from '../catalog/CatalogPreparation.js';
 import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
+import { DetailEnvironment } from './DetailEnvironment.js';
+import { acquireWorld } from './SpatialEnvironmentWorld.js';
 import * as THREE from 'three/webgpu';
 import { sequencePreviewIsMinimap } from './sequencePresentation.js';
 import { DetailStoryMotion } from './DetailStoryMotion.js';
@@ -346,6 +348,10 @@ export class StageExperience {
 		this.requestRender()
 	);
 	private environments!: EnvironmentCache;
+	private profile: ReturnType<typeof resolveStageProfile>;
+	private detailWorld?: DetailEnvironment;
+	private completeSequenceEndpoint = false;
+	private prefetchedWorld?: ReturnType<typeof acquireWorld>;
 	private preparation!: CatalogPreparation;
 	private get pagePreparation() {
 		return this.presentation.readiness.entry;
@@ -822,7 +828,7 @@ export class StageExperience {
 				});
 		};
 
-		const profile = resolveStageProfile(options);
+		const profile = this.profile = resolveStageProfile(options);
 		this.backgroundSettings = profile.background;
 		this.catalog = options.catalog ?? false;
 		this.hdr = profile.hdr;
@@ -853,7 +859,10 @@ export class StageExperience {
 				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
 			},
 			withSequenceEndpoint: (complete, draw) => this.modelSequence.withEndpoint(
-				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, draw),
+				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, () => {
+					this.completeSequenceEndpoint = complete;
+					try { draw(); } finally { this.completeSequenceEndpoint = false; }
+				}),
 			pageBackground: (this.pageBackground = options.pageBackground ?? '#ffffff'),
 			renderSettings: options.renderSettings,
 			renderer: this.renderer,
@@ -891,6 +900,24 @@ export class StageExperience {
 				backgroundReveal: this.catalogBackgroundReveal.value
 			}),
 			renderStage: () => this.renderStage(),
+			renderEnvironment: (visible, cover) => {
+				const detail = this.detailWorld;
+				if (!detail || detail.failed) return false;
+				if (!detail.ready || !this.model) {
+					cover(1);
+					if (visible && this.model) this.renderer.render(this.scene, this.camera);
+					return true;
+				}
+				detail.draw(
+					this.renderer,
+					this.model,
+					this.camera,
+					visible,
+					`${this.refinementState}/${this.completeSequenceEndpoint ? 'all' : this.modelSequence.state?.step}`
+				);
+				if (!visible) cover(1 - this.catalogBackgroundReveal.value);
+				return true;
+			},
 			renderMinimapBlur: (view) => this.minimapController.renderMinimapBlur(view),
 			renderMinimapPanelCapture: (view) => this.minimapController.renderMinimapPanelCapture(view),
 			getPanelTransitionOpacity: (panel) => this.getPanelTransitionOpacity(panel),
@@ -947,6 +974,7 @@ export class StageExperience {
 		this.container.appendChild(this.nativePanelLayer);
 		this.pipeline.createForegroundCanvas();
 		this.interaction.initialize();
+		this.bindDetailWorld();
 
 		await this.loadEnvironment();
 		if (this.disposed) return;
@@ -1052,6 +1080,8 @@ export class StageExperience {
 		this.pageBinding.viewportRect = undefined;
 		this.releaseModel();
 		this.catalogLayer?.dispose();
+		this.detailWorld?.dispose();
+		this.prefetchedWorld?.release();
 		this.assets.dispose();
 		this.spatialElements.clear();
 		this.preparationGate.setPaused(false);
@@ -1293,6 +1323,8 @@ export class StageExperience {
 			this.suspendedHero.dispose();
 			this.suspendedHero = undefined;
 		}
+		this.profile = profile;
+		this.bindDetailWorld();
 		this.hdr = profile.hdr;
 		this.backgroundSettings = profile.background;
 		this.presentation.readiness.reset(Boolean(options.deferDetailPreparation));
@@ -2540,6 +2572,7 @@ export class StageExperience {
 	getVisualTestVisibilityStats() {
 		return {
 			hero: this.spatialHero?.getStats() ?? null,
+			environment: this.detailWorld?.stats,
 			stageViewportVisible: this.stageViewportVisible,
 			visiblePanels: this.visiblePanelCount,
 			visibleMinimaps: this.visibleMinimapCount,
@@ -2657,6 +2690,10 @@ export class StageExperience {
 			const environment = await lease.ready;
 			if (this.disposed || !this.pageBinding.isCurrent(token)) return;
 			this.applyEnvironment(environment);
+		} catch (error) {
+			if (!this.detailWorld) throw error;
+			if (!this.disposed && this.pageBinding.isCurrent(token))
+				console.warn('Using default lighting after missing environment', error);
 		} finally {
 			lease.release();
 		}
@@ -2684,8 +2721,46 @@ export class StageExperience {
 		this.presentation.readiness.markApplied();
 	}
 
+	private bindDetailWorld() {
+		const profile = this.profile,
+			detail = profile.detailEnvironment;
+		const previous = this.detailWorld;
+		this.detailWorld = undefined;
+		if (detail?.environment) {
+			const bounds = profile.lodPair?.bounds;
+			this.detailWorld = new DetailEnvironment(
+				acquireWorld({ ...detail.environment, hdr: profile.hdr }, this.assets, this.environments),
+				detail.environmentOptions ?? {},
+				profile.productId,
+				profile.model,
+				bounds
+					? new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max))
+					: new THREE.Box3(),
+				() => {
+					if (!this.disposed) this.requestRender();
+				}
+			);
+		}
+		previous?.dispose();
+		this.prefetchedWorld?.release();
+		this.prefetchedWorld = undefined;
+	}
+
 	prefetchSpatialElement(stage: SpatialElementScene) {
-		if (!this.disposed && this.preparation && !this.catalogHandoff) this.preparation.prepare(stage);
+		if (this.disposed || !this.preparation || this.catalogHandoff) return;
+		this.preparation.prepare(stage);
+		const previous = this.prefetchedWorld;
+		this.prefetchedWorld = stage.environment
+			? acquireWorld(
+					{ ...stage.environment, hdr: stage.environment.hdr ?? stage.hdr },
+					this.assets,
+					this.environments
+				)
+			: undefined;
+		void this.prefetchedWorld?.value.loaded.catch(() => {
+			/* Optional. Binding retries on navigation. */
+		});
+		previous?.release();
 	}
 
 	isCatalogBackgroundPrepared() {

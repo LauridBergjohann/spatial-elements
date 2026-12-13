@@ -1,7 +1,8 @@
 import { getSpatialListItems, type SpatialElementData } from '@spatial-elements/sveltekit';
 import assets from './brick-assets.json';
 import photos from './brick-photo-assets.json';
-export const brickHdr = '/assets/playground/brick-studio.hdr';
+import { brickHdr, detailEnvironment } from './environments';
+export { brickHdr };
 
 export const brickModels = assets.map((model, index) => ({
 	...model,
@@ -28,6 +29,7 @@ export const brickElements: SpatialElementData[] = brickModels.map((model) => ({
 	geometry: model.geometry as unknown as SpatialElementData['geometry'],
 	modelSequence: { steps: model.steps },
 	hdr: brickHdr,
+	...detailEnvironment(model.id, 'playground'),
 	camera: { azimuth: 35, elevation: 25 },
 	fallbackImage: `/assets/playground/${model.id}-poster.webp`,
 	fallbackImageSize: [1024, 1024],
