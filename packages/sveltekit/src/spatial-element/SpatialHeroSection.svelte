@@ -265,7 +265,16 @@
 			cancelAnimationFrame(firstPaint);
 			document.removeEventListener('visibilitychange', visibility);
 			query.removeEventListener('change', measure);
+			// Returning the portal briefly reconnects the poster. Release both
+			// viewport listeners after removal so neither the source nor the image
+			// can retain the detached hero and its canvas.
+			const poster = visual.querySelector('.scene > picture');
 			origin.insertBefore(visual, sibling);
+			queueMicrotask(() => {
+				const source = poster?.querySelector('source');
+				source?.removeAttribute('media');
+				source?.remove();
+			});
 		};
 	});
 </script>

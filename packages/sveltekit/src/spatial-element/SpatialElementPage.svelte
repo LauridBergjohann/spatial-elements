@@ -345,6 +345,14 @@
 		scrollSpyFrame = requestAnimationFrame(() => updateActiveSection());
 	}
 
+	// The persistent stage must not subscribe to a page's derived media graph.
+	// Publish only the value. Otherwise a run of identical minimap selections
+	// can retain every previous page and its detached split-section nodes.
+	$effect.pre(() => {
+		const kind = element ? selectedMedia.kind : 'minimap';
+		return stageContext?.registerDetailMedia?.(() => kind);
+	});
+
 	onMount(() => {
 		lastNativeScrollY = window.scrollY;
 		const unregisterSections = stageContext?.registerDetailSections?.(() => detailFrame);
@@ -356,7 +364,6 @@
         const sectionOrder = new MutationObserver(orderSections);
         sectionOrder.observe(mainElement, { childList: true, subtree: true });
         orderSections();
-		const unregisterMedia = stageContext?.registerDetailMedia?.(() => element ? selectedMedia.kind : 'minimap');
 		paneController = new SpatialElementPaneController(mainElement,
 			() => stageContext?.getLayoutMetrics?.('stable'), (split) => { splitPane = split; });
 		paneController.start();
@@ -391,7 +398,7 @@
 			headerFields.destroy();
 			sectionOrder.disconnect();
 			sectionResize.disconnect(); unregisterSections?.(); spatialSections.clear();
-			unregisterMedia?.();
+			detailFrame = undefined;
 			paneController?.destroy();
 			cancelAnimationFrame(scrollSpyFrame);
 			window.removeEventListener(STAGE_ANCHOR_NAVIGATION_EVENT, handleAnchorNavigation);
