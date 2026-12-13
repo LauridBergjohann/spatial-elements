@@ -155,6 +155,7 @@ export class SpatialEnvironmentWorld {
 	readonly support = new THREE.Group();
 	groundRoom?: THREE.Scene;
 	readonly lights: THREE.DirectionalLight[] = [];
+	readonly wideShadows: boolean;
 	readonly accessories = new Map<THREE.Object3D, string>();
 	readonly solids: THREE.Object3D[] = [];
 	readonly loaded: Promise<void>;
@@ -168,6 +169,7 @@ export class SpatialEnvironmentWorld {
 		private assets: SpatialElementAssetManager,
 		private environments: EnvironmentCache
 	) {
+		this.wideShadows = !!env.groundProjection || env.surface?.kind === 'floor';
 		this.loaded = this.load();
 	}
 	mount(scene: THREE.Scene) {
@@ -327,20 +329,20 @@ export class SpatialEnvironmentWorld {
 			const node = new THREE.DirectionalLight(light.color ?? '#ffffff', light.intensity ?? 2);
 			node.position.fromArray(light.position);
 			node.castShadow = light.castShadow ?? false;
-			const span = ground ? 6 : 1;
-			node.shadow.mapSize.setScalar(ground ? 2048 : 1024);
+			const span = this.wideShadows ? 6 : 1;
+			node.shadow.mapSize.setScalar(this.wideShadows ? 2048 : 1024);
 			Object.assign(node.shadow.camera, {
 				left: -span,
 				right: span,
 				top: span,
 				bottom: -span,
 				near: 0.01,
-				far: ground ? 24 : 10
+				far: this.wideShadows ? 24 : 10
 			});
 			node.shadow.camera.updateProjectionMatrix();
 			node.shadow.bias = -0.00005;
 			node.shadow.normalBias = 0.0005;
-			node.shadow.radius = ground ? 5 : 2;
+			node.shadow.radius = this.wideShadows ? 5 : 2;
 			node.shadow.autoUpdate = false;
 			this.lights.push(node);
 

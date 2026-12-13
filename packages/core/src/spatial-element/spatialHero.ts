@@ -59,6 +59,8 @@ export interface SpatialEnvironment {
 	})[];
 	/** Lightweight real geometry for a tabletop or ground plane. */
 	surface?: {
+		/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */
+		kind?: 'tabletop' | 'floor';
 		size: readonly [number, number];
 		/** A solid slab below the specified top. All lengths are scene units. */
 		thickness?: number;

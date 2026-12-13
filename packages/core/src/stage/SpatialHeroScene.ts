@@ -299,7 +299,7 @@ export class SpatialHeroScene {
 					};
 					model.contact = createContact(
 						world.shadowTexture,
-						!!env.groundProjection,
+						world.wideShadows,
 						placement,
 						bounds,
 						this.owned
@@ -606,7 +606,7 @@ export class SpatialHeroScene {
 				renderer.setClearColor(0x302a22, 1);
 				renderer.toneMappingExposure = config.environment.exposure ?? 1;
 				renderer.shadowMap.enabled = true;
-				if (config.environment.groundProjection) renderer.shadowMap.type = THREE.PCFShadowMap;
+				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 				renderer.render(this.scene, this.camera);
 				this.highlighted = 0;
 				if (this.theme && !this.held && frame.progress < 0.4) {

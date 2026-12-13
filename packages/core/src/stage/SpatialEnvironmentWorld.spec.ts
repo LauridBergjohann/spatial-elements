@@ -71,6 +71,31 @@ it('projects upright walls from the same cubemap and disposes the shell with the
 	expect(dispose).toHaveBeenCalledOnce();
 	expect(release).toHaveBeenCalledOnce();
 });
+it('expands directional shadow coverage for a real floor and keeps a table map tight', async () => {
+	const assets = {} as SpatialElementAssetManager,
+		cache = {} as EnvironmentCache;
+	for (const [kind, span, pixels] of [
+		['floor', 6, 2048],
+		['tabletop', 1, 1024],
+		[undefined, 1, 1024]
+	] as const) {
+		const world = acquireWorld(
+			{
+				surface: { kind, size: [30, 48] },
+				lights: [{ position: [-5, 7, 2.8], castShadow: true }]
+			},
+			assets,
+			cache
+		);
+		await world.value.loaded;
+		const shadow = world.value.lights[0].shadow;
+		expect(shadow.camera.left).toBe(-span);
+		expect(shadow.camera.top).toBe(span);
+		expect(shadow.mapSize.width).toBe(pixels);
+		expect(shadow.autoUpdate).toBe(false);
+		world.release();
+	}
+});
 it('disposes late textures after an interrupted load', async () => {
 	const map = new Texture(),
 		dispose = vi.spyOn(map, 'dispose');

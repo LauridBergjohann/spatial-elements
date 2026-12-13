@@ -29,6 +29,20 @@ it('can fade the room in lockstep with the surface without changing the default 
 	expect(at(2, { ...follow, splitSections: 'isolate' }, 1).background).toBe(0);
 	expect(at(2, { ...follow, splitSections: 'background' }, 1).background).toBe(1);
 });
+it('keeps a modelled floor at eye level and fades before crossing it', () => {
+	const view = (height: number) =>
+		environmentVisibility(
+			{ surface: { kind: 'floor', size: [30, 48] } },
+			{ fadeBackgroundWithSurface: true },
+			new Vector3(1, height, 4),
+			new Vector3(1, 1.5, 0),
+			0
+		);
+	expect(view(1.5)).toMatchObject({ support: 1, background: 1 });
+	expect(view(0.3).support).toBeGreaterThan(0);
+	expect(view(0.3).support).toBeLessThan(1);
+	expect(view(0)).toMatchObject({ support: 0, background: 0 });
+});
 it('leaves the projected interior before the camera reaches an authored wall', () => {
 	const view = (x: number) =>
 		environmentVisibility(

@@ -130,7 +130,7 @@ export class DetailEnvironment {
 				if (!bounds.isEmpty())
 					this.contact = createContact(
 						lease.value.shadowTexture,
-						!!lease.value.env.groundProjection,
+						lease.value.wideShadows,
 						options.placement ?? {},
 						bounds,
 						this.owned
@@ -292,7 +292,7 @@ export class DetailEnvironment {
 				for (const light of lights) if (light.castShadow) light.shadow.needsUpdate = true;
 			}
 			renderer.shadowMap.enabled = true;
-			if (world.env.groundProjection) renderer.shadowMap.type = THREE.PCFShadowMap;
+			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
 			const draw = () => {

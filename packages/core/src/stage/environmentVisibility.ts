@@ -29,7 +29,10 @@ export function environmentVisibility(
 	const elevation = (eye.y - focus.y) / distance;
 	// At close range the eye can be just above a target below the surface.
 	const clearance = smooth(height / distance, 0, 0.14);
-	const angle = smooth(elevation, -0.025, Math.sin(Math.PI / 12));
+	// A standing observer can look horizontally across a room. Only fade
+	// a modelled floor when the camera actually approaches the ground.
+	const angle =
+		env.surface?.kind === 'floor' ? 1 : smooth(elevation, -0.025, Math.sin(Math.PI / 12));
 	const story = options.splitSections === 'keep' || !options.splitSections ? 1 : 1 - split;
 	const surface =
 		options.surfaceVisibility === 'hidden'
