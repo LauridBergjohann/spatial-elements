@@ -126,7 +126,7 @@ scrollHeader={{ height: 80 }}`}</code
 			For a modelled floor, <code>depthOfField</code> softens the room while keeping the products
 			and their accessories sharp. Set <code>near</code> and <code>far</code> to the view depths
 			where the floor starts and finishes blending into the blurred room. A <code>radius</code>
-			of <code>0.016</code> gives a blur radius of 1.6% of the shorter viewport side.
+			of <code>0.013</code> gives a blur radius of 1.3% of the shorter viewport side.
 		</p>
 		<p>
 			For fixed poses, supply a single row of shadow images in <code>surface.shadowAtlas</code>

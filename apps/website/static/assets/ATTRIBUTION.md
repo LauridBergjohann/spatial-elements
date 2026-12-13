@@ -31,12 +31,14 @@ redistributed by this repository.
 ## Showcase hero environments
 
 [Poly Haven assets](https://polyhaven.com/license) are available under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The local files
-in `showcase/hero` are derived from original HDR and material downloads.
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The following HDRs and materials
+in `showcase/hero` are derived from the original downloads.
 
 - [Empty Warehouse 01](https://polyhaven.com/a/empty_warehouse_01) by Sergej Majboroda.
-  The industrial hall uses 1K HDR lighting and a matching full 4K equirectangular WebP
-  converted from the HDR with exposure 1.45, Reinhard compression and sRGB encoding.
+  The Industrial showcase uses the 1K HDR for lighting and reflections. The 4K WebP
+  panorama remains available for the ground projection example in the documentation.
+  The visible hall uses original geometry, an AI-generated window wall texture,
+  procedural concrete and shadows baked from the product meshes.
 - [Small Workshop](https://polyhaven.com/a/small_workshop) photographed by Dimitrios Savva,
   processed by Jarod Guest. The 1K HDR illuminates the workbench and supplies its backdrop.
   [Plywood](https://polyhaven.com/a/plywood) by Rob Tuytel supplies the wood grain.

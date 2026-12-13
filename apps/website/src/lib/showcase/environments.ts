@@ -78,7 +78,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		rotation: -0.625,
 		intensity: 0.53,
 		exposure: 0.93,
-		depthOfField: { near: 5.7, far: 12, radius: 0.016 },
+		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
 		surface: {
 			kind: 'floor',
 			shadowAtlas: { texture: base + 'assembly-shadows.webp', columns: 3 },
