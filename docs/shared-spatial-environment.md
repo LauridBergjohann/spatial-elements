@@ -38,6 +38,7 @@ Leave `environment` out to retain the original detail background, tint, blur and
 | --- | --- |
 | `surfaceVisibility: 'auto'` (default) | Fade the support and contacts as the resolved view approaches grazing incidence, starting near 15°. Clear the view below the tabletop. |
 | `'always'` / `'hidden'` | Override the orbit rule. Split progress and valid ground coverage still apply. |
+| `fadeBackgroundWithSurface: true` | Fade the room with the tabletop at low angles while retaining lighting. Defaults to false. |
 | `splitSections: 'keep'` (default) | Keep the surrounding scene throughout the story. |
 | `'background'` | Fade support, owned props and receiver shadows on the first split approach. Keep the room. |
 | `'isolate'` | Reveal the theme background on that approach. Keep the product lighting and reflections. |
@@ -49,8 +50,10 @@ The first story segment drives the fade. All subsequent stations hold the final 
 | Playground | Micro, Medi and Maxi | keep |
 | Workbench | Eight tools and sets including Zyklop Speed and Tool Check Plus | isolate |
 | Consumer | Four Logitech products, with the stand exclusive to Brio | background |
-| Exclusive | Chronograph on the lined tray | background |
+| Exclusive | Chronograph with studio lighting. The lined tray fades out on the way to detail. | background |
 | Industrial | Shelving, assembly table and impact protector | isolate |
+
+Playground and Workbench turn on `fadeBackgroundWithSurface`. Exclusive uses `surfaceVisibility: 'hidden'` with its original studio HDR, intensity 0.5 and exposure 1.15. Industrial uses a calibrated `groundProjection.wallRadius` in scene units. The same panorama is mapped onto a closed vertical cylinder with a flat base. Its center is the original lens axis. Use an open area of the image because a single panorama has no depth data for near objects. The default without this option remains the distant sky projection.
 
 Small item parts and Wurm devices retain their existing detail presentation. The mapping is explicit and independent of carousel order.
 

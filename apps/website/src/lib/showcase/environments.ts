@@ -3,6 +3,7 @@ import type {
 	SpatialEnvironment,
 	SpatialDetailEnvironment
 } from '@spatial-elements/sveltekit';
+export const showcaseHdr = '/assets/environments/studio.hdr';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
 export const playgroundEnvironment: SpatialEnvironment = {
 	hdr: brickHdr,
@@ -72,10 +73,11 @@ export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
 		hdr: base + 'hall.hdr',
 		background: base + 'hall.webp',
-		rotation: -2.36,
+		// Face the open bay and keep the nearest supports out of the product view.
+		rotation: -0.625,
 		intensity: 0.79,
-		groundProjection: { captureHeight: 1.5, radius: 25, resolution: 1024 },
-		backgroundBlur: 0,
+		groundProjection: { captureHeight: 1.5, radius: 25, wallRadius: 6.18, resolution: 1024 },
+		backgroundBlur: 0.175,
 		lights: [{ position: [-3, 7, 0.2], intensity: 1.55, castShadow: true }]
 	},
 	workbench: {
@@ -126,9 +128,10 @@ export const environments: Record<string, SpatialEnvironment> = {
 		lights: windowLight
 	},
 	exclusive: {
-		hdr: base + 'ferndale_studio_11.hdr',
-		rotation: -0.53,
-		intensity: 1.82,
+		hdr: showcaseHdr,
+		// The original detail stage used only image-based lighting.
+		intensity: 0.5,
+		exposure: 1.15,
 		background: base + 'forest.svg',
 		surface: {
 			size: [0.23, 0.164],
@@ -139,8 +142,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			...wood('black_walnut_veneer_01'),
 			textureRepeat: [0.36, 0.24],
 			inset: { margin: 0.013, color: '#152520' }
-		},
-		lights: [{ position: [-0.85, 1.6, 0.5], intensity: 1.05, castShadow: true }]
+		}
 	}
 };
 export const placements: Record<string, SpatialPlacement> = {
@@ -230,7 +232,8 @@ export const placements: Record<string, SpatialPlacement> = {
 		restOnSurface: true,
 		position: [0, 0.0017, 0],
 		scale: 0.145,
-		rotation: [0.7, 0, 0]
+		// Match the detail's baked presentation so the studio keeps its original axes.
+		rotation: [Math.PI / 4, 0, 0]
 	}
 };
 export function detailEnvironment(id: string, segment: string): SpatialDetailEnvironment {
@@ -239,7 +242,8 @@ export function detailEnvironment(id: string, segment: string): SpatialDetailEnv
 		environment: segment === 'playground' ? playgroundEnvironment : environments[segment],
 		environmentOptions: {
 			placement: placements[id],
-			surfaceVisibility: 'auto',
+			surfaceVisibility: segment === 'exclusive' ? 'hidden' : 'auto',
+			fadeBackgroundWithSurface: segment === 'playground' || segment === 'workbench',
 			splitSections:
 				segment === 'playground'
 					? 'keep'

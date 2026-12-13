@@ -192,6 +192,44 @@ test('shelf settles at rest, loses the projected floor and recovers its fitted v
 	restored.eye.forEach((value, i) => expect(value).toBeCloseTo(initial.eye[i], 4));
 });
 
+test('the watch keeps its studio light and green backdrop while only the hero needs the tray', async ({
+	page
+}) => {
+	const requests: string[] = [];
+	page.on('request', (request) => requests.push(request.url()));
+	const tray = () => requests.some((url) => url.includes('black_walnut_veneer_01'));
+	await page.goto('/showcase/exclusive/chronograph/?stage-test=1');
+	await settled(page);
+	expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
+	expect(requests.some((url) => url.endsWith('/environments/studio.hdr'))).toBe(true);
+	expect(tray()).toBe(false);
+	await page.goto('/showcase/exclusive/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero][data-ready=true]');
+	await hero.waitFor({ timeout: 45000 });
+	expect(tray()).toBe(true);
+	await hero
+		.locator('[data-hero-link="0"]')
+		.evaluate((node) => (node as HTMLAnchorElement).click());
+	await page.waitForURL((u) => u.pathname.endsWith('/chronograph/'));
+	await settled(page);
+	expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
+	await page.goBack();
+	await hero.waitFor();
+	await expect(page.locator('[data-environment-flight]')).toHaveCount(0);
+});
+
+test('both tabletops fade into the theme from below and recover on return', async ({ page }) => {
+	for (const product of ['playground/brick-police-maxi', 'workbench/zyklop-speed']) {
+		await page.goto('/showcase/' + product + '/?stage-test=1');
+		await settled(page);
+		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
+		await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 60, azimuth: 140 }));
+		expect(await stats(page)).toMatchObject({ support: 0, background: 0 });
+		await page.evaluate(() => window.__stageVisualTest!.setView({}));
+		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
+	}
+});
+
 test('failed optional tabletop leaves the model usable', async ({ page }) => {
 	await page.route('**/wood.webp', (route) => route.abort());
 	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');

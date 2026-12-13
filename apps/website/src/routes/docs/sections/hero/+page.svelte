@@ -93,8 +93,9 @@ scrollHeader={{ height: 80 }}`}</code
 				>{`const environment: SpatialEnvironment = {
   hdr: '/assets/showcase/hero/hall.hdr',
   background: '/assets/showcase/hero/hall.webp',
-  rotation: -2.36,
-  groundProjection: { captureHeight: 1.5, radius: 25, resolution: 1024 }
+  rotation: -0.625,
+  backgroundBlur: 0.175,
+  groundProjection: { captureHeight: 1.5, radius: 25, wallRadius: 6.18, resolution: 1024 }
 }`}</code
 			></pre>
 		<p>
@@ -105,9 +106,12 @@ scrollHeader={{ height: 80 }}`}</code
 			the same orientation. The cube face size defaults to 512 pixels.
 		</p>
 		<p>
-			Keep the camera near the capture point. The projection assumes a flat floor and distant walls.
-			Large moves distort nearby objects. Reduce <code>camera.parallax</code> for a smaller
-			displacement. Align products with <code>restOnSurface</code> and use
+			The default projection assumes a flat floor and distant walls. For an interior, set
+			<code>wallRadius</code> to the approximate distance from the lens to nearby walls or columns.
+			A vertical cylinder keeps these features upright. The detail camera gradually switches to a
+			softer panorama before crossing the wall. Use a clear area of the photo, since a single radius
+			cannot capture structures at every depth. Align products with <code>restOnSurface</code> and
+			use
 			<code>contacts</code> for individual feet. A projected environment replaces the solid surface.
 		</p>
 	</Section>
@@ -189,7 +193,9 @@ const detail = {
 			The default <code>surfaceVisibility</code> is <code>auto</code>. The work surface fades near
 			grazing angles and disappears below the product. Choose <code>always</code> to keep a solid
 			support during orbit, or <code>hidden</code> to omit it. Ground projection also fades outside
-			its valid range. Use <code>contacts: []</code> for a suspended product with its own stand.
+			its valid range. Set <code>fadeBackgroundWithSurface: true</code> to fade the room to the
+			theme background together with the tabletop when viewing a model from below. Use
+			<code>contacts: []</code> for a suspended product with its own stand.
 		</p>
 		<p>
 			<code>splitSections</code> controls the transition into the first split view.
