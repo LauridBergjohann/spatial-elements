@@ -148,12 +148,10 @@ export const environments: Record<string, SpatialEnvironment> = {
 export const placements: Record<string, SpatialPlacement> = {
 	...brickPlacements,
 	// Tools outside the collection hero get the centre of the same worktop.
-	joker: { restOnSurface: true, position: [0, 0, -0.08], rotation: [0, -0.16, 0] },
 	// The rear rack sits 47 mm higher in this asset. Bring the two
 	// longest tips in the front and back rows down to the same plane.
 	'kraftform-xxl': { restOnSurface: true, position: [0, 0, -0.11], rotation: [-0.397, -0.2, 0] },
 	'ph-kreuzschlitz': { restOnSurface: true, position: [0, 0, -0.06], rotation: [0, 0.16, 0] },
-	'kraftform-kompakt': { restOnSurface: true, position: [0, 0, -0.09], rotation: [0, 0.11, 0] },
 	winkelschluessel: {
 		restOnSurface: true,
 		position: [0, 0, -0.08],
@@ -184,21 +182,38 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	'tool-check-plus': {
 		restOnSurface: true,
-		position: [-0.18, 0, -0.09],
-		rotation: [0, 0.11, 0],
-		portrait: { position: [0, 0, -0.13] }
+		position: [0, 0, -0.09],
+		rotation: [0, 0.11, 0]
+	},
+	// One scene unit is one metre. Match the 8000 A in the open W 1
+	// to the same 152 mm ratchet beside it. Both GLBs have their own scale.
+	'kraftform-kompakt': {
+		restOnSurface: true,
+		scale: 152 / 126.619,
+		position: [-0.145, 0, -0.102],
+		rotation: [0, 0.13, 0],
+		portrait: { position: [0, 0, -0.213], rotation: [0, 0.046, 0] }
 	},
 	'zyklop-speed': {
 		restOnSurface: true,
-		position: [0.27, 0, 0.065],
-		rotation: [Math.PI / 2, 0, -0.36],
-		portrait: { position: [-0.13, 0, 0.141] }
+		scale: 152 / 147.319,
+		position: [0.28, 0, 0.004],
+		rotation: [Math.PI / 2, 0, -0.32],
+		portrait: { position: [-0.119, 0, 0.105] }
 	},
 	'kraftform-kompakt-20': {
 		restOnSurface: true,
-		position: [0.305, 0, -0.072],
-		rotation: [0, 0.27, 0],
-		portrait: { position: [0.116, 0, 0.141] }
+		position: [0.25, 0, -0.117],
+		rotation: [0, 0.32, 0],
+		portrait: { position: [0.093, 0, 0.089] }
+	},
+	joker: {
+		restOnSurface: true,
+		// 05073273001, 13 mm ring spanner.
+		scale: 177 / 184.375,
+		position: [0.216, 0, -0.243],
+		rotation: [0, 0.32, 0],
+		portrait: { position: [-0.094, 0, 0.031] }
 	},
 	'logitech-z407': {
 		restOnSurface: true,
@@ -217,7 +232,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	'logitech-m750': {
 		restOnSurface: true,
 		position: [0.352, 0, 0.175],
-		rotation: [0, -0.18, 0],
+		rotation: [0, Math.PI - 0.18, 0],
 		scale: 0.108,
 		portrait: { position: [0.229, 0, 0.19] }
 	},

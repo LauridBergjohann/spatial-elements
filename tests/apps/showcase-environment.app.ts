@@ -20,7 +20,7 @@ const settled = async (page: Page) => {
 	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 };
 
-test('Tool Check ends at the same camera and pixels via hero, card, carousel, direct and reload', async ({
+test('Joker ends at the same camera and pixels via hero, card, carousel, direct and reload', async ({
 	page
 }, info) => {
 	test.setTimeout(180000);
@@ -29,7 +29,7 @@ test('Tool Check ends at the same camera and pixels via hero, card, carousel, di
 		window.addEventListener('deviceorientation', (e) => e.stopImmediatePropagation(), true)
 	);
 	const root = '/showcase/workbench/',
-		id = 'tool-check-plus';
+		id = 'joker';
 	const hero = page.locator('[data-spatial-hero][data-ready=true]');
 	const dest = root + id + '/';
 	const images: Buffer[] = [];
@@ -46,6 +46,15 @@ test('Tool Check ends at the same camera and pixels via hero, card, carousel, di
 	await page.goto(root + '?stage-test=1');
 	for (const entry of ['card', 'hero', 'carousel', 'hero']) {
 		await hero.waitFor({ timeout: 60000 });
+		if (entry === 'carousel') {
+			const carousel = page.locator('[data-carousel-section]');
+			await carousel.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 80));
+			await carousel
+				.locator('.controls button')
+				.nth(1)
+				.evaluate((n) => (n as HTMLButtonElement).click());
+			await expect(carousel.locator('.selected .panel-copy')).toHaveAttribute('href', /\/joker\//);
+		}
 		const item =
 			entry === 'card'
 				? page.locator('[data-catalog-card][data-spatial-element-id="' + id + '"]').first()
@@ -71,13 +80,13 @@ test('Tool Check ends at the same camera and pixels via hero, card, carousel, di
 		const link = item
 			.locator(
 				entry === 'hero'
-					? '[data-hero-link="0"]'
+					? '[data-hero-link="3"]'
 					: entry === 'card'
 						? 'a.primary-link'
 						: '.panel-copy'
 			)
 			.first();
-		await expect(link).toHaveAttribute('href', /tool-check-plus/);
+		await expect(link).toHaveAttribute('href', /\/joker\//);
 		await link.evaluate((node) => (node as HTMLElement).click());
 		await page.waitForURL((u) => u.pathname === dest);
 		await sample(entry + images.length);
@@ -101,7 +110,7 @@ test('Tool Check ends at the same camera and pixels via hero, card, carousel, di
 	await sample('reload');
 	for (const [index, image] of images.entries()) {
 		const mae = image.reduce((sum, n, i) => sum + Math.abs(n - images[0][i]), 0) / image.length;
-		console.log('Tool Check', index, 'mean channel difference', mae, 'eye', eyes[index]);
+		console.log('Joker', index, 'mean channel difference', mae, 'eye', eyes[index]);
 		expect(mae).toBeLessThan(3);
 		eyes[index].forEach((value, i) => expect(value).toBeCloseTo(eyes[0][i], 4));
 	}

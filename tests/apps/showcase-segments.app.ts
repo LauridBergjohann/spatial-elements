@@ -3,7 +3,7 @@ import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const scenes = [
 	['industrial', 'Built for Industry', 'item-introduction', 3],
-	['workbench', 'Precision in Hand', 'collection', 3],
+	['workbench', 'Precision in Hand', 'collection', 4],
 	['consumer', 'Everyday Tech', 'collection', 4],
 	['exclusive', 'Beyond the Ordinary', 'collection', 1]
 ] as const;
@@ -27,6 +27,12 @@ for (const [segment, title, next, count] of scenes) {
 		await expect(page.locator('h1')).toHaveText(title);
 		await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeInViewport();
 		await expect(hero.locator('[data-hero-link]')).toHaveCount(count);
+		if (segment === 'workbench') {
+			const urls = await hero
+				.locator('[data-hero-link]')
+				.evaluateAll((nodes) => nodes.map((link) => link.getAttribute('href')?.split('/').at(-2)));
+			expect(urls).toEqual(['kraftform-kompakt', 'zyklop-speed', 'kraftform-kompakt-20', 'joker']);
+		}
 		const order =
 			segment === 'industrial'
 				? [
@@ -188,7 +194,7 @@ async function monitorFlight(page: Page) {
 
 for (const [segment, id, index] of [
 	['industrial', 'item-impact-protector', 2],
-	['workbench', 'tool-check-plus', 0]
+	['workbench', 'joker', 3]
 ] as const) {
 	test(`same product flies from the activated hero or carousel on ${segment}`, async ({ page }) => {
 		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
@@ -233,7 +239,7 @@ for (const [segment, id, index] of [
 		};
 		const link = hero.locator('[data-hero-link="' + index + '"]');
 		const point = (await link.boundingBox())!;
-		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 122) };
+		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 29) };
 		await page.mouse.move(xy.x, xy.y);
 		await expect
 			.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero?.hovered))
@@ -249,11 +255,10 @@ for (const [segment, id, index] of [
 		const before = await motion();
 		await page.mouse.move(580, 925);
 		expect(await motion()).toEqual(before);
-		if (segment === 'industrial')
-			await carousel
-				.locator('.controls button')
-				.last()
-				.evaluate((n) => (n as HTMLButtonElement).click());
+		await carousel
+			.locator('.controls button')
+			.nth(segment === 'industrial' ? 3 : 1)
+			.evaluate((n) => (n as HTMLButtonElement).click());
 		const summary = selected.locator('.panel-copy');
 		await expect(summary).toHaveAttribute('href', new RegExp('/' + id + '/'));
 		await expect(selected).toHaveAttribute('data-catalog-model-ready', '');

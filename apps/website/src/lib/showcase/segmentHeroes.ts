@@ -47,17 +47,18 @@ export const segmentHeroes: Partial<Record<Segment, Hero>> = {
 		...posters('workbench'),
 		height: selection,
 		environment: environments.workbench,
-		camera: { position: [0, 0.63, 0.69], target: [0, 0.053, -0.085], fov: 40, minAspect: 1.75 },
+		camera: { position: [0, 0.61, 0.465], target: [0, 0.065, -0.122], fov: 38, minAspect: 1.73 },
 		portraitCamera: {
-			position: [0, 1.09, 0.54],
-			target: [0, 0.035, -0.105],
+			position: [0, 1.12, 0.26],
+			target: [0, 0.03, -0.14],
 			fov: 48,
 			minAspect: 0.69
 		},
 		elements: [
-			{ element: product('tool-check-plus'), ...placements['tool-check-plus'] },
+			{ element: product('kraftform-kompakt'), ...placements['kraftform-kompakt'] },
 			{ element: product('zyklop-speed'), ...placements['zyklop-speed'] },
-			{ element: product('kraftform-kompakt-20'), ...placements['kraftform-kompakt-20'] }
+			{ element: product('kraftform-kompakt-20'), ...placements['kraftform-kompakt-20'] },
+			{ element: product('joker'), ...placements.joker }
 		]
 	},
 	consumer: {
