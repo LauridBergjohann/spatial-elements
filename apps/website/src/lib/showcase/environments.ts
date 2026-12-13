@@ -50,10 +50,9 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 	])
 );
 const base = '/assets/showcase/hero/';
-function feet(x: number, z: number, scale: number) {
-	return [-1, 1].flatMap((i) =>
-		[-1, 1].map((j) => [(i * x) / scale, (j * z) / scale, 0.17 / scale] as const)
-	);
+// Tile order, frame and projection centre from bake-hall-shadows.mjs.
+function cast(index: number) {
+	return { index, size: 2.6, offset: [0.24, -0.125] } as const;
 }
 function wood(name: string) {
 	return {
@@ -78,9 +77,11 @@ export const environments: Record<string, SpatialEnvironment> = {
 		// hall with an independently shaded concrete floor at y = 0.
 		rotation: -0.625,
 		intensity: 0.53,
-		exposure: 0.88,
+		exposure: 0.93,
+		depthOfField: { near: 5.7, far: 12, radius: 0.016 },
 		surface: {
 			kind: 'floor',
+			shadowAtlas: { texture: base + 'assembly-shadows.webp', columns: 3 },
 			size: [30, 48],
 			position: [0, 0, -8],
 			texture: base + 'assembly-floor.webp',
@@ -90,7 +91,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-1' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-2' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -98,7 +99,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			}
 		],
 		lights: [
-			{ position: [-5, 7, 2.8], color: '#fff7ed', intensity: 1.65, castShadow: true },
+			{ position: [-4.9, 10, 2.55], color: '#fff5e6', intensity: 1.55 },
 			{ position: [4, 3.5, -5], color: '#d3eaff', intensity: 0.53 }
 		]
 	},
@@ -182,7 +183,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	'item-shelving': {
 		scale: 1.8,
 		restOnSurface: true,
-		contacts: feet(0.58, 0.23, 1.8),
+		shadowTile: cast(0),
 		position: [-2.1, 0, -4.65],
 		rotation: [0, 0.39, 0],
 		portrait: { position: [-0.91, 0, -5.32] }
@@ -190,13 +191,14 @@ export const placements: Record<string, SpatialPlacement> = {
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
-		contacts: feet(0.73, 0.33, 1.6),
+		shadowTile: cast(1),
 		position: [1.62, 0, -4.38],
 		rotation: [0, -0.39, 0],
 		portrait: { position: [0.72, 0, -4.33] }
 	},
 	'item-impact-protector': {
 		scale: 0.405,
+		shadowTile: cast(2),
 		restOnSurface: true,
 		position: [-2.74, 0, -3.82],
 		rotation: [0, 0.8, 0],

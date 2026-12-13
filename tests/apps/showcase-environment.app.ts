@@ -190,6 +190,8 @@ test('shelf settles at rest and keeps the modelled hall throughout a full orbit'
 	expect(await stats(page)).toMatchObject({ passes: initial.passes, shadows: initial.shadows });
 	expect(requests.some((url) => url.endsWith('/assembly-hall.glb'))).toBe(true);
 	expect(requests.some((url) => url.endsWith('/assembly-floor.webp'))).toBe(true);
+	expect(requests.filter((url) => url.endsWith('/assembly-shadows.webp'))).toHaveLength(1);
+	expect(initial.shadows).toBe(0);
 	expect(requests.some((url) => url.endsWith('/hall.webp'))).toBe(false);
 	for (const azimuth of [45, 90, 135, 180, 225, 270, 315, 360]) {
 		await page.evaluate((azimuth) => window.__stageVisualTest!.setView({ azimuth }), azimuth);

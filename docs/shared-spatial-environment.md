@@ -55,9 +55,13 @@ The first story segment drives the fade. All subsequent stations hold the final 
 
 Playground, Workbench and Industrial turn on `fadeBackgroundWithSurface`. Exclusive uses `surfaceVisibility: 'hidden'` with its original studio HDR, intensity 0.5 and exposure 1.15.
 
-The Industrial showcase uses a 30 × 48 m hall. Regenerate its wall and roof mesh and slab texture with `node tooling/asset-pipeline/build-industrial-hall.mjs`. Its frame, loading doors and windows are batched into one GLB primitive with baked daylight. The separate `surface` receives real product shadows. The visible room uses geometry throughout the orbit, with the HDR retained for lighting. The optional `groundProjection.wallRadius` remains available for photographic environments.
+The Industrial showcase uses a 30 × 48 m hall with a separate concrete floor and the HDR for lighting. Run `node tooling/asset-pipeline/build-industrial-hall.mjs` to rebuild the slab and the two GLB primitives for painted steel and window walls. The AI-generated, perspective-free elevation in `tooling/asset-pipeline/assembly-window-wall.webp` is split into six-metre bays and mapped onto all four walls. The optional `groundProjection.wallRadius` remains available for panoramic environments.
 
-The Workbench hero places Kraftform Kompakt, Zyklop Speed, Kraftform Kompakt 20 and Joker in metres. The W 1 ratchet measures 126.619 mm in the source asset and the standalone asset measures 147.319 mm. Scale each to the [8000 A length of 152 mm](https://www.wera.de/fileadmin/pdf/catalog/DE-Kompaktkatalog-2025.pdf#page=106). The [13 mm Joker, article 05073273001](https://www-de.wera.de/fileadmin/user_upload/elkat/2020/joker/pdf/EN_Joker_Salesfolder-03.pdf#page=22) measures 177 mm. The extended, open Kraftform Kompakt 20 keeps its native metre scale.
+On a modelled floor, `depthOfField` renders objects without a product owner and a copy of the floor at a fifth of the viewport dimensions, capped at 384 pixels on the longest side. A circular 16-sample filter softens this image. The full-resolution floor blends into it from `near` to `far` in view space. The blur radius is a fraction of the shorter viewport side. Products and their attached accessories stay sharp. The room is static, so an unchanged camera, projection and target size can reuse the previous result. Both targets belong to the shared world.
+
+Run `node tooling/asset-pipeline/bake-hall-shadows.mjs` to rebuild the three floor shadows from the high-resolution product meshes. For each tile, the script integrates an area light and distance-weighted ambient occlusion over 196 samples each. Keep the yaw angles, key light, tile order and bounds in sync with `environments.ts`. Translation and uniform scaling follow the placement automatically. Changes to geometry, rotation or lighting require a new bake. For animated products omit `shadowTile` and use dynamic shadows instead.
+
+The Workbench composition uses display scales for the open case (0.94), Zyklop Speed (1.38) and Joker (1.29). The extended Kraftform Kompakt 20 keeps its native scale. Both portrait and landscape share these proportions and use separate positions for readability.
 
 Small item parts and Wurm devices retain their existing detail presentation. The mapping is explicit and independent of carousel order.
 
@@ -84,6 +88,31 @@ node scripts/profile-shared-environment.mjs gc
 ```
 
 Set `HERO_URL` to change the preview origin. The profiler writes screenshots and raw measurements under `.artifacts/environment/<label>/`. Copy the same standalone script into a baseline checkout to make a comparable run. The optional GC pass is separate from the timing series.
+
+To repeat the Industrial orbit after every return, run the following in a fresh shell. The first entry starts at a ready hero. Each round measures entry, 500 ms at rest, the same 20-step orbit, a scroll and a return.
+
+```powershell
+$env:ONLY = 'item-shelving'
+$env:ROUNDS = '3'
+$env:PROFILE_ORBIT = '1'
+node scripts/profile-shared-environment.mjs industrial-focus
+```
+
+### Industrial hall
+
+Local production preview on Windows, headless Chrome 158.0.8127.108 with WebGPU, 1440 × 900, DPR 1. The comparison uses the shelving unit at revision `7f0c54d` and the textured hall with filtered background and static shadows. Each column gives three consecutive rounds in one fresh browser context, in milliseconds. Frame gaps are measured with requestAnimationFrame and include scheduling overhead.
+
+| Measurement | Previous hall | Filtered hall |
+| --- | --- | --- |
+| Orbit median | 18.1 / 16.6 / 16.6 | 19.2 / 17.2 / 16.9 |
+| Orbit p95 | 28.3 / 19.4 / 21.0 | 29.3 / 22.3 / 19.1 |
+| Scroll p95 | 65.1 / 37.4 / 33.8 | 96.1 / 48.9 / 42.5 |
+| Entry handoff | 1132.6 / 693.5 / 633.7 | 1113.0 / 627.4 / 551.2 |
+| Return handoff | 698.2 / 653.1 / 640.1 | 884.3 / 575.6 / 527.2 |
+
+The filtered room adds two small passes per changed eye. It increases the time between frames during some orbits and scrolls. Warm handoffs were shorter here, but the first return took longer. Both versions recorded zero room draws while settled. Dynamic shadow updates on entry dropped from two to zero. The room mesh, floor and shadow textures together grew from 863,464 to 938,420 bytes, excluding the poster and lighting HDR. These short desktop runs do not establish mobile performance.
+
+### Original live camera comparison
 
 The local baseline includes the existing outline sweep and mobile fixes (f99f7a2). The comparison uses the live camera build with the idle and shadow optimizations (f0577c6 plus showcase pose and documentation edits), before refining the out-of-range hall fallback and the media subscription lifetime. Windows on a Core i7-1065G7, local production preview, Playwright, headless Chrome 158.0.8127.108, WebGPU, 1440 × 900 CSS pixels, DPR 1. A separate adapter query in the same Chrome configuration reported Intel Gen 11 with no fallback flag. Orientation input was suppressed. The first navigation starts at a ready hero in a fresh browser context. This includes shared assets already on the hero. It does not measure a cold OS cache or a cold direct URL.
 

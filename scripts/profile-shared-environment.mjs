@@ -111,7 +111,7 @@ try {
 					JSON.stringify({ browser: browser.version(), results })
 				);
 			};
-			const cycles = cold ? 1 : id === 'brick-police-maxi' ? Number(process.env.ROUNDS ?? 10) : 1;
+			const cycles = cold ? 1 : Number(process.env.ROUNDS ?? (id === 'brick-police-maxi' ? 10 : 1));
 			for (let i = 0; i < cycles; i++) {
 				await begin();
 				await hero.locator('[data-hero-link="' + n + '"]').evaluate((a) => a.click());
@@ -119,8 +119,8 @@ try {
 				await page.waitForFunction(() => !document.querySelector('[data-catalog-transition]'));
 				await page.waitForTimeout(850);
 				await collect('enter', i);
-				if (!i && !cold) {
-					await snap('detail');
+				if (!cold && (!i || process.env.PROFILE_ORBIT)) {
+					if (!i) await snap('detail');
 					await begin();
 					await page.waitForTimeout(500);
 					await collect('idle', i);
