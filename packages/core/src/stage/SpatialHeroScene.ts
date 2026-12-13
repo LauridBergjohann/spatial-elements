@@ -302,7 +302,8 @@ export class SpatialHeroScene {
 						world.wideShadows,
 						placement,
 						bounds,
-						this.owned
+						this.owned,
+						world.shadowAtlas
 					);
 					if (model.contact) this.scene.add(model.contact);
 					this.models.push(model);
@@ -607,6 +608,7 @@ export class SpatialHeroScene {
 				renderer.toneMappingExposure = config.environment.exposure ?? 1;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
+				this.world?.value.focus?.render(renderer, this.camera);
 				renderer.render(this.scene, this.camera);
 				this.highlighted = 0;
 				if (this.theme && !this.held && frame.progress < 0.4) {

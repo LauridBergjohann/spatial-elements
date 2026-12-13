@@ -119,8 +119,19 @@ scrollHeader={{ height: 80 }}`}</code
 			<code>objects</code>
 			and a separate concrete <code>surface</code>. Set
 			<code>surface.kind</code> to <code>'floor'</code> to keep the room visible at eye level. The
-			floor uses a larger shadow camera and fades when the viewer approaches the ground. The default
+			floor fades when the viewer approaches the ground. The default
 			<code>'tabletop'</code> also responds to the viewing angle.
+		</p>
+		<p>
+			For a modelled floor, <code>depthOfField</code> softens the room while keeping the products
+			and their accessories sharp. Set <code>near</code> and <code>far</code> to the view depths
+			where the floor starts and finishes blending into the blurred room. A <code>radius</code>
+			of <code>0.016</code> gives a blur radius of 1.6% of the shorter viewport side.
+		</p>
+		<p>
+			For fixed poses, supply a single row of shadow images in <code>surface.shadowAtlas</code>
+			and select a <code>shadowTile</code> on each placement. Keep the same light direction and product
+			orientation on every layout. Disable shadow casting on the light to avoid doubling the shadow.
 		</p>
 	</Section>
 	<Section

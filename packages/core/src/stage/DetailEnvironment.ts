@@ -133,7 +133,8 @@ export class DetailEnvironment {
 						lease.value.wideShadows,
 						options.placement ?? {},
 						bounds,
-						this.owned
+						this.owned,
+						lease.value.shadowAtlas
 					);
 				if (this.contact) {
 					this.contact.traverse((node) => node.layers.enable(30));
@@ -230,7 +231,10 @@ export class DetailEnvironment {
 		}
 		model.updateWorldMatrix(true, false);
 		camera.updateMatrixWorld();
-		const group = flight?.siblings === true;
+		// Only dynamic shadow maps need a second camera and light rig for the
+		// sibling dissolve. Baked shadows travel with their product meshes.
+		const dynamicShadows = world.lights.some((l) => l.castShadow);
+		const group = flight?.siblings === true && dynamicShadows;
 		const lights = this.lightsFor(group);
 		const eye = group
 			? this.groupEye!.copy(camera)
@@ -266,7 +270,7 @@ export class DetailEnvironment {
 		const caster = visible
 			? `${model.id}/${step}/${model.children.length}/${support > 0}`
 			: 'hidden';
-		const changed = caster !== (group ? this.groupCaster : this.lastCaster);
+		const changed = dynamicShadows && caster !== (group ? this.groupCaster : this.lastCaster);
 		try {
 			if (this.groupLights) {
 				for (const light of world.lights) light.visible = !group;
@@ -295,6 +299,7 @@ export class DetailEnvironment {
 			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
+			if (support > 0 && world.focus) this.passes += world.focus.render(renderer, eye);
 			const draw = () => {
 				renderer.render(this.scene, eye);
 				this.passes++;

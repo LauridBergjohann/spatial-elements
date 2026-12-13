@@ -21,7 +21,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: { near: number; far: number; radius: number };\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -62,6 +62,35 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'depthOfField',
+						id: 'spatial-environment-depth-of-field',
+						type: '{ near: number; far: number; radius: number }',
+						optional: true,
+						description:
+							'Keep products sharp, blur the distant floor and unowned architecture.\nNear/far are view distances. Radius is a fraction of the shorter viewport side.'
+					},
+					{
+						name: 'depthOfField.near',
+						id: 'spatial-environment-depth-of-field-near',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'depthOfField.far',
+						id: 'spatial-environment-depth-of-field-far',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'depthOfField.radius',
+						id: 'spatial-environment-depth-of-field-radius',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
 						name: 'groundProjection',
 						id: 'spatial-environment-ground-projection',
 						type: 'SpatialGroundProjection',
@@ -93,7 +122,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface',
 						id: 'spatial-environment-surface',
-						type: "{ kind?: 'tabletop' | 'floor'; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
+						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
 						optional: true,
 						description: 'Lightweight real geometry for a tabletop or ground plane.'
 					},
@@ -104,6 +133,27 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop.'
+					},
+					{
+						name: 'surface.shadowAtlas',
+						id: 'spatial-environment-surface-shadow-atlas',
+						type: '{ texture: string; columns: number }',
+						optional: true,
+						description: 'A single row of RGBA contact shadows for static product poses.'
+					},
+					{
+						name: 'surface.shadowAtlas.texture',
+						id: 'spatial-environment-surface-shadow-atlas-texture',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface.shadowAtlas.columns',
+						id: 'spatial-environment-surface-shadow-atlas-columns',
+						type: 'number',
+						optional: false,
+						description: ''
 					},
 					{
 						name: 'surface.size',
@@ -278,7 +328,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -296,6 +346,35 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly (readonly [number, number, number])[]',
 						optional: true,
 						description: 'Optional individual foot pads [x, z, diameter] in model-frame units.'
+					},
+					{
+						name: 'shadowTile',
+						id: 'spatial-placement-shadow-tile',
+						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						optional: true,
+						description:
+							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.index',
+						id: 'spatial-placement-shadow-tile-index',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadowTile.size',
+						id: 'spatial-placement-shadow-tile-size',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadowTile.offset',
+						id: 'spatial-placement-shadow-tile-offset',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
 					},
 					{
 						name: 'portrait',
@@ -595,6 +674,35 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly (readonly [number, number, number])[]',
 						optional: true,
 						description: 'Optional individual foot pads [x, z, diameter] in model-frame units.'
+					},
+					{
+						name: 'shadowTile',
+						id: 'spatial-hero-element-shadow-tile',
+						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						optional: true,
+						description:
+							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.index',
+						id: 'spatial-hero-element-shadow-tile-index',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadowTile.size',
+						id: 'spatial-hero-element-shadow-tile-size',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadowTile.offset',
+						id: 'spatial-hero-element-shadow-tile-offset',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
 					},
 					{
 						name: 'portrait',

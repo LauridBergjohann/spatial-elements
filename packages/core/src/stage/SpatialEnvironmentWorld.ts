@@ -12,6 +12,7 @@ import type {
 	SpatialElementAssetInstance
 } from '../catalog/assets/SpatialElementAssetManager.js';
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
+import { RoomFocus } from './RoomFocus.js';
 import { isMesh } from './stageSceneUtils.js';
 
 /** One shared feathered footprint, independent of the model's pick and silhouette meshes. */
@@ -40,14 +41,17 @@ export function createContact(
 	ground: boolean,
 	placement: SpatialPlacement,
 	bounds: THREE.Box3,
-	owned: { dispose(): void }[]
+	owned: { dispose(): void }[],
+	atlas?: { map: THREE.Texture; columns: number }
 ) {
-	if (!shadowTexture || placement.contacts?.length === 0) return;
+	const tile = placement.shadowTile;
+	const baked = !!atlas && !!tile && tile.index >= 0 && tile.index < atlas.columns;
+	if (!shadowTexture || (!baked && placement.contacts?.length === 0)) return;
 	const extent = bounds.getSize(new THREE.Vector3()),
 		center = bounds.getCenter(new THREE.Vector3());
 	const material = new THREE.MeshBasicMaterial({
-		map: shadowTexture,
-		opacity: ground ? 0.35 : 1,
+		map: baked ? atlas.map : shadowTexture,
+		opacity: baked ? 1 : ground ? 0.35 : 1,
 		// Separate the decal from the receiver even on mobile depth buffers.
 		polygonOffset: true,
 		polygonOffsetUnits: -3,
@@ -65,7 +69,19 @@ export function createContact(
 		patch.position.set(x, placement.restOnSurface ? 0 : bounds.min.y, z);
 		contact.add(patch);
 	};
-	if (feet) {
+	if (baked) {
+		const coords = plane.attributes.uv;
+		for (let i = 0; i < coords.count; i++)
+			coords.setX(i, (coords.getX(i) + tile.index) / atlas.columns);
+		const yaw = placement.rotation?.[1] ?? 0;
+		const [x, z] = tile.offset;
+		pad(
+			x * Math.cos(yaw) - z * Math.sin(yaw),
+			x * Math.sin(yaw) + z * Math.cos(yaw),
+			tile.size,
+			tile.size
+		);
+	} else if (feet) {
 		material.opacity = 0.9;
 		for (const [x, z, diameter] of feet) pad(x, z, diameter, diameter);
 	} else pad(center.x, center.z, extent.x * 1.85, extent.z * 1.45);
@@ -160,6 +176,8 @@ export class SpatialEnvironmentWorld {
 	readonly solids: THREE.Object3D[] = [];
 	readonly loaded: Promise<void>;
 	shadowTexture?: THREE.Texture;
+	shadowAtlas?: { map: THREE.Texture; columns: number };
+	focus?: RoomFocus;
 	private instances: SpatialElementAssetInstance[] = [];
 	private releases: (() => void)[] = [];
 	private owned: { dispose(): void }[] = [];
@@ -348,10 +366,32 @@ export class SpatialEnvironmentWorld {
 
 			this.owned.push(node.shadow);
 		}
-		let tabletop: THREE.MeshStandardMaterial | undefined;
+		let tabletop: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial | undefined;
+		let slab: THREE.Mesh | undefined;
 		if (env.surface && !ground) {
 			const surface = env.surface;
-			const material = new THREE.MeshStandardMaterial({
+			if (surface.shadowAtlas) {
+				// Hero items can finish loading first. Provide their shared texture
+				// immediately, then wait for its image before rendering the world.
+				const { texture, columns } = surface.shadowAtlas;
+				const loader = new THREE.TextureLoader();
+				jobs.push(
+					new Promise<void>((resolve, reject) => {
+						const map = loader.load(texture, () => resolve(), undefined, reject);
+						map.colorSpace = THREE.SRGBColorSpace;
+						map.anisotropy = 4;
+						this.shadowAtlas = { map, columns };
+						this.owned.push(map);
+					})
+				);
+			}
+			const lens = env.depthOfField;
+			if (lens && surface.kind === 'floor' && lens.radius > 0 && lens.far > lens.near) {
+				this.focus = new RoomFocus(lens, this.support);
+				this.owned.push(this.focus);
+			}
+			const Material = this.focus ? THREE.MeshStandardNodeMaterial : THREE.MeshStandardMaterial;
+			const material = new Material({
 				color: surface.color ?? '#ffffff',
 				roughness: surface.roughness ?? 0.65
 			});
@@ -406,6 +446,7 @@ export class SpatialEnvironmentWorld {
 				this.owned.push(liner, felt);
 			}
 			mesh.receiveShadow = true;
+			slab = mesh;
 			this.support.add(mesh);
 			this.solids.push(mesh);
 			this.owned.push(material, geometry);
@@ -446,6 +487,10 @@ export class SpatialEnvironmentWorld {
 							node.receiveShadow = object.receiveShadow ?? true;
 						}
 					});
+					if (this.focus && !object.spatialElementId) {
+						this.focus.scene.add(instance.scene);
+						return;
+					}
 					if (object.spatialElementId)
 						this.accessories.set(instance.scene, object.spatialElementId);
 					this.support.add(instance.scene);
@@ -461,6 +506,8 @@ export class SpatialEnvironmentWorld {
 				tabletop.envMapIntensity = env.surface.panoramaIntensity;
 				tabletop.envMapRotation.copy(this.scene.backgroundRotation);
 			}
+			if (this.focus && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
+				this.focus.addFloor(slab, tabletop, this.scene, this.lights);
 		}
 	}
 	private async texture(url: string, color = true) {

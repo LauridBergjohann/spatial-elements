@@ -41,6 +41,9 @@ export interface SpatialEnvironment {
 	/** Local image, or use the HDR panorama as the visible background. */
 	background?: string | 'hdr';
 	backgroundBlur?: number;
+	/** Keep products sharp, blur the distant floor and unowned architecture.
+	 * Near/far are view distances. Radius is a fraction of the shorter viewport side. */
+	depthOfField?: { near: number; far: number; radius: number };
 	/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */
 	groundProjection?: SpatialGroundProjection;
 	exposure?: number;
@@ -61,6 +64,8 @@ export interface SpatialEnvironment {
 	surface?: {
 		/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */
 		kind?: 'tabletop' | 'floor';
+		/** A single row of RGBA contact shadows for static product poses. */
+		shadowAtlas?: { texture: string; columns: number };
 		size: readonly [number, number];
 		/** A solid slab below the specified top. All lengths are scene units. */
 		thickness?: number;
@@ -88,6 +93,9 @@ export interface SpatialPlacement extends SpatialHeroPose {
 	restOnSurface?: boolean;
 	/** Optional individual foot pads [x, z, diameter] in model-frame units. */
 	contacts?: readonly (readonly [number, number, number])[];
+	/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.
+	 * Overrides contact pads when the shared atlas is available. */
+	shadowTile?: { index: number; size: number; offset: readonly [number, number] };
 	/** Explicit composition for portrait viewports, preserving physical scale. */
 	portrait?: SpatialHeroPose;
 }
