@@ -77,16 +77,18 @@ export interface SpatialEnvironment {
 		panoramaIntensity?: number;
 	};
 }
-export interface SpatialHeroElement extends SpatialHeroPose {
-	element: SpatialListItem;
+export interface SpatialPlacement extends SpatialHeroPose {
 	/** Align the lowest vertex to the placement's Y coordinate after rotation. */
 	restOnSurface?: boolean;
 	/** Optional individual foot pads [x, z, diameter] in model-frame units. */
 	contacts?: readonly (readonly [number, number, number])[];
-	href?: string;
-	label?: string;
 	/** Explicit composition for portrait viewports, preserving physical scale. */
 	portrait?: SpatialHeroPose;
+}
+export interface SpatialHeroElement extends SpatialPlacement {
+	element: SpatialListItem;
+	href?: string;
+	label?: string;
 }
 export interface SpatialHeroHighlightOptions {
 	/** Run once after the first visible frame. Defaults to true. */
