@@ -147,13 +147,15 @@ export const placements: Record<string, SpatialPlacement> = {
 	...brickPlacements,
 	// Tools outside the collection hero get the centre of the same worktop.
 	joker: { restOnSurface: true, position: [0, 0, -0.08], rotation: [0, -0.16, 0] },
-	'kraftform-xxl': { restOnSurface: true, position: [0, 0, -0.11], rotation: [0, -0.2, 0] },
+	// The rear rack sits 47 mm higher in this asset. Bring the two
+	// longest tips in the front and back rows down to the same plane.
+	'kraftform-xxl': { restOnSurface: true, position: [0, 0, -0.11], rotation: [-0.397, -0.2, 0] },
 	'ph-kreuzschlitz': { restOnSurface: true, position: [0, 0, -0.06], rotation: [0, 0.16, 0] },
 	'kraftform-kompakt': { restOnSurface: true, position: [0, 0, -0.09], rotation: [0, 0.11, 0] },
 	winkelschluessel: {
 		restOnSurface: true,
 		position: [0, 0, -0.08],
-		rotation: [0, -0.18, Math.PI / 2]
+		rotation: [-Math.PI / 2, 0, Math.PI / 2]
 	},
 	'item-shelving': {
 		scale: 1.8,
