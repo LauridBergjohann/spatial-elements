@@ -207,35 +207,33 @@ export const placements: Record<string, SpatialPlacement> = {
 		position: [0, 0, -0.09],
 		rotation: [0, 0.11, 0]
 	},
-	// One scene unit is one metre. Match the 8000 A in the open W 1
-	// to the same 152 mm ratchet beside it. Both GLBs have their own scale.
+	// Display scales give the loose tools more visual weight in both layouts.
 	'kraftform-kompakt': {
 		restOnSurface: true,
-		scale: 152 / 126.619,
-		position: [-0.145, 0, -0.102],
+		scale: 0.94,
+		position: [-0.147, 0, -0.092],
 		rotation: [0, 0.13, 0],
-		portrait: { position: [0, 0, -0.213], rotation: [0, 0.046, 0] }
+		portrait: { position: [0, 0, -0.194], rotation: [0, 0.046, 0] }
 	},
 	'zyklop-speed': {
 		restOnSurface: true,
-		scale: 152 / 147.319,
-		position: [0.28, 0, 0.004],
+		scale: 1.38,
+		position: [0.239, 0, 0.012],
 		rotation: [Math.PI / 2, 0, -0.32],
-		portrait: { position: [-0.119, 0, 0.105] }
+		portrait: { position: [-0.11, 0, 0.096] }
 	},
 	'kraftform-kompakt-20': {
 		restOnSurface: true,
-		position: [0.25, 0, -0.117],
+		position: [0.2, 0, -0.11],
 		rotation: [0, 0.32, 0],
-		portrait: { position: [0.093, 0, 0.089] }
+		portrait: { position: [0.121, 0, 0.075] }
 	},
 	joker: {
 		restOnSurface: true,
-		// 05073273001, 13 mm ring spanner.
-		scale: 177 / 184.375,
-		position: [0.216, 0, -0.243],
+		scale: 1.29,
+		position: [0.181, 0, -0.222],
 		rotation: [0, 0.32, 0],
-		portrait: { position: [-0.094, 0, 0.031] }
+		portrait: { position: [-0.061, 0, 0.012] }
 	},
 	'logitech-z407': {
 		restOnSurface: true,

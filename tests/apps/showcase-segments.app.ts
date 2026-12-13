@@ -239,7 +239,8 @@ for (const [segment, id, index] of [
 		};
 		const link = hero.locator('[data-hero-link="' + index + '"]');
 		const point = (await link.boundingBox())!;
-		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 29) };
+		// The anchor sits above the projected bounds. Aim at the guard or the Joker shaft.
+		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 36) };
 		await page.mouse.move(xy.x, xy.y);
 		await expect
 			.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero?.hovered))
