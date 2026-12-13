@@ -22,18 +22,11 @@
 	{#snippet children(state)}
 		<h2>Connections</h2>
 		<InspectionTable {rows} {state} descriptions />
-		<a href="https://infocenter.wurm.de/Content/Download/17403">
-			ASV101 product information (PDF)
-		</a>
 	{/snippet}
 </SpatialInspectionSection>
 
 <style>
 	h2 {
 		margin: 0 0 0.75rem;
-	}
-	a {
-		color: var(--ps-link, #00866a);
-		font-size: 0.8rem;
 	}
 </style>

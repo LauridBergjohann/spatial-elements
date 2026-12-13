@@ -166,11 +166,6 @@
 				{expanded ? 'Show less' : 'Show all'}
 			</button>{/if}
 	</div>
-	<small class="availability">
-		{inspection.ready
-			? `${rows.length} entries in the complete inventory`
-			: 'Descriptions remain available. 3D selection becomes available when this section is active.'}
-	</small>
 </div>
 
 <style>
@@ -307,9 +302,6 @@
 	}
 	.actions button:hover {
 		background: color-mix(in srgb, var(--spatial-element-accent, #007d67) 12%, transparent);
-	}
-	.availability {
-		min-height: 2rem;
 	}
 	.sr-only {
 		position: absolute;

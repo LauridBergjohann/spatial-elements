@@ -126,6 +126,9 @@ for (const [segment, id] of cases)
 			timeout: 60000
 		});
 		await enter(page, config.anchor);
+		const section = page.locator('#' + config.anchor);
+		await expect(section.locator('.inspection-table')).toBeVisible();
+		await expect(section.locator('a, h2 + p, .availability')).toHaveCount(0);
 		const first = config.rows.find((r: any) => r.targetIds.length);
 		await page.locator(`[data-inspection-item="${first.id}"] button`).click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe(first.id);
