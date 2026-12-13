@@ -130,6 +130,11 @@ scrollHeader={{ height: 80 }}`}</code
 			light the surface from the visible HDR panorama while keeping the models in studio lighting.
 		</p>
 		<p>
+			To keep an accessory with one model, give its entry in <code>objects</code> the matching
+			<code>spatialElementId</code>. For example, the Brio camera owns its stand. A direct visit to
+			another desk product can skip that GLB.
+		</p>
+		<p>
 			The Playground uses Lythwood Lounge and Oak Veneer 01 under CC0. See its
 			<a href="/assets/playground/credits.txt">asset credits</a>.
 		</p>
@@ -155,6 +160,43 @@ scrollHeader={{ height: 80 }}`}</code
 			open its detail page. Vertical scrolling and cancelled gestures leave the page in place. The
 			stage transfers the selected geometry between the scene and the detail view. Returning to a
 			scrolled grid uses the visible card instead.
+		</p>
+		<p>
+			Share the same environment and placement data with the detail page. Keep
+			<code>hdr</code> on the element for cards and previews. Detail lighting uses
+			<code>environment.hdr</code> when supplied. A direct URL loads just the product and its room. Activating
+			that product in the matching hero moves the camera through the live scene. Cards and carousels keep
+			their own origin.
+		</p>
+		<pre><code
+				>{`const placement = {
+  restOnSurface: true,
+  position: [0.27, 0, 0.065],
+  rotation: [Math.PI / 2, 0, -0.36]
+} satisfies SpatialPlacement
+
+const detail = {
+  ...tool,
+  environment: workbench,
+  environmentOptions: {
+    placement,
+    surfaceVisibility: 'auto',
+    splitSections: 'isolate'
+  }
+} satisfies SpatialElementData`}</code
+			></pre>
+		<p>
+			The default <code>surfaceVisibility</code> is <code>auto</code>. The work surface fades near
+			grazing angles and disappears below the product. Choose <code>always</code> to keep a solid
+			support during orbit, or <code>hidden</code> to omit it. Ground projection also fades outside
+			its valid range. Use <code>contacts: []</code> for a suspended product with its own stand.
+		</p>
+		<p>
+			<code>splitSections</code> controls the transition into the first split view.
+			<code>keep</code> retains the room and surface by default.
+			<code>background</code> retains the room alone. <code>isolate</code> reveals the theme
+			background while preserving reflections and lighting, as on
+			<a href="/showcase/workbench/zyklop-speed/#zyklop-kugelarretierung">Zyklop Speed</a>.
 		</p>
 		<p>
 			The camera follows pointer movement slightly. Leaving the scene keeps the current angle.

@@ -1,0 +1,146 @@
+# Shared spatial environments
+
+The detail element owns its final scene. A catalog occurrence only chooses the way in and the return destination. See [the showcase definitions](../apps/website/src/lib/showcase/environments.ts) and [the Svelte example](../apps/website/src/routes/docs/sections/hero/+page.svelte).
+
+## Authoring
+
+```ts
+import type {
+  SpatialElementData, SpatialEnvironment, SpatialPlacement
+} from '@spatial-elements/core'
+
+function onWorkbench(tool: SpatialElementData, workbench: SpatialEnvironment) {
+  const placement = {
+    position: [0.27, 0, 0.065],
+    rotation: [Math.PI / 2, 0, -0.36],
+    restOnSurface: true
+  } satisfies SpatialPlacement
+
+  const element = {
+    ...tool,
+    environment: workbench,
+    environmentOptions: {
+      placement,
+      surfaceVisibility: 'auto',
+      splitSections: 'isolate'
+    }
+  } satisfies SpatialElementData
+
+  return { element, placement }
+}
+```
+
+Pass the same environment to the hero and spread the returned placement onto its matching hero item. Keep links, labels and components out of the placement. Positions use authored scene units. Contact triples are `[x, z, diameter]` in model-frame units. Rotations use radians. The optional `portrait` pose overrides individual pose fields. Use `contacts: []` to suppress automatic contact patches. Mark an accessory with `objects[].spatialElementId` to associate it with just one product.
+
+Leave `environment` out to retain the original detail background, tint, blur and lighting. Keep the required element `hdr` for compatibility and list views. Product lighting on detail uses `environment.hdr ?? element.hdr`. The room can have a separate panorama or flat image. On the Playground the car uses the brick studio and the wood reflects the visible lounge. Changing the theme changes the neutral backdrop without replacing the authored room.
+
+| Option | Effect |
+| --- | --- |
+| `surfaceVisibility: 'auto'` (default) | Fade the support and contacts as the resolved view approaches grazing incidence, starting near 15°. Clear the view below the tabletop. |
+| `'always'` / `'hidden'` | Override the orbit rule. Split progress and valid ground coverage still apply. |
+| `splitSections: 'keep'` (default) | Keep the surrounding scene throughout the story. |
+| `'background'` | Fade support, owned props and receiver shadows on the first split approach. Keep the room. |
+| `'isolate'` | Reveal the theme background on that approach. Keep the product lighting and reflections. |
+
+The first story segment drives the fade. All subsequent stations hold the final value until the return to overview. The projected floor has a separate confidence factor using eye height, lateral displacement, distance and elevation relative to the photographed hall. As the projection loses validity, a softer mip of the same cubemap keeps the hall aligned without projecting a second floor. At extreme angles and underneath, the view fades to neutral.
+
+| Showcase | Products | Mode |
+| --- | --- | --- |
+| Playground | Micro, Medi and Maxi | keep |
+| Workbench | Eight tools and sets including Zyklop Speed and Tool Check Plus | isolate |
+| Consumer | Four Logitech products, with the stand exclusive to Brio | background |
+| Exclusive | Chronograph on the lined tray | background |
+| Industrial | Shelving, assembly table and impact protector | isolate |
+
+Small item parts and Wurm devices retain their existing detail presentation. The mapping is explicit and independent of carousel order.
+
+## Rendering and lifetime
+
+- The SvelteKit stage passes the scene and placement through the page signature. Model preparation uses the effective lighting HDR. Only an intended detail page is prefetched. The renderer-scoped `SpatialEnvironmentWorld` cache keys the full sorted environment data, including textures, projection, lights and props. The hero, prefetch, flight and detail hold independent leases. They share the environment cache, asset manager and support geometry. Cold direct requests omit unrelated accessories. The last lease releases textures, materials, shadow maps and instances. A late load cannot mount a disposed world.
+- The normalized product stays the reference for interaction, fit, picking, story focus, assembly, inspection and the minimap. For rendering, `placedFrame` cancels the baked presentation rotation once and uses the full asset bounds for rest height. Tilted products refine their support point against vertices. `worldCamera` maps the resolved detail eye through the inverse product frame and the authored placement, preserving the off-axis projection. The original model parent, matrices and renderer state are restored after the pass.
+- A full scene draws together. During partial visibility the support and background are composed before drawing the product with clean depth. At zero coverage the support is excluded. Shadow updates follow caster changes. Each caster set in the sibling dissolve can reuse its own depth map while the eye moves. The auxiliary lights and composition target belong to the flight. External controls still request frames, while a sub-pixel rounding loop at the orbit limit can settle.
+- The active catalog occurrence determines the source. A hero flight checks the product, resolved geometry, model settings, environment and placement. It reconstructs the cropped hero projection, moves the camera on an arc with logarithmic distance, and corrects its endpoint against measured layout. The selected product, room and reflections are rendered live. During the sibling dissolve two live views share the moving eye. One contains the siblings and their shadows. The reverse route starts from the actual detail pose. The last portion of a return from below restores the table only after crossing the support plane.
+- Cards and carousel items use their existing captures, text movement and reveal. The product takes over its contact on landing. A cold environment can fade in once ready. A direct URL uses the normal stage and section state. Reduced motion skips the live camera move. Dock returns, incompatible sources, cancellation and unavailable assets use the existing handoff or static fallback.
+
+## Browser and performance checks
+
+For a production preview on port 4175, run these from the repository root in PowerShell.
+
+```powershell
+$env:SPATIAL_E2E_CHANNEL = 'chrome'
+$env:SPATIAL_GPU = '1'
+npx playwright test tests/apps/showcase-environment.app.ts --config playwright.apps.config.ts
+node scripts/profile-shared-environment.mjs after
+$env:ONLY = 'brick-police-maxi'
+$env:PROFILE_GC = '1'
+node scripts/profile-shared-environment.mjs gc
+```
+
+Set `HERO_URL` to change the preview origin. The profiler writes screenshots and raw measurements under `.artifacts/environment/<label>/`. Copy the same standalone script into a baseline checkout to make a comparable run. The optional GC pass is separate from the timing series.
+
+The local baseline includes the existing outline sweep and mobile fixes (f99f7a2). The comparison uses the live camera build with the idle and shadow optimizations (f0577c6 plus showcase pose and documentation edits), before refining the out-of-range hall fallback and the media subscription lifetime. Windows on a Core i7-1065G7, local production preview, Playwright, headless Chrome 158.0.8127.108, WebGPU, 1440 × 900 CSS pixels, DPR 1. A separate adapter query in the same Chrome configuration reported Intel Gen 11 with no fallback flag. Orientation input was suppressed. The first navigation starts at a ready hero in a fresh browser context. This includes shared assets already on the hero. It does not measure a cold OS cache or a cold direct URL.
+
+### Police Car Maxi
+
+Times in milliseconds. Each cell gives baseline → live. Cold values are the medians of two fresh contexts. Warm values are medians across the remaining nine cycles of the first context. Each run contributes its own median and p95 of requestAnimationFrame gaps.
+
+| Journey | First response | Handoff | Frame median | Frame p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Cold enter | 198.4 → 242.4 | 1522.2 → 1635.1 | 46.2 → 107 | 563.3 → 644.5 |
+| Cold back | 373.9 → 319.3 | 1082.3 → 1538.8 | 54.6 → 134.5 | 314.2 → 333.8 |
+| Warm enter | 104.8 → 151.5 | 659.3 → 847.6 | 24.5 → 46.2 | 188.2 → 188 |
+| Warm back | 114.3 → 105.3 | 692.2 → 892.8 | 44.5 → 55.6 | 242.9 → 218 |
+
+First response samples the first active capture or live frame after initiating the click or history action. Handoff samples removal of the transition marker. These are proxies for feedback and control return, including Playwright scheduling. They do not measure display latency or GPU execution time. Short transitions have few samples, so a single long frame can dominate p95.
+
+The extra work is visible in the warm frame medians and handoff times. The flight must render the room and temporarily composite two live views. In a separate intermediate series, warm entry and return used medians of six and five shadow invalidations. Reusing the two caster sets brought these to three each. The return frame median changed from 91.3 to 55.6 ms and the handoff from 1128.5 to 892.8 ms. Entry handoff varied from 763.4 to 847.6 ms. These are local observations with scheduler and shader warm-up variance. There is no general speedup claim.
+
+### Passes, interaction and transfer
+
+One orbit drag and one wheel scroll per product in the first context. Frame columns are median / p95 in milliseconds. The stage counter includes the settling period after navigation. Flight draws and shadow updates come from the last observed live frame and are separate from detail stage counts. Shadow updates count invalidated renders, not individual GPU draw calls. The old implementation lacked the new world counters.
+
+| Product | Action | Frame before | Frame live | Stage passes before → live | Detail world passes / shadow updates | Live flight passes / shadow updates |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| brick-police-maxi | enter | 37.1 / 451.2 | 164.4 / 620.2 | 5 → 3 | 4 / 2 | 10 / 3 |
+| brick-police-maxi | idle | 16.6 / 17 | 16.7 / 16.9 | 5 → 0 | 0 / 0 | — |
+| brick-police-maxi | orbit | 27.2 / 44.4 | 31.2 / 45.3 | 67 → 56 | 56 / 0 | — |
+| brick-police-maxi | scroll | 28.1 / 129.8 | 30.6 / 90.8 | 20 → 18 | 18 / 0 | — |
+| brick-police-maxi | back | 48.9 / 240.4 | 71.3 / 325.7 | 0 → 0 | — | 12 / 3 |
+| zyklop-speed | enter | 40.4 / 386.6 | 98.9 / 523.8 | 5 → 3 | 4 / 2 | 9 / 3 |
+| zyklop-speed | idle | 16.7 / 19.5 | 16.7 / 16.9 | 9 → 0 | 0 / 0 | — |
+| zyklop-speed | orbit | 20.4 / 30.5 | 17.3 / 29.4 | 43 → 42 | 42 / 0 | — |
+| zyklop-speed | scroll | 16.9 / 72.1 | 16.8 / 65.6 | 10 → 9 | 15 / 0 | — |
+| zyklop-speed | back | 80.7 / 209.6 | 117.1 / 231.5 | 0 → 0 | — | 10 / 3 |
+| tool-check-plus | enter | 36.8 / 490.7 | 52.8 / 381.5 | 5 → 3 | 4 / 2 | 9 / 9 |
+| tool-check-plus | idle | 16.7 / 20.1 | 16.7 / 16.9 | 1 → 0 | 0 / 0 | — |
+| tool-check-plus | orbit | 17.6 / 28.2 | 17.4 / 24.6 | 46 → 40 | 40 / 0 | — |
+| tool-check-plus | scroll | 20.5 / 63.7 | 16.7 / 89.7 | 11 → 10 | 17 / 0 | — |
+| tool-check-plus | back | 43.5 / 195.3 | 103.1 / 202.8 | 0 → 0 | — | 10 / 10 |
+| item-shelving | enter | 18.9 / 179.9 | 28.5 / 162 | 45 → 4 | 5 / 2 | 15 / 3 |
+| item-shelving | idle | 19.5 / 24.9 | 16.7 / 16.9 | 28 → 0 | 0 / 0 | — |
+| item-shelving | orbit | 19.7 / 24.5 | 16.8 / 19.5 | 48 → 43 | 68 / 0 | — |
+| item-shelving | scroll | 16.7 / 65.3 | 16.7 / 46.4 | 10 → 10 | 20 / 0 | — |
+| item-shelving | back | 44.4 / 267.2 | 58.3 / 236.1 | 0 → 0 | — | 20 / 3 |
+
+The idle window is 500 ms after settling for at least 850 ms. All four samples recorded zero extra stage, environment and shadow passes. A second 6.5 s observation of Maxi and the shelf recorded five consecutive unchanged samples at five world draws and two shadow updates each. The original shelf had 28 stage passes in the 500 ms idle window. Orbit without a caster change incurred zero shadow updates.
+
+| First visit | Response before → live (ms) | Handoff before → live (ms) | Cumulative transfer at first detail before → live (bytes) |
+| --- | ---: | ---: | ---: |
+| brick-police-maxi | 134.4 → 190.3 | 1290.4 → 1621.7 | 9559167 → 9567101 |
+| zyklop-speed | 110.8 → 308.3 | 1041.6 → 1675.4 | 11319924 → 11327307 |
+| tool-check-plus | 185.5 → 310.2 | 1322.6 → 1507.2 | 11288491 → 11295874 |
+| item-shelving | 103 → 97.3 | 835.2 → 853 | 5106382 → 5113765 |
+
+Resource Timing counts are cumulative for the document. Cached resources can report zero. They include scripts, route data and images. Maxi stayed at 9,567,101 transferred bytes across the ten round trips. On every return the asset manager reported six active instances, three active leases, six cached resources and 64,303,952 estimated resident bytes. The tracked target count was three on the collection, the same as the baseline. The live detail tracked 23 targets compared with 25 before. These counters omit transient targets inside the flight, driver allocations and allocations owned by the browser.
+
+The separate forced-GC series exposed a persistent subscription to the previous page's media selection and a portrait source retained by a media query. The two paths added 24 and three listeners per visit. The stage now receives the selected media kind by value, and the poster source is detached during hero teardown. The profiler checks for repeated growth across warm returns and logs both node and listener counts. GC runs are excluded from the timing tables.
+
+In the final production build (7fa4f35), all ten returns had 369 listeners after collection. The first return had 4,067 DOM nodes. Returns 2–10 each had 4,102. Active instances, leases, cached resources and tracked targets remained 6 / 3 / 6 / 3 respectively. This series ran alongside packaging on the same host and only validates resource counts.
+
+### Visual checks
+
+- The [browser comparison](../tests/apps/showcase-environment.app.ts) samples a 790 × 490 product crop after high LOD settles. Grid, hero, carousel, a second hero visit, direct URL and reload matched with mean absolute channel error 0 (guard threshold 3) and matching eye coordinates. It also checks return scroll, multiple distinct live camera poses on hero entry, and the absence of a live hero camera for grid and carousel.
+- Maxi was recorded by Chrome screencast on approach and return from underneath. The filmstrip shows the same car over the wood, the other cars and their shadows fading, and a clear underside before the return crosses the tabletop. A screencast can skip intermediate frames. It cannot certify every frame at display refresh.
+- The Zyklop direct hash and six feature stations were checked in isolate mode, followed by the background-only test override and a return to the overview. The feature close-up keeps the metal reflections and its HTML callout. The desk test checks that only Brio requests the stand. A Wurm route remains independent of the hall.
+- Shelf inspection included the feet, low angles, a 180° orbit into the soft panorama, a maximum zoom and a reset to the original eye. Checks also covered aborted optional wood requests, immediate back navigation, a viewport change during the move, reduced motion, fallback posters, assembly, inspection, media changes and the split-to-dock return. Desktop, portrait, landscape and wide layouts included light and dark views.
+- A browser viewport does not reproduce physical touch, device orientation, Android toolbar resizing or SpaceMouse hardware. Those inputs and GPU timings on target devices still need device-level validation.
