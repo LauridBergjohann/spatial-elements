@@ -99,9 +99,9 @@ scrollHeader={{ height: 80 }}`}</code
 }`}</code
 			></pre>
 		<p>
-			<a href="/showcase/industrial/">Industrial</a> uses metres. The estimated lens height above Y
-			= 0 stays constant when the layout changes. The sphere radius must exceed this height and
-			contain the camera. Use a full 2:1 equirectangular panorama or select
+			This example uses metres. The estimated lens height above Y = 0 stays constant when the layout
+			changes. The sphere radius must exceed this height and contain the camera. Use a full 2:1
+			equirectangular panorama or select
 			<code>background: 'hdr'</code> to reuse the lighting source. A separate display image must have
 			the same orientation. The cube face size defaults to 512 pixels.
 		</p>
@@ -113,6 +113,14 @@ scrollHeader={{ height: 80 }}`}</code
 			cannot capture structures at every depth. Align products with <code>restOnSurface</code> and
 			use
 			<code>contacts</code> for individual feet. A projected environment replaces the solid surface.
+		</p>
+		<p>
+			For free rotation, <a href="/showcase/industrial/">Industrial</a> uses a modelled hall in
+			<code>objects</code>
+			and a separate concrete <code>surface</code>. Set
+			<code>surface.kind</code> to <code>'floor'</code> to keep the room visible at eye level. The
+			floor uses a larger shadow camera and fades when the viewer approaches the ground. The default
+			<code>'tabletop'</code> also responds to the viewing angle.
 		</p>
 	</Section>
 	<Section

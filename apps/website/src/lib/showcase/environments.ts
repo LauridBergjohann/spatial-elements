@@ -64,6 +64,8 @@ function wood(name: string) {
 		roughness: 0.8
 	};
 }
+// The hall's local centre is eight metres behind the capture origin.
+const hallYaw = -0.5;
 const windowLight = [
 	{ position: [-1.25, 1.9, 0.6], intensity: 1.65, castShadow: true },
 	{ position: [1, 0.6, -0.5], intensity: 0.52, color: '#e1efff' }
@@ -72,13 +74,33 @@ const windowLight = [
 export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
 		hdr: base + 'hall.hdr',
-		background: base + 'hall.webp',
-		// Face the open bay and keep the nearest supports out of the product view.
+		// The HDR supplies ambient light and reflections. The camera moves through a real
+		// hall with an independently shaded concrete floor at y = 0.
 		rotation: -0.625,
-		intensity: 0.79,
-		groundProjection: { captureHeight: 1.5, radius: 25, wallRadius: 6.18, resolution: 1024 },
-		backgroundBlur: 0.175,
-		lights: [{ position: [-3, 7, 0.2], intensity: 1.55, castShadow: true }]
+		intensity: 0.53,
+		exposure: 0.88,
+		surface: {
+			kind: 'floor',
+			size: [30, 48],
+			position: [0, 0, -8],
+			texture: base + 'assembly-floor.webp',
+			rotation: hallYaw,
+			color: '#c4c0bb',
+			roughness: 0.67
+		},
+		objects: [
+			{
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-1' },
+				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
+				rotation: [0, hallYaw, 0],
+				castShadow: false,
+				receiveShadow: false
+			}
+		],
+		lights: [
+			{ position: [-5, 7, 2.8], color: '#fff7ed', intensity: 1.65, castShadow: true },
+			{ position: [4, 3.5, -5], color: '#d3eaff', intensity: 0.53 }
+		]
 	},
 	workbench: {
 		hdr: base + 'small_workshop.hdr',
@@ -169,7 +191,7 @@ export const placements: Record<string, SpatialPlacement> = {
 		scale: 1.6,
 		restOnSurface: true,
 		contacts: feet(0.73, 0.33, 1.6),
-		position: [1.62, 0, -3.98],
+		position: [1.62, 0, -4.38],
 		rotation: [0, -0.39, 0],
 		portrait: { position: [0.72, 0, -4.33] }
 	},
@@ -258,7 +280,8 @@ export function detailEnvironment(id: string, segment: string): SpatialDetailEnv
 		environmentOptions: {
 			placement: placements[id],
 			surfaceVisibility: segment === 'exclusive' ? 'hidden' : 'auto',
-			fadeBackgroundWithSurface: segment === 'playground' || segment === 'workbench',
+			fadeBackgroundWithSurface:
+				segment === 'playground' || segment === 'workbench' || segment === 'industrial',
 			splitSections:
 				segment === 'playground'
 					? 'keep'

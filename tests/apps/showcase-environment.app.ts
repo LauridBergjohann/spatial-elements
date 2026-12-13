@@ -165,13 +165,15 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 	expect(await stats(page)).toBeUndefined();
 	expect(requests.some((url) => url.includes('/hall.hdr'))).toBe(false);
 });
-test('shelf settles at rest, loses the projected floor and recovers its fitted view', async ({
+test('shelf settles at rest and keeps the modelled hall throughout a full orbit', async ({
 	page
 }, info) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.addInitScript(() =>
 		window.addEventListener('deviceorientation', (e) => e.stopImmediatePropagation(), true)
 	);
+	const requests: string[] = [];
+	page.on('request', (req) => requests.push(req.url()));
 	await page.goto('/showcase/industrial/item-shelving/?stage-test=1');
 	await settled(page);
 	await expect.poll(async () => (await stats(page))?.support).toBe(1);
@@ -186,11 +188,14 @@ test('shelf settles at rest, loses the projected floor and recovers its fitted v
 	const initial = (await stats(page))!;
 	await page.waitForTimeout(500);
 	expect(await stats(page)).toMatchObject({ passes: initial.passes, shadows: initial.shadows });
-	await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 180 }));
-	const far = (await stats(page))!;
-	expect(far.support).toBeLessThan(0.1);
-	expect(far.background).toBeGreaterThan(far.support);
-	await page.screenshot({ path: info.outputPath('hall-panorama.png') });
+	expect(requests.some((url) => url.endsWith('/assembly-hall.glb'))).toBe(true);
+	expect(requests.some((url) => url.endsWith('/assembly-floor.webp'))).toBe(true);
+	expect(requests.some((url) => url.endsWith('/hall.webp'))).toBe(false);
+	for (const azimuth of [45, 90, 135, 180, 225, 270, 315, 360]) {
+		await page.evaluate((azimuth) => window.__stageVisualTest!.setView({ azimuth }), azimuth);
+		expect(await stats(page)).toMatchObject({ support: 1, background: 1, validity: 1 });
+		if (azimuth === 180) await page.screenshot({ path: info.outputPath('hall-reverse.png') });
+	}
 	await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 55 }));
 	expect(await stats(page)).toMatchObject({ support: 0, background: 0 });
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));

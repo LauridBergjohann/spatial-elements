@@ -25,8 +25,8 @@ export const segmentHeroes: Partial<Record<Segment, Hero>> = {
 		environment: environments.industrial,
 		camera: {
 			position: [0, 1.5, 0],
-			target: [0, 0.82, -4],
-			fov: 39,
+			target: [0, 1.16, -4],
+			fov: 41,
 			minAspect: 2.32,
 			parallax: 0.35
 		},

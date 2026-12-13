@@ -48,12 +48,16 @@ The first story segment drives the fade. All subsequent stations hold the final 
 | Showcase | Products | Mode |
 | --- | --- | --- |
 | Playground | Micro, Medi and Maxi | keep |
-| Workbench | Eight tools and sets including Zyklop Speed and Tool Check Plus | isolate |
+| Workbench | Eight tools and sets including Zyklop Speed and Kraftform Kompakt | isolate |
 | Consumer | Four Logitech products, with the stand exclusive to Brio | background |
 | Exclusive | Chronograph with studio lighting. The lined tray fades out on the way to detail. | background |
 | Industrial | Shelving, assembly table and impact protector | isolate |
 
-Playground and Workbench turn on `fadeBackgroundWithSurface`. Exclusive uses `surfaceVisibility: 'hidden'` with its original studio HDR, intensity 0.5 and exposure 1.15. Industrial uses a calibrated `groundProjection.wallRadius` in scene units. The same panorama is mapped onto a closed vertical cylinder with a flat base. Its center is the original lens axis. Use an open area of the image because a single panorama has no depth data for near objects. The default without this option remains the distant sky projection.
+Playground, Workbench and Industrial turn on `fadeBackgroundWithSurface`. Exclusive uses `surfaceVisibility: 'hidden'` with its original studio HDR, intensity 0.5 and exposure 1.15.
+
+The Industrial showcase uses a 30 × 48 m hall. Regenerate its wall and roof mesh and slab texture with `node tooling/asset-pipeline/build-industrial-hall.mjs`. Its frame, loading doors and windows are batched into one GLB primitive with baked daylight. The separate `surface` receives real product shadows. The visible room uses geometry throughout the orbit, with the HDR retained for lighting. The optional `groundProjection.wallRadius` remains available for photographic environments.
+
+The Workbench hero places Kraftform Kompakt, Zyklop Speed, Kraftform Kompakt 20 and Joker in metres. The W 1 ratchet measures 126.619 mm in the source asset and the standalone asset measures 147.319 mm. Scale each to the [8000 A length of 152 mm](https://www.wera.de/fileadmin/pdf/catalog/DE-Kompaktkatalog-2025.pdf#page=106). The [13 mm Joker, article 05073273001](https://www-de.wera.de/fileadmin/user_upload/elkat/2020/joker/pdf/EN_Joker_Salesfolder-03.pdf#page=22) measures 177 mm. The extended, open Kraftform Kompakt 20 keeps its native metre scale.
 
 Small item parts and Wurm devices retain their existing detail presentation. The mapping is explicit and independent of carousel order.
 
@@ -145,5 +149,5 @@ In the final production build (7fa4f35), all ten returns had 369 listeners after
 - The [browser comparison](../tests/apps/showcase-environment.app.ts) samples a 790 × 490 product crop after high LOD settles. Grid, hero, carousel, a second hero visit, direct URL and reload matched with mean absolute channel error 0 (guard threshold 3) and matching eye coordinates. It also checks return scroll, multiple distinct live camera poses on hero entry, and the absence of a live hero camera for grid and carousel.
 - Maxi was recorded by Chrome screencast on approach and return from underneath. The filmstrip shows the same car over the wood, the other cars and their shadows fading, and a clear underside before the return crosses the tabletop. A screencast can skip intermediate frames. It cannot certify every frame at display refresh.
 - The Zyklop direct hash and six feature stations were checked in isolate mode, followed by the background-only test override and a return to the overview. The feature close-up keeps the metal reflections and its HTML callout. The desk test checks that only Brio requests the stand. A Wurm route remains independent of the hall.
-- Shelf inspection included the feet, low angles, a 180° orbit into the soft panorama, a maximum zoom and a reset to the original eye. Checks also covered aborted optional wood requests, immediate back navigation, a viewport change during the move, reduced motion, fallback posters, assembly, inspection, media changes and the split-to-dock return. Desktop, portrait, landscape and wide layouts included light and dark views.
+- Shelf inspection included the feet, low angles, a 180° orbit into the soft panorama in the original benchmark, a maximum zoom and a reset to the original eye. Checks also covered aborted optional wood requests, immediate back navigation, a viewport change during the move, reduced motion, fallback posters, assembly, inspection, media changes and the split-to-dock return. Desktop, portrait, landscape and wide layouts included light and dark views.
 - A browser viewport does not reproduce physical touch, device orientation, Android toolbar resizing or SpaceMouse hardware. Those inputs and GPU timings on target devices still need device-level validation.

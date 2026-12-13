@@ -140,9 +140,9 @@ test('client navigation replaces the scene and shared section registrations', as
 	}
 });
 
-test('a failed panorama leaves an accessible poster and a live carousel', async ({ page }) => {
+test('a failed hall model leaves an accessible poster and a live carousel', async ({ page }) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
-	await page.route('**/assets/showcase/hero/hall.webp', (route) =>
+	await page.route('**/assets/showcase/hero/assembly-hall.glb', (route) =>
 		route.fulfill({ status: 404, body: '' })
 	);
 	const failed = page.waitForEvent('console', {

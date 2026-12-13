@@ -8,7 +8,8 @@ try {
 	for (const [segment, id, n] of [
 		['playground', 'brick-police-maxi', 2],
 		['workbench', 'zyklop-speed', 1],
-		['workbench', 'tool-check-plus', 0],
+		['workbench', 'kraftform-kompakt', 0],
+		['workbench', 'joker', 3],
 		['industrial', 'item-shelving', 0]
 	]) {
 		if (process.env.ONLY && !process.env.ONLY.includes(id)) continue;
