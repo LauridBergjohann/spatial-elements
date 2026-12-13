@@ -156,6 +156,42 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 	expect(await stats(page)).toBeUndefined();
 	expect(requests.some((url) => url.includes('/hall.hdr'))).toBe(false);
 });
+test('shelf settles at rest, loses the projected floor and recovers its fitted view', async ({
+	page
+}, info) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.addInitScript(() =>
+		window.addEventListener('deviceorientation', (e) => e.stopImmediatePropagation(), true)
+	);
+	await page.goto('/showcase/industrial/item-shelving/?stage-test=1');
+	await settled(page);
+	await expect.poll(async () => (await stats(page))?.support).toBe(1);
+	await expect
+		.poll(() =>
+			page.evaluate(() => {
+				const activity = window.__stageVisualTest!.getRenderActivity();
+				return activity && !activity.animationActive && !activity.pendingRenderFrame;
+			})
+		)
+		.toBe(true);
+	const initial = (await stats(page))!;
+	await page.waitForTimeout(500);
+	expect(await stats(page)).toMatchObject({ passes: initial.passes, shadows: initial.shadows });
+	await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 180 }));
+	const far = (await stats(page))!;
+	expect(far.support).toBeLessThan(0.1);
+	expect(far.background).toBeGreaterThan(far.support);
+	await page.screenshot({ path: info.outputPath('hall-panorama.png') });
+	await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 55 }));
+	expect(await stats(page)).toMatchObject({ support: 0, background: 0 });
+	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
+	await page.screenshot({ path: info.outputPath('hall-close.png') });
+	await page.evaluate(() => window.__stageVisualTest!.setView({}));
+	const restored = (await stats(page))!;
+	expect(restored.support).toBe(1);
+	restored.eye.forEach((value, i) => expect(value).toBeCloseTo(initial.eye[i], 4));
+});
+
 test('failed optional tabletop leaves the model usable', async ({ page }) => {
 	await page.route('**/wood.webp', (route) => route.abort());
 	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
