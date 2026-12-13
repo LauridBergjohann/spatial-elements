@@ -72,6 +72,39 @@ test('Canvas and offscreen output retain separate pipeline owners while sharing 
 	} finally { f.outline.dispose(); output.dispose(); }
 });
 
+test('a hero mask combines the product, depth-tests blockers and survives band changes', () => {
+	const f = fixture();
+	const camera = new THREE.PerspectiveCamera();
+	const product = new THREE.Group();
+	const blocker = new THREE.Mesh();
+	product.add(new THREE.Mesh(), new THREE.Mesh());
+	const hidden = new THREE.Mesh();
+	hidden.visible = false;
+	vi.spyOn(THREE.QuadMesh.prototype, 'render').mockImplementation(() => {});
+	vi.mocked(f.renderer.render).mockImplementation((scene) => {
+		const [mask, depth] = scene.children;
+		expect(scene.children).toHaveLength(2);
+		expect(mask.children).toHaveLength(2);
+		const color = (node: THREE.Object3D) => (node as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>).material.color.getHex();
+		expect(mask.children.map(color)).toEqual([0xffffff, 0xffffff]);
+		expect(color(depth)).toBe(0);
+		expect(depth).not.toBe(blocker);
+	});
+	const clip = { left: 0, top: 0, width: 1440, height: 600 };
+	const draw = (phase: number) => f.outline.render(f.renderer, camera, product,
+		{ left: 420, top: 210, width: 160, height: 110 }, clip, 1, DEFAULT_INTERACTION_THEME,
+		undefined, { ...clip, phase, occluders: [product, blocker, hidden] });
+	try {
+		draw(0.1);
+		draw(0.5);
+		expect(f.outline.getStats()).toMatchObject({ captures: 1, passes: 2, targets: 1 });
+		camera.position.x = 0.1;
+		camera.updateMatrixWorld();
+		draw(0.8);
+		expect(f.outline.getStats()).toMatchObject({ captures: 2, passes: 3, targets: 1 });
+	} finally { f.outline.dispose(); }
+});
+
 test('a failed mask submission restores the source output, clipping, viewport and clear state', () => {
 	const f = fixture();
 	vi.mocked(f.renderer.render).mockImplementation(() => { throw new Error('mask submission'); });

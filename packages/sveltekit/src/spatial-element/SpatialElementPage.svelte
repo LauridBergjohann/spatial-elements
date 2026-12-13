@@ -192,7 +192,12 @@
 			Number.parseFloat(
 				getComputedStyle(mainElement).getPropertyValue('--spatial-element-section-scroll-offset')
 			) || 24);
-		const readingBottom = pane ? pane.body.y + pane.body.height : window.innerHeight;
+		// Android commits browser-bar height changes at the end of a drag.
+		// Keep stacked slots, camera anchors and their reading line on the same
+		// small viewport throughout. The canvas can resize independently.
+		const stacked = layout?.layout === 'xs' || layout?.layout === 's';
+		const readingBottom = pane ? pane.body.y + pane.body.height
+			: stacked && metrics ? metrics.height : window.innerHeight;
 		const readingHeight = Math.max(1, readingBottom - offset);
 		const sectionLayout = layout && resolveDetailSectionLayout(layout, offset, readingBottom);
 		if (sectionLayout) {

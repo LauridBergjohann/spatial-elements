@@ -20,6 +20,7 @@
 		section={{ id: 'page-heading', title: 'Playground', headingLevel: 1 }}
 		description="Small pieces. Big possibilities. Explore original brick builds, turn them around and discover how they come together."
 		{...playgroundHero}
+		highlight
 		overlayTone="auto"
 		fallbackImage="/assets/playground/hero/desktop.webp"
 		portraitFallbackImage="/assets/playground/hero/portrait.webp"

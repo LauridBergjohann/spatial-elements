@@ -226,11 +226,18 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroScene {\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
+			'interface SpatialHeroScene {\n\t/** Opt into a brief silhouette sweep on interactive models. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'highlight',
+						id: 'spatial-hero-scene-highlight',
+						type: 'boolean | SpatialHeroHighlightOptions',
+						optional: true,
+						description: 'Opt into a brief silhouette sweep on interactive models.'
+					},
 					{
 						name: 'environment',
 						id: 'spatial-hero-scene-environment',
@@ -358,6 +365,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'highlight',
+						id: 'spatial-hero-section-options-highlight',
+						type: 'boolean | SpatialHeroHighlightOptions',
+						optional: true,
+						description: 'Opt into a brief silhouette sweep on interactive models.'
 					},
 					{
 						name: 'environment',
@@ -623,6 +637,42 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: 'Optional positive upper bound in CSS pixels.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroHighlightOptions',
+		id: 'spatial-hero-highlight-options',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialHeroHighlightOptions {\n\t/** Run once after the first visible frame. Defaults to true. */\n\tautoStart?: boolean;\n\t/** Show the replay control in the open hero. Defaults to true. */\n\tbutton?: boolean;\n\t/** Tooltip and accessible label for the replay control. */\n\tlabel?: string;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'autoStart',
+						id: 'spatial-hero-highlight-options-auto-start',
+						type: 'boolean',
+						optional: true,
+						description: 'Run once after the first visible frame. Defaults to true.'
+					},
+					{
+						name: 'button',
+						id: 'spatial-hero-highlight-options-button',
+						type: 'boolean',
+						optional: true,
+						description: 'Show the replay control in the open hero. Defaults to true.'
+					},
+					{
+						name: 'label',
+						id: 'spatial-hero-highlight-options-label',
+						type: 'string',
+						optional: true,
+						description: 'Tooltip and accessible label for the replay control.'
 					}
 				]
 			}
@@ -4999,6 +5049,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'highlight',
+						id: 'spatial-hero-section-highlight',
+						type: 'boolean | SpatialHeroHighlightOptions',
+						optional: true,
+						description: 'Opt into a brief silhouette sweep on interactive models.'
 					},
 					{
 						name: 'environment',

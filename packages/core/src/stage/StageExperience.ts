@@ -171,6 +171,7 @@ export class StageExperience {
 		return this.spatialHero?.getEndpoint(id) ? this.spatialHero.canvas : undefined;
 	}
 	refreshHero() { this.requestRender(); }
+	cancelHeroHighlight() { this.spatialHero?.cancelHighlight(); }
 	private onModelSequenceChange?: StageExperienceOptions['onModelSequenceChange'];
 	private readonly modelSequence = new ModelSequenceController((key, state) => this.onModelSequenceChange?.(key, state));
 	/** Change only the active detail instance, preserving canonical camera bounds. */
@@ -569,10 +570,17 @@ export class StageExperience {
 	private readonly readLayoutMetrics?: StageExperienceOptions['readLayoutMetrics'];
 	private readonly detailTimeline = new DetailSectionTimeline();
 	private readonly heroParallax = new DetailHeroParallax();
+	// Compact detail slots use the small viewport. When browser chrome retracts,
+	// expose more of that same perspective instead of fitting the model again.
+	private detailProjectionHeight() {
+		const frame = this.readDetailSections?.();
+		return !this.fullscreen && frame?.documentStage && frame.readingBottom
+			? frame.readingBottom : window.innerHeight;
+	}
 	private readHeroParallax() {
 		if (!this.catalog || !this.viewportTarget || !this.detailMediaActive || this.fullscreen || this.catalogHandoff || this.spatialCapture ||
 			this.detailReducedMotion?.matches === true) return { rise: 0, pitch: 0, weight: 0 };
-		return sampleDetailHeroParallax(this.currentScrollY, window.innerHeight, this.readDetailSections?.());
+		return sampleDetailHeroParallax(this.currentScrollY, this.detailProjectionHeight(), this.readDetailSections?.());
 	}
 	private readonly detailStory = new DetailStoryMotion();
 	private readonly detailReducedMotion = typeof window !== 'undefined' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
@@ -2844,10 +2852,10 @@ export class StageExperience {
 		if (this.referenceBounds) bounds.copy(this.referenceBounds);
 		this.modelBounds.copy(bounds);
 		this.updateViewportFrame();
-		this.camera.aspect = window.innerWidth / window.innerHeight;
+		this.camera.aspect = window.innerWidth / this.detailProjectionHeight();
 		this.camera.updateProjectionMatrix();
 		const fit = detailCameraFit(bounds, this.camera, this.cameraSettings,
-			{ width: window.innerWidth, height: window.innerHeight },
+			{ width: window.innerWidth, height: this.detailProjectionHeight() },
 			{ width: this.viewportLayoutSize.x, height: this.viewportLayoutSize.y });
 		const { radius, center, distance: maxDistance } = fit;
 		this.modelRadius = radius;
@@ -3289,14 +3297,14 @@ export class StageExperience {
 
 	private getSpatialElementCameraFitDistance(bounds: THREE.Box3, viewDirection: THREE.Vector3) {
 		return detailCameraFitDistance(bounds, viewDirection, this.camera, this.cameraSettings,
-			{ width: window.innerWidth, height: window.innerHeight },
+			{ width: window.innerWidth, height: this.detailProjectionHeight() },
 			{ width: this.viewportLayoutSize.x, height: this.viewportLayoutSize.y });
 	}
 
 	private rememberFittedViewportMetrics() {
 		this.fittedViewportMetrics.set(
 			window.innerWidth,
-			window.innerHeight,
+			this.detailProjectionHeight(),
 			this.viewportLayoutSize.x,
 			this.viewportLayoutSize.y
 		);
@@ -3307,7 +3315,7 @@ export class StageExperience {
 
 		const metricsChanged =
 			Math.abs(this.fittedViewportMetrics.x - window.innerWidth) > 0.5 ||
-			Math.abs(this.fittedViewportMetrics.y - window.innerHeight) > 0.5 ||
+			Math.abs(this.fittedViewportMetrics.y - this.detailProjectionHeight()) > 0.5 ||
 			Math.abs(this.fittedViewportMetrics.z - this.viewportLayoutSize.x) > 0.5 ||
 			Math.abs(this.fittedViewportMetrics.w - this.viewportLayoutSize.y) > 0.5;
 		if (!metricsChanged) return;
@@ -3371,11 +3379,13 @@ export class StageExperience {
 		// projection into the whole viewport without panning the model's orbit target.
 		const stageAlignment = 1 - this.interaction.viewportCentering;
 		const offsetX = (width * 0.5 - viewportCenterX) * stageAlignment;
-		const offsetY = (height * 0.5 - viewportCenterY + this.readHeroParallax().rise) * stageAlignment;
+		const projectionHeight = this.detailProjectionHeight();
+		const offsetY = (projectionHeight - height) * 0.5 +
+			(height * 0.5 - viewportCenterY + this.readHeroParallax().rise) * stageAlignment;
 
-		this.camera.aspect = width / height;
-		if (Math.abs(offsetX) > 0.25 || Math.abs(offsetY) > 0.25) {
-			this.camera.setViewOffset(width, height, offsetX, offsetY, width, height);
+		this.camera.aspect = width / projectionHeight;
+		if (projectionHeight !== height || Math.abs(offsetX) > 0.25 || Math.abs(offsetY) > 0.25) {
+			this.camera.setViewOffset(width, projectionHeight, offsetX, offsetY, width, height);
 		} else {
 			this.camera.clearViewOffset();
 		}

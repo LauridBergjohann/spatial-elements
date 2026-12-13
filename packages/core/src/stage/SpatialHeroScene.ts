@@ -8,6 +8,7 @@ import type {
 	SpatialElementAssetInstance
 } from '../catalog/assets/SpatialElementAssetManager.js';
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
+import { HeroHighlight, heroSensorTarget } from './HeroHighlight.js';
 import { CatalogModelOutline } from '../catalog/CatalogModelOutline.js';
 import {
 	captureSpatialElementProjection,
@@ -29,6 +30,8 @@ import { withRendererState } from './rendererState.js';
 
 interface HeroModel {
 	root: THREE.Group;
+	/** Same local axes as the root of the detail model, including its import pose below it. */
+	handoff: THREE.Group;
 	index: number;
 	instance: SpatialElementAssetInstance;
 	bounds: THREE.Box3;
@@ -69,7 +72,11 @@ export class SpatialHeroScene {
 	private releases: (() => void)[] = [];
 	private owned: { dispose(): void }[] = [];
 	private models: HeroModel[] = [];
-	private outline = new CatalogModelOutline();
+	private outlines = [new CatalogModelOutline()];
+	private solids: THREE.Object3D[] = [];
+	private focused?: number;
+	private highlight?: HeroHighlight;
+	private highlighted = 0;
 	private motion = new THREE.Vector2();
 	private aim = new THREE.Vector2();
 	private lastMotion = 0;
@@ -97,7 +104,21 @@ export class SpatialHeroScene {
 			renderPasses: this.renderPasses,
 			ready: this.ready,
 			hovered: this.hovered,
-			outline: this.outline.getStats(),
+			focused: this.focused,
+			highlight: {
+				active: this.highlight?.active ?? false,
+				pending: this.highlight?.pending ?? false,
+				starts: this.highlight?.starts ?? 0,
+				visible: this.highlighted
+			},
+			outline: this.outlines
+				.map((outline) => outline.getStats())
+				.reduce((a, b) => ({
+					passes: a.passes + b.passes,
+					captures: a.captures + b.captures,
+					targets: a.targets + b.targets,
+					size: Math.max(a.size, b.size)
+				})),
 			motion: this.motion.toArray(),
 			instances: this.instances.length,
 			bufferWidth: this.binding?.canvas.width ?? 0,
@@ -127,6 +148,40 @@ export class SpatialHeroScene {
 
 	private bind(registration: SpatialHeroRegistration) {
 		this.binding = registration;
+		if (registration.read().highlight && this.theme) {
+			this.highlight ??= new HeroHighlight(
+				() => this.registration.frame(),
+				() => {
+					this.dirty = true;
+					if (this.binding && !this.dead) this.invalidate();
+				},
+				() =>
+					this.models
+						.filter(
+							({ anchor, projected: { min, max } }) =>
+								anchor?.hasAttribute('href') && min.x < 1 && max.x > -1 && min.y < 1 && max.y > -1
+						)
+						.sort(
+							(a, b) =>
+								a.projected.min.x + a.projected.max.x - b.projected.min.x - b.projected.max.x
+						)
+						.map((model) => model.index)
+			);
+			registration.onHighlightControls?.({
+				present: () => {
+					if (!this.held) this.highlight?.present(registration.read().highlight);
+				},
+				play: () => {
+					if (this.ready && !this.held && !document.hidden) this.highlight?.play();
+				},
+				cancel: () => this.highlight?.cancel(),
+				focus: (index) => {
+					this.focused = index;
+					this.dirty = true;
+					this.invalidate();
+				}
+			});
+		}
 		this.target = new THREE.CanvasTarget(registration.canvas);
 		const canvas = registration.canvas;
 		canvas.addEventListener('pointermove', this.move);
@@ -144,7 +199,9 @@ export class SpatialHeroScene {
 						this.registration.frame().reducedMotion
 					)
 						return;
-					this.aim.set(getListDeviceYaw() / 10, -getListDevicePitch() / 10).clampScalar(-1, 1);
+					this.aim
+						.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch()))
+						.clampScalar(-1, 1);
 					if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
 				})
 			);
@@ -350,6 +407,7 @@ export class SpatialHeroScene {
 			}
 			mesh.receiveShadow = true;
 			this.scene.add(mesh);
+			this.solids.push(mesh);
 			this.owned.push(material, geometry);
 			const maps = {
 				map: surface.texture,
@@ -387,7 +445,20 @@ export class SpatialHeroScene {
 					this.instances.push(instance);
 					instance.scene.applyMatrix4(new THREE.Matrix4().fromArray(geometry.assetToFrame));
 					const root = new THREE.Group();
-					root.add(instance.scene);
+					// The hero places the raw asset. Detail LODs have an additional authored
+					// rotation BELOW the animated root (prepareSpatialElementFrame).
+					// Cancel it on the table, but transfer the same local axes both ways.
+					let handoff = root;
+					if (settings?.rotation) {
+						const { x = 0, y = 0, z = 0 } = settings.rotation;
+						const pose = new THREE.Group();
+						pose.rotation.set(x, y, z);
+						pose.add(instance.scene);
+						handoff = new THREE.Group();
+						handoff.quaternion.copy(pose.quaternion).invert();
+						handoff.add(pose);
+						root.add(handoff);
+					} else root.add(instance.scene);
 					root.traverse((object) => {
 						if (isMesh(object)) {
 							if (settings?.excludeMeshes?.includes(object.name)) object.visible = false;
@@ -407,6 +478,7 @@ export class SpatialHeroScene {
 					const bounds = new THREE.Box3().setFromObject(root);
 					const model: HeroModel = {
 						root,
+						handoff,
 						index,
 						instance,
 						bounds,
@@ -422,6 +494,9 @@ export class SpatialHeroScene {
 						const material = new THREE.MeshBasicMaterial({
 							map: shadowTexture,
 							opacity: ground ? 0.35 : 1,
+							// Separate the decal from the receiver even on mobile depth buffers.
+							polygonOffset: true,
+							polygonOffsetUnits: -3,
 							transparent: true,
 							depthWrite: false,
 							toneMapped: false
@@ -433,7 +508,7 @@ export class SpatialHeroScene {
 							const patch = new THREE.Mesh(plane, material);
 							patch.scale.set(w, d, 1);
 							patch.rotation.x = -Math.PI / 2;
-							patch.position.set(x, (placement.restOnSurface ? 0 : bounds.min.y) + 0.0002, z);
+							patch.position.set(x, placement.restOnSurface ? 0 : bounds.min.y, z);
 							model.contact!.add(patch);
 						};
 						if (feet) {
@@ -466,6 +541,7 @@ export class SpatialHeroScene {
 						}
 					});
 					this.scene.add(instance.scene);
+					this.solids.push(instance.scene);
 				})
 			);
 		}
@@ -528,7 +604,7 @@ export class SpatialHeroScene {
 	}
 
 	private projection(model: HeroModel) {
-		const projection = captureSpatialElementProjection(model.root, this.camera);
+		const projection = captureSpatialElementProjection(model.handoff, this.camera);
 		// The full canvas can be cropped vertically by the sticky header.
 		const rect = this.registration.canvas.getBoundingClientRect();
 		projection.clip.premultiply(
@@ -555,7 +631,13 @@ export class SpatialHeroScene {
 		return projection;
 	}
 
+	cancelHighlight() {
+		this.highlight?.cancel();
+	}
+
 	private hold(model: HeroModel) {
+		this.highlight?.cancel();
+		this.focused = undefined;
 		this.held = model;
 		for (const light of this.lights) light.shadow.needsUpdate = true;
 		if (model.contact) model.contact.visible = false;
@@ -570,7 +652,7 @@ export class SpatialHeroScene {
 		this.hold(model);
 		const environment = this.environments.pinTexture(this.scene.environment);
 		this.instances = this.instances.filter((instance) => instance !== model.instance);
-		const capture = new SpatialGeometryCapture(model.root, projection, {
+		const capture = new SpatialGeometryCapture(model.handoff, projection, {
 			environment: this.scene.environment,
 			environmentIntensity: this.scene.environmentIntensity,
 			lights: this.lights,
@@ -579,8 +661,10 @@ export class SpatialHeroScene {
 				if (this.dead) model.instance.dispose();
 				else {
 					this.instances.push(model.instance);
-					model.root.matrixAutoUpdate = true;
-					this.scene.add(model.root);
+					model.handoff.matrixAutoUpdate = true;
+					model.handoff.updateMatrix();
+					if (model.handoff === model.root) this.scene.add(model.root);
+					else model.root.add(model.handoff);
 					this.reveal();
 				}
 			}
@@ -644,6 +728,8 @@ export class SpatialHeroScene {
 		const offsetX = this.motion.x * weight,
 			offsetY = this.motion.y * weight;
 		const key = `${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
+		const time = performance.now();
+		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
 		if (!changed && !this.pendingPointer) return;
 		this.lastFrame = key;
@@ -659,6 +745,9 @@ export class SpatialHeroScene {
 		this.camera.fov = pose.fov ?? 36;
 		this.camera.aspect = width / height;
 		const distance = this.camera.position.distanceTo(look);
+		// A 1 mm near plane loses most of the depth precision at tabletop distance.
+		// Scale with the shot, keeping close-up scenes and the distant panorama in range.
+		this.camera.near = THREE.MathUtils.clamp(distance * 0.04, 0.001, 0.05);
 		if (pose.minAspect && pose.minAspect > this.camera.aspect) {
 			const half = THREE.MathUtils.degToRad(this.camera.fov / 2);
 			this.camera.fov = THREE.MathUtils.radToDeg(
@@ -681,11 +770,14 @@ export class SpatialHeroScene {
 					const floor = pose.position?.[1] ?? 0;
 					root.position.y += floor - new THREE.Box3().setFromObject(root, true).min.y;
 				}
-				if (contact)
+				if (contact) {
 					this.pose(
 						contact,
 						placement.restOnSurface ? { ...pose, rotation: [0, pose.rotation?.[1] ?? 0, 0] } : pose
 					);
+					// World units: the small mouse must have the same clearance as a shelf.
+					contact.position.y += 0.0002;
+				}
 			}
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
@@ -735,27 +827,66 @@ export class SpatialHeroScene {
 				renderer.shadowMap.enabled = true;
 				if (config.environment.groundProjection) renderer.shadowMap.type = THREE.PCFShadowMap;
 				renderer.render(this.scene, this.camera);
-				const selected =
-					this.hovered === undefined
-						? undefined
-						: this.models.find((model) => model.index === this.hovered);
-				if (selected && this.theme) {
-					const { min, max } = selected.projected;
-					renderer.autoClear = false;
-					this.outline.render(
-						renderer,
-						this.camera,
-						selected.root,
-						{
-							left: ((min.x + 1) * innerWidth) / 2,
-							top: ((1 - max.y) * innerHeight) / 2,
-							width: ((max.x - min.x) * innerWidth) / 2,
-							height: ((max.y - min.y) * innerHeight) / 2
-						},
-						{ left: 0, top: 0, width: innerWidth, height: innerHeight },
-						1,
-						this.theme
-					);
+				this.highlighted = 0;
+				if (this.theme && !this.held && frame.progress < 0.4) {
+					const clip = { left: 0, top: 0, width, height };
+					for (const model of this.models) {
+						const selected = model.index === this.hovered || model.index === this.focused;
+						const light = selected
+							? undefined
+							: this.highlight?.sample(model.index, time, frame.progress);
+						if (!selected && !light) continue;
+						const { min, max } = model.projected;
+						const bounds = {
+							left: ((min.x + 1) * width) / 2,
+							top: ((1 - max.y) * height) / 2,
+							width: ((max.x - min.x) * width) / 2,
+							height: ((max.y - min.y) * height) / 2
+						};
+						if (bounds.width <= 0 || bounds.height <= 0) continue;
+						// One reusable crop per simultaneous actor in the showcases. Bound
+						// GPU allocations even for larger, author-defined collections.
+						const slot = config.highlight ? model.index % 4 : 0;
+						const outline = (this.outlines[slot] ??= new CatalogModelOutline());
+						const occluders = this.highlight ? [...this.solids] : [];
+						for (const other of this.models) {
+							if (
+								this.highlight &&
+								other !== model &&
+								other.projected.min.x <= max.x &&
+								other.projected.max.x >= min.x &&
+								other.projected.min.y <= max.y &&
+								other.projected.max.y >= min.y
+							)
+								occluders.push(other.root);
+						}
+						const theme = light
+							? {
+									...this.theme,
+									outlineColor: new THREE.Color(this.theme.outlineColor).lerp(
+										new THREE.Color(0xffffff),
+										0.84
+									),
+									outlineOpacity: 1,
+									outlineThickness: 1.5,
+									outlineGlow: 0.48,
+									outlineGlowThickness: 3.5
+								}
+							: this.theme;
+						renderer.autoClear = false;
+						outline.render(
+							renderer,
+							this.camera,
+							model.root,
+							bounds,
+							clip,
+							light?.opacity ?? 1,
+							theme,
+							undefined,
+							{ width, height, occluders, phase: light?.phase }
+						);
+						if (light) this.highlighted++;
+					}
 				}
 				this.renderPasses++;
 			});
@@ -852,6 +983,9 @@ export class SpatialHeroScene {
 	};
 	private unbind() {
 		if (!this.binding) return;
+		this.highlight?.cancel();
+		this.focused = undefined;
+		this.registration.onHighlightControls?.(undefined);
 		this.leave();
 		this.cancel();
 		this.registration.onReady(false);
@@ -872,12 +1006,13 @@ export class SpatialHeroScene {
 		if (this.dead) return;
 		this.dead = true;
 		this.unbind();
-		this.outline.dispose();
+		this.outlines.forEach((outline) => outline.dispose());
 		this.releaseResources();
 	}
 
 	private releaseResources() {
 		this.scene.clear();
+		this.solids.length = 0;
 		this.instances.splice(0).forEach((instance) => instance.dispose());
 		this.releases.splice(0).forEach((release) => release());
 		this.owned.splice(0).forEach((value) => value.dispose());

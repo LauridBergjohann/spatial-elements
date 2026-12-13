@@ -1,7 +1,8 @@
 <script lang="ts">
+	import Scan from '@lucide/svelte/icons/scan';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
-	import { getContext, onMount, type Snippet } from 'svelte';
+	import { getContext, onMount, untrack, type Snippet } from 'svelte';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		subscribeStageScrollFrame,
@@ -11,6 +12,7 @@
 		spatialHeroCompactHeight,
 		spatialHeroHeightCSS,
 		sampleSpatialHero,
+		type SpatialHeroRegistration,
 		type SpatialHeroSectionOptions
 	} from '@spatial-elements/core/spatial-element/spatialHero';
 	import { getSharedPanelBoxShadow } from '@spatial-elements/core/stage/panelShadow';
@@ -18,6 +20,12 @@
 	import { useCatalogNavigation } from '../catalog/catalogNavigation.js';
 
 	const readTheme = useSpatialTheme();
+	const scanPanel = $derived(readTheme().panelTheme);
+	const scanTint = $derived.by(() => {
+		const tint = scanPanel.tint;
+		if (typeof tint === 'number') return '#' + tint.toString(16).padStart(6, '0');
+		return typeof tint === 'string' ? tint : tint?.getStyle();
+	});
 	const shadow = $derived(
 		getSharedPanelBoxShadow(
 			readTheme().dockedPanelTheme.shadowIntensity,
@@ -36,6 +44,7 @@
 		description,
 		height,
 		showBreadcrumbs = false,
+		highlight = false,
 		environment,
 		elements,
 		camera,
@@ -58,6 +67,16 @@
 	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
 	let ready = $state(false),
 		progress = $state(0);
+	let controls: Parameters<NonNullable<SpatialHeroRegistration['onHighlightControls']>>[0];
+	const scanLabel = $derived(
+		(typeof highlight === 'object' && highlight.label) || 'Highlight interactive models'
+	);
+	const showScan = $derived(
+		ready &&
+			highlight &&
+			(highlight === true || highlight.button !== false) &&
+			elements.some(({ href, element }) => href ?? element.href)
+	);
 	let hovered: HTMLAnchorElement | undefined;
 	function onHover(index?: number) {
 		hovered?.dispatchEvent(new PointerEvent('pointerleave'));
@@ -146,10 +165,14 @@
 			visual.style.transform = enhanced ? `translateY(${visualScroll}px)` : '';
 			visual.style.height = `${sample.height}px`;
 			visual.style.top = `${top}px`;
-			const titleY = Math.min(
-				160,
-				Math.max(Math.min(fullHeight * 0.38, showBreadcrumbs ? 136 : 106), fullHeight * 0.19)
-			);
+			// Keep the title above the products on short landscape screens.
+			const shortLandscape = showBreadcrumbs && fullHeight < 460 && width > fullHeight;
+			const titleY = shortLandscape
+				? Math.min(98, Math.max(86, fullHeight * 0.25))
+				: Math.min(
+						160,
+						Math.max(Math.min(fullHeight * 0.38, showBreadcrumbs ? 136 : 106), fullHeight * 0.19)
+					);
 			visual.toggleAttribute('data-short', fullHeight < 460);
 			visual.style.setProperty('--hero-full-height', `${fullHeight}px`);
 			visual.style.setProperty(
@@ -158,7 +181,7 @@
 			);
 			visual.style.setProperty(
 				'--hero-font-size',
-				`${reducedMotion ? 28 : Math.min(64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - progress) + 24 * progress}px`
+				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - progress) + 24 * progress}px`
 			);
 			visual.style.setProperty('--hero-crop', `${-(fullHeight - sample.height) * 0.48}px`);
 			stage?.refreshHero?.();
@@ -176,8 +199,33 @@
 		const resize = new ResizeObserver(measure);
 		resize.observe(placeholder);
 		resize.observe(host);
-		const mode = new MutationObserver(() => update(true));
-		if (stageElement) mode.observe(stageElement, { attributes: true, attributeFilter: ['class'] });
+		let firstPaint = 0;
+		function present() {
+			if (!controls || !ready || !stageElement) return;
+			if (document.hidden || progress > 0) {
+				controls.cancel();
+				return;
+			}
+			if (
+				stageElement.hasAttribute('data-stage-page-ready') &&
+				!stageElement.hasAttribute('data-catalog-transition')
+			)
+				controls.present();
+		}
+		const mode = new MutationObserver((records) => {
+			if (records.some((record) => record.attributeName === 'class')) update(true);
+			if (stageElement?.hasAttribute('data-catalog-transition')) controls?.cancel();
+			else if (!firstPaint) present();
+		});
+		const visibility = () => {
+			if (document.hidden) controls?.cancel();
+		};
+		document.addEventListener('visibilitychange', visibility);
+		if (stageElement)
+			mode.observe(stageElement, {
+				attributes: true,
+				attributeFilter: ['class', 'data-stage-page-ready', 'data-catalog-transition']
+			});
 		query.addEventListener('change', measure);
 		measure();
 		const stop = subscribeStageScrollFrame((frame) => {
@@ -187,9 +235,23 @@
 		}, STAGE_SCROLL_PRIORITY.dock);
 		const release = stage?.registerHero?.({
 			canvas,
-			read: () => ({ environment, elements, camera, portraitCamera, compactCamera }),
+			read: () => ({ environment, elements, camera, portraitCamera, compactCamera, highlight }),
+			onHighlightControls: (value) => {
+				controls = value;
+				// Registration runs inside the stage effect. Scrolling must not rebind the scene.
+				if (document.hidden || untrack(() => progress) > 0) controls?.cancel();
+			},
 			frame: () => ({ width, height: fullHeight, contentTop, progress, reducedMotion }),
 			onReady: (value) => {
+				if (value !== ready && controls) {
+					cancelAnimationFrame(firstPaint);
+					firstPaint = value
+						? requestAnimationFrame(() => {
+								firstPaint = 0;
+								present();
+							})
+						: 0;
+				}
 				ready = value;
 			},
 			onHover
@@ -200,6 +262,8 @@
 			release?.();
 			resize.disconnect();
 			mode.disconnect();
+			cancelAnimationFrame(firstPaint);
+			document.removeEventListener('visibilitychange', visibility);
 			query.removeEventListener('change', measure);
 			origin.insertBefore(visual, sibling);
 		};
@@ -251,9 +315,12 @@
 						data-hero-link={index}
 						onpointerenter={() => prepareModel(index)}
 						onfocusin={(event) => {
-							if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus'))
+							if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
 								prepareModel(index);
+								if (event.currentTarget.matches(':focus-visible')) controls?.focus(index);
+							}
 						}}
+						onfocusout={() => controls?.focus()}
 						use:tooltip={placement.element.title}
 						aria-label={`Explore ${placement.element.title}`}
 					>
@@ -277,6 +344,28 @@
 		{#if brand}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
 				{@render brand()}
 			</div>{/if}
+		{#if showScan}
+			<button
+				type="button"
+				class="scan"
+				style:--scan-tint={scanTint}
+				style:--scan-opacity={`${(scanPanel.tintOpacity ?? 0.65) * 100}%`}
+				style:--scan-blur={`${scanPanel.backdropBlur ?? 8}px`}
+				style:--scan-shadow={getSharedPanelBoxShadow(
+					scanPanel.shadowIntensity ?? 0.2,
+					scanPanel.shadowColor
+				)}
+				aria-label={scanLabel}
+				use:tooltip={scanLabel}
+				onclick={() => {
+					if (!visual.closest('[data-catalog-transition]')) controls?.play();
+				}}
+				style:opacity={contentOpacity}
+				inert={contentOpacity === 0}
+			>
+				<Scan size={22} />
+			</button>
+		{/if}
 		{#if scrollIndicatorLabel}<button
 				type="button"
 				class="scroll"
@@ -482,8 +571,10 @@
 		width: 100%;
 		height: 100%;
 	}
-	.scroll {
+	.scroll,
+	.scan {
 		position: absolute;
+		touch-action: pan-y;
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
@@ -491,7 +582,36 @@
 		height: 44px;
 		color: var(--spatial-element-accent, currentColor);
 		bottom: max(18px, env(safe-area-inset-bottom));
+	}
+	.scroll {
 		left: calc(50% - 22px);
+	}
+	.scan {
+		right: max(18px, env(safe-area-inset-right));
+		/* Keep this control in the hero overlay so its panel fades and clips with it. */
+		box-sizing: border-box;
+		border-radius: var(--spatial-element-control-radius, 12px);
+		border: 1px solid var(--ps-border, transparent);
+		color: var(--ink);
+		background: color-mix(in srgb, var(--scan-tint, var(--paper)) var(--scan-opacity), transparent);
+		backdrop-filter: blur(var(--scan-blur));
+		box-shadow: var(--ps-panel-shadow, var(--scan-shadow));
+	}
+	@media (hover: hover) {
+		.scan:hover {
+			background: color-mix(in srgb, var(--spatial-element-body, var(--ink)) 8%, var(--paper));
+		}
+	}
+	.scan[inert],
+	.scroll[inert] {
+		pointer-events: none;
+		visibility: hidden;
+	}
+	@media (orientation: landscape) and (max-height: 460px) {
+		.scan,
+		.scroll {
+			bottom: max(4px, env(safe-area-inset-bottom));
+		}
 	}
 	.scroll:hover {
 		background: color-mix(in srgb, currentColor 12%, transparent);

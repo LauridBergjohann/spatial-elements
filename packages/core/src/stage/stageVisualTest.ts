@@ -33,7 +33,7 @@ export type StageVisualTestRenderTargetStats = ReturnType<
 >;
 
 export interface StageVisualTestVisibilityStats {
-	hero?: { hovered?: number; motion: number[]; outline: { captures: number; passes: number }; renderPasses: number; ready: boolean; instances: number; bufferWidth: number; bufferHeight: number } | null;
+	hero?: { focused?: number; highlight: { active: boolean; pending: boolean; starts: number; visible: number }; hovered?: number; motion: number[]; outline: { captures: number; passes: number }; renderPasses: number; ready: boolean; instances: number; bufferWidth: number; bufferHeight: number } | null;
 	stageViewportVisible: boolean;
 	visiblePanels: number;
 	visibleMinimaps: number;

@@ -9,6 +9,7 @@ export const referenceTargets: Record<string, string> = {
 	SpatialHeroScrollHeader: '/docs/reference/types/#spatial-hero-scroll-header',
 	SpatialHeroVector: '/docs/reference/types/#spatial-hero-vector',
 	SpatialHeroHeight: '/docs/reference/types/#spatial-hero-height',
+	SpatialHeroHighlightOptions: '/docs/reference/types/#spatial-hero-highlight-options',
 	SpatialGroundProjection: '/docs/reference/types/#spatial-ground-projection',
 	SpatialElementData: '/docs/reference/types/#spatial-element-data',
 	SpatialListItem: '/docs/reference/types/#spatial-list-item',
@@ -154,6 +155,12 @@ export const referenceDocuments = [
 		title: 'SpatialHeroHeight',
 		href: '/docs/reference/types/#spatial-hero-height',
 		description: 'Fields and declaration of SpatialHeroHeight',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialHeroHighlightOptions',
+		href: '/docs/reference/types/#spatial-hero-highlight-options',
+		description: 'Fields and declaration of SpatialHeroHighlightOptions',
 		group: 'Reference'
 	},
 	{

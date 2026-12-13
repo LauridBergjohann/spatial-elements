@@ -88,7 +88,17 @@ export interface SpatialHeroElement extends SpatialHeroPose {
 	/** Explicit composition for portrait viewports, preserving physical scale. */
 	portrait?: SpatialHeroPose;
 }
+export interface SpatialHeroHighlightOptions {
+	/** Run once after the first visible frame. Defaults to true. */
+	autoStart?: boolean;
+	/** Show the replay control in the open hero. Defaults to true. */
+	button?: boolean;
+	/** Tooltip and accessible label for the replay control. */
+	label?: string;
+}
 export interface SpatialHeroScene {
+	/** Opt into a brief silhouette sweep on interactive models. */
+	highlight?: boolean | SpatialHeroHighlightOptions;
 	environment: SpatialEnvironment;
 	elements: readonly SpatialHeroElement[];
 	camera: SpatialHeroCamera;
@@ -156,5 +166,12 @@ export interface SpatialHeroRegistration {
 		reducedMotion: boolean;
 	};
 	onReady(ready: boolean): void;
+	/** The scene binds these controls only while its canvas is attached. */
+	onHighlightControls?(controls?: {
+		present(): void;
+		play(): void;
+		focus(index?: number): void;
+		cancel(): void;
+	}): void;
 	onHover(index: number | undefined): void;
 }

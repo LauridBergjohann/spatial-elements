@@ -961,6 +961,7 @@
 		onEarlyStart={startEarlyNavigation}
 		onStart={(navigation, anchor) => {
 			if (!isEnhanced) return;
+			experience?.cancelHeroHighlight();
 			navigationFeedback?.begin();
 			if (navigation?.from && navigation.to) {
 				recordNavigationPage(navigation.from.url);

@@ -34,12 +34,38 @@
     elements={items.map(element => ({ element, position: [0, 0, 0] }))}
     camera={{ position: [0, 0.4, 0.8], target: [0, 0.05, 0] }}
     overlayTone="auto"
+    highlight
     fallbackImage="/assets/hero.webp"
     scrollHeader={{ height: 80, backToTopLabel: 'Back to top' }}
   />
   <SpatialCardGridSection section={{ id: 'examples', title: 'Examples' }} list={items} />
 </ContentPage>`}</code
 			></pre>
+	</Section>
+	<Section
+		section={{
+			id: 'highlight',
+			title: 'Model hints',
+			headline: 'Show which products are interactive'
+		}}
+	>
+		<p>
+			Add <code>highlight</code> to send a short band of light down the visible silhouettes of linked
+			products. It runs once after the scene appears. The scan button replays the hint without changing
+			the view. Hover and keyboard focus take priority on the corresponding product.
+		</p>
+		<pre><code
+				>{`highlight
+highlight={{ autoStart: false, label: 'Find products' }}
+highlight={{ button: false }}`}</code
+			></pre>
+		<p>
+			Without this option the hint is disabled. Both switches default to true when enabled. The
+			label sets the accessible name and tooltip, which default to “Highlight interactive models”.
+			Scrolling cancels the hint. Returning from a detail page keeps the existing scene. Reduced
+			motion suppresses automatic playback and replaces manual playback with a static outline for
+			1.4 seconds. The poster fallback retains the product links.
+		</p>
 	</Section>
 	<Section section={{ id: 'height', title: 'Height', headline: 'Choose how much to reveal' }}>
 		<p>
