@@ -1,9 +1,10 @@
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
-import { placedFrame, worldCamera } from './DetailEnvironment.js';
+import { DetailEnvironment, placedFrame, worldCamera } from './DetailEnvironment.js';
 import { resolveStageProfile } from './resolveStageProfile.js';
 import type { StageExperienceOptions } from './stageTypes.js';
 import { getSpatialElementScene } from '../spatial-element/spatialElementScene.js';
+import { acquireWorld } from './SpatialEnvironmentWorld.js';
 import { preparationKey } from '../catalog/CatalogPreparation.js';
 
 it('keeps normalized projection and picking consistent through orbit, sensor tilt and off-axis panel fit', () => {
@@ -64,4 +65,46 @@ it('preserves legacy HDR and separates placement from preparation identity', () 
 	expect(preparationKey(scene)).toBe(
 		preparationKey({ ...scene, environment: undefined, hdr: 'lamp' })
 	);
+});
+
+it('keeps the active geometry and restores camera layers on a live return from below', async () => {
+	const world = acquireWorld({}, {} as never, {} as never);
+	const detail = new DetailEnvironment(
+		world,
+		{},
+		'test',
+		{},
+		new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1)),
+		() => {}
+	);
+	await detail.loaded;
+	const parent = new THREE.Group(),
+		model = new THREE.Group(),
+		camera = new THREE.PerspectiveCamera();
+	parent.add(model);
+	const masks: number[] = [];
+	const renderer = {
+		shadowMap: { enabled: false },
+		toneMappingExposure: 2,
+		clearDepth: () => {},
+		render: () => masks.push(camera.layers.mask)
+	} as unknown as THREE.WebGPURenderer;
+	try {
+		vi.stubGlobal('innerWidth', 800);
+		vi.stubGlobal('innerHeight', 600);
+		detail.draw(renderer, model, camera, true, 'one', new THREE.Vector3(), 0, () => {}, {
+			placed: new THREE.Matrix4(),
+			siblings: false,
+			shift: new THREE.Vector3(),
+			visibility: { support: 0, background: 1, validity: 1 }
+		});
+		expect(masks).toEqual([1 << 30, 1]);
+		expect(camera.layers.mask).toBe(1);
+		expect(model.parent).toBe(parent);
+		expect(renderer.shadowMap.enabled).toBe(false);
+		expect(renderer.toneMappingExposure).toBe(2);
+	} finally {
+		detail.dispose();
+		vi.unstubAllGlobals();
+	}
 });

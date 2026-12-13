@@ -83,6 +83,7 @@ export interface StageRenderPorts {
 	minimapScene(): THREE.Scene;
 	catalogLayer(): Pick<CatalogSpatialElementLayer, 'hasRearOutput' | 'renderRear' | 'draw'> | undefined;
 	spatialCapture(): SpatialGeometryCapture | undefined;
+	renderFlight?(): boolean;
 	exitingMinimaps(): readonly { capture: SpatialGeometryCapture; minimap: StageMinimapState }[];
 	contentSecondaries(): readonly { capture: SpatialGeometryCapture }[];
 	fallbackPanelOptions(): readonly LiquidGlassPanelOptions[];
@@ -1097,7 +1098,7 @@ export class StageRenderPipeline {
 			this.ports.renderer.setClearColor(0x000000, 0);
 			this.ports.renderer.clear();
 		}
-		this.ports.spatialCapture()?.render(this.ports.renderer);
+		if (!this.ports.renderFlight?.()) this.ports.spatialCapture()?.render(this.ports.renderer);
 	}
 	renderBackgroundPanels() {
 		return withVisibility(

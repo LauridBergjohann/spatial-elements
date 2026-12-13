@@ -33,6 +33,7 @@ export type StageVisualTestRenderTargetStats = ReturnType<
 >;
 
 export interface StageVisualTestVisibilityStats {
+	environment?: ReturnType<StageExperience['getVisualTestVisibilityStats']>['environment'];
 	hero?: { focused?: number; highlight: { active: boolean; pending: boolean; starts: number; visible: number }; hovered?: number; motion: number[]; outline: { captures: number; passes: number }; renderPasses: number; ready: boolean; instances: number; bufferWidth: number; bufferHeight: number } | null;
 	stageViewportVisible: boolean;
 	visiblePanels: number;
@@ -106,6 +107,7 @@ export interface StageVisualTestController {
 	/** Returns target allocation, resize, and warm-up counters. */
 	getRenderTargetStats(): StageVisualTestRenderTargetStats;
 	/** Returns current culling state and submitted render-pass counters. */
+	previewEnvironmentMode?(mode: 'keep'|'background'|'isolate'): void;
 	getVisibilityStats(): StageVisualTestVisibilityStats;
 	/** Restores the exact fitted camera pose without running the user-facing reset animation. */
 	reset(): Promise<void>;

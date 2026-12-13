@@ -10,10 +10,12 @@ export class EnvironmentBlend {
 	private material = new THREE.NodeMaterial();
 	private quad = new THREE.QuadMesh(this.material);
 	private release?: ReturnType<typeof setTimeout>;
-	constructor() {
+	constructor(full = false) {
+		this.target.depthBuffer = full;
 		this.material.fragmentNode = vec4(texture(this.target.texture).rgb, this.opacity);
 		this.material.depthTest = this.material.depthWrite = this.material.toneMapped = false;
 		this.material.transparent = true;
+		this.material.toneMapped = full;
 	}
 	render(
 		renderer: THREE.WebGPURenderer,
@@ -21,16 +23,19 @@ export class EnvironmentBlend {
 		camera: THREE.Camera,
 		opacity: number
 	) {
-		const current = renderer.getRenderTarget();
-		const size = current ?? renderer.getDrawingBufferSize(new THREE.Vector2());
-		this.target.setSize(size.width, size.height);
 		this.background.background = scene.background;
 		this.background.backgroundBlurriness = scene.backgroundBlurriness;
 		this.background.backgroundRotation.copy(scene.backgroundRotation);
+		this.composite(renderer, () => renderer.render(this.background, camera), opacity);
+	}
+	composite(renderer: THREE.WebGPURenderer, draw: () => void, opacity: number) {
+		const current = renderer.getRenderTarget();
+		const size = current ?? renderer.getDrawingBufferSize(new THREE.Vector2());
+		this.target.setSize(size.width, size.height);
 		try {
 			renderer.setRenderTarget(this.target);
 			renderer.clear();
-			renderer.render(this.background, camera);
+			draw();
 		} finally {
 			renderer.setRenderTarget(current);
 		}

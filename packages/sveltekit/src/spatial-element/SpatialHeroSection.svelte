@@ -420,6 +420,12 @@
 	.spatial-hero[data-progress='1.000'] .scene {
 		visibility: hidden;
 	}
+	:global(html[data-spatial-flight]) .spatial-hero {
+		background: transparent !important;
+	}
+	:global(html[data-spatial-flight]) .scene {
+		visibility: hidden !important;
+	}
 	.scene {
 		position: absolute;
 		inset: 0 0 auto;

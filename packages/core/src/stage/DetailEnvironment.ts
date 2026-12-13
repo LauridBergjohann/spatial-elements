@@ -67,7 +67,7 @@ export function worldCamera(
 }
 
 export class DetailEnvironment {
-	private readonly scene = new THREE.Scene();
+	readonly scene = new THREE.Scene();
 	private readonly eye = new THREE.PerspectiveCamera();
 	private contact?: THREE.Group;
 	private owned: { dispose(): void }[] = [];
@@ -75,6 +75,10 @@ export class DetailEnvironment {
 	private placed = new THREE.Matrix4();
 	private blend?: EnvironmentBlend;
 	private visibility = { support: 1, background: 1, validity: 1 };
+	private mode?: SpatialEnvironmentOptions['splitSections'];
+	previewMode(mode: SpatialEnvironmentOptions['splitSections']) {
+		this.mode = mode;
+	}
 	private lastCaster = '';
 	private dead = false;
 	ready = false;
@@ -136,11 +140,33 @@ export class DetailEnvironment {
 		this.scene.clear();
 		this.lease.release();
 	}
-	frame(portrait: boolean) {
+	frame(portrait: boolean, model?: THREE.Object3D) {
 		if (this.portrait !== portrait) {
 			this.portrait = portrait;
 			const placement = this.options.placement ?? {};
 			this.placed = placedFrame(placement, portrait, this.settings, this.bounds);
+			// A rotated bounding box can float above an inset. Only tilted assets
+			// require a vertex pass, once for the complete model at each orientation.
+			const active = resolvePlacement(placement, portrait);
+			if (
+				model &&
+				placement.restOnSurface &&
+				active.rotation?.some((x, i) => i !== 1 && Math.abs(Math.sin(x * 2)) > 1e-6)
+			) {
+				const saved = model.matrix.clone(),
+					auto = model.matrixAutoUpdate;
+				try {
+					model.matrixAutoUpdate = false;
+					model.matrix.copy(this.placed);
+					model.updateMatrixWorld(true);
+					const min = new THREE.Box3().setFromObject(model, true).min.y;
+					if (Number.isFinite(min)) this.placed.elements[13] += (active.position?.[1] ?? 0) - min;
+				} finally {
+					model.matrixAutoUpdate = auto;
+					model.matrix.copy(saved);
+					model.updateMatrixWorld(true);
+				}
+			}
 			if (this.contact)
 				placeContact(this.contact, placement, resolvePlacement(placement, portrait));
 			this.lastCaster = '';
@@ -155,7 +181,14 @@ export class DetailEnvironment {
 		step: string,
 		focus: THREE.Vector3,
 		split: number,
-		cover: (opacity: number) => void
+		cover: (opacity: number) => void,
+		flight?: {
+			placed: THREE.Matrix4;
+			siblings: boolean;
+			shift: THREE.Vector3;
+			visibility: { support: number; background: number; validity: number };
+		},
+		reveal = 1
 	) {
 		const world = this.lease.value;
 		world.mount(this.scene);
@@ -167,30 +200,46 @@ export class DetailEnvironment {
 				.setFromObject(model)
 				.applyMatrix4(local.multiply(model.matrixWorld.clone().invert()));
 		}
-		const placed = this.frame(innerWidth < innerHeight);
+		const base = this.frame(innerWidth < innerHeight, model);
+		const placed = flight?.placed ?? base;
+		if (this.contact && flight) {
+			const placement = this.options.placement ?? {};
+			placeContact(this.contact, placement, resolvePlacement(placement, innerWidth < innerHeight));
+			this.contact.position.add(flight.shift);
+		}
 		model.updateWorldMatrix(true, false);
 		camera.updateMatrixWorld();
-		const eye = worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const eye = flight ? camera : worldCamera(camera, model.matrixWorld, placed, this.eye);
 		const focusPoint = focus
 			.clone()
 			.applyMatrix4(model.matrixWorld.clone().invert())
 			.applyMatrix4(placed);
 		const previous = this.visibility;
-		const { support, background } = (this.visibility = environmentVisibility(
-			world.env,
-			this.options,
-			eye.position,
-			focusPoint,
-			split
-		));
+		this.visibility =
+			flight?.visibility ??
+			environmentVisibility(
+				world.env,
+				this.mode ? { ...this.options, splitSections: this.mode } : this.options,
+				eye.position,
+				focusPoint,
+				split
+			);
+		if (reveal < 1) {
+			this.visibility.support *= reveal;
+			this.visibility.background *= reveal;
+		}
+		const { support, background } = this.visibility;
 		const parent = model.parent,
 			auto = model.matrixAutoUpdate,
 			original = model.matrix.clone();
+		const layers = eye.layers.mask;
 		const enabled = renderer.shadowMap.enabled,
 			type = renderer.shadowMap.type,
 			exposure = renderer.toneMappingExposure;
 		const caster = visible ? `${model.id}/${step}/${model.children.length}` : 'hidden';
 		try {
+			for (const [object, owner] of world.accessories)
+				object.visible = !!flight?.siblings || owner === this.id;
 			if (visible) {
 				if (this.lastCaster !== caster)
 					model.traverse((node) => {
@@ -224,14 +273,13 @@ export class DetailEnvironment {
 				if (background > 0) {
 					eye.layers.set(30);
 					draw();
-					eye.layers.mask = camera.layers.mask;
+					eye.layers.mask = layers;
 					if (support > 0 && background > support && this.scene.background) {
 						this.blend ??= new EnvironmentBlend();
 						this.blend.render(renderer, this.scene, eye, (background - support) / background);
 					}
 				}
-				if (background < 1 || (!this.scene.background && !world.env.groundProjection))
-					cover(1 - background);
+				if (background < 1) cover(1 - background);
 				if (visible) {
 					renderer.clearDepth();
 					world.support.visible = false;
@@ -241,8 +289,9 @@ export class DetailEnvironment {
 				}
 			}
 		} finally {
+			for (const object of world.accessories.keys()) object.visible = true;
 			world.support.visible = true;
-			eye.layers.mask = camera.layers.mask;
+			eye.layers.mask = layers;
 			if (visible) {
 				this.scene.remove(model);
 				parent?.add(model);

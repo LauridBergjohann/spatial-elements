@@ -46,7 +46,7 @@ export function environmentVisibility(
 		// The photographed floor only has one capture origin. Fall back to
 		// neutral before the observer can see stretched pixels or its horizon.
 		validity =
-			smooth(height / h, 0.07, 0.45) *
+			smooth(height / h, 0.055, 0.31) *
 			(1 - smooth(height / h, 2.1, 3.8)) *
 			(1 - smooth(lateral / h, 3.5, 5.4)) *
 			smooth(distance / h, 0.2, 0.6) *

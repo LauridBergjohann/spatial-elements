@@ -416,7 +416,7 @@
 				pageBackground: resolvedPageBackground,
 				hdr,
 				detailEnvironment,
-				productId: activeElement?.id,
+				spatialElementId: activeElement?.id,
 				glb,
 				lodPair,
 				modelSequence: sequenceOptions(),
@@ -739,7 +739,7 @@
 				pageBackground: resolvedPageBackground,
 				hdr,
 				detailEnvironment,
-				productId: activeElement?.id,
+				spatialElementId: activeElement?.id,
 				glb,
 				lodPair,
 				modelSequence: sequenceOptions(),
@@ -900,6 +900,7 @@
 					},
 					activeScale: 0
 				},
+			previewEnvironmentMode: (mode: 'keep' | 'background' | 'isolate') => experience?.previewEnvironmentMode(mode),
 			getVisibilityStats: () =>
 				experience?.getVisualTestVisibilityStats() ?? {
 					stageViewportVisible: false,

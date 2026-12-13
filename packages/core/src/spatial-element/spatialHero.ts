@@ -51,7 +51,7 @@ export interface SpatialEnvironment {
 	objects?: readonly (SpatialHeroPose & {
 		resource: SpatialElementAssetResource;
 		/** Optional accessory owner. Only this product keeps the object on detail. */
-		productId?: string;
+		spatialElementId?: string;
 		castShadow?: boolean;
 		receiveShadow?: boolean;
 	})[];

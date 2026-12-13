@@ -30,7 +30,7 @@ export function resolveStageProfile(
 		glb,
 		hdr: options.detailEnvironment?.environment?.hdr ?? options.hdr ?? previous.hdr,
 		detailEnvironment: options.detailEnvironment,
-		productId: options.productId,
+		spatialElementId: options.spatialElementId,
 		lodPair,
 		model,
 		camera: Object.freeze({ ...options.camera }),

@@ -1,6 +1,9 @@
+import { DetailEnvironment } from './DetailEnvironment.js';
+import { compatibleWorld, type FlightSource } from './LiveEnvironmentFlight.js';
 import * as THREE from 'three/webgpu';
 import {
 	acquireWorld,
+	signature,
 	createContact,
 	placeContact,
 	pose as applyPose
@@ -214,8 +217,8 @@ export class SpatialHeroScene {
 		if (
 			this.dead ||
 			this.binding ||
-			environment !== this.configuration.environment ||
-			elements !== this.configuration.elements
+			signature(environment) !== signature(this.configuration.environment) ||
+			signature(elements) !== signature(this.configuration.elements)
 		)
 			return false;
 		this.bind(registration);
@@ -327,6 +330,39 @@ export class SpatialHeroScene {
 		return this.models.find((model) => items[model.index].element.id === id);
 	}
 
+	private lastBottom = 0;
+	flightSource(id: string): FlightSource | undefined {
+		const { environment, elements } = this.configuration;
+		const model = this.models.find((m) => elements[m.index].element.id === id);
+		if (!model || this.dead || !this.ready || this.binding?.frame().reducedMotion) return;
+		const item = elements[model.index];
+		const element = item.element;
+		if (!compatibleWorld(environment, item, element)) return;
+		const pair = resolveSpatialElementGeometry(element.geometry!);
+		const bounds = pair.bounds
+			? new THREE.Box3(new THREE.Vector3(...pair.bounds.min), new THREE.Vector3(...pair.bounds.max))
+			: model.bounds;
+		const detail = new DetailEnvironment(
+			acquireWorld(environment, this.assets, this.environments),
+			element.environmentOptions ?? {},
+			id,
+			element.model ?? {},
+			bounds,
+			() => this.invalidate()
+		);
+		if (this.binding)
+			this.lastBottom =
+				this.binding.canvas.closest('[data-spatial-hero]')?.getBoundingClientRect().bottom ??
+				innerHeight;
+		const siblings: THREE.Object3D[] = [];
+		for (const m of this.models)
+			if (m !== model) {
+				siblings.push(m.root);
+				if (m.contact) siblings.push(m.contact);
+			}
+		return { item, detail, siblings, bottom: this.lastBottom, valid: () => !this.dead };
+	}
+
 	/** Fit the first leg from the authored shared frame. No DOM, asset clone or GLB decode. */
 	detailProjection(id: string, fit: LayoutRect) {
 		const model = this.getEndpoint(id);
@@ -413,9 +449,16 @@ export class SpatialHeroScene {
 				}
 			}
 		});
-		// Submit the outgoing table without the car before the DOM exit snapshot.
+		// The live camera owns the complete table from the first paint. Only
+		// the legacy geometry handoff needs a separate empty-table snapshot.
 		try {
-			this.render(renderer);
+			const { environment, elements } = this.configuration;
+			const item = elements[model.index];
+			if (
+				this.registration.frame().reducedMotion ||
+				!compatibleWorld(environment, item, item.element)
+			)
+				this.render(renderer);
 			return capture;
 		} catch (error) {
 			capture.dispose();

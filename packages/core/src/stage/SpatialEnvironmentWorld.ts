@@ -103,11 +103,25 @@ export function signature(value: unknown): string {
 export function acquireWorld(
 	env: SpatialEnvironment,
 	assets: SpatialElementAssetManager,
-	cache: EnvironmentCache
+	cache: EnvironmentCache,
+	spatialElementId?: string
 ) {
 	let entries = worlds.get(cache);
 	if (!entries) worlds.set(cache, (entries = new Map()));
-	const key = signature(env);
+	let key = signature(env);
+	if (
+		spatialElementId &&
+		!entries.has(key) &&
+		env.objects?.some((o) => o.spatialElementId && o.spatialElementId !== spatialElementId)
+	) {
+		env = {
+			...env,
+			objects: env.objects.filter(
+				(o) => !o.spatialElementId || o.spatialElementId === spatialElementId
+			)
+		};
+		key = signature(env);
+	}
 	let world = entries.get(key);
 	if (!world) {
 		world = new SpatialEnvironmentWorld(env, assets, cache);
@@ -133,6 +147,7 @@ export class SpatialEnvironmentWorld {
 	readonly scene = new THREE.Scene();
 	readonly support = new THREE.Group();
 	readonly lights: THREE.DirectionalLight[] = [];
+	readonly accessories = new Map<THREE.Object3D, string>();
 	readonly solids: THREE.Object3D[] = [];
 	readonly loaded: Promise<void>;
 	shadowTexture?: THREE.Texture;
@@ -389,6 +404,8 @@ export class SpatialEnvironmentWorld {
 							node.receiveShadow = object.receiveShadow ?? true;
 						}
 					});
+					if (object.spatialElementId)
+						this.accessories.set(instance.scene, object.spatialElementId);
 					this.support.add(instance.scene);
 					this.solids.push(instance.scene);
 				})

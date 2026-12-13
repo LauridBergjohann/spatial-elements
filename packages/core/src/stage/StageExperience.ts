@@ -34,6 +34,7 @@ import { EnvironmentCache, type PreparedEnvironment } from '../catalog/Environme
 import { CatalogPreparation, type PreparedHigh } from '../catalog/CatalogPreparation.js';
 import { type TransitionMode } from '../catalog/transitionTiming.js';
 import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js';
+import { LiveEnvironmentFlight } from './LiveEnvironmentFlight.js';
 import { splitAmount } from './environmentVisibility.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
 import { acquireWorld } from './SpatialEnvironmentWorld.js';
@@ -351,6 +352,12 @@ export class StageExperience {
 	private environments!: EnvironmentCache;
 	private profile: ReturnType<typeof resolveStageProfile>;
 	private detailWorld?: DetailEnvironment;
+	private worldFadeStart?: number;
+	previewEnvironmentMode(mode: 'keep' | 'background' | 'isolate') {
+		this.detailWorld?.previewMode(mode);
+		this.presentation.invalidateSceneEndpoints();
+		this.requestRender();
+	}
 	private completeSequenceEndpoint = false;
 	private prefetchedWorld?: ReturnType<typeof acquireWorld>;
 	private preparation!: CatalogPreparation;
@@ -376,6 +383,34 @@ export class StageExperience {
 	}[] = [];
 	private adoptedForward = false;
 	private heroMotion = false;
+	private flight?: LiveEnvironmentFlight;
+	private stopFlight() {
+		this.flight?.dispose();
+		this.flight = undefined;
+	}
+	private startFlight(id: string, forward: boolean) {
+		if (!this.spatialCapture || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+			return;
+		const hero = this.spatialHero ?? this.suspendedHero;
+		const source = hero?.flightSource(id);
+		if (!source) return;
+		this.stopFlight();
+		const flight = (this.flight = new LiveEnvironmentFlight(
+			source,
+			this.spatialCapture,
+			this.container,
+			forward,
+			this.pageBackground
+		));
+		if (!forward) {
+			if (!flight.matches(this.profile) || !this.detailWorld?.ready) {
+				this.stopFlight();
+				return;
+			}
+			flight.setDetail(this.detailWorld);
+		} else this.detailPreparationGate.setPaused(false);
+	}
+	private returnFromDock = false;
 	private returnToSpatialHero = false;
 	private heroApproach?: SpatialElementProjection;
 	private previousEndpoint?: { id: string; width: number; height: number; detail: boolean; pose: SpatialElementProjection };
@@ -395,14 +430,17 @@ export class StageExperience {
 			if (layout) target = this.spatialHero?.detailProjection(id, resolveDetailLayout(layout).mediaFit);
 		}
 		this.previousEndpoint = { id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
+		if (forward || (!this.returnFromDock && this.returnToSpatialHero && this.detailWorld?.ready))
+			this.startFlight(id, forward);
 		this.heroApproach = target;
-		if (target) this.pipeline.beginApproach(capture.sourceProjection, target);
+		if (target && !this.flight) this.pipeline.beginApproach(capture.sourceProjection, target);
 		return Boolean(target);
 	}
 
 	advanceHeroApproach(progress: number) {
 		if (!this.spatialCapture || !this.heroApproach) return;
 		this.spatialCapture.setTarget(this.heroApproach, progress, 0);
+		this.flight?.setTarget(this.heroApproach, progress, true);
 		this.pipeline.renderMotionLayer();
 	}
 	private returnSpatialElement?: string;
@@ -882,6 +920,15 @@ export class StageExperience {
 			minimapScene: () => this.minimapScene,
 			catalogLayer: () => this.catalogLayer,
 			spatialCapture: () => this.spatialCapture,
+			renderFlight: () => {
+				try {
+					return this.flight?.render(this.renderer) ?? false;
+				} catch (error) {
+					console.warn('Live environment unavailable, resuming geometry handoff', error);
+					this.stopFlight();
+					return false;
+				}
+			},
 			exitingMinimaps: () => this.exitingMinimaps,
 			contentSecondaries: () => this.contentSecondaries,
 			fallbackPanelOptions: () => this.fallbackPanelOptions,
@@ -906,8 +953,21 @@ export class StageExperience {
 				if (!detail || detail.failed) return false;
 				if (!detail.ready || !this.model) {
 					cover(1);
-					if (visible && this.model) this.renderer.render(this.scene, this.camera);
+					if (visible && this.model) {
+						this.worldFadeStart = 0;
+						this.renderer.render(this.scene, this.camera);
+					}
 					return true;
+				}
+				let reveal = 1;
+				if (this.worldFadeStart !== undefined && visible) {
+					const now = performance.now();
+					this.worldFadeStart ||= now;
+					reveal = this.detailReducedMotion?.matches
+						? 1
+						: THREE.MathUtils.smoothstep(now - this.worldFadeStart, 0, 180);
+					if (reveal < 1) this.requestRender();
+					else this.worldFadeStart = undefined;
 				}
 				detail.draw(
 					this.renderer,
@@ -916,10 +976,14 @@ export class StageExperience {
 					visible,
 					`${this.refinementState}/${this.completeSequenceEndpoint ? 'all' : this.modelSequence.state?.step}`,
 					this.controls?.target ?? this.initialControlsTarget,
-					splitAmount(this.readDetailSections?.()), cover
+					splitAmount(this.readDetailSections?.()),
+					cover,
+					undefined,
+					reveal
 				);
 				if (!visible) cover(1 - this.catalogBackgroundReveal.value);
 				return true;
+
 			},
 			renderMinimapBlur: (view) => this.minimapController.renderMinimapBlur(view),
 			renderMinimapPanelCapture: (view) => this.minimapController.renderMinimapPanelCapture(view),
@@ -1322,11 +1386,12 @@ export class StageExperience {
 		this.modelSequence.configure(options.modelSequence?.key, options.modelSequence);
 		this.sequencePreviewRole = false;
 		this.pageBinding.attach(options.panels, options.viewport);
-		if (!this.adoptedForward && this.suspendedHero) {
+		if (!this.adoptedForward && !this.returnToSpatialHero && this.suspendedHero) {
 			this.suspendedHero.dispose();
 			this.suspendedHero = undefined;
 		}
 		this.profile = profile;
+		if (this.flight?.forward && !this.flight.matches(profile)) this.stopFlight();
 		this.bindDetailWorld();
 		this.hdr = profile.hdr;
 		this.backgroundSettings = profile.background;
@@ -1444,7 +1509,7 @@ export class StageExperience {
 						this.scene.environment === environment && this.backgroundScene.background === background && this.pageBackground === pageBackground);
 				}
 				// Shader/target warm-up is finished. Only now capture final endpoint pixels.
-				if (prepared && this.catalogHandoff && this.catalogMotionComplete && !this.catalogDockTarget &&
+				if (prepared && !this.detailWorld && this.catalogHandoff && this.catalogMotionComplete && !this.catalogDockTarget &&
 					(this.renderer.backend as unknown as { isWebGPUBackend?: boolean }).isWebGPUBackend) {
 					try {
 						ticket = this.pipeline.withSceneCapture(() => {
@@ -1807,6 +1872,7 @@ export class StageExperience {
 			)
 				return false;
 		}
+		this.stopFlight();
 		this.spatialCapture!.freeze();
 		this.returnProjection = undefined;
 		this.returnSpatialElement = reverse ? spatialElementId : undefined;
@@ -1879,6 +1945,7 @@ export class StageExperience {
 		return this.spatialCapture
 			? {
 					...this.spatialCapture.getSnapshot(),
+					...this.flight?.stats,
 					secondary: this.contentSecondaries.map((entry) => ({
 						spatialElementId: entry.source.spatialElementId,
 						occurrence: entry.source.occurrence,
@@ -1953,6 +2020,7 @@ export class StageExperience {
 				}
 			}
 		});
+		this.returnFromDock = true;
 		this.returnToSpatialHero = returningToHero;
 		this.returnSpatialElement = spatialElementId;
 		this.returnProgress = 0;
@@ -1973,6 +2041,8 @@ export class StageExperience {
 			this.updatePanelPointerInteraction(0);
 		}
 		if (this.adoptedForward) {
+			if (dock) this.stopFlight();
+			this.flight?.setDetail(this.detailWorld);
 			this.returnProjection = dock
 				? this.getDockProjection(true)
 				: this.model
@@ -1991,8 +2061,15 @@ export class StageExperience {
 		if (this.returnToSpatialHero && this.getHeroEndpoint(this.returnSpatialElement)) {
 			this.returnProjection = this.spatialHero?.prepareDestination(this.returnSpatialElement, this.renderer);
 			this.heroMotion = Boolean(this.returnProjection);
+			if (this.flight) {
+				if (this.returnProjection) {
+					const hero = this.spatialHero?.canvas.closest('[data-spatial-hero]');
+					this.flight.setBottom(hero?.getBoundingClientRect().bottom ?? innerHeight);
+				} else this.stopFlight();
+			}
 			return Boolean(this.returnProjection);
 		}
+		this.stopFlight();
 		// Lay out the suppressed matching actor before freezing its destination projection.
 		this.catalogLayer?.setExitOpacity(1, true);
 		this.flushCatalogFrame();
@@ -2065,6 +2142,7 @@ export class StageExperience {
 	}
 
 	releaseSpatialCapture() {
+		this.stopFlight();
 		this.retainedSteps = undefined;
 		if (this.heroApproach) this.pipeline.endApproach();
 		this.heroApproach = undefined;
@@ -2084,20 +2162,31 @@ export class StageExperience {
 		// Read compositor time on a paint frame, after Kit's layout task. A
 		// document timeline sampled inside the task still reports its old time.
 		if (this.heroApproach) {
-			const framing = this.pipeline.endApproach();
-			this.spatialCapture?.freeze(framing);
+			if (!this.flight) {
+				const framing = this.pipeline.endApproach();
+				this.spatialCapture?.freeze(framing);
+			}
 			this.heroApproach = undefined;
 		}
 		for (const entry of this.contentSecondaries)
 			if (entry.target) entry.capture.setTarget(entry.target, progress, 0);
 		if (this.returnProjection && this.spatialCapture) {
 			this.returnProgress = progress;
+			this.flight?.setTarget(this.returnProjection, progress);
 			this.spatialCapture.setTarget(
 				this.returnProjection,
 				progress,
 				this.adoptedForward ? progress : this.heroMotion ? 0 : (this.catalogPresentation.geometryOpacity ?? 0)
 			);
 			if (this.adoptedForward && progress >= 1) {
+				if (this.flight) {
+					this.adoptPreparedHigh(true);
+					if (this.model && this.highPose) {
+						for (const child of this.model.children) child.visible = child === this.highPose;
+						this.presentation.markRefinement('high', this.catalogBlend?.frames ?? 0);
+					}
+					this.catalogBackgroundReveal.value = 1;
+				}
 				this.catalogMotionComplete = true;
 				this.releaseSpatialCapture();
 				this.returnProjection = undefined;
@@ -2142,8 +2231,7 @@ export class StageExperience {
 		cancelAnimationFrame(this.renderRequestId);
 		this.renderRequestId = 0;
 		if (this.heroMotion && this.spatialCapture && this.returnProjection && !this.catalogDockTarget) {
-			// Table and detail are stationary during the crossfade. Only the retained
-			// model (and any outgoing rail) needs a new WebGPU submission.
+			// Submit the live world (or legacy retained geometry) on the external clock.
 			this.pipeline.renderMotionLayer();
 			return;
 		}
@@ -2174,6 +2262,7 @@ export class StageExperience {
 		this.spatialHero?.reveal();
 		this.adoptedForward = false;
 		this.heroMotion = false;
+		this.returnFromDock = false;
 		this.returnToSpatialHero = false;
 		this.returnSpatialElement = undefined;
 		this.catalogDockTarget = false;
@@ -2729,12 +2818,13 @@ export class StageExperience {
 			detail = profile.detailEnvironment;
 		const previous = this.detailWorld;
 		this.detailWorld = undefined;
+		this.worldFadeStart = undefined;
 		if (detail?.environment) {
 			const bounds = profile.lodPair?.bounds;
 			this.detailWorld = new DetailEnvironment(
-				acquireWorld({ ...detail.environment, hdr: profile.hdr }, this.assets, this.environments),
+				acquireWorld({ ...detail.environment, hdr: profile.hdr }, this.assets, this.environments, profile.spatialElementId),
 				detail.environmentOptions ?? {},
-				profile.productId,
+				profile.spatialElementId,
 				profile.model,
 				bounds
 					? new THREE.Box3(new THREE.Vector3(...bounds.min), new THREE.Vector3(...bounds.max))
@@ -2757,7 +2847,7 @@ export class StageExperience {
 			? acquireWorld(
 					{ ...stage.environment, hdr: stage.environment.hdr ?? stage.hdr },
 					this.assets,
-					this.environments
+					this.environments, stage.spatialElementId
 				)
 			: undefined;
 		void this.prefetchedWorld?.value.loaded.catch(() => {
@@ -2786,6 +2876,10 @@ export class StageExperience {
 			if (!ready && this.lodPair) this.scene.environment = lowEnvironment;
 		}
 		if (ready) this.adoptPreparedHigh(true);
+		if (this.flight?.forward) {
+			this.catalogBackgroundReveal.value = 1;
+			return ready ? 'synchronous' : 'asynchronous';
+		}
 		if (this.heroMotion && this.catalogBackgroundPrepared) {
 			// The outgoing opaque table supplies the fade over this one prepared background.
 			this.catalogBackgroundReveal.value = 1;
@@ -2800,6 +2894,8 @@ export class StageExperience {
 		environment: PreparedEnvironment,
 		signal: AbortSignal
 	) {
+		// The same High resource is already being drawn by the live camera.
+		if (this.flight?.forward) return;
 		return this.detailPreparationGate.run(
 			() =>
 				this.preparationGate.run(async () => {
