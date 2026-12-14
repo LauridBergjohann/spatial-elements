@@ -1,4 +1,5 @@
 import { DetailInspection } from './DetailInspection.js';
+import { ScenePreviews } from './ScenePreviews.js';
 import { SpatialHeroScene } from './SpatialHeroScene.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 import { DetailSectionTimeline, type DetailCameraPose } from './DetailSectionTimeline.js';
@@ -149,6 +150,14 @@ const VIEWPORT_CULL_MARGIN = 96;
  */
 export class StageExperience {
 	private spatialHero?: SpatialHeroScene;
+	private readonly previews = new ScenePreviews(
+		registration => new SpatialHeroScene(registration, () => this.scheduleRender(), this.assets,
+			this.environments, this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom),
+		() => this.scheduleRender()
+	);
+	registerScenePreview(registration: SpatialHeroRegistration) { return this.previews.register(registration); }
+	captureScenePreview(occurrence: string) { return this.previews.capture(occurrence); }
+	cancelScenePreview() { this.previews.cancel(); }
 	private suspendedHero?: SpatialHeroScene;
 	setSpatialHero(registration?: SpatialHeroRegistration) {
 		const current = this.spatialHero;
@@ -160,7 +169,11 @@ export class StageExperience {
 			else current.dispose();
 		}
 		if (registration && this.environments) {
-			if (this.suspendedHero?.resume(registration)) this.spatialHero = this.suspendedHero;
+			const adopted = this.previews.adopt(registration);
+			if (adopted) {
+				this.suspendedHero?.dispose();
+				this.spatialHero = adopted;
+			} else if (this.suspendedHero?.resume(registration)) this.spatialHero = this.suspendedHero;
 			else {
 				this.suspendedHero?.dispose();
 				this.spatialHero = new SpatialHeroScene(registration, () => this.scheduleRender(), this.assets,
@@ -1099,6 +1112,7 @@ export class StageExperience {
 
 	/** Releases listeners, DOM layers, scene resources, controls, and GPU allocations. */
 	dispose() {
+		this.previews?.dispose();
 		this.spatialHero?.dispose(); this.spatialHero = undefined;
 		this.suspendedHero?.dispose(); this.suspendedHero = undefined;
 		if (this.disposed) return;
@@ -2668,6 +2682,7 @@ export class StageExperience {
 	getVisualTestVisibilityStats() {
 		return {
 			hero: this.spatialHero?.getStats() ?? null,
+			scenePreviews: this.previews?.stats,
 			environment: this.detailWorld?.stats,
 			stageViewportVisible: this.stageViewportVisible,
 			visiblePanels: this.visiblePanelCount,
@@ -3719,6 +3734,7 @@ export class StageExperience {
 		}
 		if (this.disposed || (!listOnly && (!renderTargets || !this.pipeline.stageDisplayQuad))) return;
 		if (!force && document.hidden) return;
+		if (listOnly && !document.hidden) this.previews?.render(this.renderer);
 		if (!force && !this.renderInvalidated && !this.animationActive) {
 			// A hero-only pointer or tilt frame does not invalidate panels or catalog outputs.
 			if (listOnly) this.spatialHero?.render(this.renderer);

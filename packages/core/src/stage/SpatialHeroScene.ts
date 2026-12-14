@@ -1,3 +1,4 @@
+import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
 import { compatibleWorld, type FlightSource } from './LiveEnvironmentFlight.js';
@@ -35,7 +36,10 @@ import { applyModelMaterialOverrides, getMeshMaterials, isMesh } from './stageSc
 import type { StageInteractionTheme } from './stageTypes.js';
 import { withRendererState } from './rendererState.js';
 
+interface ModelPose { position: THREE.Vector3; rotation: THREE.Quaternion; scale: THREE.Vector3 }
+interface PlacedModel { root: ModelPose; contact?: ModelPose }
 interface HeroModel {
+	poses?: [PlacedModel, PlacedModel?];
 	root: THREE.Group;
 	/** Same local axes as the root of the detail model, including its import pose below it. */
 	handoff: THREE.Group;
@@ -93,13 +97,70 @@ export class SpatialHeroScene {
 	private raycaster = new THREE.Raycaster();
 	private hovered?: number;
 	private pendingPointer?: THREE.Vector2;
-	private shadowPortrait?: boolean;
+	private shadowPortrait?: number;
+	private entrance?: { flight: SceneEntrance; destination: SpatialHeroRegistration };
+	private frozen = false;
+	get presented() { return this.ready && this.renderPasses > 0 && !this.dead; }
+
+	freezePreview() {
+		this.frozen = true;
+		this.aim.copy(this.motion);
+		for (const stop of this.inputReleases.splice(0)) stop();
+	}
+
+	enter(flight: SceneEntrance, destination: SpatialHeroRegistration) {
+		this.entrance = { flight, destination };
+		flight.begin(destination);
+		this.invalidate();
+	}
+
+	private bindPreview(registration: SpatialHeroRegistration) {
+		const area = registration.preview!.hitArea;
+		const pointer = new THREE.Vector2();
+		const sensor = new THREE.Vector2();
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		let inside = false;
+		const aim = () => {
+			if (this.frozen || registration.frame().reducedMotion) return;
+			this.aim.copy(sensor).add(pointer).clampScalar(-1.6,1.6);
+			if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
+		};
+		const leave = () => {
+			clearTimeout(timer); timer = undefined; inside = false;
+			pointer.set(0,0); aim();
+		};
+		const move = (event: PointerEvent) => {
+			if (event.pointerType !== 'mouse' || event.buttons || registration.frame().reducedMotion) return leave();
+			const rect = registration.canvas.getBoundingClientRect();
+			const x = (event.clientX - rect.left)*2 / rect.width - 1;
+			const y = 1 - (event.clientY - rect.top)*2 / rect.height;
+			if (Math.abs(x)>1 || Math.abs(y)>1 || (event.target as Element).closest('.copy-link, .ps-actions, [data-ps-card-part="copy"]:not(:has(.primary-link))')) return leave();
+			pointer.set(x,y).multiplyScalar(1.4);
+			if (inside) aim();
+			else if (!timer) timer = setTimeout(() => { inside = true; aim(); },140);
+		};
+		area.addEventListener('pointermove',move);
+		area.addEventListener('pointerleave',leave);
+		area.addEventListener('pointercancel',leave);
+		this.inputReleases.push(() => {
+			clearTimeout(timer);
+			area.removeEventListener('pointermove',move);
+			area.removeEventListener('pointerleave',leave);
+			area.removeEventListener('pointercancel',leave);
+		});
+		if (this.sensor) {
+			const update = () => { sensor.set(...heroSensorTarget(getListDeviceYaw(),getListDevicePitch())); aim(); };
+			this.inputReleases.push(subscribeListDeviceYaw(update));
+			update();
+		}
+	}
 	private pointer?: { x: number; y: number; scroll: number; id: number };
 	private moved = false;
 	private renderPasses = 0;
 	getStats() {
 		return {
 			renderPasses: this.renderPasses,
+			entering: !!this.entrance,
 			ready: this.ready,
 			hovered: this.hovered,
 			focused: this.focused,
@@ -182,6 +243,7 @@ export class SpatialHeroScene {
 			});
 		}
 		this.target = new THREE.CanvasTarget(registration.canvas);
+		if (registration.preview) return this.bindPreview(registration);
 		const canvas = registration.canvas;
 		canvas.addEventListener('pointermove', this.move);
 		canvas.addEventListener('pointerleave', this.leave);
@@ -490,15 +552,29 @@ export class SpatialHeroScene {
 
 	render(renderer: THREE.WebGPURenderer) {
 		if (this.dead || !this.ready || !this.binding) return;
-		const frame = this.registration.frame(),
-			config = this.registration.read();
+		const flightFrame = this.entrance?.flight.sample();
+		if (this.entrance && !flightFrame) {
+			const {flight,destination} = this.entrance;
+			this.entrance = undefined;
+			this.unbind();
+			flight.close();
+			this.frozen = false;
+			this.bind(destination);
+			this.size = '';
+			this.dirty = true;
+			for (const model of this.models)
+				model.anchor = destination.canvas.parentElement?.querySelector<HTMLAnchorElement>(
+					`[data-hero-link="${model.index}"]`
+				) ?? undefined;
+		} else if (flightFrame) this.invalidate();
+		const frame = flightFrame ?? this.registration.frame(), config = this.registration.read();
 		// Keep the input pose independent of the scroll camera. The weight is
 		// reversible, so crossing the interaction threshold cannot reset the pose.
 		const weight = frame.reducedMotion
 			? 0
 			: 1 - THREE.MathUtils.smoothstep(frame.progress, 0.05, 0.6);
 		if (frame.progress >= 0.4 && (this.pendingPointer || this.hovered !== undefined)) this.leave();
-		if (!this.held) {
+		if (!this.held && !this.frozen) {
 			if (frame.reducedMotion) this.aim.set(0, 0);
 			const now = performance.now();
 			const dt = Math.min(32, now - this.lastMotion);
@@ -512,20 +588,28 @@ export class SpatialHeroScene {
 		}
 		const { width, height } = frame;
 		if (!width || !height) return;
-		const portrait = width / height < 1;
+		const portraitMix = frame.portraitMix ?? Number(width / height < 1);
+		const portrait = portraitMix === 1;
 		const cameraProgress =
 			!frame.reducedMotion && !portrait && config.compactCamera ? frame.progress : 0;
 		const offsetX = this.motion.x * weight,
 			offsetY = this.motion.y * weight;
 		const dark = this.isDark();
-		const key = `${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
+		const key = `${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
 		if (!changed && !this.pendingPointer) return;
 		this.lastFrame = key;
 		this.dirty = false;
-		const pose = portrait ? (config.portraitCamera ?? config.camera) : config.camera;
+		const a = config.camera, b = config.portraitCamera ?? a;
+		const lerp = (x: number,y: number) => THREE.MathUtils.lerp(x,y,portraitMix);
+		const vector = (key: 'position'|'target'): [number,number,number] =>
+			[lerp(a[key][0],b[key][0]),lerp(a[key][1],b[key][1]),lerp(a[key][2],b[key][2])];
+		const pose = portrait ? b : !portraitMix ? a : {
+			position: vector('position'), target: vector('target'), fov: lerp(a.fov ?? 36,b.fov ?? 36),
+			parallax: lerp(a.parallax ?? 1,b.parallax ?? 1), minAspect: lerp(a.minAspect ?? 0,b.minAspect ?? 0)
+		};
 		const end = !frame.reducedMotion && !portrait ? (config.compactCamera ?? pose) : pose;
 		this.camera.position
 			.fromArray(pose.position)
@@ -552,19 +636,34 @@ export class SpatialHeroScene {
 		this.camera.rotateY(offsetX * gain * 0.026);
 		this.camera.rotateX(-offsetY * gain * 0.014);
 		this.camera.position.set(0, 0, distance).applyQuaternion(this.camera.quaternion).add(look);
+		if (frame.shift) this.camera.setViewOffset(width,height,0,height*frame.shift,width,height);
+		else if (this.camera.view?.enabled) this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		this.camera.updateMatrixWorld();
-		if (this.shadowPortrait !== portrait) {
-			this.shadowPortrait = portrait;
-			for (const { root, index, contact } of this.models) {
+		if (this.shadowPortrait !== portraitMix) {
+			this.shadowPortrait = portraitMix;
+			for (const model of this.models) {
+				const {root, index, contact} = model;
 				const placement = config.elements[index];
-				const pose = portrait ? { ...placement, ...placement.portrait } : placement;
-				applyPose(root, pose);
-				if (placement.restOnSurface) {
-					const floor = pose.position?.[1] ?? 0;
-					root.position.y += floor - new THREE.Box3().setFromObject(root, true).min.y;
-				}
-				if (contact) placeContact(contact, placement, pose);
+				const placed = (vertical: boolean) => {
+					const p = vertical ? { ...placement, ...placement.portrait } : placement;
+					applyPose(root,p);
+					if (placement.restOnSurface)
+						root.position.y += (p.position?.[1] ?? 0) - new THREE.Box3().setFromObject(root,true).min.y;
+					if (contact) placeContact(contact, placement,p);
+					const snapshot = (node: THREE.Object3D) => ({
+						position: node.position.clone(), rotation: node.quaternion.clone(), scale: node.scale.clone()
+					});
+					return {root: snapshot(root), contact: contact && snapshot(contact)};
+				};
+				const poses = model.poses ??= [placed(false), placement.portrait ? placed(true) : undefined];
+				const blend = (node: THREE.Object3D, from: ModelPose, to = from) => {
+					node.position.lerpVectors(from.position,to.position,portraitMix);
+					node.scale.lerpVectors(from.scale,to.scale,portraitMix);
+					node.quaternion.slerpQuaternions(from.rotation,to.rotation,portraitMix);
+				};
+				blend(root,poses[0].root,poses[1]?.root);
+				if (contact && poses[0].contact) blend(contact,poses[0].contact,poses[1]?.contact);
 			}
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
@@ -601,13 +700,19 @@ export class SpatialHeroScene {
 				renderer.setCanvasTarget(this.target!);
 				renderer.setRenderTarget(null);
 				renderer.setOutputRenderTarget(null);
-				const size = `${width}/${height}`;
+				// Quantize only backing storage. The lens always follows the true CSS aspect.
+				const preview = !!this.registration.preview && !frame.flight;
+				const ratio = Math.min(1, Math.sqrt((preview ? 245760 : 2073600) / (width * height)));
+				const step = frame.flight ? 128 : preview ? 16 : 1;
+				const pixels = (v: number) => Math.max(step, Math.round(v*ratio/step)*step);
+				const w = pixels(width), h = pixels(height);
+				const size = w + '/' + h;
 				if (size !== this.size) {
-					renderer.setPixelRatio(Math.min(1, Math.sqrt(2073600 / (width * height))));
-					renderer.setSize(width, height, false);
+					renderer.setPixelRatio(1);
+					renderer.setSize(w, h, false);
 					this.size = size;
 				}
-				renderer.setViewport(0, 0, width, height);
+				renderer.setViewport(0, 0, w, h);
 				renderer.setScissorTest(false);
 				renderer.autoClear = true;
 				renderer.setClearColor(0x302a22, 1);
@@ -617,7 +722,7 @@ export class SpatialHeroScene {
 				this.world?.value.focus?.render(renderer, this.camera);
 				renderer.render(this.scene, this.camera);
 				this.highlighted = 0;
-				if (this.theme && !this.held && frame.progress < 0.4) {
+				if (!this.registration.preview && this.theme && !this.held && frame.progress < 0.4) {
 					const clip = { left: 0, top: 0, width, height };
 					for (const model of this.models) {
 						const selected = model.index === this.hovered || model.index === this.focused;
@@ -797,6 +902,8 @@ export class SpatialHeroScene {
 	dispose() {
 		if (this.dead) return;
 		this.dead = true;
+		this.entrance?.flight.close();
+		this.entrance = undefined;
 		this.unbind();
 		this.outlines.forEach((outline) => outline.dispose());
 		this.releaseResources();
