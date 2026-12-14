@@ -13,6 +13,9 @@ import {
 } from 'three/tsl';
 import type { SpatialEnvironment } from '../spatial-element/spatialHero.js';
 
+const pairs = 4;
+const border = pairs * 2 + 1;
+
 type Focus = NonNullable<SpatialEnvironment['depthOfField']>;
 
 /** Distant architecture never contains the product. Filtering a small buffer
@@ -21,22 +24,29 @@ export class RoomFocus {
 	readonly scene = new THREE.Scene();
 	private readonly camera = new THREE.PerspectiveCamera();
 	private readonly capture = new THREE.RenderTarget(1, 1, {
-		samples: 4,
-		generateMipmaps: true,
-		minFilter: THREE.LinearMipmapLinearFilter
+		samples: 4
 	});
 	/** Same filtered architecture for the floor fade, without the sharp slab or its shadows. */
 	readonly backdrop = new THREE.Scene();
-	private readonly mip = uniform(0.85);
+	private readonly intermediate = new THREE.RenderTarget(1, 1, {
+		depthBuffer: false, type: THREE.HalfFloatType
+	});
+	private readonly crop = uniform(new THREE.Vector2());
+	private readonly horizontal = uniform(new THREE.Vector2());
+	private readonly vertical = uniform(new THREE.Vector2());
+	private readonly centre = uniform(1);
+	private readonly taps = Array.from({ length: pairs }, () => uniform(new THREE.Vector2()));
+	private readonly firstPass = new THREE.NodeMaterial();
+	private readonly secondPass = new THREE.NodeMaterial();
+	private readonly first = new THREE.QuadMesh(this.firstPass);
+	private readonly second = new THREE.QuadMesh(this.secondPass);
+	private floorOpacity = 1;
 	private softness = 0;
 	private readonly intensity = uniform(1);
 	setIntensity(value: number) {
 		this.intensity.value = value;
 	}
 	private readonly blurred = new THREE.RenderTarget(1, 1, { depthBuffer: false });
-	private readonly radius = uniform(new THREE.Vector2());
-	private readonly aperture = new THREE.NodeMaterial();
-	private readonly quad = new THREE.QuadMesh(this.aperture);
 	private readonly viewport = new THREE.Vector4();
 	private readonly projection = new THREE.Matrix4();
 	private readonly eye = new THREE.Matrix4();
@@ -49,25 +59,22 @@ export class RoomFocus {
 		private readonly options: Focus,
 		support: THREE.Group
 	) {
-		// Golden-angle sampling over a circular aperture in linear colour space.
-		// A gentle highlight weighting keeps individual lamps luminous.
-		const source = texture(this.capture.texture);
-		let sum: THREE.Node<'vec4'> = vec4(0, 0, 0, 0);
-		const samples = 16;
-		for (let i = 0; i < samples; i++) {
-			const angle = i * 2.39996323;
-			const r = Math.sqrt((i + 0.5) / samples);
-			const coord = uv().add(this.radius.mul(vec2(Math.cos(angle) * r, Math.sin(angle) * r)));
-			// Prefilter thin window frames and the floor line before the sparse
-			// aperture taps. This avoids bright single-pixel flashes during orbits.
-			const rgb = source.sample(coord).level(this.mip).rgb.toVar();
-			const weight = rgb.g.mul(rgb.g).mul(1.25).add(1);
-			sum = sum.add(vec4(rgb.mul(weight), weight));
-		}
-		const taps = sum.toVar();
-		this.aperture.fragmentNode = vec4(taps.rgb.div(taps.a), 1);
-		this.aperture.depthWrite = this.aperture.depthTest = this.aperture.toneMapped = false;
-		this.background.colorNode = texture(this.blurred.texture, screenUV).rgb.mul(this.intensity);
+		// Filter the original MSAA resolve in two axes. Coarse mip levels make
+		// narrow ceiling lights pulse as they cross the downsampled pixel grid.
+		const filter = (map: THREE.Texture, axis: typeof this.horizontal, material: THREE.NodeMaterial) => {
+			const source = texture(map);
+			let colour = source.sample(uv()).rgb.mul(this.centre);
+			for (const tap of this.taps) {
+				const delta = axis.mul(tap.x);
+				const symmetric = source.sample(uv().sub(delta)).rgb.add(source.sample(uv().add(delta)).rgb);
+				colour = colour.add(symmetric.mul(tap.y));
+			}
+			material.fragmentNode = vec4(colour, 1);
+			material.depthWrite = material.depthTest = material.toneMapped = false;
+		};
+		filter(this.capture.texture, this.horizontal, this.firstPass);
+		filter(this.intermediate.texture, this.vertical, this.secondPass);
+		this.background.colorNode = this.roomColour();
 		// Draw only the pixels that the floor and opaque products leave uncovered.
 		this.background.depthWrite = false;
 		this.background.vertexNode = vec4(uv().mul(2).sub(1), 1, 1);
@@ -78,6 +85,27 @@ export class RoomFocus {
 		backdrop.layers.enable(30);
 		this.backdrop.add(backdrop);
 	}
+	private roomColour() {
+		const coord = screenUV.sub(0.5).mul(this.crop).add(0.5);
+		return texture(this.blurred.texture, coord).rgb.mul(this.intensity);
+	}
+
+	/** Pair adjacent Gaussian coefficients into bilinear lookups. Each pass
+	 * covers 17 texels with nine reads. The total energy stays constant. */
+	private setKernel(sigma: number) {
+		const width = Math.max(0.25, Math.min(3, sigma));
+		const weight = (x: number) => Math.exp(-0.5 * (x / width) ** 2);
+		let total = 1;
+		for (let i = 0; i < pairs; i++) {
+			const x = 2 * i + 1;
+			const a = weight(x), b = weight(x + 1);
+			this.taps[i].value.set(x + b / (a + b), a + b);
+			total += 2 * (a + b);
+		}
+		this.centre.value = 1 / total;
+		for (const tap of this.taps) tap.value.y /= total;
+	}
+
 	/** Reuse the sharp slab's geometry, texture maps and light directions.
 	 * The full-resolution material alone samples the blurred room. */
 	addFloor(
@@ -105,7 +133,7 @@ export class RoomFocus {
 		const amount = smoothstep(this.options.near, this.options.far, positionView.z.negate());
 		material.outputNode = mix(
 			output,
-			vec4(texture(this.blurred.texture, screenUV).rgb.mul(this.intensity), 1),
+			vec4(this.roomColour(), 1),
 			amount
 		);
 		this.floor = distant.material;
@@ -113,39 +141,61 @@ export class RoomFocus {
 	}
 
 	/** Number of additional draws for the stage diagnostics. */
-	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0) {
+	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1) {
 		const current = renderer.getRenderTarget();
 		const view = current?.viewport ?? renderer.getViewport(this.viewport);
 		const scale = Math.min(0.2, 384 / Math.max(1, view.z, view.w));
-		const width = Math.max(1, Math.round(view.z * scale));
-		const height = Math.max(1, Math.round(view.w * scale));
+		const innerWidth = Math.max(1, Math.round(view.z * scale));
+		const innerHeight = Math.max(1, Math.round(view.w * scale));
+		const width = innerWidth + 2 * border, height = innerHeight + 2 * border;
 		if (
 			this.ready &&
 			softness === this.softness &&
+			floorOpacity === this.floorOpacity &&
 			width === this.capture.width &&
 			height === this.capture.height &&
 			this.projection.equals(eye.projectionMatrix) &&
 			this.eye.equals(eye.matrixWorld)
 		)
 			return 0;
+		if (!this.ready || width !== this.capture.width || height !== this.capture.height ||
+			softness !== this.softness) {
+			this.capture.setSize(width, height);
+			this.intermediate.setSize(width, height);
+			this.blurred.setSize(width, height);
+			this.crop.value.set(innerWidth / width, innerHeight / height);
+			const sigma = this.options.radius * Math.min(innerWidth, innerHeight) * (0.58 + 0.32 * softness);
+			this.setKernel(sigma);
+			const step = Math.max(1, sigma / 3);
+			this.horizontal.value.set(step / width, 0);
+			this.vertical.value.set(0, step / height);
+		}
 		this.ready = false;
-		this.capture.setSize(width, height);
-		this.blurred.setSize(width, height);
 		this.softness = softness;
-		// Fade the lower-resolution continuation too, before it turns edge-on.
-		if (this.floor) this.floor.opacity = 1 - softness;
-		this.mip.value = 0.85 + 2.3 * softness;
-		const radius = this.options.radius * Math.min(width, height) * (1 + 2.5 * softness);
-		this.radius.value.set(radius / width, radius / height);
+		this.floorOpacity = floorOpacity;
+		if (this.floor) {
+			this.floor.opacity = floorOpacity;
+			this.floor.visible = floorOpacity > 0;
+		}
 		this.camera.copy(eye);
+		// Capture a guard band instead of stretching edge texels across the
+		// filter. Scale whole projection rows to preserve off-centre framing.
+		const projection = this.camera.projectionMatrix;
+		for (let i = 0; i < 16; i += 4) {
+			projection.elements[i] *= this.crop.value.x;
+			projection.elements[i + 1] *= this.crop.value.y;
+		}
+		this.camera.projectionMatrixInverse.copy(projection).invert();
 		this.camera.layers.set(0);
 		const auto = renderer.autoClear;
 		try {
 			renderer.autoClear = true;
 			renderer.setRenderTarget(this.capture);
 			renderer.render(this.scene, this.camera);
+			renderer.setRenderTarget(this.intermediate);
+			this.first.render(renderer);
 			renderer.setRenderTarget(this.blurred);
-			this.quad.render(renderer);
+			this.second.render(renderer);
 		} finally {
 			renderer.setRenderTarget(current);
 			renderer.autoClear = auto;
@@ -153,7 +203,7 @@ export class RoomFocus {
 		this.eye.copy(eye.matrixWorld);
 		this.projection.copy(eye.projectionMatrix);
 		this.ready = true;
-		return 2;
+		return 3;
 	}
 
 	dispose() {
@@ -161,7 +211,9 @@ export class RoomFocus {
 		this.scene.clear();
 		this.capture.dispose();
 		this.blurred.dispose();
-		this.aperture.dispose();
+		this.intermediate.dispose();
+		this.firstPass.dispose();
+		this.secondPass.dispose();
 		this.floor?.dispose();
 		this.screen.removeFromParent();
 		this.screen.geometry.dispose();

@@ -86,6 +86,37 @@ it('scales light independently from the backdrop without accumulating theme chan
 	}
 });
 
+it('preserves HDR exposure and limits extra blur below the worktop', async () => {
+	const world = acquireWorld({ backgroundIntensity: 0.64, backgroundBlur: 0.055 }, {} as never, {} as never);
+	const detail = new DetailEnvironment(world, { softBackgroundBelow: true }, 'test', {},
+		new THREE.Box3(), () => {});
+	await detail.loaded;
+	const renderer = { shadowMap: { enabled: false }, toneMappingExposure: 1, render: () => {} } as unknown as THREE.WebGPURenderer;
+	try {
+		vi.stubGlobal('innerWidth', 800);
+		vi.stubGlobal('innerHeight', 600);
+		const eye = new THREE.PerspectiveCamera();
+		const blurs = [];
+		for (const y of [0, -0.1, -0.3, -1, 0]) {
+			eye.position.set(0, y, 1);
+			detail.draw(renderer, new THREE.Group(), eye, true, 'one', new THREE.Vector3(), 0, () => {}, {
+				placed: new THREE.Matrix4(), siblings: false, shift: new THREE.Vector3(),
+				visibility: { support: 0, background: 1, validity: 1 }
+			});
+			expect(detail.scene.backgroundIntensity).toBe(0.64);
+			blurs.push(detail.scene.backgroundBlurriness);
+		}
+		expect(blurs[0]).toBeCloseTo(0.055, 2);
+		expect(blurs[0]).toBe(blurs[4]);
+		expect(blurs[3]).toBeLessThan(0.12);
+		expect(blurs[3]).toBeGreaterThan(blurs[2]);
+		expect(blurs[2]).toBeGreaterThan(blurs[1]);
+	} finally {
+		detail.dispose();
+		vi.unstubAllGlobals();
+	}
+});
+
 it('renders the same focused room under the floor and never substitutes the lighting HDR', async () => {
 	const world = acquireWorld({
 		surface: { size: [10, 10], kind: 'floor' },
@@ -110,13 +141,14 @@ it('renders the same focused room under the floor and never substitutes the ligh
 	try {
 		vi.stubGlobal('innerWidth', 800);
 		vi.stubGlobal('innerHeight', 600);
-		const render = vi.spyOn(focus, 'render').mockReturnValue(2);
+		const render = vi.spyOn(focus, 'render').mockReturnValue(3);
 		const eye = new THREE.PerspectiveCamera();
+		eye.position.set(0, -1, 1);
 		detail.draw(renderer, new THREE.Group(), eye, true, 'one', new THREE.Vector3(), 0, () => {}, {
 			placed: new THREE.Matrix4(), siblings: false, shift: new THREE.Vector3(),
 			visibility: { support: 0, background: 1, validity: 1 }
 		});
-		expect(render).toHaveBeenCalledWith(renderer, eye, 1);
+		expect(render).toHaveBeenCalledWith(renderer, eye, 1, 0);
 		expect(passes).toEqual([focus.backdrop, detail.scene]);
 	} finally {
 		lighting.dispose();

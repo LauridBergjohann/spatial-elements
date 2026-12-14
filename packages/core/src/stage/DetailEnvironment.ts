@@ -1,5 +1,5 @@
 import { EnvironmentBlend } from './EnvironmentBlend.js';
-import { environmentVisibility } from './environmentVisibility.js';
+import { environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import * as THREE from 'three/webgpu';
 import type {
 	SpatialPlacement,
@@ -262,12 +262,14 @@ export class DetailEnvironment {
 			this.visibility.background *= reveal;
 		}
 		const { support, background } = this.visibility;
-		const softness = this.options.softBackgroundBelow && background > support
-			? 1 - (support / background) ** 2 : 0;
-		if (softness && !world.focus) {
+		const softness = this.options.softBackgroundBelow && background > 0
+			? underViewSoftness(eye.position, focusPoint) : 0;
+		if (this.options.softBackgroundBelow && background > support && !world.focus) {
 			this.scene.background ??= world.underView ?? null;
-			this.scene.backgroundBlurriness += (1 - this.scene.backgroundBlurriness) * softness;
-			this.scene.backgroundIntensity *= 1 - 0.26 * softness;
+			// The PMREM roughness curve spreads bright windows across the whole
+			// panorama at high values. Preserve the authored exposure and room detail.
+			const blur = this.scene.backgroundBlurriness;
+			this.scene.backgroundBlurriness = blur + 0.065 * (1 - blur) * softness;
 		}
 		const parent = model.parent,
 			auto = model.matrixAutoUpdate,
@@ -308,7 +310,8 @@ export class DetailEnvironment {
 			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
-			if (background > 0 && world.focus) this.passes += world.focus.render(renderer, eye, softness);
+			if (background > 0 && world.focus)
+				this.passes += world.focus.render(renderer, eye, softness, support / background);
 			const draw = () => {
 				renderer.render(this.scene, eye);
 				this.passes++;

@@ -241,7 +241,7 @@ test('both tabletops retain a soft room from below and recover on return', async
 		await settled(page);
 		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
 		await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 60, azimuth: 140 }));
-		expect(await stats(page)).toMatchObject({ support: 0, background: 0.86 });
+		expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
 		await page.evaluate(() => window.__stageVisualTest!.setView({}));
 		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
 	}
