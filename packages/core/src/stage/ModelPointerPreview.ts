@@ -1,10 +1,11 @@
 import * as THREE from 'three/webgpu';
 import { dampAndSnap } from './damping.js';
 
-const MAX_ANGLE = THREE.MathUtils.degToRad(2.5);
-/** A finite introductory orbit, never a second animation loop or an idle animation. */
+const MAX_ANGLE = THREE.MathUtils.degToRad(1.35);
+/** A small proximity orbit, never a second animation loop or an idle animation. */
 export class ModelPointerPreview {
 	private readonly basePosition = new THREE.Vector3();
+	private readonly lastPosition = new THREE.Vector3();
 	private readonly baseTarget = new THREE.Vector3();
 	private readonly projectionCamera = new THREE.PerspectiveCamera();
 	private readonly point = new THREE.Vector3();
@@ -16,10 +17,16 @@ export class ModelPointerPreview {
 	private targetX = 0;
 	private targetY = 0;
 	capture(camera: THREE.PerspectiveCamera, target: THREE.Vector3) {
+		this.lastPosition.copy(camera.position);
 		this.basePosition.copy(camera.position);
 		this.baseTarget.copy(target);
 		this.x = this.y = this.targetX = this.targetY = 0;
 		this.ready = true;
+	}
+	/** A manual orbit, zoom or scroll becomes the new neutral pose. */
+	ensureBase(camera: THREE.PerspectiveCamera, target: THREE.Vector3) {
+		if (!this.ready || this.lastPosition.distanceToSquared(camera.position) > 1e-10 ||
+			this.baseTarget.distanceToSquared(target) > 1e-10) this.capture(camera, target);
 	}
 	/** Leave the visible pose intact when the user takes over. */
 	forget() { this.ready = false; this.x = this.y = this.targetX = this.targetY = 0; }
@@ -57,6 +64,7 @@ export class ModelPointerPreview {
 		this.spherical.phi += y;
 		this.spherical.makeSafe();
 		camera.position.copy(this.baseTarget).add(this.offset.setFromSpherical(this.spherical));
+		this.lastPosition.copy(camera.position);
 		camera.lookAt(this.baseTarget);
 		camera.updateMatrixWorld(true);
 		return true;

@@ -266,7 +266,7 @@
 				request, the same view fills the browser viewport. Only the model/background, expanded
 				minimap, help and view switch remain visible. Dragging, pinching, panning and wheel zoom
 				work across the canvas, including empty background; geometry picking, hover glow and the
-				introductory pointer preview are disabled. SpaceMouse continues to use the same camera. The
+				pointer preview are disabled. SpaceMouse continues to use the same camera. The
 				minimap stays in the close-up size and corner position, follows the live model orientation
 				and shows the camera's visible region. Its ordinary hover and reset behavior remain
 				available. On narrow phones, the control row moves just below the expanded minimap to keep
@@ -313,36 +313,14 @@
 				gesture descriptions to actual mouse/touch input. Its surface uses the same panel renderer,
 				including WebGPU refraction in the <code>glass</code> theme. Clicking the button opens persistent
 				help. Keyboard activation focuses its close button; Escape or the close button restores focus
-				when appropriate. Automatically displayed help does not move keyboard focus. The user can move
-				the pointer into the help or focus its controls and read without a time limit.
+				when appropriate. Help stays open when the pointer leaves. It opens only on request,
+				including on touch devices. The viewer stores no first-use flag.
 			</p>
 			<p>
-				Before the first model interaction, sustained mouse hover on model geometry opens the help
-				after 600ms. Leaving the geometry, help and button hides automatic help after 350ms;
-				returning to the geometry can show it again. Moving back during this delay keeps it open.
-				Manually opened help stays open when the pointer leaves. A real model drag, wheel zoom or
-				SpaceMouse interaction suppresses all subsequent automatic help for the tab session, even if
-				performed before the first hover delay. Touch devices initially show a short,
-				non-interactive hint; dragging the model works on the first contact, without dismissing
-				anything first. The hint disappears after model interaction. The icon button can still
-				reopen the help.
-			</p>
-			<p>
-				Learning state is shared across products and brands in the same application/origin and is
-				retained in <code>sessionStorage</code> under
-				<code>spatial-elements:interaction-guidance:v1</code>. It survives page reloads in the same
-				tab and resets with a new tab session. If storage is unavailable, an in-memory state lasts
-				until the document is replaced. No cookies, tracking or network requests are involved. To
-				inspect the first-use behavior again during development, clear this key and reload, or start
-				a fresh browser context.
-			</p>
-			<p>
-				Before the first manual interaction, nearby mouse movement can gently orbit the model by up
-				to 2.5° on each axis. The motion settles to rest; it does not continuously animate. Starting
-				a drag takes over the currently visible pose without a jump. Manual model interaction
-				disables this preview for the session. Reduced-motion preferences disable the introductory
-				motion and the button's color transition. Touch uses direct manipulation; no orientation
-				sensor permission or idle animation is required.
+				Nearby mouse movement gently orbits the model by up to 1.35° per axis. The motion
+				settles when the pointer stops. Dragging takes over the visible pose, and the preview
+				remains available after manual interaction. Reduced-motion preferences disable the
+				preview. Touch gestures control the model directly.
 			</p>
 		</div>
 	</Section>

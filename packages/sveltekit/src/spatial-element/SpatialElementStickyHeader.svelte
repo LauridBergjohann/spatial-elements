@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import { getContext } from 'svelte';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { getPanelFocusProgress, getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
@@ -33,6 +34,7 @@
 		event.preventDefault();
 		(event.currentTarget as HTMLAnchorElement).click();
 	}
+	const overviewLabel = typeof document !== 'undefined' && document.documentElement.lang.startsWith('de') ? 'Zur Übersicht' : 'To overview';
 </script>
 
 <header
@@ -64,7 +66,7 @@
 		data-spatial-element-sticky-minimap-action
 		data-spatial-element-section-navigation
 		href="#overview"
-		aria-label="Zur Übersicht"
+		aria-label={overviewLabel} use:tooltip={overviewLabel}
 		onkeydown={handleMinimapActionKeydown}
 	>
 		{#if !stage?.isEnhanced?.() && spatialElement.fallbackImage}

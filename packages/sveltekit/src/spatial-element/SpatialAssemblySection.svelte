@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import { getContext, tick } from 'svelte';
 	import { ArrowBigLeft, ArrowBigRight } from '@lucide/svelte';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
@@ -53,7 +54,7 @@
 			<div class="assembly-navigation">
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
-						<button use:mouseHover type="button" aria-label="Previous building step" title="Previous building step"
+						<button use:mouseHover type="button" aria-label="Previous building step" use:tooltip={'Previous building step'}
 							disabled={!active || !ready || selectedStep <= 1} onclick={() => setStep(selectedStep - 1)}>
 							<ArrowBigLeft size={20} strokeWidth={1.5} aria-hidden="true" /><span>Previous</span>
 						</button>
@@ -70,7 +71,7 @@
 				</div>
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
-						<button use:mouseHover type="button" aria-label="Next building step" title="Next building step"
+						<button use:mouseHover type="button" aria-label="Next building step" use:tooltip={'Next building step'}
 							disabled={!active || !ready || selectedStep >= contentState.steps} onclick={() => setStep(selectedStep + 1)}>
 							<span>Next</span><ArrowBigRight size={20} strokeWidth={1.5} aria-hidden="true" />
 						</button>

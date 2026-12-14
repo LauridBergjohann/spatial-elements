@@ -1,6 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
-import { getInteractionGuidance } from './interactionGuidance.js';
 import { getPanelFocusOpacity } from './panelFocusMath.js';
 import { getWheelZoomTargetDistance, normalizeWheelZoomDelta } from './stageMath.js';
 import { SpaceMouseAdapter, type SpaceMouseAdapterOptions } from './SpaceMouseAdapter.js';
@@ -371,19 +370,19 @@ test('cancellation and focus loss do not leave an active gesture behind', () => 
 	owner.dispose();
 });
 
-test('only a real geometry drag consumes the introductory guidance, not hover or a click', () => {
+test('a geometry drag takes over the current pointer pose without a session flag', () => {
 	vi.stubGlobal('window', {});
 	const { owner } = fixture();
 	vi.spyOn(owner, 'hitTestModel').mockReturnValue(true);
-	const guidance = getInteractionGuidance();
+	const forget = vi.spyOn(owner['preview'], 'forget');
 	owner.handlePointerDown(pointer(1));
 	owner.handlePointerUp(pointer(1, 'touch', 'pointerup'));
-	expect(guidance.snapshot.interacted).toBe(false);
+	forget.mockClear();
 	owner.handlePointerDown(pointer(2));
 	owner.handlePointerMove({ ...pointer(2, 'touch', 'pointermove'), clientX: 52 } as PointerEvent);
-	expect(guidance.snapshot.interacted).toBe(true);
+	expect(forget).toHaveBeenCalled();
 	owner.handlePointerMove({ ...pointer(2, 'touch', 'pointermove'), clientX: 70 } as PointerEvent);
-	expect(guidance.snapshot.interacted).toBe(true);
+	expect(forget).toHaveBeenCalled();
 	owner.dispose();
 });
 
