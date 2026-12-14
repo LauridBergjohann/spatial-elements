@@ -96,15 +96,13 @@ test('help opens only on request, including after reload', async ({ page }, info
 	await expect(help(page)).toBeVisible();
 });
 
-test('preview settles, transfers its visible pose to dragging and reacts again after release', async ({ page }) => {
+test('detail mouse movement leaves the camera still before and after dragging', async ({ page }) => {
 	const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
 	const point = await open(page);
 	const before = await orientation(page);
 	await page.mouse.move(point.x, point.y);
 	await page.evaluate(() => window.__stageVisualTest!.settle(120));
-	const preview = await orientation(page);
-	expect(difference(before, preview)).toBeGreaterThan(0.001);
-	expect(difference(before, preview)).toBeLessThan(0.06);
+	expect(difference(before, await orientation(page))).toBeLessThan(0.00001);
 	await expect(help(page)).not.toBeVisible();
 	await expect.poll(async () => {
 		const passes = await page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().stageModelRenderPasses);
@@ -115,16 +113,15 @@ test('preview settles, transfers its visible pose to dragging and reacts again a
 	await page.waitForTimeout(350);
 	expect(await page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().stageModelRenderPasses)).toBe(idle);
 	await page.mouse.down();
-	expect(difference(preview, await orientation(page))).toBeLessThan(0.001);
+	expect(difference(before, await orientation(page))).toBeLessThan(0.001);
 	await page.mouse.move(point.x + 70, point.y + 25, { steps: 12 }); await page.mouse.up();
 	await expect(help(page)).not.toBeVisible();
 	await page.evaluate(() => window.__stageVisualTest!.settle(120));
 	const learned = await orientation(page);
 	await page.mouse.move(1, 1); await page.mouse.move(point.x, point.y);
 	await page.evaluate(() => window.__stageVisualTest!.settle(120));
-	const moved = difference(learned, await orientation(page));
-	expect(moved).toBeGreaterThan(0.0001);
-	expect(moved).toBeLessThan(0.045);
+	expect(difference(before, learned)).toBeGreaterThan(0.001);
+	expect(difference(learned, await orientation(page))).toBeLessThan(0.00001);
 	await page.goto('/demo/elements/torus-knot?stage-test=1');
 	await expect(button(page)).toBeVisible();
 	expect(await page.evaluate(() => sessionStorage.getItem('spatial-elements:interaction-guidance:v1'))).toBeNull();

@@ -265,8 +265,8 @@
 				Fullscreen uses the browser Fullscreen API. If it is missing, disabled or rejects the
 				request, the same view fills the browser viewport. Only the model/background, expanded
 				minimap, help and view switch remain visible. Dragging, pinching, panning and wheel zoom
-				work across the canvas, including empty background; geometry picking, hover glow and the
-				pointer preview are disabled. SpaceMouse continues to use the same camera. The minimap stays
+				work across the canvas, including empty background; geometry picking and hover glow
+				are disabled. SpaceMouse continues to use the same camera. The minimap stays
 				in the close-up size and corner position, follows the live model orientation and shows the
 				camera's visible region. Its ordinary hover and reset behavior remain available. On narrow
 				phones, the control row moves just below the expanded minimap to keep both usable without
@@ -317,10 +317,9 @@
 				on touch devices. The viewer stores no first-use flag.
 			</p>
 			<p>
-				Nearby mouse movement gently orbits the model by up to 1.35° per axis. The motion settles
-				when the pointer stops. Dragging takes over the visible pose, and the preview remains
-				available after manual interaction. Reduced-motion preferences disable the preview. Touch
-				gestures control the model directly.
+				Moving the pointer over the detail view leaves the camera still. Drag to rotate the model.
+				On touchscreens, rotation can start anywhere inside the model’s bounding sphere, including
+				gaps around narrow parts. Touches outside this area scroll the page.
 			</p>
 		</div>
 	</Section>

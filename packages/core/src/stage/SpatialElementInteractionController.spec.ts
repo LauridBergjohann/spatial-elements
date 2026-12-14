@@ -370,19 +370,15 @@ test('cancellation and focus loss do not leave an active gesture behind', () => 
 	owner.dispose();
 });
 
-test('a geometry drag takes over the current pointer pose without a session flag', () => {
-	vi.stubGlobal('window', {});
-	const { owner } = fixture();
-	vi.spyOn(owner, 'hitTestModel').mockReturnValue(true);
-	const forget = vi.spyOn(owner['preview'], 'forget');
-	owner.handlePointerDown(pointer(1));
-	owner.handlePointerUp(pointer(1, 'touch', 'pointerup'));
-	forget.mockClear();
-	owner.handlePointerDown(pointer(2));
-	owner.handlePointerMove({ ...pointer(2, 'touch', 'pointermove'), clientX: 52 } as PointerEvent);
-	expect(forget).toHaveBeenCalled();
-	owner.handlePointerMove({ ...pointer(2, 'touch', 'pointermove'), clientX: 70 } as PointerEvent);
-	expect(forget).toHaveBeenCalled();
+test('detail touch rotation accepts space inside the model sphere without changing surface picking', () => {
+	const { owner, ports } = detailFixture();
+	vi.mocked(owner.hitTestModel).mockRestore();
+	ports.readGeometry().bounds.set(new THREE.Vector3(-0.2, -2, -0.2), new THREE.Vector3(0.2, 2, 0.2));
+	const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4, 0.4));
+	owner.setPickTargets(mesh, () => true);
+	expect(owner.hitTestModel(65, 50, null, true)).toBe(false);
+	expect(owner.hitTestModel(65, 50, null, 'sphere')).toBe(true);
+	expect(owner.hitTestModel(90, 50, null, 'sphere')).toBe(false);
 	owner.dispose();
 });
 

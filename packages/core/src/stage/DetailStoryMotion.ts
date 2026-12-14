@@ -248,7 +248,10 @@ export class DetailStoryMotion {
 		// Manual release depends exclusively on document distance, never time.
 		if (this.manualFrame) {
 			const origin = this.manualFrame, forward = this.position >= origin.position;
-			const retained = source.documentStage ? { ...origin.frame, top: origin.frame.top + origin.documentY - source.scrollY } : origin.frame;
+			// The overview is viewport-fixed even in a compact layout. Only the
+			// contribution of an inline section follows the document after a drag.
+			const travel = source.documentStage ? storyEase(clamp(origin.position)) : 0;
+			const retained = travel ? { ...origin.frame, top: origin.frame.top + (origin.documentY - source.scrollY) * travel } : origin.frame;
 			const candidates = source.anchors.map((value, index) => ({ value, index }));
 			const destination = (forward ? candidates : candidates.reverse()).find(({ value, index }) =>
 				value.id !== origin.owner && (forward ? index > origin.position + 0.001 : index < origin.position - 0.001));

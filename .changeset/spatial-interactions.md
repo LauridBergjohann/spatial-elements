@@ -5,4 +5,4 @@
 
 Add optional dark background intensity, tiled surface detail and soft backgrounds below products. Stabilize hall rendering and sensor motion, improve picking through model openings and allow transitions to cards crossing the fold.
 
-Keep detail hover available after manual input, open help only on request, and use Page Sections tooltips including the configurable overview label. Hero posters no longer expose product links. Include a separate link to each featured product in the page content.
+Keep the detail camera still on hover, use a bounding sphere for touch rotation, open help only on request, and use Page Sections tooltips including the configurable overview label. Hero posters no longer expose product links. Include a separate link to each featured product in the page content.
