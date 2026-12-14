@@ -198,6 +198,52 @@ scrollHeader={{ height: 80 }}`}</code
 			<code>environmentOptions.softBackgroundBelow</code> to keep a blurred room when the surface fades
 			below the product. A modelled hall keeps its walls and ceiling visible throughout the orbit.
 		</p>
+		<h3 id="reusable-scenes">Share a scene between previews and heroes</h3>
+		<p>
+			A scene describes the room and its contents. The page supplies headings, sections and links.
+			Give every placement a local ID, even when two placements refer to the same object. The scene
+			determines their environment. The original object's detail settings remain independent.
+		</p>
+		<pre><code
+				>{`const tool: SpatialObject = {
+  kind: 'object', id: 'tool', title: 'Ratchet', href: '/tools/ratchet/',
+  geometry: { low: '/ratchet-low.glb', high: '/ratchet.glb' },
+  hdr: '/studio.hdr', fallbackImage: '/ratchet.webp'
+}
+const bench: SpatialScene = {
+  kind: 'scene', id: 'bench', title: 'Workbench', href: '/tools/',
+  environment: { hdr: '/shop.hdr', background: 'hdr' },
+  camera: { position: [0, 1, 2], target: [0, 0, 0] },
+  fallbackImage: '/shop.webp',
+  placements: [
+    { id: 'left', object: tool, position: [-0.3, 0, 0] },
+    { id: 'right', object: tool, position: [0.3, 0, 0] }
+  ]
+}
+const list = [tool, bench, { source: bench, itemKey: 'second', href: '/tour/' }]`}</code
+			></pre>
+		<pre><code
+				>{`<SpatialCardGridSection section={{ id: 'tools', title: 'Tools' }}
+  {list} contentPlacement="overlay" textTone="light" />
+<SpatialCarouselSection section={{ id: 'tour', title: 'Tour' }} {list} />
+
+<!-- On the destination page -->
+<SpatialHeroSection section={{ id: 'intro', title: bench.title }}
+  {...spatialHeroFrom(bench)} />`}</code
+			></pre>
+		<p>
+			Import the types and <code>spatialHeroFrom</code> from
+			<code>@spatial-elements/sveltekit</code>. For a single object, supply a positioned shot as a
+			second argument with camera, environment, fallbackImage and optional placement. The existing
+			inline hero options continue to work.
+		</p>
+		<p>
+			When a ready preview links to a matching hero in the same shell, its live camera and all
+			placements travel together. Scene ID, model sources, camera and environment must agree. The
+			stage uses smaller buffers in the list and keeps the same model detail during entry. Direct
+			visits, history, reduced motion and mismatched destinations use normal navigation. Posters and
+			native links stay available while loading and when WebGPU is unavailable.
+		</p>
 		<p>
 			Share the same environment and placement data with the detail page. Keep
 			<code>hdr</code> on the element for cards and previews. Detail lighting uses

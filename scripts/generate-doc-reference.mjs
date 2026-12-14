@@ -37,6 +37,7 @@ for (const file of program.getSourceFiles()) {
 }
 const names = [
  'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
+ 'SpatialElement', 'SpatialObject', 'SpatialScene', 'SpatialScenePlacement', 'SpatialListing', 'SpatialCollectionEntry',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',
  'SpatialElementFeature', 'SpatialElementAction', 'SpatialElementBreadcrumb', 'SpatialElementMediaItem',
@@ -53,7 +54,9 @@ const defaults = {
  'SpatialCardGridOptions.cardSize': 'Defaults to m. Small, medium or large controls card geometry and responsive spans.',
  'SpatialCardGridOptions.cardShadow': 'Defaults to false. Adds a resting shadow; hover and focus still highlight cards without it.',
  'SpatialCardGridOptions.cardTone': 'Defaults to standard; muted uses the alternate section surface.',
- 'SpatialCardGridOptions.mediaAspect': 'Defaults to 1/1 for spatial cards. The text has its own height.',
+ 'SpatialCardGridOptions.mediaAspect': 'Defaults to 1/1. Sets the entire card ratio in overlay mode and the media ratio below.',
+ 'SpatialCardGridOptions.contentPlacement': 'Defaults to below. Overlay uses the whole card for media and scrolls long copy.',
+ 'SpatialCardGridOptions.textTone': 'Overlay text defaults to light over dark shading. Dark uses a light gradient.',
  'SpatialCardGridOptions.mediaFit': 'Defaults to contain.',
  'SpatialCardGridOptions.textAlign': 'Defaults to start.',
  'SpatialCarouselSection.initialItemKey': 'Initial selection: itemKey when supplied, otherwise the element id. Not a controlled selected-value prop.',
