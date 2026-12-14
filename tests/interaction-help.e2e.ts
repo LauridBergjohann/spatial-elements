@@ -116,7 +116,12 @@ test('detail mouse movement leaves the camera still before and after dragging', 
 	expect(difference(before, await orientation(page))).toBeLessThan(0.001);
 	await page.mouse.move(point.x + 70, point.y + 25, { steps: 12 }); await page.mouse.up();
 	await expect(help(page)).not.toBeVisible();
-	await page.evaluate(() => window.__stageVisualTest!.settle(120));
+	// Isolate pointer movement from the tail of OrbitControls' drag damping.
+	// The stage advances at most 120 frames per call.
+	await page.evaluate(async () => {
+		await window.__stageVisualTest!.settle(120);
+		await window.__stageVisualTest!.settle(80);
+	});
 	const learned = await orientation(page);
 	await page.mouse.move(1, 1); await page.mouse.move(point.x, point.y);
 	await page.evaluate(() => window.__stageVisualTest!.settle(120));
