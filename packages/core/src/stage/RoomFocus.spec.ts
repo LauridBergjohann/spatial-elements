@@ -3,7 +3,7 @@ import * as THREE from 'three/webgpu';
 import { RoomFocus } from './RoomFocus.js';
 import { createContact, placeContact } from './SpatialEnvironmentWorld.js';
 
-it('filters once per camera pose at reduced resolution and releases both targets', () => {
+it('filters once per camera pose at reduced resolution and releases all three targets', () => {
 	const support = new THREE.Group();
 	const focus = new RoomFocus({ near: 4, far: 9, radius: 0.018 }, support);
 	const parent = new THREE.RenderTarget(1440, 900);
@@ -24,10 +24,10 @@ it('filters once per camera pose at reduced resolution and releases both targets
 	camera.layers.set(30);
 	focus.render(renderer, camera);
 	focus.render(renderer, camera.clone());
-	expect(draw).toHaveBeenCalledTimes(2);
-	expect(seen.size).toBe(2);
+	expect(draw).toHaveBeenCalledTimes(3);
+	expect(seen.size).toBe(3);
 	const disposals = [...seen].map((t) => {
-		expect([t.width, t.height]).toEqual([288, 180]);
+		expect([t.width, t.height]).toEqual([306, 198]);
 		return vi.spyOn(t, 'dispose');
 	});
 	expect(camera.layers.mask).toBe(1 << 30);
@@ -36,7 +36,7 @@ it('filters once per camera pose at reduced resolution and releases both targets
 	camera.position.x += 1;
 	camera.updateMatrixWorld();
 	focus.render(renderer, camera);
-	expect(draw).toHaveBeenCalledTimes(4);
+	expect(draw).toHaveBeenCalledTimes(6);
 	camera.zoom = 2;
 	camera.updateProjectionMatrix();
 	draw.mockImplementationOnce(() => {
@@ -45,7 +45,7 @@ it('filters once per camera pose at reduced resolution and releases both targets
 	expect(() => focus.render(renderer, camera)).toThrow('render failed');
 	expect(renderer.autoClear).toBe(false);
 	expect(target).toBe(parent);
-	expect(focus.render(renderer, camera)).toBe(2);
+	expect(focus.render(renderer, camera)).toBe(3);
 	expect(focus.render(renderer, camera)).toBe(0);
 	focus.dispose();
 	expect(support.children).toHaveLength(0);
@@ -76,4 +76,43 @@ it('anchors an atlas shadow to the same floor position across desktop and portra
 	expect(uv.getX(0)).toBeCloseTo(1 / 3);
 	expect(uv.getX(1)).toBeCloseTo(2 / 3);
 	for (const resource of owned) resource.dispose();
+});
+
+it('filters the original room at a fixed resolution, with stable brightness and a cached idle frame', () => {
+	const focus = new RoomFocus({ radius: 0.013, near: 5, far: 12 }, new THREE.Group());
+	const output = new THREE.RenderTarget(1916, 902);
+	const eye = new THREE.PerspectiveCamera();
+	eye.setViewOffset(1916, 902, 180, 34, 1916, 902);
+	const original = eye.projectionMatrix.clone();
+	let current = output;
+	const renderer = {
+		autoClear: false,
+		getRenderTarget: () => current,
+		setRenderTarget: (target: THREE.RenderTarget) => { current = target; },
+		render: vi.fn()
+	};
+	const draw = (softness: number, floor: number) =>
+		focus.render(renderer as unknown as THREE.WebGPURenderer, eye, softness, floor);
+	try {
+		for (const t of [0, 0.25, 0.5, 0.75, 1, 0]) {
+			expect(draw(t, 1)).toBe(3);
+			expect(draw(t, 1)).toBe(0);
+			expect(draw(t, 0)).toBe(3);
+			expect(current).toBe(output);
+			expect(renderer.autoClear).toBe(false);
+			expect(eye.projectionMatrix).toEqual(original);
+			expect(focus['capture'].texture.generateMipmaps).toBe(false);
+			const energy = focus['taps'].reduce((sum, tap) => sum + 2 * tap.value.y, focus['centre'].value);
+			expect(energy).toBeCloseTo(1, 10);
+			const crop = focus['crop'].value;
+			const projection = focus['camera'].projectionMatrix.elements;
+			for (const i of [0, 4, 8, 12]) {
+				expect(projection[i] / crop.x).toBeCloseTo(original.elements[i], 9);
+				expect(projection[i + 1] / crop.y).toBeCloseTo(original.elements[i + 1], 9);
+			}
+		}
+	} finally {
+		focus.dispose();
+		output.dispose();
+	}
 });

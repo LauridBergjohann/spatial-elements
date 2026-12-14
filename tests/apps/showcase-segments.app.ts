@@ -58,7 +58,7 @@ for (const [segment, title, next, count] of scenes) {
 			await expect
 				.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
 				.toBeGreaterThan(0);
-			await expect(hero.locator('[data-hero-link]').first()).toBeInViewport();
+			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
 		const open = short ? 600 : 900;
 		await expect
@@ -167,11 +167,11 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	});
 	await expect(selected).toBeInViewport();
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
-	await page.evaluate(() => scrollTo(0, 0));
-	const link = hero.locator('[data-hero-link]').first();
-	await expect(link).toBeInViewport();
-	await link.focus();
-	await page.keyboard.press('Enter');
+	await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
+	const card = page.locator('#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]');
+	await page.mouse.wheel(0, (await card.boundingBox())!.y - 160);
+	await expect(card).toBeInViewport({ ratio: 0.99 });
+	await card.locator('a.primary-link').click();
 	await expect(page).toHaveURL(/\/industrial\/item-shelving\//);
 });
 
@@ -267,3 +267,29 @@ for (const [segment, id, index] of [
 		await cycle(80, () => summary.click(), 'carousel');
 	});
 }
+
+test('open shelving gaps accept touch and the detail controls use Page Sections tips', async ({ browser }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
+	try {
+		await page.goto('/showcase/industrial/?stage-test=1');
+		const hero = page.locator('[data-spatial-hero]');
+		await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
+		const anchor = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
+		// In the opening between the top two shelves, clear of the vertical posts.
+		await page.touchscreen.tap(anchor.x, anchor.y + 55);
+		await expect(page).toHaveURL(/item-shelving/);
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		const help = page.getByRole('button', { name: '3D controls', exact: true });
+		const overview = page.locator('[data-spatial-element-tab-list="panel"] [href="#overview"]').first();
+		for (const [control, label] of [[help, '3D controls'], [overview, 'To overview']] as const) {
+			await expect(control).toBeVisible();
+			await expect(control).not.toHaveAttribute('title');
+			await control.hover();
+			await expect(page.getByRole('tooltip')).toHaveText(label);
+		}
+		await expect(page.locator('[data-spatial-element-help]')).not.toBeVisible();
+	} finally {
+		await page.close();
+	}
+});

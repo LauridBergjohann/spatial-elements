@@ -1,5 +1,5 @@
 import { EnvironmentBlend } from './EnvironmentBlend.js';
-import { environmentVisibility } from './environmentVisibility.js';
+import { environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import * as THREE from 'three/webgpu';
 import type {
 	SpatialPlacement,
@@ -99,6 +99,7 @@ export class DetailEnvironment {
 				return copy;
 			});
 		}
+		for (const [i, light] of this.groupLights.entries()) light.intensity = world.lights[i].intensity;
 		return this.groupLights;
 	}
 	private dead = false;
@@ -122,7 +123,8 @@ export class DetailEnvironment {
 		readonly id: string | undefined,
 		private settings: StageModelSettings,
 		private bounds: THREE.Box3,
-		changed: () => void
+		changed: () => void,
+		private readonly isDark: () => boolean = () => false
 	) {
 		this.loaded = lease.value.loaded.then(
 			() => {
@@ -213,7 +215,7 @@ export class DetailEnvironment {
 		reveal = 1
 	) {
 		const world = this.lease.value;
-		world.mount(this.scene);
+		world.mount(this.scene, this.isDark());
 		if (this.bounds.isEmpty()) {
 			const { x = 0, y = 0, z = 0 } = this.settings.rotation ?? {};
 			const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z)).invert();
@@ -260,6 +262,15 @@ export class DetailEnvironment {
 			this.visibility.background *= reveal;
 		}
 		const { support, background } = this.visibility;
+		const softness = this.options.softBackgroundBelow && background > 0
+			? underViewSoftness(eye.position, focusPoint) : 0;
+		if (this.options.softBackgroundBelow && background > support && !world.focus) {
+			this.scene.background ??= world.underView ?? null;
+			// The PMREM roughness curve spreads bright windows across the whole
+			// panorama at high values. Preserve the authored exposure and room detail.
+			const blur = this.scene.backgroundBlurriness;
+			this.scene.backgroundBlurriness = blur + 0.065 * (1 - blur) * softness;
+		}
 		const parent = model.parent,
 			auto = model.matrixAutoUpdate,
 			original = model.matrix.clone();
@@ -299,21 +310,22 @@ export class DetailEnvironment {
 			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
-			if (support > 0 && world.focus) this.passes += world.focus.render(renderer, eye);
+			if (background > 0 && world.focus)
+				this.passes += world.focus.render(renderer, eye, softness, support / background);
 			const draw = () => {
 				renderer.render(this.scene, eye);
 				this.passes++;
 			};
-			if (support === 1 || (support === 0 && background === 1 && !world.groundRoom)) {
+			if (support === 1 || (support === 0 && background === 1 && !world.groundRoom && !world.focus)) {
 				draw();
 			} else {
 				// The shadow camera still sees the model while this pass draws only
 				// the support. All layers share a single depth buffer until composited.
 				if (background > 0) {
 					eye.layers.set(30);
-					const room = world.groundRoom;
+					const room = world.focus?.backdrop ?? world.groundRoom;
 					if (room && background > support) {
-						room.position.copy(eye.position);
+						world.groundRoom?.position.copy(eye.position);
 						const backdrop = () => renderer.render(room, eye);
 						if (support > 0) {
 							draw();
@@ -323,7 +335,7 @@ export class DetailEnvironment {
 						this.passes++;
 					} else draw();
 					eye.layers.mask = layers;
-					if (support > 0 && background > support && this.scene.background) {
+					if (!room && support > 0 && background > support && this.scene.background) {
 						this.blend ??= new EnvironmentBlend();
 						this.blend.render(renderer, this.scene, eye, (background - support) / background);
 					}
@@ -334,6 +346,7 @@ export class DetailEnvironment {
 					world.support.visible = false;
 					if (this.contact) this.contact.visible = false;
 					this.scene.background = null;
+					this.scene.backgroundNode = null;
 					draw();
 				}
 			}

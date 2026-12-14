@@ -345,6 +345,18 @@ test('a manually adjusted terminal framing never snaps back on later document sc
 	expect(resumed.story!.position).toBe(3);
 });
 
+test('rotating a compact overview before scrolling follows the same path as a fresh overview', () => {
+	const manual = new DetailStoryMotion(), fresh = new DetailStoryMotion();
+	for (const [i, y] of [0, 40, 80, 160, 240, 400, 0, 40, 160].entries()) {
+		const source = { ...frame(y, i), documentStage: true };
+		source.anchors[1].modelFrame!.top = 500 - y;
+		const actual = manual.advance(source, 16 * i, 0.016, false);
+		const expected = fresh.advance(source, 16 * i, 0.016, false);
+		expect(actual.modelFrame).toEqual(expected.modelFrame);
+		if (i === 0) manual.takeManual();
+	}
+});
+
 test('manual framing in a mobile document slot travels with the page before and after the last station', () => {
 	const source = (y: number, intent: number): DetailSectionFrame => ({ ...frame(y, intent), documentStage: true,
 		anchors: frame(y).anchors.map(anchor => ({ ...anchor,

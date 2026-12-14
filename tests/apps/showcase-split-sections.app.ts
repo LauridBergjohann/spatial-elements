@@ -312,6 +312,28 @@ async function scrollSection(page: Page, id: string, top = 170) {
 	await expect(page.locator('#' + id)).toHaveAttribute('data-active', 'true');
 }
 
+test('a rotated compact overview stays in its viewport slot on the first scroll', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'requires the live detail stage');
+	await page.setViewportSize({ width: 628, height: 726 });
+	await page.goto('/showcase/playground/brick-police-medi/?stage-test=1');
+	await page.waitForFunction(() =>
+		window.__stageVisualTest?.getCatalogPresentation()?.representations.hero === 'high'
+	);
+	const read = () => page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
+	await page.mouse.move(530, 480);
+	await page.mouse.down();
+	await page.mouse.move(457, 480, { steps: 10 });
+	await page.mouse.up();
+	await expect.poll(async () => (await read()).manual).toBe(true);
+	const initial = (await read()).modelFrame!;
+	expect(initial.top).toBeGreaterThan(0);
+	for (const y of [240, 1080, 0, 240]) {
+		await page.mouse.wheel(0, y - (await page.evaluate(() => scrollY)));
+		await expect.poll(async () => (await read()).scrollY).toBeCloseTo(y, 0);
+		if (y === 240) expect((await read()).modelFrame!.top).toBeCloseTo(initial.top, 0);
+	}
+});
+
 test('manual hero pose keeps its focus with subtle parallax and eases directly into the first split pose', async ({
 	page
 }) => {
@@ -339,22 +361,17 @@ test('manual hero pose keeps its focus with subtle parallax and eases directly i
 	await page.mouse.move(170, 340, { steps: 10 });
 	await page.mouse.up({ button: 'right' });
 	await expect.poll(async () => (await read()).manual).toBe(true);
-	await page.waitForTimeout(600);
+	// Pan damping is frame based. Wait for the settled pose on slower GPUs too.
+	await page.evaluate(() => window.__stageVisualTest!.settle(120));
 	const manual = await read();
 	expect(manual.position).not.toEqual(initial.position);
 	expect(manual.target).not.toEqual(initial.target);
-	const { start, end } = await page.evaluate((id) => {
-		const section = document.getElementById(id)!.getBoundingClientRect();
-		const root = document.querySelector('[data-spatial-element-root]')!;
-		const offset =
-			Number.parseFloat(
-				getComputedStyle(root).getPropertyValue('--spatial-element-section-scroll-offset')
-			) || 24;
-		return {
-			start: section.top + scrollY - innerHeight,
-			end: (section.top + section.bottom) / 2 + scrollY - (offset + innerHeight) / 2
-		};
-	}, ids[0]);
+	// The first section now reserves a reading margin before camera travel.
+	// Use its authored interval, then verify every interpolated target independently.
+	const station = manual.anchors![1];
+	expect(station.id).toBe(ids[0]);
+	const start = station.transitionStart!, end = station.scrollY;
+	expect(end).toBeGreaterThan(start);
 	expect(start).toBeGreaterThan(200);
 	const at = async (y: number) => {
 		const top = Math.round(y);
@@ -368,7 +385,9 @@ test('manual hero pose keeps its focus with subtle parallax and eases directly i
 		const a = direction(manual), b = direction(held);
 		const length = (v: number[]) => Math.hypot(...v);
 		const angle = Math.acos(Math.min(1, a.reduce((sum, v, i) => sum + v * b[i], 0) / length(a) / length(b)));
-		expect(angle).toBeLessThan(7.51 * Math.PI / 180);
+		// At this 1000 px viewport the 9° parallax approaches its limit over 400 px.
+		const expectedPitch = 9 * (1 - Math.exp(-held.scrollY / 400));
+		expect(angle).toBeCloseTo(expectedPitch * Math.PI / 180, 5);
 		expect(length(b)).toBeCloseTo(length(a), 5);
 		if (y > 0) expect(angle).toBeGreaterThan(0.001);
 		for (let axis = 0; axis < 3; axis++) {

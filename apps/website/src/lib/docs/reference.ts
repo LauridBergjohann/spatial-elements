@@ -21,7 +21,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: { near: number; far: number; radius: number };\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: { near: number; far: number; radius: number };\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -60,6 +60,49 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'backgroundIntensity',
+						id: 'spatial-environment-background-intensity',
+						type: 'number',
+						optional: true,
+						description: 'Linear brightness of the visible backdrop, independent of lighting.'
+					},
+					{
+						name: 'panoramaProjection',
+						id: 'spatial-environment-panorama-projection',
+						type: '{ height: number; radius: number }',
+						optional: true,
+						description:
+							'Project the visible HDR onto a sphere. Height above the origin and radius use scene units.'
+					},
+					{
+						name: 'panoramaProjection.height',
+						id: 'spatial-environment-panorama-projection-height',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'panoramaProjection.radius',
+						id: 'spatial-environment-panorama-projection-radius',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'darkLightIntensity',
+						id: 'spatial-environment-dark-light-intensity',
+						type: 'number',
+						optional: true,
+						description: 'Dark theme multiplier for image-based and directional lighting.'
+					},
+					{
+						name: 'darkBackgroundIntensity',
+						id: 'spatial-environment-dark-background-intensity',
+						type: 'number',
+						optional: true,
+						description: 'Multiplier for the backdrop and support in a dark Page Sections theme.'
 					},
 					{
 						name: 'depthOfField',
@@ -122,7 +165,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface',
 						id: 'spatial-environment-surface',
-						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
+						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
 						optional: true,
 						description: 'Lightweight real geometry for a tabletop or ground plane.'
 					},
@@ -233,6 +276,27 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'surface.detailMap',
+						id: 'spatial-environment-surface-detail-map',
+						type: '{ texture: string; size: number }',
+						optional: true,
+						description: 'Tiled, neutral grey detail map applied over the base colour.'
+					},
+					{
+						name: 'surface.detailMap.texture',
+						id: 'spatial-environment-surface-detail-map-texture',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface.detailMap.size',
+						id: 'spatial-environment-surface-detail-map-size',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
 						name: 'surface.textureRepeat',
 						id: 'spatial-environment-surface-texture-repeat',
 						type: 'readonly [number, number]',
@@ -284,7 +348,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Visibility policies are independent of environment lighting.',
 		declaration:
-			"interface SpatialEnvironmentOptions {\n\t/** Product pose in the authored world, before detail normalization. */\n\tplacement?: SpatialPlacement;\n\t/** Hide supports near grazing angles by default. */\n\tsurfaceVisibility?: 'auto' | 'always' | 'hidden';\n\t/** Fade the visible room with the support at low viewing angles, keeping product lighting. */\n\tfadeBackgroundWithSurface?: boolean;\n\t/** Appearance from the first split section onwards. Defaults to keep. */\n\tsplitSections?: 'keep' | 'background' | 'isolate';\n}",
+			"interface SpatialEnvironmentOptions {\n\t/** Product pose in the authored world, before detail normalization. */\n\tplacement?: SpatialPlacement;\n\t/** Hide supports near grazing angles by default. */\n\tsurfaceVisibility?: 'auto' | 'always' | 'hidden';\n\t/** Fade the visible room with the support at low viewing angles, keeping product lighting. */\n\tfadeBackgroundWithSurface?: boolean;\n\t/** Retain a softly blurred room below the product instead of a solid colour. */\n\tsoftBackgroundBelow?: boolean;\n\t/** Appearance from the first split section onwards. Defaults to keep. */\n\tsplitSections?: 'keep' | 'background' | 'isolate';\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -310,6 +374,13 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Fade the visible room with the support at low viewing angles, keeping product lighting.'
+					},
+					{
+						name: 'softBackgroundBelow',
+						id: 'spatial-environment-options-soft-background-below',
+						type: 'boolean',
+						optional: true,
+						description: 'Retain a softly blurred room below the product instead of a solid colour.'
 					},
 					{
 						name: 'splitSections',
@@ -4126,7 +4197,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'controls',
 						id: 'spatial-messages-input-controls',
-						type: '{ help: string; closeHelp: string; detailView: string; fullscreen: string; }',
+						type: '{ help: string; overview?: string; closeHelp: string; detailView: string; fullscreen: string; }',
 						optional: true,
 						description: ''
 					},
@@ -4135,6 +4206,13 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-messages-input-controls-help',
 						type: 'string',
 						optional: false,
+						description: ''
+					},
+					{
+						name: 'controls.overview',
+						id: 'spatial-messages-input-controls-overview',
+						type: 'string',
+						optional: true,
 						description: ''
 					},
 					{

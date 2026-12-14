@@ -1,3 +1,4 @@
+import { insideHeroHull } from './heroHull.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
 import { compatibleWorld, type FlightSource } from './LiveEnvironmentFlight.js';
 import * as THREE from 'three/webgpu';
@@ -128,7 +129,8 @@ export class SpatialHeroScene {
 		private assets: SpatialElementAssetManager,
 		private environments: EnvironmentCache,
 		private theme?: StageInteractionTheme,
-		private sensor = false
+		private sensor = false,
+		private readonly isDark: () => boolean = () => false
 	) {
 		const { environment, elements } = registration.read();
 		this.configuration = { environment, elements };
@@ -349,7 +351,7 @@ export class SpatialHeroScene {
 			id,
 			element.model ?? {},
 			bounds,
-			() => this.invalidate()
+			() => this.invalidate(), this.isDark
 		);
 		if (this.binding)
 			this.lastBottom =
@@ -515,7 +517,8 @@ export class SpatialHeroScene {
 			!frame.reducedMotion && !portrait && config.compactCamera ? frame.progress : 0;
 		const offsetX = this.motion.x * weight,
 			offsetY = this.motion.y * weight;
-		const key = `${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
+		const dark = this.isDark();
+		const key = `${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
@@ -542,10 +545,13 @@ export class SpatialHeroScene {
 				2 * Math.atan((Math.tan(half) * pose.minAspect) / this.camera.aspect)
 			);
 		}
-		const travel = distance * (pose.parallax ?? 1);
-		this.camera.position.x += offsetX * travel * 0.026;
-		this.camera.position.y += offsetY * travel * 0.014;
+		// Orbit on the camera's own axes. Preserve focal length, distance and
+		// the authored up direction even near an overhead view.
 		this.camera.lookAt(look);
+		const gain = pose.parallax ?? 1;
+		this.camera.rotateY(offsetX * gain * 0.026);
+		this.camera.rotateX(-offsetY * gain * 0.014);
+		this.camera.position.set(0, 0, distance).applyQuaternion(this.camera.quaternion).add(look);
 		this.camera.updateProjectionMatrix();
 		this.camera.updateMatrixWorld();
 		if (this.shadowPortrait !== portrait) {
@@ -562,7 +568,7 @@ export class SpatialHeroScene {
 			}
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
-		this.world?.value.mount(this.scene);
+		this.world?.value.mount(this.scene,dark);
 		this.scene.updateMatrixWorld(true);
 		const view = new THREE.Matrix4().multiplyMatrices(
 			this.camera.projectionMatrix,
@@ -703,6 +709,9 @@ export class SpatialHeroScene {
 			if (model) return model.index;
 			object = object.parent ?? undefined;
 		}
+		// A directly visible product wins over a different product's empty space.
+		return candidates.sort((a, b) => a.projected.min.z - b.projected.min.z)
+			.find(model => insideHeroHull(model.root, this.camera, point))?.index;
 	}
 	private move = (event: PointerEvent) => {
 		if (
@@ -713,7 +722,7 @@ export class SpatialHeroScene {
 		const frame = this.registration.frame();
 		if (this.held || event.pointerType === 'touch' || frame.progress >= 0.4) return;
 		this.pendingPointer = this.point(event);
-		if (!frame.reducedMotion) this.aim.copy(this.pendingPointer).clampScalar(-1, 1);
+		if (!frame.reducedMotion) this.aim.copy(this.pendingPointer).clampScalar(-1, 1).multiplyScalar(2.1);
 		this.invalidate();
 	};
 	private hover(index?: number) {

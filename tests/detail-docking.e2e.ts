@@ -10,7 +10,7 @@ test('native submenu starts at M with an accessible overview icon and real secti
 		const list = page.locator('[data-spatial-element-tab-list]');
 		await expect(list).toHaveCount(1);
 		await expect(list.locator('[data-spatial-element-tab-id="overview"] svg')).toBeVisible();
-		await expect(list.getByRole('link', { name: 'Übersicht', exact: true })).toHaveAttribute('href', '#overview');
+		await expect(list.getByRole('link', { name: 'To overview', exact: true })).toHaveAttribute('href', '#overview');
 		await expect(list).toHaveCSS('height', '40px');
 		await expect(list.locator('a')).toHaveCount(9);
 		await page.setViewportSize({ width: 839, height: 900 });

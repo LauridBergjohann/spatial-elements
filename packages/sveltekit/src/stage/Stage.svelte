@@ -754,7 +754,8 @@
 			if (destroyed || generation !== navigationGeneration) return;
 			if (experience.getSpatialCapture() && !catalog?.spatialElementId) {
 				await Promise.race([
-					experience.spatialHeroReady ?? catalogReady,
+					// A warm hero says nothing about readiness of a card on the same page.
+					experience.returnDestinationReady ?? catalogReady,
 					new Promise<void>((resolve) => setTimeout(resolve, 500))
 				]);
 				if (destroyed || generation !== navigationGeneration) return;

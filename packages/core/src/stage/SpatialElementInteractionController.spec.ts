@@ -1,6 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
-import { getInteractionGuidance } from './interactionGuidance.js';
 import { getPanelFocusOpacity } from './panelFocusMath.js';
 import { getWheelZoomTargetDistance, normalizeWheelZoomDelta } from './stageMath.js';
 import { SpaceMouseAdapter, type SpaceMouseAdapterOptions } from './SpaceMouseAdapter.js';
@@ -371,19 +370,15 @@ test('cancellation and focus loss do not leave an active gesture behind', () => 
 	owner.dispose();
 });
 
-test('only a real geometry drag consumes the introductory guidance, not hover or a click', () => {
-	vi.stubGlobal('window', {});
-	const { owner } = fixture();
-	vi.spyOn(owner, 'hitTestModel').mockReturnValue(true);
-	const guidance = getInteractionGuidance();
-	owner.handlePointerDown(pointer(1));
-	owner.handlePointerUp(pointer(1, 'touch', 'pointerup'));
-	expect(guidance.snapshot.interacted).toBe(false);
-	owner.handlePointerDown(pointer(2));
-	owner.handlePointerMove({ ...pointer(2, 'touch', 'pointermove'), clientX: 52 } as PointerEvent);
-	expect(guidance.snapshot.interacted).toBe(true);
-	owner.handlePointerMove({ ...pointer(2, 'touch', 'pointermove'), clientX: 70 } as PointerEvent);
-	expect(guidance.snapshot.interacted).toBe(true);
+test('detail touch rotation accepts space inside the model sphere without changing surface picking', () => {
+	const { owner, ports } = detailFixture();
+	vi.mocked(owner.hitTestModel).mockRestore();
+	ports.readGeometry().bounds.set(new THREE.Vector3(-0.2, -2, -0.2), new THREE.Vector3(0.2, 2, 0.2));
+	const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.4, 4, 0.4));
+	owner.setPickTargets(mesh, () => true);
+	expect(owner.hitTestModel(65, 50, null, true)).toBe(false);
+	expect(owner.hitTestModel(65, 50, null, 'sphere')).toBe(true);
+	expect(owner.hitTestModel(90, 50, null, 'sphere')).toBe(false);
 	owner.dispose();
 });
 
@@ -590,6 +585,24 @@ test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers before native scrolling cla
 	const deliberateClick = { detail: 1, preventDefault: vi.fn(), stopImmediatePropagation: vi.fn() } as unknown as MouseEvent;
 	owner.handleClick(deliberateClick);
 	expect(deliberateClick.preventDefault).not.toHaveBeenCalled();
+	owner.dispose();
+});
+
+test('fullscreen detail accepts a background drag and restores page gestures on exit', () => {
+	const { owner, ports, camera } = detailFixture();
+	owner.setFullscreen(true);
+	owner.updateControlsAvailability();
+	expect(ports.canvas.style.touchAction).toBe('none');
+	const initial = camera.position.clone();
+	const start = touches([[1, 80, 60]], 'touchstart');
+	owner.handleTouchStart(start);
+	owner.handleTouchMove(touches([[1, 80, 40]]));
+	expect(start.preventDefault).toHaveBeenCalled();
+	expect(camera.position.distanceTo(initial)).toBeGreaterThan(0.01);
+	owner.handleTouchEnd(touches([], 'touchend'));
+	owner.setFullscreen(false);
+	owner.updateControlsAvailability();
+	expect(ports.canvas.style.touchAction).toBe('manipulation');
 	owner.dispose();
 });
 

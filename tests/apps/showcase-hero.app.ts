@@ -26,6 +26,7 @@ for (const viewport of [
 				timeout: 90_000
 			});
 			await expect(page.locator('h1')).toHaveCount(1);
+			await expect(page.locator('.ps-page-frame > .breadcrumbs')).toBeVisible();
 			await expect(hero).toHaveAttribute('data-overlay-tone', 'auto');
 			await expect(page.locator('h1')).toHaveCSS(
 				'color',
@@ -101,12 +102,7 @@ test('hero fallback has native navigation, history, restoration and reduced moti
 		)
 		.toBeGreaterThan(0);
 	const font = await title.evaluate((node) => getComputedStyle(node).fontSize);
-	await page.getByRole('link', { name: 'Explore Police Car Micro', exact: true }).focus();
-	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/brick-police-micro/);
-	await expect(hero).toHaveCount(0);
-	await page.goBack();
-	await expect(hero).toHaveAttribute('data-progress', '0.000');
+	await expect(page.getByRole('link', { name: 'Explore Police Car Micro', exact: true })).toHaveCount(0);
 	await page.evaluate(() => scrollTo(0, 764));
 	await expect(hero).toHaveAttribute('data-progress', '1.000');
 	expect(await title.evaluate((node) => getComputedStyle(node).fontSize)).toBe(font);
@@ -418,6 +414,8 @@ test('hero text selection, scroll controls and WebGPU clipping at the sticky hea
 	await expect(down).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 	await down.click();
 	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	await expect(down).toBeHidden();
+	await expect(hero.getByRole('button', { name: 'Back to top' }).locator('svg')).toHaveCount(2);
 	await page.mouse.move(10, 500);
 	await page
 		.locator('[data-catalog-card]')

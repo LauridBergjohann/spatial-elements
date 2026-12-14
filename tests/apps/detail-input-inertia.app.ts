@@ -1,6 +1,37 @@
 import { expect, test } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
+test('a touch next to a narrow screwdriver rotates it while mouse proximity leaves it still', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	test.slow();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/showcase/workbench/ph-kreuzschlitz/?stage-test=1');
+	await page.waitForFunction(() =>
+		window.__stageVisualTest?.getCatalogPresentation()?.representations.hero === 'high'
+	);
+	const pose = () => page.evaluate(() => window.__stageVisualTest!.getDetailPose()!);
+	const point = await page.evaluate(() => {
+		const rect = window.__stageVisualTest!.getModelRect()!;
+		return { x: rect.x + rect.width * 0.5, y: rect.y + rect.height * 0.5 + 60 };
+	});
+	const initial = await pose();
+	await page.mouse.move(point.x, point.y);
+	await page.evaluate(() => window.__stageVisualTest!.settle(12));
+	const hovered = await pose();
+	for (const axis of [0, 1, 2]) expect(hovered.position[axis]).toBeCloseTo(initial.position[axis], 6);
+
+	const cdp = await page.context().newCDPSession(page);
+	await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ id: 1, ...point }] });
+	for (let i = 1; i <= 5; i++) {
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove',
+			touchPoints: [{ id: 1, x: point.x + i * 6, y: point.y - i * 12 }] });
+	}
+	await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+	await expect.poll(async () => (await pose()).manual).toBe(true);
+	expect((await pose()).position).not.toEqual(hovered.position);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
 test('a background touch swipe keeps browser release momentum instead of manually scrolling', async ({ page }) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width: 1440, height: 1000 });

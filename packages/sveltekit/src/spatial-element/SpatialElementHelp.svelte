@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
 	import { getContext, onMount, tick } from 'svelte';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import X from '@lucide/svelte/icons/x';
 	import InteractionGesture from './InteractionGesture.svelte';
 	import { getSharedPanelBoxShadow } from '@spatial-elements/core/stage/panelShadow';
-	import { getInteractionGuidance, MODEL_INPUT_EVENT, type ModelInputState, type InteractionGuidance } from '@spatial-elements/core/stage/interactionGuidance';
+	import { MODEL_INPUT_EVENT, type ModelInputState } from '@spatial-elements/core/stage/interactionGuidance';
 	import { STAGE_SCROLL_PRIORITY, subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import SpatialElementViewToggle from './SpatialElementViewToggle.svelte';
@@ -35,16 +36,8 @@
 	$effect(() => { if (!active) close(); });
 	let enhanced = $state(false);
 	let visible = false;
-	let interacted = $state(false);
 	let touchInput = $state(false);
 	let zoomModifier = $state('Ctrl');
-	let guidance: InteractionGuidance | undefined;
-	let delay: ReturnType<typeof setTimeout> | undefined;
-	let hideDelay: ReturnType<typeof setTimeout> | undefined;
-	let manual = false;
-	let helpHovered = false;
-	let buttonHovered = false;
-	let modelInput: ModelInputState = { hovered: false, active: false };
 	const surfaceStyle = $derived([
 		`--help-tint: ${typeof theme.panelTheme.tint === 'number' ? '#' + theme.panelTheme.tint.toString(16).padStart(6, '0') : theme.panelTheme.tint ?? '#ffffff'}`,
 		`--help-tint-opacity: ${(theme.panelTheme.tintOpacity ?? 0.65) * 100}%`,
@@ -53,17 +46,11 @@
 		`--help-radius: ${radii.panel}px`
 	].join(';'));
 
-	function clearDelay() { clearTimeout(delay); delay = undefined; }
-	function clearHideDelay() { clearTimeout(hideDelay); hideDelay = undefined; }
-	function dismiss(returnFocus = false) { close(returnFocus); guidance?.dismiss(); }
 	function close(returnFocus = false) {
-		clearDelay(); clearHideDelay();
 		if (!open) return;
 		const restoreFocus = returnFocus && popover.contains(document.activeElement);
 		popover.hidePopover();
 		open = false;
-		manual = false;
-		helpHovered = false;
 		if (restoreFocus) button?.focus({ preventScroll: true });
 	}
 	function position() {
@@ -92,7 +79,6 @@
 	}
 	async function show(keyboard = false) {
 		if (!active || !enhanced || (!visible && !fullscreen)) return;
-		clearDelay(); clearHideDelay();
 		popover.showPopover();
 		open = true;
 		await tick();
@@ -106,33 +92,16 @@
 		}
 	}
 	function toggleHelp(event: MouseEvent) {
-		if (open) dismiss();
-		else {
-			manual = true;
-			void show(event.detail === 0);
-		}
-	}
-	function schedule() {
-		clearDelay(); clearHideDelay();
-		if (!active || manual || !enhanced || !visible || modelInput.active || touchInput || guidance?.snapshot.interacted || guidance?.snapshot.dismissed) return;
-		if (modelInput.hovered) {
-			if (!open) delay = setTimeout(() => { void show(); }, 600);
-		} else if (open && !helpHovered && !buttonHovered && !popover.contains(document.activeElement)) {
-			hideDelay = setTimeout(() => close(), 350);
-		}
+		if (open) close();
+		else void show(event.detail === 0);
 	}
 
 	onMount(() => {
 		// The child component can clear bind:element before this mount cleanup runs.
 		// Remove listeners from the same node they were registered on.
 		const helpButton = button;
-		guidance = getInteractionGuidance();
 		touchInput = window.matchMedia('(pointer: coarse)').matches;
 		zoomModifier = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl';
-		const stopGuidance = guidance.subscribe((state) => {
-			interacted = state.interacted || !!state.dismissed;
-			if (interacted) close();
-		});
 		const stage = root.closest<HTMLElement>('.stage')!;
 		// The summary shares the detail page with the media but lives in the
 		// neighbouring pane body, including the regular single-column layout.
@@ -169,19 +138,14 @@
 		const size = new ResizeObserver(requestPosition);
 		size.observe(popover);
 		const modelChanged = (event: Event) => {
-			modelInput = (event as CustomEvent<ModelInputState>).detail;
-			if (modelInput.active) close();
-			schedule();
+			if ((event as CustomEvent<ModelInputState>).detail.active) close();
 		};
 		const inputChanged = (event: PointerEvent) => {
 			if (!event.isTrusted) return;
-			const next = event.pointerType !== 'mouse';
-			if (next !== touchInput) { touchInput = next; if (next) { clearDelay(); clearHideDelay(); if (!manual) close(); } }
+			touchInput = event.pointerType !== 'mouse';
 		};
-		const buttonEnter = (event: PointerEvent) => { buttonHovered = event.pointerType === 'mouse'; schedule(); };
-		const buttonLeave = () => { buttonHovered = false; schedule(); };
 		const keydown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape' && open) { event.preventDefault(); dismiss(true); }
+			if (event.key === 'Escape' && open) { event.preventDefault(); close(true); }
 		};
 		const stopScroll = subscribeStageScrollFrame(() => {
 			if (!open) return;
@@ -190,8 +154,6 @@
 			else requestPosition();
 		}, STAGE_SCROLL_PRIORITY.stage + 1);
 		stage.addEventListener(MODEL_INPUT_EVENT, modelChanged);
-		helpButton.addEventListener('pointerenter', buttonEnter);
-		helpButton.addEventListener('pointerleave', buttonLeave);
 		window.addEventListener('pointerdown', inputChanged, { capture: true, passive: true });
 		window.addEventListener('pointermove', inputChanged, { capture: true, passive: true });
 		window.addEventListener('keydown', keydown);
@@ -199,13 +161,10 @@
 		window.visualViewport?.addEventListener('resize', requestPosition, { passive: true });
 		window.visualViewport?.addEventListener('scroll', requestPosition, { passive: true });
 		return () => {
-			// A queued focusout microtask must not restart the hover timer after teardown.
 			enhanced = false; visible = false;
-			close(); stopGuidance(); stopScroll(); mutation.disconnect(); observer.disconnect(); size.disconnect(); headerSize.disconnect();
+			close(); stopScroll(); mutation.disconnect(); observer.disconnect(); size.disconnect(); headerSize.disconnect();
 			root.appendChild(popover);
 			stage.removeEventListener(MODEL_INPUT_EVENT, modelChanged);
-			helpButton.removeEventListener('pointerenter', buttonEnter);
-			helpButton.removeEventListener('pointerleave', buttonLeave);
 			window.removeEventListener('pointerdown', inputChanged, true);
 			window.removeEventListener('pointermove', inputChanged, true);
 			window.removeEventListener('keydown', keydown);
@@ -226,23 +185,17 @@
 		{/if}
 		<SpatialElementViewToggle enabled={enhanced && active} {focusAnchor} onchange={() => close()} />
 	</div>
-	{#if active && enhanced && touchInput && !interacted && !open && !fullscreen}
-		<p class="touch-hint" data-spatial-element-touch-hint>{help.touchHint}</p>
-	{/if}
 	<div bind:this={popover} {id} popover="auto" role="dialog" tabindex="-1" aria-modal="false" aria-labelledby={`${id}-title`}
 		style={surfaceStyle}
 		class="interaction-help" data-spatial-element-help data-surface={theme.panelTheme.surface ?? 'glass'}
-		onpointerenter={(event) => { helpHovered = event.pointerType === 'mouse'; schedule(); }}
-		onpointerleave={() => { helpHovered = false; schedule(); }}
-		onfocusin={clearHideDelay} onfocusout={() => { queueMicrotask(schedule); }}
-		ontoggle={(event) => { open = event.newState === 'open'; if (!open) { manual = false; clearHideDelay(); } }}>
+		ontoggle={(event) => { open = event.newState === 'open'; }}>
 		<Panel class="interaction-help-panel" data-stage-fullscreen-visible nativeContent nativeLayout={position} visible={open} pointerReactive={false} focusReactive={false}
 			shape={{ ...theme.panelShape, radius: radii.panel, contentInset: 0 }} theme={theme.panelTheme}>
 			<div class="help-copy">
 				<div class="help-heading">
 					<h2 id={`${id}-title`}>{help.title}</h2>
-					<button bind:this={closeButton} type="button" class="close-help" onclick={() => dismiss(true)}
-						aria-label={messages.controls.closeHelp} title={messages.controls.closeHelp}>
+					<button bind:this={closeButton} type="button" class="close-help" onclick={() => close(true)}
+						aria-label={messages.controls.closeHelp} use:tooltip={messages.controls.closeHelp}>
 						<X size={19} aria-hidden="true" />
 					</button>
 				</div>
@@ -269,13 +222,6 @@
 	.model-tools.enhanced { visibility: visible; pointer-events: auto; }
 	.model-tools.with-spacemouse { width: 176px; }
 	.model-tools-buttons { display: flex; gap: 8px; justify-content: flex-end; }
-	.touch-hint {
-		position: absolute; right: 0; top: 48px; width: max-content; max-width: min(260px, calc(100vw - 48px));
-		margin: 0; padding: 8px 12px; border-radius: var(--spatial-element-control-radius); font-size: 12px; line-height: 1.45;
-		color: var(--spatial-element-ink); pointer-events: none;
-		background: color-mix(in srgb, var(--help-tint) var(--help-tint-opacity), transparent);
-		backdrop-filter: blur(var(--help-blur)); box-shadow: var(--help-shadow);
-	}
 	.interaction-help {
 		position: fixed; inset: auto; box-sizing: border-box; width: 248px;
 		margin: 0; padding: 0; overflow: visible;

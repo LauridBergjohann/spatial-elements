@@ -14,6 +14,12 @@ export function splitAmount(frame?: DetailSectionFrame) {
 }
 
 const smooth = MathUtils.smoothstep;
+
+/** Defocus depends on the viewing angle, independent of the support fade or story. */
+export function underViewSoftness(eye: Vector3, focus: Vector3) {
+	const elevation = (focus.y - eye.y) / Math.max(1e-6, eye.distanceTo(focus));
+	return smooth(elevation, -0.06, 0.5);
+}
 /** Evaluate after applying orbit, fit, parallax and the active station focus.
  * Distances are in the authored world, including the capture height. */
 export function environmentVisibility(
@@ -28,11 +34,13 @@ export function environmentVisibility(
 	const height = eye.y - (ground ? 0 : (env.surface?.position?.[1] ?? 0));
 	const elevation = (eye.y - focus.y) / distance;
 	// At close range the eye can be just above a target below the surface.
-	const clearance = smooth(height / distance, 0, 0.14);
+	// Keep the worktop under the product until the camera is close to grazing it.
+	const tabletop = options.softBackgroundBelow && !ground && env.surface?.kind !== 'floor';
+	const clearance = smooth(height / distance, 0, tabletop ? 0.08 : 0.14);
 	// A standing observer can look horizontally across a room. Only fade
 	// a modelled floor when the camera actually approaches the ground.
 	const angle =
-		env.surface?.kind === 'floor' ? 1 : smooth(elevation, -0.025, Math.sin(Math.PI / 12));
+		env.surface?.kind === 'floor' ? 1 : smooth(elevation, -0.025, tabletop ? 0.16 : Math.sin(Math.PI / 12));
 	const story = options.splitSections === 'keep' || !options.splitSections ? 1 : 1 - split;
 	const surface =
 		options.surfaceVisibility === 'hidden'
@@ -68,7 +76,9 @@ export function environmentVisibility(
 			smooth(distance / h, 0.2, 0.6) *
 			(1 - smooth(Math.abs(elevation), 0.62, 0.92));
 	}
-	if (options.fadeBackgroundWithSurface && !ground) room *= surface;
+	// A soft room remains opaque. Mixing in the page colour washes out an HDR
+	// precisely when the user can see most of it behind the product.
+	if (!options.softBackgroundBelow && options.fadeBackgroundWithSurface && !ground) room *= surface;
 	const support = surface * story * validity;
 	return {
 		support,

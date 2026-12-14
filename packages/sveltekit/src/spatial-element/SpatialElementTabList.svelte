@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	import { tooltip } from '@page-sections/svelte';
 	import { getContext, onMount } from 'svelte';
 	import OverflowControls from './OverflowControls.svelte';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
 	import { DETAIL_NAVIGATION_PRESENTATION, type DetailNavigationPresentation } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import type { SpatialElementSectionNavigationItem } from '@spatial-elements/core/spatial-element/types';
 
+	const readMessages = useSpatialMessages();
+	const overviewLabel = $derived(readMessages().controls.overview ?? 'To overview');
 	interface Props {
 		element?: HTMLElement;
 		activeSectionId?: string;
@@ -116,7 +120,8 @@
 				data-spatial-element-tab-id={section.id}
 				data-spatial-element-tab-label={section.title}
 				aria-current={currentSectionId === section.id ? 'location' : undefined}
-				aria-label={section.id === 'overview' ? section.title : undefined}
+				aria-label={section.id === 'overview' ? overviewLabel : undefined}
+				use:tooltip={section.id === 'overview' ? overviewLabel : undefined}
 				class:overview={section.id === 'overview'}
 			>
 				{#if section.id === 'overview'}

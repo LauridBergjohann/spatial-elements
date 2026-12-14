@@ -43,7 +43,7 @@ test('corner controls preserve their gap to the sibling summary surface througho
 	}
 });
 
-test('hover help repeats until dismissed, then stays closed across hover and reload while manual help works', async ({ page }, info) => {
+test('help opens only on request, including after reload', async ({ page }, info) => {
 	const point = await open(page);
 	const rect = (await button(page).boundingBox())!;
 	expect(rect.width).toBeCloseTo(40, 0); expect(rect.height).toBeCloseTo(40, 0);
@@ -51,8 +51,9 @@ test('hover help repeats until dismissed, then stays closed across hover and rel
 	expect(surface?.width).toBeCloseTo(40, 0); expect(surface?.height).toBeCloseTo(40, 0);
 	expect(await button(page).innerText()).toBe('');
 	await page.mouse.move(point.x, point.y);
-	await page.waitForTimeout(200);
+	await page.waitForTimeout(900);
 	await expect(help(page)).not.toBeVisible();
+	await button(page).click();
 	await expect(help(page)).toBeVisible();
 	await expect(help(page)).toContainText('Explore in 3D');
 	await expect(help(page)).toContainText('Drag with the left mouse button');
@@ -75,9 +76,6 @@ test('hover help repeats until dismissed, then stays closed across hover and rel
 	await page.mouse.move(1, 1);
 	await page.waitForTimeout(100);
 	await expect(help(page)).toBeVisible();
-	await expect(help(page)).not.toBeVisible();
-	await page.mouse.move(point.x, point.y);
-	await expect(help(page)).toBeVisible();
 	await page.getByRole('button', { name: 'Close help' }).click();
 	await expect(help(page)).not.toBeVisible();
 	await page.mouse.move(1, 1); await page.mouse.move(point.x, point.y);
@@ -98,18 +96,14 @@ test('hover help repeats until dismissed, then stays closed across hover and rel
 	await expect(help(page)).toBeVisible();
 });
 
-test('preview settles, transfers its visible pose to dragging and stops after learning', async ({ page }) => {
+test('detail mouse movement leaves the camera still before and after dragging', async ({ page }) => {
 	const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
 	const point = await open(page);
 	const before = await orientation(page);
 	await page.mouse.move(point.x, point.y);
 	await page.evaluate(() => window.__stageVisualTest!.settle(120));
-	const preview = await orientation(page);
-	expect(difference(before, preview)).toBeGreaterThan(0.001);
-	expect(difference(before, preview)).toBeLessThan(0.06);
-	// Opening the panel can finish an asynchronous quality/resize pass after the hover motion.
-	// Require a full quiet second: a 400ms gap can precede the final submitted frame.
-	await expect(help(page)).toBeVisible();
+	expect(difference(before, await orientation(page))).toBeLessThan(0.00001);
+	await expect(help(page)).not.toBeVisible();
 	await expect.poll(async () => {
 		const passes = await page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().stageModelRenderPasses);
 		await page.waitForTimeout(1000);
@@ -119,17 +113,23 @@ test('preview settles, transfers its visible pose to dragging and stops after le
 	await page.waitForTimeout(350);
 	expect(await page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().stageModelRenderPasses)).toBe(idle);
 	await page.mouse.down();
-	expect(difference(preview, await orientation(page))).toBeLessThan(0.001);
+	expect(difference(before, await orientation(page))).toBeLessThan(0.001);
 	await page.mouse.move(point.x + 70, point.y + 25, { steps: 12 }); await page.mouse.up();
 	await expect(help(page)).not.toBeVisible();
-	await page.evaluate(() => window.__stageVisualTest!.settle(120));
+	// Isolate pointer movement from the tail of OrbitControls' drag damping.
+	// The stage advances at most 120 frames per call.
+	await page.evaluate(async () => {
+		await window.__stageVisualTest!.settle(120);
+		await window.__stageVisualTest!.settle(80);
+	});
 	const learned = await orientation(page);
 	await page.mouse.move(1, 1); await page.mouse.move(point.x, point.y);
 	await page.evaluate(() => window.__stageVisualTest!.settle(120));
-	expect(difference(learned, await orientation(page))).toBeLessThan(0.001);
+	expect(difference(before, learned)).toBeGreaterThan(0.001);
+	expect(difference(learned, await orientation(page))).toBeLessThan(0.00001);
 	await page.goto('/demo/elements/torus-knot?stage-test=1');
 	await expect(button(page)).toBeVisible();
-	expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('spatial-elements:interaction-guidance:v1')!).interacted)).toBe(true);
+	expect(await page.evaluate(() => sessionStorage.getItem('spatial-elements:interaction-guidance:v1'))).toBeNull();
 	expect(errors).toEqual([]);
 });
 
@@ -231,10 +231,10 @@ test('help surfaces match their DOM in each zoom frame and stay clear of the scr
 
 test.describe('touch help', () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 430, height: 900 } });
-	test('a small hint precedes interaction, the card stays in the viewport, and the first drag works', async ({ page }, info) => {
+	test('help stays manual, the card stays in the viewport, and the first drag works', async ({ page }, info) => {
 		await page.addInitScript(() => Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Android', mobile: true } }));
 		const point = await open(page);
-		await expect(page.locator('[data-spatial-element-touch-hint]')).toBeVisible();
+		await expect(page.locator('[data-spatial-element-touch-hint]')).toHaveCount(0);
 		await expect(help(page)).not.toBeVisible();
 		await button(page).tap();
 		await expect(button(page)).not.toHaveAttribute('data-mouse-hover');

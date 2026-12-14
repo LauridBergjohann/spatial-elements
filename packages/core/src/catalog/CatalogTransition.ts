@@ -214,17 +214,22 @@ function intersectsViewport(element: HTMLElement) {
 	);
 }
 
-/** A partial endpoint needs an explicit clip representation; otherwise use semantic navigation. */
-function fullyPresented(element: HTMLElement) {
+// The viewport already clips both the fixed actors and the GPU projection.
+// A card can cross the fold (including after scroll restoration) without
+// losing its geometry. Crops by an inner scroll container still need a mask.
+function presented(element: HTMLElement, allowFold = false) {
 	const rect = element.getBoundingClientRect();
 	if (
 		!hasSize(rect) ||
 		rect.left < 0 ||
-		rect.top < 0 ||
 		rect.right > innerWidth ||
-		rect.bottom > innerHeight
+		(allowFold ? rect.bottom <= 0 || rect.top >= innerHeight : rect.top < 0 || rect.bottom > innerHeight)
 	)
 		return false;
+	// The stage's virtual viewport is itself an overflow:clip ancestor.
+	// Compare only the part the browser can display against each mask.
+	const top = Math.max(0, rect.top);
+	const bottom = Math.min(innerHeight, rect.bottom);
 	for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
 		const style = getComputedStyle(ancestor);
 		const clip = ancestor.getBoundingClientRect();
@@ -235,7 +240,7 @@ function fullyPresented(element: HTMLElement) {
 			return false;
 		if (
 			/(hidden|clip|scroll|auto)/.test(style.overflowY) &&
-			(rect.top < clip.top - 1 || rect.bottom > clip.bottom + 1)
+			(top < clip.top - 1 || bottom > clip.bottom + 1)
 		)
 			return false;
 	}
@@ -582,7 +587,7 @@ export class CatalogTransition {
 					sectionId,
 					order: Number(element.dataset.catalogOrder ?? 0),
 					eligible:
-						address.slot === 'catalog.card' ? fullyPresented(element) : intersectsViewport(element),
+						address.slot === 'catalog.card' ? presented(element) : intersectsViewport(element),
 					prepared: !requireSubmitted || element.hasAttribute('data-catalog-model-ready'),
 					selected: address.slot === 'carousel.front',
 					focused: element.contains(document.activeElement)
@@ -841,7 +846,7 @@ export class CatalogTransition {
 				// already clipped summary pieces just to retain their semantic roles.
 				return (
 					element &&
-					visiblyPresented(element) && fullyPresented(element)
+					visiblyPresented(element) && presented(element)
 				);
 			});
 		recipe.roles = recipe.roles.filter((role) => {
@@ -863,7 +868,7 @@ export class CatalogTransition {
 			? card.querySelector<HTMLElement>('.spatial-element-target') : null;
 		if (!reverse && !hero && !(composition === 'carousel'
 			? visiblyPresented(card) || (carouselTarget && visiblyPresented(carouselTarget))
-			: fullyPresented(card))) {
+			: presented(card, true))) {
 			this.hooks.diagnose?.('source-visibility'); return;
 		}
 
@@ -1316,7 +1321,7 @@ export class CatalogTransition {
 					!card ||
 					!(capture.recipe.targetShared.startsWith('carousel.')
 						? intersectsViewport(card)
-						: fullyPresented(card))
+						: presented(card, true))
 				) {
 					this.hooks.diagnose?.('return-target-visibility');
 					this.cancel();

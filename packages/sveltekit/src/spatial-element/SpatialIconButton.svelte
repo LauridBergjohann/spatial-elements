@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
 	import type { Snippet } from 'svelte';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
@@ -35,7 +36,7 @@
 		transitionGroup="enter"
 	>
 		<!-- Keep visibility on the button: Panel's content style also holds renderer positioning. -->
-		<button bind:this={element} use:mouseHover type="button" {onclick} aria-label={label} title={label}
+		<button bind:this={element} use:mouseHover type="button" {onclick} aria-label={label} use:tooltip={label}
 			disabled={!enabled}
 			style:visibility={enabled ? 'visible' : 'hidden'}
 			aria-pressed={pressed} aria-busy={busy || undefined} aria-expanded={expanded} aria-controls={controls} aria-haspopup={controls ? 'dialog' : undefined}

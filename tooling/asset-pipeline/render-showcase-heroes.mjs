@@ -32,7 +32,9 @@ try {
 			const frame = await page.screenshot({
 				clip: { x: 0, y: 0, width, height: Math.floor(height) }
 			});
-			const file = segment + (portrait ? '-portrait' : '') + '.webp';
+			const file = segment === 'playground'
+				? '../../playground/hero/' + (portrait ? 'portrait' : 'desktop') + '.webp'
+				: segment + (portrait ? '-portrait' : '') + '.webp';
 			await sharp(frame)
 				.webp({ quality: 90 })
 				.toFile(fileURLToPath(new URL(file, output)));

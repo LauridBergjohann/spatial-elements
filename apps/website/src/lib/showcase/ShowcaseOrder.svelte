@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import type { ShowcaseProduct } from './products';
 	import type { ShowcaseOrders } from './showcaseOrders.svelte';
 	let {
@@ -24,7 +25,7 @@
 	<label data-spatial-element-header-field="quantity">
 		<span class:visually-hidden={compact}>Quantity</span>
 		<input
-			title={compact ? 'Quantity' : undefined}
+			use:tooltip={compact ? 'Quantity' : undefined}
 			type="number"
 			min="1"
 			max="99"
@@ -34,7 +35,7 @@
 	</label>
 	<div class="demo-price" data-spatial-element-header-field="price">
 		<span class:visually-hidden={compact}>Example total</span><output
-			title={compact ? 'Example total' : undefined}
+			use:tooltip={compact ? 'Example total' : undefined}
 			aria-live="polite"
 		>
 			{total}

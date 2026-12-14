@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest';
 import { Vector3 } from 'three/webgpu';
-import { splitAmount, environmentVisibility } from './environmentVisibility.js';
+import { splitAmount, environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import type { DetailSectionFrame } from '../spatial-element/spatialSplitSection.js';
 import type { SpatialEnvironmentOptions } from '../spatial-element/spatialHero.js';
 const at = (y: number, options: SpatialEnvironmentOptions = {}, split = 0) =>
@@ -18,6 +18,35 @@ it('fades using signed distance to the authored slab and the final look directio
 	expect(at(1.5).support).toBe(1);
 	expect(at(0, { surfaceVisibility: 'always' }).support).toBe(1);
 	expect(at(2, { surfaceVisibility: 'hidden' }).support).toBe(0);
+});
+it('retains the room below a support when the soft backdrop is enabled', () => {
+	expect(at(0, { softBackgroundBelow: true })).toMatchObject({ support: 0, background: 1 });
+	expect(at(2, { softBackgroundBelow: true })).toMatchObject({ support: 1, background: 1 });
+});
+it('softens progressively below the horizon without changing the room opacity at the tabletop', () => {
+	const soft = (y: number) => underViewSoftness(new Vector3(0, y, 1), new Vector3());
+	expect(soft(0.2)).toBe(0);
+	expect(soft(0)).toBeLessThan(0.04);
+	expect(soft(-0.2)).toBeGreaterThan(soft(0));
+	expect(soft(-0.2)).toBeLessThan(0.5);
+	expect(soft(-1)).toBe(1);
+	const view = (y: number) => at(y, { softBackgroundBelow: true });
+	expect(view(1.22).support).toBe(1);
+	expect(view(1.1).support).toBeGreaterThan(0);
+	expect(view(1.1).support).toBeLessThan(1);
+	for (const y of [1.22, 1.1, 1, 0.75]) expect(view(y).background).toBe(1);
+});
+it('retains the architecture throughout floor withdrawal until the story isolates the product', () => {
+	for (const y of [0.2, 0.05, 0, -0.5]) {
+		const view = (split: number) => environmentVisibility(
+			{ surface: { size: [20, 20], kind: 'floor' }, depthOfField: { near: 3, far: 8, radius: 0.01 } },
+			{ softBackgroundBelow: true, splitSections: 'isolate' },
+			new Vector3(0, y, 1), new Vector3(0, 0.1, 0), split
+		);
+		expect(view(0).background).toBe(1);
+		expect(view(0.5).background).toBe(0.5);
+		expect(view(1)).toMatchObject({ support: 0, background: 0 });
+	}
 });
 it('can fade the room in lockstep with the surface without changing the default or the studio', () => {
 	const follow = { fadeBackgroundWithSurface: true };
