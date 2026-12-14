@@ -483,16 +483,16 @@
 		inset: 0;
 		opacity: calc(1 - var(--hero-progress));
 		background-image: linear-gradient(
-			color-mix(in srgb, var(--hero-shade) 80%, transparent),
-			color-mix(in srgb, var(--hero-shade) 74%, transparent) 28%,
-			transparent 58%
+			color-mix(in srgb, var(--hero-shade) 60%, transparent),
+			color-mix(in srgb, var(--hero-shade) 50%, transparent) 22%,
+			transparent 48%
 		);
 	}
 	.withTrail .shade::before {
 		background-image: linear-gradient(
-			color-mix(in srgb, var(--hero-shade) 80%, transparent),
-			color-mix(in srgb, var(--hero-shade) 65%, transparent) 20%,
-			transparent 42%
+			color-mix(in srgb, var(--hero-shade) 60%, transparent),
+			color-mix(in srgb, var(--hero-shade) 46%, transparent) 16%,
+			transparent 36%
 		);
 	}
 	.withTrail .copy {
