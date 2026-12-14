@@ -243,6 +243,7 @@ describe('catalog preview lifetime', () => {
 			'ResizeObserver',
 			class {
 				observe() {}
+				unobserve() {}
 				disconnect() {}
 			}
 		);

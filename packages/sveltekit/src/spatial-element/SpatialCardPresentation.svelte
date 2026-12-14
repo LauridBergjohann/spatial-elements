@@ -125,6 +125,13 @@
 			mediaFrame.dataset.catalogOccurrence = key;
 			mediaFrame.dataset.catalogSlot = 'catalog.card';
 			cleanups.push(mouseHover(parts.root).destroy);
+			const mediaLink = parts.root.querySelector<HTMLAnchorElement>('.media-link');
+			if (mediaLink) {
+				mediaLink.dataset.catalogFocusKey = 'catalog-media:' + JSON.stringify([themeId, current.id, key]);
+				cleanups.push(catalogViewLink(mediaLink, {
+					spatialElementId: current.id, targetPresentation: current.targetPresentation
+				}).destroy);
+			}
 			const link = parts.root.querySelector<HTMLAnchorElement>('.primary-link, .copy-link');
 			if (link) {
 				// preserve-3d creates containing blocks. Size the stretched hit area from

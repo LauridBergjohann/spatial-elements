@@ -214,6 +214,7 @@ export interface SpatialHeroRegistration {
 		/** Positive shifts move the product composition up, leaving space for copy. */
 		shift?: number;
 		portraitMix?: number;
+		previewWeight?: number;
 		flight?: boolean;
 		progress: number;
 		reducedMotion: boolean;

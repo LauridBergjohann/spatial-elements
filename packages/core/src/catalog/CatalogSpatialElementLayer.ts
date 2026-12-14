@@ -1727,9 +1727,6 @@ export class CatalogSpatialElementLayer {
 		actor.model.removeFromParent();
 		if (actor.slot) this.layoutObserver.unobserve(actor.slot);
 		actor.card?.removeAttribute('data-catalog-model-ready');
-		actor.card?.style.removeProperty('--catalog-rotate-x');
-		actor.card?.style.removeProperty('--catalog-rotate-y');
-		actor.card?.style.removeProperty('--catalog-lift');
 		for (const material of actor.overrides) material.dispose();
 		actor.instance.dispose();
 		if (this.actors.get(actor.key) === actor) this.actors.delete(actor.key);

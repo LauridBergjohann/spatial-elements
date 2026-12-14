@@ -714,6 +714,7 @@
 		await tick();
 		if (destroyed || generation !== navigationGeneration) return;
 		recordNavigationPage(new URL(location.href));
+		if (!heroRegistration) experience?.cancelScenePreview();
 		// Preserve the real Svelte instance before page binding measures the new
 		// summary. This also applies when GPU motion is disabled or declined.
 		const transferredSlot = summaryTransfer?.adopt(); summaryTransfer = undefined;

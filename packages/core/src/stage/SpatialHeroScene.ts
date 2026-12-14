@@ -36,8 +36,15 @@ import { applyModelMaterialOverrides, getMeshMaterials, isMesh } from './stageSc
 import type { StageInteractionTheme } from './stageTypes.js';
 import { withRendererState } from './rendererState.js';
 
-interface ModelPose { position: THREE.Vector3; rotation: THREE.Quaternion; scale: THREE.Vector3 }
-interface PlacedModel { root: ModelPose; contact?: ModelPose }
+interface ModelPose {
+	position: THREE.Vector3;
+	rotation: THREE.Quaternion;
+	scale: THREE.Vector3;
+}
+interface PlacedModel {
+	root: ModelPose;
+	contact?: ModelPose;
+}
 interface HeroModel {
 	poses?: [PlacedModel, PlacedModel?];
 	root: THREE.Group;
@@ -100,7 +107,10 @@ export class SpatialHeroScene {
 	private shadowPortrait?: number;
 	private entrance?: { flight: SceneEntrance; destination: SpatialHeroRegistration };
 	private frozen = false;
-	get presented() { return this.ready && this.renderPasses > 0 && !this.dead; }
+	private activated?: number;
+	get presented() {
+		return this.ready && this.renderPasses > 0 && !this.dead;
+	}
 
 	freezePreview() {
 		this.frozen = true;
@@ -122,34 +132,52 @@ export class SpatialHeroScene {
 		let inside = false;
 		const aim = () => {
 			if (this.frozen || registration.frame().reducedMotion) return;
-			this.aim.copy(sensor).add(pointer).clampScalar(-1.6,1.6);
+			this.aim.copy(sensor).add(pointer).clampScalar(-1.6, 1.6);
 			if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
 		};
 		const leave = () => {
-			clearTimeout(timer); timer = undefined; inside = false;
-			pointer.set(0,0); aim();
+			clearTimeout(timer);
+			timer = undefined;
+			inside = false;
+			pointer.set(0, 0);
+			aim();
 		};
 		const move = (event: PointerEvent) => {
-			if (event.pointerType !== 'mouse' || event.buttons || registration.frame().reducedMotion) return leave();
+			if (event.pointerType !== 'mouse' || event.buttons || registration.frame().reducedMotion)
+				return leave();
 			const rect = registration.canvas.getBoundingClientRect();
-			const x = (event.clientX - rect.left)*2 / rect.width - 1;
-			const y = 1 - (event.clientY - rect.top)*2 / rect.height;
-			if (Math.abs(x)>1 || Math.abs(y)>1 || (event.target as Element).closest('.copy-link, .ps-actions, [data-ps-card-part="copy"]:not(:has(.primary-link))')) return leave();
-			pointer.set(x,y).multiplyScalar(1.4);
+			const x = ((event.clientX - rect.left) * 2) / rect.width - 1;
+			const y = 1 - ((event.clientY - rect.top) * 2) / rect.height;
+			if (
+				Math.abs(x) > 1 ||
+				Math.abs(y) > 1 ||
+				(event.target as Element).closest(
+					'.copy-link, .ps-actions, [data-ps-card-part="copy"]:not(:has(.primary-link))'
+				)
+			)
+				return leave();
+			pointer.set(x, y).multiplyScalar(1.4);
 			if (inside) aim();
-			else if (!timer) timer = setTimeout(() => { inside = true; aim(); },140);
+			else if (!timer)
+				timer = setTimeout(() => {
+					inside = true;
+					aim();
+				}, 140);
 		};
-		area.addEventListener('pointermove',move);
-		area.addEventListener('pointerleave',leave);
-		area.addEventListener('pointercancel',leave);
+		area.addEventListener('pointermove', move);
+		area.addEventListener('pointerleave', leave);
+		area.addEventListener('pointercancel', leave);
 		this.inputReleases.push(() => {
 			clearTimeout(timer);
-			area.removeEventListener('pointermove',move);
-			area.removeEventListener('pointerleave',leave);
-			area.removeEventListener('pointercancel',leave);
+			area.removeEventListener('pointermove', move);
+			area.removeEventListener('pointerleave', leave);
+			area.removeEventListener('pointercancel', leave);
 		});
 		if (this.sensor) {
-			const update = () => { sensor.set(...heroSensorTarget(getListDeviceYaw(),getListDevicePitch())); aim(); };
+			const update = () => {
+				sensor.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch()));
+				aim();
+			};
 			this.inputReleases.push(subscribeListDeviceYaw(update));
 			update();
 		}
@@ -245,6 +273,13 @@ export class SpatialHeroScene {
 		this.target = new THREE.CanvasTarget(registration.canvas);
 		if (registration.preview) return this.bindPreview(registration);
 		const canvas = registration.canvas;
+		const activate = (event: Event) => {
+			const link = (event.target as Element).closest<HTMLElement>('[data-hero-link]');
+			if (link) this.activated = Number(link.dataset.heroLink);
+		};
+		const parent = canvas.parentElement;
+		parent?.addEventListener('click', activate, true);
+		this.inputReleases.push(() => parent?.removeEventListener('click', activate, true));
 		canvas.addEventListener('pointermove', this.move);
 		canvas.addEventListener('pointerleave', this.leave);
 		canvas.addEventListener('pointerdown', this.down);
@@ -391,14 +426,22 @@ export class SpatialHeroScene {
 	}
 	getEndpoint(id: string) {
 		if (!this.ready || this.dead || this.registration.frame().progress >= 0.4) return;
-		const items = this.registration.read().elements;
-		return this.models.find((model) => items[model.index].element.id === id);
+		return this.matchingModel(id);
+	}
+
+	private matchingModel(id: string) {
+		const items = this.configuration.elements;
+		const matches = (model: HeroModel) => items[model.index].element.id === id;
+		return (
+			this.models.find((model) => model.index === this.activated && matches(model)) ??
+			this.models.find(matches)
+		);
 	}
 
 	private lastBottom = 0;
 	flightSource(id: string): FlightSource | undefined {
 		const { environment, elements } = this.configuration;
-		const model = this.models.find((m) => elements[m.index].element.id === id);
+		const model = this.matchingModel(id);
 		if (!model || this.dead || !this.ready || this.binding?.frame().reducedMotion) return;
 		const item = elements[model.index];
 		const element = item.element;
@@ -413,7 +456,8 @@ export class SpatialHeroScene {
 			id,
 			element.model ?? {},
 			bounds,
-			() => this.invalidate(), this.isDark
+			() => this.invalidate(),
+			this.isDark
 		);
 		if (this.binding)
 			this.lastBottom =
@@ -554,7 +598,7 @@ export class SpatialHeroScene {
 		if (this.dead || !this.ready || !this.binding) return;
 		const flightFrame = this.entrance?.flight.sample();
 		if (this.entrance && !flightFrame) {
-			const {flight,destination} = this.entrance;
+			const { flight, destination } = this.entrance;
 			this.entrance = undefined;
 			this.unbind();
 			flight.close();
@@ -563,11 +607,13 @@ export class SpatialHeroScene {
 			this.size = '';
 			this.dirty = true;
 			for (const model of this.models)
-				model.anchor = destination.canvas.parentElement?.querySelector<HTMLAnchorElement>(
-					`[data-hero-link="${model.index}"]`
-				) ?? undefined;
+				model.anchor =
+					destination.canvas.parentElement?.querySelector<HTMLAnchorElement>(
+						`[data-hero-link="${model.index}"]`
+					) ?? undefined;
 		} else if (flightFrame) this.invalidate();
-		const frame = flightFrame ?? this.registration.frame(), config = this.registration.read();
+		const frame = flightFrame ?? this.registration.frame(),
+			config = this.registration.read();
 		// Keep the input pose independent of the scroll camera. The weight is
 		// reversible, so crossing the interaction threshold cannot reset the pose.
 		const weight = frame.reducedMotion
@@ -588,6 +634,7 @@ export class SpatialHeroScene {
 		}
 		const { width, height } = frame;
 		if (!width || !height) return;
+		const previewWeight = frame.previewWeight ?? Number(!!this.registration.preview);
 		const portraitMix = frame.portraitMix ?? Number(width / height < 1);
 		const portrait = portraitMix === 1;
 		const cameraProgress =
@@ -595,21 +642,32 @@ export class SpatialHeroScene {
 		const offsetX = this.motion.x * weight,
 			offsetY = this.motion.y * weight;
 		const dark = this.isDark();
-		const key = `${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
+		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
 		if (!changed && !this.pendingPointer) return;
 		this.lastFrame = key;
 		this.dirty = false;
-		const a = config.camera, b = config.portraitCamera ?? a;
-		const lerp = (x: number,y: number) => THREE.MathUtils.lerp(x,y,portraitMix);
-		const vector = (key: 'position'|'target'): [number,number,number] =>
-			[lerp(a[key][0],b[key][0]),lerp(a[key][1],b[key][1]),lerp(a[key][2],b[key][2])];
-		const pose = portrait ? b : !portraitMix ? a : {
-			position: vector('position'), target: vector('target'), fov: lerp(a.fov ?? 36,b.fov ?? 36),
-			parallax: lerp(a.parallax ?? 1,b.parallax ?? 1), minAspect: lerp(a.minAspect ?? 0,b.minAspect ?? 0)
-		};
+		const a = config.camera,
+			b = config.portraitCamera ?? a;
+		const lerp = (x: number, y: number) => THREE.MathUtils.lerp(x, y, portraitMix);
+		const vector = (key: 'position' | 'target'): [number, number, number] => [
+			lerp(a[key][0], b[key][0]),
+			lerp(a[key][1], b[key][1]),
+			lerp(a[key][2], b[key][2])
+		];
+		const pose = portrait
+			? b
+			: !portraitMix
+				? a
+				: {
+						position: vector('position'),
+						target: vector('target'),
+						fov: lerp(a.fov ?? 36, b.fov ?? 36),
+						parallax: lerp(a.parallax ?? 1, b.parallax ?? 1),
+						minAspect: lerp(a.minAspect ?? 0, b.minAspect ?? 0)
+					};
 		const end = !frame.reducedMotion && !portrait ? (config.compactCamera ?? pose) : pose;
 		this.camera.position
 			.fromArray(pose.position)
@@ -635,39 +693,52 @@ export class SpatialHeroScene {
 		const gain = pose.parallax ?? 1;
 		this.camera.rotateY(offsetX * gain * 0.026);
 		this.camera.rotateX(-offsetY * gain * 0.014);
-		this.camera.position.set(0, 0, distance).applyQuaternion(this.camera.quaternion).add(look);
-		if (frame.shift) this.camera.setViewOffset(width,height,0,height*frame.shift,width,height);
+		// Approach the authored hero pose even when card and target aspects match.
+		const travel =
+			config.environment.groundProjection || config.environment.panoramaProjection ? 0.012 : 0.045;
+		this.camera.position
+			.set(0, 0, distance * (1 + previewWeight * travel * gain))
+			.applyQuaternion(this.camera.quaternion)
+			.add(look);
+		if (frame.shift)
+			this.camera.setViewOffset(width, height, 0, height * frame.shift, width, height);
 		else if (this.camera.view?.enabled) this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		this.camera.updateMatrixWorld();
 		if (this.shadowPortrait !== portraitMix) {
 			this.shadowPortrait = portraitMix;
 			for (const model of this.models) {
-				const {root, index, contact} = model;
+				const { root, index, contact } = model;
 				const placement = config.elements[index];
 				const placed = (vertical: boolean) => {
 					const p = vertical ? { ...placement, ...placement.portrait } : placement;
-					applyPose(root,p);
+					applyPose(root, p);
 					if (placement.restOnSurface)
-						root.position.y += (p.position?.[1] ?? 0) - new THREE.Box3().setFromObject(root,true).min.y;
-					if (contact) placeContact(contact, placement,p);
+						root.position.y +=
+							(p.position?.[1] ?? 0) - new THREE.Box3().setFromObject(root, true).min.y;
+					if (contact) placeContact(contact, placement, p);
 					const snapshot = (node: THREE.Object3D) => ({
-						position: node.position.clone(), rotation: node.quaternion.clone(), scale: node.scale.clone()
+						position: node.position.clone(),
+						rotation: node.quaternion.clone(),
+						scale: node.scale.clone()
 					});
-					return {root: snapshot(root), contact: contact && snapshot(contact)};
+					return { root: snapshot(root), contact: contact && snapshot(contact) };
 				};
-				const poses = model.poses ??= [placed(false), placement.portrait ? placed(true) : undefined];
+				const poses = (model.poses ??= [
+					placed(false),
+					placement.portrait ? placed(true) : undefined
+				]);
 				const blend = (node: THREE.Object3D, from: ModelPose, to = from) => {
-					node.position.lerpVectors(from.position,to.position,portraitMix);
-					node.scale.lerpVectors(from.scale,to.scale,portraitMix);
-					node.quaternion.slerpQuaternions(from.rotation,to.rotation,portraitMix);
+					node.position.lerpVectors(from.position, to.position, portraitMix);
+					node.scale.lerpVectors(from.scale, to.scale, portraitMix);
+					node.quaternion.slerpQuaternions(from.rotation, to.rotation, portraitMix);
 				};
-				blend(root,poses[0].root,poses[1]?.root);
-				if (contact && poses[0].contact) blend(contact,poses[0].contact,poses[1]?.contact);
+				blend(root, poses[0].root, poses[1]?.root);
+				if (contact && poses[0].contact) blend(contact, poses[0].contact, poses[1]?.contact);
 			}
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
-		this.world?.value.mount(this.scene,dark);
+		this.world?.value.mount(this.scene, dark);
 		this.scene.updateMatrixWorld(true);
 		const view = new THREE.Matrix4().multiplyMatrices(
 			this.camera.projectionMatrix,
@@ -703,12 +774,13 @@ export class SpatialHeroScene {
 				// Quantize only backing storage. The lens always follows the true CSS aspect.
 				const preview = !!this.registration.preview && !frame.flight;
 				const ratio = Math.min(1, Math.sqrt((preview ? 245760 : 2073600) / (width * height)));
-				const step = frame.flight ? 128 : preview ? 16 : 1;
-				const pixels = (v: number) => Math.max(step, Math.round(v*ratio/step)*step);
-				const w = pixels(width), h = pixels(height);
+				const step = frame.flight ? 160 : preview ? 16 : 1;
+				const pixels = (v: number) => Math.max(step, Math.round((v * ratio) / step) * step);
+				const w = this.registration.preview ? pixels(width) : width;
+				const h = this.registration.preview ? pixels(height) : height;
 				const size = w + '/' + h;
 				if (size !== this.size) {
-					renderer.setPixelRatio(1);
+					renderer.setPixelRatio(this.registration.preview ? 1 : ratio);
 					renderer.setSize(w, h, false);
 					this.size = size;
 				}
@@ -815,8 +887,9 @@ export class SpatialHeroScene {
 			object = object.parent ?? undefined;
 		}
 		// A directly visible product wins over a different product's empty space.
-		return candidates.sort((a, b) => a.projected.min.z - b.projected.min.z)
-			.find(model => insideHeroHull(model.root, this.camera, point))?.index;
+		return candidates
+			.sort((a, b) => a.projected.min.z - b.projected.min.z)
+			.find((model) => insideHeroHull(model.root, this.camera, point))?.index;
 	}
 	private move = (event: PointerEvent) => {
 		if (
@@ -827,7 +900,8 @@ export class SpatialHeroScene {
 		const frame = this.registration.frame();
 		if (this.held || event.pointerType === 'touch' || frame.progress >= 0.4) return;
 		this.pendingPointer = this.point(event);
-		if (!frame.reducedMotion) this.aim.copy(this.pendingPointer).clampScalar(-1, 1).multiplyScalar(2.1);
+		if (!frame.reducedMotion)
+			this.aim.copy(this.pendingPointer).clampScalar(-1, 1).multiplyScalar(2.1);
 		this.invalidate();
 	};
 	private hover(index?: number) {
