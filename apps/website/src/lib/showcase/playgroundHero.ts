@@ -8,7 +8,7 @@ export const playgroundScene: SpatialScene = {
 	eyebrow: 'BRICK BUILDS · PLAY · DISCOVERY',
 	description: 'Take original brick models apart and put them together, one step at a time.',
 	href: '/showcase/playground/',
-	fallbackImage: '/assets/playground/hero/desktop.webp',
+	fallbackImage: '/assets/showcase/previews/playground.webp',
 	portraitFallbackImage: '/assets/playground/hero/portrait.webp',
 	environment: playgroundEnvironment,
 	camera: { position: [0, 0.24, 0.64], target: [0, 0.085, 0], fov: 36 },
@@ -21,4 +21,7 @@ export const playgroundScene: SpatialScene = {
 		...placements[element.id]
 	}))
 };
-export const playgroundHero = spatialHeroFrom(playgroundScene);
+export const playgroundHero = {
+	...spatialHeroFrom(playgroundScene),
+	fallbackImage: '/assets/playground/hero/desktop.webp'
+};

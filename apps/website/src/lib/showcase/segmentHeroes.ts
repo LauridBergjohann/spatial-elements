@@ -19,7 +19,7 @@ function metadata(name: Segment) {
 		eyebrow,
 		description,
 		href: '/showcase/' + name + '/',
-		fallbackImage: base + name + '.webp',
+		fallbackImage: '/assets/showcase/previews/' + name + '.webp',
 		portraitFallbackImage: base + name + '-portrait.webp'
 	};
 }
@@ -99,6 +99,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
+		fallbackImage: base + segment + '.webp',
 		height: segment === 'industrial' || segment === 'workbench' ? selection : undefined
 	};
 }

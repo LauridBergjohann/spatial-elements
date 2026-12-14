@@ -9,6 +9,15 @@ async function open(page: Page, url = '/showcase/') {
 	});
 	await expect(page.locator(preview('consumer')).first()).toBeVisible({ timeout: 60000 });
 }
+async function checkPoster(page: Page, selector: string) {
+	const poster = page.locator(selector + ' img');
+	await expect(poster).toBeVisible();
+	await expect
+		.poll(() =>
+			poster.evaluate((node: HTMLImageElement) => [node.naturalWidth, node.naturalHeight])
+		)
+		.toEqual([576, 384]);
+}
 async function track(page: Page) {
 	await page.evaluate(() => {
 		const observer = new MutationObserver((records) => {
@@ -36,6 +45,7 @@ test('mixed cards keep native independent links and accessible copy without a GP
 	await expect(page.locator('#dark-text [data-text-tone="dark"]')).toHaveCount(3);
 	await expect(page.locator('#overlay a a')).toHaveCount(0);
 	await expect(page.locator('[data-scene-preview] canvas')).toHaveCount(0);
+	await checkPoster(page, '#below [data-scene-preview=consumer]');
 	await page.addStyleTag({ content: 'html {font-size: 150% !important;}' });
 	const card = page.locator('#overlay .ps-card').first();
 	await expect(card.locator('[data-ps-card-part="copy"]')).toHaveAttribute('tabindex', '0');
@@ -238,7 +248,7 @@ if (process.env.SPATIAL_GPU) {
 		await page.route('**/*m750*.glb*', (route) => route.abort());
 		await page.goto('/showcase/?stage-test=1');
 		await expect(page.locator(preview('industrial'))).toBeVisible({ timeout: 60000 });
-		await expect(page.locator('[data-scene-preview=consumer] img')).toBeVisible();
+		await checkPoster(page, '[data-scene-preview=consumer]');
 		await expect(page.locator(preview('consumer'))).toHaveCount(0);
 		await page.unrouteAll({ behavior: 'wait' });
 		await page.locator('#areas .primary-link').first().click();

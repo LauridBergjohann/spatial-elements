@@ -57,6 +57,12 @@ context with the stage test controller, samples five live views on /showcase/, t
 to Consumer and back three times. It requires Chrome with WebGPU. The default origin
 is http://127.0.0.1:4175. Use SPATIAL_PREVIEW_ORIGIN to point at another local preview.
 
+To reproduce the five 3:2 loading and non-WebGPU posters, run
+`node tooling/asset-pipeline/render-scene-previews.mjs` against the local preview, then
+rebuild the website. It captures the actual settled stage cameras at 576×384. The scene
+defines this default fallback. The full hero overrides it with the original wide image
+and retains the separate portrait image.
+
 The browser cases in `tests/apps/showcase-scenes.app.ts` cover mixed cards and the carousel,
 both caption placements, font scaling and independent actions, native fallback navigation,
 keyboard activation, focus and History, interruption, a resize during the Workbench flight,
@@ -77,32 +83,32 @@ Physical handset performance, sensor jitter and permission prompts need real-dev
 Headless Chrome 158.0.8127.108 on Windows, Intel gen-11 WebGPU, 1440×900, DPR 1,
 built website over loopback. The stage controller was enabled only for the live measurements.
 The five 448×304 preview buffers held Consumer, Workbench, Industrial, Exclusive and Playground.
-The cold page reported 25,423,624 transferred resource bytes, up from 3,875,123 for the static
-overview. This is a material cost of loading the authored environments and detailed models.
+With the new 3:2 posters, the cold page reported 24,996,275 transferred resource bytes,
+down from 25,423,624 with wide hero posters and up from 3,875,123 for the static overview. This is a material cost of loading the authored environments and detailed models.
 Resource Timing totals include other page assets and depend on caching and viewport visibility.
 
 Each view rendered once before sampling. The next 1.5 seconds added zero preview passes,
 with no pending stage frame at either sample. Hover added 54 passes to Consumer alone,
-then 26 on its return to neutral. A simulated tilt sequence of 36 events updated all five
-views 21 times each. These counters count scene submissions. A changed Industrial camera
+then 24 on its return to neutral. A simulated tilt sequence of 36 events updated all five
+views 24 times each. These counters count scene submissions. A changed Industrial camera
 also captures the distant room and runs two blur passes, using 20% scale capped at 384 pixels
 on the long edge before padding.
 
 | Activity | Samples | Click to first observed flight (ms) | Observed span (ms) | Median / p95 / max interval (ms) |
 | --- | ---: | ---: | ---: | ---: |
-| Hover and settle | 80 | — | 1306 | 17 / 20 / 24 |
-| Simulated tilt and settle | 76 | — | 1494 | 17 / 32 / 38 |
-| Consumer, first entry | 18 | 214 | 504 | 24 / 129 / 129 |
-| Second entry | 26 | 157 | 432 | 17 / 26 / 33 |
-| Third entry | 25 | 222 | 421 | 17 / 30 / 47 |
+| Hover and settle | 81 | — | 1380 | 17 / 23 / 31 |
+| Simulated tilt and settle | 78 | — | 1671 | 17 / 37 / 46 |
+| Consumer, first entry | 18 | 204 | 498 | 21 / 126 / 126 |
+| Second entry | 25 | 184 | 419 | 17 / 28 / 29 |
+| Third entry | 18 | 245 | 556 | 22 / 144 / 144 |
 
 Intervals use performance.now() in requestAnimationFrame callbacks. They include main-thread
 stalls and do not measure GPU completion or guarantee a frame rate. The flight window covers
 only samples with the retained canvas attached, so it can be shorter than the 440 ms camera
-timeline. A second fresh-context series measured 331 / 124 / 118 ms from click to flight
-and maximum gaps of 94 / 35 / 30 ms. The first entry can still hitch. In the tabled run,
-25 / 22 / 27 ms elapsed up to the navigation callback, 8 / 8 / 14 ms in source capture
-and 182 / 127 / 181 ms after capture until the first observed frame, including route commit
+timeline. Two earlier fresh contexts with wide fallback posters measured 331 / 124 / 118 ms and
+214 / 157 / 222 ms from click to flight. Both first and repeat entries can still hitch.
+In the final run, 20 / 31 / 30 ms elapsed up to the navigation callback, 10 / 13 / 13 ms in
+source capture and 174 / 140 / 201 ms from capture to first observed frame, including route commit
 and destination binding. Components are rounded independently.
 
 | Sample | Previews | DOM canvases | Stage targets | Active model instances / leases | Resource entries / idle entries | Estimated model bytes |
