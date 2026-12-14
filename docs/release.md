@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared shared environment release
+## Prepared environment and interaction release
 
-Both public packages are prepared as `1.0.0-beta.22`. This release adds the hero outline sweep, shared environments on detail pages, live camera transitions and optional depth of field for modelled rooms. The website documents these features under `/docs/sections/hero/` and demonstrates them across the five showcase pages.
+Both public packages are prepared as `1.0.0-beta.23`. This release stabilizes the hall lighting in motion and preserves the room as worktops fade. It also improves touch selection, camera stability, hero navigation and transitions back to the catalog.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 
