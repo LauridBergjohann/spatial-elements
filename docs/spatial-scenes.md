@@ -48,3 +48,70 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   The source expires if a compatible target never registers. Navigation never waits for preview assets.
   History restores scroll, focus and carousel selection normally. Product transitions use the existing
   geometry and shared-environment handoff.
+
+## Browser checks and measurement procedure
+
+Build with `npm run build:website` and start `npm run preview:website`. Run
+`node scripts/profile-scene-previews.mjs` in another terminal. It opens a fresh browser
+context with the stage test controller, samples five live views on /showcase/, then navigates
+to Consumer and back three times. It requires Chrome with WebGPU. The default origin
+is http://127.0.0.1:4175. Use SPATIAL_PREVIEW_ORIGIN to point at another local preview.
+
+The browser cases in `tests/apps/showcase-scenes.app.ts` cover mixed cards and the carousel,
+both caption placements, font scaling and independent actions, native fallback navigation,
+keyboard activation, focus and History, interruption, a resize during the Workbench flight,
+failed assets, simulated tilt, reduced motion and a product round trip in each collection.
+With the preview servers stopped, build all apps with `npm run build:apps`, set
+`SPATIAL_GPU=1` and `SPATIAL_E2E_CHANNEL=chrome` in a WebGPU-capable environment and
+run `npm run test:apps -- showcase-scenes.app.ts showcase-environment.app.ts showcase-segments.app.ts`.
+The fallback test also runs without SPATIAL_GPU.
+
+Local visual checks used the installed Chrome with WebGPU enabled. Desktop captures covered
+both overlay tones, object framing and the mixed carousel. In an emulated 390×844 portrait
+viewport, only two preview outputs were active initially, at 368×240. The Consumer card
+opened into the portrait hero with the same four products. Device orientation was simulated.
+Physical handset performance, sensor jitter and permission prompts need real-device testing.
+
+## Local WebGPU profile
+
+Headless Chrome 158.0.8127.108 on Windows, Intel gen-11 WebGPU, 1440×900, DPR 1,
+built website over loopback. The stage controller was enabled only for the live measurements.
+The five 448×304 preview buffers held Consumer, Workbench, Industrial, Exclusive and Playground.
+The cold page reported 25,423,624 transferred resource bytes, up from 3,875,123 for the static
+overview. This is a material cost of loading the authored environments and detailed models.
+Resource Timing totals include other page assets and depend on caching and viewport visibility.
+
+Each view rendered once before sampling. The next 1.5 seconds added zero preview passes,
+with no pending stage frame at either sample. Hover added 54 passes to Consumer alone,
+then 26 on its return to neutral. A simulated tilt sequence of 36 events updated all five
+views 21 times each. These counters count scene submissions. A changed Industrial camera
+also captures the distant room and runs two blur passes, using 20% scale capped at 384 pixels
+on the long edge before padding.
+
+| Activity | Samples | Click to first observed flight (ms) | Observed span (ms) | Median / p95 / max interval (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Hover and settle | 80 | — | 1306 | 17 / 20 / 24 |
+| Simulated tilt and settle | 76 | — | 1494 | 17 / 32 / 38 |
+| Consumer, first entry | 18 | 214 | 504 | 24 / 129 / 129 |
+| Second entry | 26 | 157 | 432 | 17 / 26 / 33 |
+| Third entry | 25 | 222 | 421 | 17 / 30 / 47 |
+
+Intervals use performance.now() in requestAnimationFrame callbacks. They include main-thread
+stalls and do not measure GPU completion or guarantee a frame rate. The flight window covers
+only samples with the retained canvas attached, so it can be shorter than the 440 ms camera
+timeline. A second fresh-context series measured 331 / 124 / 118 ms from click to flight
+and maximum gaps of 94 / 35 / 30 ms. The first entry can still hitch. In the tabled run,
+25 / 22 / 27 ms elapsed up to the navigation callback, 8 / 8 / 14 ms in source capture
+and 182 / 127 / 181 ms after capture until the first observed frame, including route commit
+and destination binding. Components are rounded independently.
+
+| Sample | Previews | DOM canvases | Stage targets | Active model instances / leases | Resource entries / idle entries | Estimated model bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Settled overview | 5 | 8 | 14 | 22 / 18 | 22 / 0 | 359,655,046 |
+| Consumer on each round | 0 | 4 | 11 | 8 / 5 | 13 / 5 | 213,837,386 |
+| Overview after each return | 5 | 8 | 14 | 22 / 18 | 24 / 2 | 377,163,610 |
+
+Two idle cache entries accounted for the 17,508,564-byte increase on the first return.
+Counts stayed flat across the next two returns. Stage targets are the existing stage inventory,
+with preview outputs counted separately. Asset estimates exclude browser and driver overhead,
+private GPU allocations and some environment targets. Three visits cannot exclude longer-term leaks.
