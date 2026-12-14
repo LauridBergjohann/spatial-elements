@@ -26,6 +26,7 @@ for (const viewport of [
 				timeout: 90_000
 			});
 			await expect(page.locator('h1')).toHaveCount(1);
+			await expect(page.locator('.ps-page-frame > .breadcrumbs')).toBeVisible();
 			await expect(hero).toHaveAttribute('data-overlay-tone', 'auto');
 			await expect(page.locator('h1')).toHaveCSS(
 				'color',
