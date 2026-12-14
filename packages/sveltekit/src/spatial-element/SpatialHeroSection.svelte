@@ -399,6 +399,10 @@
 </section>
 
 <style>
+	.spatial-hero:global([data-scene-entering]) {
+		visibility: hidden;
+	}
+
 	section {
 		grid-column: 1 / -1;
 		min-height: 0;

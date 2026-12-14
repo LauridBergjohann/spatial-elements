@@ -271,6 +271,9 @@
 	let modelSequenceState = $state<{ key?: string; state?: import('@spatial-elements/core').SpatialModelSequenceState }>({});
 	const sequenceOptions = () => activeElement?.modelSequence ? { ...activeElement.modelSequence, key: `${catalog?.brandId}:${activeElement.id}` } : undefined;
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
+		registerScenePreview(registration) {
+			return experience?.registerScenePreview(registration) ?? (() => {});
+		},
 		registerHero(registration) {
 			heroRegistration = registration;
 			return () => { if (heroRegistration === registration) heroRegistration = undefined; };
@@ -575,7 +578,10 @@
 		}
 	}
 
+	let sceneLink: HTMLAnchorElement | undefined;
 	function interruptNavigation() {
+		experience?.cancelScenePreview();
+		sceneLink = undefined;
 		earlyTransition?.cancel('cancelled');
 		interruptedPresentation?.cancel(); interruptedPresentation = undefined;
 		navigationFeedback?.end();
@@ -596,6 +602,8 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		experience?.cancelScenePreview();
+		sceneLink = undefined;
 		if (earlyTransition?.destination !== destination.href) earlyTransition?.cancel('superseded');
 		interruptedPresentation?.cancel(); interruptedPresentation = undefined;
 		summaryTransfer?.cancel(); summaryTransfer = undefined;
@@ -643,6 +651,17 @@
 			// Feedback stays nonblocking; destination/GPU preparation follows commit.
 			if (destroyed || generation !== navigationGeneration) return;
 			summaryTransfer?.cancel();
+			const source = sceneLink;
+			sceneLink = undefined;
+			if (source && source.href === navigation.to?.url.href && navigation.type === 'link' &&
+				experience?.captureScenePreview(source.dataset.sceneSource!)) {
+				reuseCatalogPage = false;
+				transition?.cancel();
+				experience.releasePage();
+				setZoomFocusState(restingZoomFocus);
+				navigationTimings.captured = performance.now();
+				return;
+			}
 			summaryTransfer = navigation.from && navigation.to && presentationHost
 				? prepareCatalogSummaryTransfer({ from: navigation.from.url, to: navigation.to.url,
 					type: navigation.type, endpoints: catalogEndpoints, host: presentationHost }) : undefined;
@@ -971,6 +990,7 @@
 		onEarlyStart={startEarlyNavigation}
 		onStart={(navigation, anchor) => {
 			if (!isEnhanced) return;
+			if (navigation) sceneLink = anchor?.hasAttribute('data-scene-source') ? anchor : undefined;
 			experience?.cancelHeroHighlight();
 			navigationFeedback?.begin();
 			if (navigation?.from && navigation.to) {
