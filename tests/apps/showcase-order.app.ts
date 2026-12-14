@@ -65,8 +65,12 @@ if (process.env.SPATIAL_GPU) for (const width of [320, 390, 600, 760, 840, 1200,
 		}
 		await expect(quantity).toBeVisible();
 		await expect(quantity).toHaveCSS('height', '42px');
-		await expect(quantity).toHaveAttribute('title', 'Quantity');
-		await expect(header.locator('output')).toHaveAttribute('title', 'Example total');
+		await expect(quantity).not.toHaveAttribute('title');
+		await expect(header.locator('output')).not.toHaveAttribute('title');
+		await quantity.hover();
+		await expect(page.getByRole('tooltip')).toHaveText('Quantity');
+		await header.locator('output').hover();
+		await expect(page.getByRole('tooltip')).toHaveText('Example total');
 		await expect(quantity).toHaveValue('3');
 		await expect(header.locator('output')).toHaveText('€387.00');
 		await quantity.fill('4');

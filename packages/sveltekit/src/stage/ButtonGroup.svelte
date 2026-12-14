@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import { onMount, type Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import type { StagePanelShape, StagePanelTheme } from '@spatial-elements/core/stage/panelContext';
@@ -81,7 +82,7 @@
 					class:icon-only={iconOnly}
 					disabled={disabled || item.disabled}
 					aria-label={item.label}
-					title={item.tooltip ?? item.label}
+					use:tooltip={item.tooltip ?? item.label}
 					aria-pressed={item.value === value}
 					style:--selection={`${Math.min(1, Math.max(0, item.selection ?? (item.value === value ? 1 : 0))) * 100}%`}
 					onclick={() => onchange?.(item.value)}
