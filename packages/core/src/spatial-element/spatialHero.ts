@@ -128,6 +128,7 @@ export interface SpatialDetailEnvironment {
 	environmentOptions?: SpatialEnvironmentOptions;
 }
 export interface SpatialHeroElement extends SpatialPlacement {
+	placementId?: string;
 	element: SpatialListItem;
 	href?: string;
 	label?: string;
@@ -141,6 +142,8 @@ export interface SpatialHeroHighlightOptions {
 	label?: string;
 }
 export interface SpatialHeroScene {
+	/** Explicit composition identity. Omit for standalone heroes. */
+	sceneId?: string;
 	/** Opt into a brief silhouette sweep on interactive models. */
 	highlight?: boolean | SpatialHeroHighlightOptions;
 	environment: SpatialEnvironment;

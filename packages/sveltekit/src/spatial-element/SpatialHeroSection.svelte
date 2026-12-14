@@ -39,6 +39,7 @@
 		brand?: Snippet;
 	}
 	let {
+		sceneId,
 		section,
 		title,
 		eyebrow,
@@ -237,7 +238,7 @@
 		}, STAGE_SCROLL_PRIORITY.dock);
 		const release = stage?.registerHero?.({
 			canvas,
-			read: () => ({ environment, elements, camera, portraitCamera, compactCamera, highlight }),
+			read: () => ({ sceneId, environment, elements, camera, portraitCamera, compactCamera, highlight }),
 			onHighlightControls: (value) => {
 				controls = value;
 				// Registration runs inside the stage effect. Scrolling must not rebind the scene.
@@ -322,7 +323,8 @@
 				inert={!ready || returning}
 				hidden={!ready}
 			>
-				{#each elements as placement, index (placement.element.id)}
+				{#each elements as placement, index (placement.placementId ?? index)}
+					{#if placement.href ?? placement.element.href}
 					<a
 						href={placement.href ?? placement.element.href}
 						data-hero-link={index}
@@ -339,6 +341,7 @@
 					>
 						{placement.label ?? placement.element.title}
 					</a>
+					{/if}
 				{/each}
 			</nav>
 		</div>

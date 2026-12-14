@@ -59,3 +59,5 @@ export type { SpatialSectionView, SpatialSectionCallout } from '@spatial-element
 
 export { default as SpatialInspectionSection } from './SpatialInspectionSection.svelte';
 export type { SpatialInspectionDefinition, SpatialInspectionItem, SpatialInspectionTarget, SpatialInspectionContentState } from '@spatial-elements/core/spatial-element/spatialInspection';
+
+export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type SpatialObject, type SpatialScene, type SpatialScenePlacement, type SpatialListing, type SpatialCollectionEntry } from '@spatial-elements/core/spatial-element/spatialContent';
