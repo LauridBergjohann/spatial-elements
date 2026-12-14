@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Scan from '@lucide/svelte/icons/scan';
+	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext, onMount, untrack, type Snippet } from 'svelte';
@@ -101,11 +102,12 @@
 			: 'Back to top'
 	);
 	const contentOpacity = $derived(Math.max(0, 1 - progress * 2.5));
+	const returning = $derived(contentOpacity === 0 && !!scrollHeader);
 	const headingId = $props.id();
 	function activateTitle(event: MouseEvent) {
 		// The heading sits over the full-width control so native selection still works.
 		if (
-			progress >= 0.95 &&
+			returning &&
 			event.target instanceof Element &&
 			event.target.closest('h1') &&
 			!window.getSelection()?.toString()
@@ -296,6 +298,7 @@
 		data-overlay-tone={overlayTone}
 		class:withTrail={showBreadcrumbs}
 		class:compact={progress >= 0.95}
+		class:returning
 		data-catalog-transition-dom="exit"
 		data-progress={progress.toFixed(3)}
 		data-ready={ready}
@@ -316,7 +319,8 @@
 				aria-label="Models in the scene"
 				class="model-links"
 				style:opacity={contentOpacity}
-				inert={contentOpacity === 0}
+				inert={!ready || returning}
+				hidden={!ready}
 			>
 				{#each elements as placement, index (placement.element.id)}
 					<a
@@ -339,8 +343,11 @@
 			</nav>
 		</div>
 		<div class="shade"></div>
-		{#if progress >= 0.95}
-			<button type="button" class="top" aria-label={topLabel} onclick={toTop}></button>
+		{#if returning}
+			<button type="button" class="top" aria-label={topLabel} onclick={toTop}>
+				<ChevronUp size={24} aria-hidden="true" />
+				<ChevronUp size={24} aria-hidden="true" />
+			</button>
 		{/if}
 		<div class="copy">
 			<h1 id={headingId}>{title ?? section.title}</h1>
@@ -491,8 +498,7 @@
 	.withTrail .copy {
 		width: calc(100% - 44px);
 	}
-	.withTrail .model-links:has(a:focus-visible),
-	.withTrail[data-ready='false'] .model-links {
+	.model-links:has(a:focus-visible) {
 		display: flex;
 		justify-content: center;
 		flex-wrap: wrap;
@@ -500,8 +506,7 @@
 		position: absolute;
 		inset: auto 10px 64px;
 	}
-	.withTrail[data-ready='false'] .model-links a,
-	.withTrail .model-links a:focus-visible {
+	.model-links a:focus-visible {
 		position: static;
 		width: auto;
 		height: auto;
@@ -529,7 +534,7 @@
 		outline: none;
 		box-shadow: none;
 	}
-	.compact h1 {
+	.returning h1 {
 		cursor: pointer;
 	}
 	.copy {
@@ -580,11 +585,23 @@
 		pointer-events: auto;
 		color: inherit;
 	}
+	@keyframes reveal-up {
+		from { opacity: 0; }
+	}
 	.top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-inline: clamp(10px, 2vw, 32px);
+		color: var(--hero-text);
+		animation: reveal-up 180ms ease-out;
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.top { animation: none; }
 	}
 	.scroll,
 	.scan {
@@ -679,6 +696,9 @@
 	}
 	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs) {
 		margin-top: 6px;
+		inset-inline: 0;
+		max-width: var(--ps-content-max, 1536px);
+		margin-inline: auto;
 		position: absolute;
 		width: 100%;
 		z-index: 21;

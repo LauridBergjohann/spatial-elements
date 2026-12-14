@@ -58,7 +58,7 @@ for (const [segment, title, next, count] of scenes) {
 			await expect
 				.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
 				.toBeGreaterThan(0);
-			await expect(hero.locator('[data-hero-link]').first()).toBeInViewport();
+			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
 		const open = short ? 600 : 900;
 		await expect
@@ -168,10 +168,11 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	await expect(selected).toBeInViewport();
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
 	await page.evaluate(() => scrollTo(0, 0));
-	const link = hero.locator('[data-hero-link]').first();
-	await expect(link).toBeInViewport();
-	await link.focus();
-	await page.keyboard.press('Enter');
+	await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
+	const card = page.locator('#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]');
+	await card.evaluate(node => scrollBy(0, node.getBoundingClientRect().top - 160));
+	await expect(card).toBeInViewport({ ratio: 0.99 });
+	await card.locator('a.primary-link').click();
 	await expect(page).toHaveURL(/\/industrial\/item-shelving\//);
 });
 

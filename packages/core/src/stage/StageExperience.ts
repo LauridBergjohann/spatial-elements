@@ -164,7 +164,7 @@ export class StageExperience {
 			else {
 				this.suspendedHero?.dispose();
 				this.spatialHero = new SpatialHeroScene(registration, () => this.scheduleRender(), this.assets,
-					this.environments, this.interactionTheme, this.deviceOrientationEnabled);
+					this.environments, this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom);
 			}
 			this.suspendedHero = undefined;
 		}
@@ -243,6 +243,7 @@ export class StageExperience {
 	private readonly pipeline: StageRenderPipeline;
 	private backgroundSettings: BackgroundSettings;
 	private appliedEnvironment?: PreparedEnvironment;
+	private readonly isDarkRoom = () => !!this.container.closest('[data-ps-theme="dark"]');
 	private pageBackground = '#ffffff';
 	private hdr: string;
 	private glb: string;
@@ -2837,7 +2838,7 @@ export class StageExperience {
 					: new THREE.Box3(),
 				() => {
 					if (!this.disposed) this.requestRender();
-				}
+				}, this.isDarkRoom
 			);
 		}
 		previous?.dispose();
@@ -3769,7 +3770,16 @@ export class StageExperience {
 		);
 		let deviceAnimating = false;
 		if (this.deviceOrientationEnabled && this.model?.parent === this.scene && !this.catalogHandoff && !this.spatialCapture) {
-			if (!isDeviceOrientationPaused()) deviceAnimating = this.deviceMotion.update(getListDeviceYaw(), getListDevicePitch(), getListDeviceRoll(), delta);
+			if (this.detailReducedMotion?.matches) this.deviceMotion.update(0, 0, 0, 1);
+			else if (!isDeviceOrientationPaused()) {
+				// Inverting the model frame moves the whole room as well. Limit this
+				// to a small screen-relative orbit and keep the horizon level.
+				const room = this.detailWorld;
+				deviceAnimating = this.deviceMotion.update(
+					getListDeviceYaw() * (room ? 0.18 : 1),
+					getListDevicePitch() * (room ? 0.16 : 1),
+					room ? 0 : getListDeviceRoll(), delta);
+			}
 			this.deviceMotion.apply(this.model, this.camera, this.initialControlsTarget);
 		}
 
