@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext, onMount } from 'svelte';
 	import OverflowControls from './OverflowControls.svelte';
@@ -6,7 +7,8 @@
 	import { DETAIL_NAVIGATION_PRESENTATION, type DetailNavigationPresentation } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import type { SpatialElementSectionNavigationItem } from '@spatial-elements/core/spatial-element/types';
 
-	const overviewLabel = typeof document !== 'undefined' && document.documentElement.lang.startsWith('de') ? 'Zur Übersicht' : 'To overview';
+	const readMessages = useSpatialMessages();
+	const overviewLabel = $derived(readMessages().controls.overview ?? 'To overview');
 	interface Props {
 		element?: HTMLElement;
 		activeSectionId?: string;

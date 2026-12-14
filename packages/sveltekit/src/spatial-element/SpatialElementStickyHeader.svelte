@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext } from 'svelte';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
@@ -34,7 +35,8 @@
 		event.preventDefault();
 		(event.currentTarget as HTMLAnchorElement).click();
 	}
-	const overviewLabel = typeof document !== 'undefined' && document.documentElement.lang.startsWith('de') ? 'Zur Übersicht' : 'To overview';
+	const readMessages = useSpatialMessages();
+	const overviewLabel = $derived(readMessages().controls.overview ?? 'To overview');
 </script>
 
 <header

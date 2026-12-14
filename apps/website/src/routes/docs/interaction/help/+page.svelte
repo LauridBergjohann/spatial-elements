@@ -266,11 +266,11 @@
 				request, the same view fills the browser viewport. Only the model/background, expanded
 				minimap, help and view switch remain visible. Dragging, pinching, panning and wheel zoom
 				work across the canvas, including empty background; geometry picking, hover glow and the
-				pointer preview are disabled. SpaceMouse continues to use the same camera. The
-				minimap stays in the close-up size and corner position, follows the live model orientation
-				and shows the camera's visible region. Its ordinary hover and reset behavior remain
-				available. On narrow phones, the control row moves just below the expanded minimap to keep
-				both usable without shrinking the minimap.
+				pointer preview are disabled. SpaceMouse continues to use the same camera. The minimap stays
+				in the close-up size and corner position, follows the live model orientation and shows the
+				camera's visible region. Its ordinary hover and reset behavior remain available. On narrow
+				phones, the control row moves just below the expanded minimap to keep both usable without
+				shrinking the minimap.
 			</p>
 			<p>
 				Select <strong>Detail view</strong> to return. Browser fullscreen exit and Escape also synchronize
@@ -313,14 +313,14 @@
 				gesture descriptions to actual mouse/touch input. Its surface uses the same panel renderer,
 				including WebGPU refraction in the <code>glass</code> theme. Clicking the button opens persistent
 				help. Keyboard activation focuses its close button; Escape or the close button restores focus
-				when appropriate. Help stays open when the pointer leaves. It opens only on request,
-				including on touch devices. The viewer stores no first-use flag.
+				when appropriate. Help stays open when the pointer leaves. It opens only on request, including
+				on touch devices. The viewer stores no first-use flag.
 			</p>
 			<p>
-				Nearby mouse movement gently orbits the model by up to 1.35° per axis. The motion
-				settles when the pointer stops. Dragging takes over the visible pose, and the preview
-				remains available after manual interaction. Reduced-motion preferences disable the
-				preview. Touch gestures control the model directly.
+				Nearby mouse movement gently orbits the model by up to 1.35° per axis. The motion settles
+				when the pointer stops. Dragging takes over the visible pose, and the preview remains
+				available after manual interaction. Reduced-motion preferences disable the preview. Touch
+				gestures control the model directly.
 			</p>
 		</div>
 	</Section>

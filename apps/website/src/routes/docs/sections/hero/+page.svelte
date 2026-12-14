@@ -64,7 +64,8 @@ highlight={{ button: false }}`}</code
 			label sets the accessible name and tooltip, which default to “Highlight interactive models”.
 			Scrolling cancels the hint. Returning from a detail page keeps the existing scene. Reduced
 			motion suppresses automatic playback and replaces manual playback with a static outline for
-			1.4 seconds. The poster fallback retains the product links.
+			1.4 seconds. The poster has no product buttons. Include links to each product in the page
+			content.
 		</p>
 	</Section>
 	<Section section={{ id: 'height', title: 'Height', headline: 'Choose how much to reveal' }}>
@@ -180,9 +181,16 @@ scrollHeader={{ height: 80 }}`}</code
 		<p>
 			Hovering a model draws its silhouette in the theme accent and shows its title with the Page
 			Sections tooltip. The same links support keyboard focus and Enter. Click or tap a model to
-			open its detail page. Vertical scrolling and cancelled gestures leave the page in place. The
-			stage transfers the selected geometry between the scene and the detail view. Returning to a
-			scrolled grid uses the visible card instead.
+			open its detail page. Gaps within the projected convex hull are selectable too. Vertical
+			scrolling and cancelled gestures leave the page in place. The stage transfers the selected
+			geometry between the scene and the detail view. Returning to a scrolled grid uses the visible
+			card instead.
+		</p>
+		<p>
+			Use <code>darkBackgroundIntensity</code> to dim the room and surface in dark mode without
+			changing the product lighting. A tiled <code>surface.detailMap</code> adds close-up detail.
+			Its size uses scene units. Enable <code>environmentOptions.softBackgroundBelow</code> to keep a
+			blurred room when the surface fades below the product.
 		</p>
 		<p>
 			Share the same environment and placement data with the detail page. Keep
@@ -240,9 +248,9 @@ const detail = {
 		<p>
 			Provide <code>fallbackImage</code> and optionally <code>portraitFallbackImage</code>, ideally
 			rendered from the actual scene. They remain visible until the GPU scene is ready and when
-			WebGPU is unavailable. The title, description, actions snippet, optional brand snippet, model
-			links, scroll indicator and clickable header are HTML. Localize the two button labels through
-			the component options.
+			WebGPU is unavailable. The title, description, actions snippet, optional brand snippet, scroll
+			indicator and clickable header are HTML. Localize the two button labels through the component
+			options.
 		</p>
 		<p>
 			Choose <code>overlayTone="light"</code> for a light shade and dark type, or
