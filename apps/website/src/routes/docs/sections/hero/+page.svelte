@@ -187,10 +187,16 @@ scrollHeader={{ height: 80 }}`}</code
 			card instead.
 		</p>
 		<p>
-			Use <code>darkBackgroundIntensity</code> to dim the room and surface in dark mode without
-			changing the product lighting. A tiled <code>surface.detailMap</code> adds close-up detail.
-			Its size uses scene units. Enable <code>environmentOptions.softBackgroundBelow</code> to keep a
-			blurred room when the surface fades below the product.
+			Set <code>backgroundIntensity</code> to adjust the backdrop independently of product lighting.
+			For tabletop HDRs, <code>panoramaProjection</code> positions the capture point above the
+			surface. Set its height and room radius in scene units. The camera then sees the room shift as
+			it orbits. In dark mode, <code>darkBackgroundIntensity</code> dims the room and surface, while
+			<code>darkLightIntensity</code> scales the environment and directional lights.
+		</p>
+		<p>
+			A tiled <code>surface.detailMap</code> adds close-up detail. Its size uses scene units. Enable
+			<code>environmentOptions.softBackgroundBelow</code> to keep a blurred room when the surface fades
+			below the product. A modelled hall keeps its walls and ceiling visible throughout the orbit.
 		</p>
 		<p>
 			Share the same environment and placement data with the detail page. Keep

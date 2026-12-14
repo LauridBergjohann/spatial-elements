@@ -67,6 +67,64 @@ it('preserves legacy HDR and separates placement from preparation identity', () 
 	);
 });
 
+it('scales light independently from the backdrop without accumulating theme changes', async () => {
+	const world = acquireWorld({
+		intensity: 0.6, darkLightIntensity: 0.8, backgroundIntensity: 0.5, darkBackgroundIntensity: 0.4,
+		lights: [{ position: [1, 2, 1], intensity: 3 }]
+	}, {} as never, {} as never);
+	await world.value.loaded;
+	const scene = new THREE.Scene();
+	try {
+		for (const dark of [false, true, true, false]) {
+			world.value.mount(scene, dark);
+			expect(scene.environmentIntensity).toBeCloseTo(dark ? 0.48 : 0.6);
+			expect(scene.backgroundIntensity).toBeCloseTo(dark ? 0.2 : 0.5);
+			expect(world.value.lights[0].intensity).toBeCloseTo(dark ? 2.4 : 3);
+		}
+	} finally {
+		world.release();
+	}
+});
+
+it('renders the same focused room under the floor and never substitutes the lighting HDR', async () => {
+	const world = acquireWorld({
+		surface: { size: [10, 10], kind: 'floor' },
+		depthOfField: { near: 2, far: 4, radius: 0.02 }
+	}, {} as never, {} as never);
+	const detail = new DetailEnvironment(world, { softBackgroundBelow: true }, 'test', {},
+		new THREE.Box3(), () => {});
+	await detail.loaded;
+	const focus = world.value.focus!;
+	const lighting = new THREE.Texture();
+	world.value.underView = lighting;
+	const passes: THREE.Scene[] = [];
+	const renderer = {
+		shadowMap: { enabled: false },
+		toneMappingExposure: 1,
+		clearDepth: () => {},
+		render: (scene: THREE.Scene) => {
+			expect(scene.background).not.toBe(lighting);
+			passes.push(scene);
+		}
+	} as unknown as THREE.WebGPURenderer;
+	try {
+		vi.stubGlobal('innerWidth', 800);
+		vi.stubGlobal('innerHeight', 600);
+		const render = vi.spyOn(focus, 'render').mockReturnValue(2);
+		const eye = new THREE.PerspectiveCamera();
+		detail.draw(renderer, new THREE.Group(), eye, true, 'one', new THREE.Vector3(), 0, () => {}, {
+			placed: new THREE.Matrix4(), siblings: false, shift: new THREE.Vector3(),
+			visibility: { support: 0, background: 1, validity: 1 }
+		});
+		expect(render).toHaveBeenCalledWith(renderer, eye, 1);
+		expect(passes).toEqual([focus.backdrop, detail.scene]);
+	} finally {
+		lighting.dispose();
+		detail.dispose();
+		vi.unstubAllGlobals();
+	}
+});
+
 it('keeps the active geometry and restores camera layers on a live return from below', async () => {
 	const world = acquireWorld({}, {} as never, {} as never);
 	const detail = new DetailEnvironment(

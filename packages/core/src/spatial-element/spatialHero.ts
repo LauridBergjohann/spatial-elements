@@ -41,6 +41,12 @@ export interface SpatialEnvironment {
 	/** Local image, or use the HDR panorama as the visible background. */
 	background?: string | 'hdr';
 	backgroundBlur?: number;
+	/** Linear brightness of the visible backdrop, independent of lighting. */
+	backgroundIntensity?: number;
+	/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */
+	panoramaProjection?: { height: number; radius: number };
+	/** Dark theme multiplier for image-based and directional lighting. */
+	darkLightIntensity?: number;
 	/** Multiplier for the backdrop and support in a dark Page Sections theme. */
 	darkBackgroundIntensity?: number;
 	/** Keep products sharp, blur the distant floor and unowned architecture.
@@ -111,7 +117,7 @@ export interface SpatialEnvironmentOptions {
 	surfaceVisibility?: 'auto' | 'always' | 'hidden';
 	/** Fade the visible room with the support at low viewing angles, keeping product lighting. */
 	fadeBackgroundWithSurface?: boolean;
-	/** Retain a softly blurred HDR room below the product instead of a solid colour. */
+	/** Retain a softly blurred room below the product instead of a solid colour. */
 	softBackgroundBelow?: boolean;
 	/** Appearance from the first split section onwards. Defaults to keep. */
 	splitSections?: 'keep' | 'background' | 'isolate';

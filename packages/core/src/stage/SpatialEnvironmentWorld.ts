@@ -1,6 +1,12 @@
 import * as THREE from 'three/webgpu';
 import { getGroundProjectedNormal } from 'three/addons/tsl/utils/GroundedSkybox.js';
 import {
+	backgroundBlurriness,
+	backgroundRotation,
+	normalWorldGeometry,
+	pmremTexture,
+	screenUV,
+	vec4,
 	materialColor,
 	texture as sample,
 	uv,
@@ -206,7 +212,12 @@ export class SpatialEnvironmentWorld {
 	underView?: THREE.Texture;
 	mount(scene: THREE.Scene, dark = false) {
 		const intensity = dark ? (this.env.darkBackgroundIntensity ?? 1) : 1;
-		scene.backgroundIntensity = intensity;
+		const lightScale = dark ? (this.env.darkLightIntensity ?? 1) : 1;
+		for (let i = 0; i < this.lights.length; i++) {
+			this.lights[i].intensity = (this.env.lights?.[i].intensity ?? 2) * lightScale;
+		}
+		scene.backgroundIntensity = (this.env.backgroundIntensity ?? 1) * intensity;
+		scene.backgroundNode = this.scene.backgroundNode;
 		this.surfaceMaterial?.color.copy(this.baseColor).multiplyScalar(intensity);
 		this.focus?.setIntensity(intensity);
 		if (this.support.parent !== scene) {
@@ -222,7 +233,7 @@ export class SpatialEnvironmentWorld {
 		}
 		scene.environment = this.scene.environment;
 		scene.environmentRotation.copy(this.scene.environmentRotation);
-		scene.environmentIntensity = this.scene.environmentIntensity;
+		scene.environmentIntensity = this.scene.environmentIntensity * lightScale;
 		scene.background = this.scene.background;
 		scene.backgroundRotation.copy(this.scene.backgroundRotation);
 		scene.backgroundBlurriness = this.scene.backgroundBlurriness;
@@ -539,6 +550,25 @@ export class SpatialEnvironmentWorld {
 		}
 		await Promise.all(jobs);
 		if (!this.cancelled) {
+			const probe = env.panoramaProjection;
+			if (panoramaMap && probe && probe.radius > 0) {
+				// Intersect the live camera ray with the room around the original
+				// capture point. Limit displacement during long camera flights.
+				const offset = cameraPosition.sub(vec3(0, probe.height, 0));
+				const origin = offset.div(offset.length().div(0.8).max(probe.radius));
+				const ray = normalWorldGeometry;
+				const b = origin.dot(ray);
+				const distance = b.mul(b).add(1).sub(origin.dot(origin)).sqrt().sub(b);
+				const direction = backgroundRotation.mul(vec4(origin.add(ray.mul(distance)), 0)).xyz;
+				this.scene.backgroundNode = pmremTexture(panoramaMap, direction, backgroundBlurriness);
+				this.owned.push(this.scene.backgroundNode);
+			} else if (this.scene.background instanceof THREE.Texture && !panoramaMap && !ground) {
+				// Flat backplates have no PMREM. Bias their existing mip chain instead.
+				this.scene.backgroundBlurriness = env.backgroundBlur ?? 0;
+				this.scene.backgroundNode = sample(this.scene.background, screenUV.flipY())
+					.bias(backgroundBlurriness.mul(5));
+				this.owned.push(this.scene.backgroundNode);
+			}
 			// Share the cached panorama without changing reflections on the products.
 			if (tabletop && panoramaMap && env.surface?.panoramaIntensity !== undefined) {
 				tabletop.envMap = panoramaMap;

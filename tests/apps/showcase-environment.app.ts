@@ -199,7 +199,8 @@ test('shelf settles at rest and keeps the modelled hall throughout a full orbit'
 		if (azimuth === 180) await page.screenshot({ path: info.outputPath('hall-reverse.png') });
 	}
 	await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 55 }));
-	expect(await stats(page)).toMatchObject({ support: 0, background: 0.86 });
+	expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
+	await page.screenshot({ path: info.outputPath('hall-underneath.png') });
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
 	await page.screenshot({ path: info.outputPath('hall-close.png') });
 	await page.evaluate(() => window.__stageVisualTest!.setView({}));

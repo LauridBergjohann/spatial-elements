@@ -23,6 +23,18 @@ it('retains the room below a support when the soft backdrop is enabled', () => {
 	expect(at(0, { softBackgroundBelow: true })).toMatchObject({ support: 0, background: 0.86 });
 	expect(at(2, { softBackgroundBelow: true })).toMatchObject({ support: 1, background: 1 });
 });
+it('retains the architecture throughout floor withdrawal until the story isolates the product', () => {
+	for (const y of [0.2, 0.05, 0, -0.5]) {
+		const view = (split: number) => environmentVisibility(
+			{ surface: { size: [20, 20], kind: 'floor' }, depthOfField: { near: 3, far: 8, radius: 0.01 } },
+			{ softBackgroundBelow: true, splitSections: 'isolate' },
+			new Vector3(0, y, 1), new Vector3(0, 0.1, 0), split
+		);
+		expect(view(0).background).toBe(1);
+		expect(view(0.5).background).toBe(0.5);
+		expect(view(1)).toMatchObject({ support: 0, background: 0 });
+	}
+});
 it('can fade the room in lockstep with the surface without changing the default or the studio', () => {
 	const follow = { fadeBackgroundWithSurface: true };
 	expect(at(0).background).toBe(1);

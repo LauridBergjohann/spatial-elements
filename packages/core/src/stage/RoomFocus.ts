@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu';
 import {
-	float,
 	mix,
 	output,
 	positionView,
@@ -26,6 +25,10 @@ export class RoomFocus {
 		generateMipmaps: true,
 		minFilter: THREE.LinearMipmapLinearFilter
 	});
+	/** Same filtered architecture for the floor fade, without the sharp slab or its shadows. */
+	readonly backdrop = new THREE.Scene();
+	private readonly mip = uniform(0.85);
+	private softness = 0;
 	private readonly intensity = uniform(1);
 	setIntensity(value: number) {
 		this.intensity.value = value;
@@ -57,7 +60,7 @@ export class RoomFocus {
 			const coord = uv().add(this.radius.mul(vec2(Math.cos(angle) * r, Math.sin(angle) * r)));
 			// Prefilter thin window frames and the floor line before the sparse
 			// aperture taps. This avoids bright single-pixel flashes during orbits.
-			const rgb = source.sample(coord).level(float(0.85)).rgb.toVar();
+			const rgb = source.sample(coord).level(this.mip).rgb.toVar();
 			const weight = rgb.g.mul(rgb.g).mul(1.25).add(1);
 			sum = sum.add(vec4(rgb.mul(weight), weight));
 		}
@@ -71,6 +74,9 @@ export class RoomFocus {
 		this.screen.frustumCulled = false;
 		this.screen.renderOrder = 100;
 		support.add(this.screen);
+		const backdrop = this.screen.clone();
+		backdrop.layers.enable(30);
+		this.backdrop.add(backdrop);
 	}
 	/** Reuse the sharp slab's geometry, texture maps and light directions.
 	 * The full-resolution material alone samples the blurred room. */
@@ -84,7 +90,8 @@ export class RoomFocus {
 		distant.position.copy(floor.position);
 		distant.quaternion.copy(floor.quaternion);
 		this.scene.add(distant);
-		this.scene.background = scene.background;
+		// A neutral continuation at the open bottom of the walls, never the lighting HDR.
+		this.scene.background = scene.background ?? new THREE.Color(0xa6a6a2);
 		this.scene.backgroundBlurriness = scene.backgroundBlurriness;
 		this.scene.backgroundRotation.copy(scene.backgroundRotation);
 		this.scene.environment = scene.environment;
@@ -102,10 +109,11 @@ export class RoomFocus {
 			amount
 		);
 		this.floor = distant.material;
+		this.floor.transparent = true;
 	}
 
 	/** Number of additional draws for the stage diagnostics. */
-	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera) {
+	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0) {
 		const current = renderer.getRenderTarget();
 		const view = current?.viewport ?? renderer.getViewport(this.viewport);
 		const scale = Math.min(0.2, 384 / Math.max(1, view.z, view.w));
@@ -113,6 +121,7 @@ export class RoomFocus {
 		const height = Math.max(1, Math.round(view.w * scale));
 		if (
 			this.ready &&
+			softness === this.softness &&
 			width === this.capture.width &&
 			height === this.capture.height &&
 			this.projection.equals(eye.projectionMatrix) &&
@@ -122,7 +131,11 @@ export class RoomFocus {
 		this.ready = false;
 		this.capture.setSize(width, height);
 		this.blurred.setSize(width, height);
-		const radius = this.options.radius * Math.min(width, height);
+		this.softness = softness;
+		// Fade the lower-resolution continuation too, before it turns edge-on.
+		if (this.floor) this.floor.opacity = 1 - softness;
+		this.mip.value = 0.85 + 2.3 * softness;
+		const radius = this.options.radius * Math.min(width, height) * (1 + 2.5 * softness);
 		this.radius.value.set(radius / width, radius / height);
 		this.camera.copy(eye);
 		this.camera.layers.set(0);
@@ -144,6 +157,7 @@ export class RoomFocus {
 	}
 
 	dispose() {
+		this.backdrop.clear();
 		this.scene.clear();
 		this.capture.dispose();
 		this.blurred.dispose();

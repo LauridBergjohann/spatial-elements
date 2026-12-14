@@ -99,6 +99,7 @@ export class DetailEnvironment {
 				return copy;
 			});
 		}
+		for (const [i, light] of this.groupLights.entries()) light.intensity = world.lights[i].intensity;
 		return this.groupLights;
 	}
 	private dead = false;
@@ -261,10 +262,11 @@ export class DetailEnvironment {
 			this.visibility.background *= reveal;
 		}
 		const { support, background } = this.visibility;
-		if (this.options.softBackgroundBelow && support < background) {
+		const softness = this.options.softBackgroundBelow && background > support
+			? 1 - (support / background) ** 2 : 0;
+		if (softness && !world.focus) {
 			this.scene.background ??= world.underView ?? null;
-			const softness=1-support/background;
-			this.scene.backgroundBlurriness += (0.94-this.scene.backgroundBlurriness)*softness;
+			this.scene.backgroundBlurriness += (1 - this.scene.backgroundBlurriness) * softness;
 			this.scene.backgroundIntensity *= 1 - 0.26 * softness;
 		}
 		const parent = model.parent,
@@ -306,21 +308,21 @@ export class DetailEnvironment {
 			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
-			if (support > 0 && world.focus) this.passes += world.focus.render(renderer, eye);
+			if (background > 0 && world.focus) this.passes += world.focus.render(renderer, eye, softness);
 			const draw = () => {
 				renderer.render(this.scene, eye);
 				this.passes++;
 			};
-			if (support === 1 || (support === 0 && background === 1 && !world.groundRoom)) {
+			if (support === 1 || (support === 0 && background === 1 && !world.groundRoom && !world.focus)) {
 				draw();
 			} else {
 				// The shadow camera still sees the model while this pass draws only
 				// the support. All layers share a single depth buffer until composited.
 				if (background > 0) {
 					eye.layers.set(30);
-					const room = world.groundRoom;
+					const room = world.focus?.backdrop ?? world.groundRoom;
 					if (room && background > support) {
-						room.position.copy(eye.position);
+						world.groundRoom?.position.copy(eye.position);
 						const backdrop = () => renderer.render(room, eye);
 						if (support > 0) {
 							draw();
@@ -330,7 +332,7 @@ export class DetailEnvironment {
 						this.passes++;
 					} else draw();
 					eye.layers.mask = layers;
-					if (support > 0 && background > support && this.scene.background) {
+					if (!room && support > 0 && background > support && this.scene.background) {
 						this.blend ??= new EnvironmentBlend();
 						this.blend.render(renderer, this.scene, eye, (background - support) / background);
 					}
@@ -341,6 +343,7 @@ export class DetailEnvironment {
 					world.support.visible = false;
 					if (this.contact) this.contact.visible = false;
 					this.scene.background = null;
+					this.scene.backgroundNode = null;
 					draw();
 				}
 			}

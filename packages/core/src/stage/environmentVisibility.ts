@@ -68,8 +68,10 @@ export function environmentVisibility(
 			smooth(distance / h, 0.2, 0.6) *
 			(1 - smooth(Math.abs(elevation), 0.62, 0.92));
 	}
-	if (options.softBackgroundBelow && !ground) room *= 0.86 + 0.14 * surface;
-	else if (options.fadeBackgroundWithSurface && !ground) room *= surface;
+	if (options.softBackgroundBelow && !ground) {
+		// The defocused architecture is a complete room even without its floor.
+		if (!env.depthOfField) room *= 0.86 + 0.14 * surface;
+	} else if (options.fadeBackgroundWithSurface && !ground) room *= surface;
 	const support = surface * story * validity;
 	return {
 		support,

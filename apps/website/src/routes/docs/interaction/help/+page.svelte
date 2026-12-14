@@ -265,12 +265,12 @@
 				Fullscreen uses the browser Fullscreen API. If it is missing, disabled or rejects the
 				request, the same view fills the browser viewport. Only the model/background, expanded
 				minimap, help and view switch remain visible. Dragging, pinching, panning and wheel zoom
-				work across the canvas, including empty background; geometry picking and hover glow
-				are disabled. SpaceMouse continues to use the same camera. The minimap stays
-				in the close-up size and corner position, follows the live model orientation and shows the
-				camera's visible region. Its ordinary hover and reset behavior remain available. On narrow
-				phones, the control row moves just below the expanded minimap to keep both usable without
-				shrinking the minimap.
+				work across the canvas, including empty background; geometry picking and hover glow are
+				disabled. SpaceMouse continues to use the same camera. The minimap stays in the close-up
+				size and corner position, follows the live model orientation and shows the camera's visible
+				region. Its ordinary hover and reset behavior remain available. On narrow phones, the
+				control row moves just below the expanded minimap to keep both usable without shrinking the
+				minimap.
 			</p>
 			<p>
 				Select <strong>Detail view</strong> to return. Browser fullscreen exit and Escape also synchronize
