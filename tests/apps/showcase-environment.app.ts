@@ -199,7 +199,7 @@ test('shelf settles at rest and keeps the modelled hall throughout a full orbit'
 		if (azimuth === 180) await page.screenshot({ path: info.outputPath('hall-reverse.png') });
 	}
 	await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 55 }));
-	expect(await stats(page)).toMatchObject({ support: 0, background: 0 });
+	expect(await stats(page)).toMatchObject({ support: 0, background: 0.86 });
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
 	await page.screenshot({ path: info.outputPath('hall-close.png') });
 	await page.evaluate(() => window.__stageVisualTest!.setView({}));
@@ -234,13 +234,13 @@ test('the watch keeps its studio light and green backdrop while only the hero ne
 	await expect(page.locator('[data-environment-flight]')).toHaveCount(0);
 });
 
-test('both tabletops fade into the theme from below and recover on return', async ({ page }) => {
+test('both tabletops retain a soft room from below and recover on return', async ({ page }) => {
 	for (const product of ['playground/brick-police-maxi', 'workbench/zyklop-speed']) {
 		await page.goto('/showcase/' + product + '/?stage-test=1');
 		await settled(page);
 		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
 		await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 60, azimuth: 140 }));
-		expect(await stats(page)).toMatchObject({ support: 0, background: 0 });
+		expect(await stats(page)).toMatchObject({ support: 0, background: 0.86 });
 		await page.evaluate(() => window.__stageVisualTest!.setView({}));
 		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
 	}

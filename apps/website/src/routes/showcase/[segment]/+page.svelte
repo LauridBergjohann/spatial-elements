@@ -56,7 +56,7 @@
 							width: brand.width,
 							height: brand.height
 						},
-						background: { color: 'standard', size: 'standard' }
+						background: { color: 'standard', size: 'full' }
 					}}
 				>
 					<a class="company-link" href={brand.href} rel="external">
@@ -98,6 +98,10 @@
 {/key}
 
 <style>
+	:global(#item-introduction picture) {
+		--image-ratio: 1440 / 686;
+	}
+
 	.company-link {
 		display: inline-flex;
 		align-items: center;

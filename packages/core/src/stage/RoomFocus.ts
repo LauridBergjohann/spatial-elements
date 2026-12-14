@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import {
+	float,
 	mix,
 	output,
 	positionView,
@@ -20,7 +21,15 @@ type Focus = NonNullable<SpatialEnvironment['depthOfField']>;
 export class RoomFocus {
 	readonly scene = new THREE.Scene();
 	private readonly camera = new THREE.PerspectiveCamera();
-	private readonly capture = new THREE.RenderTarget(1, 1);
+	private readonly capture = new THREE.RenderTarget(1, 1, {
+		samples: 4,
+		generateMipmaps: true,
+		minFilter: THREE.LinearMipmapLinearFilter
+	});
+	private readonly intensity = uniform(1);
+	setIntensity(value: number) {
+		this.intensity.value = value;
+	}
 	private readonly blurred = new THREE.RenderTarget(1, 1, { depthBuffer: false });
 	private readonly radius = uniform(new THREE.Vector2());
 	private readonly aperture = new THREE.NodeMaterial();
@@ -46,14 +55,16 @@ export class RoomFocus {
 			const angle = i * 2.39996323;
 			const r = Math.sqrt((i + 0.5) / samples);
 			const coord = uv().add(this.radius.mul(vec2(Math.cos(angle) * r, Math.sin(angle) * r)));
-			const rgb = source.sample(coord).rgb.toVar();
+			// Prefilter thin window frames and the floor line before the sparse
+			// aperture taps. This avoids bright single-pixel flashes during orbits.
+			const rgb = source.sample(coord).level(float(0.85)).rgb.toVar();
 			const weight = rgb.g.mul(rgb.g).mul(1.25).add(1);
 			sum = sum.add(vec4(rgb.mul(weight), weight));
 		}
 		const taps = sum.toVar();
 		this.aperture.fragmentNode = vec4(taps.rgb.div(taps.a), 1);
 		this.aperture.depthWrite = this.aperture.depthTest = this.aperture.toneMapped = false;
-		this.background.colorNode = texture(this.blurred.texture, screenUV).rgb;
+		this.background.colorNode = texture(this.blurred.texture, screenUV).rgb.mul(this.intensity);
 		// Draw only the pixels that the floor and opaque products leave uncovered.
 		this.background.depthWrite = false;
 		this.background.vertexNode = vec4(uv().mul(2).sub(1), 1, 1);
@@ -85,7 +96,11 @@ export class RoomFocus {
 			this.scene.add(copy);
 		}
 		const amount = smoothstep(this.options.near, this.options.far, positionView.z.negate());
-		material.outputNode = mix(output, texture(this.blurred.texture, screenUV), amount);
+		material.outputNode = mix(
+			output,
+			vec4(texture(this.blurred.texture, screenUV).rgb.mul(this.intensity), 1),
+			amount
+		);
 		this.floor = distant.material;
 	}
 

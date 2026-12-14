@@ -1,6 +1,17 @@
 import * as THREE from 'three/webgpu';
 import { getGroundProjectedNormal } from 'three/addons/tsl/utils/GroundedSkybox.js';
-import { cameraPosition, cubeTexture, float, mat3, positionWorld, vec3 } from 'three/tsl';
+import {
+	materialColor,
+	texture as sample,
+	uv,
+	vec2,
+	cameraPosition,
+	cubeTexture,
+	float,
+	mat3,
+	positionWorld,
+	vec3
+} from 'three/tsl';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import type {
 	SpatialEnvironment,
@@ -190,7 +201,14 @@ export class SpatialEnvironmentWorld {
 		this.wideShadows = !!env.groundProjection || env.surface?.kind === 'floor';
 		this.loaded = this.load();
 	}
-	mount(scene: THREE.Scene) {
+	private surfaceMaterial?: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial;
+	private baseColor = new THREE.Color();
+	underView?: THREE.Texture;
+	mount(scene: THREE.Scene, dark = false) {
+		const intensity = dark ? (this.env.darkBackgroundIntensity ?? 1) : 1;
+		scene.backgroundIntensity = intensity;
+		this.surfaceMaterial?.color.copy(this.baseColor).multiplyScalar(intensity);
+		this.focus?.setIntensity(intensity);
 		if (this.support.parent !== scene) {
 			scene.add(this.support, ...this.lights);
 			// Layer 30 isolates the support pass during a fade. Keep the product
@@ -239,6 +257,7 @@ export class SpatialEnvironmentWorld {
 				lease.ready.then((value) => {
 					if (this.cancelled) return;
 					this.scene.environment = value.target.texture;
+					this.underView = value.source;
 					if (!ground && env.background === 'hdr') {
 						this.scene.background = value.source;
 						panoramaMap = value.target.texture;
@@ -390,12 +409,16 @@ export class SpatialEnvironmentWorld {
 				this.focus = new RoomFocus(lens, this.support);
 				this.owned.push(this.focus);
 			}
-			const Material = this.focus ? THREE.MeshStandardNodeMaterial : THREE.MeshStandardMaterial;
+			const Material =
+				this.focus || surface.detailMap
+					? THREE.MeshStandardNodeMaterial
+					: THREE.MeshStandardMaterial;
 			const material = new Material({
 				color: surface.color ?? '#ffffff',
 				roughness: surface.roughness ?? 0.65
 			});
-			tabletop = material;
+			tabletop = this.surfaceMaterial = material;
+			this.baseColor.copy(material.color);
 			material.normalScale.setScalar(surface.normalScale ?? 1);
 			const [width, depth] = surface.size;
 			const thickness = surface.thickness ?? 0;
@@ -450,6 +473,22 @@ export class SpatialEnvironmentWorld {
 			this.support.add(mesh);
 			this.solids.push(mesh);
 			this.owned.push(material, geometry);
+			const detail = surface.detailMap;
+			if (detail && detail.size > 0 && material instanceof THREE.MeshStandardNodeMaterial) {
+				jobs.push(
+					this.texture(detail.texture, false).then((map) => {
+						if (this.cancelled) return;
+						map.wrapS = map.wrapT = THREE.RepeatWrapping;
+						map.anisotropy = 4;
+						const grain = sample(
+							map,
+							uv().mul(vec2(width / detail.size, depth / detail.size))
+						).r.mul(2);
+						// Apply in linear colour space, leaving the slab and its shadows continuous.
+						material.colorNode = materialColor.mul(grain);
+					})
+				);
+			}
 			const maps = {
 				map: surface.texture,
 				normalMap: surface.normalMap,

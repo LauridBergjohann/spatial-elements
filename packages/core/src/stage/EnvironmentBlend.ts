@@ -24,6 +24,7 @@ export class EnvironmentBlend {
 		opacity: number
 	) {
 		this.background.background = scene.background;
+		this.background.backgroundIntensity = scene.backgroundIntensity;
 		this.background.backgroundBlurriness = scene.backgroundBlurriness;
 		this.background.backgroundRotation.copy(scene.backgroundRotation);
 		this.composite(renderer, () => renderer.render(this.background, camera), opacity);

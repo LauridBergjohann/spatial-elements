@@ -122,7 +122,8 @@ export class DetailEnvironment {
 		readonly id: string | undefined,
 		private settings: StageModelSettings,
 		private bounds: THREE.Box3,
-		changed: () => void
+		changed: () => void,
+		private readonly isDark: () => boolean = () => false
 	) {
 		this.loaded = lease.value.loaded.then(
 			() => {
@@ -213,7 +214,7 @@ export class DetailEnvironment {
 		reveal = 1
 	) {
 		const world = this.lease.value;
-		world.mount(this.scene);
+		world.mount(this.scene, this.isDark());
 		if (this.bounds.isEmpty()) {
 			const { x = 0, y = 0, z = 0 } = this.settings.rotation ?? {};
 			const local = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(x, y, z)).invert();
@@ -260,6 +261,12 @@ export class DetailEnvironment {
 			this.visibility.background *= reveal;
 		}
 		const { support, background } = this.visibility;
+		if (this.options.softBackgroundBelow && support < background) {
+			this.scene.background ??= world.underView ?? null;
+			const softness=1-support/background;
+			this.scene.backgroundBlurriness += (0.94-this.scene.backgroundBlurriness)*softness;
+			this.scene.backgroundIntensity *= 1 - 0.26 * softness;
+		}
 		const parent = model.parent,
 			auto = model.matrixAutoUpdate,
 			original = model.matrix.clone();

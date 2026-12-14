@@ -12,6 +12,7 @@ export const playgroundEnvironment: SpatialEnvironment = {
 	intensity: 0.5,
 	exposure: 1,
 	backgroundBlur: 0.08,
+	darkBackgroundIntensity: 0.38,
 	surface: {
 		size: [1.2, 2.8],
 		rotation: Math.PI / 2 + 0.08,
@@ -78,6 +79,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		rotation: -0.625,
 		intensity: 0.53,
 		exposure: 0.93,
+		darkBackgroundIntensity: 0.33,
 		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
 		surface: {
 			kind: 'floor',
@@ -85,13 +87,14 @@ export const environments: Record<string, SpatialEnvironment> = {
 			size: [30, 48],
 			position: [0, 0, -8],
 			texture: base + 'assembly-floor.webp',
+			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
 			color: '#c4c0bb',
 			roughness: 0.67
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-2' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-3' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -105,6 +108,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 	},
 	workbench: {
 		hdr: base + 'small_workshop.hdr',
+		darkBackgroundIntensity: 0.4,
 		background: 'hdr',
 		rotation: -1.19,
 		intensity: 0.72,
@@ -128,6 +132,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 	},
 	consumer: {
 		hdr: base + 'poly_haven_studio.hdr',
+		darkBackgroundIntensity: 0.45,
 		background: base + 'window.webp',
 		rotation: -2.43,
 		intensity: 0.82,
@@ -280,7 +285,7 @@ export function detailEnvironment(id: string, segment: string): SpatialDetailEnv
 		environmentOptions: {
 			placement: placements[id],
 			surfaceVisibility: segment === 'exclusive' ? 'hidden' : 'auto',
-			fadeBackgroundWithSurface:
+			softBackgroundBelow:
 				segment === 'playground' || segment === 'workbench' || segment === 'industrial',
 			splitSections:
 				segment === 'playground'

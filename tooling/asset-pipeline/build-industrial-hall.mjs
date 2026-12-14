@@ -64,7 +64,7 @@ function box(x, y, z, w, h, d, color, angle = 0, glow = false) {
 }
 const steel = 0x5b6872,
 	edge = 0x828a8f,
-	iron = 0x33404a;
+	iron = 0x69757f;
 const wallPositions = [],
 	wallUV = [],
 	wallIndices = [],
@@ -81,11 +81,11 @@ function elevation(x, z, yaw, bays, reverse) {
 		const segment = reverse ? [index + 1, index] : [index, index + 1];
 		for (const v of [0, 1])
 			for (const side of [0, 1]) {
-				point.set(u + 6 * side, v * 7.42, 0).applyMatrix4(wall);
+				point.set(u + 6 * side, v * 7.48 - 0.06, 0).applyMatrix4(wall);
 				wallPositions.push(...point.toArray());
 				wallUV.push(segment[side] / 5, 1 - v);
 				const brightness =
-					(v ? 0.99 : 0.76) * (x > 0 ? 0.73 : 1) * (i === 0 || i === bays - 1 ? 0.89 : 1);
+					(v ? 0.93 : 0.62) * (x > 0 ? 0.8 : 1) * (i === 0 || i === bays - 1 ? 0.89 : 1);
 				tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * brightness * f)));
 			}
 		wallIndices.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
@@ -216,3 +216,20 @@ for (let j = 0; j < height; j++)
 await sharp(pixels, { raw: { width, height, channels: 3 } })
 	.webp({ quality: 89 })
 	.toFile(file('assembly-floor.webp'));
+
+// Small, seamless close-up detail. Integer periods wrap exactly over the tile.
+// A neutral mean keeps mipmapped distant views at the slab's original brightness.
+const tileSize = 512,
+	grain = Buffer.alloc(tileSize * tileSize);
+for (let y = 0; y < tileSize; y++)
+	for (let x = 0; x < tileSize; x++) {
+		const i = y * tileSize + x;
+		const speck = random();
+		const pore = speck < 0.009 ? -34 : speck > 0.994 ? 20 : 0;
+		grain[i] = Math.round(
+			128 + value(x, y, 1) * 18 + value(x, y, 3) * 10 + value(x, y, 7) * 8 + pore
+		);
+	}
+await sharp(grain, { raw: { width: tileSize, height: tileSize, channels: 1 } })
+	.webp({ quality: 90 })
+	.toFile(file('concrete-detail.webp'));

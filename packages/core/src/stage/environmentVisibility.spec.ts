@@ -19,6 +19,10 @@ it('fades using signed distance to the authored slab and the final look directio
 	expect(at(0, { surfaceVisibility: 'always' }).support).toBe(1);
 	expect(at(2, { surfaceVisibility: 'hidden' }).support).toBe(0);
 });
+it('retains the room below a support when the soft backdrop is enabled', () => {
+	expect(at(0, { softBackgroundBelow: true })).toMatchObject({ support: 0, background: 0.86 });
+	expect(at(2, { softBackgroundBelow: true })).toMatchObject({ support: 1, background: 1 });
+});
 it('can fade the room in lockstep with the surface without changing the default or the studio', () => {
 	const follow = { fadeBackgroundWithSurface: true };
 	expect(at(0).background).toBe(1);
