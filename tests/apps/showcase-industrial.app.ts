@@ -197,3 +197,40 @@ test.describe('Industrial without JavaScript', () => {
 		}
 	});
 });
+
+if (process.env.SPATIAL_GPU) test('ASV101 immediately flies back to its card, including across the fold', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/industrial/?stage-test=1');
+	const stage = page.locator('.stage');
+	const card = page.locator('#wurm-products [data-spatial-element-id="wurm-asv101"][data-catalog-card]');
+	await expect(stage).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	for (const top of [190, 620]) {
+		await page.mouse.move(1400, 380);
+		await page.mouse.wheel(0, (await card.boundingBox())!.y - top);
+		await expect.poll(async () => Math.abs((await card.boundingBox())!.y - top)).toBeLessThan(2);
+		await expect(card).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
+		const before = await page.evaluate(() => scrollY);
+		await card.locator('a.primary-link').click();
+		await expect(page).toHaveURL(/wurm-asv101/);
+		await expect(stage).not.toHaveAttribute('data-catalog-transition');
+		// Record real submitted intermediate frames, not just the route or a CSS flag.
+		await page.evaluate(() => {
+			const state = window as Window & { returnFrames?: number[] };
+			const frames: number[] = state.returnFrames = [];
+			const end = performance.now() + 10000;
+			function sample() {
+				const capture = window.__stageVisualTest?.getSpatialCapture();
+				if (capture && capture.progress > 0 && capture.progress < 1 && capture.frames > 0)
+					frames.push(capture.projection[12] / capture.projection[15]);
+				if (performance.now() < end && (capture || !frames.length)) requestAnimationFrame(sample);
+			}
+			sample();
+		});
+		await page.goBack();
+		await expect.poll(() => page.evaluate(() =>
+			new Set((window as Window & { returnFrames?: number[] }).returnFrames).size
+		)).toBeGreaterThan(1);
+		await expect(stage).not.toHaveAttribute('data-catalog-transition');
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);
+	}
+});
