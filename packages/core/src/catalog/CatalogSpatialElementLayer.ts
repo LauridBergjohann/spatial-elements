@@ -300,6 +300,8 @@ export class CatalogSpatialElementLayer {
 	private exitOpacity = 1;
 	private transitionActive = false;
 	private destinationSpatialElement?: string;
+	private destinationLoad?: Promise<void>;
+	get destinationReady() { return this.destinationLoad; }
 	private destinationOccurrences = new Set<string>();
 	private detachedInstances = 0;
 	private readonly pointerMove = (event: PointerEvent) => {
@@ -437,6 +439,7 @@ export class CatalogSpatialElementLayer {
 		}
 		for (const request of this.requests) request.abort();
 		this.requests.clear();
+		this.destinationLoad = undefined;
 		this.loadingKeys.clear();
 		this.failedKeys.clear();
 		this.desired.clear();
@@ -464,6 +467,9 @@ export class CatalogSpatialElementLayer {
 		}
 		this.layoutDirty = true;
 		this.queueDirty = false;
+		if (this.destinationSpatialElement && [...this.actors.values()].some(actor =>
+			this.desired.has(actor.key) && actor.spatialElementId === this.destinationSpatialElement))
+			this.destinationLoad = Promise.resolve();
 		await this.loadVisibleSpatialElements(generation);
 		this.invalidate();
 	}
@@ -475,7 +481,13 @@ export class CatalogSpatialElementLayer {
 			16 - this.actors.size - this.detachedInstances - this.requests.size
 		);
 		if (remaining <= 0) return;
-		const candidates = [...this.spatialElements.entries()]
+		const entries = [...this.spatialElements.entries()];
+		// A return target must not queue behind unrelated models. A restored
+		// scroll position can also precede the virtual viewport's next frame.
+		const destination = this.destinationSpatialElement;
+		if (destination) entries.sort((a, b) =>
+			Number(b[1].spatialElement.id === destination) - Number(a[1].spatialElement.id === destination));
+		const candidates = entries
 			.filter(([key, { brandId, spatialElement }]) => {
 				if (this.actors.has(key) || this.loadingKeys.has(key) || this.failedKeys.has(key))
 					return false;
@@ -485,6 +497,7 @@ export class CatalogSpatialElementLayer {
 				const slot = list?.querySelector<HTMLElement>(
 					`[data-catalog-geometry][data-spatial-element-id="${CSS.escape(spatialElement.id)}"]${spatialElement.occurrence ? `[data-catalog-occurrence="${CSS.escape(spatialElement.occurrence)}"]` : ''}`
 				);
+				if (slot && spatialElement.id === destination) return true;
 				const rect = slot?.getBoundingClientRect();
 				const margin = spatialElement.pose ? 700 : 300;
 				return (
@@ -497,44 +510,47 @@ export class CatalogSpatialElementLayer {
 			})
 			.slice(0, remaining);
 		if (!candidates.length) return;
-		await Promise.all(
-			candidates.map(async ([key, { brandId, spatialElement }]) => {
-				if (!hasSpatialElementScene(spatialElement)) return;
-				const request = new AbortController();
-				this.requests.add(request);
-				this.loadingKeys.add(key);
-				const lease = this.assets.acquire(
-					getSpatialElementScene(spatialElement).lodPair!.low,
-					{ signal: request.signal }
-				);
-				let instance: SpatialElementAssetInstance | undefined;
-				try {
-					instance = await lease.createInstance();
-					if (this.disposed || generation !== this.generation) {
-						instance.dispose();
-						return;
-					}
-					const actor = this.createActor(key, brandId, spatialElement.id, getSpatialElementScene(spatialElement), instance, spatialElement.pose?.kind === 'carousel' ? 'carousel' : 'grid');
-					actor.occurrence = spatialElement.occurrence;
-					actor.pose = spatialElement.pose;
-					this.stagedSourceCapture = undefined;
-					this.actors.set(key, actor);
-					this.scene.add(actor.root);
-					this.layoutDirty = true;
-					this.invalidate();
-				} catch (error) {
-					instance?.dispose();
-					if (!(error instanceof DOMException && error.name === 'AbortError')) {
-						if (generation === this.generation) this.failedKeys.add(key);
-						console.warn(`Catalog preview unavailable for ${spatialElement.id}`, error);
-					}
-				} finally {
-					lease.release();
-					this.requests.delete(request);
-					if (generation === this.generation) this.loadingKeys.delete(key);
+		const loads = candidates.map(async ([key, { brandId, spatialElement }]) => {
+			if (!hasSpatialElementScene(spatialElement)) return;
+			const request = new AbortController();
+			this.requests.add(request);
+			this.loadingKeys.add(key);
+			const lease = this.assets.acquire(
+				getSpatialElementScene(spatialElement).lodPair!.low,
+				{ signal: request.signal }
+			);
+			let instance: SpatialElementAssetInstance | undefined;
+			try {
+				instance = await lease.createInstance();
+				if (this.disposed || generation !== this.generation) {
+					instance.dispose();
+					return;
 				}
-			})
-		);
+				const actor = this.createActor(key, brandId, spatialElement.id, getSpatialElementScene(spatialElement), instance, spatialElement.pose?.kind === 'carousel' ? 'carousel' : 'grid');
+				actor.occurrence = spatialElement.occurrence;
+				actor.pose = spatialElement.pose;
+				this.stagedSourceCapture = undefined;
+				this.actors.set(key, actor);
+				this.scene.add(actor.root);
+				this.layoutDirty = true;
+				this.invalidate();
+			} catch (error) {
+				instance?.dispose();
+				if (!(error instanceof DOMException && error.name === 'AbortError')) {
+					if (generation === this.generation) this.failedKeys.add(key);
+					console.warn(`Catalog preview unavailable for ${spatialElement.id}`, error);
+				}
+			} finally {
+				lease.release();
+				this.requests.delete(request);
+				if (generation === this.generation) this.loadingKeys.delete(key);
+			}
+		});
+		if (destination && !this.destinationLoad) {
+			const targets = loads.filter((_, i) => candidates[i][1].spatialElement.id === destination);
+			if (targets.length) this.destinationLoad = Promise.all(targets).then(() => undefined);
+		}
+		await Promise.all(loads);
 		await this.loadVisibleSpatialElements(generation);
 	}
 
@@ -1268,6 +1284,7 @@ export class CatalogSpatialElementLayer {
 
 	/** Last submitted geometry position; diagnostics never advance animation or read DOM layout. */
 	setDestinationSpatialElement(spatialElementId?: string) {
+		if (spatialElementId !== this.destinationSpatialElement) this.destinationLoad = undefined;
 		this.destinationSpatialElement = spatialElementId;
 		if (!spatialElementId) this.destinationOccurrences.clear();
 		this.invalidate();

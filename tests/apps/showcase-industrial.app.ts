@@ -227,9 +227,10 @@ if (process.env.SPATIAL_GPU) test('ASV101 immediately flies back to its card, in
 			sample();
 		});
 		await page.goBack();
-		await expect.poll(() => page.evaluate(() =>
-			new Set((window as Window & { returnFrames?: number[] }).returnFrames).size
-		)).toBeGreaterThan(1);
+		await expect.poll(() => page.evaluate(() => ({
+			decision: document.querySelector<HTMLElement>('.stage')?.dataset.catalogTransitionDecision,
+			moved: new Set((window as Window & { returnFrames?: number[] }).returnFrames).size > 1
+		}))).toEqual({ decision: 'animating', moved: true });
 		await expect(stage).not.toHaveAttribute('data-catalog-transition');
 		await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);
 	}

@@ -274,9 +274,15 @@ describe('catalog preview lifetime', () => {
 			scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
 			return { scene };
 		};
+		layer.setDestinationSpatialElement('3');
 		const ready = layer.setSpatialElements('demo', spatialElements);
 		await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+		expect(layer.destinationReady).toBeDefined();
 		pending[0](createAsset());
+		// The requested actor is usable before its neighbour or the second batch.
+		await layer.destinationReady;
+		expect(load).toHaveBeenCalledTimes(2);
+		layer.setDestinationSpatialElement();
 		pending[1](createAsset());
 		await vi.waitFor(() => expect(load).toHaveBeenCalledTimes(4));
 		pending[2](createAsset());

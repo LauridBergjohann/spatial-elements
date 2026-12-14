@@ -171,6 +171,9 @@ export class StageExperience {
 		this.requestRender();
 	}
 	get spatialHeroReady() { return this.spatialHero?.loaded; }
+	get returnDestinationReady() {
+		return this.returnToSpatialHero ? this.spatialHeroReady : this.catalogLayer?.destinationReady;
+	}
 	getHeroEndpoint(id: string) {
 		return this.spatialHero?.getEndpoint(id) ? this.spatialHero.canvas : undefined;
 	}
