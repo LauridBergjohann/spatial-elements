@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
 	import { getContext } from 'svelte';
 	import { Card, type CardElements } from '@page-sections/svelte';
 	import type { CardMediaAspect, CardMediaFit, SurfaceTone } from '@page-sections/core';
@@ -25,6 +25,8 @@
 		cardSize = 'm',
 		textAlign = 'start',
 		active = true,
+		contentPlacement = 'below',
+		textTone = 'light',
 		mediaAspect = '1/1',
 		mediaFit = 'contain',
 		reserveEyebrow = false,
@@ -37,6 +39,8 @@
 		cardSize?: SpatialCardSize;
 		textAlign?: 'start' | 'center';
 		active?: boolean;
+		contentPlacement?: import('@page-sections/core').CardContentPlacement;
+		textTone?: import('@page-sections/core').CardTextTone;
 		mediaAspect?: CardMediaAspect;
 		mediaFit?: CardMediaFit;
 		reserveEyebrow?: boolean;
@@ -48,7 +52,7 @@
 	const endpoints = getContext<CatalogEndpointRegistry | undefined>(CATALOG_ENDPOINTS);
 	const sections = getContext<CatalogSections | undefined>(CATALOG_SECTIONS);
 	const { href, prepare, pending } = useCatalogNavigation();
-	const item = $derived({ ...spatialElement, href: href(spatialElement.href) });
+	const item = $derived({ ...spatialElement, href: spatialElement.href ? href(spatialElement.href) : undefined });
 	let busy = $state(false);
 	$effect(() => {
 		const target = pending();
@@ -67,6 +71,7 @@
 	// Resizing keeps the same endpoints: spatial measurement uses the actual media rectangle.
 	const ready = $derived.by(() => {
 		void reserveEyebrow;
+		void contentPlacement;
 		void cardSize;
 		const enabled = active,
 			themeId = brand.id,
@@ -95,7 +100,18 @@
 			};
 			bind(parts.root, 'container');
 			bind(parts.surface, 'summary-surface', 'spatial-element-card-surface');
-			bind(parts.media, 'geometry', 'spatial-element-card-geometry');
+			const mediaFrame = parts.media.querySelector<HTMLElement>('[data-object-frame]')!;
+			bind(mediaFrame, 'geometry', 'spatial-element-card-geometry');
+			if (contentPlacement === 'overlay') {
+				const measure = () => {
+					mediaFrame.style.bottom = Math.min(parts.media.clientHeight * 0.58, Math.max(0, parts.copy.offsetHeight - 16)) + 'px';
+				};
+				const observer = new ResizeObserver(measure);
+				observer.observe(parts.copy);
+				observer.observe(parts.media);
+				measure();
+				cleanups.push(() => observer.disconnect());
+			}
 			// Register the actual clipped label as the spatial text endpoint.
 			const titleLabel = parts.title.querySelector<HTMLElement>('.title-label') ?? parts.title;
 			bind(titleLabel, 'title');
@@ -105,22 +121,11 @@
 				'spatial-element-card-eyebrow'
 			);
 			parts.copy.classList.add('spatial-element-card-copy');
-			parts.media.dataset.catalogGeometry = '';
-			parts.media.dataset.catalogOccurrence = key;
-			parts.media.dataset.catalogSlot = 'catalog.card';
+			mediaFrame.dataset.catalogGeometry = '';
+			mediaFrame.dataset.catalogOccurrence = key;
+			mediaFrame.dataset.catalogSlot = 'catalog.card';
 			cleanups.push(mouseHover(parts.root).destroy);
-			// The tilted card can briefly move behind its stationary presentation root.
-			// Keep that part of the card's hit area linked as well, without replaying
-			// events from the actual link or any nested interactive content.
-			const presentation = parts.root.closest<HTMLElement>('.spatial-card-root');
-			if (presentation) {
-				const activatePresentation = (event: MouseEvent) => {
-					if (event.target === presentation) activate(event);
-				};
-				presentation.addEventListener('click', activatePresentation);
-				cleanups.push(() => presentation.removeEventListener('click', activatePresentation));
-			}
-			const link = parts.title.querySelector('a');
+			const link = parts.root.querySelector<HTMLAnchorElement>('.primary-link, .copy-link');
 			if (link) {
 				// preserve-3d creates containing blocks. Size the stretched hit area from
 				// untransformed layout offsets so it still covers the complete card.
@@ -168,16 +173,20 @@
 		}
 
 		const target = event.target as HTMLElement;
+		const selection = window.getSelection();
+		if (event.detail && selection && !selection.isCollapsed && (event.currentTarget as HTMLElement).contains(selection.anchorNode)) {
+			event.preventDefault();
+			return;
+		}
+		if (!spatialElement.href || target.closest('.ps-actions,button,input,select,textarea')) return;
 		if (
 			!event.defaultPrevented &&
 			event.button === 0 &&
 			!target.closest('a, button, input, select, textarea')
 		) {
-			// A tilted card can move its hit plane between pointerdown and pointerup.
-			// The browser then targets their common article instead of its stretched
-			// anchor. Replay through the native link, preserving modifier-key behavior.
+			// Selectable copy sits above the stretched link.
 			const link = (event.currentTarget as HTMLElement).querySelector<HTMLAnchorElement>(
-				'a.primary-link'
+				'a.primary-link, a.copy-link'
 			);
 			if (link) {
 				event.preventDefault();
@@ -216,6 +225,8 @@
 	{item}
 	{cardSize}
 	{textAlign}
+	{contentPlacement}
+	{textTone}
 	{mediaAspect}
 	{mediaFit}
 	mediaHoverZoom={false}
@@ -233,17 +244,18 @@
 	aria-busy={busy || undefined}
 	onclick={activate}
 	onpointerenter={() => {
-		if (active) prepare(spatialElement);
+		if (active && spatialElement.href) prepare(spatialElement);
 	}}
 	onpointerdown={() => {
-		if (active) prepare(spatialElement);
+		if (active && spatialElement.href) prepare(spatialElement);
 	}}
 	onfocusin={(event) => {
-		if (active && !(event.target as HTMLElement).hasAttribute('data-catalog-restoring-focus'))
+		if (active && spatialElement.href && !(event.target as HTMLElement).hasAttribute('data-catalog-restoring-focus'))
 			prepare(spatialElement);
 	}}
 >
 	{#snippet media()}
+		<div data-object-frame class="object-frame"></div>
 		{#if spatialElement.fallbackImage}<img
 				class="catalog-poster"
 				data-catalog-poster
@@ -298,10 +310,7 @@
 		isolation: auto;
 		--ps-radius: var(--spatial-element-control-radius);
 		pointer-events: auto;
-		transform-origin: center;
-		transform-style: preserve-3d;
-		transform: perspective(1000px) translate3d(0, var(--catalog-lift, 0px), 0)
-			rotateX(var(--catalog-rotate-x, 0deg)) rotateY(var(--catalog-rotate-y, 0deg));
+
 	}
 	:global(.ps-card.spatial-element-card[data-catalog-card] [data-ps-card-part='media-frame']) {
 		pointer-events: none;
@@ -347,37 +356,26 @@
 	:global(.spatial-element-card[data-spatial-card-appearance-frozen]::after) {
 		border-color: var(--spatial-card-frozen-after-border) !important;
 	}
-	:global(
-		.ps-card.spatial-element-card[data-catalog-card] [data-ps-card-part='title'] .title-label
-	) {
-		transform: translateZ(var(--card-title-depth, 0px));
+	.object-frame {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
 	}
-	:global(.ps-card.spatial-element-card[data-catalog-card] [data-ps-card-part='eyebrow']) {
-		transform: translateZ(var(--card-eyebrow-depth, 0px));
+	:global([data-catalog-model-ready]) .object-frame::before {
+		content: '';
+		position: absolute;
+		inset: 82% 15% 2%;
+		background: radial-gradient(ellipse, rgb(20 24 30 / 18%), transparent 68%);
 	}
-	:global(.ps-card.spatial-element-card[data-catalog-card] [data-shared-role='title']),
-	:global(.ps-card.spatial-element-card[data-catalog-card] [data-shared-role='eyebrow']) {
-		text-shadow: var(--card-text-shadow, 0 0 0 transparent);
-		transition:
-			transform 260ms ease,
-			text-shadow 260ms ease;
+	:global(.ps-card.spatial-element-card[data-content-placement='below'] :is(.title-label,.description,.eyebrow)) {
+		position: relative;
+		z-index: 2;
+		user-select: text;
 	}
-	:global(
-		.ps-card.spatial-element-card[data-catalog-card]:is([data-mouse-hover], :has(:focus-visible))
-	) {
-		--card-eyebrow-depth: 40px;
-		--card-title-depth: 64px;
-		--card-model-depth: 96px;
-		--card-model-scale: 1.12;
-		--card-text-shadow: 0 4px 10px rgb(0 0 0 / 16%);
+	:global(.ps-card.spatial-element-card[data-content-placement='overlay'] [data-ps-card-part='copy']) {
+		max-height: 60%;
 	}
-	.catalog-poster {
-		display: block;
-		transform: translateZ(var(--card-model-depth, 0px)) scale(var(--card-model-scale, 1));
-		transition:
-			transform 260ms ease,
-			opacity 240ms ease;
-	}
+	.catalog-poster { display: block; transition: opacity 240ms ease; }
 	:global([data-catalog-model-ready]) .catalog-poster,
 	:global([data-spatial-presentation-model-ready]) .catalog-poster {
 		opacity: 0;

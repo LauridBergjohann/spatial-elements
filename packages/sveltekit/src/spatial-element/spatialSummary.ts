@@ -30,6 +30,8 @@ export interface SpatialCardContext {
 	order: number;
 	cardSize: SpatialCardSize;
 	textAlign: 'start' | 'center';
+	contentPlacement?: import('@page-sections/core').CardContentPlacement;
+	textTone?: import('@page-sections/core').CardTextTone;
 	mediaAspect?: CardMediaAspect;
 	mediaFit?: CardMediaFit;
 	reserveEyebrow?: boolean;

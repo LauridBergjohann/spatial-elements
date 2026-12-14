@@ -21,6 +21,8 @@
 		cardShadow = false,
 		itemSpan,
 		textAlign = 'start',
+		contentPlacement = 'below',
+		textTone = 'light',
 		mediaAspect = '1/1',
 		mediaFit = 'contain',
 		cardTone = 'standard'
@@ -49,6 +51,8 @@
 						{cardSize}
 						{cardShadow}
 						{textAlign}
+						{contentPlacement}
+						{textTone}
 						{mediaAspect}
 						{mediaFit}
 						{reserveEyebrow}

@@ -3,7 +3,7 @@ import { CarouselDeviceCamera } from './CarouselDeviceCamera.js';
 import { carouselRenderClip } from './carouselRenderClip.js';
 import { isCatalogActivationFocus } from './catalogActivationFocus.js';
 import { isDeviceOrientationPaused, getListDeviceYaw, getListDevicePitch, getListDeviceRoll, subscribeListDeviceYaw } from './listDeviceOrientation.js';
-import { cardModelFit } from './cardModelFit.js';
+import { cardMotionFit } from './cardModelFit.js';
 import { createStagedDetailGeometry } from './stagedDetailGeometry.js';
 import { createStagedDockGeometry, type StagedDockTargetOptions } from './stagedDockGeometry.js';
 import { sourceDomProjectiveMatrix } from './SourceDomMotion.js';
@@ -24,8 +24,6 @@ import { getSpatialElementScene, hasSpatialElementScene, type SpatialElementScen
 import { getStageVisualScrollPosition } from '../stage/scrollFrame.js';
 import {
 	getCameraOrbitQuaternion,
-	getPanelPointerInfluence,
-	getPanelPointerRotation,
 	setPanelLocalPerspectiveMatrix
 } from '../stage/stageMath.js';
 import {
@@ -82,6 +80,7 @@ interface CatalogActor {
 	fitCorners: THREE.Vector3[];
 	supportPoints: THREE.Vector3[];
 	cardScale: number;
+	enteredMedia?: number;
 	hover: number;
 	blur?: number;
 	/** Fade the resolved silhouette, preserving authored material depth and alpha. */
@@ -813,43 +812,19 @@ export class CatalogSpatialElementLayer {
 			actor.tilt.scale.setScalar(1);
 			const centerX = card.left + dx + card.width / 2;
 			const centerY = card.top + dy + card.height / 2;
-			const px = this.pointer.x - centerX;
-			const py = this.pointer.y - centerY;
-			const distance = Math.hypot(
-				Math.max(Math.abs(px) - card.width / 2, 0),
-				Math.max(Math.abs(py) - card.height / 2, 0)
-			);
-			const influence =
-				this.pointer.active && !this.motion.matches && !this.transitionActive
-					? getPanelPointerInfluence(distance, card.width, card.height)
-					: 0;
-			const rotation = getPanelPointerRotation(
-				px / (card.width / 2),
-				py / (card.height / 2),
-				influence,
-				card.width,
-				card.height
-			);
-			// CSS has a downward Y axis; use the same physical rotation as DETAIL panels.
-			const targets = [
-				-THREE.MathUtils.radToDeg(rotation.x),
-				THREE.MathUtils.radToDeg(rotation.y),
-				-influence * 8,
-				!this.motion.matches && !this.transitionActive &&
-					((this.pointer.active && distance === 0) || this.readFocusVisible(actor.card)) ? 1 : 0
-			];
-			const previous = [actor.rotationX, actor.rotationY, actor.lift, actor.hover];
-			const values = previous.map((value, index) => {
-				const next = this.motion.matches
-					? targets[index]
-					: THREE.MathUtils.damp(value, targets[index], 14, delta);
-				return Math.abs(next - targets[index]) < 0.01 ? targets[index] : next;
-			});
-			[actor.rotationX, actor.rotationY, actor.lift, actor.hover] = values;
-			animating ||= values.some((value, index) => value !== targets[index]);
-			actor.card.style.setProperty('--catalog-rotate-x', `${actor.rotationX}deg`);
-			actor.card.style.setProperty('--catalog-rotate-y', `${actor.rotationY}deg`);
-			actor.card.style.setProperty('--catalog-lift', `${actor.lift}px`);
+			const x = (this.pointer.x - slot.left - dx) * 2 / Math.max(slot.width, 1) - 1;
+			const y = (this.pointer.y - slot.top - dy) * 2 / Math.max(slot.height, 1) - 1;
+			const inside = this.pointer.active && !this.pointer.pressed && !this.motion.matches &&
+				!this.transitionActive && Math.abs(x) <= 1 && Math.abs(y) <= 1 && this.pointer.y >= this.contentTop;
+			if (!inside) actor.enteredMedia = undefined;
+			else actor.enteredMedia ??= now;
+			const dwell = actor.enteredMedia !== undefined && now - actor.enteredMedia >= 140;
+			animating ||= inside && !dwell;
+			for (const [key, target] of [['rotationX', dwell ? y * 3 : 0], ['rotationY', dwell ? x * 6 : 0]] as const) {
+				const next = this.motion.matches ? 0 : THREE.MathUtils.damp(actor[key], target, 23, delta);
+				actor[key] = Math.abs(next - target) < 0.015 ? target : next;
+				animating ||= actor[key] !== target;
+			}
 			setPanelLocalPerspectiveMatrix(
 				actor.root.matrix,
 				centerX - width / 2,
@@ -858,18 +833,13 @@ export class CatalogSpatialElementLayer {
 				1000
 			);
 			actor.root.matrixWorldNeedsUpdate = true;
-			actor.tilt.rotation.set(
-				-THREE.MathUtils.degToRad(actor.rotationX),
-				THREE.MathUtils.degToRad(actor.rotationY),
-				0
-			);
-			actor.tilt.position.y = -actor.lift;
+			actor.tilt.rotation.set(0, 0, 0);
 			actor.view.position.set(
 				slot.left + slot.width / 2 - card.left - card.width / 2,
 				card.top + card.height / 2 - slot.top - slot.height / 2,
-				96 * actor.hover
+				0
 			);
-			actor.view.scale.setScalar(actor.cardScale * (1 + 0.12 * actor.hover));
+			actor.view.scale.setScalar(actor.cardScale);
 			const deviceEnabled = !this.motion.matches && !this.transitionActive &&
 				actor.card.closest('[data-device-orientation]');
 			// Sensor motion remains available on hybrids even with a stationary mouse cursor.
@@ -884,7 +854,8 @@ export class CatalogSpatialElementLayer {
 				animating ||= actor[property] !== target;
 			}
 			// Rotate around the model's own centre, leaving the panel and copy still.
-			actor.view.rotation.set(THREE.MathUtils.degToRad(actor.devicePitch), THREE.MathUtils.degToRad(actor.deviceYaw), THREE.MathUtils.degToRad(actor.deviceRoll), 'ZXY');
+			actor.view.rotation.set(THREE.MathUtils.degToRad(actor.devicePitch + actor.rotationX),
+				THREE.MathUtils.degToRad(actor.deviceYaw + actor.rotationY), THREE.MathUtils.degToRad(actor.deviceRoll), 'ZXY');
 			actor.view.quaternion.multiply(actor.viewOrientation);
 			if (this.isDestinationActor(actor)) actor.root.visible = false;
 		}
@@ -1621,8 +1592,10 @@ export class CatalogSpatialElementLayer {
 		for (const { actor } of measured) {
 			actor.cardRect = actor.card!.getBoundingClientRect();
 			actor.slotRect = actor.slot!.getBoundingClientRect();
-			if (!actor.pose)
-				actor.cardScale = cardModelFit(actor.fitCorners, actor.slotRect.width, actor.slotRect.height) * actor.presentationScale;
+			if (!actor.pose) {
+				this.layoutObserver.observe(actor.slot!);
+				actor.cardScale = cardMotionFit(actor.fitCorners, actor.slotRect.width, actor.slotRect.height, actor.presentationScale);
+			}
 			if (actor.pose) {
 				const section = actor.card!.closest('[data-section-background-size]');
 				const surface = section?.querySelector<HTMLElement>(':scope > .ps-section-surface');
@@ -1752,6 +1725,7 @@ export class CatalogSpatialElementLayer {
 		if (actor.summaryPanel) this.layoutObserver.unobserve(actor.summaryPanel);
 		actor.root.removeFromParent();
 		actor.model.removeFromParent();
+		if (actor.slot) this.layoutObserver.unobserve(actor.slot);
 		actor.card?.removeAttribute('data-catalog-model-ready');
 		actor.card?.style.removeProperty('--catalog-rotate-x');
 		actor.card?.style.removeProperty('--catalog-rotate-y');

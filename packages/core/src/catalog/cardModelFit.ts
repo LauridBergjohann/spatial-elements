@@ -17,3 +17,16 @@ export function cardModelFit(
 	}
 	return Number.isFinite(scale) ? Math.max(0, scale) : 1;
 }
+
+/** Conservative ZXY envelope, including simultaneous tilt and mouse input.
+ * Bound each axis after Y, X, then Z. Computed on layout, never on a sensor event. */
+export function cardMotionFit(corners: readonly { x: number; y: number; z: number }[], width: number, height: number, scale: number) {
+	const yaw = Math.sin(22 * Math.PI / 180), pitch = Math.sin(13 * Math.PI / 180), roll = Math.sin(6 * Math.PI / 180);
+	const envelope = corners.map(p => {
+		const x = Math.abs(p.x), y = Math.abs(p.y), z = Math.abs(p.z);
+		const horizontal = x + yaw * z, depth = z + yaw * x;
+		const vertical = y + pitch * depth;
+		return { x: horizontal + roll * vertical, y: vertical + roll * horizontal, z: depth + pitch * y };
+	});
+	return Math.min(cardModelFit(corners,width,height) * scale, cardModelFit(envelope,width,height,0.98));
+}

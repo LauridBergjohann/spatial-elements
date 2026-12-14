@@ -48,6 +48,7 @@ export interface SpatialListItem extends Partial<
 			/** Assert that this anchor opens the fully docked content view (3XL: pane header). */
 			targetPresentation?: 'dock' };
 	};
+	actions?: import('@page-sections/core').CardItem['actions'];
 	/** Stable optional key when the same element occurs twice within a section. */
 	itemKey?: string;
 	/** @internal Presentation identity assigned by a section; assets retain element identity. */
