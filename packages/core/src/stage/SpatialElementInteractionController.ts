@@ -795,7 +795,10 @@ export class SpatialElementInteractionController {
 		const multiple = event.touches.length >= 2;
 		const target = document.elementFromPoint(sample.x, sample.y);
 		const ui = isStageUiTarget(target) || this.isPointerOccludedByHtml(sample.x, sample.y);
-		const owner = multiple || releasing ? 'model' : ui ? 'ui' : this.hitTestModel(sample.x, sample.y, target, true) ? 'model' : 'scroll';
+		// In fullscreen the viewer owns the whole canvas, including gaps and
+		// the background. Keep native controls and document scrolling outside it.
+		const owner = multiple || releasing ? 'model' : ui ? 'ui'
+			: this.fullscreen || this.hitTestModel(sample.x, sample.y, target, true) ? 'model' : 'scroll';
 		if (!multiple && !releasing && !this.detailTouch && owner === 'model' && !this.fullscreen) {
 			this.touchTap = { id: event.touches[0].identifier, x: sample.x, y: sample.y, time: performance.now(), scrollY: window.scrollY };
 		} else this.touchTap = undefined;
@@ -1394,7 +1397,7 @@ export class SpatialElementInteractionController {
 		this.backgroundCanvas.style.cursor = this._modelInteractionActive
 			? 'grabbing'
 			: selectable ? 'pointer' : enabled ? 'grab' : 'auto';
-		this.backgroundCanvas.style.touchAction = this.fullscreen && !this.ports.readGeometry().detail ? 'none' : 'manipulation';
+		this.backgroundCanvas.style.touchAction = this.fullscreen ? 'none' : 'manipulation';
 	}
 	getZoomFocusFactor() {
 		if (!this._controls) return 0;

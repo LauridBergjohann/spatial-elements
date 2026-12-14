@@ -31,7 +31,7 @@ test('native fullscreen keeps only the viewer tools and supports background navi
 	await expect(page.getByRole('tooltip')).toHaveText('Fullscreen');
 	await page.mouse.move(1, 1);
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
-	const closeMinimap = await page.evaluate(() => window.__stageVisualTest!.getMinimapRect()!);
+	const detailMinimap = await page.evaluate(() => window.__stageVisualTest!.getMinimapRect()!);
 	await page.evaluate(() => window.__stageVisualTest!.reset());
 	await page.screenshot({ path: info.outputPath('detail-view-toggle.png') });
 	await fullscreen(page).click();
@@ -39,9 +39,13 @@ test('native fullscreen keeps only the viewer tools and supports background navi
 	await expect.poll(() => page.evaluate(() => document.fullscreenElement === document.documentElement)).toBe(true);
 	await page.evaluate(() => window.__stageVisualTest!.settle(60));
 	const expanded = await page.evaluate(() => window.__stageVisualTest!.getMinimapRect()!);
-	expect(expanded.width).toBeCloseTo(closeMinimap.width, 0);
-	expect(expanded.height).toBeCloseTo(closeMinimap.height, 0);
-	expect(expanded.x).toBeCloseTo(closeMinimap.x, 0);
+	// The detail rail stays compact on zoom. Only fullscreen uses the expanded layout.
+	const expected = resolveZoomLayout(page.viewportSize()!).minimap;
+	expect(expanded.width).toBeGreaterThan(detailMinimap.width);
+	expect(expanded.width).toBeCloseTo(expected.width, 0);
+	expect(expanded.height).toBeCloseTo(expected.height, 0);
+	expect(expanded.x).toBeCloseTo(expected.x, 0);
+	expect(expanded.y).toBeCloseTo(expected.y, 0);
 	await page.screenshot({ path: info.outputPath('fullscreen.png') });
 	const toolRects = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLButtonElement>('[data-spatial-element-view-toggle] button')).map((button) => button.getBoundingClientRect().toJSON()));
 	const helpRect = (await page.getByRole('button', { name: '3D controls', exact: true }).boundingBox())!;
@@ -186,7 +190,7 @@ for (const failure of ['missing', 'denied'] as const) {
 		await page.keyboard.press('Escape');
 		await expect(page.locator('.stage')).not.toHaveAttribute('data-stage-fullscreen', '');
 		expect(await page.evaluate(() => scrollY)).toBe(scrolled);
-		await expect(page.locator('.stage-webgpu-background')).toHaveCSS('touch-action', 'none');
+		await expect(page.locator('.stage-webgpu-background')).toHaveCSS('touch-action', 'manipulation');
 		// The new rail occupies the former empty left edge. Verify native page
 		// scrolling over document content, not over an interactive media control.
 		await page.mouse.move(1400, 850);

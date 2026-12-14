@@ -592,6 +592,24 @@ test('1 -> 2 -> 3 -> 2 -> 1 -> 0 rebases all fingers before native scrolling cla
 	owner.dispose();
 });
 
+test('fullscreen detail accepts a background drag and restores page gestures on exit', () => {
+	const { owner, ports, camera } = detailFixture();
+	owner.setFullscreen(true);
+	owner.updateControlsAvailability();
+	expect(ports.canvas.style.touchAction).toBe('none');
+	const initial = camera.position.clone();
+	const start = touches([[1, 80, 60]], 'touchstart');
+	owner.handleTouchStart(start);
+	owner.handleTouchMove(touches([[1, 80, 40]]));
+	expect(start.preventDefault).toHaveBeenCalled();
+	expect(camera.position.distanceTo(initial)).toBeGreaterThan(0.01);
+	owner.handleTouchEnd(touches([], 'touchend'));
+	owner.setFullscreen(false);
+	owner.updateControlsAvailability();
+	expect(ports.canvas.style.touchAction).toBe('manipulation');
+	owner.dispose();
+});
+
 test('background swipe belongs to native scrolling through release, including a later second finger', () => {
 	const { owner, camera, ports } = detailFixture();
 	owner.updateControlsAvailability();
