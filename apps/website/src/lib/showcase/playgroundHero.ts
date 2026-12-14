@@ -1,11 +1,24 @@
-import type { SpatialHeroScene } from '@spatial-elements/sveltekit';
-import { brickItems } from './bricks';
+import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/sveltekit';
+import { brickItems, brickElements } from './bricks';
 import { playgroundEnvironment, placements } from './environments';
-export const playgroundHero: SpatialHeroScene = {
+export const playgroundScene: SpatialScene = {
+	kind: 'scene',
+	id: 'playground',
+	title: 'Playground',
+	eyebrow: 'BRICK BUILDS · PLAY · DISCOVERY',
+	description: 'Take original brick models apart and put them together, one step at a time.',
+	href: '/showcase/playground/',
+	fallbackImage: '/assets/playground/hero/desktop.webp',
+	portraitFallbackImage: '/assets/playground/hero/portrait.webp',
 	environment: playgroundEnvironment,
 	camera: { position: [0, 0.24, 0.64], target: [0, 0.085, 0], fov: 36 },
 	portraitCamera: { position: [0, 0.52, 1.05], target: [0, 0.14, 0], fov: 36 },
 	compactCamera: { position: [0, 0.23, 0.66], target: [0, 0.09, 0], fov: 36 },
 
-	elements: brickItems.map((element) => ({ element, ...placements[element.id] }))
+	placements: brickElements.map((element, index) => ({
+		id: element.id,
+		object: { ...element, kind: 'object', href: brickItems[index].href },
+		...placements[element.id]
+	}))
 };
+export const playgroundHero = spatialHeroFrom(playgroundScene);

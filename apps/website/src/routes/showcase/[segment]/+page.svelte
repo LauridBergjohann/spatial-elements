@@ -8,10 +8,10 @@
 	import { HeadingSection, ImageSection } from '@page-sections/svelte';
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
 	import { showcaseHdr } from '#lib/showcase/optimized.ts';
-	import { segmentHeroes } from '#lib/showcase/segmentHeroes.ts';
+	import { segmentHero } from '#lib/showcase/segmentHeroes.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
-	const hero = $derived(segmentHeroes[data.segment.id]);
+	const hero = $derived(segmentHero(data.segment.id));
 </script>
 
 {#key data.segment.id}
