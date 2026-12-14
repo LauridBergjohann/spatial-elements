@@ -91,11 +91,11 @@ export class ScenePreviews {
 				rect.left >= innerWidth
 			)
 				continue;
-			view.cleanup();
-			this.views.delete(source);
+			// Keep the registration until its owner unmounts. Navigation may still abort.
 			view.scene.freezePreview();
 			const entrance = new SceneEntrance(source, () => this.cancel());
 			this.held = { source, scene: view.scene, entrance };
+			view.scene = undefined;
 			return true;
 		}
 		return false;
@@ -108,14 +108,22 @@ export class ScenePreviews {
 			return;
 		}
 		this.held = undefined;
+		this.views.get(pending.source)?.cleanup();
+		this.views.delete(pending.source);
 		pending.scene.enter(pending.entrance, target);
 		return pending.scene;
 	}
 	cancel() {
 		const pending = this.held;
 		this.held = undefined;
-		pending?.entrance.close();
-		pending?.scene.dispose();
+		if (!pending) return;
+		pending.entrance.close();
+		const view = this.views.get(pending.source);
+		if (view && pending.source.canvas.isConnected) {
+			view.scene = pending.scene;
+			view.scene.resumePreview();
+			this.invalidate();
+		} else pending.scene.dispose();
 	}
 	get stats() {
 		return {
@@ -129,11 +137,11 @@ export class ScenePreviews {
 		};
 	}
 	dispose() {
-		this.cancel();
 		for (const view of this.views.values()) {
 			view.cleanup();
 			view.scene?.dispose();
 		}
 		this.views.clear();
+		this.cancel();
 	}
 }

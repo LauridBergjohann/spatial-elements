@@ -53,7 +53,7 @@ afterEach(() => {
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 });
-function preview() {
+function preview(keepMounted = false) {
 	vi.useFakeTimers();
 	vi.stubGlobal('document', { body: { appendChild: vi.fn() } });
 	vi.stubGlobal('innerWidth', 800);
@@ -82,6 +82,7 @@ function preview() {
 		dispose: vi.fn(),
 		presented: true,
 		freezePreview: vi.fn(),
+		resumePreview: vi.fn(),
 		enter: vi.fn()
 	};
 	const pool = new ScenePreviews(() => scene as never, vi.fn());
@@ -91,7 +92,7 @@ function preview() {
 			dataset: {},
 			isConnected: true,
 			remove: vi.fn(),
-			parentElement: { isConnected: false, closest: () => null },
+			parentElement: { isConnected: keepMounted, append: vi.fn(), closest: () => null },
 			getBoundingClientRect: () => ({
 				left: 0,
 				top: 0,
@@ -113,9 +114,9 @@ function preview() {
 	pool.render({} as never);
 	expect(pool.capture('other')).toBe(false);
 	expect(pool.capture('first')).toBe(true);
-	release();
+	if (!keepMounted) release();
 	expect(scene.dispose).not.toHaveBeenCalled();
-	return { pool, scene, registration };
+	return { pool, scene, registration, release };
 }
 it('transfers exactly once and ignores stale expiry', () => {
 	const { pool, scene, registration } = preview();
@@ -140,4 +141,15 @@ it('releases incompatible destinations and repeated cancellation safely', () => 
 	).toBeUndefined();
 	pool.cancel();
 	expect(scene.dispose).toHaveBeenCalledTimes(1);
+});
+it('returns a cancelled capture to the mounted card and lets it open again', () => {
+	const { pool, scene, registration, release } = preview(true);
+	pool.cancel();
+	expect(scene.resumePreview).toHaveBeenCalledOnce();
+	expect(scene.dispose).not.toHaveBeenCalled();
+	expect(pool.capture('first')).toBe(true);
+	release();
+	expect(pool.adopt(registration)).toBe(scene);
+	pool.dispose();
+	expect(scene.dispose).not.toHaveBeenCalled();
 });

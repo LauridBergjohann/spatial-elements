@@ -118,6 +118,12 @@ export class SpatialHeroScene {
 		for (const stop of this.inputReleases.splice(0)) stop();
 	}
 
+	resumePreview() {
+		this.frozen = false;
+		this.aim.set(0, 0);
+		this.bindPreview(this.registration);
+	}
+
 	enter(flight: SceneEntrance, destination: SpatialHeroRegistration) {
 		this.entrance = { flight, destination };
 		flight.begin(destination);
@@ -306,7 +312,7 @@ export class SpatialHeroScene {
 
 	/** Keep one warm scene for the detail round trip, never a detached page, input or canvas. */
 	suspend() {
-		if (!this.ready || this.dead || !this.binding) return false;
+		if (!this.ready || this.dead || !this.binding || this.entrance) return false;
 		this.unbind();
 		return true;
 	}
@@ -425,7 +431,8 @@ export class SpatialHeroScene {
 		return this.registration.canvas;
 	}
 	getEndpoint(id: string) {
-		if (!this.ready || this.dead || this.registration.frame().progress >= 0.4) return;
+		if (!this.ready || this.dead || this.entrance || this.registration.frame().progress >= 0.4)
+			return;
 		return this.matchingModel(id);
 	}
 
@@ -705,8 +712,11 @@ export class SpatialHeroScene {
 		else if (this.camera.view?.enabled) this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		this.camera.updateMatrixWorld();
-		if (this.shadowPortrait !== portraitMix) {
-			this.shadowPortrait = portraitMix;
+		// Camera-only portrait changes do not move shadow casters.
+		const placementMix =
+			portraitMix && config.elements.some((item) => item.portrait) ? portraitMix : 0;
+		if (this.shadowPortrait !== placementMix) {
+			this.shadowPortrait = placementMix;
 			for (const model of this.models) {
 				const { root, index, contact } = model;
 				const placement = config.elements[index];
