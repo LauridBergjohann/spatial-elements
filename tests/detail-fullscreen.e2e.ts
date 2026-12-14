@@ -26,7 +26,10 @@ test('native fullscreen keeps only the viewer tools and supports background navi
 	page.on('pageerror', (error) => errors.push(error.message));
 	await open(page);
 	await expect(detail(page)).toHaveAttribute('aria-pressed', 'true');
-	await expect(fullscreen(page)).toHaveAttribute('title', 'Fullscreen');
+	await expect(fullscreen(page)).not.toHaveAttribute('title');
+	await fullscreen(page).hover();
+	await expect(page.getByRole('tooltip')).toHaveText('Fullscreen');
+	await page.mouse.move(1, 1);
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
 	const closeMinimap = await page.evaluate(() => window.__stageVisualTest!.getMinimapRect()!);
 	await page.evaluate(() => window.__stageVisualTest!.reset());

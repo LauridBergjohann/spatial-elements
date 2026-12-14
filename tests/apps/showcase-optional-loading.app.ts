@@ -196,7 +196,8 @@ if (process.env.SPATIAL_GPU) {
 		expect(requested.filter((path) => driverFiles.includes(path))).toEqual([]);
 		const idle = page.getByRole('button', { name: connectLabel, exact: true });
 		await expect(idle).toHaveCSS('width', '40px');
-		await expect(idle).toHaveAttribute('title', connectLabel);
+		await expect(idle).not.toHaveAttribute('title');
+		await expect(idle).toHaveAccessibleName(connectLabel);
 		await expect(idle.locator('svg')).toHaveAttribute('viewBox', '0 0 583.92242 514.26245');
 		await expect(idle.locator('svg')).toHaveAttribute('fill', 'currentColor');
 		// Enhanced controls are reparented into the stage's native-content layer.
@@ -207,7 +208,8 @@ if (process.env.SPATIAL_GPU) {
 		await page.keyboard.press('Enter');
 		const connected = page.getByRole('button', { name: disconnectLabel, exact: true });
 		await expect(connected).toHaveAttribute('aria-pressed', 'true');
-		await expect(connected).toHaveAttribute('title', disconnectLabel);
+		await expect(connected).not.toHaveAttribute('title');
+		await expect(connected).toHaveAccessibleName(disconnectLabel);
 		await expect(page.getByRole('dialog')).not.toBeVisible();
 		await expect(page.locator('.connection-toast')).toContainText('You can now navigate');
 		await page.screenshot({ path: '.artifacts/spacemouse-connected.png' });
@@ -266,7 +268,8 @@ if (process.env.SPATIAL_GPU) {
 		const searching = page.getByRole('button', { name: searchingLabel, exact: true });
 		await expect(searching).toHaveAttribute('aria-busy', 'true');
 		await expect(searching).toBeEnabled();
-		await expect(searching).toHaveAttribute('title', searchingLabel);
+		await expect(searching).not.toHaveAttribute('title');
+		await expect(searching).toHaveAccessibleName(searchingLabel);
 		await expect.poll(() => searching.locator('svg').evaluate(el => getComputedStyle(el).animationName)).not.toBe('none');
 		await expect.poll(() => page.evaluate(() => (window as any).driverConnects)).toBe(1);
 		await searching.click();

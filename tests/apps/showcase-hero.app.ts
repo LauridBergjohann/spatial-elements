@@ -413,6 +413,8 @@ test('hero text selection, scroll controls and WebGPU clipping at the sticky hea
 	await expect(down).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 	await down.click();
 	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	await expect(down).toBeHidden();
+	await expect(hero.getByRole('button', { name: 'Back to top' }).locator('svg')).toHaveCount(2);
 	await page.mouse.move(10, 500);
 	await page
 		.locator('[data-catalog-card]')
