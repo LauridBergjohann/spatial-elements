@@ -19,7 +19,8 @@ const positions = [],
 const cube = new BoxGeometry();
 const point = new Vector3(),
 	normal = new Vector3();
-const sun = new Vector3(-1, 1.3, 0.42).normalize();
+// Transform the key used by the product bake into the hall's local axes.
+const sun = new Vector3(-4.9, 10, 2.55).applyAxisAngle(new Vector3(0, 1, 0), 0.5).normalize();
 const rotate = new Matrix4(),
 	scale = new Matrix4();
 const wall = new Matrix4();
@@ -76,23 +77,36 @@ function elevation(x, z, yaw, bays, reverse) {
 	if (reverse) layout.reverse();
 	for (let i = 0; i < bays; i++) {
 		const u = (i - bays / 2) * 6,
-			start = wallPositions.length / 3,
 			index = layout[i];
 		const segment = reverse ? [index + 1, index] : [index, index + 1];
-		for (const v of [0, 1])
-			for (const side of [0, 1]) {
-				point.set(u + 6 * side, v * 7.48 - 0.06, 0).applyMatrix4(wall);
-				wallPositions.push(...point.toArray());
-				wallUV.push(segment[side] / 5, 1 - v);
-				const brightness =
-					(v ? 0.93 : 0.62) * (x > 0 ? 0.8 : 1) * (i === 0 || i === bays - 1 ? 0.89 : 1);
-				tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * brightness * f)));
-			}
-		wallIndices.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
+		function panel(left, right, bottom, top, finish = 1) {
+			const start = wallPositions.length / 3;
+			for (const v of [bottom, top])
+				for (const side of [left, right]) {
+					point.set(u + 6 * side, v * 7.48 - 0.06, 0).applyMatrix4(wall);
+					wallPositions.push(...point.toArray());
+					wallUV.push((segment[0] + side * (segment[1] - segment[0])) / 5, 1 - v);
+					const brightness = (0.62 + 0.31 * v) * (x > 0 ? 0.8 : 1)
+						* (i === 0 || i === bays - 1 ? 0.89 : 1) * finish;
+					tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * brightness * f)));
+				}
+			wallIndices.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
+		}
+		if (index === 4) {
+			// Anthracite roller shutter with a clear vision strip. Keep the
+			// original cladding, tracks and glazing on the same material.
+			const left = reverse ? 0.09 : 0.065, right = reverse ? 0.935 : 0.91;
+			panel(0, 1, 0.335, 1);
+			panel(0, left, 0, 0.335);
+			panel(right, 1, 0, 0.335);
+			panel(left, right, 0, 0.15, 0.23);
+			panel(left, right, 0.15, 0.205);
+			panel(left, right, 0.205, 0.335, 0.23);
+		} else panel(0, 1, 0, 1);
 		// Flanges catch skylight independently from the cladding.
-		box(u, 3.69, 0.13, 0.23, 7.38, 0.29, iron);
-		box(u, 3.69, 0.29, 0.29, 7.38, 0.05, steel);
-		box(u, 0.29, 0.21, 0.42, 0.58, 0.43, iron);
+		box(u, 3.69, 0.13, 0.23, 7.38, 0.29, 0xa2adb5);
+		box(u, 3.69, 0.29, 0.29, 7.38, 0.05, 0xc3cbd1);
+		box(u, 0.29, 0.21, 0.42, 0.58, 0.43, 0x87939d);
 	}
 }
 elevation(0, -32, 0, 5, true);
@@ -200,8 +214,9 @@ for (let j = 0; j < height; j++)
 		const foot = 1 - 0.56 * smooth(1.42, 0.15, Math.hypot(wallDistance, columnOffset));
 		const falloff =
 			foot * (0.5 + 0.35 * smooth(0, 1.1, wallDistance) + 0.15 * smooth(1.1, 5, wallDistance));
-		const u = x - 0.18 * (z + 4),
-			v = z + 0.13 * x;
+		// Along a projected window mullion, the coordinate on its wall is constant.
+		const u = x,
+			v = z - (x + 15) * (sun.z / sun.x);
 		const sideLight = smooth(-13, -10, u) * smooth(2, -4, u);
 		const pane = smooth(0.31, 0.09, seam(v, 1.2));
 		const bar = smooth(3, 2.25, seam(v, 6)) * (1 - 0.24 * pane);

@@ -11,7 +11,10 @@ export const playgroundEnvironment: SpatialEnvironment = {
 	rotation: Math.PI,
 	intensity: 0.5,
 	exposure: 1,
-	backgroundBlur: 0.08,
+	backgroundBlur: 0.077,
+	backgroundIntensity: 0.43,
+	panoramaProjection: { height: 0.53, radius: 3.4 },
+	darkLightIntensity: 0.81,
 	darkBackgroundIntensity: 0.38,
 	surface: {
 		size: [1.2, 2.8],
@@ -79,6 +82,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		rotation: -0.625,
 		intensity: 0.53,
 		exposure: 0.93,
+		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.33,
 		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
 		surface: {
@@ -94,7 +98,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-3' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-4' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -108,11 +112,14 @@ export const environments: Record<string, SpatialEnvironment> = {
 	},
 	workbench: {
 		hdr: base + 'small_workshop.hdr',
+		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.4,
 		background: 'hdr',
 		rotation: -1.19,
 		intensity: 0.72,
-		backgroundBlur: 0.58,
+		backgroundBlur: 0.055,
+		backgroundIntensity: 0.64,
+		panoramaProjection: { height: 0.69, radius: 2.55 },
 		objects: [
 			{
 				resource: { url: base + 'cabinet.glb', format: 'glb', revision: 'cabinet-1' },
@@ -127,11 +134,13 @@ export const environments: Record<string, SpatialEnvironment> = {
 			bevel: 0.003,
 			edgeLayers: 17,
 			...wood('plywood'),
+			panoramaIntensity: 0.62,
 			textureRepeat: [3.44, 1.3]
 		}
 	},
 	consumer: {
 		hdr: base + 'poly_haven_studio.hdr',
+		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
 		background: base + 'window.webp',
 		rotation: -2.43,
@@ -160,6 +169,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		// The original detail stage used only image-based lighting.
 		intensity: 0.5,
 		exposure: 1.15,
+		darkLightIntensity: 0.87,
 		background: base + 'forest.svg',
 		surface: {
 			size: [0.23, 0.164],
@@ -285,8 +295,7 @@ export function detailEnvironment(id: string, segment: string): SpatialDetailEnv
 		environmentOptions: {
 			placement: placements[id],
 			surfaceVisibility: segment === 'exclusive' ? 'hidden' : 'auto',
-			softBackgroundBelow:
-				segment === 'playground' || segment === 'workbench' || segment === 'industrial',
+			softBackgroundBelow: segment !== 'exclusive',
 			splitSections:
 				segment === 'playground'
 					? 'keep'

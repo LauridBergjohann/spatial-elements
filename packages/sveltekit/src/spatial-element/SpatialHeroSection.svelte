@@ -560,6 +560,7 @@
 		top: 100%;
 		width: 100%;
 		padding-top: 20px;
+		text-shadow: 0 1px 5px var(--hero-shade), 0 0 12px var(--hero-shade);
 		font-size: clamp(14px, 1.35vw, 20px);
 		line-height: 1.5;
 	}
