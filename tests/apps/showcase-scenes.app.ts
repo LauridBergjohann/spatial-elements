@@ -42,6 +42,46 @@ async function track(page: Page) {
 	});
 }
 
+test('hover leaves every card row fixed and pointer focus stays quiet across screenshot shortcuts', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1703, height: 1301 });
+	await page.goto('/showcase/');
+	const cards = page.locator('#areas .ps-card');
+	await expect(cards).toHaveCount(5);
+	await page.evaluate(() => document.fonts.ready.then(() => true));
+	const rects = () =>
+		cards.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { x, y, width, height } = node.getBoundingClientRect();
+				return [x, y, width, height];
+			})
+		);
+	const before = await rects();
+	expect(before[3][1]).toBeGreaterThan(before[0][1]);
+	for (const [left, top, width] of before.slice(0, 3)) {
+		await page.mouse.move(left + width / 2, top + 40);
+		await page.evaluate(
+			() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+		);
+		expect(await rects()).toEqual(before);
+	}
+	const link = cards.first().locator('.primary-link');
+	await link.evaluate((el) =>
+		el.addEventListener('click', (event) => event.preventDefault(), { once: true })
+	);
+	await link.click();
+	await page.mouse.move(10, 10);
+	await page.keyboard.press('Shift+S');
+	await expect(link).toBeFocused();
+	const outline = () => link.evaluate((node) => getComputedStyle(node, '::after').outlineStyle);
+	expect(await outline()).toBe('none');
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Shift+Tab');
+	await expect(link).toBeFocused();
+	expect(await outline()).toBe('solid');
+});
+
 test('mixed cards keep native independent links and accessible copy without a GPU', async ({
 	page
 }) => {

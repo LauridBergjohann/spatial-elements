@@ -1,3 +1,4 @@
+import { CardPointerMotion } from '../catalog/cardProximity.js';
 import type { WebGPURenderer } from 'three/webgpu';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 import type { SpatialHeroScene } from './SpatialHeroScene.js';
@@ -14,15 +15,18 @@ type View = {
 export class ScenePreviews {
 	private views = new Map<SpatialHeroRegistration, View>();
 	private pointer?: { x: number; y: number };
+	private readonly cardPointer = new CardPointerMotion();
 	private pointerDirty = false;
 	private move = (event: PointerEvent) => {
 		if (event.pointerType !== 'mouse') return this.leave();
+		this.cardPointer.move(event.clientX, event.clientY, event.timeStamp);
 		this.pointer = { x: event.clientX, y: event.clientY };
 		this.refreshPointer();
 	};
 	private leave = () => {
 		if (!this.pointer) return;
 		this.pointer = undefined;
+		this.cardPointer.reset();
 		this.refreshPointer();
 	};
 	private refreshPointer = () => {
@@ -36,7 +40,10 @@ export class ScenePreviews {
 		window[method]('pointerleave', this.leave);
 		window[method]('blur', this.leave);
 		window[method]('scroll', this.refreshPointer, true);
-		if (!active) this.pointer = undefined;
+		if (!active) {
+			this.pointer = undefined;
+			this.cardPointer.reset();
+		}
 	}
 	private returning?: {
 		occurrence: string;
@@ -145,13 +152,14 @@ export class ScenePreviews {
 			return true;
 		}
 		const update = this.pointerDirty;
+		const response = this.cardPointer.response(performance.now());
 		this.pointerDirty = false;
 		for (const [registration, view] of this.views) {
 			if (!view.visible || !registration.canvas.isConnected) continue;
 			try {
 				view.scene ??= this.create(registration);
 				if (update) view.scene.approachPreview(this.pointer);
-				view.scene.render(renderer);
+				view.scene.render(renderer, response);
 			} catch {
 				view.scene?.dispose();
 				view.scene = undefined;

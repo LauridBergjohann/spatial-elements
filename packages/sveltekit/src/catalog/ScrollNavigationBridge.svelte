@@ -68,6 +68,19 @@
 	let generation = 0;
 	let pendingNavigation = false;
 	let focusRevision = 0;
+	// Keep the real focus for Tab order, history and assistive technology.
+	// Browsers can turn :focus-visible on retroactively for a screenshot shortcut.
+	let modality: 'keyboard' | 'pointer' | undefined;
+	let quietTarget: HTMLElement | undefined;
+	function clearQuietFocus() {
+		quietTarget?.removeAttribute('data-spatial-quiet-focus');
+		quietTarget = undefined;
+	}
+	function quietFocus(target: HTMLElement) {
+		clearQuietFocus();
+		quietTarget = target;
+		target.setAttribute('data-spatial-quiet-focus', '');
+	}
 	let earlyReplayComplete: Promise<void> | undefined;
 	// Kit invokes beforeNavigate after the click dispatch has finished. The DOM
 	// event's composedPath is empty by then, so remember its original anchor now.
@@ -258,10 +271,12 @@
 		}
 		// Restoring focus is not a fresh request to speculate on the spatialElement just left.
 		target.setAttribute('data-catalog-restoring-focus', '');
+		if (modality !== 'keyboard') quietFocus(target);
 		try {
 			target.focus({ preventScroll: true });
 		} finally {
 			target.removeAttribute('data-catalog-restoring-focus');
+			if (quietTarget === target && document.activeElement !== target) clearQuietFocus();
 		}
 		if (originalTabIndex === null && document.activeElement !== target) {
 			target.removeEventListener('blur', restoreTabIndex);
@@ -319,7 +334,25 @@
 			if (anchor instanceof HTMLAnchorElement) earlyAnchors.set(event, anchor);
 		};
 		const interrupt = () => interruptInput('interaction');
-		const keydown = (event: KeyboardEvent) => { if (event.key === 'Escape') interrupt(); };
+		const keydown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') interrupt();
+			if (event.metaKey || event.ctrlKey || event.altKey) return;
+			if (!['Tab', 'Enter', ' ', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+			modality = 'keyboard';
+			clearQuietFocus();
+		};
+		const pointerdown = () => { modality = 'pointer'; };
+		const focus = (event: FocusEvent) => {
+			const target = event.target;
+			if (quietTarget && target !== quietTarget) clearQuietFocus();
+			if (modality === 'pointer' && target instanceof HTMLElement && target !== quietTarget &&
+				target.closest('.catalog .ps-card'))
+				quietFocus(target);
+		};
+		const blur = (event: FocusEvent) => {
+			// OS screenshot tools temporarily take focus out of the entire window.
+			if (event.target === quietTarget && document.hasFocus()) clearQuietFocus();
+		};
 		let viewport = readCatalogTransitionViewport();
 		const resize = () => {
 			const current = readCatalogTransitionViewport();
@@ -327,13 +360,20 @@
 			viewport = current;
 			if (changed) interruptInput('resize');
 		};
-		window.addEventListener('keydown', keydown);
+		window.addEventListener('keydown', keydown, true);
+		window.addEventListener('pointerdown', pointerdown, true);
+		document.addEventListener('focusin', focus, true);
+		document.addEventListener('focusout', blur, true);
 		window.addEventListener('wheel', interrupt, { passive: true });
 		window.addEventListener('touchmove', interrupt, { passive: true });
 		window.addEventListener('resize', resize);
 		document.addEventListener('click', rememberAnchor, true);
 		return () => {
-			window.removeEventListener('keydown', keydown);
+			window.removeEventListener('keydown', keydown, true);
+			window.removeEventListener('pointerdown', pointerdown, true);
+			document.removeEventListener('focusin', focus, true);
+			document.removeEventListener('focusout', blur, true);
+			clearQuietFocus();
 			window.removeEventListener('wheel', interrupt);
 			window.removeEventListener('touchmove', interrupt);
 			window.removeEventListener('resize', resize);
@@ -522,3 +562,10 @@
 			});
 	});
 </script>
+
+<style>
+	:global([data-spatial-quiet-focus]:focus),
+	:global(.ps-card [data-spatial-quiet-focus]:focus::after) {
+		outline: none !important;
+	}
+</style>

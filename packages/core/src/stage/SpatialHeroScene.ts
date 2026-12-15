@@ -633,7 +633,7 @@ export class SpatialHeroScene {
 		this.invalidate();
 	}
 
-	render(renderer: THREE.WebGPURenderer) {
+	render(renderer: THREE.WebGPURenderer, cardResponse = 1) {
 		if (this.dead || !this.ready || !this.binding) return;
 		const flightFrame = this.entrance?.flight.sample();
 		if (this.entrance && !flightFrame) {
@@ -668,7 +668,11 @@ export class SpatialHeroScene {
 			if (frame.reducedMotion || this.motion.distanceToSquared(this.aim) < 0.0001)
 				this.motion.copy(this.aim);
 			else {
-				this.motion.lerp(this.aim, 1 - Math.exp(-dt / 85));
+				const response =
+					this.previewPointer.lengthSq() && this.binding.preview?.hitArea.matches('.ps-card')
+						? cardResponse
+						: 1;
+				this.motion.lerp(this.aim, 1 - Math.exp((-dt * response) / 85));
 				this.invalidate();
 			}
 		}

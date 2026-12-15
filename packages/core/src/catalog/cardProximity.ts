@@ -32,3 +32,37 @@ export function setCardProximity(card: HTMLElement, weight: number) {
 		card.style.removeProperty(property);
 	}
 }
+
+/**
+ * A fast pass over a card can last less than a single render frame. Slow
+ * only the response to that impulse, never change the eventual pose. Use
+ * event timestamps so the result is independent of GPU and display speed.
+ */
+export class CardPointerMotion {
+	private last = -Infinity;
+	private x = 0;
+	private y = 0;
+	private speed = 0;
+
+	move(x: number, y: number, time: number) {
+		const elapsed = time - this.last;
+		const speed = Math.hypot(x - this.x, y - this.y) / Math.max(1, elapsed);
+		// Attack immediately, decay between samples to absorb coalesced events.
+		this.speed = elapsed > 120 ? 0 : Math.max(speed, this.speed * Math.exp(-elapsed / 30));
+		this.x = x;
+		this.y = y;
+		this.last = time;
+	}
+
+	reset() {
+		this.last = -Infinity;
+		this.speed = 0;
+	}
+
+	response(now: number) {
+		const speed = this.speed * Math.exp(-Math.max(0, now - this.last - 20) / 28);
+		// Keep deliberate tracking at the original rate up to 600 CSS px/s.
+		const t = Math.max(0, Math.min(1, (speed - 0.6) / 1.65));
+		return 1 - 0.91 * t * t * (3 - 2 * t);
+	}
+}
