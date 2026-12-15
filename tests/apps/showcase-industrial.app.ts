@@ -177,6 +177,31 @@ if (process.env.SPATIAL_GPU) test('Primary and scroll-header actions measure 54p
 	}
 });
 
+test('a late Wurm photo leaves the product grid at its original position', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	let release!: () => void;
+	const held = new Promise<void>((resolve) => { release = resolve; });
+	await page.route('**/wurm-picture.webp', async (route) => {
+		await held;
+		await route.continue();
+	});
+	await page.goto('/showcase/industrial/', { waitUntil: 'domcontentloaded' });
+	const photo = page.locator('#wurm-introduction img');
+	const grid = page.locator('#wurm-products');
+	try {
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'fallback');
+		await photo.evaluate((img: HTMLImageElement) => { img.loading = 'eager'; });
+		await page.evaluate(() => document.fonts.ready.then(() => true));
+		const top = await grid.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+		release();
+		await photo.evaluate((img: HTMLImageElement) => img.decode());
+		expect(await grid.evaluate((el) => el.getBoundingClientRect().top + scrollY)).toBeCloseTo(top, 0);
+	} finally {
+		release();
+	}
+});
+
 test.describe('Industrial without JavaScript', () => {
 	test.use({ javaScriptEnabled: false });
 	test('company introductions and products work on desktop and mobile', async ({ page }, info) => {

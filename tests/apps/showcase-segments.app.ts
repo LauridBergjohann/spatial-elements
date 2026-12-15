@@ -5,14 +5,13 @@ const scenes = [
 	['industrial', 'Built for Industry', 'item-introduction', 3],
 	['workbench', 'Precision in Hand', 'collection', 4],
 	['consumer', 'Everyday Tech', 'collection', 4],
-	['exclusive', 'Beyond the Ordinary', 'collection', 1]
+	['exclusive', 'Beyond the Ordinary', 'chronograph-story', 2]
 ] as const;
 
 for (const [segment, title, next, count] of scenes) {
 	test(`segment hero layout and reversal on ${segment}`, async ({ page }) => {
 		if (!process.env.SPATIAL_GPU)
 			await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-		const short = segment === 'industrial' || segment === 'workbench';
 		await page.setViewportSize({ width: 1920, height: 900 });
 		await page.goto('/showcase/' + segment + '/?stage-test=1');
 		const hero = page.locator('[data-spatial-hero]');
@@ -46,7 +45,7 @@ for (const [segment, title, next, count] of scenes) {
 						'example-products'
 					]
 				: segment === 'exclusive'
-					? ['collection']
+					? ['chronograph-story', 'nocturne-story', 'collection']
 					: ['collection', 'new-products'];
 		await expect(page.locator('[data-carousel-section]')).toHaveCount(
 			segment === 'exclusive' ? 0 : 1
@@ -56,6 +55,16 @@ for (const [segment, title, next, count] of scenes) {
 				.locator(order.map((id) => '#' + id).join(','))
 				.evaluateAll((nodes) => nodes.map((n) => n.id))
 		).toEqual(order);
+		if (segment === 'exclusive') {
+			for (const product of ['chronograph', 'nocturne']) {
+				const story = page.locator('#' + product + '-story');
+				await expect(story.locator('a')).toHaveAttribute(
+					'href',
+					'/showcase/exclusive/' + product + '/'
+				);
+				await story.locator('img').evaluate((node) => (node as HTMLImageElement).decode());
+			}
+		}
 		await expect(hero.locator('.scan')).toHaveCount(process.env.SPATIAL_GPU ? 1 : 0);
 		if (!process.env.SPATIAL_GPU) {
 			await expect
@@ -63,7 +72,7 @@ for (const [segment, title, next, count] of scenes) {
 				.toBeGreaterThan(0);
 			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
-		const open = short ? 600 : 900;
+		const open = 600;
 		await expect
 			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
 			.toBeCloseTo(open, 0);
@@ -71,14 +80,15 @@ for (const [segment, title, next, count] of scenes) {
 		await expect(hero).toHaveAttribute('data-progress', '1.000');
 		await expect
 			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
-			.toBeCloseTo(80, 0);
+			.toBeCloseTo(66, 0);
 		await expect(hero.locator('.scan')).toBeHidden();
 		for (const f of [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25, 0]) {
-			await page.evaluate((y) => scrollTo(0, y), f * (open - 80));
-			await expect(hero).toHaveAttribute('data-progress', f.toFixed(3));
+			const scroll = Math.round(f * (open - 66));
+			await page.evaluate((y) => scrollTo(0, y), scroll);
+			await expect(hero).toHaveAttribute('data-progress', (scroll / (open - 66)).toFixed(3));
 			const box = (await hero.boundingBox())!,
 				title = (await hero.locator('h1').boundingBox())!;
-			expect(box.height).toBeCloseTo(open - f * (open - 80), 0);
+			expect(box.height).toBeCloseTo(open - scroll, 0);
 			expect(title.x + title.width / 2).toBeCloseTo(960, 0);
 			await expect
 				.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
@@ -93,7 +103,7 @@ for (const [segment, title, next, count] of scenes) {
 			await page.setViewportSize({ width, height });
 			await expect
 				.poll(async () => (await hero.boundingBox())!.height)
-				.toBeCloseTo(short ? Math.min(720, (height * 2) / 3) : height, 0);
+				.toBeCloseTo(Math.min(720, (height * 2) / 3), 0);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true
 			);
@@ -171,7 +181,9 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	await expect(selected).toBeInViewport();
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
 	await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
-	const card = page.locator('#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]');
+	const card = page.locator(
+		'#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]'
+	);
 	await page.mouse.wheel(0, (await card.boundingBox())!.y - 160);
 	await expect(card).toBeInViewport({ ratio: 0.99 });
 	await card.locator('a.primary-link').click();
@@ -271,7 +283,9 @@ for (const [segment, id, index] of [
 	});
 }
 
-test('open shelving gaps accept touch and the detail controls use Page Sections tips', async ({ browser }) => {
+test('open shelving gaps accept touch and the detail controls use Page Sections tips', async ({
+	browser
+}) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
 	try {
@@ -284,8 +298,13 @@ test('open shelving gaps accept touch and the detail controls use Page Sections 
 		await expect(page).toHaveURL(/item-shelving/);
 		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 		const help = page.getByRole('button', { name: '3D controls', exact: true });
-		const overview = page.locator('[data-spatial-element-tab-list="panel"] [href="#overview"]').first();
-		for (const [control, label] of [[help, '3D controls'], [overview, 'To overview']] as const) {
+		const overview = page
+			.locator('[data-spatial-element-tab-list="panel"] [href="#overview"]')
+			.first();
+		for (const [control, label] of [
+			[help, '3D controls'],
+			[overview, 'To overview']
+		] as const) {
 			await expect(control).toBeVisible();
 			await expect(control).not.toHaveAttribute('title');
 			await control.hover();

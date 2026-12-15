@@ -1499,6 +1499,76 @@
     ]
   },
   {
+    "id": "nocturne",
+    "browser": "159.0.8154.59",
+    "source": "1f68676d1ae1adec705c68ecda2ef9b90acc8d6ad9568d70c2e9a2a032cc20f6",
+    "low": "eacd1bb5d843d89f44a87b5f77b00ce3acc2f2cfb59a4c64ab2c3195b797e32a",
+    "high": "5a7337dd5c24ff06c57c08ec484e83ee4c402afc35246e0dee67fe5cbec1018c",
+    "frame": {
+      "assetToFrame": [
+        4.596644563403096,
+        0,
+        0,
+        0,
+        0,
+        4.596644563403096,
+        0,
+        0,
+        0,
+        0,
+        4.596644563403096,
+        0,
+        0,
+        -0.49999999989083554,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.23925534122349576,
+          -0.5,
+          -0.23925534122349576
+        ],
+        "max": [
+          0.23925534122349576,
+          0.5,
+          0.23925534122349576
+        ]
+      }
+    },
+    "pose": {
+      "camera": {
+        "fitScale": 1.26,
+        "azimuth": 16,
+        "elevation": 10
+      },
+      "gridView": {
+        "azimuth": 15,
+        "elevation": 9,
+        "scale": 1.2
+      },
+      "carouselView": {
+        "azimuth": 15,
+        "elevation": 12,
+        "scale": 1.18
+      },
+      "minimap": {
+        "modelScale": 1.08,
+        "hoverModelScale": 1.08,
+        "dockedView": {
+          "scale": 1.15,
+          "azimuth": -16,
+          "elevation": 10
+        }
+      }
+    },
+    "width": 1024,
+    "height": 1024,
+    "posterBytes": 44770,
+    "sha256": "4660dcba8848a4f7567d92b74f7f0546fddadfef9cee654c76bd4a389ecc590e",
+    "comparisons": []
+  },
+  {
     "id": "ph-kreuzschlitz",
     "browser": "157.0.8103.78",
     "source": "66906abb08d9ed66e660e3c4716b07d461fd7c5607bd5589fdc22914ceb7a146",

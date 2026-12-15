@@ -141,14 +141,18 @@ export class RoomFocus {
 	}
 
 	/** Number of additional draws for the stage diagnostics. */
-	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1) {
+	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false) {
 		const current = renderer.getRenderTarget();
 		const view = current?.viewport ?? renderer.getViewport(this.viewport);
 		// Sampling a card at one fifth resolution loses whole strips of ceiling
 		// lights between frames. Keep a minimum angular sample density before
 		// filtering, while retaining the same cap on the large hero and detail.
 		const longEdge = Math.max(1, view.z, view.w);
-		const scale = Math.min(384, Math.max(288, longEdge * 0.2)) / longEdge;
+		// The new tabletop sets use broad areas of baked light. Keep the four
+		// MSAA samples and proportional blur, with fewer background pixels
+		// on small cards. Thin industrial fixtures still need the full grid.
+		const minimum = preview && !this.floor ? 176 : 288;
+		const scale = Math.min(384, Math.max(minimum, longEdge * 0.2)) / longEdge;
 		const innerWidth = Math.max(1, Math.round(view.z * scale));
 		const innerHeight = Math.max(1, Math.round(view.w * scale));
 		const width = innerWidth + 2 * border, height = innerHeight + 2 * border;

@@ -16,7 +16,10 @@ export function isStagedRevealPaintOwner(element: HTMLElement): boolean {
 }
 
 /** One staged reveal owns only a non-inherited property on real paint targets. */
-export function createStagedDomReveal(root: HTMLElement) {
+export function createStagedDomReveal(root: HTMLElement, returningToList = false) {
+	// On the way back the incoming content page still has its original exit
+	// markers. The old page's inert copies have no transition markers.
+	const candidates = returningToList ? CANDIDATES + ', [data-catalog-transition-dom="exit"]' : CANDIDATES;
 	const receivers = new Map<HTMLElement, { value: string; priority: string; written?: string }>();
 	let disposed = false, opacity = '0';
 	const restoreProperty = (element: HTMLElement, original: { value: string; priority: string }) => {
@@ -30,7 +33,11 @@ export function createStagedDomReveal(root: HTMLElement) {
 	};
 	const refresh = () => {
 		if (disposed) return;
-		const current = new Set(Array.from(root.querySelectorAll<HTMLElement>(CANDIDATES)).filter(isStagedRevealPaintOwner));
+		const current = new Set(Array.from(root.querySelectorAll<HTMLElement>(candidates)).filter(element =>
+			isStagedRevealPaintOwner(element) || (returningToList &&
+				element.getAttribute('data-catalog-transition-dom') === 'exit' &&
+				!element.closest('[data-catalog-shell-continuous]'))
+		));
 		for (const [element, original] of receivers) if (!current.has(element)) {
 			restoreProperty(element, original);
 			receivers.delete(element);

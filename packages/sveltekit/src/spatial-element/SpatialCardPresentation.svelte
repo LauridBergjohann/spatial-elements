@@ -306,7 +306,7 @@
 		height: var(--spatial-card-link-height);
 	}
 
-	:global(.ps-card.spatial-element-card[data-catalog-card]:has(.primary-link:focus-visible)) {
+	:global(.ps-card.spatial-element-card[data-catalog-card]:has(.primary-link:focus-visible:not([data-spatial-quiet-focus]))) {
 		outline: 3px solid var(--ps-accent);
 		outline-offset: 4px;
 	}

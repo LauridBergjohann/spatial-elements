@@ -126,6 +126,13 @@
 
 <style>
 	.scene-placement {
+		/* Keep the grid track independent of the composited WebGPU surface.
+		 * WebKit otherwise rounds percentage heights again on hover repaints. */
+		contain: layout;
+		/* Keep the same compositing boundary when a neighbouring glow starts
+		 * animating, including with fractional grid tracks on Retina displays. */
+		transform: translateZ(0);
+		min-height: 0;
 		grid-column: span var(--ps-card-span, 1);
 		min-width: 0;
 		align-self: stretch;
@@ -134,9 +141,19 @@
 	/* Both the surface and the outline above the media have their own border. */
 	:global(.catalog .ps-card[data-linked='true']) {
 		--spatial-emphasis: var(--spatial-card-proximity, 0%);
-		--spatial-outline: color-mix(in srgb, var(--ps-accent) var(--spatial-emphasis), var(--ps-border));
+		--spatial-outline: color-mix(
+			in srgb,
+			var(--ps-accent) var(--spatial-emphasis),
+			var(--ps-border)
+		);
 	}
-	:global(.catalog .ps-card[data-linked='true']:is([data-mouse-hover], :has(:focus-visible))) {
+	:global(
+		.catalog
+			.ps-card[data-linked='true']:is(
+				[data-mouse-hover],
+				:has(:focus-visible:not([data-spatial-quiet-focus]))
+			)
+	) {
 		--spatial-emphasis: 100%;
 	}
 	@media (hover: hover) {
@@ -164,7 +181,26 @@
 			transition: none;
 		}
 	}
+	:global(
+		.catalog .ps-card[data-linked='true']:has([data-spatial-quiet-focus]:focus):not(:hover)::after
+	),
+	:global(
+		.catalog
+			.ps-card[data-linked='true']:has([data-spatial-quiet-focus]:focus):not(:hover)
+			> [data-ps-card-part='surface']
+	) {
+		border-color: var(--spatial-outline);
+	}
+	:global(
+		.catalog
+			.ps-card[data-shadow='false']:has([data-spatial-quiet-focus]:focus):not(:hover)
+			> [data-ps-card-part='surface']
+	) {
+		box-shadow: none;
+	}
 	:global(.catalog .spatial-scene-card) {
+		height: auto;
+		align-self: stretch;
 		pointer-events: auto;
 	}
 	:global(

@@ -25,6 +25,11 @@ export interface SpatialGroundProjection {
 	resolution?: 512 | 1024;
 }
 export interface SpatialHeroCamera {
+	/** Scene card distance relative to the hero target distance. Values below 1 move closer.
+	 * Omit for the default pullback. Interpolates to 1 during the live hero flight. */
+	previewDistance?: number;
+	/** Shift the card crop down by a fraction of its height. Defaults to zero. */
+	previewShift?: number;
 	/** Reduce pointer and device travel near a photographic capture point. */
 	parallax?: number;
 	/** Widen the field of view on narrower crops to retain the authored framing. */
@@ -63,6 +68,9 @@ export interface SpatialEnvironment {
 	}[];
 	objects?: readonly (SpatialHeroPose & {
 		resource: SpatialElementAssetResource;
+		/** Render architecture in the depth-of-field pass, independently of a fading
+		 * tabletop. Defaults to room for unowned floor props and support otherwise. */
+		layer?: 'room' | 'support';
 		/** Optional accessory owner. Only this product keeps the object on detail. */
 		spatialElementId?: string;
 		castShadow?: boolean;
@@ -85,6 +93,9 @@ export interface SpatialEnvironment {
 		rotation?: number;
 		color?: string;
 		texture?: string;
+		/** Lower-resolution equivalents only used while a scene is a card.
+		 * Missing previews fall back to the full map. */
+		previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };
 		/** Tiled, neutral grey detail map applied over the base colour. */
 		detailMap?: { texture: string; size: number };
 		textureRepeat?: readonly [number, number];
@@ -174,12 +185,17 @@ export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	scrollIndicatorLabel?: string;
 }
 
-export function spatialHeroCompactHeight(value = 80) {
-	return Number.isFinite(value) ? Math.max(48, value) : 80;
+const defaultCompactHeight = 66;
+
+export function spatialHeroCompactHeight(value = defaultCompactHeight) {
+	return Number.isFinite(value) ? Math.max(48, value) : defaultCompactHeight;
 }
 
 /** Resolve in CSS before hydration, including the space occupied by the overlaid navigation. */
-export function spatialHeroHeightCSS(height: SpatialHeroSectionOptions['height'], compact = 80) {
+export function spatialHeroHeightCSS(
+	height: SpatialHeroSectionOptions['height'],
+	compact = defaultCompactHeight
+) {
 	const minimum = spatialHeroCompactHeight(compact);
 	if (typeof height === 'string' && height.trim()) return `max(${minimum}px, ${height})`;
 	const { viewportFraction = 1, maxPx = 0 } = typeof height === 'object' && height ? height : {};
@@ -189,7 +205,11 @@ export function spatialHeroHeightCSS(height: SpatialHeroSectionOptions['height']
 }
 
 /** Stable document range. The visual height never feeds back into the scroll distance. */
-export function sampleSpatialHero(scroll: number, height: number, compactHeight = 80) {
+export function sampleSpatialHero(
+	scroll: number,
+	height: number,
+	compactHeight = defaultCompactHeight
+) {
 	const compact = spatialHeroCompactHeight(compactHeight);
 	height = Number.isFinite(height) ? Math.max(compact, height) : compact;
 	const distance = height - compact;

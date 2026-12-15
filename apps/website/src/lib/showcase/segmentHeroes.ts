@@ -58,10 +58,17 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 	workbench: {
 		...metadata('workbench'),
 		environment: environments.workbench,
-		camera: { position: [0, 0.61, 0.465], target: [0, 0.065, -0.122], fov: 38, minAspect: 1.73 },
+		camera: {
+			position: [0.01, 0.403, 0.67],
+			target: [0, 0.117, -0.1],
+			fov: 39.5,
+			minAspect: 1.73,
+			previewDistance: 0.79,
+			previewShift: 0.08
+		},
 		portraitCamera: {
-			position: [0, 1.12, 0.26],
-			target: [0, 0.03, -0.14],
+			position: [0, 0.68, 0.65],
+			target: [0, 0.099, -0.094],
 			fov: 48,
 			minAspect: 0.69
 		},
@@ -75,12 +82,19 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 	consumer: {
 		...metadata('consumer'),
 		environment: environments.consumer,
-		camera: { position: [0.098, 0.52, 0.96], target: [0, 0.15, 0], fov: 41, minAspect: 1.4 },
+		camera: {
+			position: [0.105, 0.539, 1.492],
+			target: [0, 0.361, 0],
+			fov: 42,
+			minAspect: 1.72,
+			previewDistance: 0.8,
+			previewShift: 0.105
+		},
 		portraitCamera: {
-			position: [0, 0.81, 1.36],
-			target: [0, 0.19, -0.035],
+			position: [0, 0.84, 1.48],
+			target: [0, 0.325, -0.035],
 			fov: 53,
-			minAspect: 0.47
+			minAspect: 0.925
 		},
 		placements: [
 			{ ...product('logitech-z407'), ...placements['logitech-z407'] },
@@ -92,14 +106,17 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 	exclusive: {
 		...metadata('exclusive'),
 		environment: environments.exclusive,
-		camera: { position: [0.069, 0.177, 0.268], target: [0, 0.083, 0], fov: 39, minAspect: 0.94 },
+		camera: { position: [0.076, 0.217, 0.458], target: [0, 0.145, 0], fov: 43, minAspect: 1.24 },
 		portraitCamera: {
-			position: [0.082, 0.225, 0.326],
-			target: [0, 0.075, 0],
+			position: [0.076, 0.247, 0.54],
+			target: [0, 0.136, 0],
 			fov: 43,
 			minAspect: 0.445
 		},
-		placements: [{ ...product('chronograph'), ...placements['chronograph'] }]
+		placements: [
+			{ ...product('chronograph'), ...placements.chronograph },
+			{ ...product('nocturne', true), ...placements.nocturne }
+		]
 	}
 };
 
@@ -107,6 +124,6 @@ export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
 		fallbackImage: base + segment + '.webp',
-		height: segment === 'industrial' || segment === 'workbench' ? selection : undefined
+		height: selection
 	};
 }

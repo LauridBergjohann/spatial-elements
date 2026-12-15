@@ -3,7 +3,7 @@ import { CarouselDeviceCamera } from './CarouselDeviceCamera.js';
 import { carouselRenderClip } from './carouselRenderClip.js';
 import { isCatalogActivationFocus } from './catalogActivationFocus.js';
 import { isDeviceOrientationPaused, getListDeviceYaw, getListDevicePitch, getListDeviceRoll, subscribeListDeviceYaw } from './listDeviceOrientation.js';
-import { cardProximity, setCardProximity } from './cardProximity.js';
+import { CardPointerMotion, cardProximity, setCardProximity } from './cardProximity.js';
 import { cardAngles, cardMotionFit, extendCardSupport } from './cardModelFit.js';
 import { createStagedDetailGeometry } from './stagedDetailGeometry.js';
 import { createStagedDockGeometry, type StagedDockTargetOptions } from './stagedDockGeometry.js';
@@ -271,6 +271,7 @@ export class CatalogSpatialElementLayer {
 	private readonly failedKeys = new Set<string>();
 	private readonly motion = window.matchMedia('(prefers-reduced-motion: reduce)');
 	private readonly unsubscribeDeviceYaw: () => void;
+	private readonly cardPointer = new CardPointerMotion();
 	private readonly pointer = { x: 0, y: 0, active: false, pressed: false };
 	private readonly focusVisible = new WeakMap<HTMLElement, boolean>();
 	private activationFocusFrame = 0;
@@ -311,6 +312,7 @@ export class CatalogSpatialElementLayer {
 		}
 		if (this.pointer.active && this.pointer.x === event.clientX && this.pointer.y === event.clientY)
 			return;
+		this.cardPointer.move(event.clientX, event.clientY, event.timeStamp);
 		this.pointer.x = event.clientX;
 		this.pointer.y = event.clientY;
 		this.pointer.active = true;
@@ -329,6 +331,7 @@ export class CatalogSpatialElementLayer {
 	};
 	private readonly pointerLeave = () => {
 		if (!this.pointer.active) return;
+		this.cardPointer.reset();
 		this.pointer.active = false;
 		this.pointer.pressed = false;
 		this.invalidate();
@@ -587,6 +590,9 @@ export class CatalogSpatialElementLayer {
 		if (this.layoutDirty) this.measureActors(scroll.scrollX, scroll.scrollY);
 		this.sectionSurfaces.update(scroll.scrollX, scroll.scrollY, this.exitOpacity);
 		const delta = Math.min(this.lastTime ? (now - this.lastTime) / 1000 : 1 / 60, 0.05);
+		// After idle, the new pointer sample has not been acting for the whole gap.
+		const cardDelta = !this.lastTime || now - this.lastTime > 80 ? 1 / 60 : delta;
+		const cardResponse = this.cardPointer.response(now);
 		this.lastTime = now;
 		let animating = false;
 		const projectCarousels: (() => void)[] = [];
@@ -825,7 +831,7 @@ export class CatalogSpatialElementLayer {
 				? cardProximity(this.pointer.x - dx, this.pointer.y - dy, card) : { x: 0, y: 0, weight: 0 };
 			setCardProximity(actor.card, weight);
 			for (const [key, target] of [['rotationX', y * 6.5], ['rotationY', x * 11]] as const) {
-				const next = this.motion.matches ? 0 : THREE.MathUtils.damp(actor[key], target, 15, delta);
+				const next = this.motion.matches ? 0 : THREE.MathUtils.damp(actor[key], target, 15 * (weight ? cardResponse : 1), cardDelta);
 				actor[key] = Math.abs(next - target) < 0.015 ? target : next;
 				animating ||= actor[key] !== target;
 			}

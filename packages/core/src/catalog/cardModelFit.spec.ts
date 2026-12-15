@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { Euler, Vector3 } from 'three';
-import { cardProximity } from './cardProximity.js';
+import { CardPointerMotion, cardProximity } from './cardProximity.js';
 import { extendCardSupport, cardMotionFit, cardModelFit } from './cardModelFit.js';
 
 it('fits wide and tall geometry to the available rectangle including perspective', () => {
@@ -65,6 +65,20 @@ it('eases in before reaching the card, stays continuous on its edge and spans th
 	expect(horizontal(219.99)).toBeCloseTo(horizontal(220));
 	expect(cardProximity(420, 535, area).y).toBeGreaterThan(0.85);
 	expect(horizontal(420)).toBe(0);
+});
+
+it('attenuates fast edge crossings without lagging slow movements or losing the stopped pose', () => {
+	const motion = new CardPointerMotion();
+	motion.move(0, 0, 0);
+	motion.move(3, 4, 10);
+	expect(motion.response(11)).toBe(1);
+	motion.move(50, 4, 20);
+	expect(motion.response(36)).toBeLessThan(0.1);
+	expect(motion.response(80)).toBeGreaterThan(motion.response(36));
+	expect(motion.response(130)).toBe(1);
+	motion.reset();
+	motion.move(700, 50, 150);
+	expect(motion.response(151)).toBe(1);
 });
 
 it('limits enlargement by the measured silhouette even at combined pitch, roll and yaw', () => {

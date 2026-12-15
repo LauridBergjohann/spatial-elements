@@ -22,6 +22,75 @@ const settled = async (page: Page) => {
 	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 };
 
+test('industrial shelf keeps a single live world through binding in both directions', async ({
+	page
+}) => {
+	test.setTimeout(120000);
+	const root = '/showcase/industrial/';
+	const hero = page.locator('[data-spatial-hero][data-ready=true]');
+	await page.goto(root + '?stage-test=1');
+	await hero.waitFor({ timeout: 60000 });
+	await page.evaluate(() => window.__stageVisualTest!.settle(16));
+	const shelf = hero.locator('[data-hero-link="0"]');
+	const destination = await shelf.getAttribute('href');
+	expect(destination).toBe(root + 'item-shelving/');
+	for (const forward of [true, false, true, false]) {
+		await page.evaluate(() => {
+			const frames: number[] = [];
+			const sample = () => {
+				const capture = window.__stageVisualTest?.getSpatialCapture();
+				const views = document.querySelectorAll('[data-environment-flight]');
+				if (capture && (capture.progress > 0 || views.length)) {
+					const active =
+						capture.live &&
+						views.length === 1 &&
+						getComputedStyle(views[0]).visibility === 'visible';
+					// An exiting section cannot cover the bottom of the moving product.
+					const copy = document.querySelector<HTMLElement>('[data-catalog-exit-copy].ps-section');
+					const list = document.querySelector<HTMLElement>('[data-catalog-list]');
+					const covered =
+						active &&
+						capture.progress > 0 &&
+						((copy &&
+							Number(getComputedStyle(copy).zIndex) >= Number(getComputedStyle(views[0]).zIndex)) ||
+							(list && !copy && list.style.clipPath === ''));
+					frames.push(active && !covered ? capture.progress : -1);
+				}
+				id = requestAnimationFrame(sample);
+			};
+			let id = requestAnimationFrame(sample);
+			Object.assign(window, {
+				endFlightSample: () => {
+					cancelAnimationFrame(id);
+					return frames;
+				}
+			});
+		});
+		if (forward) {
+			await shelf.evaluate((el) => (el as HTMLElement).click());
+			await page.waitForURL((u) => u.pathname === destination);
+			await settled(page);
+			const heading = page.locator('h1').first();
+			await expect(heading).toBeFocused();
+			await expect(heading).toHaveCSS('outline-style', 'none');
+		} else {
+			await page.goBack();
+			await hero.waitFor();
+			await expect(page.locator('[data-catalog-transition],[data-environment-flight]')).toHaveCount(
+				0
+			);
+			await page.evaluate(() => window.__stageVisualTest!.settle(12));
+			await expect(page.locator('[data-catalog-list]')).toHaveCSS('clip-path', 'none');
+		}
+		const frames = await page.evaluate(() =>
+			(window as Window & { endFlightSample?: () => number[] }).endFlightSample!()
+		);
+		expect(frames).not.toContain(-1);
+		expect(new Set(frames).size).toBeGreaterThan(2);
+		expect(frames).toEqual([...frames].sort((a, b) => a - b));
+	}
+});
+
 test('Joker ends at the same camera and pixels via hero, card, carousel, direct and reload', async ({
 	page
 }, info) => {
@@ -154,10 +223,11 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 	page.on('request', (req) => requests.push(req.url()));
 	await page.goto('/showcase/consumer/logitech-m750/?stage-test=1');
 	await settled(page);
-	expect(requests.some((url) => url.includes('/stand.glb'))).toBe(false);
+	expect(requests.some((url) => url.includes('/desk-frame.glb'))).toBe(true);
+	expect(requests.some((url) => url.includes('/home-office.glb'))).toBe(false);
 	await page.goto('/showcase/consumer/logitech-brio-500/?stage-test=1');
 	await settled(page);
-	expect(requests.some((url) => url.includes('/stand.glb'))).toBe(true);
+	expect(requests.some((url) => url.includes('/home-office.glb'))).toBe(true);
 	await page.goto('/showcase/industrial/wurm-asv101/?stage-test=1');
 	await expect
 		.poll(() =>
@@ -245,10 +315,20 @@ test('the watch keeps its studio light and green backdrop while only the hero ne
 	await expect(page.locator('[data-environment-flight]')).toHaveCount(0);
 });
 
-test('both tabletops retain a soft room from below and recover on return', async ({ page }) => {
-	for (const product of ['playground/brick-police-maxi', 'workbench/zyklop-speed']) {
+test('all three tabletops retain their modelled room from below and recover on return', async ({
+	page
+}) => {
+	const resources = new Set<string>();
+	page.on('request', (request) => resources.add(new URL(request.url()).pathname));
+	for (const [product, room] of [
+		['playground/brick-police-maxi', 'living-room'],
+		['workbench/zyklop-speed', 'workshop'],
+		['consumer/logitech-brio-500', 'study']
+	]) {
 		await page.goto('/showcase/' + product + '/?stage-test=1');
 		await settled(page);
+		expect(resources.has('/assets/showcase/hero/' + room + '.glb')).toBe(true);
+		expect(resources.has('/assets/playground/hero/room.loghdr.webp')).toBe(false);
 		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
 		await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 60, azimuth: 140 }));
 		expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
@@ -271,4 +351,25 @@ test('failed optional tabletop leaves the model usable', async ({ page }) => {
 		.toBe('high');
 	expect((await stats(page))?.ready).toBe(false);
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
+});
+
+test('the studio decanter opens from its tray and returns without losing its companion', async ({
+	page
+}) => {
+	await page.goto('/showcase/exclusive/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero][data-ready=true]');
+	await hero.waitFor({ timeout: 45000 });
+	await expect(hero.locator('[data-hero-link]')).toHaveCount(2);
+	await hero
+		.locator('[data-hero-link="1"]')
+		.evaluate((node) => (node as HTMLAnchorElement).click());
+	await page.waitForURL(/\/showcase\/exclusive\/nocturne\/$/);
+	await settled(page);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nocturne Reserve');
+	await expect(page.locator('.webgpu-notice')).toBeHidden();
+	await expect(page.locator('body')).not.toContainText('NaN');
+	await page.goBack();
+	await hero.waitFor();
+	await expect(page.locator('[data-environment-flight]')).toHaveCount(0);
+	await expect(hero.locator('[data-hero-link="0"]')).toHaveAttribute('href', /chronograph\/$/);
 });

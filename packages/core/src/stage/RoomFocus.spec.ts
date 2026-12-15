@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import * as THREE from 'three/webgpu';
 import { RoomFocus } from './RoomFocus.js';
-import { createContact, placeContact } from './SpatialEnvironmentWorld.js';
+import { acquireWorld, createContact, placeContact } from './SpatialEnvironmentWorld.js';
 
 it('filters once per camera pose at reduced resolution and releases all three targets', () => {
 	const support = new THREE.Group();
@@ -118,4 +118,41 @@ it('filters the original room at a fixed resolution, with stable brightness and 
 		focus.dispose();
 		output.dispose();
 	}
+});
+
+it('filters only the room around a tabletop and releases it after the last owner', async () => {
+	const props = ['room', 'legs', 'display'].map((name) => ({
+		scene: Object.assign(new THREE.Group(), { name }),
+		dispose: vi.fn()
+	}));
+	const assets = {
+		acquire: ({ url }: { url: string }) => ({
+			createInstance: async () => props.find(({ scene }) => scene.name === url)!,
+			release: vi.fn()
+		})
+	};
+	const cache = {} as never;
+	const env = {
+		depthOfField: { near: 1, far: 3, radius: 0.016 },
+		surface: { size: [1.6, 0.8] },
+		objects: [
+			{ layer: 'room', resource: { url: 'room', format: 'glb', revision: '1' } },
+			{ resource: { url: 'legs', format: 'glb', revision: '1' } },
+			{ resource: { url: 'display', format: 'glb', revision: '1' }, spatialElementId: 'camera' }
+		]
+	} as const;
+	const hero = acquireWorld(env, assets as never, cache);
+	const detail = acquireWorld(env, assets as never, cache, 'camera');
+	await hero.value.loaded;
+	const world = hero.value;
+	expect(world.focus?.scene.children).toEqual([props[0].scene]);
+	expect(world.solids).not.toContain(props[0].scene);
+	for (const { scene } of props.slice(1)) expect(scene.parent).toBe(world.support);
+	expect(world.accessories.get(props[2].scene)).toBe('camera');
+	const dispose = vi.spyOn(world.focus!, 'dispose');
+	hero.release();
+	expect(dispose).not.toHaveBeenCalled();
+	detail.release();
+	expect(dispose).toHaveBeenCalledOnce();
+	for (const prop of props) expect(prop.dispose).toHaveBeenCalledOnce();
 });

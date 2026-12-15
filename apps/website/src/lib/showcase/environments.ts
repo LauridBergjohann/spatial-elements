@@ -7,15 +7,52 @@ import shadows from './assembly-shadows.json';
 
 export const showcaseHdr = '/assets/environments/studio.loghdr.webp';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
+const base = '/assets/showcase/hero/';
+function previewMaps(texture: string, normal?: string, roughness?: string) {
+	const url = (key: string) => base + 'cards/' + key + '.webp';
+	return {
+		texture: url(texture),
+		normalMap: normal && url(normal),
+		roughnessMap: roughness && url(roughness)
+	};
+}
+function interior(name: string, yaw: number): NonNullable<SpatialEnvironment['objects']>[number] {
+	return {
+		layer: 'room',
+		rotation: [0, yaw, 0],
+		resource: {
+			url: base + name + '.glb',
+			format: 'glb',
+			revision: 'room-1',
+			requirements: {
+				decoders: ['draco'],
+				extensions: ['KHR_draco_mesh_compression', 'KHR_materials_unlit']
+			}
+		},
+		castShadow: false,
+		receiveShadow: false
+	};
+}
+
 export const playgroundEnvironment: SpatialEnvironment = {
 	hdr: brickHdr,
-	background: '/assets/playground/hero/room.loghdr.webp',
+	objects: [
+		interior('living-room', 0.095),
+		{
+			resource: {
+				url: base + 'oak-frame.glb',
+				format: 'glb',
+				revision: 'oak-1',
+				requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
+			},
+			position: [0, -0.001, 0],
+			rotation: [0, 0.08, 0]
+		}
+	],
 	rotation: Math.PI,
 	intensity: 0.5,
 	exposure: 1,
-	backgroundBlur: 0.077,
-	backgroundIntensity: 0.43,
-	panoramaProjection: { height: 0.53, radius: 3.4 },
+	depthOfField: { near: 1.4, far: 2.4, radius: 0.017 },
 	darkLightIntensity: 0.81,
 	darkBackgroundIntensity: 0.38,
 	surface: {
@@ -23,12 +60,14 @@ export const playgroundEnvironment: SpatialEnvironment = {
 		rotation: Math.PI / 2 + 0.08,
 		color: '#e6dfdb',
 		texture: '/assets/playground/hero/wood.webp',
+		previewMaps: previewMaps('wood', 'wood-normal', 'wood-roughness'),
 		textureRepeat: [0.94, 2.193],
 		normalMap: '/assets/playground/hero/wood-normal.webp',
 		normalScale: 0.55,
 		roughnessMap: '/assets/playground/hero/wood-roughness.webp',
 		roughness: 0.61,
-		panoramaIntensity: 0.32
+		thickness: 0.036,
+		bevel: 0.003
 	},
 	lights: [
 		{ position: [-1, 1.15, 0.65], intensity: 3.8, color: '#e5efff', castShadow: true },
@@ -55,7 +94,6 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 		}
 	])
 );
-const base = '/assets/showcase/hero/';
 // One bake defines both the light projection and its placement in every view.
 function cast(id: keyof typeof shadows.tiles): SpatialPlacement {
 	const { index, yaw } = shadows.tiles[id];
@@ -100,6 +138,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			size: [30, 48],
 			position: [0, 0, -8],
 			texture: base + 'assembly-floor.webp',
+			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
 			color: '#c4c0bb',
@@ -123,13 +162,11 @@ export const environments: Record<string, SpatialEnvironment> = {
 		hdr: base + 'small_workshop.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.4,
-		background: 'hdr',
 		rotation: -1.19,
 		intensity: 0.72,
-		backgroundBlur: 0.055,
-		backgroundIntensity: 0.64,
-		panoramaProjection: { height: 0.69, radius: 2.55 },
+		depthOfField: { near: 1.4, far: 2.4, radius: 0.017 },
 		objects: [
+			interior('workshop', 0.79),
 			{
 				resource: { url: base + 'cabinet.glb', format: 'glb', revision: 'cabinet-1' },
 				position: [0, -0.045, -0.115]
@@ -144,7 +181,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			edgeLayers: 17,
 			...wood('plywood'),
 			texture: base + 'plywood-finish.webp',
-			panoramaIntensity: 0.62,
+			previewMaps: previewMaps('plywood-finish', 'plywood-nor_gl', 'plywood-rough'),
 			textureRepeat: [3.92, 2.16]
 		}
 	},
@@ -152,8 +189,8 @@ export const environments: Record<string, SpatialEnvironment> = {
 		hdr: base + 'poly_haven_studio.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
-		background: base + 'window.webp',
-		rotation: -2.43,
+		depthOfField: { near: 1.8, far: 2.8, radius: 0.016 },
+		rotation: 0.48,
 		intensity: 0.82,
 		surface: {
 			size: [1.6, 0.8],
@@ -162,14 +199,29 @@ export const environments: Record<string, SpatialEnvironment> = {
 			bevel: 0.004,
 			color: '#d7bb9c',
 			...wood('oak_veneer_03'),
+			previewMaps: previewMaps('oak_veneer_03-diff', 'oak_veneer_03-nor_gl', 'oak_veneer_03-rough'),
 			textureRepeat: [1.6, 0.8]
 		},
 		objects: [
+			interior('study', 0.125),
+			{
+				resource: {
+					url: base + 'desk-frame.glb',
+					format: 'glb',
+					revision: 'desk-1',
+					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
+				},
+				position: [0, 0, 0]
+			},
 			{
 				spatialElementId: 'logitech-brio-500',
-				resource: { url: base + 'stand.glb', format: 'glb', revision: 'graphite-1' },
-				position: [0.246, 0, -0.14],
-				rotation: [0, -0.2, 0]
+				resource: {
+					url: base + 'home-office.glb',
+					format: 'glb',
+					revision: 'studio-3',
+					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
+				},
+				position: [0, 0, 0]
 			}
 		],
 		lights: windowLight
@@ -182,7 +234,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		darkLightIntensity: 0.87,
 		background: base + 'forest.svg',
 		surface: {
-			size: [0.23, 0.164],
+			size: [0.352, 0.188],
 			color: '#805436',
 			position: [0, 0, 0],
 			thickness: 0.013,
@@ -244,13 +296,13 @@ export const placements: Record<string, SpatialPlacement> = {
 		scale: 1.38,
 		position: [0.239, 0, 0.012],
 		rotation: [Math.PI / 2, 0, -0.32],
-		portrait: { position: [-0.11, 0, 0.096] }
+		portrait: { position: [-0.107, 0, 0.129] }
 	},
 	'kraftform-kompakt-20': {
 		restOnSurface: true,
 		position: [0.2, 0, -0.11],
 		rotation: [0, 0.32, 0],
-		portrait: { position: [0.121, 0, 0.075] }
+		portrait: { position: [0.121, 0, 0.112] }
 	},
 	joker: {
 		restOnSurface: true,
@@ -261,10 +313,9 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	'logitech-z407': {
 		restOnSurface: true,
-		position: [-0.295, 0, -0.15],
-		scale: 0.45,
-		rotation: [0, 0.2, 0],
-		portrait: { position: [-0.086, 0, -0.19] }
+		position: [-0.521, 0, -0.094],
+		scale: 0.39,
+		rotation: [0, 0.19, 0]
 	},
 	'logitech-ergo-k860': {
 		restOnSurface: true,
@@ -281,15 +332,21 @@ export const placements: Record<string, SpatialPlacement> = {
 		portrait: { position: [0.229, 0, 0.19] }
 	},
 	'logitech-brio-500': {
-		// The separate weighted stand is the part touching the oak.
+		// The front lip is 41 mm in front of the origin. Its bridge rests on
+		// the 428 mm bezel and the sprung pad grips the rear at z = -262.5 mm.
 		contacts: [],
-		position: [0.246, 0.164, -0.14],
-		scale: 0.11,
-		rotation: [0, -0.2, 0]
+		position: [0.052, 0.42125, -0.288],
+		scale: 0.11
+	},
+	nocturne: {
+		position: [0.07, 0.0017, -0.012],
+		rotation: [0, 0.12, 0],
+		scale: 0.194,
+		restOnSurface: true
 	},
 	chronograph: {
 		restOnSurface: true,
-		position: [0, 0.0017, 0],
+		position: [-0.072, 0.0017, 0.013],
 		scale: 0.145,
 		// Match the detail's baked presentation so the studio keeps its original axes.
 		rotation: [Math.PI / 4, 0, 0]

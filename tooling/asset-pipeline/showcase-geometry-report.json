@@ -9639,5 +9639,258 @@
       }
     },
     "decisions": []
+  },
+  {
+    "schemaVersion": 1,
+    "brandId": "atelier",
+    "spatialElementId": "nocturne",
+    "source": {
+      "origin": "repository",
+      "file": ".artifacts/showcase/nocturne.glb",
+      "sha256": "1f68676d1ae1adec705c68ecda2ef9b90acc8d6ad9568d70c2e9a2a032cc20f6",
+      "costs": {
+        "sha256": "1f68676d1ae1adec705c68ecda2ef9b90acc8d6ad9568d70c2e9a2a032cc20f6",
+        "transferBytes": 443588,
+        "triangleCount": 14272,
+        "vertexCount": 10045,
+        "drawCalls": 5,
+        "materialCount": 5,
+        "decodedGeometryBytes": 361808,
+        "estimatedTextureBytes": 4096000,
+        "textures": [
+          {
+            "width": 960,
+            "height": 800,
+            "bytes": 77644,
+            "mimeType": "image/png",
+            "slots": [
+              "baseColorTexture"
+            ],
+            "estimatedGpuBytes": 4096000
+          }
+        ],
+        "bounds": {
+          "min": [
+            -0.05204999819397926,
+            -2.3748725208605492e-11,
+            -0.05204999819397926
+          ],
+          "max": [
+            0.05204999819397926,
+            0.21754999458789825,
+            0.05204999819397926
+          ]
+        },
+        "extensions": [],
+        "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+      },
+      "excludedNodes": []
+    },
+    "tools": {
+      "gltfTransform": "4.5.0",
+      "meshoptimizer": "1.2.0",
+      "sharp": "0.35.5",
+      "recipe": "showcase-2"
+    },
+    "pair": {
+      "status": "provisional-shared-frame",
+      "revision": "nocturne-normalized-source-frame-2",
+      "sourceUrl": "/assets/showcase/nocturne/nocturne-high.glb",
+      "low": {
+        "url": "/assets/showcase/nocturne/nocturne-low.glb",
+        "format": "glb",
+        "revision": "eacd1bb5d843d89f44a87b5f77b00ce3acc2f2cfb59a4c64ab2c3195b797e32a",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/nocturne/nocturne-high.glb",
+        "format": "glb",
+        "revision": "5a7337dd5c24ff06c57c08ec484e83ee4c402afc35246e0dee67fe5cbec1018c",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        4.596644563403096,
+        0,
+        0,
+        0,
+        0,
+        4.596644563403096,
+        0,
+        0,
+        0,
+        0,
+        4.596644563403096,
+        0,
+        0,
+        -0.49999999989083554,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.23925534122349576,
+          -0.5,
+          -0.23925534122349576
+        ],
+        "max": [
+          0.23925534122349576,
+          0.5,
+          0.23925534122349576
+        ]
+      }
+    },
+    "poster": {
+      "src": "/assets/showcase/nocturne/nocturne-poster.webp",
+      "alt": "atelier nocturne in the interactive detail view",
+      "width": 1024,
+      "height": 1024
+    },
+    "representations": {
+      "low": {
+        "resource": {
+          "url": "/assets/showcase/nocturne/nocturne-low.glb",
+          "format": "glb",
+          "revision": "eacd1bb5d843d89f44a87b5f77b00ce3acc2f2cfb59a4c64ab2c3195b797e32a",
+          "requirements": {
+            "decoders": [
+              "draco"
+            ],
+            "extensions": [
+              "EXT_texture_webp",
+              "KHR_draco_mesh_compression"
+            ]
+          }
+        },
+        "costs": {
+          "sha256": "eacd1bb5d843d89f44a87b5f77b00ce3acc2f2cfb59a4c64ab2c3195b797e32a",
+          "transferBytes": 75256,
+          "triangleCount": 10795,
+          "vertexCount": 7795,
+          "drawCalls": 5,
+          "materialCount": 5,
+          "decodedGeometryBytes": 278002,
+          "estimatedTextureBytes": 1163264,
+          "textures": [
+            {
+              "width": 512,
+              "height": 426,
+              "bytes": 16848,
+              "mimeType": "image/webp",
+              "slots": [
+                "baseColorTexture"
+              ],
+              "estimatedGpuBytes": 1163264
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.05204999819397926,
+              -2.3748725208605492e-11,
+              -0.05204999819397926
+            ],
+            "max": [
+              0.05205036327242851,
+              0.21755003929138184,
+              0.05205036327242851
+            ]
+          },
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        },
+        "processing": {
+          "sourceFile": ".artifacts/showcase/nocturne.glb",
+          "targetTriangles": 10800,
+          "errorLimit": 0.012,
+          "maximumMeasuredError": 0.0007632761262357235,
+          "atlasedMaterials": 0,
+          "preservedMaterials": [],
+          "boundsRelativeDeviation": 0.0000016781358689572791
+        }
+      },
+      "high": {
+        "resource": {
+          "url": "/assets/showcase/nocturne/nocturne-high.glb",
+          "format": "glb",
+          "revision": "5a7337dd5c24ff06c57c08ec484e83ee4c402afc35246e0dee67fe5cbec1018c",
+          "requirements": {
+            "decoders": [
+              "draco"
+            ],
+            "extensions": [
+              "EXT_texture_webp",
+              "KHR_draco_mesh_compression"
+            ]
+          }
+        },
+        "costs": {
+          "sha256": "5a7337dd5c24ff06c57c08ec484e83ee4c402afc35246e0dee67fe5cbec1018c",
+          "transferBytes": 109636,
+          "triangleCount": 14272,
+          "vertexCount": 10045,
+          "drawCalls": 5,
+          "materialCount": 5,
+          "decodedGeometryBytes": 361808,
+          "estimatedTextureBytes": 4096000,
+          "textures": [
+            {
+              "width": 960,
+              "height": 800,
+              "bytes": 44474,
+              "mimeType": "image/webp",
+              "slots": [
+                "baseColorTexture"
+              ],
+              "estimatedGpuBytes": 4096000
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.05204999819397926,
+              -2.3748725208605492e-11,
+              -0.05204999819397926
+            ],
+            "max": [
+              0.05205036327242851,
+              0.21755003929138184,
+              0.05205036327242851
+            ]
+          },
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        },
+        "processing": {
+          "sourceFile": ".artifacts/showcase/nocturne.glb",
+          "targetTriangles": 26000,
+          "errorLimit": 0.003,
+          "maximumMeasuredError": 0,
+          "atlasedMaterials": 0,
+          "preservedMaterials": [],
+          "boundsRelativeDeviation": 0.0000016781358689572791
+        }
+      }
+    },
+    "decisions": []
   }
 ]

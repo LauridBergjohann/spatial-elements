@@ -27,8 +27,31 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 		model: {}
 	} as ReturnType<typeof resolveStageProfile>;
 	expect(matchesProduct(item, env, profile)).toBe(true);
+	const promoted = { ...item, element: { ...item.element, geometry: { ...geometry, low: 'hi' } } };
+	expect(matchesProduct(promoted, env, profile)).toBe(true);
+	for (const change of [
+		{ high: 'other' },
+		{ revision: 'b' },
+		{ high: { url: 'hi', revision: 'new', format: 'glb' as const } }
+	]) {
+		expect(
+			matchesProduct(promoted, env, {
+				...profile,
+				lodPair: resolveSpatialElementGeometry({ ...geometry, ...change })
+			})
+		).toBe(false);
+	}
+	expect(
+		matchesProduct(
+			{ ...item, element: { ...item.element, geometry: { ...geometry, low: 'other' } } },
+			env,
+			profile
+		)
+	).toBe(false);
 	expect(matchesProduct({ ...item, placementId: 'desk-left' }, env, profile)).toBe(true);
-	expect(matchesProduct({ ...item, placementId: 'desk-right', scale: 0.1 }, env, profile)).toBe(false);
+	expect(matchesProduct({ ...item, placementId: 'desk-right', scale: 0.1 }, env, profile)).toBe(
+		false
+	);
 	expect(matchesProduct(item, env, { ...profile, spatialElementId: 'other' })).toBe(false);
 	expect(
 		matchesProduct(item, env, {

@@ -1,6 +1,6 @@
 import type { EarlyNavigationCancelReason, EarlyNavigationHandle } from './EarlyNavigationCoordinator.js';
 import { createSourceDomMotion, type SourceDomProjection, type SourceDomTarget } from './SourceDomMotion.js';
-import { ASYNC_REVEAL_DURATION, MOTION_DURATION, easeInOutSine } from './transitionTiming.js';
+import { ASYNC_REVEAL_DURATION, MOTION_DURATION, easeInOutSine, easeOutQuad } from './transitionTiming.js';
 import type { CssProjectionQuad } from '../stage/cssProjection.js';
 
 export interface StagedDomActor { element: HTMLElement; projection: SourceDomProjection; target: SourceDomTarget }
@@ -119,7 +119,7 @@ export class StagedCatalogTransition {
 	}
 
 	private move(fraction: number) {
-		const progress = 1 - (1 - fraction) ** 2;
+		const progress = easeOutQuad(fraction);
 		const exit = (1 - Math.min(1, fraction * MOTION_DURATION / 140)) ** 2;
 		this.quads = this.options.actors.map((actor, index) => {
 			const quad = this.motions[index]!.update(progress);

@@ -1,5 +1,6 @@
 import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/sveltekit';
 import { brickItems, brickElements } from './bricks';
+import previews from './brick-previews.json';
 import { playgroundEnvironment, placements } from './environments';
 export const playgroundScene: SpatialScene = {
 	kind: 'scene',
@@ -17,7 +18,20 @@ export const playgroundScene: SpatialScene = {
 
 	placements: brickElements.map((element, index) => ({
 		id: element.id,
-		object: { ...element, kind: 'object', href: brickItems[index].href },
+		object: {
+			...element,
+			kind: 'object',
+			href: brickItems[index].href,
+			// Assembly steps are only combined in this scene's small card mesh.
+			geometry: {
+				...element.geometry,
+				low: {
+					...previews[element.id as keyof typeof previews],
+					format: 'glb',
+					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
+				}
+			}
+		},
 		...placements[element.id]
 	}))
 };

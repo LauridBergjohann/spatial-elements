@@ -388,8 +388,8 @@ export class SpatialHeroScene {
 	private async load() {
 		const config = this.registration.read(),
 			env = config.environment;
-		const world = (this.world = acquireWorld(env, this.assets, this.environments)).value;
-		const jobs: Promise<unknown>[] = [world.loaded];
+		const world = (this.world = acquireWorld(env, this.assets, this.environments, undefined, false, !!this.registration.preview)).value;
+		const jobs: Promise<unknown>[] = [this.registration.preview ? world.loaded : world.refineSurface()];
 		for (const [index, placement] of config.elements.entries()) {
 			if (!placement.element.geometry) continue;
 			const geometry = resolveSpatialElementGeometry(placement.element.geometry);
@@ -614,12 +614,12 @@ export class SpatialHeroScene {
 		}
 	}
 
-	prepareDestination(id: string, renderer: THREE.WebGPURenderer) {
+	prepareDestination(id: string, renderer: THREE.WebGPURenderer, live = false) {
 		const model = this.getEndpoint(id);
 		if (!model) return;
 		this.hold(model);
 		model.root.visible = false;
-		this.render(renderer);
+		this.render(renderer, 1, live);
 		return this.projection(model);
 	}
 
@@ -633,7 +633,7 @@ export class SpatialHeroScene {
 		this.invalidate();
 	}
 
-	render(renderer: THREE.WebGPURenderer) {
+	render(renderer: THREE.WebGPURenderer, cardResponse = 1, projectionOnly = false) {
 		if (this.dead || !this.ready || !this.binding) return;
 		const flightFrame = this.entrance?.flight.sample();
 		if (this.entrance && !flightFrame) {
@@ -643,7 +643,14 @@ export class SpatialHeroScene {
 			flight.close();
 			this.frozen = false;
 			this.bind(destination);
-			if (!destination.preview) for (const model of this.models) void this.refine(model);
+			if (!destination.preview) {
+				for (const model of this.models) void this.refine(model);
+				void this.world?.value.refineSurface().then(() => {
+					if (this.dead) return;
+					this.dirty = true;
+					this.invalidate();
+				});
+			}
 			this.size = '';
 			this.dirty = true;
 			for (const model of this.models)
@@ -668,7 +675,11 @@ export class SpatialHeroScene {
 			if (frame.reducedMotion || this.motion.distanceToSquared(this.aim) < 0.0001)
 				this.motion.copy(this.aim);
 			else {
-				this.motion.lerp(this.aim, 1 - Math.exp(-dt / 85));
+				const response =
+					this.previewPointer.lengthSq() && this.binding.preview?.hitArea.matches('.ps-card')
+						? cardResponse
+						: 1;
+				this.motion.lerp(this.aim, 1 - Math.exp((-dt * response) / 85));
 				this.invalidate();
 			}
 		}
@@ -733,15 +744,15 @@ export class SpatialHeroScene {
 		const gain = pose.parallax ?? 1;
 		this.camera.rotateY(offsetX * gain * 0.026);
 		this.camera.rotateX(-offsetY * gain * 0.014);
-		// Approach the authored hero pose even when card and target aspects match.
+		// Ease the card distance back to the authored pose, including reverse flights.
 		const travel =
 			config.environment.groundProjection || config.environment.panoramaProjection ? 0.012 : 0.045;
 		this.camera.position
-			.set(0, 0, distance * (1 + previewWeight * travel * gain))
+			.set(0, 0, distance * previewDistance(config.camera, previewWeight, travel * gain))
 			.applyQuaternion(this.camera.quaternion)
 			.add(look);
-		if (frame.shift)
-			this.camera.setViewOffset(width, height, 0, height * frame.shift, width, height);
+		const shift = (frame.shift ?? 0) + previewWeight * (config.camera.previewShift ?? 0);
+		if (shift) this.camera.setViewOffset(width, height, 0, height * shift, width, height);
 		else if (this.camera.view?.enabled) this.camera.clearViewOffset();
 		this.camera.updateProjectionMatrix();
 		this.camera.updateMatrixWorld();
@@ -798,6 +809,8 @@ export class SpatialHeroScene {
 				model.anchor.style.top = `${50 - 50 * max.y}%`;
 			}
 		}
+		// A live return only needs the measured lens. Reveal will draw the complete scene.
+		if (projectionOnly) return;
 		if (this.pendingPointer) {
 			const index = this.pick(this.pendingPointer);
 			this.pendingPointer = undefined;
@@ -835,7 +848,7 @@ export class SpatialHeroScene {
 				renderer.toneMappingExposure = config.environment.exposure ?? 1;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
-				this.world?.value.focus?.render(renderer, this.camera);
+				this.world?.value.focus?.render(renderer, this.camera, 0, 1, preview);
 				renderer.render(this.scene, this.camera);
 				this.highlighted = 0;
 				if (
@@ -1042,4 +1055,10 @@ export class SpatialHeroScene {
 		this.releases.clear();
 		this.owned.splice(0).forEach((value) => value.dispose());
 	}
+}
+
+/** @internal */
+export function previewDistance(camera: { previewDistance?: number }, weight: number, pullback: number) {
+	const ratio = camera.previewDistance;
+	return 1 + weight * (ratio && ratio > 0 && Number.isFinite(ratio) ? ratio - 1 : pullback);
 }

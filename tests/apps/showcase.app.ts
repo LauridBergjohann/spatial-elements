@@ -1,4 +1,4 @@
-﻿import { expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import type { Locator } from '@playwright/test';
 import { showcaseProducts } from '../../apps/website/src/lib/showcase/products';
@@ -307,8 +307,16 @@ test('all products have a complete fallback image and identify the manufacturer'
 	for (const product of showcaseProducts) {
 		const response = await page.goto(product.href);
 		expect(response?.status()).toBe(200);
-		await expect(page.locator('#demo-notice')).toContainText('cannot purchase');
-		await expect(page.locator(`#demo-notice a[href="${product.manufacturer.href}"]`)).toBeVisible();
+		const notice = page.locator('#demo-notice');
+		if (product.manufacturerId === 'atelier') {
+			await expect(notice).toContainText('design study created for Spatial Elements');
+			await expect(notice).toContainText('not for sale');
+			await expect(notice.getByRole('link', { name: 'Return to the collection' }))
+				.toHaveAttribute('href', '/showcase/' + product.segment.id + '/');
+		} else {
+			await expect(notice).toContainText('cannot purchase');
+			await expect(notice.locator(`a[href="${product.manufacturer.href}"]`)).toBeVisible();
+		}
 		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 		const poster = page.locator('.stage-viewport-fallback-image');
 		await expect(poster).toHaveAttribute(

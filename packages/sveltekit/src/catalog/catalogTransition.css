@@ -40,7 +40,7 @@
 
 .stage [data-catalog-transition-dom='exit'] {
 	--catalog-content-opacity: var(--catalog-exit-opacity, 1);
-	opacity: var(--catalog-content-opacity);
+	opacity: var(--catalog-reveal-opacity, var(--catalog-content-opacity));
 }
 
 /* On return, list content is the destination. Source copies own their independent exit opacity. */
@@ -82,10 +82,16 @@
    rounded-rectangle/path shader preparation until the first visible frame.
    The persistent menu keeps its explicit full opacity below; canvas and held
    source content do not use these incoming DOM variables. */
+html[data-spatial-flight] .stage[data-catalog-transition='captured'][data-catalog-direction='forward'],
 .stage[data-catalog-staged-phase='held'] {
 	--catalog-enter-opacity: 0.001 !important;
 	--catalog-shared-opacity: 0.001 !important;
 }
+html[data-spatial-flight] .stage[data-catalog-transition='captured'][data-catalog-direction='forward'] :is(
+	[data-catalog-transition-dom='enter'],
+	[data-catalog-transition-group='enter'],
+	[data-catalog-transition-group='shared']
+),
 .stage[data-catalog-staged-phase='held'] :is(
 	[data-catalog-transition-dom='enter'],
 	[data-catalog-transition-group='enter'],

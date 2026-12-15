@@ -8,7 +8,7 @@ import {
 	TextureLoader,
 	type WebGPURenderer
 } from 'three/webgpu';
-import { SpatialHeroScene } from './SpatialHeroScene.js';
+import { previewDistance, SpatialHeroScene } from './SpatialHeroScene.js';
 import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
@@ -288,3 +288,12 @@ it.each([true, false])(
 		expect(manager.getStats()).toMatchObject({ activeInstances: 0, activeLeases: 0 });
 	}
 );
+
+it('interpolates per-scene distances without moving the hero or breaking old shots', () => {
+	const camera = { previewDistance: 0.8 };
+	expect(previewDistance(camera, 1, 0.045)).toBe(0.8);
+	expect(previewDistance(camera, 0.5, 0.045)).toBeCloseTo(0.9);
+	expect(previewDistance(camera, 0, 0.045)).toBe(1);
+	for (const value of [undefined, 0, -1, Infinity, NaN])
+		expect(previewDistance({ previewDistance: value }, 1, 0.045)).toBe(1.045);
+});

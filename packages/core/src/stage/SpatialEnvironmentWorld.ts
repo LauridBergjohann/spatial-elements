@@ -138,7 +138,8 @@ export function acquireWorld(
 	assets: SpatialElementAssetManager,
 	cache: EnvironmentCache,
 	spatialElementId?: string,
-	omitSupport = false
+	omitSupport = false,
+	preview = false
 ) {
 	let entries = worlds.get(cache);
 	if (!entries) worlds.set(cache, (entries = new Map()));
@@ -164,7 +165,7 @@ export function acquireWorld(
 	}
 	let world = entries.get(key);
 	if (!world) {
-		world = new SpatialEnvironmentWorld(env, assets, cache);
+		world = new SpatialEnvironmentWorld(env, assets, cache, preview);
 		entries.set(key, world);
 	}
 	const value = world;
@@ -192,6 +193,7 @@ export class SpatialEnvironmentWorld {
 	readonly accessories = new Map<THREE.Object3D, string>();
 	readonly solids: THREE.Object3D[] = [];
 	readonly loaded: Promise<void>;
+	ready = false;
 	shadowTexture?: THREE.Texture;
 	shadowAtlas?: { map: THREE.Texture; columns: number };
 	focus?: RoomFocus;
@@ -202,7 +204,8 @@ export class SpatialEnvironmentWorld {
 	constructor(
 		readonly env: SpatialEnvironment,
 		private assets: SpatialElementAssetManager,
-		private environments: EnvironmentCache
+		private environments: EnvironmentCache,
+		private preview = false
 	) {
 		this.wideShadows = !!env.groundProjection || env.surface?.kind === 'floor';
 		this.loaded = this.load();
@@ -243,6 +246,7 @@ export class SpatialEnvironmentWorld {
 	}
 	dispose() {
 		this.cancelled = true;
+		this.upgrades.length = 0;
 		this.support.removeFromParent();
 		this.support.clear();
 		this.groundRoom?.clear();
@@ -251,6 +255,18 @@ export class SpatialEnvironmentWorld {
 		this.releases.splice(0).forEach((r) => r());
 		this.owned.splice(0).forEach((v) => v.dispose());
 	}
+	private upgrades: (() => Promise<void>)[] = [];
+	private upgrade?: Promise<void>;
+	/** Keep the mounted room and all bindings while promoting the card's surface. */
+	async refineSurface() {
+		await this.loaded;
+		if (this.cancelled || !this.preview) return;
+		this.upgrade ??= Promise.allSettled(this.upgrades.splice(0).map((upgrade) => upgrade())).then(() => {
+			this.preview = false;
+		});
+		await this.upgrade;
+	}
+
 	private async load() {
 		const env = this.env;
 		this.scene.environmentIntensity = env.intensity ?? 1;
@@ -262,7 +278,7 @@ export class SpatialEnvironmentWorld {
 		const jobs: Promise<unknown>[] = [];
 		let panoramaMap: THREE.Texture | undefined;
 		if (env.hdr) {
-			const lease = this.environments.acquire(env.hdr);
+			const lease = this.environments.acquire(env.hdr, this.preview && !ground && env.background !== 'hdr');
 			this.releases.push(lease.release);
 			jobs.push(
 				lease.ready.then((value) => {
@@ -416,12 +432,13 @@ export class SpatialEnvironmentWorld {
 				);
 			}
 			const lens = env.depthOfField;
-			if (lens && surface.kind === 'floor' && lens.radius > 0 && lens.far > lens.near) {
+			const room = surface.kind === 'floor' || env.objects?.some((o) => o.layer === 'room');
+			if (lens && room && lens.radius > 0 && lens.far > lens.near) {
 				this.focus = new RoomFocus(lens, this.support);
 				this.owned.push(this.focus);
 			}
 			const Material =
-				this.focus || surface.detailMap
+				(this.focus && surface.kind === 'floor') || surface.detailMap
 					? THREE.MeshStandardNodeMaterial
 					: THREE.MeshStandardMaterial;
 			const material = new Material({
@@ -500,23 +517,31 @@ export class SpatialEnvironmentWorld {
 					})
 				);
 			}
-			const maps = {
-				map: surface.texture,
-				normalMap: surface.normalMap,
-				roughnessMap: surface.roughnessMap
-			};
-			for (const key of ['map', 'normalMap', 'roughnessMap'] as const) {
-				const url = maps[key];
+			for (const name of ['texture', 'normalMap', 'roughnessMap'] as const) {
+				const url = surface[name];
 				if (!url) continue;
-				jobs.push(
-					this.texture(url, key === 'map').then((texture) => {
-						if (this.cancelled) return;
-						texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-						texture.repeat.fromArray(surface.textureRepeat ?? [1, 1]);
-						texture.anisotropy = 8;
-						material[key] = texture;
-					})
-				);
+				const key = name === 'texture' ? 'map' : name;
+				const small = this.preview && surface.previewMaps?.[name];
+				const install = async (path: string) => {
+					const texture = await this.texture(path, key === 'map');
+					if (this.cancelled) return;
+					texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+					texture.repeat.fromArray(surface.textureRepeat ?? [1, 1]);
+					texture.anisotropy = 8;
+					const previous = material[key];
+					material[key] = texture;
+					if (previous) {
+						const index = this.owned.indexOf(previous);
+						if (index >= 0) this.owned.splice(index, 1);
+						previous.dispose();
+					}
+				};
+				if (small && small !== url) {
+					jobs.push(install(small).then(
+						() => { if (!this.cancelled) this.upgrades.push(() => install(url)); },
+						() => { if (!this.cancelled) return install(url); }
+					));
+				} else jobs.push(install(url));
 			}
 		}
 
@@ -537,7 +562,8 @@ export class SpatialEnvironmentWorld {
 							node.receiveShadow = object.receiveShadow ?? true;
 						}
 					});
-					if (this.focus && !object.spatialElementId) {
+					const architecture = object.layer ? object.layer === 'room' : env.surface?.kind === 'floor';
+					if (this.focus && architecture && !object.spatialElementId) {
 						this.focus.scene.add(instance.scene);
 						return;
 					}
@@ -575,12 +601,16 @@ export class SpatialEnvironmentWorld {
 				tabletop.envMapIntensity = env.surface.panoramaIntensity;
 				tabletop.envMapRotation.copy(this.scene.backgroundRotation);
 			}
-			if (this.focus && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
+			if (this.focus && env.surface?.kind === 'floor' && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
 				this.focus.addFloor(slab, tabletop, this.scene, this.lights);
+			this.ready = true;
 		}
 	}
 	private async texture(url: string, color = true) {
 		const texture = await new THREE.TextureLoader().loadAsync(url);
+		// Defer the first draw until compressed images are decoded off the render path.
+		// Some browsers reject decode on a loaded SVG, which remains a valid source.
+		if (!this.cancelled && texture.image?.decode) await texture.image.decode().catch(() => {});
 		texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace;
 		if (this.cancelled) texture.dispose();
 		else this.owned.push(texture);

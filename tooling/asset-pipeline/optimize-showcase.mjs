@@ -19,6 +19,7 @@ import sharp from 'sharp';
 import { createIO, readAsset, hash, stripSceneEquipment } from './showcase-io.mjs';
 import { atlasMaterials } from './showcase-atlas.mjs';
 
+import { makeDecanter } from './studio-props.mjs';
 import { makeIndustrialExample } from './industrial-examples.mjs';
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const argument = (name) =>
@@ -61,7 +62,8 @@ for (const product of config.products) {
 		sourcePath.startsWith(library + path.sep),
 		'Sources must remain inside the selected source directory.'
 	);
-	if (product.generated) await makeIndustrialExample(io, product.id, staticRoot, sourcePath);
+	if (product.id === 'nocturne') await makeDecanter(io, sourcePath);
+	else if (product.generated) await makeIndustrialExample(io, product.id, staticRoot, sourcePath);
 	const original = await readAsset(io, sourcePath);
 	const equipment = stripSceneEquipment(original.document);
 	removeHelpers(original.document, product.excludeNodes);

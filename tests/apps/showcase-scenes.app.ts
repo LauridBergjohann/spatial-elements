@@ -42,6 +42,52 @@ async function track(page: Page) {
 	});
 }
 
+test('hover leaves every card row fixed and pointer focus stays quiet across screenshot shortcuts', async ({
+	page,
+	browserName
+}) => {
+	await page.setViewportSize({ width: 1703, height: 1301 });
+	await page.goto('/showcase/');
+	const cards = page.locator('#areas .ps-card');
+	await expect(cards).toHaveCount(5);
+	await page.evaluate(() => document.fonts.ready.then(() => true));
+	const rects = () =>
+		cards.evaluateAll((nodes) =>
+			nodes.map((node) => {
+				const { x, y, width, height } = node.getBoundingClientRect();
+				return [x, y, width, height];
+			})
+		);
+	const before = await rects();
+	expect(before[3][1]).toBeGreaterThan(before[0][1]);
+	for (const [left, top, width] of before.slice(0, 3)) {
+		await page.mouse.move(left + width / 2, top + 40);
+		await page.evaluate(
+			() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+		);
+		expect(await rects()).toEqual(before);
+	}
+	const link = cards.first().locator('.primary-link');
+	await link.evaluate((el) =>
+		el.addEventListener('click', (event) => event.preventDefault(), { once: true })
+	);
+	await link.click();
+	// WebKit does not always focus a clicked link. Reproduce the router's
+	// explicit restoration as well, then switch to a real keyboard action.
+	await link.focus();
+	await page.mouse.move(10, 10);
+	await page.keyboard.press('Shift+S');
+	await expect(link).toBeFocused();
+	const outline = () => link.evaluate((node) => getComputedStyle(node, '::after').outlineStyle);
+	expect(await outline()).toBe('none');
+	await page.keyboard.press('Tab');
+	// WebKit can skip anchors in the system tab sequence.
+	if (browserName === 'webkit') await link.focus();
+	else await page.keyboard.press('Shift+Tab');
+	await expect(link).toBeFocused();
+	expect(await outline()).toBe('solid');
+});
+
 test('mixed cards keep native independent links and accessible copy without a GPU', async ({
 	page
 }) => {
@@ -98,6 +144,12 @@ if (process.env.SPATIAL_GPU) {
 					performance.getEntriesByType('resource').some((r) => r.name.includes('m750-high.glb'))
 				)
 			).toBe(false);
+			const surfaces = await page.evaluate(() =>
+				performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname)
+			);
+			expect(surfaces).toContain('/assets/showcase/hero/cards/oak_veneer_03-diff.webp');
+			expect(surfaces).not.toContain('/assets/showcase/hero/oak_veneer_03-diff.webp');
+			const original = page.waitForRequest(/hero\/oak_veneer_03-diff\.webp/);
 			const detail = page.waitForRequest(/m750-high\.glb/);
 			await track(page);
 			const link = card.locator('.primary-link');
@@ -106,7 +158,7 @@ if (process.env.SPATIAL_GPU) {
 			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
 			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
-			await detail;
+			await Promise.all([detail, original]);
 			expect((await views()).length).toBe(0);
 			await page.goBack();
 			await expect(link).toBeFocused();
