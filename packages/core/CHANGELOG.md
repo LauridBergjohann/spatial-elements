@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.0.0-beta.24
+
+### Patch Changes
+
+- b9d689d: Compose SpatialObject and SpatialScene entries in the same card grids and carousels. Live previews share their cameras with SpatialHero for transitions in both directions. Reduce initial scene transfers, improve object framing and drive the card outline, glow and motion from a shorter mouse approach.
+
 ## 1.0.0-beta.23
 
 ### Minor Changes

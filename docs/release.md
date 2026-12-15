@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared environment and interaction release
+## Prepared spatial scenes release
 
-Both public packages are prepared as `1.0.0-beta.23`. This release stabilizes the hall lighting in motion and preserves the room as worktops fade. It also improves touch selection, camera stability, hero navigation and transitions back to the catalog.
+Both public packages are prepared as `1.0.0-beta.24`. This release adds mixed object and scene collections, live transitions to and from SpatialHero, smaller scene transfers and distance-based card highlighting. The industrial showcase keeps each baked shadow texture in sync with its placement across cached visits.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 
