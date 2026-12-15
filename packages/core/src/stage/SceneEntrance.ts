@@ -43,11 +43,12 @@ export class SceneEntrance {
 	private radius: number;
 	private readonly canvas: HTMLCanvasElement;
 	private readonly origin: HTMLElement;
-	private elapsed = 0;
+	private move?: Animation;
+	private destinationBox?: DOMRect;
+	private started?: number;
 	private readonly returning: boolean;
 	private readonly scroll: number;
 	buffer?: { width: number; height: number };
-	private previous?: number;
 	private readonly clip: number[];
 	private endClip?: number[];
 	private destination?: SpatialHeroRegistration;
@@ -92,19 +93,46 @@ export class SceneEntrance {
 		document.body.appendChild(this.canvas);
 		this.timeout = setTimeout(expire, 1200);
 	}
+	private get duration() {
+		return this.returning ? 390 : 410;
+	}
+
+	// The compositor advances translation and *uniform* scale between WebGPU
+	// submissions. The live lens and CSS aspect always change together, so even
+	// a delayed frame keeps round objects round during portrait transitions.
+	private animateBounds(rect: DOMRect) {
+		const from = this.box;
+		if (!from.width || !from.height || !this.canvas.animate) return;
+		this.destinationBox = rect;
+		this.canvas.style.transformOrigin = '0 0';
+		this.move = this.canvas.animate(
+			[
+				{ transform: 'translate3d(0,0,0) scale(1)' },
+				{
+					transform: `translate3d(${rect.left - from.left}px,${rect.top - from.top}px,0) scale(${this.scaleTo(rect)})`
+				}
+			],
+			{ duration: this.duration, easing: 'cubic-bezier(0.333333,0,0.666667,1)', fill: 'both' }
+		);
+	}
+	private scaleTo(box: Box) {
+		return Math.sqrt((box.width * box.height) / (this.box.width * this.box.height));
+	}
 	private position(box: Box, progress: number) {
+		const eased = progress * progress * (3 - 2 * progress);
+		const ratio = this.move ? 1 + (this.scaleTo(this.destinationBox!) - 1) * eased : 1;
 		Object.assign(this.canvas.style, {
-			left: box.left + 'px',
-			top: box.top + 'px',
-			width: box.width + 'px',
-			height: box.height + 'px',
+			left: (this.move ? this.box.left : box.left) + 'px',
+			top: (this.move ? this.box.top : box.top) + 'px',
+			width: box.width / ratio + 'px',
+			height: box.height / ratio + 'px',
 			clipPath:
 				'inset(' +
 				this.clip
-					.map((n, i) => n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress + 'px')
+					.map((n, i) => (n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress) / ratio + 'px')
 					.join(' ') +
 				' round ' +
-				this.radius * (this.returning ? progress : 1 - progress) +
+				(this.radius * (this.returning ? progress : 1 - progress)) / ratio +
 				'px)'
 		});
 	}
@@ -150,15 +178,32 @@ export class SceneEntrance {
 	}
 	sample(): Frame | undefined {
 		const target = this.destination!;
-		const now = performance.now();
-		// A slow shader compilation must not skip half the camera path.
-		this.elapsed += Math.min(40, now - (this.previous ?? now));
-		this.previous = now;
-		const p = Math.min(1, this.elapsed / (this.returning ? 390 : 410));
 		const frame = target.frame();
-		if (p >= 1 || frame.progress > 0 || frame.reducedMotion || !target.canvas.isConnected) return;
+		if (frame.progress > 0 || frame.reducedMotion || !target.canvas.isConnected) return;
 		const rect = target.canvas.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
+		const now = performance.now();
+		if (this.started === undefined) {
+			this.started = now;
+			this.animateBounds(rect);
+		}
+		const elapsed = Number(this.move?.currentTime ?? now - this.started);
+		const p = Math.min(1, elapsed / this.duration);
+		if (p >= 1) return;
+		const goal = this.destinationBox;
+		if (
+			this.move &&
+			goal &&
+			(Math.abs(rect.left - goal.left) > 1 ||
+				Math.abs(rect.top - goal.top) > 1 ||
+				Math.abs(rect.width - goal.width) > 1 ||
+				Math.abs(rect.height - goal.height) > 1)
+		) {
+			// A resize or scroll invalidates the compositor's endpoint.
+			this.move.cancel();
+			this.move = undefined;
+			this.started = now - elapsed;
+		}
 		const next = this.returning
 			? sceneFrame(rect, this.box, frame.shift ?? 0, 1 - p)
 			: sceneFrame(this.box, rect, this.shift, p);
@@ -171,6 +216,7 @@ export class SceneEntrance {
 		this.closed = true;
 		clearTimeout(this.timeout);
 		this.animation?.cancel();
+		this.move?.cancel();
 		const hero = this.destination?.canvas.closest('[data-spatial-hero]');
 		hero?.removeAttribute('data-scene-entering');
 		if (hero?.isConnected && !this.destination?.frame().reducedMotion)

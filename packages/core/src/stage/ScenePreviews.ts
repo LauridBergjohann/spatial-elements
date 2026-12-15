@@ -116,12 +116,19 @@ export class ScenePreviews {
 		return true;
 	}
 
+	get transferring() {
+		if (this.held || this.returning) return true;
+		for (const view of this.views.values()) if (view.scene?.entering) return true;
+		return false;
+	}
+
 	render(renderer: WebGPURenderer) {
-		if (this.held || document.hidden) return;
+		if (document.hidden) return;
+		if (this.held) return true;
 		const back = this.returning;
 		if (back) {
 			const target = [...this.views.keys()].find((r) => r.preview?.occurrence === back.occurrence);
-			if (!target || !target.canvas.isConnected || !this.views.get(target)?.visible) return;
+			if (!target || !target.canvas.isConnected || !this.views.get(target)?.visible) return true;
 			if (compatibleScene(back.source.read(), target.read())) {
 				this.returning = undefined;
 				const view = this.views.get(target)!;

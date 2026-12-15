@@ -1484,7 +1484,11 @@ export class StageExperience {
 				: this.catalogPresentation.exitOpacity,
 			this.catalogPresentation.active
 		);
-		return this.catalogLayer.setSpatialElements(brandId, items);
+		// Svelte can bind the listing before either end of a scene flight
+		// registers. Avoid duplicate slot measurement and GLB decode in that
+		// interval. The first regular catalog frame drains the pending queue.
+		const transferring = !!this.spatialHero?.entering || this.previews.transferring;
+		return this.catalogLayer.setSpatialElements(brandId, items, transferring);
 	}
 
 	/** Finish required DETAIL GPU preparation before its first visible reveal frame.

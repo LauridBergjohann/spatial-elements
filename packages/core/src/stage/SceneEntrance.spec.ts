@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { SpatialHeroRegistration, SpatialHeroScene } from '../spatial-element/spatialHero.js';
-import { compatibleScene, sceneFrame } from './SceneEntrance.js';
+import { compatibleScene, sceneFrame, SceneEntrance } from './SceneEntrance.js';
 import { ScenePreviews } from './ScenePreviews.js';
 
 const source: SpatialHeroScene = {
@@ -121,7 +121,9 @@ function preview(keepMounted = false) {
 }
 it('transfers exactly once and ignores stale expiry', () => {
 	const { pool, scene, registration } = preview();
+	expect(pool.transferring).toBe(true);
 	expect(pool.adopt(registration)).toBe(scene);
+	expect(pool.transferring).toBe(false);
 	expect(pool.adopt(registration)).toBeUndefined();
 	vi.advanceTimersByTime(2000);
 	pool.dispose();
@@ -153,4 +155,34 @@ it('returns a cancelled capture to the mounted card and lets it open again', () 
 	expect(pool.adopt(registration)).toBe(scene);
 	pool.dispose();
 	expect(scene.dispose).not.toHaveBeenCalled();
+});
+
+it('keeps the WebGPU aspect aligned to compositor scale and exits after a delayed frame', () => {
+	const { pool, scene, registration } = preview();
+	pool.adopt(registration);
+	const flight = scene.enter.mock.calls[0][0] as SceneEntrance;
+	const move = { currentTime: 0, cancel: vi.fn() };
+	const animate = vi.fn(() => move);
+	Object.assign(registration.canvas, { animate });
+	const target = {
+		...registration,
+		preview: undefined,
+		canvas: {
+			isConnected: true,
+			closest: () => null,
+			getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 })
+		}
+	} as unknown as SpatialHeroRegistration;
+	flight.begin(target);
+	expect(flight.sample()).toMatchObject({ width: 300, height: 200 });
+	move.currentTime = 205;
+	expect(flight.sample()).toMatchObject({ width: 350, height: 500 });
+	const { width, height } = registration.canvas.style;
+	expect(parseFloat(width) / parseFloat(height)).toBeCloseTo(350 / 500);
+	expect(animate).toHaveBeenCalledOnce();
+	move.currentTime = 495;
+	expect(flight.sample()).toBeUndefined();
+	flight.close();
+	expect(move.cancel).toHaveBeenCalledOnce();
+	pool.dispose();
 });

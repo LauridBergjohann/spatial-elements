@@ -116,6 +116,9 @@ if (process.env.SPATIAL_GPU) {
 			await page.goForward();
 			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
 			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+			const product = page.locator('[data-catalog-card]').first();
+			await product.scrollIntoViewIfNeeded();
+			await expect(product).toHaveAttribute('data-catalog-model-ready', '');
 		});
 	test('a breadcrumb returns to the same scene even when it omits the test query', async ({
 		page

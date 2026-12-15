@@ -426,7 +426,7 @@ export class CatalogSpatialElementLayer {
 		window.addEventListener(CATALOG_POSE_CHANGED, this.motionChange);
 	}
 
-	async setSpatialElements(brandId: string, spatialElements: SpatialListItem[]) {
+	async setSpatialElements(brandId: string, spatialElements: SpatialListItem[], deferUntilFrame = false) {
 		if (this.disposed) return;
 		this.stagedSourceCapture = undefined;
 		this.cancelActivationFocusRequest();
@@ -466,7 +466,11 @@ export class CatalogSpatialElementLayer {
 				this.disposeActor(actor);
 		}
 		this.layoutDirty = true;
-		this.queueDirty = false;
+		this.queueDirty = deferUntilFrame;
+		if (deferUntilFrame) {
+			this.invalidate();
+			return;
+		}
 		if (this.destinationSpatialElement && [...this.actors.values()].some(actor =>
 			this.desired.has(actor.key) && actor.spatialElementId === this.destinationSpatialElement))
 			this.destinationLoad = Promise.resolve();
