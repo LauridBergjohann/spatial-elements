@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolveSpatialCollection, type SpatialCollectionEntry } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { getContext, onMount, tick, untrack } from 'svelte';
 	import Section from './Section.svelte';
 	import { retainListDeviceOrientation } from '@spatial-elements/core/catalog/listDeviceOrientation';
@@ -14,7 +15,6 @@
 		type CarouselPresentation
 	} from '@spatial-elements/core/catalog/catalogPose';
 	import type {
-		SpatialListItem,
 		SpatialElementSectionDefinition
 	} from '@spatial-elements/core/spatial-element/types';
 	import {
@@ -41,16 +41,17 @@
 	let {
 		section,
 		presentation,
-		list,
+		list: entries,
 		initialItemKey,
 		onselectionchange
 	}: {
 		section: SpatialElementSectionDefinition;
 		presentation?: CarouselPresentation;
-		list: SpatialListItem[];
+		list: readonly SpatialCollectionEntry[];
 		initialItemKey?: string;
 		onselectionchange?: (selection: { itemKey: string; spatialElementId: string }) => void;
 	} = $props();
+	const list = $derived(resolveSpatialCollection(entries));
 	const sections = getContext<CatalogSections | undefined>(CATALOG_SECTIONS);
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const interactive = $derived(stage?.isEnhanced?.() ?? false);

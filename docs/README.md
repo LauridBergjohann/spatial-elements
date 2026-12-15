@@ -6,6 +6,7 @@ Public usage documentation lives in [apps/website/src/routes/docs](../apps/websi
 
 - [Development](development.md)
 - [Testing](testing.md)
+- [Spatial scene previews and measurements](spatial-scenes.md)
 - [Hosting](hosting.md)
 - [Releases](release.md)
 - [Package boundaries](package-boundaries.md)

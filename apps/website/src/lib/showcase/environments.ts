@@ -3,11 +3,13 @@ import type {
 	SpatialEnvironment,
 	SpatialDetailEnvironment
 } from '@spatial-elements/sveltekit';
-export const showcaseHdr = '/assets/environments/studio.hdr';
+import shadows from './assembly-shadows.json';
+
+export const showcaseHdr = '/assets/environments/studio.loghdr.webp';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
 export const playgroundEnvironment: SpatialEnvironment = {
 	hdr: brickHdr,
-	background: '/assets/playground/hero/room.hdr',
+	background: '/assets/playground/hero/room.loghdr.webp',
 	rotation: Math.PI,
 	intensity: 0.5,
 	exposure: 1,
@@ -54,9 +56,13 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 	])
 );
 const base = '/assets/showcase/hero/';
-// Tile order, frame and projection centre from bake-hall-shadows.mjs.
-function cast(index: number) {
-	return { index, size: 2.6, offset: [0.24, -0.125] } as const;
+// One bake defines both the light projection and its placement in every view.
+function cast(id: keyof typeof shadows.tiles): SpatialPlacement {
+	const { index, yaw } = shadows.tiles[id];
+	return {
+		rotation: [0, yaw, 0],
+		shadowTile: { index, size: shadows.size, offset: [shadows.offsetX, shadows.offsetZ] }
+	};
 }
 function wood(name: string) {
 	return {
@@ -76,7 +82,7 @@ const windowLight = [
 
 export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
-		hdr: base + 'hall.hdr',
+		hdr: base + 'hall.loghdr.webp',
 		// The HDR supplies ambient light and reflections. The camera moves through a real
 		// hall with an independently shaded concrete floor at y = 0.
 		rotation: -0.625,
@@ -87,7 +93,10 @@ export const environments: Record<string, SpatialEnvironment> = {
 		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
 		surface: {
 			kind: 'floor',
-			shadowAtlas: { texture: base + 'assembly-shadows.webp', columns: 3 },
+			shadowAtlas: {
+				texture: base + 'assembly-shadows.webp?v=' + shadows.revision,
+				columns: Object.keys(shadows.tiles).length
+			},
 			size: [30, 48],
 			position: [0, 0, -8],
 			texture: base + 'assembly-floor.webp',
@@ -98,7 +107,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-4' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-6' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -106,12 +115,12 @@ export const environments: Record<string, SpatialEnvironment> = {
 			}
 		],
 		lights: [
-			{ position: [-4.9, 10, 2.55], color: '#fff5e6', intensity: 1.55 },
+			{ position: [-2.45, 10, 1.275], color: '#fff5e6', intensity: 1.55 },
 			{ position: [4, 3.5, -5], color: '#d3eaff', intensity: 0.53 }
 		]
 	},
 	workbench: {
-		hdr: base + 'small_workshop.hdr',
+		hdr: base + 'small_workshop.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.4,
 		background: 'hdr',
@@ -128,18 +137,19 @@ export const environments: Record<string, SpatialEnvironment> = {
 		],
 		lights: windowLight,
 		surface: {
-			size: [1.72, 0.65],
+			size: [1.96, 1.08],
 			position: [0, 0, -0.115],
 			thickness: 0.045,
 			bevel: 0.003,
 			edgeLayers: 17,
 			...wood('plywood'),
+			texture: base + 'plywood-finish.webp',
 			panoramaIntensity: 0.62,
-			textureRepeat: [3.44, 1.3]
+			textureRepeat: [3.92, 2.16]
 		}
 	},
 	consumer: {
-		hdr: base + 'poly_haven_studio.hdr',
+		hdr: base + 'poly_haven_studio.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
 		background: base + 'window.webp',
@@ -198,25 +208,22 @@ export const placements: Record<string, SpatialPlacement> = {
 	'item-shelving': {
 		scale: 1.8,
 		restOnSurface: true,
-		shadowTile: cast(0),
+		...cast('item-shelving'),
 		position: [-2.1, 0, -4.65],
-		rotation: [0, 0.39, 0],
 		portrait: { position: [-0.91, 0, -5.32] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
-		shadowTile: cast(1),
+		...cast('item-assembly-table'),
 		position: [1.62, 0, -4.38],
-		rotation: [0, -0.39, 0],
 		portrait: { position: [0.72, 0, -4.33] }
 	},
 	'item-impact-protector': {
 		scale: 0.405,
-		shadowTile: cast(2),
+		...cast('item-impact-protector'),
 		restOnSurface: true,
 		position: [-2.74, 0, -3.82],
-		rotation: [0, 0.8, 0],
 		portrait: { position: [-1.18, 0, -3.74] }
 	},
 	'tool-check-plus': {

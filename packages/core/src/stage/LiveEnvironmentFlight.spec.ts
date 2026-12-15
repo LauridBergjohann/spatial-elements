@@ -27,6 +27,8 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 		model: {}
 	} as ReturnType<typeof resolveStageProfile>;
 	expect(matchesProduct(item, env, profile)).toBe(true);
+	expect(matchesProduct({ ...item, placementId: 'desk-left' }, env, profile)).toBe(true);
+	expect(matchesProduct({ ...item, placementId: 'desk-right', scale: 0.1 }, env, profile)).toBe(false);
 	expect(matchesProduct(item, env, { ...profile, spatialElementId: 'other' })).toBe(false);
 	expect(
 		matchesProduct(item, env, {

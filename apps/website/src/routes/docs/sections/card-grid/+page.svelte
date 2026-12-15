@@ -40,13 +40,30 @@
 				</a>
 				object and a
 				<a href="/docs/reference/components/#spatial-card-grid-section-list"><code>list</code></a>
-				of <a href="/docs/reference/types/#spatial-list-item"><code>SpatialListItem</code></a> objects.
-				It uses Page Sections' ContentGrid and cards, with spatial models fitted into their media frames.
+				of
+				<a href="/docs/reference/types/#spatial-collection-entry">
+					<code>SpatialCollectionEntry</code>
+				</a>
+				values. Existing <code>SpatialListItem</code> arrays from <code>getSpatialListItems</code> still
+				work. It uses Page Sections' ContentGrid and cards, with spatial models fitted into their media
+				frames.
 			</p>
 			<p>
-				Every card is one native link, including its image. An eyebrow keeps the accent color; the
-				title uses normal text color. A description appears when supplied. Cards have equal heights,
-				and description text never exceeds the title's size.
+				<a href="/showcase/mixed/">Try the mixed grid and carousel</a> with reusable scenes, standalone
+				objects and both overlay text colors.
+			</p>
+			<p>
+				A <code>SpatialElement</code> is either a <code>SpatialObject</code> with geometry and an
+				orbit or a <code>SpatialScene</code> with a positioned camera, an environment and zero or
+				more placements. One object can contain an entire assembly. You can list the same source
+				twice by giving each occurrence a distinct <code>itemKey</code>. A listing can also override
+				the default link or use <code>href: null</code> for a display-only card.
+			</p>
+			<p>
+				The title and media link to the same destination. Actions remain independent. An eyebrow
+				keeps the accent color below the image. The title uses normal text color. A description
+				appears when supplied. Cards have equal heights, and description text never exceeds the
+				title's size.
 			</p>
 			<p>
 				Use each element's <a href="/docs/reference/types/#spatial-element-data-grid-view">
@@ -93,7 +110,23 @@
 				chooses the media frame: square, 3:2 or 4:3. Spatial cards default to square and
 				<a href="/docs/reference/components/#spatial-card-grid-section-media-fit">
 					<code>mediaFit</code>
-				</a> defaults to contain, so the full object fits. The text below the frame has its own height.
+				</a>
+				defaults to contain, so the full object fits. With <code>contentPlacement="below"</code> the
+				text has its own height. With <code>contentPlacement="overlay"</code>, the aspect ratio
+				applies to the whole card. Images cover the card. The object fit reserves space above the
+				copy and scene previews shift their framing upward. Long overlay copy scrolls within a
+				keyboard-focusable region.
+				<code>textTone="light"</code> uses white text over a dark gradient by default. Use
+				<code>textTone="dark"</code> for dark text over a light gradient.
+			</p>
+			<p>
+				The frame and labels stay still. As the pointer approaches the card, the model turns or the
+				scene camera moves. Motion continues over the caption. The shell's device orientation option
+				also applies to visible previews. Reduced motion suppresses parallax. See <a
+					href="/docs/sections/hero/#reusable-scenes"
+				>
+					how to share a scene
+				</a>.
 			</p>
 			<p>
 				<a href="/docs/reference/components/#spatial-card-grid-section-card-tone">

@@ -28,7 +28,7 @@ const captureFactory = compile(`
    setZoomFocusState, restingZoomFocus, earlyTransition, destroyed = false,
    presentationHost, catalogEndpoints, recordNavigationPage = () => {}, prepareCatalogSummaryTransfer = () => undefined } = ports;
  let navigationTimings, navigationGeneration = 0, reuseCatalogPage = false, retainedPageSignature, isPageReady = true,
-   summaryTransfer = ports.summaryTransfer;
+   sceneLink = ports.sceneLink, sceneOrigin = ports.sceneOrigin, summaryTransfer = ports.summaryTransfer;
  ${capture.getText(stage)}
  return { captureNavigation, state: () => ({ navigationTimings, reuseCatalogPage, retainedPageSignature, isPageReady }) };
 `);
@@ -231,4 +231,27 @@ test('a superseded completion cannot restore stale route scroll or focus', async
 	expect(router.ports.onRestored).not.toHaveBeenCalled();
 	expect(router.ports.focusDestination).not.toHaveBeenCalled();
 	expect(router.ports.controller.endNavigation).toHaveBeenCalledOnce();
+});
+
+test('native scene navigation captures one occurrence without claiming product endpoints or holding the router', () => {
+	const nav = navigation();
+	const order: string[] = [];
+	const source = sourceFixture();
+	const capture = captureFactory({
+		...source.ports,
+		sceneLink: { href: nav.value.to.url.href, dataset: { sceneSource: 'occurrence' } },
+		transition: { ...source.ports.transition, cancel: () => {} },
+		experience: {
+			captureScenePreview: (key:string) => { order.push(key); return true; },
+			captureSceneReturn: (key:string) => { order.push('back:'+key); return true; },
+			releasePage: () => order.push('release')
+		}
+	});
+	expect(capture.captureNavigation(nav.value)).toBeUndefined();
+	expect(order).toEqual(['occurrence','release']);
+	expect(capture.captureNavigation({ type: 'popstate', from: nav.value.to, to: nav.value.from })).toBeUndefined();
+	expect(order).toEqual(['occurrence','release','back:occurrence','release']);
+	expect(capture.captureNavigation({ ...nav.value, type: 'popstate' })).toBeUndefined();
+	expect(order.slice(-2)).toEqual(['occurrence','release']);
+	expect(source.snapshot).not.toHaveBeenCalled();
 });

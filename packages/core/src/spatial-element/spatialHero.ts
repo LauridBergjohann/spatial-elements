@@ -128,6 +128,7 @@ export interface SpatialDetailEnvironment {
 	environmentOptions?: SpatialEnvironmentOptions;
 }
 export interface SpatialHeroElement extends SpatialPlacement {
+	placementId?: string;
 	element: SpatialListItem;
 	href?: string;
 	label?: string;
@@ -141,6 +142,8 @@ export interface SpatialHeroHighlightOptions {
 	label?: string;
 }
 export interface SpatialHeroScene {
+	/** Explicit composition identity. Omit for standalone heroes. */
+	sceneId?: string;
 	/** Opt into a brief silhouette sweep on interactive models. */
 	highlight?: boolean | SpatialHeroHighlightOptions;
 	environment: SpatialEnvironment;
@@ -201,11 +204,18 @@ export function sampleSpatialHero(scroll: number, height: number, compactHeight 
 /** Runtime registration contains only DOM and authoring data, never a renderer. */
 export interface SpatialHeroRegistration {
 	canvas: HTMLCanvasElement;
+	/** A preview shares world resources but does not bind product interaction. */
+	preview?: { occurrence: string; hitArea: HTMLElement };
 	read(): SpatialHeroScene;
 	frame(): {
 		width: number;
 		height: number;
 		contentTop?: number;
+		/** Positive shifts move the product composition up, leaving space for copy. */
+		shift?: number;
+		portraitMix?: number;
+		previewWeight?: number;
+		flight?: boolean;
 		progress: number;
 		reducedMotion: boolean;
 	};

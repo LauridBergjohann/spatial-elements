@@ -3,10 +3,10 @@ import type { SpatialHeroScene } from '../spatial-element/spatialHero.js';
 const duration = 900;
 const stagger = 100;
 const cancelDuration = 140;
-const sensorGain = 2;
+const sensorGain = 3;
 
 export function heroSensorTarget(yaw: number, pitch: number) {
-	const project = (angle: number) => Math.max(-1, Math.min(1, (angle * sensorGain) / 10));
+	const project = (angle: number) => Math.max(-1.5, Math.min(1.5, (angle * sensorGain) / 10));
 	return [project(yaw), project(-pitch)] as const;
 }
 

@@ -1,8 +1,12 @@
-import { getSpatialListItems } from '@spatial-elements/sveltekit';
+import { getSpatialListItems, type SpatialObject } from '@spatial-elements/sveltekit';
 import { optimizedSpatialElement } from './optimized';
 import { showcaseProducts } from './products';
 
-export const showcaseElements = showcaseProducts.map(optimizedSpatialElement);
+export const showcaseElements: SpatialObject[] = showcaseProducts.map((product) => ({
+	...optimizedSpatialElement(product),
+	kind: 'object',
+	href: product.href
+}));
 
 export const showcaseItems = getSpatialListItems(showcaseElements, '/showcase').map((item) => ({
 	...item,

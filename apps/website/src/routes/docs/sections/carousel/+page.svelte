@@ -36,12 +36,17 @@
 					<code>SpatialCarouselSection</code>
 				</a>
 				uses the same
-				<a href="/docs/reference/types/#spatial-list-item"><code>SpatialListItem</code></a> data as the
-				CardGrid. It emphasizes the selected model and its summary, with neighbouring models available
-				through selection, arrows and dragging. The summary title and eyebrow link to the detail page.
-				On XS and S screens, the whole compact summary is a link. It sits below the model with a slight
-				overlap, between the two arrows; the selection dots have their own space underneath. Drag empty
-				space in either summary layout to move the carousel; drag over text to select it.
+				<a href="/docs/reference/types/#spatial-collection-entry">
+					<code>SpatialCollectionEntry</code>
+				</a>
+				values as the CardGrid. Try a <a href="/showcase/mixed/#mixed-carousel">mixed carousel</a>
+				with both objects and scenes. A scene seat opens the collection, where the individual models become
+				interactive. Use the same <code>itemKey</code> for the initial selection and for restoring a repeated
+				source. It emphasizes the selected model and its summary, with neighbouring models available through
+				selection, arrows and dragging. The summary title and eyebrow link to the detail page. On XS and
+				S screens, the whole compact summary is a link. It sits below the model with a slight overlap,
+				between the two arrows; the selection dots have their own space underneath. Drag empty space in
+				either summary layout to move the carousel; drag over text to select it.
 			</p>
 			<DocFigure
 				name="collections"

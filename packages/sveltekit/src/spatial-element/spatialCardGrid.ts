@@ -12,6 +12,8 @@ export interface SpatialCardGridOptions {
 	cardShadow?: boolean;
 	cardTone?: SurfaceTone;
 	textAlign?: 'start' | 'center';
+	contentPlacement?: import('@page-sections/core').CardContentPlacement;
+	textTone?: import('@page-sections/core').CardTextTone;
 	mediaAspect?: CardMediaAspect;
 	mediaFit?: CardMediaFit;
 	/** Optional explicit grid span. Omit to use the responsive cardSize allocation. */

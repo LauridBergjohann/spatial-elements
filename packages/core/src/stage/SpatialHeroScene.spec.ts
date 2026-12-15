@@ -234,3 +234,57 @@ it.each([true, false])(
 		}
 	}
 );
+
+it.each([true, false])(
+	'loads only the preview and preserves the same pose on refinement (success=%s)',
+	async (success) => {
+		const source = registration(),
+			destination = registration();
+		const config = source.read();
+		config.elements[0].element.geometry = { low: '/light.glb', high: '/full.glb' };
+		config.elements[0].element.model = { rotation: { y: 0.3 } };
+		source.read = destination.read = () => config;
+		const style = { setProperty: vi.fn(), removeProperty: vi.fn() };
+		const hitArea = {
+			style,
+			matches: (selector: string) => selector === '.ps-card',
+			getBoundingClientRect: () => ({ left: 100, top: 100, width: 400, height: 300 })
+		} as unknown as HTMLElement;
+		source.preview = { occurrence: 'first', hitArea };
+		const requests: string[] = [];
+		const manager = new SpatialElementAssetManager({
+			maxIdleEntries: 0,
+			loader: {
+				load: async ({ url }) => {
+					requests.push(url);
+					if (!success && url === '/full.glb') throw new Error('offline');
+					const scene = new Group();
+					scene.name = url;
+					return { scene };
+				}
+			}
+		});
+		const scene = new SpatialHeroScene(source, vi.fn(), manager, {} as EnvironmentCache);
+		try {
+			await scene.loaded;
+			expect(requests).toEqual(['/light.glb']);
+			const model = scene.getEndpoint('car')!;
+			const parent = model.instance.scene.parent;
+			scene.approachPreview({ x: 66, y: 200 });
+			expect(style.setProperty).toHaveBeenCalledWith('--spatial-card-proximity', '50%');
+			expect(scene.suspend()).toBe(true);
+			expect(style.removeProperty).toHaveBeenCalledWith('--spatial-card-proximity');
+			expect(scene.resume(destination)).toBe(true);
+			await scene['refine'](model);
+			expect(requests).toEqual(['/light.glb', '/full.glb']);
+			expect(model.instance.scene.name).toBe(success ? '/full.glb' : '/light.glb');
+			expect(model.instance.scene.parent).toBe(parent);
+			expect(parent?.children).toHaveLength(1);
+			expect(manager.getStats()).toMatchObject({ activeInstances: 1, activeLeases: 1 });
+		} finally {
+			scene.dispose();
+			manager.dispose();
+		}
+		expect(manager.getStats()).toMatchObject({ activeInstances: 0, activeLeases: 0 });
+	}
+);

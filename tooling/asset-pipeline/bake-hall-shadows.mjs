@@ -1,6 +1,7 @@
 // Generate a row of floor decals from the actual high-LOD meshes. The light
 // and occlusion integrals are evaluated here, never in the frame loop.
-import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { NodeIO } from '@gltf-transform/core';
@@ -20,6 +21,8 @@ const tiles = [
 ];
 const n = 896,
 	size = 2.6,
+	offsetX = 0.12,
+	offsetZ = -0.0625,
 	pixels = n / size;
 const atlas = Buffer.alloc(n * n * tiles.length * 4);
 const samples = 196;
@@ -55,7 +58,7 @@ async function bake([id, yaw], tile) {
 	const s = Math.sin(yaw),
 		c = Math.cos(yaw);
 	const local = (u, v) => [u * c - v * s, u * s + v * c];
-	const [cx, cz] = local(0.24, -0.125);
+	const [cx, cz] = local(offsetX, offsetZ);
 	// Rasterize one parallel projection at a time. Max coverage prevents
 	// stacked shelves and hidden triangles from darkening each other.
 	function project(dx, dz, ao) {
@@ -107,7 +110,7 @@ async function bake([id, yaw], tile) {
 			r = Math.sqrt((i + 0.5) / samples);
 		const u = r * Math.cos(angle),
 			v = r * Math.sin(angle);
-		project(...local(0.49 + 0.235 * u, -0.255 + 0.175 * v), false);
+		project(...local(0.245 + 0.19 * u, -0.1275 + 0.14 * v), false);
 		const spread = 1 / Math.sqrt(1 - r * r);
 		project(u * spread, v * spread, true);
 	}
@@ -128,6 +131,21 @@ async function bake([id, yaw], tile) {
 	console.log(id, indices.length / 3, 'triangles');
 }
 for (const [index, tile] of tiles.entries()) await bake(tile, index);
-await sharp(atlas, { raw: { width: tiles.length * n, height: n, channels: 4 } })
+const texture = await sharp(atlas, { raw: { width: tiles.length * n, height: n, channels: 4 } })
 	.webp({ lossless: true })
-	.toFile(fileURLToPath(new URL('static/assets/showcase/hero/assembly-shadows.webp', root)));
+	.toBuffer();
+// The projection origin and tile order are part of the texture's coordinate
+// system. A previous bake must never be reused at a new origin.
+const revision = createHash('sha256').update(texture).digest('hex').slice(0, 16);
+const manifest = {
+	revision,
+	size,
+	offsetX,
+	offsetZ,
+	tiles: Object.fromEntries(tiles.map(([id, yaw], index) => [id, { index, yaw }]))
+};
+await writeFile(new URL('static/assets/showcase/hero/assembly-shadows.webp', root), texture);
+await writeFile(
+	new URL('src/lib/showcase/assembly-shadows.json', root),
+	JSON.stringify(manifest, null, 2) + '\n'
+);

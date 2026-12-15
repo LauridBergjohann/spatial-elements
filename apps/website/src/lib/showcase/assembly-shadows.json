@@ -1,0 +1,20 @@
+{
+  "revision": "9762f5a0babd2075",
+  "size": 2.6,
+  "offsetX": 0.12,
+  "offsetZ": -0.0625,
+  "tiles": {
+    "item-shelving": {
+      "index": 0,
+      "yaw": 0.39
+    },
+    "item-assembly-table": {
+      "index": 1,
+      "yaw": -0.39
+    },
+    "item-impact-protector": {
+      "index": 2,
+      "yaw": 0.8
+    }
+  }
+}

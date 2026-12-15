@@ -12,6 +12,8 @@
 		order = 0,
 		cardSize = 'm',
 		textAlign = 'start',
+		contentPlacement = 'below',
+		textTone = 'light',
 		mediaAspect = '1/1',
 		mediaFit = 'contain',
 		reserveEyebrow = false,
@@ -23,6 +25,8 @@
 		order?: number;
 		cardSize?: SpatialCardSize;
 		textAlign?: 'start' | 'center';
+		contentPlacement?: import('@page-sections/core').CardContentPlacement;
+		textTone?: import('@page-sections/core').CardTextTone;
 		mediaAspect?: CardMediaAspect;
 		mediaFit?: CardMediaFit;
 		reserveEyebrow?: boolean;
@@ -45,7 +49,7 @@
 			order,
 			cardSize,
 			textAlign,
-			mediaAspect,
+			contentPlacement, textTone, mediaAspect,
 			mediaFit,
 			reserveEyebrow,
 			cardTone,

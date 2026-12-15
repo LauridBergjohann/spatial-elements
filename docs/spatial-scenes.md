@@ -1,0 +1,170 @@
+# Spatial objects and scenes
+
+## Implementation plan and baseline
+
+1. Introduce discriminated content, placement and list adapters. Keep detail and legacy list contracts unchanged.
+2. Keep the Page Sections card still. Fit only its media, reuse the existing pointer and orientation path.
+3. Register visible scene outputs with the persistent stage. Reuse the hero renderer, resources and frame scheduler.
+4. Add a scene handoff independent of product navigation. Integrate the four collections and mixed examples.
+5. Exercise the browser matrix and compare rendering work, navigation and ownership after repeated visits.
+
+Starting tree: main 9d3cf82 (same tree as beta.23). Three 0.187.0 uses WebGPU CanvasTarget.
+Page Sections 0.9.3 [Card grid](https://page-sections.bergjohann.com/sections/card-grid/)
+and the installed Card implementation provide native links, actions, overlay overflow and media slots.
+The original grid combined DOM tilt and lift, label depth, model translation and scaling.
+The single active hero and its suspended product-return instance cannot own concurrent previews.
+Original /showcase/ cold visit in headless Chrome 158.0.8127.108, Intel gen-11 WebGPU, 1440×900 DPR 1:
+five static cards, three canvases, four ready carousel models, 3,875,123 bytes reported by Resource Timing after settling.
+
+## Ownership and rendering
+
+The public authoring examples are in the website's CardGrid, Carousel and Hero documentation.
+The browser demo lives at `/showcase/mixed/`. The stage's test controller is available with
+`?stage-test=1` and exposes `getVisibilityStats().scenePreviews`, `getRenderActivity()`,
+`getRenderTargetStats()` and `getCatalogStats()`.
+
+- SpatialElement is a discriminated union. SpatialObject retains the complete SpatialElementData contract.
+  SpatialScene references objects with local placement IDs. The projection preserves an object's own
+  environment for the product handoff. SpatialElementScene still describes the internal single-model path.
+- A listing chooses a source, optional itemKey and optional route. Legacy items retain their identifiers.
+  Scene list keys use a separate namespace by default. Section ID and list key form the concrete occurrence.
+  Scenes never register product slots or join the product geometry catalog.
+- A grid object uses the catalog actor and a CSS radial contact shadow. Its layout-time fit bounds yaw,
+  pitch and roll, including simultaneous mouse and sensor motion. The fit measures a conservative
+  rotation envelope of the visible vertices once per actor. Enlargement is capped at 19% over the
+  previous box fit, with up to 9 px of actual padding available on each side. The same smooth
+  proximity function drives object and scene motion across the entire card, including the caption.
+  The orbit for an object is independent
+  of the scene's positioned camera. Below is the default, with square/contain media as in earlier releases.
+  Overlay reserves the lower part of the view for a scrollable Page Sections caption and actions.
+- A scene uses one independently retained CanvasTarget, camera and placement tree. IntersectionObserver
+  admits visible views to the existing stage RAF. Invisible views stop drawing immediately and release
+  after 1.2 seconds. Route removal releases them immediately unless the view is moving into the hero.
+  Background tabs use the stage visibility guard. Preview size is quantized in 16-pixel steps around
+  a 245,760-pixel budget. Previews use the object's low resource through entry.
+  The incoming hero requests the detailed resources after landing. Each successful request replaces
+  only the meshes below the shared pose. Failed downloads leave the live model intact. Direct hero
+  visits load the high resources as before. The Industrial scene uses the full models at both sizes
+  to retain thin shelf details. The hall filters the distant room at 288–384 px on the longer edge
+  before padding. This keeps small ceiling lights from falling between samples in card previews.
+  Shadow maps update with placement changes. The product sweep and picking only run in the full hero.
+- A same-origin native link supplies the concrete source to the existing navigation bridge at capture.
+  The live canvas moves outside the outgoing page. The stage freezes input and only adopts a registered
+  scene with matching identity, environment, lens, placement and model sources. The flight follows the
+  actual target bounds with a continuous portrait mix and a small dolly. It renders at the current CSS
+  aspect using one fixed backing size for the whole flight. Camera motion takes 410 ms on entry
+  and 390 ms on return. A compositor animation translates and scales the canvas uniformly.
+  Each rendered frame follows the same animation clock and adjusts the canvas aspect and live
+  projection together. A delayed main thread can miss intermediate camera samples without
+  extending the animation clock. If the destination moves, the stage switches to its measured
+  rectangle at the current progress. Catalog geometry loading resumes on the first regular
+  frame after landing. The destination binds input after the final handoff.
+  The source expires if a compatible target never registers. Navigation never waits for preview assets.
+  History restores scroll, focus and carousel selection. When the original occurrence is still
+  visible, the live hero returns to that card or carousel seat. A breadcrumb to the same listing
+  also qualifies. Product transitions use the existing geometry and shared-environment handoff.
+
+### Environment assets
+
+Run `node tooling/asset-pipeline/pack-environments.mjs` to rebuild the Showcase lighting assets
+from the original HDR files. The encoder stores three logarithmic radiance planes in a grayscale
+WebP at the original panorama resolution. It checks the solid-angle weighted energy of each
+channel after compression. The stage decodes these files to linear half-floats before filtering
+the environment and generating reflections. Normal HDR files still use Three's HDRLoader.
+The same script creates a screen-scale diffuse texture for the workbench. Rebuild the hall with
+`node tooling/asset-pipeline/build-industrial-hall.mjs` and
+`node tooling/asset-pipeline/bake-hall-shadows.mjs`. The hall, projected window light, contact
+atlas and live directional lights share the steeper sun direction.
+
+## Browser checks and measurement procedure
+
+Build with `npm run build:website` and start `npm run preview:website`. Run
+`node scripts/profile-scene-previews.mjs` in another terminal. It opens a fresh browser
+context with the stage test controller, samples five live views on /showcase/, then navigates
+to Consumer and back three times. It requires Chrome with WebGPU. The default origin
+is http://127.0.0.1:4175. Use SPATIAL_PREVIEW_ORIGIN to point at another local preview.
+
+To reproduce the five 3:2 loading and non-WebGPU posters, run
+`node tooling/asset-pipeline/render-scene-previews.mjs` against the local preview, then
+rebuild the website. It captures the actual settled stage cameras at 576×384. The scene
+defines this default fallback. The full hero overrides it with the original wide image
+and retains the separate portrait image.
+
+The browser cases in `tests/apps/showcase-scenes.app.ts` cover mixed cards and the carousel,
+both caption placements, font scaling and independent actions, native fallback navigation,
+keyboard activation, focus and History, interruption, a resize during the Workbench flight,
+failed assets, simulated tilt, reduced motion and a product round trip in each collection.
+With the preview servers stopped, build all apps with `npm run build:apps`, set
+`SPATIAL_GPU=1` and `SPATIAL_E2E_CHANNEL=chrome` in a WebGPU-capable environment and
+run `npm run test:apps -- showcase-scenes.app.ts showcase-environment.app.ts showcase-segments.app.ts`.
+The fallback test also runs without SPATIAL_GPU.
+
+Local visual checks used the installed Chrome with WebGPU enabled. Desktop captures covered
+both overlay tones, object framing and the mixed carousel. In an emulated 390×844 portrait
+viewport, only two preview outputs were active initially, at 368×240. The Consumer card
+opened into the portrait hero with the same four products. Device orientation was simulated.
+Physical handset performance, sensor jitter and permission prompts need real-device testing.
+
+## Local WebGPU profile
+
+Headless Chrome 158.0.8127.108 on Windows, Intel gen-11 WebGPU, 1440×900, DPR 1,
+built website over loopback. The stage controller was enabled only for the live measurements.
+The five 448×304 preview buffers held Consumer, Workbench, Industrial, Exclusive and Playground.
+A cold visit reported 9,956,167 transferred resource bytes, down 60.2% from
+24,996,275 on the initial live overview. Resource Timing totals include other page assets.
+They depend on cache state and the number of visible cards. The five packed panoramas
+total 923,222 bytes. The maximum measured difference in channel energy was below 0.85%.
+This is lossy encoding. The energy comparison checks illumination, not per-pixel equality.
+
+Across the next 1.5 seconds the number of preview submissions stayed at
+5 / 5 / 6 / 6 / 6. Moving between cards can now affect neighbors within the approach
+distance. Simulated tilt updates all visible cameras. A desktop fit probe measured 19%
+more scale for all eight Workbench cards and 16.4–19% for the consumer electronics and
+most of the item range. The tall shelving unit reached 9.8% before the rotation envelope
+limited its size.
+
+| Activity | Samples | Event to first observed flight (ms) | Observed span (ms) | Median / p95 / max interval (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Hover and settle | 80 | — | 1340 | 17 / 20 / 38 |
+| Simulated tilt and settle | 79 | — | 1500 | 17 / 29 / 44 |
+| Entry 1 | 27 | 267 | 425 | 17 / 21 / 29 |
+| Return 1 | 28 | 328 | 443 | 17 / 19 / 19 |
+| Entry 2 | 27 | 223 | 417 | 17 / 22 / 27 |
+| Return 2 | 28 | 80 | 435 | 17 / 18 / 19 |
+| Entry 3 | 26 | 155 | 414 | 17 / 19 / 32 |
+| Return 3 | 28 | 56 | 436 | 17 / 18 / 18 |
+
+Intervals use performance.now() in requestAnimationFrame callbacks while the retained
+canvas is attached. Entry starts at click and return at popstate. These include the
+router's work and main-thread stalls. They do not measure GPU completion. The earlier
+entry profile on the same machine recorded 204 / 184 / 245 ms to the first frame and
+126 / 28 / 144 ms p95 frame intervals. Earlier tests with only main-thread positioning
+included a 420 ms frame gap and a 1,361 ms return span under load. This prompted the
+switch to compositor movement and its shared clock. Load varied across runs, so these
+measurements do not isolate the effect of any single change. A busy router can still
+delay the first frame, and the compositor cannot generate missing camera samples.
+Three rounds illustrate variability and cannot guarantee smoothness on other hardware.
+
+| Sample | Previews | DOM canvases | Stage targets | Active model instances / leases | Resource entries / idle entries | Estimated model bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Settled overview | 5 | 8 | 14 | 22 / 18 | 18 / 0 | 86,199,469 |
+| Hero 1 | 0 | 4 | 11 | 8 / 5 | 14 / 6 | 199,420,080 |
+| Overview after return 1 | 5 | 8 | 14 | 22 / 18 | 22 / 2 | 224,107,911 |
+| Hero 2 | 0 | 4 | 11 | 8 / 5 | 13 / 5 | 195,150,662 |
+| Overview after return 2 | 5 | 8 | 14 | 22 / 18 | 22 / 2 | 224,107,911 |
+| Hero 3 | 0 | 4 | 11 | 8 / 5 | 13 / 5 | 195,150,662 |
+| Overview after return 3 | 5 | 8 | 14 | 22 / 18 | 22 / 2 | 224,107,911 |
+
+The selected scene keeps its refined models when returning to the overview. Stage target
+counts exclude preview outputs. Asset estimates exclude browser and driver overhead,
+private GPU allocations and some environment targets.
+
+### Hall motion check
+
+Run `node scripts/profile-hall-motion.mjs` against the same preview. The probe samples
+18 settled poses at equal horizontal pointer increments and measures the absolute second
+difference of 8-bit luminance in the top 72 px of the Industrial card, excluding the rim.
+With the same hall, lighting and input, changing only the distant-room sampling size from
+90×61 to 288×195 lowered the mean from 2.53 to 1.14. The share of samples over eight
+levels dropped from 6.26% to 0.83% across 481,536 samples. This is a relative indicator
+of luminance instability. Real moving contours contribute to it as well.

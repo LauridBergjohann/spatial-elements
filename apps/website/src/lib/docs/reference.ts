@@ -514,11 +514,18 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroScene {\n\t/** Opt into a brief silhouette sweep on interactive models. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
+			'interface SpatialHeroScene {\n\t/** Explicit composition identity. Omit for standalone heroes. */\n\tsceneId?: string;\n\t/** Opt into a brief silhouette sweep on interactive models. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'sceneId',
+						id: 'spatial-hero-scene-scene-id',
+						type: 'string',
+						optional: true,
+						description: 'Explicit composition identity. Omit for standalone heroes.'
+					},
 					{
 						name: 'highlight',
 						id: 'spatial-hero-scene-highlight',
@@ -655,6 +662,13 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'sceneId',
+						id: 'spatial-hero-section-options-scene-id',
+						type: 'string',
+						optional: true,
+						description: 'Explicit composition identity. Omit for standalone heroes.'
+					},
+					{
 						name: 'highlight',
 						id: 'spatial-hero-section-options-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
@@ -706,11 +720,18 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroElement extends SpatialPlacement {\n\telement: SpatialListItem;\n\thref?: string;\n\tlabel?: string;\n}',
+			'interface SpatialHeroElement extends SpatialPlacement {\n\tplacementId?: string;\n\telement: SpatialListItem;\n\thref?: string;\n\tlabel?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'placementId',
+						id: 'spatial-hero-element-placement-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
 					{
 						name: 'element',
 						id: 'spatial-hero-element-element',
@@ -1040,6 +1061,1258 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialElement',
+		id: 'spatial-element',
+		kind: 'type',
+		description: '',
+		declaration: 'type SpatialElement = SpatialObject | SpatialScene;',
+		variants: [
+			{
+				label: 'Alternative 1',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-element-id',
+						type: 'string',
+						optional: false,
+						description:
+							"Stable element identity within the shell's theme namespace; also used by findSpatialElement."
+					},
+					{
+						name: 'title',
+						id: 'spatial-element-title',
+						type: 'string',
+						optional: false,
+						description: 'Visible element name.'
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-element-eyebrow',
+						type: 'string',
+						optional: true,
+						description:
+							'Short category/series label displayed above the title. Defaults to an empty string.'
+					},
+					{
+						name: 'description',
+						id: 'spatial-element-description',
+						type: 'string',
+						optional: true,
+						description: 'Optional description used by the category card.'
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-element-fallback-image',
+						type: 'string',
+						optional: true,
+						description:
+							'Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable.'
+					},
+					{
+						name: 'href',
+						id: 'spatial-element-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'actions',
+						id: 'spatial-element-actions',
+						type: "CardItem['actions']",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-element-environment',
+						type: "import('./spatialHero.js').SpatialEnvironment",
+						optional: true,
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'spatial-element-environment-options',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
+					},
+					{
+						name: 'modelSequence',
+						id: 'spatial-element-model-sequence',
+						type: "import('../stage/ModelSequenceController.js').SpatialModelSequence",
+						optional: true,
+						description: 'Optional cumulative model states, controlled from the detail summary.'
+					},
+					{
+						name: 'brandId',
+						id: 'spatial-element-brand-id',
+						type: 'string',
+						optional: true,
+						description:
+							'Optional identity assertion. When supplied, must match the enclosing theme.id.'
+					},
+					{
+						name: 'pageTitle',
+						id: 'spatial-element-page-title',
+						type: 'string',
+						optional: true,
+						description: 'Document title. Defaults to title.'
+					},
+					{
+						name: 'features',
+						id: 'spatial-element-features',
+						type: 'SpatialElementFeature[]',
+						optional: true,
+						description: 'Summary bullets. Defaults to an empty list.'
+					},
+					{
+						name: 'action',
+						id: 'spatial-element-action',
+						type: 'SpatialElementAction',
+						optional: true,
+						description: 'Optional primary action; omitted actions render no button.'
+					},
+					{
+						name: 'geometry',
+						id: 'spatial-element-geometry',
+						type: 'SpatialElementGeometry',
+						optional: false,
+						description:
+							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
+					},
+					{
+						name: 'hdr',
+						id: 'spatial-element-hdr',
+						type: 'string',
+						optional: false,
+						description:
+							'Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr.'
+					},
+					{
+						name: 'background',
+						id: 'spatial-element-background',
+						type: 'BackgroundSettings',
+						optional: true,
+						description:
+							"HDR background blur/tint. Does not change the theme's flat page background or model lighting."
+					},
+					{
+						name: 'model',
+						id: 'spatial-element-model',
+						type: 'StageModelSettings',
+						optional: true,
+						description:
+							'Imported model pose, excluded meshes and material replacements. Rotations are in radians.'
+					},
+					{
+						name: 'camera',
+						id: 'spatial-element-camera',
+						type: 'StageCameraSettings',
+						optional: true,
+						description:
+							'Initial orbit in degrees and optional fit controls. Distance is fitted automatically.'
+					},
+					{
+						name: 'gridView',
+						id: 'spatial-element-grid-view',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1.'
+					},
+					{
+						name: 'carouselView',
+						id: 'spatial-element-carousel-view',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent Carousel model pose. Ground placement is fitted after applying this pose.'
+					},
+					{
+						name: 'assetManifest',
+						id: 'spatial-element-asset-manifest',
+						type: 'VerifiedSpatialElementAssetManifest',
+						optional: true,
+						description:
+							'Advanced verified resource manifest. Omit for the normal GLB/LOD workflow.'
+					},
+					{
+						name: 'fallbackImageSize',
+						id: 'spatial-element-fallback-image-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Actual poster pixel dimensions [width, height], not physical model dimensions.'
+					},
+					{
+						name: 'breadcrumbs',
+						id: 'spatial-element-breadcrumbs',
+						type: 'SpatialElementBreadcrumb[]',
+						optional: true,
+						description:
+							'Navigation trail. Entries without href are plain text; defaults to an empty list.'
+					},
+					{
+						name: 'media',
+						id: 'spatial-element-media',
+						type: 'SpatialElementMediaItem[]',
+						optional: true,
+						description:
+							"Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries."
+					},
+					{
+						name: 'minimap',
+						id: 'spatial-element-minimap',
+						type: 'Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>',
+						optional: true,
+						description:
+							'Element-specific minimap fit/hover/docked pose. Colors come from the theme.'
+					},
+					{
+						name: 'kind',
+						id: 'spatial-element-kind',
+						type: "'object'",
+						optional: false,
+						description: ''
+					}
+				]
+			},
+			{
+				label: 'Alternative 2',
+				fields: [
+					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
+					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-element-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: '',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{ name: 'camera', id: '', type: 'SpatialHeroCamera', optional: false, description: '' },
+					{
+						name: 'portraitCamera',
+						id: 'spatial-element-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-element-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'placements',
+						id: 'spatial-element-placements',
+						type: 'readonly SpatialScenePlacement[]',
+						optional: false,
+						description: ''
+					},
+					{ name: 'id', id: '', type: 'string', optional: false, description: '' },
+					{ name: 'title', id: '', type: 'string', optional: false, description: '' },
+					{ name: 'eyebrow', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'description', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'href', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' }
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialObject',
+		id: 'spatial-object',
+		kind: 'type',
+		description:
+			'One presentable asset, including assemblies. Orbit and fit remain object-specific.',
+		declaration: "type SpatialObject = SpatialContent & SpatialElementData & { kind: 'object' };",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-object-id',
+						type: 'string',
+						optional: false,
+						description:
+							"Stable element identity within the shell's theme namespace; also used by findSpatialElement."
+					},
+					{
+						name: 'title',
+						id: 'spatial-object-title',
+						type: 'string',
+						optional: false,
+						description: 'Visible element name.'
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-object-eyebrow',
+						type: 'string',
+						optional: true,
+						description:
+							'Short category/series label displayed above the title. Defaults to an empty string.'
+					},
+					{
+						name: 'description',
+						id: 'spatial-object-description',
+						type: 'string',
+						optional: true,
+						description: 'Optional description used by the category card.'
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-object-fallback-image',
+						type: 'string',
+						optional: true,
+						description:
+							'Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable.'
+					},
+					{
+						name: 'href',
+						id: 'spatial-object-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'actions',
+						id: 'spatial-object-actions',
+						type: "CardItem['actions']",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-object-environment',
+						type: "import('./spatialHero.js').SpatialEnvironment",
+						optional: true,
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'spatial-object-environment-options',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
+					},
+					{
+						name: 'modelSequence',
+						id: 'spatial-object-model-sequence',
+						type: "import('../stage/ModelSequenceController.js').SpatialModelSequence",
+						optional: true,
+						description: 'Optional cumulative model states, controlled from the detail summary.'
+					},
+					{
+						name: 'brandId',
+						id: 'spatial-object-brand-id',
+						type: 'string',
+						optional: true,
+						description:
+							'Optional identity assertion. When supplied, must match the enclosing theme.id.'
+					},
+					{
+						name: 'pageTitle',
+						id: 'spatial-object-page-title',
+						type: 'string',
+						optional: true,
+						description: 'Document title. Defaults to title.'
+					},
+					{
+						name: 'features',
+						id: 'spatial-object-features',
+						type: 'SpatialElementFeature[]',
+						optional: true,
+						description: 'Summary bullets. Defaults to an empty list.'
+					},
+					{
+						name: 'action',
+						id: 'spatial-object-action',
+						type: 'SpatialElementAction',
+						optional: true,
+						description: 'Optional primary action; omitted actions render no button.'
+					},
+					{
+						name: 'geometry',
+						id: 'spatial-object-geometry',
+						type: 'SpatialElementGeometry',
+						optional: false,
+						description:
+							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
+					},
+					{
+						name: 'hdr',
+						id: 'spatial-object-hdr',
+						type: 'string',
+						optional: false,
+						description:
+							'Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr.'
+					},
+					{
+						name: 'background',
+						id: 'spatial-object-background',
+						type: 'BackgroundSettings',
+						optional: true,
+						description:
+							"HDR background blur/tint. Does not change the theme's flat page background or model lighting."
+					},
+					{
+						name: 'model',
+						id: 'spatial-object-model',
+						type: 'StageModelSettings',
+						optional: true,
+						description:
+							'Imported model pose, excluded meshes and material replacements. Rotations are in radians.'
+					},
+					{
+						name: 'camera',
+						id: 'spatial-object-camera',
+						type: 'StageCameraSettings',
+						optional: true,
+						description:
+							'Initial orbit in degrees and optional fit controls. Distance is fitted automatically.'
+					},
+					{
+						name: 'gridView',
+						id: 'spatial-object-grid-view',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1.'
+					},
+					{
+						name: 'carouselView',
+						id: 'spatial-object-carousel-view',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent Carousel model pose. Ground placement is fitted after applying this pose.'
+					},
+					{
+						name: 'assetManifest',
+						id: 'spatial-object-asset-manifest',
+						type: 'VerifiedSpatialElementAssetManifest',
+						optional: true,
+						description:
+							'Advanced verified resource manifest. Omit for the normal GLB/LOD workflow.'
+					},
+					{
+						name: 'fallbackImageSize',
+						id: 'spatial-object-fallback-image-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Actual poster pixel dimensions [width, height], not physical model dimensions.'
+					},
+					{
+						name: 'breadcrumbs',
+						id: 'spatial-object-breadcrumbs',
+						type: 'SpatialElementBreadcrumb[]',
+						optional: true,
+						description:
+							'Navigation trail. Entries without href are plain text; defaults to an empty list.'
+					},
+					{
+						name: 'media',
+						id: 'spatial-object-media',
+						type: 'SpatialElementMediaItem[]',
+						optional: true,
+						description:
+							"Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries."
+					},
+					{
+						name: 'minimap',
+						id: 'spatial-object-minimap',
+						type: 'Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>',
+						optional: true,
+						description:
+							'Element-specific minimap fit/hover/docked pose. Colors come from the theme.'
+					},
+					{
+						name: 'kind',
+						id: 'spatial-object-kind',
+						type: "'object'",
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialScene',
+		id: 'spatial-scene',
+		kind: 'type',
+		description: 'Pure data. Placements are local to the composition, never page or GPU instances.',
+		declaration:
+			"interface SpatialScene extends SpatialContent {\n\tkind: 'scene';\n\tfallbackImage: string;\n\tportraitFallbackImage?: string;\n\tenvironment: SpatialEnvironment;\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\tcompactCamera?: SpatialHeroCamera;\n\tplacements: readonly SpatialScenePlacement[];\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'kind',
+						id: 'spatial-scene-kind',
+						type: "'scene'",
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-scene-fallback-image',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-scene-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-scene-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-scene-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-scene-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-scene-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'placements',
+						id: 'spatial-scene-placements',
+						type: 'readonly SpatialScenePlacement[]',
+						optional: false,
+						description: ''
+					},
+					{ name: 'id', id: 'spatial-scene-id', type: 'string', optional: false, description: '' },
+					{
+						name: 'title',
+						id: 'spatial-scene-title',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-scene-eyebrow',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'description',
+						id: 'spatial-scene-description',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-scene-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'actions',
+						id: 'spatial-scene-actions',
+						type: "CardItem['actions']",
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialScenePlacement',
+		id: 'spatial-scene-placement',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialScenePlacement extends SpatialPlacement {\n\tid: string;\n\tobject: SpatialObject;\n\thref?: string;\n\tlabel?: string;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-scene-placement-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'object',
+						id: 'spatial-scene-placement-object',
+						type: 'SpatialObject',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-scene-placement-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'label',
+						id: 'spatial-scene-placement-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'restOnSurface',
+						id: 'spatial-scene-placement-rest-on-surface',
+						type: 'boolean',
+						optional: true,
+						description: "Align the lowest vertex to the placement's Y coordinate after rotation."
+					},
+					{
+						name: 'contacts',
+						id: 'spatial-scene-placement-contacts',
+						type: 'readonly (readonly [number, number, number])[]',
+						optional: true,
+						description: 'Optional individual foot pads [x, z, diameter] in model-frame units.'
+					},
+					{
+						name: 'shadowTile',
+						id: 'spatial-scene-placement-shadow-tile',
+						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						optional: true,
+						description:
+							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.index',
+						id: 'spatial-scene-placement-shadow-tile-index',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadowTile.size',
+						id: 'spatial-scene-placement-shadow-tile-size',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadowTile.offset',
+						id: 'spatial-scene-placement-shadow-tile-offset',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portrait',
+						id: 'spatial-scene-placement-portrait',
+						type: 'SpatialHeroPose',
+						optional: true,
+						description: 'Explicit composition for portrait viewports, preserving physical scale.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-scene-placement-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-scene-placement-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'spatial-scene-placement-scale',
+						type: 'number | SpatialHeroVector',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialListing',
+		id: 'spatial-listing',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialListing {\n\tsource: SpatialElement;\n\titemKey?: string;\n\t/** Override the default route, or null for a display-only occurrence. */\n\thref?: string | null;\n\tactions?: CardItem['actions'];\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'source',
+						id: 'spatial-listing-source',
+						type: 'SpatialElement',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'itemKey',
+						id: 'spatial-listing-item-key',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-listing-href',
+						type: 'string | null',
+						optional: true,
+						description: 'Override the default route, or null for a display-only occurrence.'
+					},
+					{
+						name: 'actions',
+						id: 'spatial-listing-actions',
+						type: "CardItem['actions']",
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialCollectionEntry',
+		id: 'spatial-collection-entry',
+		kind: 'type',
+		description: '',
+		declaration: 'type SpatialCollectionEntry = SpatialListItem | SpatialElement | SpatialListing;',
+		variants: [
+			{
+				label: 'Alternative 1',
+				fields: [
+					{
+						name: 'summary',
+						id: 'spatial-collection-entry-summary',
+						type: "{ features: SpatialElementFeature[]; action?: SpatialElementAction; sectionLink?: { href: string; label: string; targetPresentation?: 'dock' }; }",
+						optional: true,
+						description:
+							'Optional full summary projection, sourced from the same document as the DETAIL.'
+					},
+					{
+						name: 'summary.features',
+						id: 'spatial-collection-entry-summary-features',
+						type: 'SpatialElementFeature[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'summary.action',
+						id: 'spatial-collection-entry-summary-action',
+						type: 'SpatialElementAction',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'summary.sectionLink',
+						id: 'spatial-collection-entry-summary-section-link',
+						type: "{ href: string; label: string; targetPresentation?: 'dock' }",
+						optional: true,
+						description: 'Optional authored link to an existing element content section.'
+					},
+					{
+						name: 'summary.sectionLink.href',
+						id: 'spatial-collection-entry-summary-section-link-href',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'summary.sectionLink.label',
+						id: 'spatial-collection-entry-summary-section-link-label',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'summary.sectionLink.targetPresentation',
+						id: 'spatial-collection-entry-summary-section-link-target-presentation',
+						type: "'dock'",
+						optional: true,
+						description:
+							'Assert that this anchor opens the fully docked content view (3XL: pane header).'
+					},
+					{
+						name: 'actions',
+						id: 'spatial-collection-entry-actions',
+						type: "import('@page-sections/core').CardItem['actions']",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'itemKey',
+						id: 'spatial-collection-entry-item-key',
+						type: 'string',
+						optional: true,
+						description: 'Stable optional key when the same element occurs twice within a section.'
+					},
+					{
+						name: 'id',
+						id: 'spatial-collection-entry-id',
+						type: 'string',
+						optional: false,
+						description: 'Stable element identity, shared with the detail document.'
+					},
+					{
+						name: 'href',
+						id: 'spatial-collection-entry-href',
+						type: 'string',
+						optional: false,
+						description: 'Ordinary link to the detail page.'
+					},
+					{
+						name: 'targetPresentation',
+						id: 'spatial-collection-entry-target-presentation',
+						type: "'dock'",
+						optional: true,
+						description:
+							'Optional assertion for a fragment link opening fully docked detail content (3XL: pane header).'
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-collection-entry-eyebrow',
+						type: 'string',
+						optional: false,
+						description:
+							'Short label above the title; the helper supplies an empty string when omitted.'
+					},
+					{
+						name: 'title',
+						id: 'spatial-collection-entry-title',
+						type: 'string',
+						optional: false,
+						description: 'Visible card title.'
+					},
+					{
+						name: 'description',
+						id: 'spatial-collection-entry-description',
+						type: 'string',
+						optional: true,
+						description: 'Optional description shown below the card title.'
+					},
+					{
+						name: 'features',
+						id: 'spatial-collection-entry-features',
+						type: 'string[]',
+						optional: false,
+						description: 'Plain-text feature labels for compact card presentation.'
+					},
+					{
+						name: 'hdr',
+						id: 'spatial-collection-entry-hdr',
+						type: 'string',
+						optional: true,
+						description:
+							'Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr.'
+					},
+					{
+						name: 'background',
+						id: 'spatial-collection-entry-background',
+						type: 'BackgroundSettings',
+						optional: true,
+						description:
+							"HDR background blur/tint. Does not change the theme's flat page background or model lighting."
+					},
+					{
+						name: 'geometry',
+						id: 'spatial-collection-entry-geometry',
+						type: 'SpatialElementGeometry',
+						optional: true,
+						description:
+							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
+					},
+					{
+						name: 'environment',
+						id: 'spatial-collection-entry-environment',
+						type: "import('./spatialHero.js').SpatialEnvironment",
+						optional: true,
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: 'spatial-collection-entry-environment-options',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
+					},
+					{
+						name: 'model',
+						id: 'spatial-collection-entry-model',
+						type: 'StageModelSettings',
+						optional: true,
+						description:
+							'Imported model pose, excluded meshes and material replacements. Rotations are in radians.'
+					},
+					{
+						name: 'camera',
+						id: 'spatial-collection-entry-camera',
+						type: 'StageCameraSettings',
+						optional: true,
+						description:
+							'Initial orbit in degrees and optional fit controls. Distance is fitted automatically.'
+					},
+					{
+						name: 'gridView',
+						id: 'spatial-collection-entry-grid-view',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1.'
+					},
+					{
+						name: 'carouselView',
+						id: 'spatial-collection-entry-carousel-view',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent Carousel model pose. Ground placement is fitted after applying this pose.'
+					},
+					{
+						name: 'minimap',
+						id: 'spatial-collection-entry-minimap',
+						type: 'Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>',
+						optional: true,
+						description:
+							'Element-specific minimap fit/hover/docked pose. Colors come from the theme.'
+					},
+					{
+						name: 'assetManifest',
+						id: 'spatial-collection-entry-asset-manifest',
+						type: 'VerifiedSpatialElementAssetManifest',
+						optional: true,
+						description:
+							'Advanced verified resource manifest. Omit for the normal GLB/LOD workflow.'
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-collection-entry-fallback-image',
+						type: 'string',
+						optional: true,
+						description:
+							'Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable.'
+					},
+					{
+						name: 'fallbackImageSize',
+						id: 'spatial-collection-entry-fallback-image-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Actual poster pixel dimensions [width, height], not physical model dimensions.'
+					}
+				]
+			},
+			{
+				label: 'Alternative 2',
+				fields: [
+					{
+						name: 'id',
+						id: '',
+						type: 'string',
+						optional: false,
+						description:
+							"Stable element identity within the shell's theme namespace; also used by findSpatialElement."
+					},
+					{
+						name: 'title',
+						id: '',
+						type: 'string',
+						optional: false,
+						description: 'Visible element name.'
+					},
+					{
+						name: 'eyebrow',
+						id: '',
+						type: 'string',
+						optional: true,
+						description:
+							'Short category/series label displayed above the title. Defaults to an empty string.'
+					},
+					{
+						name: 'description',
+						id: '',
+						type: 'string',
+						optional: true,
+						description: 'Optional description used by the category card.'
+					},
+					{
+						name: 'fallbackImage',
+						id: '',
+						type: 'string',
+						optional: true,
+						description:
+							'Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable.'
+					},
+					{ name: 'href', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' },
+					{
+						name: 'environment',
+						id: '',
+						type: "import('./spatialHero.js').SpatialEnvironment",
+						optional: true,
+						description: 'Optional authored scene for the detail view.'
+					},
+					{
+						name: 'environmentOptions',
+						id: '',
+						type: "import('./spatialHero.js').SpatialEnvironmentOptions",
+						optional: true,
+						description: 'Placement and visibility of the authored scene.'
+					},
+					{
+						name: 'modelSequence',
+						id: 'spatial-collection-entry-model-sequence',
+						type: "import('../stage/ModelSequenceController.js').SpatialModelSequence",
+						optional: true,
+						description: 'Optional cumulative model states, controlled from the detail summary.'
+					},
+					{
+						name: 'brandId',
+						id: 'spatial-collection-entry-brand-id',
+						type: 'string',
+						optional: true,
+						description:
+							'Optional identity assertion. When supplied, must match the enclosing theme.id.'
+					},
+					{
+						name: 'pageTitle',
+						id: 'spatial-collection-entry-page-title',
+						type: 'string',
+						optional: true,
+						description: 'Document title. Defaults to title.'
+					},
+					{
+						name: 'features',
+						id: '',
+						type: 'SpatialElementFeature[]',
+						optional: true,
+						description: 'Summary bullets. Defaults to an empty list.'
+					},
+					{
+						name: 'action',
+						id: 'spatial-collection-entry-action',
+						type: 'SpatialElementAction',
+						optional: true,
+						description: 'Optional primary action; omitted actions render no button.'
+					},
+					{
+						name: 'geometry',
+						id: '',
+						type: 'SpatialElementGeometry',
+						optional: false,
+						description:
+							'Required Low/High model sources. Identical URLs share one load; both exports must share coordinates.'
+					},
+					{
+						name: 'hdr',
+						id: '',
+						type: 'string',
+						optional: false,
+						description:
+							'Detail lighting and background HDR. Category lighting is explicitly set on ContentPage.hdr.'
+					},
+					{
+						name: 'background',
+						id: '',
+						type: 'BackgroundSettings',
+						optional: true,
+						description:
+							"HDR background blur/tint. Does not change the theme's flat page background or model lighting."
+					},
+					{
+						name: 'model',
+						id: '',
+						type: 'StageModelSettings',
+						optional: true,
+						description:
+							'Imported model pose, excluded meshes and material replacements. Rotations are in radians.'
+					},
+					{
+						name: 'camera',
+						id: '',
+						type: 'StageCameraSettings',
+						optional: true,
+						description:
+							'Initial orbit in degrees and optional fit controls. Distance is fitted automatically.'
+					},
+					{
+						name: 'gridView',
+						id: '',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent CardGrid model pose. Omitted values use the detail camera orbit and scale 1.'
+					},
+					{
+						name: 'carouselView',
+						id: '',
+						type: 'SpatialCollectionPose',
+						optional: true,
+						description:
+							'Independent Carousel model pose. Ground placement is fitted after applying this pose.'
+					},
+					{
+						name: 'assetManifest',
+						id: '',
+						type: 'VerifiedSpatialElementAssetManifest',
+						optional: true,
+						description:
+							'Advanced verified resource manifest. Omit for the normal GLB/LOD workflow.'
+					},
+					{
+						name: 'fallbackImageSize',
+						id: '',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Actual poster pixel dimensions [width, height], not physical model dimensions.'
+					},
+					{
+						name: 'breadcrumbs',
+						id: 'spatial-collection-entry-breadcrumbs',
+						type: 'SpatialElementBreadcrumb[]',
+						optional: true,
+						description:
+							'Navigation trail. Entries without href are plain text; defaults to an empty list.'
+					},
+					{
+						name: 'media',
+						id: 'spatial-collection-entry-media',
+						type: 'SpatialElementMediaItem[]',
+						optional: true,
+						description:
+							"Media rail entries. Defaults to one interactive 3D minimap; [] hides the rail's entries."
+					},
+					{
+						name: 'minimap',
+						id: '',
+						type: 'Omit<StagePanelMinimapOptions, keyof SpatialMinimapTheme>',
+						optional: true,
+						description:
+							'Element-specific minimap fit/hover/docked pose. Colors come from the theme.'
+					},
+					{
+						name: 'kind',
+						id: 'spatial-collection-entry-kind',
+						type: "'object'",
+						optional: false,
+						description: ''
+					}
+				]
+			},
+			{
+				label: 'Alternative 3',
+				fields: [
+					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
+					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-collection-entry-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: '',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{ name: 'camera', id: '', type: 'SpatialHeroCamera', optional: false, description: '' },
+					{
+						name: 'portraitCamera',
+						id: 'spatial-collection-entry-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-collection-entry-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'placements',
+						id: 'spatial-collection-entry-placements',
+						type: 'readonly SpatialScenePlacement[]',
+						optional: false,
+						description: ''
+					},
+					{ name: 'id', id: '', type: 'string', optional: false, description: '' },
+					{ name: 'title', id: '', type: 'string', optional: false, description: '' },
+					{ name: 'eyebrow', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'description', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'href', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' }
+				]
+			},
+			{
+				label: 'Alternative 4',
+				fields: [
+					{
+						name: 'source',
+						id: 'spatial-collection-entry-source',
+						type: 'SpatialElement',
+						optional: false,
+						description: ''
+					},
+					{ name: 'itemKey', id: '', type: 'string', optional: true, description: '' },
+					{
+						name: 'href',
+						id: '',
+						type: 'string | null',
+						optional: true,
+						description: 'Override the default route, or null for a display-only occurrence.'
+					},
+					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' }
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialElementData',
 		id: 'spatial-element-data',
 		kind: 'type',
@@ -1246,7 +2519,7 @@ export const reference: ReferenceEntry[] = [
 		description:
 			"Category-card projection created by getSpatialListItems .\nIncludes the element's assets automatically; pass these items to SpatialCardGridSection or SpatialCarouselSection.\nDetail-only media and breadcrumbs are omitted. No catalog data belongs in the layout.",
 		declaration:
-			"interface SpatialListItem extends Partial<\n\tPick<\n\t\tSpatialElementData,\n\t\t| 'geometry'\n\t\t| 'hdr'\n\t\t| 'environment'\n\t\t| 'environmentOptions'\n\t\t| 'background'\n\t\t| 'model'\n\t\t| 'camera'\n\t\t| 'gridView'\n\t\t| 'carouselView'\n\t\t| 'minimap'\n\t\t| 'assetManifest'\n\t\t| 'fallbackImage'\n\t\t| 'fallbackImageSize'\n\t>\n> {\n\t/** @internal Runtime-only pose provider installed by a section, never serialized in route data. */\n\tpose?: import('../catalog/catalogPose.js').CatalogPoseProvider;\n\t/** Optional full summary projection, sourced from the same document as the DETAIL. */\n\tsummary?: {\n\t\tfeatures: SpatialElementFeature[];\n\t\taction?: SpatialElementAction;\n\t\t/** Optional authored link to an existing element content section. */\n\t\tsectionLink?: { href: string; label: string;\n\t\t\t/** Assert that this anchor opens the fully docked content view (3XL: pane header). */\n\t\t\ttargetPresentation?: 'dock' };\n\t};\n\t/** Stable optional key when the same element occurs twice within a section. */\n\titemKey?: string;\n\t/** @internal Presentation identity assigned by a section; assets retain element identity. */\n\toccurrence?: string;\n\t/** Stable element identity, shared with the detail document. */\n\tid: string;\n\t/** Ordinary link to the detail page. */\n\thref: string;\n\t/** Optional assertion for a fragment link opening fully docked detail content (3XL: pane header). */\n\ttargetPresentation?: 'dock';\n\t/** Short label above the title; the helper supplies an empty string when omitted. */\n\teyebrow: string;\n\t/** Visible card title. */\n\ttitle: string;\n\t/** Optional description shown below the card title. */\n\tdescription?: string;\n\t/** Plain-text feature labels for compact card presentation. */\n\tfeatures: string[];\n}",
+			"interface SpatialListItem extends Partial<\n\tPick<\n\t\tSpatialElementData,\n\t\t| 'geometry'\n\t\t| 'hdr'\n\t\t| 'environment'\n\t\t| 'environmentOptions'\n\t\t| 'background'\n\t\t| 'model'\n\t\t| 'camera'\n\t\t| 'gridView'\n\t\t| 'carouselView'\n\t\t| 'minimap'\n\t\t| 'assetManifest'\n\t\t| 'fallbackImage'\n\t\t| 'fallbackImageSize'\n\t>\n> {\n\t/** @internal Runtime-only pose provider installed by a section, never serialized in route data. */\n\tpose?: import('../catalog/catalogPose.js').CatalogPoseProvider;\n\t/** Optional full summary projection, sourced from the same document as the DETAIL. */\n\tsummary?: {\n\t\tfeatures: SpatialElementFeature[];\n\t\taction?: SpatialElementAction;\n\t\t/** Optional authored link to an existing element content section. */\n\t\tsectionLink?: { href: string; label: string;\n\t\t\t/** Assert that this anchor opens the fully docked content view (3XL: pane header). */\n\t\t\ttargetPresentation?: 'dock' };\n\t};\n\tactions?: import('@page-sections/core').CardItem['actions'];\n\t/** Stable optional key when the same element occurs twice within a section. */\n\titemKey?: string;\n\t/** @internal Presentation identity assigned by a section; assets retain element identity. */\n\toccurrence?: string;\n\t/** Stable element identity, shared with the detail document. */\n\tid: string;\n\t/** Ordinary link to the detail page. */\n\thref: string;\n\t/** Optional assertion for a fragment link opening fully docked detail content (3XL: pane header). */\n\ttargetPresentation?: 'dock';\n\t/** Short label above the title; the helper supplies an empty string when omitted. */\n\teyebrow: string;\n\t/** Visible card title. */\n\ttitle: string;\n\t/** Optional description shown below the card title. */\n\tdescription?: string;\n\t/** Plain-text feature labels for compact card presentation. */\n\tfeatures: string[];\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1301,6 +2574,13 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Assert that this anchor opens the fully docked content view (3XL: pane header).'
+					},
+					{
+						name: 'actions',
+						id: 'spatial-list-item-actions',
+						type: "import('@page-sections/core').CardItem['actions']",
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'itemKey',
@@ -2478,7 +3758,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Page Sections card layout options; spatial media defaults to square/contain.',
 		declaration:
-			"interface SpatialCardGridOptions {\n\tcardSize?: CardSize;\n\tcardShadow?: boolean;\n\tcardTone?: SurfaceTone;\n\ttextAlign?: 'start' | 'center';\n\tmediaAspect?: CardMediaAspect;\n\tmediaFit?: CardMediaFit;\n\t/** Optional explicit grid span. Omit to use the responsive cardSize allocation. */\n\titemSpan?: ContentSpan;\n}",
+			"interface SpatialCardGridOptions {\n\tcardSize?: CardSize;\n\tcardShadow?: boolean;\n\tcardTone?: SurfaceTone;\n\ttextAlign?: 'start' | 'center';\n\tcontentPlacement?: import('@page-sections/core').CardContentPlacement;\n\ttextTone?: import('@page-sections/core').CardTextTone;\n\tmediaAspect?: CardMediaAspect;\n\tmediaFit?: CardMediaFit;\n\t/** Optional explicit grid span. Omit to use the responsive cardSize allocation. */\n\titemSpan?: ContentSpan;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -2514,11 +3794,28 @@ export const reference: ReferenceEntry[] = [
 						description: 'Defaults to start.'
 					},
 					{
+						name: 'contentPlacement',
+						id: 'spatial-card-grid-options-content-placement',
+						type: "import('@page-sections/core').CardContentPlacement",
+						optional: true,
+						description:
+							'Defaults to below. Overlay uses the whole card for media and scrolls long copy.'
+					},
+					{
+						name: 'textTone',
+						id: 'spatial-card-grid-options-text-tone',
+						type: "import('@page-sections/core').CardTextTone",
+						optional: true,
+						description:
+							'Overlay text defaults to light over dark shading. Dark uses a light gradient.'
+					},
+					{
 						name: 'mediaAspect',
 						id: 'spatial-card-grid-options-media-aspect',
 						type: 'CardMediaAspect',
 						optional: true,
-						description: 'Defaults to 1/1 for spatial cards. The text has its own height.'
+						description:
+							'Defaults to 1/1. Sets the entire card ratio in overlay mode and the media ratio below.'
 					},
 					{
 						name: 'mediaFit',
@@ -5209,7 +6506,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'list',
 						id: 'spatial-card-grid-section-list',
-						type: 'SpatialListItem[]',
+						type: 'readonly SpatialCollectionEntry[]',
 						optional: false,
 						description:
 							'Project element documents with getSpatialListItems; assets register automatically.'
@@ -5245,11 +6542,28 @@ export const reference: ReferenceEntry[] = [
 						description: 'Defaults to start.'
 					},
 					{
+						name: 'contentPlacement',
+						id: 'spatial-card-grid-section-content-placement',
+						type: "import('@page-sections/core').CardContentPlacement",
+						optional: true,
+						description:
+							'Defaults to below. Overlay uses the whole card for media and scrolls long copy.'
+					},
+					{
+						name: 'textTone',
+						id: 'spatial-card-grid-section-text-tone',
+						type: "import('@page-sections/core').CardTextTone",
+						optional: true,
+						description:
+							'Overlay text defaults to light over dark shading. Dark uses a light gradient.'
+					},
+					{
 						name: 'mediaAspect',
 						id: 'spatial-card-grid-section-media-aspect',
 						type: 'CardMediaAspect',
 						optional: true,
-						description: 'Defaults to 1/1 for spatial cards. The text has its own height.'
+						description:
+							'Defaults to 1/1. Sets the entire card ratio in overlay mode and the media ratio below.'
 					},
 					{
 						name: 'mediaFit',
@@ -5298,7 +6612,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'list',
 						id: 'spatial-carousel-section-list',
-						type: 'SpatialListItem[]',
+						type: 'readonly SpatialCollectionEntry[]',
 						optional: false,
 						description: ''
 					},
@@ -5423,6 +6737,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'sceneId',
+						id: 'spatial-hero-section-scene-id',
+						type: 'string',
+						optional: true,
+						description: 'Explicit composition identity. Omit for standalone heroes.'
 					},
 					{
 						name: 'highlight',

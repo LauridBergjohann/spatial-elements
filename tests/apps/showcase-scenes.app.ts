@@ -1,0 +1,350 @@
+import { test, expect, type Page } from '@playwright/test';
+import type {} from '@spatial-elements/core/stage/stageVisualTest';
+
+const preview = (id: string) => '[data-scene-preview="' + id + '"][data-live]';
+async function open(page: Page, url = '/showcase/') {
+	await page.goto(url + '?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '', {
+		timeout: 60000
+	});
+	await expect(page.locator(preview('consumer')).first()).toBeVisible({ timeout: 60000 });
+}
+async function checkPoster(page: Page, selector: string) {
+	const poster = page.locator(selector + ' img');
+	await expect(poster).toBeVisible();
+	await expect
+		.poll(() =>
+			poster.evaluate((node: HTMLImageElement) => [node.naturalWidth, node.naturalHeight])
+		)
+		.toEqual([576, 384]);
+}
+async function track(page: Page) {
+	await page.evaluate(() => {
+		const observer = new MutationObserver((records) => {
+			for (const record of records)
+				for (const node of record.addedNodes) {
+					if (node instanceof HTMLCanvasElement && node.dataset.sceneEntrance) {
+						document.documentElement.dataset.lastEntrance = node.dataset.sceneEntrance;
+						if (node.hasAttribute('data-scene-return')) {
+							const start = node.getBoundingClientRect().width;
+							const measure = () => {
+								if (!node.isConnected) return;
+								if (node.getBoundingClientRect().width < start * 0.94)
+									document.documentElement.dataset.lastReturn = node.dataset.sceneEntrance;
+								else requestAnimationFrame(measure);
+							};
+							requestAnimationFrame(measure);
+						}
+					}
+				}
+		});
+		observer.observe(document.body, { childList: true });
+	});
+}
+
+test('mixed cards keep native independent links and accessible copy without a GPU', async ({
+	page
+}) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.setViewportSize({ width: 360, height: 800 });
+	await page.goto('/showcase/mixed/');
+	await expect(page.locator('#below .ps-card')).toHaveCount(3);
+	await expect(
+		page.locator('#overlay [data-content-placement="overlay"][data-text-tone="light"]')
+	).toHaveCount(3);
+	await expect(page.locator('#dark-text [data-text-tone="dark"]')).toHaveCount(3);
+	await expect(page.locator('#overlay a a')).toHaveCount(0);
+	await expect(page.locator('[data-scene-preview] canvas')).toHaveCount(0);
+	await checkPoster(page, '#below [data-scene-preview=consumer]');
+	await page.addStyleTag({ content: 'html {font-size: 150% !important;}' });
+	const card = page.locator('#overlay .ps-card').first();
+	await expect(card.locator('[data-ps-card-part="copy"]')).toHaveAttribute('tabindex', '0');
+	const copy = card.locator('[data-ps-card-part="copy"]');
+	await copy.evaluate((node) => {
+		node.querySelector('.title-label')!.textContent = 'A longer collection title '.repeat(5);
+		node.querySelector('.description')!.textContent = 'A longer description '.repeat(20);
+	});
+	const bounds = await card.boundingBox();
+	expect(Math.abs(bounds!.width - bounds!.height)).toBeLessThan(2);
+	expect(await copy.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+	await card.getByRole('link', { name: 'Browse all collections' }).click();
+	await expect(page).toHaveURL(/\/showcase\/$/);
+});
+
+if (process.env.SPATIAL_GPU) {
+	for (const width of [1440, 390])
+		test('live scene ownership, focus and history at ' + width, async ({ page }) => {
+			await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+			await open(page);
+			const card = page.locator('#areas .ps-card').first();
+			const views = () =>
+				page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().scenePreviews!.views);
+			const before = await card.boundingBox();
+			const media = await page.locator(preview('consumer')).boundingBox();
+			await page.mouse.move(before!.x + before!.width / 2, before!.y - 28);
+			await expect.poll(async () => (await views())[0].motion?.[1] ?? 0).toBeGreaterThan(0.1);
+			await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height - 20);
+			await expect.poll(async () => (await views())[0].motion?.[1] ?? 0).toBeLessThan(-0.2);
+			await page.mouse.move(media!.x + media!.width * 0.83, media!.y + media!.height * 0.23);
+			await expect.poll(async () => (await views())[0].motion?.[0] ?? 0).toBeGreaterThan(0.1);
+			expect(await card.boundingBox()).toEqual(before);
+			await expect.poll(async () => (await views())[0].motion?.[0] ?? 0).toBeGreaterThan(1.46);
+			await page.waitForTimeout(200);
+			const settled = (await views())[0].renderPasses;
+			await page.waitForTimeout(300);
+			expect((await views())[0].renderPasses).toBe(settled);
+			expect(
+				await page.evaluate(() =>
+					performance.getEntriesByType('resource').some((r) => r.name.includes('m750-high.glb'))
+				)
+			).toBe(false);
+			const detail = page.waitForRequest(/m750-high\.glb/);
+			await track(page);
+			const link = card.locator('.primary-link');
+			await link.focus();
+			await link.press('Enter');
+			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
+			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+			await detail;
+			expect((await views()).length).toBe(0);
+			await page.goBack();
+			await expect(link).toBeFocused();
+			await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
+			await expect(page.locator(preview('consumer'))).toBeVisible();
+			await page.locator('html').evaluate((node) => node.removeAttribute('data-last-entrance'));
+			await page.goForward();
+			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
+			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+			const product = page.locator('[data-catalog-card]').first();
+			await product.scrollIntoViewIfNeeded();
+			await expect(product).toHaveAttribute('data-catalog-model-ready', '');
+		});
+	test('a breadcrumb returns to the same scene even when it omits the test query', async ({
+		page
+	}) => {
+		await open(page);
+		await track(page);
+		await page.locator('#areas .primary-link').first().click();
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await page.locator('.breadcrumbs a[href="/showcase/"]').first().click();
+		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
+		await expect(page.locator(preview('consumer'))).toBeVisible();
+	});
+	test('reduced motion navigates without a flight', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await open(page);
+		await track(page);
+		await page.locator('#areas .primary-link').first().click();
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		expect(await page.locator('html').getAttribute('data-last-entrance')).toBeNull();
+	});
+	test('a mixed carousel opens a live scene and restores its selected seat', async ({ page }) => {
+		await open(page, '/showcase/mixed/');
+		const ring = page.locator('#mixed-carousel');
+		await page.mouse.move(8, 300);
+		await page.mouse.wheel(0, (await ring.boundingBox())!.y - 95);
+		const seat = ring.locator('a.scene-seat').first();
+		await expect(seat.locator(preview('consumer'))).toBeInViewport();
+		await track(page);
+		await seat.click();
+		await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await page.goBack();
+		await expect(seat).toBeFocused();
+		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
+		await expect(seat).toBeInViewport();
+	});
+	for (const area of ['consumer', 'workbench', 'industrial', 'exclusive', 'playground']) {
+		test('collection to ' + area + ' hero to product and back', async ({ page }) => {
+			const errors: string[] = [];
+			page.on('pageerror', (error) => errors.push(error.message));
+			await open(page);
+			const card = page.locator('#areas a[href="/showcase/' + area + '/"]');
+			await card.evaluate((node) =>
+				scrollBy(0, node.closest('.ps-card')!.getBoundingClientRect().top - 135)
+			);
+			const media = page.locator(preview(area));
+			await expect(media).toBeInViewport();
+			await track(page);
+			await card.click();
+			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', area);
+			const hero = page.locator('[data-spatial-hero][data-ready=true]');
+			await expect(hero).toBeVisible();
+			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+			const link = hero.locator('[data-hero-link]').first();
+			const href = await link.getAttribute('href');
+			await link.evaluate((el) => (el as HTMLAnchorElement).click());
+			await page.waitForURL((u) => u.pathname === href);
+			await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '');
+			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+			await page.goBack();
+			await expect(hero).toBeVisible();
+			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+			await page.goBack();
+			await expect(card).toBeFocused();
+			await expect(page.locator('html')).toHaveAttribute('data-last-return', area);
+			await expect(media).toBeInViewport();
+			expect(errors).toEqual([]);
+		});
+	}
+	test('an overlay scene survives a resize during handoff and returns to the caption', async ({
+		page
+	}) => {
+		await open(page, '/showcase/mixed/');
+		const section = page.locator('#overlay');
+		await section.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 95));
+		await expect(section.locator(preview('workbench'))).toBeInViewport();
+		const link = section.locator('.copy-link').first();
+		await link.focus();
+		await link.press('Enter');
+		await page.locator('[data-scene-entrance=workbench]').waitFor({ state: 'attached' });
+		await page.setViewportSize({ width: 390, height: 844 });
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goBack();
+		await expect(link).toBeFocused();
+		await expect(section.locator(preview('workbench'))).toBeInViewport();
+	});
+	test('an object inside the mixed overlay still uses its product route and flight', async ({
+		page
+	}) => {
+		await open(page, '/showcase/mixed/');
+		const section = page.locator('#overlay');
+		await section.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 95));
+		const card = section.locator('[data-catalog-card][data-catalog-model-ready]').first();
+		await expect(card).toBeInViewport();
+		const link = card.locator('a.media-link');
+		const href = await link.getAttribute('href');
+		await track(page);
+		await page.evaluate(() => {
+			const root = document.querySelector<HTMLElement>('.stage')!;
+			const observer = new MutationObserver(() => {
+				if (root.dataset.catalogTransition === 'animating')
+					document.documentElement.dataset.lastRecipe = root.dataset.catalogRecipe;
+			});
+			observer.observe(root, { attributes: true, attributeFilter: ['data-catalog-transition'] });
+		});
+		await link.click({ position: { x: 80, y: 80 } });
+		await page.waitForURL((u) => u.pathname === href);
+		await expect(page.locator('html')).toHaveAttribute('data-last-recipe', 'list-to-hero');
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		expect(await page.locator('html').getAttribute('data-last-entrance')).toBeNull();
+		await page.goBack();
+		await expect(page.locator('html')).toHaveAttribute('data-last-recipe', 'hero-to-list');
+		await expect(card).toBeInViewport();
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+	});
+	test('object and scene cards fade in the outline and glow over the same short approach', async ({
+		page
+	}) => {
+		await open(page, '/showcase/mixed/');
+		for (const selector of [
+			'[data-catalog-card][data-catalog-model-ready]',
+			'.spatial-scene-card'
+		]) {
+			const card = page.locator('#below ' + selector).first();
+			await expect(card).toBeVisible();
+			await expect(card).toBeInViewport();
+			const rect = (await card.boundingBox())!;
+			const reach = Math.min(76, Math.max(34, rect.width * 0.17));
+			const read = () =>
+				card.evaluate((node) => ({
+					opacity: Number(
+						getComputedStyle(node.querySelector('[data-ps-card-part="surface"]')!, '::after')
+							.opacity
+					),
+					border: getComputedStyle(node, '::after').borderTopColor
+				}));
+			const sample = async (distance: number, weight: number) => {
+				await page.mouse.move(rect.x + rect.width / 2, rect.y - distance);
+				await expect.poll(async () => Math.abs((await read()).opacity - weight)).toBeLessThan(0.04);
+				await card.evaluate(async (node) => {
+					await Promise.allSettled(
+						node
+							.getAnimations({ subtree: true })
+							.filter(
+								(a) => a instanceof CSSTransition && a.transitionProperty.startsWith('border-')
+							)
+							.map((a) => a.finished)
+					);
+				});
+				return (await read()).border;
+			};
+			const rest = await sample(reach + 5, 0);
+			const midway = await sample(reach / 2, 0.5);
+			const hover = await sample(-rect.height / 2, 1);
+			expect(new Set([rest, midway, hover]).size).toBe(3);
+			expect(await sample(reach + 5, 0)).toBe(rest);
+		}
+	});
+
+	test('a simulated hybrid sensor moves live media without moving the card or its copy', async ({
+		page
+	}) => {
+		await open(page, '/showcase/mixed/');
+		const object = page.locator('#below [data-catalog-card][data-catalog-model-ready]').first();
+		await expect(object).toBeVisible();
+		const read = () =>
+			page.evaluate(() => {
+				const api = window.__stageVisualTest!;
+				const actor = api
+					.getRenderActivity()
+					?.catalog?.actors.find((a) => a.spatialElementId === 'logitech-m750' && a.visible);
+				return {
+					tilt: actor?.deviceYaw,
+					pitch: actor?.rotationX,
+					scene: api.getVisibilityStats().scenePreviews?.views[0].motion?.[0]
+				};
+			});
+		const title = object.locator('.title-label');
+		const before = [await object.boundingBox(), await title.boundingBox()];
+		const rect = before[0]!;
+		await page.mouse.move(rect.x + rect.width * 0.6, rect.y - 28);
+		await expect.poll(async () => (await read()).pitch ?? 0).toBeLessThan(-0.2);
+		await title.hover();
+		await expect.poll(async () => (await read()).pitch ?? 0).toBeGreaterThan(0.2);
+		await page.mouse.move(0, 0);
+		await page.evaluate(async () => {
+			for (let i = 0; i < 35; i++) {
+				dispatchEvent(
+					new DeviceOrientationEvent('deviceorientation', {
+						alpha: 0,
+						beta: 40,
+						gamma: Math.min(20, Math.max(0, i - 8))
+					})
+				);
+				await new Promise(requestAnimationFrame);
+			}
+		});
+		await expect.poll(async () => Math.abs((await read()).scene ?? 0)).toBeGreaterThan(0.1);
+		await expect.poll(async () => Math.abs((await read()).tilt ?? 0)).toBeGreaterThan(0.1);
+		expect([await object.boundingBox(), await title.boundingBox()]).toEqual(before);
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await expect.poll(async () => Math.abs((await read()).scene ?? 1)).toBe(0);
+	});
+	test('history interruption discards a scene entrance and restores interactive previews', async ({
+		page
+	}) => {
+		await open(page);
+		await page.locator('#areas .primary-link').first().click({ noWaitAfter: true });
+		await page.locator('[data-scene-entrance]').waitFor({ state: 'attached' });
+		await page.goBack();
+		await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+		await expect(page.locator(preview('consumer'))).toBeVisible();
+		await expect(page.locator('#areas .primary-link').first()).toBeFocused();
+	});
+	test('failed preview keeps its poster and native destination', async ({ page }) => {
+		await page.route('**/*m750*.glb*', (route) => route.abort());
+		await page.goto('/showcase/?stage-test=1');
+		await expect(page.locator(preview('industrial'))).toBeVisible({ timeout: 60000 });
+		await checkPoster(page, '[data-scene-preview=consumer]');
+		await expect(page.locator(preview('consumer'))).toHaveCount(0);
+		await page.unrouteAll({ behavior: 'wait' });
+		await page.locator('#areas .primary-link').first().click();
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true', {
+			timeout: 60000
+		});
+	});
+}

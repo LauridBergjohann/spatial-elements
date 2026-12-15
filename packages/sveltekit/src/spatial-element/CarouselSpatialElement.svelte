@@ -6,7 +6,8 @@
 	import { getContext } from 'svelte';
 	import { getSharedPanelBoxShadow } from '@spatial-elements/core/stage/panelShadow';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
-	import type { SpatialListItem } from '@spatial-elements/core/spatial-element/types';
+	import type { SpatialCollectionItem } from '@spatial-elements/core/spatial-element/spatialContent';
+	import SpatialSceneMedia from './SpatialSceneMedia.svelte';
 	import { CATALOG_ITEMS, type CatalogItems } from '@spatial-elements/core/catalog/catalogItems';
 	import { carouselKey } from '@spatial-elements/core/catalog/carouselSelection';
 	import { carouselPose, carouselResident } from '@spatial-elements/core/catalog/catalogPose';
@@ -36,7 +37,7 @@
 		onselect,
 		canActivate
 	}: {
-		spatialElement: SpatialListItem;
+		spatialElement: SpatialCollectionItem;
 		sectionId: string;
 		presentation?: CarouselPresentation;
 		layout: CarouselLayout;
@@ -60,7 +61,7 @@
 	const contentInset = $derived(brand.panelShape.contentInset ?? Math.max(16, Math.round(brand.panelShape.radius * 0.7)));
 	const catalogEndpoint = createCatalogEndpointAction();
 	function address(role: CatalogEndpointRole) {
-		return interactive &&
+		return !spatialElement.scene && interactive &&
 			resident &&
 			pose.visible &&
 			(selected || role === 'geometry' || role === 'container')
@@ -90,6 +91,10 @@
 	const modelFrameSize = $derived(layout.framing ? Math.min(layout.framing.fit.width, layout.framing.fit.height) : Math.min(layout.width, layout.height));
 	const resident = $derived(carouselResident(index, windowPhase, count, presentation, layout));
 	function activate(event: MouseEvent) {
+		if (spatialElement.scene) {
+			focusCatalogLink(event.currentTarget as HTMLAnchorElement,event);
+			return;
+		}
 		endpoints?.prefer(brand.id, spatialElement.id, occurrence, 'carousel.front');
 		sections?.activate({
 			brandId: brand.id,
@@ -100,7 +105,7 @@
 		focusCatalogLink(event.currentTarget as HTMLAnchorElement, event);
 	}
 	$effect(() => {
-		if (!interactive || !resident) return;
+		if (spatialElement.scene || !interactive || !resident) return;
 		return items?.register({
 			...spatialElement,
 			occurrence,
@@ -141,20 +146,24 @@
 		<div data-carousel-fit-anchor aria-hidden="true"></div>
 		<a
 			use:mouseHover
-			use:catalogViewLink={{ spatialElementId: spatialElement.id, targetPresentation: spatialElement.targetPresentation }}
+			use:catalogViewLink={{ spatialElementId: spatialElement.scene ? undefined : spatialElement.id, targetPresentation: spatialElement.targetPresentation }}
 			draggable="false"
 			class="spatial-element-target"
+			class:scene-seat={!!spatialElement.scene}
+			style:opacity={interactive && spatialElement.scene ? pose.opacity : undefined}
+			style:filter={interactive && spatialElement.scene && pose.blur ? 'blur(' + pose.blur + 'px)' : undefined}
+			data-scene-source={spatialElement.scene ? occurrence : undefined}
 			title={tooltip}
 			hidden={interactive && !pose.visible}
-			href={href(spatialElement.href)}
+			href={spatialElement.href ? href(spatialElement.href) : undefined}
 			role={interactive && !selected ? 'button' : undefined}
 			aria-label={interactive && !selected ? `Select ${tooltip}` : `More information: ${tooltip}`}
 			aria-pressed={interactive && !selected ? false : undefined}
 			aria-busy={selected && busy || undefined}
 			data-catalog-focus-key={`catalog-geometry:${occurrence}`}
-			onpointerenter={() => { if (selected) prepare(spatialElement); }}
-			onfocus={() => { if (selected) prepare(spatialElement); }}
-			onpointerdown={() => { if (selected) prepare(spatialElement); }}
+			onpointerenter={() => { if (selected && spatialElement.href) prepare(spatialElement); }}
+			onfocus={() => { if (selected && spatialElement.href) prepare(spatialElement); }}
+			onpointerdown={() => { if (selected && spatialElement.href) prepare(spatialElement); }}
 			onkeydown={(event) => {
 				if (interactive && !selected && event.key === ' ') {
 					event.preventDefault();
@@ -163,14 +172,17 @@
 			}}
 			onclick={(event) => {
 				if (!canActivate()) { event.preventDefault(); return; }
+				if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
 				if (interactive && !selected) { event.preventDefault(); onselect(); return; }
 				activate(event);
 			}}
 			style:z-index={interactive ? Math.max(1, Math.round(1200 / (1 + Math.max(0, -pose.depth) / 1000))) : undefined}
 		>
-			{#if !spatialElement.fallbackImage}<span>{spatialElement.eyebrow}</span>{/if}
+			{#if spatialElement.scene && (!interactive || (resident && pose.visible))}
+				<SpatialSceneMedia scene={spatialElement.scene} {occurrence} />
+			{:else if !spatialElement.fallbackImage}<span>{spatialElement.eyebrow}</span>{/if}
 		</a>
-		{#if spatialElement.fallbackImage}<img
+		{#if !spatialElement.scene && spatialElement.fallbackImage}<img
 					hidden={interactive && !pose.visible}
 					class="spatial-element-poster"
 					draggable="false"
@@ -204,15 +216,49 @@
 		style:--carousel-panel-radius={radii.panel + 'px'}
 		use:catalogEndpoint={address('summary-surface')}
 	>
+		{#if spatialElement.scene || !spatialElement.href}
+			<div class="scene-summary">
+				{#if !compact && spatialElement.eyebrow}<small>{spatialElement.eyebrow}</small>{/if}
+				<h3>
+					{#if spatialElement.href}
+						<a href={href(spatialElement.href)} data-scene-source={occurrence}
+							data-catalog-focus-key={'scene-summary:' + occurrence}>{spatialElement.title}</a>
+					{:else}{spatialElement.title}{/if}
+				</h3>
+				{#if !compact && spatialElement.description}<p>{spatialElement.description}</p>{/if}
+			</div>
+		{:else}
 		<SpatialSummarySlot instanceKey={`carousel:${brand.id}:${occurrence}`}
    context={{ spatialElement: { id: spatialElement.id, brandId: brand.id, eyebrow: spatialElement.eyebrow, title: spatialElement.title,
     features: spatialElement.summary?.features ?? spatialElement.features.map((label) => ({ label })), action: spatialElement.summary?.action },
     contentInset, heading: 'h3', mode: 'carousel', detailHref: href(spatialElement.href), address,
     carousel: { item: spatialElement, occurrence, compact } }} />
+		{/if}
 	</div>
 </article>
 
 <style>
+	.spatial-element-target.scene-seat {
+		border-radius: var(--spatial-element-control-radius, 14px);
+		aspect-ratio: 1.28;
+		overflow: hidden;
+	}
+	.scene-summary {
+		box-sizing: border-box;
+		padding: var(--summary-content-inset);
+		border-radius: inherit;
+		background: color-mix(in srgb, var(--carousel-panel-tint) 88%, transparent);
+		box-shadow: var(--carousel-panel-shadow);
+		opacity: var(--carousel-panel-opacity);
+		overflow: auto;
+		max-height: var(--spatial-carousel-fit-height);
+	}
+	.scene-summary h3 { margin: 0.3em 0; overflow-wrap: anywhere; }
+	.scene-summary a { color: inherit; }
+	.scene-summary p { margin: 0; }
+	@media (width < 840px) {
+		.scene-summary { padding: .5rem; text-align:center; max-height: 100%; }
+	}
 	.carousel-spatial-element {
 		display: block;
 		position: relative;

@@ -14,6 +14,12 @@ export const referenceTargets: Record<string, string> = {
 	SpatialHeroHeight: '/docs/reference/types/#spatial-hero-height',
 	SpatialHeroHighlightOptions: '/docs/reference/types/#spatial-hero-highlight-options',
 	SpatialGroundProjection: '/docs/reference/types/#spatial-ground-projection',
+	SpatialElement: '/docs/reference/types/#spatial-element',
+	SpatialObject: '/docs/reference/types/#spatial-object',
+	SpatialScene: '/docs/reference/types/#spatial-scene',
+	SpatialScenePlacement: '/docs/reference/types/#spatial-scene-placement',
+	SpatialListing: '/docs/reference/types/#spatial-listing',
+	SpatialCollectionEntry: '/docs/reference/types/#spatial-collection-entry',
 	SpatialElementData: '/docs/reference/types/#spatial-element-data',
 	SpatialListItem: '/docs/reference/types/#spatial-list-item',
 	ContentPageData: '/docs/reference/types/#content-page-data',
@@ -188,6 +194,43 @@ export const referenceDocuments = [
 		title: 'SpatialGroundProjection',
 		href: '/docs/reference/types/#spatial-ground-projection',
 		description: 'Fields and declaration of SpatialGroundProjection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialElement',
+		href: '/docs/reference/types/#spatial-element',
+		description: 'Fields and declaration of SpatialElement',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialObject',
+		href: '/docs/reference/types/#spatial-object',
+		description:
+			'One presentable asset, including assemblies. Orbit and fit remain object-specific.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialScene',
+		href: '/docs/reference/types/#spatial-scene',
+		description: 'Pure data. Placements are local to the composition, never page or GPU instances.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialScenePlacement',
+		href: '/docs/reference/types/#spatial-scene-placement',
+		description: 'Fields and declaration of SpatialScenePlacement',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialListing',
+		href: '/docs/reference/types/#spatial-listing',
+		description: 'Fields and declaration of SpatialListing',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialCollectionEntry',
+		href: '/docs/reference/types/#spatial-collection-entry',
+		description: 'Fields and declaration of SpatialCollectionEntry',
 		group: 'Reference'
 	},
 	{

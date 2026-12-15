@@ -24,7 +24,7 @@ export function compatibleWorld(
 	item: SpatialHeroElement,
 	detail: SpatialDetailEnvironment
 ) {
-	const { element, href: _href, label: _label, ...placement } = item;
+	const { element, placementId: _placementId, href: _href, label: _label, ...placement } = item;
 	return (
 		!!element.geometry &&
 		!!detail.environment &&

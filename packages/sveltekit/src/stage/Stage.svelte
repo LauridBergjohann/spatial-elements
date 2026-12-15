@@ -271,6 +271,9 @@
 	let modelSequenceState = $state<{ key?: string; state?: import('@spatial-elements/core').SpatialModelSequenceState }>({});
 	const sequenceOptions = () => activeElement?.modelSequence ? { ...activeElement.modelSequence, key: `${catalog?.brandId}:${activeElement.id}` } : undefined;
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
+		registerScenePreview(registration) {
+			return experience?.registerScenePreview(registration) ?? (() => {});
+		},
 		registerHero(registration) {
 			heroRegistration = registration;
 			return () => { if (heroRegistration === registration) heroRegistration = undefined; };
@@ -575,7 +578,11 @@
 		}
 	}
 
+	let sceneLink: HTMLAnchorElement | undefined;
+	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
+		experience?.cancelScenePreview();
+		sceneLink = undefined;
 		earlyTransition?.cancel('cancelled');
 		interruptedPresentation?.cancel(); interruptedPresentation = undefined;
 		navigationFeedback?.end();
@@ -596,6 +603,8 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		experience?.cancelScenePreview();
+		sceneLink = undefined;
 		if (earlyTransition?.destination !== destination.href) earlyTransition?.cancel('superseded');
 		interruptedPresentation?.cancel(); interruptedPresentation = undefined;
 		summaryTransfer?.cancel(); summaryTransfer = undefined;
@@ -643,6 +652,33 @@
 			// Feedback stays nonblocking; destination/GPU preparation follows commit.
 			if (destroyed || generation !== navigationGeneration) return;
 			summaryTransfer?.cancel();
+			const source = sceneLink;
+			sceneLink = undefined;
+			const from = navigation.from?.url;
+			const to = navigation.to?.url;
+			// The history entry retains the full URL. A breadcrumb may omit a
+			// listing's search or fragment, so still require the same path and
+			// let the concrete occurrence and physical scene guard the handoff.
+			const history = navigation.type === 'popstate';
+			const back = sceneOrigin && from && to &&
+				new URL(sceneOrigin.hero).pathname === from.pathname &&
+				((history && sceneOrigin.listing === to.href) ||
+				 (navigation.type === 'link' && new URL(sceneOrigin.listing).pathname === to.pathname))
+				? sceneOrigin : undefined;
+			const occurrence = source?.dataset.sceneSource;
+			const forward = occurrence && from && to && source?.href === to.href && navigation.type === 'link'
+				? { listing: from.href, hero: to.href, occurrence }
+				: history && sceneOrigin?.listing === from?.href && sceneOrigin?.hero === to?.href ? sceneOrigin : undefined;
+			if (experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
+				(back && experience.captureSceneReturn(back.occurrence)))) {
+				if (forward) sceneOrigin = forward;
+				reuseCatalogPage = false;
+				transition?.cancel();
+				experience.releasePage();
+				setZoomFocusState(restingZoomFocus);
+				navigationTimings.captured = performance.now();
+				return;
+			}
 			summaryTransfer = navigation.from && navigation.to && presentationHost
 				? prepareCatalogSummaryTransfer({ from: navigation.from.url, to: navigation.to.url,
 					type: navigation.type, endpoints: catalogEndpoints, host: presentationHost }) : undefined;
@@ -695,6 +731,7 @@
 		await tick();
 		if (destroyed || generation !== navigationGeneration) return;
 		recordNavigationPage(new URL(location.href));
+		if (!heroRegistration) experience?.cancelScenePreview(true);
 		// Preserve the real Svelte instance before page binding measures the new
 		// summary. This also applies when GPU motion is disabled or declined.
 		const transferredSlot = summaryTransfer?.adopt(); summaryTransfer = undefined;
@@ -971,6 +1008,7 @@
 		onEarlyStart={startEarlyNavigation}
 		onStart={(navigation, anchor) => {
 			if (!isEnhanced) return;
+			if (navigation) sceneLink = anchor?.hasAttribute('data-scene-source') ? anchor : undefined;
 			experience?.cancelHeroHighlight();
 			navigationFeedback?.begin();
 			if (navigation?.from && navigation.to) {

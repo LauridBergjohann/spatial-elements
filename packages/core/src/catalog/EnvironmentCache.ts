@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { withRendererState } from '../stage/rendererState.js';
+import { decodePackedEnvironment } from './packedEnvironment.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import type { PreparationGate } from './PreparationGate.js';
 
@@ -107,7 +108,7 @@ export class EnvironmentCache {
 	}
 
 	private async loadCube(url: string, resolution: number, signal: AbortSignal) {
-		const hdr = /\.hdr(?:[?#]|$)/i.test(url) ? this.acquire(url) : undefined;
+		const hdr = /\.(?:hdr|loghdr\.webp)(?:[?#]|$)/i.test(url) ? this.acquire(url) : undefined;
 		let bitmap: ImageBitmap | undefined;
 		let source: THREE.Texture | undefined;
 		signal.addEventListener('abort', () => hdr?.release(), { once: true });
@@ -158,8 +159,10 @@ export class EnvironmentCache {
 		const response = await fetch(url, { signal });
 		if (!response.ok) throw new Error(`Unable to load environment (${response.status})`);
 		const bytes = await response.arrayBuffer();
+		const packed = /\.loghdr\.webp(?:[?#]|$)/i.test(url)
+			? await decodePackedEnvironment(bytes, signal) : undefined;
 		return this.gate.run(async () => {
-			const parsed = new HDRLoader().setDataType(THREE.HalfFloatType).parse(bytes);
+			const parsed = packed ?? new HDRLoader().setDataType(THREE.HalfFloatType).parse(bytes);
 			const source = new THREE.DataTexture(
 				parsed.data,
 				parsed.width,

@@ -254,7 +254,7 @@ export class SpatialEnvironmentWorld {
 	private async load() {
 		const env = this.env;
 		this.scene.environmentIntensity = env.intensity ?? 1;
-		const panorama = env.background && /\.hdr(?:[?#]|$)/i.test(env.background);
+		const panorama = env.background && /\.(?:hdr|loghdr\.webp)(?:[?#]|$)/i.test(env.background);
 		const ground = env.groundProjection;
 		this.scene.environmentRotation.y = panorama && !ground ? 0 : (env.rotation ?? 0);
 		this.scene.backgroundRotation.y = env.rotation ?? 0;

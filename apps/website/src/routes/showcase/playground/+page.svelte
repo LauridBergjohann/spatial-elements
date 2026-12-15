@@ -23,8 +23,6 @@
 		showBreadcrumbs
 		highlight
 		overlayTone="auto"
-		fallbackImage="/assets/playground/hero/desktop.webp"
-		portraitFallbackImage="/assets/playground/hero/portrait.webp"
 	/>
 	<SpatialCardGridSection
 		section={{
