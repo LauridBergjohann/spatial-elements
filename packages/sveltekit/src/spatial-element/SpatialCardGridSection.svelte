@@ -131,6 +131,39 @@
 		align-self: stretch;
 		display: grid;
 	}
+	/* Both the surface and the outline above the media have their own border. */
+	:global(.catalog .ps-card[data-linked='true']) {
+		--spatial-emphasis: var(--spatial-card-proximity, 0%);
+		--spatial-outline: color-mix(in srgb, var(--ps-accent) var(--spatial-emphasis), var(--ps-border));
+	}
+	:global(.catalog .ps-card[data-linked='true']:is([data-mouse-hover], :has(:focus-visible))) {
+		--spatial-emphasis: 100%;
+	}
+	@media (hover: hover) {
+		:global(.catalog .ps-card[data-linked='true']:hover) {
+			--spatial-emphasis: 100%;
+		}
+	}
+	:global(.catalog .ps-card[data-linked='true']::after),
+	:global(.catalog .ps-card[data-linked='true'] > [data-ps-card-part='surface']) {
+		border-color: var(--spatial-outline);
+	}
+	:global(.catalog .ps-card[data-linked='true'] > [data-ps-card-part='surface']::after) {
+		content: '';
+		position: absolute;
+		inset: -1px;
+		border-radius: inherit;
+		box-shadow:
+			0 0 0 1px color-mix(in srgb, var(--ps-accent) 25%, transparent),
+			0 0 18px color-mix(in srgb, var(--ps-accent) 18%, transparent);
+		opacity: var(--spatial-emphasis);
+		transition: opacity 120ms ease-out;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.catalog .ps-card[data-linked='true'] > [data-ps-card-part='surface']::after) {
+			transition: none;
+		}
+	}
 	:global(.catalog .spatial-scene-card) {
 		pointer-events: auto;
 	}

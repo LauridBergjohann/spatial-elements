@@ -48,9 +48,20 @@ it('protects the label at combined sensor and pointer limits', () => {
 it('eases in before reaching the card, stays continuous on its edge and spans the caption', () => {
 	const area = { left: 220, top: 140, width: 400, height: 420 };
 	const horizontal = (x: number) => Math.abs(cardProximity(x, 350, area).x);
-	expect(horizontal(70)).toBe(0);
-	expect(horizontal(130)).toBeGreaterThan(0);
-	expect(horizontal(190)).toBeGreaterThan(horizontal(130));
+	expect(horizontal(152)).toBe(0);
+	expect(horizontal(186)).toBeCloseTo(0.5);
+	expect(horizontal(210)).toBeGreaterThan(horizontal(186));
+	expect(cardProximity(186, 350, area, false).weight).toBe(0);
+	expect(cardProximity(420, 350, area).weight).toBe(1);
+	for (const [width, reach] of [
+		[120, 34],
+		[400, 68],
+		[800, 76]
+	]) {
+		const rect = { ...area, width };
+		expect(cardProximity(220 - reach, 350, rect).weight).toBe(0);
+		expect(cardProximity(220 - reach / 2, 350, rect).weight).toBeCloseTo(0.5);
+	}
 	expect(horizontal(219.99)).toBeCloseTo(horizontal(220));
 	expect(cardProximity(420, 535, area).y).toBeGreaterThan(0.85);
 	expect(horizontal(420)).toBe(0);

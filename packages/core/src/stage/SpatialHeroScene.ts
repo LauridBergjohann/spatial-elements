@@ -1,4 +1,4 @@
-import { cardProximity } from '../catalog/cardProximity.js';
+import { cardProximity, setCardProximity } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
@@ -142,27 +142,32 @@ export class SpatialHeroScene {
 	}
 
 	private readonly previewPointer = new THREE.Vector2();
-	private aimPreview() {
+	private aimPreview(weight?: number) {
 		if (this.frozen || !this.binding?.preview) return;
 		const [x, y] = this.sensor
 			? heroSensorTarget(getListDeviceYaw(), getListDevicePitch())
 			: [0, 0];
 		this.aim.set(x, y).add(this.previewPointer).clampScalar(-2.6, 2.6);
-		if (this.registration.frame().reducedMotion) this.aim.set(0, 0);
+		const reduced = this.registration.frame().reducedMotion;
+		if (reduced) this.aim.set(0, 0);
+		if (weight !== undefined) setCardProximity(this.binding.preview.hitArea, reduced ? 0 : weight);
 		if (this.aim.distanceToSquared(this.motion) > 0.0001) this.invalidate();
 	}
 
 	approachPreview(point?: { x: number; y: number }) {
 		const area = this.binding?.preview?.hitArea;
 		if (this.frozen || !area) return;
-		const { x, y } = point
-			? cardProximity(point.x, point.y, area.getBoundingClientRect(), area.matches('.ps-card'))
-			: { x: 0, y: 0 };
+		const card = area.matches('.ps-card');
+		const { x, y, weight } = point
+			? cardProximity(point.x, point.y, area.getBoundingClientRect(), card)
+			: { x: 0, y: 0, weight: 0 };
 		this.previewPointer.set(x * 2.25, -y * 2.25);
-		this.aimPreview();
+		this.aimPreview(card ? weight : undefined);
 	}
 
 	private bindPreview() {
+		const area = this.binding?.preview?.hitArea;
+		if (area?.matches('.ps-card')) this.inputReleases.push(() => setCardProximity(area, 0));
 		this.previewPointer.set(0, 0);
 		if (this.sensor) this.inputReleases.push(subscribeListDeviceYaw(() => this.aimPreview()));
 		this.aimPreview();

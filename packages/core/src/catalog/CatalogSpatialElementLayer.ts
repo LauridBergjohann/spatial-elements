@@ -3,7 +3,7 @@ import { CarouselDeviceCamera } from './CarouselDeviceCamera.js';
 import { carouselRenderClip } from './carouselRenderClip.js';
 import { isCatalogActivationFocus } from './catalogActivationFocus.js';
 import { isDeviceOrientationPaused, getListDeviceYaw, getListDevicePitch, getListDeviceRoll, subscribeListDeviceYaw } from './listDeviceOrientation.js';
-import { cardProximity } from './cardProximity.js';
+import { cardProximity, setCardProximity } from './cardProximity.js';
 import { cardAngles, cardMotionFit, extendCardSupport } from './cardModelFit.js';
 import { createStagedDetailGeometry } from './stagedDetailGeometry.js';
 import { createStagedDockGeometry, type StagedDockTargetOptions } from './stagedDockGeometry.js';
@@ -627,7 +627,10 @@ export class CatalogSpatialElementLayer {
 				slot.top + dy + slot.height > this.contentTop - margin &&
 				slot.left + dx < width &&
 				slot.left + dx + slot.width > 0;
-			if (!actor.root.visible) continue;
+			if (!actor.root.visible) {
+				if (!actor.pose) setCardProximity(actor.card, 0);
+				continue;
+			}
 
 			if (actor.pose) {
 				actor.view.quaternion.copy(actor.viewOrientation);
@@ -817,9 +820,10 @@ export class CatalogSpatialElementLayer {
 			actor.tilt.scale.setScalar(1);
 			const centerX = slot.left + dx + slot.width / 2;
 			const centerY = slot.top + dy + slot.height / 2;
-			const { x, y } = this.pointer.active && !this.motion.matches && !this.transitionActive &&
+			const { x, y, weight } = this.pointer.active && !this.motion.matches && !this.transitionActive &&
 				this.pointer.y >= this.contentTop
-				? cardProximity(this.pointer.x - dx, this.pointer.y - dy, card) : { x: 0, y: 0 };
+				? cardProximity(this.pointer.x - dx, this.pointer.y - dy, card) : { x: 0, y: 0, weight: 0 };
+			setCardProximity(actor.card, weight);
 			for (const [key, target] of [['rotationX', y * 6.5], ['rotationY', x * 11]] as const) {
 				const next = this.motion.matches ? 0 : THREE.MathUtils.damp(actor[key], target, 15, delta);
 				actor[key] = Math.abs(next - target) < 0.015 ? target : next;
@@ -1742,6 +1746,7 @@ export class CatalogSpatialElementLayer {
 		actor.root.removeFromParent();
 		actor.model.removeFromParent();
 		if (actor.slot) this.layoutObserver.unobserve(actor.slot);
+		if (actor.card && !actor.pose) setCardProximity(actor.card, 0);
 		actor.card?.removeAttribute('data-catalog-model-ready');
 		for (const material of actor.overrides) material.dispose();
 		actor.instance.dispose();

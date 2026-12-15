@@ -236,6 +236,50 @@ if (process.env.SPATIAL_GPU) {
 		await expect(card).toBeInViewport();
 		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 	});
+	test('object and scene cards fade in the outline and glow over the same short approach', async ({
+		page
+	}) => {
+		await open(page, '/showcase/mixed/');
+		for (const selector of [
+			'[data-catalog-card][data-catalog-model-ready]',
+			'.spatial-scene-card'
+		]) {
+			const card = page.locator('#below ' + selector).first();
+			await expect(card).toBeVisible();
+			await card.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 240));
+			const rect = (await card.boundingBox())!;
+			const reach = Math.min(76, Math.max(34, rect.width * 0.17));
+			const read = () =>
+				card.evaluate((node) => ({
+					opacity: Number(
+						getComputedStyle(node.querySelector('[data-ps-card-part="surface"]')!, '::after')
+							.opacity
+					),
+					border: getComputedStyle(node, '::after').borderTopColor
+				}));
+			const sample = async (distance: number, weight: number) => {
+				await page.mouse.move(rect.x + rect.width / 2, rect.y - distance);
+				await expect.poll(async () => Math.abs((await read()).opacity - weight)).toBeLessThan(0.04);
+				await card.evaluate(async (node) => {
+					await Promise.allSettled(
+						node
+							.getAnimations({ subtree: true })
+							.filter(
+								(a) => a instanceof CSSTransition && a.transitionProperty.startsWith('border-')
+							)
+							.map((a) => a.finished)
+					);
+				});
+				return (await read()).border;
+			};
+			const rest = await sample(reach + 5, 0);
+			const midway = await sample(reach / 2, 0.5);
+			const hover = await sample(-rect.height / 2, 1);
+			expect(new Set([rest, midway, hover]).size).toBe(3);
+			expect(await sample(reach + 5, 0)).toBe(rest);
+		}
+	});
+
 	test('a simulated hybrid sensor moves live media without moving the card or its copy', async ({
 		page
 	}) => {

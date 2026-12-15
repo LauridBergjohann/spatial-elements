@@ -333,29 +333,6 @@
 		isolation: auto;
 		transform-style: preserve-3d;
 	}
-	:global(
-		.ps-card.spatial-element-card[data-catalog-card]:is([data-mouse-hover], :has(:focus-visible))
-			[data-ps-card-part='surface']
-	) {
-		border-color: var(--ps-accent);
-	}
-	:global(.ps-card.spatial-element-card[data-catalog-card] [data-ps-card-part='surface']::after) {
-		content: '';
-		position: absolute;
-		inset: -1px;
-		border-radius: inherit;
-		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--ps-accent) 25%, transparent),
-			0 0 18px color-mix(in srgb, var(--ps-accent) 18%, transparent);
-		opacity: 0;
-		transition: opacity 180ms ease;
-	}
-	:global(
-		.ps-card.spatial-element-card[data-catalog-card]:is([data-mouse-hover], :has(:focus-visible))
-			[data-ps-card-part='surface']::after
-	) {
-		opacity: 1;
-	}
 	:global([data-spatial-card-appearance-frozen]::after) {
 		opacity: var(--spatial-card-frozen-after-opacity) !important;
 		transition-property: none !important;
