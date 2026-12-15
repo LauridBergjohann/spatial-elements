@@ -20,6 +20,7 @@ License: https://creativecommons.org/publicdomain/zero/1.0/
 desktop.webp and portrait.webp: rendered from the actual Playground hero scene
 using tooling/asset-pipeline/render-showcase-heroes.mjs playground. The tabletop
 uses the oak textures credited above. Brick design by Laurid Bergjohann.
+The three -scene.glb car previews are batched versions of the same models.
 LDraw geometry attribution and licenses are listed in ../credits.txt.
 
 All runtime assets are served locally. The living room and oak table frame are

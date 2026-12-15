@@ -1,0 +1,14 @@
+{
+	"brick-police-micro": {
+		"url": "/assets/playground/brick-police-micro-scene.glb",
+		"revision": "3f099845e208543b1f08dbc48c353b8b054fc247e3abb20f580cb0a40aa498f4"
+	},
+	"brick-police-medi": {
+		"url": "/assets/playground/brick-police-medi-scene.glb",
+		"revision": "dcd8c2f4aef157fb4340bac1c413dd55902913c1472dc5f13b725e9bc6afd152"
+	},
+	"brick-police-maxi": {
+		"url": "/assets/playground/brick-police-maxi-scene.glb",
+		"revision": "1f71eaf367c5b6f3ab20a632d612898619d3130b9a44ad2cdee9c89cce37e217"
+	}
+}
