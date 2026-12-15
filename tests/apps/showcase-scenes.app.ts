@@ -144,6 +144,12 @@ if (process.env.SPATIAL_GPU) {
 					performance.getEntriesByType('resource').some((r) => r.name.includes('m750-high.glb'))
 				)
 			).toBe(false);
+			const surfaces = await page.evaluate(() =>
+				performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname)
+			);
+			expect(surfaces).toContain('/assets/showcase/hero/cards/oak_veneer_03-diff.webp');
+			expect(surfaces).not.toContain('/assets/showcase/hero/oak_veneer_03-diff.webp');
+			const original = page.waitForRequest(/hero\/oak_veneer_03-diff\.webp/);
 			const detail = page.waitForRequest(/m750-high\.glb/);
 			await track(page);
 			const link = card.locator('.primary-link');
@@ -152,7 +158,7 @@ if (process.env.SPATIAL_GPU) {
 			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
 			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
-			await detail;
+			await Promise.all([detail, original]);
 			expect((await views()).length).toBe(0);
 			await page.goBack();
 			await expect(link).toBeFocused();

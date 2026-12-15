@@ -8,6 +8,14 @@ import shadows from './assembly-shadows.json';
 export const showcaseHdr = '/assets/environments/studio.loghdr.webp';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
 const base = '/assets/showcase/hero/';
+function previewMaps(texture: string, normal?: string, roughness?: string) {
+	const url = (key: string) => base + 'cards/' + key + '.webp';
+	return {
+		texture: url(texture),
+		normalMap: normal && url(normal),
+		roughnessMap: roughness && url(roughness)
+	};
+}
 function interior(name: string, yaw: number): NonNullable<SpatialEnvironment['objects']>[number] {
 	return {
 		layer: 'room',
@@ -52,6 +60,7 @@ export const playgroundEnvironment: SpatialEnvironment = {
 		rotation: Math.PI / 2 + 0.08,
 		color: '#e6dfdb',
 		texture: '/assets/playground/hero/wood.webp',
+		previewMaps: previewMaps('wood', 'wood-normal', 'wood-roughness'),
 		textureRepeat: [0.94, 2.193],
 		normalMap: '/assets/playground/hero/wood-normal.webp',
 		normalScale: 0.55,
@@ -129,6 +138,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			size: [30, 48],
 			position: [0, 0, -8],
 			texture: base + 'assembly-floor.webp',
+			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
 			color: '#c4c0bb',
@@ -171,6 +181,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			edgeLayers: 17,
 			...wood('plywood'),
 			texture: base + 'plywood-finish.webp',
+			previewMaps: previewMaps('plywood-finish', 'plywood-nor_gl', 'plywood-rough'),
 			textureRepeat: [3.92, 2.16]
 		}
 	},
@@ -188,6 +199,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			bevel: 0.004,
 			color: '#d7bb9c',
 			...wood('oak_veneer_03'),
+			previewMaps: previewMaps('oak_veneer_03-diff', 'oak_veneer_03-nor_gl', 'oak_veneer_03-rough'),
 			textureRepeat: [1.6, 0.8]
 		},
 		objects: [
@@ -206,7 +218,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 				resource: {
 					url: base + 'home-office.glb',
 					format: 'glb',
-					revision: 'studio-2',
+					revision: 'studio-3',
 					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
 				},
 				position: [0, 0, 0]
@@ -320,9 +332,10 @@ export const placements: Record<string, SpatialPlacement> = {
 		portrait: { position: [0.229, 0, 0.19] }
 	},
 	'logitech-brio-500': {
-		// The integrated clip rests 19 mm below the asset origin, 19 mm forward.
+		// The front lip is 41 mm in front of the origin. Its bridge rests on
+		// the 428 mm bezel and the sprung pad grips the rear at z = -262.5 mm.
 		contacts: [],
-		position: [0.052, 0.4465, -0.266],
+		position: [0.052, 0.42125, -0.288],
 		scale: 0.11
 	},
 	nocturne: {

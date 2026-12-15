@@ -291,10 +291,11 @@ async function desktop(io, path) {
 	}
 	place(
 		frame,
-		curve(new BoxGeometry(0.817, 0.35, 0.027, 48, 1, 1)),
+		// 15.5 mm including the bezel fits between the Brio lip and rear jaw.
+		curve(new BoxGeometry(0.817, 0.35, 0.0145, 48, 1, 1)),
 		center,
 		top - 0.175,
-		back - 0.0135
+		back - 0.00725
 	);
 	place(rim, curve(new BoxGeometry(0.816, 0.349, 0.002, 48, 1, 1)), center, top - 0.175, back);
 	const panel = curve(new PlaneGeometry(0.802, 0.332, 48, 1));

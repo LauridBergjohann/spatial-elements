@@ -58,7 +58,14 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 	workbench: {
 		...metadata('workbench'),
 		environment: environments.workbench,
-		camera: { position: [0.01, 0.403, 0.67], target: [0, 0.117, -0.1], fov: 39.5, minAspect: 1.73 },
+		camera: {
+			position: [0.01, 0.403, 0.67],
+			target: [0, 0.117, -0.1],
+			fov: 39.5,
+			minAspect: 1.73,
+			previewDistance: 0.79,
+			previewShift: 0.08
+		},
 		portraitCamera: {
 			position: [0, 0.68, 0.65],
 			target: [0, 0.099, -0.094],
@@ -75,7 +82,14 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 	consumer: {
 		...metadata('consumer'),
 		environment: environments.consumer,
-		camera: { position: [0.105, 0.539, 1.492], target: [0, 0.361, 0], fov: 42, minAspect: 1.72 },
+		camera: {
+			position: [0.105, 0.539, 1.492],
+			target: [0, 0.361, 0],
+			fov: 42,
+			minAspect: 1.72,
+			previewDistance: 0.8,
+			previewShift: 0.105
+		},
 		portraitCamera: {
 			position: [0, 0.84, 1.48],
 			target: [0, 0.325, -0.035],
