@@ -144,7 +144,11 @@ export class RoomFocus {
 	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1) {
 		const current = renderer.getRenderTarget();
 		const view = current?.viewport ?? renderer.getViewport(this.viewport);
-		const scale = Math.min(0.2, 384 / Math.max(1, view.z, view.w));
+		// Sampling a card at one fifth resolution loses whole strips of ceiling
+		// lights between frames. Keep a minimum angular sample density before
+		// filtering, while retaining the same cap on the large hero and detail.
+		const longEdge = Math.max(1, view.z, view.w);
+		const scale = Math.min(384, Math.max(288, longEdge * 0.2)) / longEdge;
 		const innerWidth = Math.max(1, Math.round(view.z * scale));
 		const innerHeight = Math.max(1, Math.round(view.w * scale));
 		const width = innerWidth + 2 * border, height = innerHeight + 2 * border;

@@ -55,7 +55,7 @@ async function bake([id, yaw], tile) {
 	const s = Math.sin(yaw),
 		c = Math.cos(yaw);
 	const local = (u, v) => [u * c - v * s, u * s + v * c];
-	const [cx, cz] = local(0.24, -0.125);
+	const [cx, cz] = local(0.12, -0.0625);
 	// Rasterize one parallel projection at a time. Max coverage prevents
 	// stacked shelves and hidden triangles from darkening each other.
 	function project(dx, dz, ao) {
@@ -107,7 +107,7 @@ async function bake([id, yaw], tile) {
 			r = Math.sqrt((i + 0.5) / samples);
 		const u = r * Math.cos(angle),
 			v = r * Math.sin(angle);
-		project(...local(0.49 + 0.235 * u, -0.255 + 0.175 * v), false);
+		project(...local(0.245 + 0.19 * u, -0.1275 + 0.14 * v), false);
 		const spread = 1 / Math.sqrt(1 - r * r);
 		project(u * spread, v * spread, true);
 	}

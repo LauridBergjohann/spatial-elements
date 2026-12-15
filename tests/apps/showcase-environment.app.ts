@@ -163,7 +163,7 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 		)
 		.toBe('high');
 	expect(await stats(page)).toBeUndefined();
-	expect(requests.some((url) => url.includes('/hall.hdr'))).toBe(false);
+	expect(requests.some((url) => /\/hall\.(?:hdr|loghdr\.webp)/.test(url))).toBe(false);
 });
 test('shelf settles at rest and keeps the modelled hall throughout a full orbit', async ({
 	page
@@ -218,7 +218,7 @@ test('the watch keeps its studio light and green backdrop while only the hero ne
 	await page.goto('/showcase/exclusive/chronograph/?stage-test=1');
 	await settled(page);
 	expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
-	expect(requests.some((url) => url.endsWith('/environments/studio.hdr'))).toBe(true);
+	expect(requests.some((url) => url.endsWith('/environments/studio.loghdr.webp'))).toBe(true);
 	expect(tray()).toBe(false);
 	await page.goto('/showcase/exclusive/?stage-test=1');
 	const hero = page.locator('[data-spatial-hero][data-ready=true]');

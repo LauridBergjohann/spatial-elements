@@ -4,10 +4,17 @@ import { showcaseSegments } from './segments';
 
 type Segment = (typeof showcaseSegments)[number]['id'];
 const base = '/assets/showcase/hero/';
-function product(id: string) {
+function product(id: string, fullDetail = false) {
 	const element = showcaseElements.find((item) => item.id === id);
 	if (!element) throw new Error('Missing hero product ' + id);
-	return { id, object: element };
+	// Thin shelves visibly change shading between levels. The complete industrial
+	// models cost only a few extra kilobytes and keep these details during flight.
+	const geometry = element.geometry;
+	const object =
+		fullDetail && geometry
+			? { ...element, geometry: { ...geometry, low: geometry.high } }
+			: element;
+	return { id, object };
 }
 const selection = { viewportFraction: 2 / 3, maxPx: 720 };
 function metadata(name: Segment) {
@@ -43,9 +50,9 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			parallax: 0.3
 		},
 		placements: [
-			{ ...product('item-shelving'), ...placements['item-shelving'] },
-			{ ...product('item-assembly-table'), ...placements['item-assembly-table'] },
-			{ ...product('item-impact-protector'), ...placements['item-impact-protector'] }
+			{ ...product('item-shelving', true), ...placements['item-shelving'] },
+			{ ...product('item-assembly-table', true), ...placements['item-assembly-table'] },
+			{ ...product('item-impact-protector', true), ...placements['item-impact-protector'] }
 		]
 	},
 	workbench: {

@@ -26,8 +26,11 @@ it('filters once per camera pose at reduced resolution and releases all three ta
 	focus.render(renderer, camera.clone());
 	expect(draw).toHaveBeenCalledTimes(3);
 	expect(seen.size).toBe(3);
+	for (const t of seen) expect([t.width, t.height]).toEqual([306, 198]);
+	parent.setSize(448, 304);
+	focus.render(renderer, camera);
+	for (const t of seen) expect([t.width, t.height]).toEqual([306, 213]);
 	const disposals = [...seen].map((t) => {
-		expect([t.width, t.height]).toEqual([306, 198]);
 		return vi.spyOn(t, 'dispose');
 	});
 	expect(camera.layers.mask).toBe(1 << 30);
@@ -36,7 +39,7 @@ it('filters once per camera pose at reduced resolution and releases all three ta
 	camera.position.x += 1;
 	camera.updateMatrixWorld();
 	focus.render(renderer, camera);
-	expect(draw).toHaveBeenCalledTimes(6);
+	expect(draw).toHaveBeenCalledTimes(9);
 	camera.zoom = 2;
 	camera.updateProjectionMatrix();
 	draw.mockImplementationOnce(() => {

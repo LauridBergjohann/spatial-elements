@@ -20,7 +20,7 @@ const cube = new BoxGeometry();
 const point = new Vector3(),
 	normal = new Vector3();
 // Transform the key used by the product bake into the hall's local axes.
-const sun = new Vector3(-4.9, 10, 2.55).applyAxisAngle(new Vector3(0, 1, 0), 0.5).normalize();
+const sun = new Vector3(-2.45, 10, 1.275).applyAxisAngle(new Vector3(0, 1, 0), 0.5).normalize();
 const rotate = new Matrix4(),
 	scale = new Matrix4();
 const wall = new Matrix4();
@@ -35,7 +35,7 @@ function random() {
 	return seed / 4294967296;
 }
 
-function box(x, y, z, w, h, d, color, angle = 0, glow = false) {
+function box(x, y, z, w, h, d, color, angle = 0, glow = false, fill = 0) {
 	const offset = positions.length / 3,
 		base = new Color(color);
 	rotate
@@ -59,7 +59,7 @@ function box(x, y, z, w, h, d, color, angle = 0, glow = false) {
 		const light = glow
 			? 0.95 + 0.42 * smooth(3, 5.8, height) - 0.48 * side
 			: (0.58 + 0.4 * Math.max(0, normal.dot(sun)) + normal.y * 0.16 + 0.24 * side) * daylight;
-		colors.push(...base.toArray().map((c) => Math.round(clamp(c * light) * 255)));
+		colors.push(...base.toArray().map((c) => Math.round(clamp(c * (light + fill * (1 - light))) * 255)));
 	}
 	for (const i of cube.index.array) indices.push(offset + i);
 }
@@ -104,9 +104,9 @@ function elevation(x, z, yaw, bays, reverse) {
 			panel(left, right, 0.205, 0.335, 0.23);
 		} else panel(0, 1, 0, 1);
 		// Flanges catch skylight independently from the cladding.
-		box(u, 3.69, 0.13, 0.23, 7.38, 0.29, 0xa2adb5);
-		box(u, 3.69, 0.29, 0.29, 7.38, 0.05, 0xc3cbd1);
-		box(u, 0.29, 0.21, 0.42, 0.58, 0.43, 0x87939d);
+		box(u, 3.69, 0.13, 0.23, 7.38, 0.29, 0xb6c1ca, 0, false, 0.42);
+		box(u, 3.69, 0.29, 0.29, 7.38, 0.05, 0xd3d9de, 0, false, 0.48);
+		box(u, 0.29, 0.21, 0.42, 0.58, 0.43, 0x98a4ad, 0, false, 0.34);
 	}
 }
 elevation(0, -32, 0, 5, true);
@@ -217,11 +217,13 @@ for (let j = 0; j < height; j++)
 		// Along a projected window mullion, the coordinate on its wall is constant.
 		const u = x,
 			v = z - (x + 15) * (sun.z / sun.x);
-		const sideLight = smooth(-13, -10, u) * smooth(2, -4, u);
+		// Restrict direct window light to a strip near the wall. The higher
+		// sun reaches the slab sooner, leaving diffuse skylight around the products.
+		const sideLight = smooth(-14.6, -13.9, u) * smooth(-9, -13, u);
 		const pane = smooth(0.31, 0.09, seam(v, 1.2));
 		const bar = smooth(3, 2.25, seam(v, 6)) * (1 - 0.24 * pane);
 		const skylight = smooth(2.2, 0.25, seam(x, 6)) * smooth(3, 0.6, seam(z + 2, 6));
-		const intensity = falloff * grout * (0.85 + 0.82 * sideLight * bar + 0.11 * skylight);
+		const intensity = falloff * grout * (0.85 + 0.49 * sideLight * bar + 0.11 * skylight);
 		const tone = (155 + diffuse) * intensity;
 		const at = (j * width + i) * 3;
 		pixels[at] = Math.min(255, tone * 0.98);
