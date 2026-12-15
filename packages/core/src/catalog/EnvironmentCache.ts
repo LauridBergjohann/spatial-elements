@@ -35,13 +35,13 @@ export class EnvironmentCache {
 		private renderer: THREE.WebGPURenderer,
 		private gate: PreparationGate
 	) {}
-	acquire(url: string) {
+	acquire(url: string, lightingOnly = false) {
 		let entry = this.entries.get(url);
 		if (!entry) {
 			const controller = new AbortController();
 			entry = { controller, refs: 0, promise: undefined! };
 			const owned = entry;
-			entry.promise = this.load(url, controller.signal).then((value) => {
+			entry.promise = this.load(url, controller.signal, lightingOnly).then((value) => {
 				owned.value = value;
 				return value;
 			});
@@ -155,7 +155,7 @@ export class EnvironmentCache {
 		const entry = [...this.entries].find(([, value]) => value.value?.target.texture === texture);
 		return entry ? this.acquire(entry[0]) : undefined;
 	}
-	private async load(url: string, signal: AbortSignal): Promise<PreparedEnvironment> {
+	private async load(url: string, signal: AbortSignal, lightingOnly: boolean): Promise<PreparedEnvironment> {
 		const response = await fetch(url, { signal });
 		if (!response.ok) throw new Error(`Unable to load environment (${response.status})`);
 		const bytes = await response.arrayBuffer();
@@ -180,6 +180,9 @@ export class EnvironmentCache {
 			let target: THREE.RenderTarget | undefined;
 			try {
 				target = generator.fromEquirectangular(source);
+				// Modelled rooms only sample the PMREM. It is already queued before
+				// the first draw, so neither sky pipeline nor a CPU fence is needed.
+				if (lightingOnly) return { url, source, target };
 				const destination = this.renderer.getRenderTarget();
 				const probe = new THREE.RenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
 				const scene = new THREE.Scene();

@@ -25,6 +25,11 @@ export interface SpatialGroundProjection {
 	resolution?: 512 | 1024;
 }
 export interface SpatialHeroCamera {
+	/** Scene card distance relative to the hero target distance. Values below 1 move closer.
+	 * Omit for the default pullback. Interpolates to 1 during the live hero flight. */
+	previewDistance?: number;
+	/** Shift the card crop down by a fraction of its height. Defaults to zero. */
+	previewShift?: number;
 	/** Reduce pointer and device travel near a photographic capture point. */
 	parallax?: number;
 	/** Widen the field of view on narrower crops to retain the authored framing. */
@@ -88,6 +93,9 @@ export interface SpatialEnvironment {
 		rotation?: number;
 		color?: string;
 		texture?: string;
+		/** Lower-resolution equivalents only used while a scene is a card.
+		 * Missing previews fall back to the full map. */
+		previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };
 		/** Tiled, neutral grey detail map applied over the base colour. */
 		detailMap?: { texture: string; size: number };
 		textureRepeat?: readonly [number, number];

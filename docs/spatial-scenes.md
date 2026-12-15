@@ -37,6 +37,16 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   The orbit for an object is independent
   of the scene's positioned camera. Below is the default, with square/contain media as in earlier releases.
   Overlay reserves the lower part of the view for a scrollable Page Sections caption and actions.
+- Set `scene.camera.previewDistance` per scene to adjust framing on cards. A value of 0.8
+  puts the eye at 80% of the hero's distance from its target. The target stays fixed.
+  Omit the field for the default slight pullback. Use `camera.previewShift` to move
+  the crop down by a fraction of the card height. Both directions of the transition
+  interpolate the distance along with the camera and card bounds.
+- Optional `environment.surface.previewMaps` entries (`texture`, `normalMap`, `roughnessMap`)
+  use the same UVs as the originals. Visible cards load in parallel. The hero requests the original maps on arrival.
+  Regenerate the showcase mips with `node tooling/asset-pipeline/build-preview-maps.mjs`.
+  Run `node tooling/asset-pipeline/build-brick-previews.mjs` after rebuilding the cars to
+  batch assembly steps by material for the overview. The detailed meshes retain every step.
 - A scene uses one independently retained CanvasTarget, camera and placement tree. IntersectionObserver
   admits visible views to the existing stage RAF. Invisible views stop drawing immediately and release
   after 1.2 seconds. Route removal releases them immediately unless the view is moving into the hero.

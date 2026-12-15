@@ -10,6 +10,23 @@ try {
 		deviceScaleFactor: 1
 	});
 	const origin = process.env.SPATIAL_PREVIEW_ORIGIN || 'http://127.0.0.1:4175';
+	// Count first submissions independently of the polling interval and the
+	// extra second allowed for the idle snapshot. This is DOM readiness, not
+	// a GPU fence. Use a fresh browser context for each cold comparison.
+	await page.addInitScript(() => {
+		const ready = (window.cardReady = []);
+		const longTasks = (window.cardLoadTasks = []);
+		new PerformanceObserver((list) => longTasks.push(...list.getEntries())).observe({
+			type: 'longtask',
+			buffered: true
+		});
+		const observer = new MutationObserver(() => {
+			const count = document.querySelectorAll('#areas [data-scene-preview][data-live]').length;
+			while (ready.length < count) ready.push(Math.round(performance.now()));
+			if (count === 5) observer.disconnect();
+		});
+		observer.observe(document, { subtree: true, attributeFilter: ['data-live'] });
+	});
 	await page.goto(origin + '/showcase/?stage-test=1');
 	const ready = async () => {
 		await page.waitForFunction(
@@ -92,6 +109,15 @@ try {
 			dpr: devicePixelRatio,
 			width: innerWidth,
 			height: innerHeight,
+			readyMs: window.cardReady,
+			blockingMs: Math.round(
+				window.cardLoadTasks
+					.filter((entry) => entry.startTime < window.cardReady.at(-1))
+					.reduce((sum, entry) => sum + Math.max(0, entry.duration - 50), 0)
+			),
+			encodedBytes: performance
+				.getEntriesByType('resource')
+				.reduce((n, r) => n + r.encodedBodySize, 0),
 			transfer: performance.getEntriesByType('resource').reduce((n, r) => n + r.transferSize, 0)
 		};
 	});

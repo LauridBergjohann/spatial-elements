@@ -21,7 +21,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: { near: number; far: number; radius: number };\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: { near: number; far: number; radius: number };\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -165,7 +165,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface',
 						id: 'spatial-environment-surface',
-						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
+						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string }; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
 						optional: true,
 						description: 'Lightweight real geometry for a tabletop or ground plane.'
 					},
@@ -271,6 +271,35 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface.texture',
 						id: 'spatial-environment-surface-texture',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.previewMaps',
+						id: 'spatial-environment-surface-preview-maps',
+						type: '{ texture?: string; normalMap?: string; roughnessMap?: string }',
+						optional: true,
+						description:
+							'Lower-resolution equivalents only used while a scene is a card.\nMissing previews fall back to the full map.'
+					},
+					{
+						name: 'surface.previewMaps.texture',
+						id: 'spatial-environment-surface-preview-maps-texture',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.previewMaps.normalMap',
+						id: 'spatial-environment-surface-preview-maps-normal-map',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.previewMaps.roughnessMap',
+						id: 'spatial-environment-surface-preview-maps-roughness-map',
 						type: 'string',
 						optional: true,
 						description: ''
@@ -870,11 +899,26 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroCamera {\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+			'interface SpatialHeroCamera {\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'previewDistance',
+						id: 'spatial-hero-camera-preview-distance',
+						type: 'number',
+						optional: true,
+						description:
+							'Scene card distance relative to the hero target distance. Values below 1 move closer.\nOmit for the default pullback. Interpolates to 1 during the live hero flight.'
+					},
+					{
+						name: 'previewShift',
+						id: 'spatial-hero-camera-preview-shift',
+						type: 'number',
+						optional: true,
+						description: 'Shift the card crop down by a fraction of its height. Defaults to zero.'
+					},
 					{
 						name: 'parallax',
 						id: 'spatial-hero-camera-parallax',

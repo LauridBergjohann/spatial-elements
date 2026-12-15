@@ -113,3 +113,45 @@ it('disposes late textures after an interrupted load', async () => {
 		loader.mockRestore();
 	}
 });
+
+it('promotes only the selected surface once, preserving its UVs and releasing both maps', async () => {
+	const small = new Texture(), full = new Texture();
+	const dropSmall = vi.spyOn(small, 'dispose'), dropFull = vi.spyOn(full, 'dispose');
+	const loader = vi.spyOn(TextureLoader.prototype, 'loadAsync')
+		.mockResolvedValueOnce(small).mockResolvedValueOnce(full);
+	try {
+		const env = { surface: { size: [1, 1], texture: 'oak.webp', textureRepeat: [3, 2],
+			previewMaps: { texture: 'oak-card.webp' } } } as const;
+		const lease = acquireWorld(env, {} as never, {} as never, undefined, false, true);
+		const world = lease.value;
+		await world.loaded;
+		const slab = world.support.children.find(node => node instanceof Mesh) as Mesh;
+		expect(loader.mock.calls.map(args => args[0])).toEqual(['oak-card.webp']);
+		expect(slab.material).toMatchObject({ map: small });
+		await Promise.all([world.refineSurface(), world.refineSurface()]);
+		expect(loader.mock.calls.map(args => args[0])).toEqual(['oak-card.webp', 'oak.webp']);
+		expect(slab.material).toMatchObject({ map: full });
+		expect(full.repeat.toArray()).toEqual([3, 2]);
+		expect(dropSmall).toHaveBeenCalledOnce();
+		expect(dropFull).not.toHaveBeenCalled();
+		lease.release();
+		expect(dropFull).toHaveBeenCalledOnce();
+		expect(dropSmall).toHaveBeenCalledOnce();
+	} finally {
+		loader.mockRestore();
+	}
+});
+
+it('uses the original map if an optional preview is missing', async () => {
+	const loader = vi.spyOn(TextureLoader.prototype, 'loadAsync')
+		.mockRejectedValueOnce(new Error('missing')).mockResolvedValueOnce(new Texture());
+	try {
+		const env = { surface: { size: [1, 1], texture: 'desk', previewMaps: { texture: 'card' } } } as const;
+		const lease = acquireWorld(env, {} as never, {} as never, undefined, false, true);
+		await lease.value.refineSurface();
+		expect(loader.mock.calls.map(args => args[0])).toEqual(['card', 'desk']);
+		lease.release();
+	} finally {
+		loader.mockRestore();
+	}
+});
