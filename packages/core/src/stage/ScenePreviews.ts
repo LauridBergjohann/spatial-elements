@@ -13,6 +13,37 @@ type View = {
 /** Registrations follow page lifetime. A captured scene belongs only to the transfer. */
 export class ScenePreviews {
 	private views = new Map<SpatialHeroRegistration, View>();
+	private pointer?: { x: number; y: number };
+	private pointerDirty = false;
+	private move = (event: PointerEvent) => {
+		if (event.pointerType !== 'mouse') return this.leave();
+		this.pointer = { x: event.clientX, y: event.clientY };
+		this.refreshPointer();
+	};
+	private leave = () => {
+		if (!this.pointer) return;
+		this.pointer = undefined;
+		this.refreshPointer();
+	};
+	private refreshPointer = () => {
+		this.pointerDirty = true;
+		this.invalidate();
+	};
+	private listen(active: boolean) {
+		if (typeof window === 'undefined') return;
+		const method = active ? 'addEventListener' : 'removeEventListener';
+		window[method]('pointermove', this.move as EventListener);
+		window[method]('pointerleave', this.leave);
+		window[method]('blur', this.leave);
+		window[method]('scroll', this.refreshPointer, true);
+		if (!active) this.pointer = undefined;
+	}
+	private returning?: {
+		occurrence: string;
+		source: SpatialHeroRegistration;
+		scene: SpatialHeroScene;
+		entrance: SceneEntrance;
+	};
 	private held?: {
 		source: SpatialHeroRegistration;
 		scene: SpatialHeroScene;
@@ -34,8 +65,18 @@ export class ScenePreviews {
 			if (!this.views.has(registration)) return;
 			clearTimeout(view.release);
 			view.visible = entry.isIntersecting;
-			if (view.visible) this.invalidate();
-			else view.release = setTimeout(release, 1200);
+			if (view.visible) this.refreshPointer();
+			else {
+				view.release = setTimeout(release, 1200);
+				if (this.returning && registration.preview?.occurrence === this.returning.occurrence) {
+					// Allow history scroll restoration to land before declining an
+					// off-screen target (for example after a viewport change).
+					const pending = this.returning;
+					requestAnimationFrame(() => {
+						if (this.returning === pending && !view.visible) this.cancel();
+					});
+				}
+			}
 		});
 		const resize = new ResizeObserver(() => this.invalidate());
 		const view: View = {
@@ -46,21 +87,63 @@ export class ScenePreviews {
 				clearTimeout(view.release);
 			}
 		};
+		if (!this.views.size) this.listen(true);
 		this.views.set(registration, view);
 		observer.observe(canvas);
 		resize.observe(canvas);
 		return () => {
 			view.cleanup();
 			if (this.views.delete(registration)) release();
+			if (!this.views.size) this.listen(false);
 		};
+	}
+
+	captureReturn(scene: SpatialHeroScene, occurrence: string) {
+		const source = scene.activeRegistration;
+		if (
+			!source ||
+			!scene.presented ||
+			scene.entering ||
+			source.frame().reducedMotion ||
+			!source.canvas.isConnected ||
+			!source.read().sceneId
+		)
+			return false;
+		this.cancel();
+		scene.freezePreview();
+		const entrance = new SceneEntrance(source, () => this.cancel());
+		this.returning = { occurrence, source, scene, entrance };
+		return true;
 	}
 
 	render(renderer: WebGPURenderer) {
 		if (this.held || document.hidden) return;
+		const back = this.returning;
+		if (back) {
+			const target = [...this.views.keys()].find((r) => r.preview?.occurrence === back.occurrence);
+			if (!target || !target.canvas.isConnected || !this.views.get(target)?.visible) return;
+			if (compatibleScene(back.source.read(), target.read())) {
+				this.returning = undefined;
+				const view = this.views.get(target)!;
+				view.scene?.dispose();
+				view.scene = back.scene;
+				back.scene.enter(back.entrance, target);
+			} else this.cancel();
+		}
+		// Delay unrelated loads and GPU preparation until the return is visible.
+		for (const view of this.views.values()) {
+			if (!view.scene?.entering) continue;
+			view.scene.render(renderer);
+			if (!view.scene.entering) this.refreshPointer();
+			return true;
+		}
+		const update = this.pointerDirty;
+		this.pointerDirty = false;
 		for (const [registration, view] of this.views) {
 			if (!view.visible || !registration.canvas.isConnected) continue;
 			try {
 				view.scene ??= this.create(registration);
+				if (update) view.scene.approachPreview(this.pointer);
 				view.scene.render(renderer);
 			} catch {
 				view.scene?.dispose();
@@ -77,6 +160,7 @@ export class ScenePreviews {
 				source.preview?.occurrence !== occurrence ||
 				!view.visible ||
 				!view.scene?.presented ||
+				view.scene.entering ||
 				!source.canvas.isConnected ||
 				source.frame().reducedMotion
 			)
@@ -110,10 +194,18 @@ export class ScenePreviews {
 		this.held = undefined;
 		this.views.get(pending.source)?.cleanup();
 		this.views.delete(pending.source);
+		if (!this.views.size) this.listen(false);
 		pending.scene.enter(pending.entrance, target);
 		return pending.scene;
 	}
-	cancel() {
+	cancel(keepReturn = false) {
+		if (!keepReturn && this.returning) {
+			const back = this.returning;
+			this.returning = undefined;
+			back.entrance.close();
+			back.scene.dispose();
+			this.invalidate();
+		}
 		const pending = this.held;
 		this.held = undefined;
 		if (!pending) return;
@@ -128,7 +220,7 @@ export class ScenePreviews {
 	get stats() {
 		return {
 			registered: this.views.size,
-			held: !!this.held,
+			held: !!this.held || !!this.returning,
 			views: Array.from(this.views, ([registration, view]) => ({
 				occurrence: registration.preview?.occurrence,
 				visible: view.visible,
@@ -141,6 +233,7 @@ export class ScenePreviews {
 			view.cleanup();
 			view.scene?.dispose();
 		}
+		this.listen(false);
 		this.views.clear();
 		this.cancel();
 	}

@@ -157,7 +157,12 @@ export class StageExperience {
 	);
 	registerScenePreview(registration: SpatialHeroRegistration) { return this.previews.register(registration); }
 	captureScenePreview(occurrence: string) { return this.previews.capture(occurrence); }
-	cancelScenePreview() { this.previews.cancel(); }
+	captureSceneReturn(occurrence: string) {
+		if (!this.spatialHero || !this.previews.captureReturn(this.spatialHero, occurrence)) return false;
+		this.spatialHero = undefined;
+		return true;
+	}
+	cancelScenePreview(keepReturn = false) { this.previews.cancel(keepReturn); }
 	private suspendedHero?: SpatialHeroScene;
 	setSpatialHero(registration?: SpatialHeroRegistration) {
 		const current = this.spatialHero;
@@ -1457,9 +1462,10 @@ export class StageExperience {
 		// Direct/zoomed entries keep eager warming; ordinary handoffs warm after their final paint.
 		const heroTransfer = this.heroMotion || Boolean(this.spatialCapture && this.spatialHero);
 		this.deferredZoomPreparation = this.catalogPresentation.active && (heroTransfer || this.panelUiFocus === 0);
-		if (!this.deferredZoomPreparation) this.pipeline.warmRenderTargetSets();
+		const prepareZoom = !this.deferredZoomPreparation && (!this.catalog || !!this.viewportTarget);
+		if (prepareZoom) this.pipeline.warmRenderTargetSets();
 		this.renderFrame(true);
-		if (!this.deferredZoomPreparation) await this.pipeline.prepareZoomEffects();
+		if (prepareZoom) await this.pipeline.prepareZoomEffects();
 		if (this.disposed || !this.pageBinding.isCurrent(generation)) return;
 		// A submitted Low/panel frame is not yet GPU-ready. Drain the required binding work
 		// before the navigation bridge starts motion, especially on the first cold DETAIL.
@@ -3734,7 +3740,12 @@ export class StageExperience {
 		}
 		if (this.disposed || (!listOnly && (!renderTargets || !this.pipeline.stageDisplayQuad))) return;
 		if (!force && document.hidden) return;
-		if (listOnly && !document.hidden) this.previews?.render(this.renderer);
+		if (listOnly && !document.hidden && this.spatialHero?.entering) {
+			this.spatialHero.render(this.renderer);
+			if (!this.spatialHero?.entering) this.requestRender();
+			return;
+		}
+		if (listOnly && !document.hidden && this.previews?.render(this.renderer)) return;
 		if (!force && !this.renderInvalidated && !this.animationActive) {
 			// A hero-only pointer or tilt frame does not invalidate panels or catalog outputs.
 			if (listOnly) this.spatialHero?.render(this.renderer);

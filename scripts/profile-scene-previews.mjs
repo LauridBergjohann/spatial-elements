@@ -36,14 +36,14 @@ try {
 				assets
 			};
 		});
-	const start = (navigation = false) =>
+	const start = (navigation) =>
 		page.evaluate((navigation) => {
-			window.sceneClickTime = null;
+			window.sceneNavigationTime = null;
 			if (navigation)
-				document.addEventListener(
-					'click',
+				window.addEventListener(
+					navigation,
 					() => {
-						window.sceneClickTime = performance.now();
+						window.sceneNavigationTime = performance.now();
 					},
 					{ once: true, capture: true }
 				);
@@ -66,9 +66,9 @@ try {
 				.map((f, i) => f[0] - data[i][0])
 				.sort((a, b) => a - b);
 			const timing = {};
-			if (flight.length && window.sceneClickTime != null) {
+			if (flight.length && window.sceneNavigationTime != null) {
 				const { dataReady, captured } = window.__stageVisualTest.getNavigationTimings();
-				timing.route = Math.round(dataReady - window.sceneClickTime);
+				timing.route = Math.round(dataReady - window.sceneNavigationTime);
 				timing.capture = Math.round(captured - dataReady);
 				timing.commitToFrame = Math.round(data[0][0] - captured);
 			}
@@ -76,7 +76,7 @@ try {
 				...timing,
 				frames: data.length,
 				flight: !!flight.length,
-				start: Math.round(data[0][0] - (window.sceneClickTime ?? all[0][0])),
+				start: Math.round(data[0][0] - (window.sceneNavigationTime ?? all[0][0])),
 				duration: Math.round(data.at(-1)[0] - data[0][0]),
 				median: Math.round(gaps[Math.floor(gaps.length / 2)]),
 				p95: Math.round(gaps[Math.floor(gaps.length * 0.95)]),
@@ -123,17 +123,18 @@ try {
 	for (let round = 1; round <= 3; round++) {
 		await page.mouse.move(rect.x + rect.width * 0.65, rect.y + rect.height * 0.37);
 		await page.waitForTimeout(500);
-		await start(true);
+		await start('click');
 		await page.mouse.down();
 		await page.mouse.up();
 		await page.locator('[data-spatial-hero][data-ready=true]').waitFor();
 		const capture = await stop();
 		await page.waitForTimeout(1300);
 		console.log(JSON.stringify({ round, capture, hero: await snapshot() }));
+		await start('popstate');
 		await page.goBack();
 		await page.mouse.move(8, 270);
 		await ready();
-		console.log(JSON.stringify({ round, back: await snapshot() }));
+		console.log(JSON.stringify({ round, returning: await stop(), back: await snapshot() }));
 	}
 } finally {
 	await browser.close();

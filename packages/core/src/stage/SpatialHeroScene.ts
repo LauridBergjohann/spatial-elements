@@ -1,3 +1,4 @@
+import { cardProximity } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
@@ -52,6 +53,7 @@ interface HeroModel {
 	handoff: THREE.Group;
 	index: number;
 	instance: SpatialElementAssetInstance;
+	previewRelease?: () => void;
 	bounds: THREE.Box3;
 	projected: THREE.Box3;
 	contact?: THREE.Group;
@@ -73,7 +75,7 @@ export class SpatialHeroScene {
 	>;
 	private readonly inputReleases: (() => void)[] = [];
 	private instances: SpatialElementAssetInstance[] = [];
-	private releases: (() => void)[] = [];
+	private releases = new Set<() => void>();
 	private owned: { dispose(): void }[] = [];
 	private models: HeroModel[] = [];
 	private outlines = [new CatalogModelOutline()];
@@ -112,7 +114,16 @@ export class SpatialHeroScene {
 		return this.ready && this.renderPasses > 0 && !this.dead;
 	}
 
+	get entering() {
+		return !!this.entrance;
+	}
+	get activeRegistration() {
+		return this.binding;
+	}
+
 	freezePreview() {
+		this.cancelHighlight();
+		this.leave();
 		this.frozen = true;
 		this.aim.copy(this.motion);
 		for (const stop of this.inputReleases.splice(0)) stop();
@@ -121,7 +132,7 @@ export class SpatialHeroScene {
 	resumePreview() {
 		this.frozen = false;
 		this.aim.set(0, 0);
-		this.bindPreview(this.registration);
+		this.bindPreview();
 	}
 
 	enter(flight: SceneEntrance, destination: SpatialHeroRegistration) {
@@ -130,64 +141,33 @@ export class SpatialHeroScene {
 		this.invalidate();
 	}
 
-	private bindPreview(registration: SpatialHeroRegistration) {
-		const area = registration.preview!.hitArea;
-		const pointer = new THREE.Vector2();
-		const sensor = new THREE.Vector2();
-		let timer: ReturnType<typeof setTimeout> | undefined;
-		let inside = false;
-		const aim = () => {
-			if (this.frozen || registration.frame().reducedMotion) return;
-			this.aim.copy(sensor).add(pointer).clampScalar(-1.6, 1.6);
-			if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
-		};
-		const leave = () => {
-			clearTimeout(timer);
-			timer = undefined;
-			inside = false;
-			pointer.set(0, 0);
-			aim();
-		};
-		const move = (event: PointerEvent) => {
-			if (event.pointerType !== 'mouse' || event.buttons || registration.frame().reducedMotion)
-				return leave();
-			const rect = registration.canvas.getBoundingClientRect();
-			const x = ((event.clientX - rect.left) * 2) / rect.width - 1;
-			const y = 1 - ((event.clientY - rect.top) * 2) / rect.height;
-			if (
-				Math.abs(x) > 1 ||
-				Math.abs(y) > 1 ||
-				(event.target as Element).closest(
-					'.copy-link, .ps-actions, [data-ps-card-part="copy"]:not(:has(.primary-link))'
-				)
-			)
-				return leave();
-			pointer.set(x, y).multiplyScalar(1.4);
-			if (inside) aim();
-			else if (!timer)
-				timer = setTimeout(() => {
-					inside = true;
-					aim();
-				}, 140);
-		};
-		area.addEventListener('pointermove', move);
-		area.addEventListener('pointerleave', leave);
-		area.addEventListener('pointercancel', leave);
-		this.inputReleases.push(() => {
-			clearTimeout(timer);
-			area.removeEventListener('pointermove', move);
-			area.removeEventListener('pointerleave', leave);
-			area.removeEventListener('pointercancel', leave);
-		});
-		if (this.sensor) {
-			const update = () => {
-				sensor.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch()));
-				aim();
-			};
-			this.inputReleases.push(subscribeListDeviceYaw(update));
-			update();
-		}
+	private readonly previewPointer = new THREE.Vector2();
+	private aimPreview() {
+		if (this.frozen || !this.binding?.preview) return;
+		const [x, y] = this.sensor
+			? heroSensorTarget(getListDeviceYaw(), getListDevicePitch())
+			: [0, 0];
+		this.aim.set(x, y).add(this.previewPointer).clampScalar(-2.6, 2.6);
+		if (this.registration.frame().reducedMotion) this.aim.set(0, 0);
+		if (this.aim.distanceToSquared(this.motion) > 0.0001) this.invalidate();
 	}
+
+	approachPreview(point?: { x: number; y: number }) {
+		const area = this.binding?.preview?.hitArea;
+		if (this.frozen || !area) return;
+		const { x, y } = point
+			? cardProximity(point.x, point.y, area.getBoundingClientRect(), area.matches('.ps-card'))
+			: { x: 0, y: 0 };
+		this.previewPointer.set(x * 2.25, -y * 2.25);
+		this.aimPreview();
+	}
+
+	private bindPreview() {
+		this.previewPointer.set(0, 0);
+		if (this.sensor) this.inputReleases.push(subscribeListDeviceYaw(() => this.aimPreview()));
+		this.aimPreview();
+	}
+
 	private pointer?: { x: number; y: number; scroll: number; id: number };
 	private moved = false;
 	private renderPasses = 0;
@@ -277,7 +257,7 @@ export class SpatialHeroScene {
 			});
 		}
 		this.target = new THREE.CanvasTarget(registration.canvas);
-		if (registration.preview) return this.bindPreview(registration);
+		if (registration.preview) return this.bindPreview();
 		const canvas = registration.canvas;
 		const activate = (event: Event) => {
 			const link = (event.target as Element).closest<HTMLElement>('[data-hero-link]');
@@ -301,9 +281,7 @@ export class SpatialHeroScene {
 						this.registration.frame().reducedMotion
 					)
 						return;
-					this.aim
-						.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch()))
-						.clampScalar(-1, 1);
+					this.aim.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch()));
 					if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
 				})
 			);
@@ -337,6 +315,71 @@ export class SpatialHeroScene {
 		return true;
 	}
 
+	private prepareModel(instance: SpatialElementAssetInstance, index: number) {
+		const { element } = this.configuration.elements[index];
+		const settings = element.model;
+		const geometry = resolveSpatialElementGeometry(element.geometry!);
+		applyModelMaterialOverrides(instance.scene, settings?.materialOverrides);
+		instance.scene.applyMatrix4(new THREE.Matrix4().fromArray(geometry.assetToFrame));
+		const overrides = new Set<THREE.Material>();
+		instance.scene.traverse((object) => {
+			if (isMesh(object)) {
+				if (settings?.excludeMeshes?.includes(object.name)) object.visible = false;
+				if (settings?.materialOverrides?.[object.name])
+					getMeshMaterials(object).forEach((material) => overrides.add(material));
+				object.castShadow = true;
+				object.receiveShadow = true;
+			}
+		});
+		if (overrides.size) {
+			const dispose = instance.dispose.bind(instance);
+			instance.dispose = () => {
+				overrides.forEach((m) => m.dispose());
+				dispose();
+			};
+		}
+	}
+
+	// Keep navigation independent of downloads and parsing. Swap only the
+	// meshes below the shared pose, never an instance borrowed by a flight.
+	private async refine(model: HeroModel) {
+		if (!model.previewRelease) return;
+		const { element } = this.configuration.elements[model.index];
+		const lease = this.assets.acquire(resolveSpatialElementGeometry(element.geometry!).high);
+		this.releases.add(lease.release);
+		let replacement: SpatialElementAssetInstance | undefined;
+		try {
+			replacement = await lease.createInstance();
+			const previous = model.instance;
+			const slot = this.instances.indexOf(previous);
+			if (
+				slot < 0 ||
+				this.cancelled ||
+				this.frozen ||
+				this.binding?.preview ||
+				!previous.scene.parent
+			)
+				return;
+			this.prepareModel(replacement, model.index);
+			previous.scene.parent.add(replacement.scene);
+			previous.scene.removeFromParent();
+			this.instances[slot] = model.instance = replacement;
+			replacement = undefined;
+			previous.dispose();
+			this.releases.delete(model.previewRelease);
+			model.previewRelease();
+			model.previewRelease = undefined;
+			for (const light of this.lights) light.shadow.needsUpdate = true;
+			this.dirty = true;
+			this.invalidate();
+		} catch {
+			// A failed detail download must leave the working preview intact.
+		} finally {
+			replacement?.dispose();
+			if (model.previewRelease && this.releases.delete(lease.release)) lease.release();
+		}
+	}
+
 	private async load() {
 		const config = this.registration.read(),
 			env = config.environment;
@@ -345,8 +388,9 @@ export class SpatialHeroScene {
 		for (const [index, placement] of config.elements.entries()) {
 			if (!placement.element.geometry) continue;
 			const geometry = resolveSpatialElementGeometry(placement.element.geometry);
-			const lease = this.assets.acquire(geometry.high);
-			this.releases.push(lease.release);
+			const preview = !!this.registration.preview && geometry.low.url !== geometry.high.url;
+			const lease = this.assets.acquire(preview ? geometry.low : geometry.high);
+			this.releases.add(lease.release);
 			jobs.push(
 				lease.createInstance().then((instance) => {
 					if (this.cancelled) {
@@ -354,10 +398,8 @@ export class SpatialHeroScene {
 						return;
 					}
 					const settings = placement.element.model;
-					applyModelMaterialOverrides(instance.scene, settings?.materialOverrides);
-					const overrides = new Set<THREE.Material>();
+					this.prepareModel(instance, index);
 					this.instances.push(instance);
-					instance.scene.applyMatrix4(new THREE.Matrix4().fromArray(geometry.assetToFrame));
 					const root = new THREE.Group();
 					// The hero places the raw asset. Detail LODs have an additional authored
 					// rotation BELOW the animated root (prepareSpatialElementFrame).
@@ -373,28 +415,13 @@ export class SpatialHeroScene {
 						handoff.add(pose);
 						root.add(handoff);
 					} else root.add(instance.scene);
-					root.traverse((object) => {
-						if (isMesh(object)) {
-							if (settings?.excludeMeshes?.includes(object.name)) object.visible = false;
-							if (settings?.materialOverrides?.[object.name])
-								getMeshMaterials(object).forEach((material) => overrides.add(material));
-							object.castShadow = true;
-							object.receiveShadow = true;
-						}
-					});
-					if (overrides.size) {
-						const dispose = instance.dispose.bind(instance);
-						instance.dispose = () => {
-							overrides.forEach((m) => m.dispose());
-							dispose();
-						};
-					}
 					const bounds = new THREE.Box3().setFromObject(root);
 					const model: HeroModel = {
 						root,
 						handoff,
 						index,
 						instance,
+						previewRelease: preview ? lease.release : undefined,
 						bounds,
 						projected: new THREE.Box3(),
 						anchor:
@@ -611,6 +638,7 @@ export class SpatialHeroScene {
 			flight.close();
 			this.frozen = false;
 			this.bind(destination);
+			if (!destination.preview) for (const model of this.models) void this.refine(model);
 			this.size = '';
 			this.dirty = true;
 			for (const model of this.models)
@@ -784,13 +812,14 @@ export class SpatialHeroScene {
 				// Quantize only backing storage. The lens always follows the true CSS aspect.
 				const preview = !!this.registration.preview && !frame.flight;
 				const ratio = Math.min(1, Math.sqrt((preview ? 245760 : 2073600) / (width * height)));
-				const step = frame.flight ? 160 : preview ? 16 : 1;
+				const step = preview ? 16 : 1;
 				const pixels = (v: number) => Math.max(step, Math.round((v * ratio) / step) * step);
-				const w = this.registration.preview ? pixels(width) : width;
-				const h = this.registration.preview ? pixels(height) : height;
+				const buffer = this.entrance?.flight.buffer;
+				const w = buffer?.width ?? (preview ? pixels(width) : width);
+				const h = buffer?.height ?? (preview ? pixels(height) : height);
 				const size = w + '/' + h;
 				if (size !== this.size) {
-					renderer.setPixelRatio(this.registration.preview ? 1 : ratio);
+					renderer.setPixelRatio(preview || buffer ? 1 : ratio);
 					renderer.setSize(w, h, false);
 					this.size = size;
 				}
@@ -804,7 +833,13 @@ export class SpatialHeroScene {
 				this.world?.value.focus?.render(renderer, this.camera);
 				renderer.render(this.scene, this.camera);
 				this.highlighted = 0;
-				if (!this.registration.preview && this.theme && !this.held && frame.progress < 0.4) {
+				if (
+					!frame.flight &&
+					!this.registration.preview &&
+					this.theme &&
+					!this.held &&
+					frame.progress < 0.4
+				) {
 					const clip = { left: 0, top: 0, width, height };
 					for (const model of this.models) {
 						const selected = model.index === this.hovered || model.index === this.focused;
@@ -873,7 +908,7 @@ export class SpatialHeroScene {
 			renderer.shadowMap.type = shadowType;
 			renderer.setOutputRenderTarget(output);
 		}
-		this.registration.onReady(true);
+		if (!flightFrame) this.registration.onReady(true);
 	}
 	private point(event: MouseEvent) {
 		const { width, height } = this.registration.frame();
@@ -998,7 +1033,8 @@ export class SpatialHeroScene {
 		this.world?.release();
 		this.world = undefined;
 		this.instances.splice(0).forEach((instance) => instance.dispose());
-		this.releases.splice(0).forEach((release) => release());
+		for (const release of this.releases) release();
+		this.releases.clear();
 		this.owned.splice(0).forEach((value) => value.dispose());
 	}
 }

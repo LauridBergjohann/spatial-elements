@@ -40,17 +40,23 @@ export function sceneFrame(from: Box, to: Box, shift: number, progress: number) 
 export class SceneEntrance {
 	private readonly box: DOMRect;
 	private readonly shift: number;
-	private readonly radius: number;
+	private radius: number;
 	private readonly canvas: HTMLCanvasElement;
 	private readonly origin: HTMLElement;
 	private elapsed = 0;
+	private readonly returning: boolean;
+	private readonly scroll: number;
+	buffer?: { width: number; height: number };
 	private previous?: number;
 	private readonly clip: number[];
+	private endClip?: number[];
 	private destination?: SpatialHeroRegistration;
 	private timeout?: ReturnType<typeof setTimeout>;
 	private animation?: Animation;
 	private closed = false;
 	constructor(source: SpatialHeroRegistration, expire: () => void) {
+		this.returning = !source.preview;
+		this.scroll = source.frame().progress ?? 0;
 		this.canvas = source.canvas;
 		this.origin = source.canvas.parentElement!;
 		this.box = this.canvas.getBoundingClientRect();
@@ -72,8 +78,16 @@ export class SceneEntrance {
 			this.clip[3] = Math.max(this.clip[3], inset.left - rect.left);
 		}
 		this.canvas.dataset.sceneEntrance = source.read().sceneId;
+		if (this.returning) {
+			this.canvas.dataset.sceneReturn = '';
+			const hero = this.origin.closest('[data-spatial-hero]')?.getBoundingClientRect();
+			if (hero) {
+				this.clip[0] = Math.max(this.clip[0], hero.top - rect.top);
+				this.clip[2] = Math.max(this.clip[2], rect.bottom - hero.bottom);
+			}
+		}
 		this.canvas.style.cssText =
-			'position:fixed;pointer-events:none;z-index:2147483645;display:block;max-width:none;transform:none;opacity:1';
+			'position:fixed;pointer-events:none;z-index:2147483645;display:block;object-fit:fill;max-width:none;transform:none;opacity:1;visibility:visible';
 		this.position(this.box, 0);
 		document.body.appendChild(this.canvas);
 		this.timeout = setTimeout(expire, 1200);
@@ -86,15 +100,46 @@ export class SceneEntrance {
 			height: box.height + 'px',
 			clipPath:
 				'inset(' +
-				this.clip.map((n) => n * (1 - progress) + 'px').join(' ') +
+				this.clip
+					.map((n, i) => n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress + 'px')
+					.join(' ') +
 				' round ' +
-				this.radius * (1 - progress) +
+				this.radius * (this.returning ? progress : 1 - progress) +
 				'px)'
 		});
 	}
 	begin(target: SpatialHeroRegistration) {
 		clearTimeout(this.timeout);
 		this.destination = target;
+		// One backing allocation for the whole flight. CSS and the lens follow
+		// the same continuously changing aspect, independent of pixel storage.
+		const large = this.returning ? this.box : target.canvas.getBoundingClientRect();
+		const density = Math.min(1, Math.sqrt(1555200 / Math.max(1, large.width * large.height)));
+		this.buffer = {
+			width: Math.max(1, Math.round(large.width * density)),
+			height: Math.max(1, Math.round(large.height * density))
+		};
+		if (this.returning) {
+			const container = target.canvas.closest<HTMLElement>(
+				'.media-viewport,.spatial-element-target'
+			);
+			this.radius = container
+				? parseFloat(getComputedStyle(container).borderTopLeftRadius) || 0
+				: 0;
+			const ring = container?.closest('.ring');
+			if (ring && getComputedStyle(ring).overflowX === 'auto') {
+				const slot = target.canvas.getBoundingClientRect(),
+					viewport = ring.getBoundingClientRect();
+				this.endClip = [
+					0,
+					Math.max(0, slot.right - viewport.right),
+					0,
+					Math.max(0, viewport.left - slot.left)
+				];
+			}
+			target.canvas.parentElement?.setAttribute('data-receiving', '');
+			return;
+		}
 		const hero = target.canvas.closest<HTMLElement>('[data-spatial-hero]');
 		if (hero) {
 			hero.dataset.sceneEntering = '';
@@ -109,12 +154,15 @@ export class SceneEntrance {
 		// A slow shader compilation must not skip half the camera path.
 		this.elapsed += Math.min(40, now - (this.previous ?? now));
 		this.previous = now;
-		const p = Math.min(1, this.elapsed / 440);
+		const p = Math.min(1, this.elapsed / (this.returning ? 390 : 410));
 		const frame = target.frame();
 		if (p >= 1 || frame.progress > 0 || frame.reducedMotion || !target.canvas.isConnected) return;
 		const rect = target.canvas.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
-		const next = sceneFrame(this.box, rect, this.shift, p);
+		const next = this.returning
+			? sceneFrame(rect, this.box, frame.shift ?? 0, 1 - p)
+			: sceneFrame(this.box, rect, this.shift, p);
+		if (this.returning) next.progress = this.scroll * (1 - next.previewWeight);
 		this.position(next, p);
 		return next;
 	}
@@ -128,6 +176,10 @@ export class SceneEntrance {
 		if (hero?.isConnected && !this.destination?.frame().reducedMotion)
 			for (const text of hero.querySelectorAll('.copy,.shade,.scan'))
 				text.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+		if (this.returning) {
+			delete this.canvas.dataset.sceneReturn;
+			this.destination?.canvas.parentElement?.removeAttribute('data-receiving');
+		}
 		delete this.canvas.dataset.sceneEntrance;
 		this.canvas.style.cssText = '';
 		if (!this.destination && this.origin.isConnected) this.origin.append(this.canvas);

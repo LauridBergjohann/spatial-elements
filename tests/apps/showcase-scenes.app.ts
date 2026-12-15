@@ -25,6 +25,16 @@ async function track(page: Page) {
 				for (const node of record.addedNodes) {
 					if (node instanceof HTMLCanvasElement && node.dataset.sceneEntrance) {
 						document.documentElement.dataset.lastEntrance = node.dataset.sceneEntrance;
+						if (node.hasAttribute('data-scene-return')) {
+							const start = node.getBoundingClientRect().width;
+							const measure = () => {
+								if (!node.isConnected) return;
+								if (node.getBoundingClientRect().width < start * 0.94)
+									document.documentElement.dataset.lastReturn = node.dataset.sceneEntrance;
+								else requestAnimationFrame(measure);
+							};
+							requestAnimationFrame(measure);
+						}
 					}
 				}
 		});
@@ -71,14 +81,24 @@ if (process.env.SPATIAL_GPU) {
 				page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().scenePreviews!.views);
 			const before = await card.boundingBox();
 			const media = await page.locator(preview('consumer')).boundingBox();
+			await page.mouse.move(before!.x + before!.width / 2, before!.y - 28);
+			await expect.poll(async () => (await views())[0].motion?.[1] ?? 0).toBeGreaterThan(0.1);
+			await page.mouse.move(before!.x + before!.width / 2, before!.y + before!.height - 20);
+			await expect.poll(async () => (await views())[0].motion?.[1] ?? 0).toBeLessThan(-0.2);
 			await page.mouse.move(media!.x + media!.width * 0.83, media!.y + media!.height * 0.23);
 			await expect.poll(async () => (await views())[0].motion?.[0] ?? 0).toBeGreaterThan(0.1);
 			expect(await card.boundingBox()).toEqual(before);
-			await expect.poll(async () => (await views())[0].motion?.[0] ?? 0).toBeGreaterThan(0.915);
+			await expect.poll(async () => (await views())[0].motion?.[0] ?? 0).toBeGreaterThan(1.46);
 			await page.waitForTimeout(200);
 			const settled = (await views())[0].renderPasses;
 			await page.waitForTimeout(300);
 			expect((await views())[0].renderPasses).toBe(settled);
+			expect(
+				await page.evaluate(() =>
+					performance.getEntriesByType('resource').some((r) => r.name.includes('m750-high.glb'))
+				)
+			).toBe(false);
+			const detail = page.waitForRequest(/m750-high\.glb/);
 			await track(page);
 			const link = card.locator('.primary-link');
 			await link.focus();
@@ -86,13 +106,28 @@ if (process.env.SPATIAL_GPU) {
 			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
 			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+			await detail;
 			expect((await views()).length).toBe(0);
 			await page.goBack();
 			await expect(link).toBeFocused();
+			await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
 			await expect(page.locator(preview('consumer'))).toBeVisible();
+			await page.locator('html').evaluate((node) => node.removeAttribute('data-last-entrance'));
 			await page.goForward();
+			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
 			await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 		});
+	test('a breadcrumb returns to the same scene even when it omits the test query', async ({
+		page
+	}) => {
+		await open(page);
+		await track(page);
+		await page.locator('#areas .primary-link').first().click();
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await page.locator('.breadcrumbs a[href="/showcase/"]').first().click();
+		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
+		await expect(page.locator(preview('consumer'))).toBeVisible();
+	});
 	test('reduced motion navigates without a flight', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await open(page);
@@ -114,6 +149,7 @@ if (process.env.SPATIAL_GPU) {
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 		await page.goBack();
 		await expect(seat).toBeFocused();
+		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
 		await expect(seat).toBeInViewport();
 	});
 	for (const area of ['consumer', 'workbench', 'industrial', 'exclusive', 'playground']) {
@@ -144,6 +180,7 @@ if (process.env.SPATIAL_GPU) {
 			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 			await page.goBack();
 			await expect(card).toBeFocused();
+			await expect(page.locator('html')).toHaveAttribute('data-last-return', area);
 			await expect(media).toBeInViewport();
 			expect(errors).toEqual([]);
 		});
@@ -210,11 +247,18 @@ if (process.env.SPATIAL_GPU) {
 					?.catalog?.actors.find((a) => a.spatialElementId === 'logitech-m750' && a.visible);
 				return {
 					tilt: actor?.deviceYaw,
+					pitch: actor?.rotationX,
 					scene: api.getVisibilityStats().scenePreviews?.views[0].motion?.[0]
 				};
 			});
 		const title = object.locator('.title-label');
 		const before = [await object.boundingBox(), await title.boundingBox()];
+		const rect = before[0]!;
+		await page.mouse.move(rect.x + rect.width * 0.6, rect.y - 28);
+		await expect.poll(async () => (await read()).pitch ?? 0).toBeLessThan(-0.2);
+		await title.hover();
+		await expect.poll(async () => (await read()).pitch ?? 0).toBeGreaterThan(0.2);
+		await page.mouse.move(0, 0);
 		await page.evaluate(async () => {
 			for (let i = 0; i < 35; i++) {
 				dispatchEvent(

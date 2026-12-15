@@ -579,6 +579,7 @@
 	}
 
 	let sceneLink: HTMLAnchorElement | undefined;
+	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
 		experience?.cancelScenePreview();
 		sceneLink = undefined;
@@ -653,8 +654,24 @@
 			summaryTransfer?.cancel();
 			const source = sceneLink;
 			sceneLink = undefined;
-			if (source && source.href === navigation.to?.url.href && navigation.type === 'link' &&
-				experience?.captureScenePreview(source.dataset.sceneSource!)) {
+			const from = navigation.from?.url;
+			const to = navigation.to?.url;
+			// The history entry retains the full URL. A breadcrumb may omit a
+			// listing's search or fragment, so still require the same path and
+			// let the concrete occurrence and physical scene guard the handoff.
+			const history = navigation.type === 'popstate';
+			const back = sceneOrigin && from && to &&
+				new URL(sceneOrigin.hero).pathname === from.pathname &&
+				((history && sceneOrigin.listing === to.href) ||
+				 (navigation.type === 'link' && new URL(sceneOrigin.listing).pathname === to.pathname))
+				? sceneOrigin : undefined;
+			const occurrence = source?.dataset.sceneSource;
+			const forward = occurrence && from && to && source?.href === to.href && navigation.type === 'link'
+				? { listing: from.href, hero: to.href, occurrence }
+				: history && sceneOrigin?.listing === from?.href && sceneOrigin?.hero === to?.href ? sceneOrigin : undefined;
+			if (experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
+				(back && experience.captureSceneReturn(back.occurrence)))) {
+				if (forward) sceneOrigin = forward;
 				reuseCatalogPage = false;
 				transition?.cancel();
 				experience.releasePage();
@@ -714,7 +731,7 @@
 		await tick();
 		if (destroyed || generation !== navigationGeneration) return;
 		recordNavigationPage(new URL(location.href));
-		if (!heroRegistration) experience?.cancelScenePreview();
+		if (!heroRegistration) experience?.cancelScenePreview(true);
 		// Preserve the real Svelte instance before page binding measures the new
 		// summary. This also applies when GPU motion is disabled or declined.
 		const transferredSlot = summaryTransfer?.adopt(); summaryTransfer = undefined;

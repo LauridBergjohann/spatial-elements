@@ -74,6 +74,7 @@
 		object-fit: cover;
 	}
 	.scene-media:not([data-live]) :global(canvas),
+	.scene-media:global([data-receiving]) img,
 	.scene-media:global([data-live]) img {
 		visibility: hidden;
 	}

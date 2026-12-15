@@ -82,6 +82,7 @@ function preview(keepMounted = false) {
 		dispose: vi.fn(),
 		presented: true,
 		freezePreview: vi.fn(),
+		approachPreview: vi.fn(),
 		resumePreview: vi.fn(),
 		enter: vi.fn()
 	};

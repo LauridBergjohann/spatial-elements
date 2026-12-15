@@ -240,9 +240,11 @@ const list = [tool, bench, { source: bench, itemKey: 'second', href: '/tour/' }]
 		<p>
 			When a ready preview links to a matching hero in the same shell, its live camera and all
 			placements travel together. Scene ID, model sources, camera and environment must agree. The
-			stage uses smaller buffers in the list and keeps the same model detail during entry. Direct
-			visits, history, reduced motion and mismatched destinations use normal navigation. Posters and
-			native links stay available while loading and when WebGPU is unavailable.
+			stage uses smaller buffers and the low geometry in the list. It loads the detailed models
+			after the flight. Returning to the original listing moves the scene back into its visible card
+			or carousel seat. Direct visits, reduced motion and mismatched destinations use normal
+			navigation. Posters and native links stay available while loading and when WebGPU is
+			unavailable.
 		</p>
 		<p>
 			Share the same environment and placement data with the detail page. Keep

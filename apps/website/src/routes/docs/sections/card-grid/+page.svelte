@@ -120,9 +120,11 @@
 				<code>textTone="dark"</code> for dark text over a light gradient.
 			</p>
 			<p>
-				The frame and labels stay still. Hovering over the media briefly turns the model or moves
-				the scene camera. The shell's device orientation option also applies to visible previews.
-				Reduced motion suppresses parallax. See <a href="/docs/sections/hero/#reusable-scenes">
+				The frame and labels stay still. As the pointer approaches the card, the model turns or the
+				scene camera moves. Motion continues over the caption. The shell's device orientation option
+				also applies to visible previews. Reduced motion suppresses parallax. See <a
+					href="/docs/sections/hero/#reusable-scenes"
+				>
 					how to share a scene
 				</a>.
 			</p>
