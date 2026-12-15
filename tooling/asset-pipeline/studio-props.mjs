@@ -14,7 +14,6 @@ import {
 	PlaneGeometry,
 	Vector2,
 	Color,
-	SphereGeometry,
 	Float32BufferAttribute
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -268,11 +267,10 @@ async function wallpaper() {
 	return sharp(Buffer.from(svg)).png({ palette: true }).toBuffer();
 }
 async function desktop(io, path) {
-	const { finish, texture, place, box, cyl, save } = studio();
+	const { finish, texture, place, box, save } = studio();
 	const frame = finish('Graphite', '#27292b', 0.62, 0.34),
 		brushed = finish('Brushed alloy', '#646769', 0.82, 0.33);
 	const rim = finish('Satin bezel', '#111315', 0.21, 0.38);
-	const brass = finish('Brass', '#dfac6a', 0.82, 0.27);
 	const glow = finish('Warm diffuser', '#fff2c9', 0, 0.6).setEmissiveFactor([1, 0.72, 0.35]);
 	const screen = finish('Dusk', '#0a0a0a', 0.08, 0.44)
 		.setEmissiveTexture(texture(await wallpaper()))
@@ -304,23 +302,7 @@ async function desktop(io, path) {
 	for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
 	place(screen, panel, center, top - 0.173, back + 0.0015);
 	box(glow, [0.009, 0.001, 0.001], [center + 0.38, top - 0.345, back + 0.044]);
-	// Rubber-lined saddle for the Brio, hooked over the front edge.
-	box(rim, [0.046, 0.009, 0.04], [center, top + 0.004, back - 0.013], 0.002);
-	box(rim, [0.046, 0.008, 0.005], [center, top - 0.003, back + 0.003], 0.001);
-	box(frame, [0.046, 0.042, 0.006], [center, top - 0.013, back - 0.031], 0.002);
-	cyl(frame, 0.014, 0.003, top + 0.008, center, back - 0.004);
-	// A low reading lamp with a spun metal shade and warm inner diffuser.
-	const x = 0.623,
-		z = -0.174;
-	cyl(frame, 0.086, 0.012, 0.006, x, z);
-	cyl(brass, 0.078, 0.003, 0.013, x, z);
-	cyl(brass, 0.009, 0.277, 0.15, x, z);
-	cyl(frame, 0.016, 0.045, 0.276, x, z);
-	const shade = finish('Lacquered shade', '#254139', 0.35, 0.32);
-	place(shade, new SphereGeometry(0.119, 48, 20, 0, tau, 0, Math.PI * 0.49), x, 0.256, z);
-	cyl(brass, 0.12, 0.005, 0.258, x, z);
-	cyl(glow, 0.116, 0.004, 0.254, x, z);
-	cyl(brass, 0.013, 0.012, 0.375, x, z);
+	// The Brio asset includes its own clip and cable.
 	await save(io, path, true);
 }
 
@@ -335,9 +317,18 @@ async function legs(io, path) {
 	box(frame, [1.34, 0.046, 0.036], [0, -0.076, -0.315], 0.003);
 	await save(io, path, true);
 }
+async function oakFrame(io, path) {
+	const { finish, box, save } = studio();
+	const oak = finish('Oiled oak', '#ae8562', 0, 0.66);
+	for (const x of [-1.07, 1.07])
+		for (const z of [-0.395, 0.395]) box(oak, [0.091, 0.724, 0.09], [x, -0.398, z], 0.005);
+	for (const z of [-0.395, 0.395]) box(oak, [2.08, 0.08, 0.04], [0, -0.076, z], 0.002);
+	await save(io, path, true);
+}
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
 	const io = await createIO();
 	const root = new URL('../../apps/website/static/assets/showcase/hero/', import.meta.url);
 	await desktop(io, fileURLToPath(new URL('home-office.glb', root)));
+	await oakFrame(io, fileURLToPath(new URL('oak-frame.glb', root)));
 	await legs(io, fileURLToPath(new URL('desk-frame.glb', root)));
 }

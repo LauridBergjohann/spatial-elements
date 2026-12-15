@@ -58,10 +58,10 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 	workbench: {
 		...metadata('workbench'),
 		environment: environments.workbench,
-		camera: { position: [0, 0.61, 0.465], target: [0, 0.065, -0.122], fov: 38, minAspect: 1.73 },
+		camera: { position: [0.01, 0.403, 0.67], target: [0, 0.117, -0.1], fov: 39.5, minAspect: 1.73 },
 		portraitCamera: {
-			position: [0, 1.12, 0.26],
-			target: [0, 0.03, -0.14],
+			position: [0, 0.68, 0.65],
+			target: [0, 0.099, -0.094],
 			fov: 48,
 			minAspect: 0.69
 		},

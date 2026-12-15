@@ -5,9 +5,11 @@ The four segment pages share a single route and use the same section as the [Pla
 ## Composition
 
 - Industrial, Workbench, Consumer and Exclusive use two thirds of the small viewport height, capped at 720 CSS pixels. Only Playground uses the full small viewport height. All four include the overlaid navigation. The placeholder stays in flow and subsequent sections use the 66 px header offset for anchor navigation.
-- Industrial uses one metre per unit. Machine Shop 03 and Empty Warehouse 01 were compared with the same 405 mm impact protector. The open floor of Empty Warehouse 01 leaves more room for the constructions and avoids painted guide lines crossing their feet. The 1.5 m lens height is an estimate based on perspective. The projection radius is 25 m, Y rotation is −2.36 radians and ground Y is zero. The desktop camera looks from (0, 1.5, 0) to (0, 0.82, −4) at 39 degrees. Pointer travel is scaled to 0.35 on desktop and 0.30 in portrait. The contact patches, directional shadows and all eight feet share the same plane. For wider travel a single panorama cannot reconstruct the depth of columns or machinery.
-- Workbench pairs Small Workshop with a 45 mm chamfered plywood top and a layered edge. The open Tool Rebel Household Set 1 and both individual tools link to existing products.
-- Consumer uses the Poly Haven Studio panorama for both the light and the room, with the capture point 59 cm above the oak desk. The Brio 500 clips onto a curved ultrawide monitor. The Z407 speakers share one selection.
+- Industrial uses one metre per unit. The photographed HDR lights the products. The visible hall uses a modelled shell and a separate concrete floor with contact shadows. Its walls and ceiling remain visible when the camera moves below a product.
+- Workbench shows the tools on a 45 mm chamfered plywood worktop in a garage with fitted cabinets, a tool trolley and a roller door.
+- Consumer uses the Poly Haven Studio panorama for lighting. The Brio 500's integrated clip rests directly on a curved ultrawide monitor in a modelled home office.
+- Playground places the oak table in a living room with soft furnishings, a reading light and tall windows. The table frame and workbench cabinet belong to the support so they disappear with their tabletops.
+- Run `node tooling/asset-pipeline/build-interiors.mjs` to bake these three rooms. Each uses one indexed mesh with precomputed occlusion and window lighting. Objects with `layer: 'room'` render separately from the table and products in the filtered room pass. Scene cards, heroes and detail pages share the room geometry. Each camera renders its own perspective.
 - Exclusive pairs the Chronograph and the original Nocturne Reserve decanter on a walnut tray. The detail views retain the forest backdrop and studio lighting without the tray.
 
 ## Rebuilding the industrial examples
@@ -28,7 +30,7 @@ Run `node scripts/profile-hero-highlight.mjs` against the same preview to check 
 
 Run `node scripts/profile-showcase-scenes.mjs` with a production preview at `http://127.0.0.1:4175` or set `HERO_URL`. Chrome needs WebGPU. To regenerate the two local fallback posters per scene from a running preview, run `node tooling/asset-pipeline/render-showcase-heroes.mjs`, optionally followed by segment names. The profiling script writes per-route JSON and PNG files to `.artifacts/showcase-heroes/`. The portrait captures use a 390 × 844 browser viewport. A physical phone and its orientation sensor were not tested.
 
-Run `node tooling/asset-pipeline/studio-props.mjs` to rebuild the desk accessories. Use `node tooling/asset-pipeline/optimize-showcase.mjs --product=nocturne` and `node tooling/asset-pipeline/render-showcase.mjs --only=nocturne` to rebuild the decanter and its poster.
+Run `node tooling/asset-pipeline/studio-props.mjs` to rebuild the desk accessories. Use `node tooling/asset-pipeline/render-showcase.mjs --stories` to regenerate the two Exclusive close-ups. Use `node tooling/asset-pipeline/optimize-showcase.mjs --product=nocturne` and `node tooling/asset-pipeline/render-showcase.mjs --only=nocturne` to rebuild the decanter and its poster.
 
 The measurements below are the original baseline before the new desk and decanter. Each route starts with a fresh browser context at 1920 × 900. Bytes are sums of Resource Timing `encodedBodySize` for local scene files, including the desktop poster. The last column also includes the matching high-detail product GLBs, which can be reused by detail views. Requests for scripts, shared stage assets, response headers and subsequent sections are excluded. Values depend on server compression.
 

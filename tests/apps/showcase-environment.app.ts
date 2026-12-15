@@ -49,7 +49,8 @@ test('industrial shelf keeps a single live world through binding in both directi
 					const copy = document.querySelector<HTMLElement>('[data-catalog-exit-copy].ps-section');
 					const list = document.querySelector<HTMLElement>('[data-catalog-list]');
 					const covered =
-						active && capture.progress > 0 &&
+						active &&
+						capture.progress > 0 &&
 						((copy &&
 							Number(getComputedStyle(copy).zIndex) >= Number(getComputedStyle(views[0]).zIndex)) ||
 							(list && !copy && list.style.clipPath === ''));
@@ -314,10 +315,20 @@ test('the watch keeps its studio light and green backdrop while only the hero ne
 	await expect(page.locator('[data-environment-flight]')).toHaveCount(0);
 });
 
-test('both tabletops retain a soft room from below and recover on return', async ({ page }) => {
-	for (const product of ['playground/brick-police-maxi', 'workbench/zyklop-speed']) {
+test('all three tabletops retain their modelled room from below and recover on return', async ({
+	page
+}) => {
+	const resources = new Set<string>();
+	page.on('request', (request) => resources.add(new URL(request.url()).pathname));
+	for (const [product, room] of [
+		['playground/brick-police-maxi', 'living-room'],
+		['workbench/zyklop-speed', 'workshop'],
+		['consumer/logitech-brio-500', 'study']
+	]) {
 		await page.goto('/showcase/' + product + '/?stage-test=1');
 		await settled(page);
+		expect(resources.has('/assets/showcase/hero/' + room + '.glb')).toBe(true);
+		expect(resources.has('/assets/playground/hero/room.loghdr.webp')).toBe(false);
 		expect(await stats(page)).toMatchObject({ support: 1, background: 1 });
 		await page.evaluate(() => window.__stageVisualTest!.setView({ polar: 60, azimuth: 140 }));
 		expect(await stats(page)).toMatchObject({ support: 0, background: 1 });
