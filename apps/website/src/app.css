@@ -219,3 +219,36 @@ figcaption {
 .ps-shell .ps-navigation a {
 	color: var(--ps-ink);
 }
+
+/* Site-level fallback only. Loading is not a failure, even on a slow GPU. */
+.capability-notice {
+	position: fixed;
+	inset: auto 0 max(12px, env(safe-area-inset-bottom));
+	z-index: 1000;
+	width: fit-content;
+	max-width: min(42rem, 92vw);
+	box-sizing: border-box;
+	margin-inline: auto;
+	padding: 0.6rem 1rem;
+	border-radius: 0.875rem;
+	background: rgb(25 37 36 / 90%);
+	color: #f5faf8;
+	font: 0.8125rem/1.45 system-ui, sans-serif;
+	text-align: center;
+	box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
+	pointer-events: none;
+}
+
+.webgpu-notice {
+	display: none;
+}
+
+body:has(.stage[data-stage-state='fallback']) .webgpu-notice {
+	display: block;
+	animation: capability-notice-in 180ms ease-out 2s both;
+}
+
+@keyframes capability-notice-in {
+	from { visibility: hidden; opacity: 0; }
+	to { visibility: visible; opacity: 1; }
+}

@@ -151,6 +151,10 @@
 		</Header>
 	</div>
 {/snippet}
+<aside class="capability-notice webgpu-notice" role="status">
+	WebGPU is unavailable. Some interactive 3D features of Spatial Elements are disabled.
+</aside>
+
 <div data-website-theme={exclusive || industrial ? 'showcase' : 'default'}>
 	<PageShell mode={surfaceScheme} theme={pageTheme}>
 		<BrandStageShell
