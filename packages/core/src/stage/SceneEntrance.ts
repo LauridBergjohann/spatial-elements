@@ -1,4 +1,5 @@
 import type { SpatialHeroRegistration, SpatialHeroScene } from '../spatial-element/spatialHero.js';
+import { easeOutQuad, easeOutQuadCss } from '../catalog/transitionTiming.js';
 import { signature } from './SpatialEnvironmentWorld.js';
 
 type Frame = ReturnType<SpatialHeroRegistration['frame']>;
@@ -19,8 +20,7 @@ export function compatibleScene(source: SpatialHeroScene, target: SpatialHeroSce
 	return signature(shape(source)) === signature(shape(target));
 }
 
-export function sceneFrame(from: Box, to: Box, shift: number, progress: number) {
-	const t = progress * progress * (3 - 2 * progress);
+export function sceneFrame(from: Box, to: Box, shift: number, t: number) {
 	const mix = (a: number, b: number) => a + (b - a) * t;
 	return {
 		left: mix(from.left, to.left),
@@ -112,15 +112,14 @@ export class SceneEntrance {
 					transform: `translate3d(${rect.left - from.left}px,${rect.top - from.top}px,0) scale(${this.scaleTo(rect)})`
 				}
 			],
-			{ duration: this.duration, easing: 'cubic-bezier(0.333333,0,0.666667,1)', fill: 'both' }
+			{ duration: this.duration, easing: easeOutQuadCss, fill: 'both' }
 		);
 	}
 	private scaleTo(box: Box) {
 		return Math.sqrt((box.width * box.height) / (this.box.width * this.box.height));
 	}
 	private position(box: Box, progress: number) {
-		const eased = progress * progress * (3 - 2 * progress);
-		const ratio = this.move ? 1 + (this.scaleTo(this.destinationBox!) - 1) * eased : 1;
+		const ratio = this.move ? 1 + (this.scaleTo(this.destinationBox!) - 1) * progress : 1;
 		Object.assign(this.canvas.style, {
 			left: (this.move ? this.box.left : box.left) + 'px',
 			top: (this.move ? this.box.top : box.top) + 'px',
@@ -204,11 +203,14 @@ export class SceneEntrance {
 			this.move = undefined;
 			this.started = now - elapsed;
 		}
+		// Ease elapsed time before reversing the endpoints so both directions
+		// start promptly and settle into the destination.
+		const motion = easeOutQuad(p);
 		const next = this.returning
-			? sceneFrame(rect, this.box, frame.shift ?? 0, 1 - p)
-			: sceneFrame(this.box, rect, this.shift, p);
+			? sceneFrame(rect, this.box, frame.shift ?? 0, 1 - motion)
+			: sceneFrame(this.box, rect, this.shift, motion);
 		if (this.returning) next.progress = this.scroll * (1 - next.previewWeight);
-		this.position(next, p);
+		this.position(next, motion);
 		return next;
 	}
 	close() {

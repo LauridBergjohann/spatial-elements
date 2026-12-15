@@ -157,32 +157,42 @@ it('returns a cancelled capture to the mounted card and lets it open again', () 
 	expect(scene.dispose).not.toHaveBeenCalled();
 });
 
-it('keeps the WebGPU aspect aligned to compositor scale and exits after a delayed frame', () => {
-	const { pool, scene, registration } = preview();
-	pool.adopt(registration);
-	const flight = scene.enter.mock.calls[0][0] as SceneEntrance;
-	const move = { currentTime: 0, cancel: vi.fn() };
-	const animate = vi.fn(() => move);
-	Object.assign(registration.canvas, { animate });
-	const target = {
-		...registration,
-		preview: undefined,
-		canvas: {
-			isConnected: true,
-			closest: () => null,
-			getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 })
+it.each([
+	{ returning: false, midpoint: 205 },
+	{ returning: true, midpoint: 195 }
+])(
+	'eases the WebGPU lens and compositor together (returning=$returning)',
+	({ returning, midpoint }) => {
+		const { pool, scene, registration } = preview();
+		pool.adopt(registration);
+		let flight = scene.enter.mock.calls[0][0] as SceneEntrance;
+		if (returning) {
+			flight.close();
+			flight = new SceneEntrance({ ...registration, preview: undefined }, vi.fn());
 		}
-	} as unknown as SpatialHeroRegistration;
-	flight.begin(target);
-	expect(flight.sample()).toMatchObject({ width: 300, height: 200 });
-	move.currentTime = 205;
-	expect(flight.sample()).toMatchObject({ width: 350, height: 500 });
-	const { width, height } = registration.canvas.style;
-	expect(parseFloat(width) / parseFloat(height)).toBeCloseTo(350 / 500);
-	expect(animate).toHaveBeenCalledOnce();
-	move.currentTime = 495;
-	expect(flight.sample()).toBeUndefined();
-	flight.close();
-	expect(move.cancel).toHaveBeenCalledOnce();
-	pool.dispose();
-});
+		const move = { currentTime: 0, cancel: vi.fn() };
+		const animate = vi.fn(() => move);
+		Object.assign(registration.canvas, { animate });
+		const target = {
+			...registration,
+			preview: returning ? registration.preview : undefined,
+			canvas: {
+				isConnected: true,
+				closest: () => null,
+				getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 800 })
+			}
+		} as unknown as SpatialHeroRegistration;
+		flight.begin(target);
+		expect(flight.sample()).toMatchObject({ width: 300, height: 200 });
+		move.currentTime = midpoint;
+		expect(flight.sample()).toMatchObject({ width: 375, height: 650 });
+		const { width, height } = registration.canvas.style;
+		expect(parseFloat(width) / parseFloat(height)).toBeCloseTo(375 / 650);
+		expect(animate).toHaveBeenCalledOnce();
+		move.currentTime = 495;
+		expect(flight.sample()).toBeUndefined();
+		flight.close();
+		expect(move.cancel).toHaveBeenCalledOnce();
+		pool.dispose();
+	}
+);

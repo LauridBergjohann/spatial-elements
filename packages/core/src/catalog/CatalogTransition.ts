@@ -1586,12 +1586,10 @@ export class CatalogTransition {
 						capture.elapsed = elapsed;
 						previous = now;
 						const timing = transitionTiming(elapsed, capture.spatialHero ? 'synchronous' : mode, capture.backgroundPrepared);
-						// A single hero flight starts at rest after binding. Keep the camera
-						// and page reveal on one ease-in/out curve in both directions.
-						const progress = capture.spatialHero && !approachTime ? timing.enter : timing.motion;
-						// The table occupies the entire viewport. Crossfade it throughout motion,
-						// even when detail refinement continues after the car has landed.
-						const enter = timing.enter;
+						// Keep the lens, shared actors and live environment on the same
+						// decelerating clock. Unprepared detail content retains its own reveal.
+						const progress = timing.motion;
+						const enter = capture.spatialHero && !approachTime ? progress : timing.enter;
 						// Moving actors exclusively own shared surfaces/type until the final pose.
 						for (const actor of capture.actors) {
 							const target = actor.to!;
@@ -1681,8 +1679,8 @@ export class CatalogTransition {
 							exitOpacity: capture.spatialHero ? 1 - enter : timing.exit,
 							enterOpacity: enter,
 							sharedOpacity: capture.spatialHero ? enter : 0,
-							backgroundOpacity: timing.background,
-							geometryOpacity: timing.geometry
+							backgroundOpacity: capture.spatialHero ? enter : timing.background,
+							geometryOpacity: capture.spatialHero ? enter : timing.geometry
 						});
 						this.hooks.setGeometryProgress(progress);
 						// Cleanup already submits the live destination. A second full
