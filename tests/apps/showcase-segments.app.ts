@@ -5,7 +5,7 @@ const scenes = [
 	['industrial', 'Built for Industry', 'item-introduction', 3],
 	['workbench', 'Precision in Hand', 'collection', 4],
 	['consumer', 'Everyday Tech', 'collection', 4],
-	['exclusive', 'Beyond the Ordinary', 'collection', 2]
+	['exclusive', 'Beyond the Ordinary', 'chronograph-story', 2]
 ] as const;
 
 for (const [segment, title, next, count] of scenes) {
@@ -45,7 +45,7 @@ for (const [segment, title, next, count] of scenes) {
 						'example-products'
 					]
 				: segment === 'exclusive'
-					? ['collection']
+					? ['chronograph-story', 'nocturne-story', 'collection']
 					: ['collection', 'new-products'];
 		await expect(page.locator('[data-carousel-section]')).toHaveCount(
 			segment === 'exclusive' ? 0 : 1
@@ -55,6 +55,16 @@ for (const [segment, title, next, count] of scenes) {
 				.locator(order.map((id) => '#' + id).join(','))
 				.evaluateAll((nodes) => nodes.map((n) => n.id))
 		).toEqual(order);
+		if (segment === 'exclusive') {
+			for (const product of ['chronograph', 'nocturne']) {
+				const story = page.locator('#' + product + '-story');
+				await expect(story.locator('a')).toHaveAttribute(
+					'href',
+					'/showcase/exclusive/' + product + '/'
+				);
+				await story.locator('img').evaluate((node) => (node as HTMLImageElement).decode());
+			}
+		}
 		await expect(hero.locator('.scan')).toHaveCount(process.env.SPATIAL_GPU ? 1 : 0);
 		if (!process.env.SPATIAL_GPU) {
 			await expect
@@ -171,7 +181,9 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	await expect(selected).toBeInViewport();
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
 	await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
-	const card = page.locator('#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]');
+	const card = page.locator(
+		'#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]'
+	);
 	await page.mouse.wheel(0, (await card.boundingBox())!.y - 160);
 	await expect(card).toBeInViewport({ ratio: 0.99 });
 	await card.locator('a.primary-link').click();
@@ -271,7 +283,9 @@ for (const [segment, id, index] of [
 	});
 }
 
-test('open shelving gaps accept touch and the detail controls use Page Sections tips', async ({ browser }) => {
+test('open shelving gaps accept touch and the detail controls use Page Sections tips', async ({
+	browser
+}) => {
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
 	const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, hasTouch: true });
 	try {
@@ -284,8 +298,13 @@ test('open shelving gaps accept touch and the detail controls use Page Sections 
 		await expect(page).toHaveURL(/item-shelving/);
 		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 		const help = page.getByRole('button', { name: '3D controls', exact: true });
-		const overview = page.locator('[data-spatial-element-tab-list="panel"] [href="#overview"]').first();
-		for (const [control, label] of [[help, '3D controls'], [overview, 'To overview']] as const) {
+		const overview = page
+			.locator('[data-spatial-element-tab-list="panel"] [href="#overview"]')
+			.first();
+		for (const [control, label] of [
+			[help, '3D controls'],
+			[overview, 'To overview']
+		] as const) {
 			await expect(control).toBeVisible();
 			await expect(control).not.toHaveAttribute('title');
 			await control.hover();

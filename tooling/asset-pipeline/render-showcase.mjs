@@ -15,6 +15,12 @@ const sourceRoot = path.resolve(
 	process.env.SHOWCASE_SOURCE_ROOT ?? path.join(root, '../assets/products')
 );
 const bricks = process.argv.includes('--bricks');
+// Close-ups for the Exclusive stories, rendered directly from the high meshes.
+const stories = process.argv.includes('--stories');
+const portraits = {
+	chronograph: { azimuth: -23, elevation: 34, roll: -0.34, scale: 2.1, offset: 0.049 },
+	nocturne: { azimuth: -15, elevation: 9, roll: 0.24, scale: 1.47, offset: -0.095 }
+};
 let assets = JSON.parse(
 	await readFile(path.join(root, 'tooling/asset-pipeline/showcase-geometry-report.json'), 'utf8')
 );
@@ -30,7 +36,7 @@ const selection = process.argv
 	.find((value) => value.startsWith('--only='))
 	?.slice(7)
 	.split(',');
-const compare = process.argv.includes('--compare');
+const compare = !stories && process.argv.includes('--compare');
 const size = 1024;
 const reportDirectory = path.join(root, '.artifacts/showcase');
 const posterReportFile = path.join(root, bricks ? 'tooling/asset-pipeline/bricks/poster-report.json' : 'tooling/asset-pipeline/showcase-poster-report.json');
@@ -99,12 +105,13 @@ try {
 	for (const asset of assets) {
 		const id = asset.spatialElementId;
 		if (selection && !selection.includes(id)) continue;
+		if (stories && !portraits[id]) continue;
 		const page = await browser.newPage();
 		const errors = [];
 		page.on('pageerror', (error) => errors.push(error.message));
 		await page.goto(`http://127.0.0.1:${server.address().port}`);
 		const result = await page.evaluate(
-			async ({ asset, pose, compare, size, bricks }) => {
+			async ({ asset, pose, compare, size, bricks, portrait }) => {
 				const T = await import('/node_modules/three/build/three.webgpu.js');
 				const { GLTFLoader } =
 					await import('/node_modules/three/examples/jsm/loaders/GLTFLoader.js');
@@ -181,7 +188,7 @@ try {
 					model.updateMatrixWorld(true);
 					models[lod] = model;
 				}
-				const views = [{ name: 'detail-pose', ...pose.camera }];
+				const views = [{ name: 'detail-pose', ...pose.camera, ...portrait }];
 				if (compare)
 					views.push(
 						{
@@ -216,9 +223,19 @@ try {
 					camera.near = fit.near;
 					camera.far = fit.far;
 					camera.lookAt(fit.center);
+					if (portrait) {
+						camera.rotateZ(portrait.roll);
+						camera.zoom = portrait.scale;
+						camera.setViewOffset(size, size, 0, (0.18 - portrait.offset) * size, size, 0.64 * size);
+						scene.background = new T.Color('#08231c');
+						scene.environmentIntensity = 0.78;
+						const rim = new T.DirectionalLight(0xffdf9c, 2.2);
+						rim.position.set(-4, 3, -2);
+						scene.add(rim);
+					}
 					camera.updateProjectionMatrix();
 					camera.updateMatrixWorld();
-					renderer.setSize(view.pixels ?? size, view.pixels ?? size, false);
+					renderer.setSize(view.pixels ?? size, portrait ? size * 0.64 : (view.pixels ?? size), false);
 					const pixels = {};
 					for (const [column, [lod, model]] of Object.entries(models).entries()) {
 						scene.add(model);
@@ -226,10 +243,11 @@ try {
 						renderer.render(scene, camera);
 						await renderer.backend.device.queue.onSubmittedWorkDone();
 						const sample = document.createElement('canvas');
-						sample.width = sample.height = size;
+						sample.width = size;
+						sample.height = portrait ? size * 0.64 : size;
 						const ctx = sample.getContext('2d');
-						ctx.drawImage(renderer.domElement, 0, 0, size, size);
-						pixels[lod] = ctx.getImageData(0, 0, size, size).data;
+						ctx.drawImage(renderer.domElement, 0, 0, size, sample.height);
+						if (compare) pixels[lod] = ctx.getImageData(0, 0, size, sample.height).data;
 						context.fillStyle = '#172c25';
 						context.font = '16px sans-serif';
 						context.fillText(
@@ -282,9 +300,15 @@ try {
 				renderer.dispose();
 				return { poster, sheet: sheet.toDataURL('image/png').split(',')[1], comparisons };
 			},
-			{ asset, pose: poses[id] ?? {}, compare, size, bricks }
+			{ asset, pose: poses[id] ?? {}, compare, size: stories ? 1500 : size, bricks, portrait: stories ? portraits[id] : undefined }
 		);
 		if (errors.length) throw Error(errors.join('\n'));
+		if (stories) {
+			await sharp(Buffer.from(result.poster, 'base64')).webp({ quality: 92, effort: 6 })
+				.toFile(path.join(staticRoot, 'assets/showcase', id, id + '-story.webp'));
+			await page.close();
+			continue;
+		}
 		const output = bricks ? path.join(staticRoot, 'assets/playground', `${id}-poster.webp`) : path.join(staticRoot, 'assets/showcase', id, `${id}-poster.webp`);
 		await mkdir(path.dirname(output), { recursive: true });
 		await sharp(Buffer.from(result.poster, 'base64'))

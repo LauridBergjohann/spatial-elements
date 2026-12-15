@@ -120,9 +120,9 @@ function industrialTheme(mode: 'light' | 'dark', namespace: string) {
 /** Adapted from the Watches brand example; collection identity stays unchanged. */
 function watchesTheme(mode: 'light' | 'dark', namespace: string) {
 	const dark = mode === 'dark';
-	const background = dark ? '#222631' : '#4d525e';
-	const standard = dark ? '#1f2229' : '#2f3135';
-	const muted = dark ? '#23262d' : '#464646';
+	const background = dark ? '#041310' : '#09241d';
+	const standard = dark ? '#0a211c' : '#103328';
+	const muted = dark ? '#071a16' : '#0b2a22';
 	const accent = dark ? '#d5b975' : '#caa75c';
 	return createSpatialTheme({
 		id: namespace,
@@ -144,7 +144,7 @@ function watchesTheme(mode: 'light' | 'dark', namespace: string) {
 			surface: 'glass',
 			backdropBlur: 5,
 			refraction: 20,
-			tint: dark ? '#081d18' : '#102d24',
+			tint: dark ? '#161920' : '#1f1f1f',
 			shadowColor: '#01130d',
 			tintOpacity: dark ? 0.8 : 0.6,
 			bezel: 20,
@@ -155,7 +155,7 @@ function watchesTheme(mode: 'light' | 'dark', namespace: string) {
 		},
 		dockedPanelTheme: {
 			backdropBlur: 5,
-			tint: dark ? '#10241e' : '#1c372f',
+			tint: dark ? '#23262d' : '#464646',
 			shadowColor: '#01130d',
 			tintOpacity: 0.9,
 			shadowIntensity: 0.45
