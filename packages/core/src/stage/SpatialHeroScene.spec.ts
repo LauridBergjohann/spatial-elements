@@ -244,7 +244,13 @@ it.each([true, false])(
 		config.elements[0].element.geometry = { low: '/light.glb', high: '/full.glb' };
 		config.elements[0].element.model = { rotation: { y: 0.3 } };
 		source.read = destination.read = () => config;
-		source.preview = { occurrence: 'first', hitArea: {} as HTMLElement };
+		const style = { setProperty: vi.fn(), removeProperty: vi.fn() };
+		const hitArea = {
+			style,
+			matches: (selector: string) => selector === '.ps-card',
+			getBoundingClientRect: () => ({ left: 100, top: 100, width: 400, height: 300 })
+		} as unknown as HTMLElement;
+		source.preview = { occurrence: 'first', hitArea };
 		const requests: string[] = [];
 		const manager = new SpatialElementAssetManager({
 			maxIdleEntries: 0,
@@ -264,7 +270,10 @@ it.each([true, false])(
 			expect(requests).toEqual(['/light.glb']);
 			const model = scene.getEndpoint('car')!;
 			const parent = model.instance.scene.parent;
+			scene.approachPreview({ x: 66, y: 200 });
+			expect(style.setProperty).toHaveBeenCalledWith('--spatial-card-proximity', '50%');
 			expect(scene.suspend()).toBe(true);
+			expect(style.removeProperty).toHaveBeenCalledWith('--spatial-card-proximity');
 			expect(scene.resume(destination)).toBe(true);
 			await scene['refine'](model);
 			expect(requests).toEqual(['/light.glb', '/full.glb']);
