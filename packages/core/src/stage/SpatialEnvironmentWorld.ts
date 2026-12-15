@@ -417,12 +417,13 @@ export class SpatialEnvironmentWorld {
 				);
 			}
 			const lens = env.depthOfField;
-			if (lens && surface.kind === 'floor' && lens.radius > 0 && lens.far > lens.near) {
+			const room = surface.kind === 'floor' || env.objects?.some((o) => o.layer === 'room');
+			if (lens && room && lens.radius > 0 && lens.far > lens.near) {
 				this.focus = new RoomFocus(lens, this.support);
 				this.owned.push(this.focus);
 			}
 			const Material =
-				this.focus || surface.detailMap
+				(this.focus && surface.kind === 'floor') || surface.detailMap
 					? THREE.MeshStandardNodeMaterial
 					: THREE.MeshStandardMaterial;
 			const material = new Material({
@@ -538,7 +539,8 @@ export class SpatialEnvironmentWorld {
 							node.receiveShadow = object.receiveShadow ?? true;
 						}
 					});
-					if (this.focus && !object.spatialElementId) {
+					const architecture = object.layer ? object.layer === 'room' : env.surface?.kind === 'floor';
+					if (this.focus && architecture && !object.spatialElementId) {
 						this.focus.scene.add(instance.scene);
 						return;
 					}
@@ -576,7 +578,7 @@ export class SpatialEnvironmentWorld {
 				tabletop.envMapIntensity = env.surface.panoramaIntensity;
 				tabletop.envMapRotation.copy(this.scene.backgroundRotation);
 			}
-			if (this.focus && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
+			if (this.focus && env.surface?.kind === 'floor' && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
 				this.focus.addFloor(slab, tabletop, this.scene, this.lights);
 			this.ready = true;
 		}

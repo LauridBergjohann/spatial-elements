@@ -32,7 +32,7 @@ function onWorkbench(tool: SpatialElementData, workbench: SpatialEnvironment) {
 
 Pass the same environment to the hero and spread the returned placement onto its matching hero item. Keep links, labels and components out of the placement. Positions use authored scene units. Contact triples are `[x, z, diameter]` in model-frame units. Rotations use radians. The optional `portrait` pose overrides individual pose fields. Use `contacts: []` to suppress automatic contact patches. Mark an accessory with `objects[].spatialElementId` to associate it with just one product.
 
-Leave `environment` out to retain the original detail background, tint, blur and lighting. Keep the required element `hdr` for compatibility and list views. Product lighting on detail uses `environment.hdr ?? element.hdr`. The room can have a separate panorama or flat image. On the Playground the car uses the brick studio and the wood reflects the visible lounge. Changing the theme changes the neutral backdrop without replacing the authored room.
+Leave `environment` out to retain the original detail background, tint, blur and lighting. Keep the required element `hdr` for compatibility and list views. Product lighting on detail uses `environment.hdr ?? element.hdr`. The room can have a separate panorama or flat image. For a modelled interior, mark the walls, floor and ceiling with `layer: 'room'` and configure `depthOfField`. The Playground keeps its living room visible below the tabletop while the oak frame fades with the surface. The brick studio HDR still lights the cars. Changing the theme changes the neutral backdrop without replacing the authored room.
 
 | Option | Effect |
 | --- | --- |

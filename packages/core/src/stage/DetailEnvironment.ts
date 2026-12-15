@@ -323,7 +323,11 @@ export class DetailEnvironment {
 			renderer.toneMappingExposure = world.env.exposure ?? 1;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
 			if (background > 0 && world.focus)
-				this.passes += world.focus.render(renderer, eye, softness, support / background);
+				this.passes += world.focus.render(
+					renderer, eye, softness,
+					// Only the hall's slab is blended into the distant pass.
+					world.env.surface?.kind === 'floor' ? support / background : 1
+				);
 			const draw = () => {
 				renderer.render(this.scene, eye);
 				this.passes++;

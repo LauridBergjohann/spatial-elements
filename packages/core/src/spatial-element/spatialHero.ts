@@ -63,6 +63,9 @@ export interface SpatialEnvironment {
 	}[];
 	objects?: readonly (SpatialHeroPose & {
 		resource: SpatialElementAssetResource;
+		/** Render architecture in the depth-of-field pass, independently of a fading
+		 * tabletop. Defaults to room for unowned floor props and support otherwise. */
+		layer?: 'room' | 'support';
 		/** Optional accessory owner. Only this product keeps the object on detail. */
 		spatialElementId?: string;
 		castShadow?: boolean;
