@@ -36,11 +36,13 @@
 					</a>
 				</p>
 			{/if}
-			<p>
-				<a class="manufacturer-link" href={data.product.sourceUrl}>
-					Product information from {data.product.manufacturer.name}<ArrowUpRight size={16} />
-				</a>
-			</p>
+			{#if data.product.manufacturerId !== 'atelier'}
+				<p>
+					<a class="manufacturer-link" href={data.product.sourceUrl}>
+						Product information from {data.product.manufacturer.name}<ArrowUpRight size={16} />
+					</a>
+				</p>
+			{/if}
 		</div>
 	</Section>
 
@@ -174,12 +176,16 @@
 		}}
 	>
 		<div class="prose">
-			<p>
-				This independent showcase demonstrates Spatial Elements using a model from the
-				{data.product.manufacturer.name} collection. You cannot purchase products here. For official product
-				and purchasing information, please visit
-				<a href={data.product.manufacturer.href}>{data.product.manufacturer.domain}</a>.
-			</p>
+			{#if data.product.manufacturerId === 'atelier'}
+				<p>Nocturne Reserve is a design study created for Spatial Elements. It is not for sale.</p>
+			{:else}
+				<p>
+					This independent showcase demonstrates Spatial Elements using a model from the
+					{data.product.manufacturer.name} collection. You cannot purchase products here. For official
+					product and purchasing information, please visit
+					<a href={data.product.manufacturer.href}>{data.product.manufacturer.domain}</a>.
+				</p>
+			{/if}
 			{#if data.element.id === 'chronograph'}
 				<p>
 					The <a href="https://github.com/mrdoob/three.js/blob/master/examples/webgl_watch.html">

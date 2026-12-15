@@ -6,6 +6,7 @@ import photoAssets from './photo-assets.json' with { type: 'json' };
 export const manufacturers = {
 	wurm: { name: 'Wurm', href: 'https://www.wurm.de/', domain: 'wurm.de' },
 	wera: { name: 'Wera', href: 'https://www.wera.de/', domain: 'wera.de' },
+	atelier: { name: 'Spatial Elements', href: '/showcase/exclusive/', domain: 'Spatial Elements' },
 	watches: { name: 'Rolex', href: 'https://www.rolex.com/', domain: 'rolex.com' },
 	logitech: { name: 'Logitech', href: 'https://www.logitech.com/', domain: 'logitech.com' },
 	item: { name: 'item', href: 'https://www.item24.com/', domain: 'item24.com' }

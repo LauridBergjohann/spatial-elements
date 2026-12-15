@@ -12,7 +12,7 @@
 		compact?: boolean;
 	} = $props();
 	// Illustrative amounts, not manufacturer prices or offers to purchase.
-	const unitPrices = { item: 49, wurm: 399, wera: 79, logitech: 129, watches: 12900 };
+	const unitPrices = { item: 49, wurm: 399, wera: 79, logitech: 129, watches: 12900, atelier: 390 };
 	const total = $derived(
 		new Intl.NumberFormat('en-IE', {
 			style: 'currency',

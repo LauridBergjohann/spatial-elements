@@ -32,7 +32,7 @@ export const showcaseSegments = [
 		image: 'exclusive.webp',
 		title: 'Beyond the Ordinary',
 		eyebrow: 'LUXURY · DESIGN · CRAFTSMANSHIP',
-		manufacturers: ['watches'],
+		manufacturers: ['watches', 'atelier'],
 		cardSize: 'l',
 		description:
 			'Discover exceptional timepieces and luxury goods where craftsmanship meets timeless design.'

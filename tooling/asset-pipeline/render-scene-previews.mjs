@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
+const selected = process.argv.slice(2);
 const output = new URL('../../apps/website/static/assets/showcase/previews/', import.meta.url);
 const browser = await chromium.launch({
 	channel: process.env.SPATIAL_E2E_CHANNEL || 'chrome',
@@ -32,6 +33,7 @@ try {
 	for (const card of await cards.all()) {
 		const id = await card.getAttribute('data-scene-preview');
 		if (!/^[a-z0-9-]+$/.test(id) || posters.has(id)) throw Error('Invalid preview ID ' + id);
+		if (selected.length && !selected.includes(id)) continue;
 		const canvas = card.locator('canvas');
 		await canvas.waitFor({ state: 'visible', timeout: 60000 });
 		const box = await canvas.boundingBox();

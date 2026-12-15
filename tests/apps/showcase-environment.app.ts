@@ -45,7 +45,15 @@ test('industrial shelf keeps a single live world through binding in both directi
 						capture.live &&
 						views.length === 1 &&
 						getComputedStyle(views[0]).visibility === 'visible';
-					frames.push(active ? capture.progress : -1);
+					// An exiting section cannot cover the bottom of the moving product.
+					const copy = document.querySelector<HTMLElement>('[data-catalog-exit-copy].ps-section');
+					const list = document.querySelector<HTMLElement>('[data-catalog-list]');
+					const covered =
+						active && capture.progress > 0 &&
+						((copy &&
+							Number(getComputedStyle(copy).zIndex) >= Number(getComputedStyle(views[0]).zIndex)) ||
+							(list && !copy && list.style.clipPath === ''));
+					frames.push(active && !covered ? capture.progress : -1);
 				}
 				id = requestAnimationFrame(sample);
 			};
@@ -71,6 +79,7 @@ test('industrial shelf keeps a single live world through binding in both directi
 				0
 			);
 			await page.evaluate(() => window.__stageVisualTest!.settle(12));
+			await expect(page.locator('[data-catalog-list]')).toHaveCSS('clip-path', 'none');
 		}
 		const frames = await page.evaluate(() =>
 			(window as Window & { endFlightSample?: () => number[] }).endFlightSample!()
@@ -213,10 +222,11 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 	page.on('request', (req) => requests.push(req.url()));
 	await page.goto('/showcase/consumer/logitech-m750/?stage-test=1');
 	await settled(page);
-	expect(requests.some((url) => url.includes('/stand.glb'))).toBe(false);
+	expect(requests.some((url) => url.includes('/desk-frame.glb'))).toBe(true);
+	expect(requests.some((url) => url.includes('/home-office.glb'))).toBe(false);
 	await page.goto('/showcase/consumer/logitech-brio-500/?stage-test=1');
 	await settled(page);
-	expect(requests.some((url) => url.includes('/stand.glb'))).toBe(true);
+	expect(requests.some((url) => url.includes('/home-office.glb'))).toBe(true);
 	await page.goto('/showcase/industrial/wurm-asv101/?stage-test=1');
 	await expect
 		.poll(() =>
@@ -330,4 +340,25 @@ test('failed optional tabletop leaves the model usable', async ({ page }) => {
 		.toBe('high');
 	expect((await stats(page))?.ready).toBe(false);
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
+});
+
+test('the studio decanter opens from its tray and returns without losing its companion', async ({
+	page
+}) => {
+	await page.goto('/showcase/exclusive/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero][data-ready=true]');
+	await hero.waitFor({ timeout: 45000 });
+	await expect(hero.locator('[data-hero-link]')).toHaveCount(2);
+	await hero
+		.locator('[data-hero-link="1"]')
+		.evaluate((node) => (node as HTMLAnchorElement).click());
+	await page.waitForURL(/\/showcase\/exclusive\/nocturne\/$/);
+	await settled(page);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nocturne Reserve');
+	await expect(page.locator('.webgpu-notice')).toBeHidden();
+	await expect(page.locator('body')).not.toContainText('NaN');
+	await page.goBack();
+	await hero.waitFor();
+	await expect(page.locator('[data-environment-flight]')).toHaveCount(0);
+	await expect(hero.locator('[data-hero-link="0"]')).toHaveAttribute('href', /chronograph\/$/);
 });

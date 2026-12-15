@@ -5,7 +5,7 @@ const scenes = [
 	['industrial', 'Built for Industry', 'item-introduction', 3],
 	['workbench', 'Precision in Hand', 'collection', 4],
 	['consumer', 'Everyday Tech', 'collection', 4],
-	['exclusive', 'Beyond the Ordinary', 'collection', 1]
+	['exclusive', 'Beyond the Ordinary', 'collection', 2]
 ] as const;
 
 for (const [segment, title, next, count] of scenes) {
@@ -70,14 +70,15 @@ for (const [segment, title, next, count] of scenes) {
 		await expect(hero).toHaveAttribute('data-progress', '1.000');
 		await expect
 			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
-			.toBeCloseTo(80, 0);
+			.toBeCloseTo(66, 0);
 		await expect(hero.locator('.scan')).toBeHidden();
 		for (const f of [0, 0.25, 0.5, 0.75, 1, 0.75, 0.5, 0.25, 0]) {
-			await page.evaluate((y) => scrollTo(0, y), f * (open - 80));
-			await expect(hero).toHaveAttribute('data-progress', f.toFixed(3));
+			const scroll = Math.round(f * (open - 66));
+			await page.evaluate((y) => scrollTo(0, y), scroll);
+			await expect(hero).toHaveAttribute('data-progress', (scroll / (open - 66)).toFixed(3));
 			const box = (await hero.boundingBox())!,
 				title = (await hero.locator('h1').boundingBox())!;
-			expect(box.height).toBeCloseTo(open - f * (open - 80), 0);
+			expect(box.height).toBeCloseTo(open - scroll, 0);
 			expect(title.x + title.width / 2).toBeCloseTo(960, 0);
 			await expect
 				.poll(async () => (await page.locator('#' + next).boundingBox())!.y)

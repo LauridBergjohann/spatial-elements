@@ -711,5 +711,31 @@
 		"camera": { "azimuth": 27, "elevation": 23, "fitScale": 1.12 },
 		"gridView": { "azimuth": 27, "elevation": 18, "scale": 1.06 },
 		"carouselView": { "azimuth": 25, "elevation": 16, "scale": 1 }
+	},
+	"nocturne": {
+		"camera": {
+			"fitScale": 1.26,
+			"azimuth": 16,
+			"elevation": 10
+		},
+		"gridView": {
+			"azimuth": 15,
+			"elevation": 9,
+			"scale": 1.2
+		},
+		"carouselView": {
+			"azimuth": 15,
+			"elevation": 12,
+			"scale": 1.18
+		},
+		"minimap": {
+			"modelScale": 1.08,
+			"hoverModelScale": 1.08,
+			"dockedView": {
+				"scale": 1.15,
+				"azimuth": -16,
+				"elevation": 10
+			}
+		}
 	}
 }

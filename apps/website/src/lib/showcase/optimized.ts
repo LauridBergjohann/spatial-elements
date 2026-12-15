@@ -38,9 +38,11 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 		fallbackImageSize: [1024, 1024],
 		action: {
 			label:
-				product.segment.id === 'industrial'
-					? `Visit ${product.manufacturer.name.toLowerCase()}`
-					: `Visit ${product.manufacturer.name}`,
+				product.manufacturerId === 'atelier'
+					? 'Explore the collection'
+					: product.segment.id === 'industrial'
+						? `Visit ${product.manufacturer.name.toLowerCase()}`
+						: `Visit ${product.manufacturer.name}`,
 			href: product.manufacturer.href
 		},
 		breadcrumbs: [

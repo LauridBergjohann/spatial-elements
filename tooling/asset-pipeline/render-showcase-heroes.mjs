@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 const output = new URL('../../apps/website/static/assets/showcase/hero/', import.meta.url);
 const base = process.env.HERO_URL ?? 'http://127.0.0.1:4175';
 const selected = process.argv.slice(2);
-const browser = await chromium.launch({ channel: process.env.CI ? undefined : 'chrome' });
+const browser = await chromium.launch({
+	channel: process.env.CI ? undefined : 'chrome',
+	args: ['--enable-unsafe-webgpu']
+});
 try {
 	for (const segment of selected.length
 		? selected
@@ -32,9 +35,10 @@ try {
 			const frame = await page.screenshot({
 				clip: { x: 0, y: 0, width, height: Math.floor(height) }
 			});
-			const file = segment === 'playground'
-				? '../../playground/hero/' + (portrait ? 'portrait' : 'desktop') + '.webp'
-				: segment + (portrait ? '-portrait' : '') + '.webp';
+			const file =
+				segment === 'playground'
+					? '../../playground/hero/' + (portrait ? 'portrait' : 'desktop') + '.webp'
+					: segment + (portrait ? '-portrait' : '') + '.webp';
 			await sharp(frame)
 				.webp({ quality: 90 })
 				.toFile(fileURLToPath(new URL(file, output)));

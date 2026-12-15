@@ -43,7 +43,7 @@ in `showcase/hero` are derived from the original downloads.
   processed by Jarod Guest. The 1K HDR illuminates the workbench and supplies its backdrop.
   [Plywood](https://polyhaven.com/a/plywood) by Rob Tuytel supplies the wood grain.
 - [Poly Haven Studio](https://polyhaven.com/a/poly_haven_studio) by Greg Zaal.
-  The desk uses 1K HDR lighting and a soft-focus window detail from that panorama.
+  The desk uses the same 1K panorama for lighting and a perspective-adjusted home office background.
   [Oak Veneer 03](https://polyhaven.com/a/oak_veneer_03) by Jenelle van Heerden supplies the oak.
 - [Ferndale Studio 11](https://polyhaven.com/a/ferndale_studio_11) photographed by
   Dimitrios Savva, processed by Greg Zaal. The 1K HDR provides reflections and light only.
@@ -52,6 +52,8 @@ in `showcase/hero` are derived from the original downloads.
 
 Wood colour, OpenGL normal and roughness maps were converted to WebP. Plywood and oak
 use 2K colour and 1K detail maps, walnut uses 1K colour and 512px detail maps.
-The window backdrop, gradient, cabinet, stand and fallback renders are prepared locally.
+The gradient, cabinet and fallback renders are prepared locally.
+The desktop fittings, ultrawide display, landscape wallpaper, reading lamp and Nocturne Reserve
+decanter are original Spatial Elements designs generated with studio-props.mjs.
 The freestanding shelves and assembly table are original demonstration assemblies using
 the existing item profile geometry. They have no manufacturer specifications or approvals.

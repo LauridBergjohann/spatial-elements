@@ -176,6 +176,15 @@
 			"lowNormalWeight": 0.03,
 			"highTriangles": 32000,
 			"normalizeFrame": true
+		},
+		{
+			"brand": "atelier",
+			"id": "nocturne",
+			"generated": true,
+			"source": ".artifacts/showcase/nocturne.glb",
+			"lowTriangles": 10800,
+			"highTriangles": 26000,
+			"normalizeFrame": true
 		}
 	]
 }

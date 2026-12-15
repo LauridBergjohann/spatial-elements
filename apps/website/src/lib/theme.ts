@@ -144,19 +144,21 @@ function watchesTheme(mode: 'light' | 'dark', namespace: string) {
 			surface: 'glass',
 			backdropBlur: 5,
 			refraction: 20,
-			tint: dark ? '#161920' : '#1f1f1f',
+			tint: dark ? '#081d18' : '#102d24',
+			shadowColor: '#01130d',
 			tintOpacity: dark ? 0.8 : 0.6,
 			bezel: 20,
 			thickness: 0.45,
 			specularOpacity: 0.2,
-			shadowIntensity: dark ? 0.8 : 0.65,
+			shadowIntensity: dark ? 0.46 : 0.38,
 			opacity: 1
 		},
 		dockedPanelTheme: {
 			backdropBlur: 5,
-			tint: dark ? '#23262d' : '#464646',
+			tint: dark ? '#10241e' : '#1c372f',
+			shadowColor: '#01130d',
 			tintOpacity: 0.9,
-			shadowIntensity: 1
+			shadowIntensity: 0.45
 		},
 		sectionTheme: { tint: standard, tintOpacity: dark ? 0.85 : 0.7, backdropBlur: 10 },
 		sectionBackgrounds: { standard, muted },

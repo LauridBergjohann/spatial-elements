@@ -152,8 +152,11 @@ export const environments: Record<string, SpatialEnvironment> = {
 		hdr: base + 'poly_haven_studio.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
-		background: base + 'window.webp',
-		rotation: -2.43,
+		background: 'hdr',
+		backgroundBlur: 0.065,
+		backgroundIntensity: 0.72,
+		panoramaProjection: { height: 0.59, radius: 2.85 },
+		rotation: 0.48,
 		intensity: 0.82,
 		surface: {
 			size: [1.6, 0.8],
@@ -166,10 +169,23 @@ export const environments: Record<string, SpatialEnvironment> = {
 		},
 		objects: [
 			{
+				resource: {
+					url: base + 'desk-frame.glb',
+					format: 'glb',
+					revision: 'desk-1',
+					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
+				},
+				position: [0, 0, 0]
+			},
+			{
 				spatialElementId: 'logitech-brio-500',
-				resource: { url: base + 'stand.glb', format: 'glb', revision: 'graphite-1' },
-				position: [0.246, 0, -0.14],
-				rotation: [0, -0.2, 0]
+				resource: {
+					url: base + 'home-office.glb',
+					format: 'glb',
+					revision: 'studio-1',
+					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }
+				},
+				position: [0, 0, 0]
 			}
 		],
 		lights: windowLight
@@ -182,7 +198,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		darkLightIntensity: 0.87,
 		background: base + 'forest.svg',
 		surface: {
-			size: [0.23, 0.164],
+			size: [0.352, 0.188],
 			color: '#805436',
 			position: [0, 0, 0],
 			thickness: 0.013,
@@ -261,10 +277,9 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	'logitech-z407': {
 		restOnSurface: true,
-		position: [-0.295, 0, -0.15],
-		scale: 0.45,
-		rotation: [0, 0.2, 0],
-		portrait: { position: [-0.086, 0, -0.19] }
+		position: [-0.521, 0, -0.094],
+		scale: 0.39,
+		rotation: [0, 0.19, 0]
 	},
 	'logitech-ergo-k860': {
 		restOnSurface: true,
@@ -281,15 +296,20 @@ export const placements: Record<string, SpatialPlacement> = {
 		portrait: { position: [0.229, 0, 0.19] }
 	},
 	'logitech-brio-500': {
-		// The separate weighted stand is the part touching the oak.
+		// Centred above the monitor's 428 mm upper edge on a rubber-lined saddle.
 		contacts: [],
-		position: [0.246, 0.164, -0.14],
-		scale: 0.11,
-		rotation: [0, -0.2, 0]
+		position: [0.052, 0.451, -0.252],
+		scale: 0.11
+	},
+	nocturne: {
+		position: [0.07, 0.0017, -0.012],
+		rotation: [0, 0.12, 0],
+		scale: 0.194,
+		restOnSurface: true
 	},
 	chronograph: {
 		restOnSurface: true,
-		position: [0, 0.0017, 0],
+		position: [-0.072, 0.0017, 0.013],
 		scale: 0.145,
 		// Match the detail's baked presentation so the studio keeps its original axes.
 		rotation: [Math.PI / 4, 0, 0]

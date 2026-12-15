@@ -2042,5 +2042,78 @@
       "width": 1024,
       "height": 1024
     }
+  },
+  {
+    "brandId": "atelier",
+    "spatialElementId": "nocturne",
+    "pair": {
+      "status": "provisional-shared-frame",
+      "revision": "nocturne-normalized-source-frame-2",
+      "sourceUrl": "/assets/showcase/nocturne/nocturne-high.glb",
+      "low": {
+        "url": "/assets/showcase/nocturne/nocturne-low.glb",
+        "format": "glb",
+        "revision": "eacd1bb5d843d89f44a87b5f77b00ce3acc2f2cfb59a4c64ab2c3195b797e32a",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/nocturne/nocturne-high.glb",
+        "format": "glb",
+        "revision": "5a7337dd5c24ff06c57c08ec484e83ee4c402afc35246e0dee67fe5cbec1018c",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "EXT_texture_webp",
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        4.596644563403096,
+        0,
+        0,
+        0,
+        0,
+        4.596644563403096,
+        0,
+        0,
+        0,
+        0,
+        4.596644563403096,
+        0,
+        0,
+        -0.49999999989083554,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.23925534122349576,
+          -0.5,
+          -0.23925534122349576
+        ],
+        "max": [
+          0.23925534122349576,
+          0.5,
+          0.23925534122349576
+        ]
+      }
+    },
+    "poster": {
+      "src": "/assets/showcase/nocturne/nocturne-poster.webp",
+      "alt": "atelier nocturne in the interactive detail view",
+      "width": 1024,
+      "height": 1024
+    }
   }
 ]
