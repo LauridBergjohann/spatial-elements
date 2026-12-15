@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared spatial scenes release
+## Prepared scene and transition release
 
-Both public packages are prepared as `1.0.0-beta.24`. This release adds mixed object and scene collections, live transitions to and from SpatialHero, smaller scene transfers and distance-based card highlighting. The industrial showcase keeps each baked shadow texture in sync with its placement across cached visits.
+Both public packages are prepared as `1.0.0-beta.25`. The update adds per-scene card distances, smaller preview textures and modelled interiors. The live hero and detail transitions keep their camera, backdrop and shadows together.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 

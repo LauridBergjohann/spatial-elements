@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.0.0-beta.25
+
+### Patch Changes
+
+- Keep a shared environment, contact shadows and camera through hero and detail transitions. Support modelled rooms around tabletops, per-camera preview distance and lightweight surface maps for scene cards. Improve card motion, keyboard focus and compact hero layout.
+
 ## 1.0.0-beta.24
 
 ### Patch Changes
