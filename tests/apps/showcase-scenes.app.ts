@@ -246,7 +246,7 @@ if (process.env.SPATIAL_GPU) {
 		]) {
 			const card = page.locator('#below ' + selector).first();
 			await expect(card).toBeVisible();
-			await card.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 240));
+			await expect(card).toBeInViewport();
 			const rect = (await card.boundingBox())!;
 			const reach = Math.min(76, Math.max(34, rect.width * 0.17));
 			const read = () =>
