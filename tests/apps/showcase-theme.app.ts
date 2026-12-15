@@ -71,6 +71,9 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 		const header = page.locator('.ps-navigation [data-spatial-shell-menu]');
 		const menu = page.locator('.ps-navigation');
 		for (const mode of ['Dark', 'Light']) {
+			const settings = page.locator('.settings > summary');
+			const compact = await settings.isVisible();
+			if (compact) await settings.click();
 			await page.getByRole('button', { name: mode, exact: true }).filter({ visible: true }).click();
 			await page.locator('#areas a[href="/showcase/exclusive/"]').click();
 			await expect(page).toHaveURL(/\/showcase\/exclusive\/$/);
@@ -78,27 +81,43 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 				await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 				await expect(page.locator('[data-catalog-transition]')).toHaveCount(0, { timeout: 30000 });
 			}
-			await expect(header).toHaveCSS('border-radius', '22px');
+			await expect(header).toHaveCSS('border-radius', compact ? '0px' : '22px');
 			await expect(menu.getByRole('link', { name: 'Showcase', exact: true }).filter({ visible: true })).toHaveCSS('color', 'rgb(255, 255, 255)');
 			const expectedAccent = mode === 'Dark' ? '#d5b975' : '#caa75c';
 			await expect.poll(() => header.evaluate(node => getComputedStyle(node).getPropertyValue('--ps-accent').trim())).toBe(expectedAccent);
 			await expect(page.locator('[data-spatial-navigation-glass]')).toHaveCount(1);
 			await expect(menu.getByRole('link', { name: 'Documentation', exact: true }).filter({ visible: true })).toBeVisible();
 			await page.screenshot({ path: info.outputPath(`exclusive-collection-${mode}.png`) });
-			await page.locator('#collection').getByRole('link', { name: 'Chronograph', exact: true }).click();
+			const palette = mode === 'Dark'
+				? ['#0a211c', '#071a16', 'rgb(22 25 32)']
+				: ['#103328', '#0b2a22', 'rgb(31 31 31)'];
+			const checkPalette = () => expect.poll(() => header.evaluate(node => {
+				const style = getComputedStyle(node);
+				return ['--ps-section-standard', '--ps-section-muted', '--ps-panel-background']
+					.map(name => style.getPropertyValue(name).trim());
+			})).toEqual(palette);
+			await checkPalette();
+			// The collection now follows both stories. Scroll the enhanced page
+			// before clicking, as its cards can be far below the initial viewport.
+			const watch = page.locator('#collection').getByRole('link', { name: 'Chronograph', exact: true });
+			await page.mouse.move(600, 450);
+			await page.mouse.wheel(0, (await watch.boundingBox())!.y - 280);
+			await expect(watch).toBeInViewport();
+			await watch.click();
 			await expect(page).toHaveURL(/\/showcase\/exclusive\/chronograph\/$/);
 			if (enhanced) {
 				await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '', { timeout: 60000 });
 				await expect(page.locator('[data-catalog-transition]')).toHaveCount(0, { timeout: 30000 });
 				await expect(page.locator('[data-stage-panel-bound][data-stage-panel-surface="glass"]').first()).toBeAttached();
 			}
-			await expect(header).toHaveCSS('border-radius', '22px');
+			await expect(header).toHaveCSS('border-radius', compact ? '0px' : '22px');
+			await checkPalette();
 			await expect(page.getByRole('navigation', { name: 'Breadcrumb', exact: true }).filter({ visible: true }).first().getByRole('link', { name: 'Beyond the Ordinary', exact: true })).toHaveAttribute('href', '/showcase/exclusive/');
 			await page.screenshot({ path: info.outputPath(`exclusive-${mode}.png`) });
 			await menu.getByRole('link', { name: 'Showcase', exact: true }).filter({ visible: true }).click();
 			await expect(page).toHaveURL(/\/showcase\/$/);
 			if (enhanced) await expect(page.locator('[data-catalog-transition]')).toHaveCount(0, { timeout: 30000 });
-			await expect(header).toHaveCSS('border-radius', '12px');
+			await expect(header).toHaveCSS('border-radius', compact ? '0px' : '12px');
 			await expect(page.locator('[data-spatial-navigation-glass]')).toHaveCount(0);
 			await expect.poll(() => header.evaluate(node => getComputedStyle(node).getPropertyValue('--ps-accent').trim())).toBe(mode === 'Dark' ? '#2bc093' : '#007b5e');
 		}
