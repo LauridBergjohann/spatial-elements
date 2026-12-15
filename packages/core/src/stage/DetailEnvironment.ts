@@ -126,23 +126,35 @@ export class DetailEnvironment {
 		changed: () => void,
 		private readonly isDark: () => boolean = () => false
 	) {
+		const attach = () => {
+			if (this.dead) return;
+			if (!bounds.isEmpty())
+				this.contact = createContact(
+					lease.value.shadowTexture,
+					lease.value.wideShadows,
+					options.placement ?? {},
+					bounds,
+					this.owned,
+					lease.value.shadowAtlas
+				);
+			if (this.contact) {
+				this.contact.traverse((node) => node.layers.enable(30));
+				this.scene.add(this.contact);
+			}
+			this.ready = true;
+			this.portrait = undefined;
+		};
+		// Flights draw and retain their first frame synchronously. A microtask
+		// here would leave a ready world's contact shadow out of that frame.
+		if (lease.value.ready) {
+			attach();
+			this.loaded = lease.value.loaded;
+			return;
+		}
 		this.loaded = lease.value.loaded.then(
 			() => {
 				if (this.dead) return;
-				if (!bounds.isEmpty())
-					this.contact = createContact(
-						lease.value.shadowTexture,
-						lease.value.wideShadows,
-						options.placement ?? {},
-						bounds,
-						this.owned,
-						lease.value.shadowAtlas
-					);
-				if (this.contact) {
-					this.contact.traverse((node) => node.layers.enable(30));
-					this.scene.add(this.contact);
-				}
-				this.ready = true;
+				attach();
 				changed();
 			},
 			(error) => {

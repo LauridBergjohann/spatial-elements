@@ -1045,6 +1045,10 @@ export class CatalogTransition {
 					).dataset.catalogOccurrence;
 			}
 			copy.dataset.catalogExitCopy = '';
+			// Only the title and shell travel above the expanding world. The
+			// remaining list snapshots stay on the original page plane.
+			const underHero = capture.spatialHero && !isReturnRecipe(capture.recipe) &&
+				source.closest('[data-catalog-list]') && !source.hasAttribute('data-spatial-hero');
 			copy.dataset.catalogBaseOpacity = style.opacity;
 			if (source.hasAttribute('data-catalog-shell')) {
 				copy.dataset.catalogShellCopy = '';
@@ -1061,7 +1065,7 @@ export class CatalogTransition {
 				margin: '0',
 				transform: 'none',
 				zIndex: source.hasAttribute('data-catalog-secondary') ||
-					(capture.spatialHero && source.hasAttribute('data-catalog-shell')) ? '22' : '2',
+					(capture.spatialHero && source.hasAttribute('data-catalog-shell')) ? '22' : underHero ? '0' : '2',
 				pointerEvents: 'none',
 				transition: 'none',
 				animation: 'none',

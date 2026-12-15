@@ -35,13 +35,14 @@ for (const viewport of [
 			await page.locator('h1').evaluate((node) => {
 				(window as any).__heroTitle = node;
 			});
-			const range = viewport.height - 80;
+			const range = viewport.height - 66;
 			for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
-				await page.evaluate((y) => window.scrollTo(0, y), range * progress);
-				await expect(hero).toHaveAttribute('data-progress', progress.toFixed(3));
+				const scroll = Math.round(range * progress);
+				await page.evaluate((y) => window.scrollTo(0, y), scroll);
+				await expect(hero).toHaveAttribute('data-progress', (scroll / range).toFixed(3));
 				await expect.poll(async () => (await hero.boundingBox())!.y).toBeCloseTo(0, 0);
 				const bounds = (await hero.boundingBox())!;
-				expect(bounds.height).toBeCloseTo(viewport.height - range * progress, 0);
+				expect(bounds.height).toBeCloseTo(viewport.height - scroll, 0);
 				const title = (await page.locator('h1').boundingBox())!;
 				expect(title.x + title.width / 2).toBeCloseTo(viewport.width / 2, 0);
 				expect(title.y).toBeGreaterThanOrEqual(0);
@@ -431,14 +432,14 @@ test('hero text selection, scroll controls and WebGPU clipping at the sticky hea
 		page.screenshot({ clip: { x: 0, y, width: 1920, height } });
 	await expect(hero.locator('.scene')).toHaveCSS('visibility', 'hidden');
 	await expect(hero).not.toHaveCSS('box-shadow', 'none');
-	const header = await capture(0, 80),
-		cards = await capture(80, 90);
+	const header = await capture(0, 66),
+		cards = await capture(66, 90);
 	const hide = await page.addStyleTag({
 		content: '.stage-webgpu-foreground {visibility:hidden!important}'
 	});
 	// Hiding the entire model layer must affect the cars, but no header pixel.
-	expect((await capture(0, 80)).equals(header)).toBe(true);
-	expect((await capture(80, 90)).equals(cards)).toBe(false);
+	expect((await capture(0, 66)).equals(header)).toBe(true);
+	expect((await capture(66, 90)).equals(cards)).toBe(false);
 	await hide.evaluate((style) => style.remove());
 
 	// The docked heading must stay still as the document moves in both directions.
@@ -461,7 +462,7 @@ test('hero text selection, scroll controls and WebGPU clipping at the sticky hea
 	expect(motion.distance).toBeGreaterThan(0);
 	expect(motion.positions).toBe(1);
 	expect(motion.styleChanges).toBe(0);
-	expect((await capture(0, 80)).equals(header)).toBe(true);
+	expect((await capture(0, 66)).equals(header)).toBe(true);
 	await page.mouse.click(1880, 34);
 	await expect(hero).toHaveAttribute('data-progress', '0.000');
 });

@@ -174,12 +174,17 @@ export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	scrollIndicatorLabel?: string;
 }
 
-export function spatialHeroCompactHeight(value = 80) {
-	return Number.isFinite(value) ? Math.max(48, value) : 80;
+const defaultCompactHeight = 66;
+
+export function spatialHeroCompactHeight(value = defaultCompactHeight) {
+	return Number.isFinite(value) ? Math.max(48, value) : defaultCompactHeight;
 }
 
 /** Resolve in CSS before hydration, including the space occupied by the overlaid navigation. */
-export function spatialHeroHeightCSS(height: SpatialHeroSectionOptions['height'], compact = 80) {
+export function spatialHeroHeightCSS(
+	height: SpatialHeroSectionOptions['height'],
+	compact = defaultCompactHeight
+) {
 	const minimum = spatialHeroCompactHeight(compact);
 	if (typeof height === 'string' && height.trim()) return `max(${minimum}px, ${height})`;
 	const { viewportFraction = 1, maxPx = 0 } = typeof height === 'object' && height ? height : {};
@@ -189,7 +194,11 @@ export function spatialHeroHeightCSS(height: SpatialHeroSectionOptions['height']
 }
 
 /** Stable document range. The visual height never feeds back into the scroll distance. */
-export function sampleSpatialHero(scroll: number, height: number, compactHeight = 80) {
+export function sampleSpatialHero(
+	scroll: number,
+	height: number,
+	compactHeight = defaultCompactHeight
+) {
 	const compact = spatialHeroCompactHeight(compactHeight);
 	height = Number.isFinite(height) ? Math.max(compact, height) : compact;
 	const distance = height - compact;

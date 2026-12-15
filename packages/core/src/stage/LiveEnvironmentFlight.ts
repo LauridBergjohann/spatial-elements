@@ -149,6 +149,7 @@ export class LiveEnvironmentFlight {
 	private detailVisibility = { support: 1, background: 1, validity: 1 };
 	private disposed = false;
 	private heroBottom: number;
+	private list?: { element: HTMLElement; top: number; clip: string };
 	private lastFrame = -1;
 	private version = 0;
 	constructor(
@@ -177,6 +178,13 @@ export class LiveEnvironmentFlight {
 	}
 	setBottom(bottom: number) {
 		this.heroBottom = bottom;
+		// On return the actual list is already mounted above the WebGPU
+		// canvases. Its hero and navigation live outside this scroll surface.
+		const element = this.container.querySelector<HTMLElement>('[data-catalog-list]');
+		if (element) {
+			const clip = this.list?.element === element ? this.list.clip : element.style.clipPath;
+			this.list = { element, top: element.getBoundingClientRect().top, clip };
+		}
 	}
 	setTarget(target: SpatialElementProjection, t: number) {
 		this.progress = t;
@@ -302,6 +310,10 @@ export class LiveEnvironmentFlight {
 			renderer.setOutputRenderTarget(output);
 		}
 		const bottom = Math.max(0, innerHeight - this.heroBottom) * (1 - amount);
+		if (this.list) {
+			const { element, top } = this.list;
+			element.style.clipPath = 'inset(' + Math.max(0, innerHeight - bottom - top) + 'px -100vw 0)';
+		}
 		this.canvas.style.clipPath = bottom > 0.1 ? 'inset(0 0 ' + bottom + 'px 0)' : 'none';
 		if (!this.canvas.isConnected) {
 			this.container.appendChild(this.canvas);
@@ -322,6 +334,7 @@ export class LiveEnvironmentFlight {
 	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;
+		if (this.list) this.list.element.style.clipPath = this.list.clip;
 		if (this.canvas.isConnected) delete document.documentElement.dataset.spatialFlight;
 		this.canvas.remove();
 		this.output.dispose();

@@ -67,6 +67,26 @@ it('preserves legacy HDR and separates placement from preparation identity', () 
 	);
 });
 
+it('includes the contact shadow on the synchronous first frame of a retained world', async () => {
+	const world = acquireWorld({}, {} as never, {} as never);
+	await world.value.loaded;
+	const texture = world.value.shadowTexture = new THREE.Texture();
+	const bounds = new THREE.Box3(new THREE.Vector3(-1, 0, -1), new THREE.Vector3(1, 1, 1));
+	const detail = new DetailEnvironment(world, { placement: { position: [2, 0, 1] } }, 'test', {}, bounds, () => {});
+	try {
+		detail.frame(false);
+		expect(detail.ready).toBe(true);
+		const contact = detail.scene.children.find((node) => node instanceof THREE.Group);
+		expect(contact?.position.x).toBe(2);
+		expect(contact?.children).toHaveLength(1);
+		await detail.loaded;
+		expect(detail.scene.children.filter((node) => node instanceof THREE.Group)).toHaveLength(1);
+	} finally {
+		detail.dispose();
+		texture.dispose();
+	}
+});
+
 it('scales light independently from the backdrop without accumulating theme changes', async () => {
 	const world = acquireWorld({
 		intensity: 0.6, darkLightIntensity: 0.8, backgroundIntensity: 0.5, darkBackgroundIntensity: 0.4,

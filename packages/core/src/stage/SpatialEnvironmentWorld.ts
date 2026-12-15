@@ -192,6 +192,7 @@ export class SpatialEnvironmentWorld {
 	readonly accessories = new Map<THREE.Object3D, string>();
 	readonly solids: THREE.Object3D[] = [];
 	readonly loaded: Promise<void>;
+	ready = false;
 	shadowTexture?: THREE.Texture;
 	shadowAtlas?: { map: THREE.Texture; columns: number };
 	focus?: RoomFocus;
@@ -577,6 +578,7 @@ export class SpatialEnvironmentWorld {
 			}
 			if (this.focus && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
 				this.focus.addFloor(slab, tabletop, this.scene, this.lights);
+			this.ready = true;
 		}
 	}
 	private async texture(url: string, color = true) {
