@@ -178,3 +178,27 @@ With the same hall, lighting and input, changing only the distant-room sampling 
 90×61 to 288×195 lowered the mean from 2.53 to 1.14. The share of samples over eight
 levels dropped from 6.26% to 0.83% across 481,536 samples. This is a relative indicator
 of luminance instability. Real moving contours contribute to it as well.
+
+## Scene cards in beta.25
+
+The comparison uses the modelled rooms at `2bd8383` and the optimized build at
+`3ec8a3d`. Chrome used WebGPU at 1440 × 900, DPR 1, with a new browser context per
+run. Both prerendered showcase routes were served locally without HTTP compression.
+Each row reports the median per version, with the versions interleaved. The five
+cards used the same pointer and synthetic device-orientation sequence.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Encoded subresources, excluding the HTML document | 11.73 MB | 8.31 MB |
+| First card live, five runs | 3.23 s | 3.15 s |
+| All five live, five runs | 4.43 s | 3.80 s |
+| Long-task time above 50 ms through readiness | 2.13 s | 1.59 s |
+| All five live at 15 Mbit/s, 50 ms latency, three runs | 9.31 s | 7.34 s |
+| Pointer motion, animation frames per second | 44 | 45 |
+| Simulated tilt, animation frames per second | 33 | 33 |
+
+Readiness means the first frame was submitted for each visible card. It excludes
+time waiting for GPU completion. The primary gains are lower transfer and less
+main-thread work during startup. The frame-rate difference falls within normal
+run-to-run variation. For a fresh measurement, run `node scripts/profile-scene-previews.mjs`
+against the local website preview. The server's HTTP compression affects byte totals.
