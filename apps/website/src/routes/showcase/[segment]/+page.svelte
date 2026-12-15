@@ -28,7 +28,7 @@
 				{...hero}
 				highlight
 				showBreadcrumbs
-				overlayTone="auto"
+				overlayTone={data.segment.id === 'workbench' ? 'dark' : 'auto'}
 			/>
 		{:else}
 			<HeadingSection

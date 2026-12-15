@@ -129,6 +129,9 @@ test('hero scan replays once, respects focus, cancels and returns to idle', asyn
 	expect(idle.outline.captures).toBe(3);
 	await page.waitForTimeout(300);
 	expect((await stats()).renderPasses).toBe(idle.renderPasses);
+	await expect(hero.locator('h1')).toHaveCSS('text-shadow', 'none');
+	await expect(button.locator('svg.lucide-scan-search')).toHaveCount(1);
+	expect((await button.boundingBox())!.x).toBeLessThan(80);
 	const surface = await button.evaluate((node) => {
 		const style = getComputedStyle(node);
 		return { background: style.backgroundColor, shadow: style.boxShadow };

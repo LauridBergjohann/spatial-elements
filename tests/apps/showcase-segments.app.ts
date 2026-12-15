@@ -28,6 +28,9 @@ for (const [segment, title, next, count] of scenes) {
 		await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeInViewport();
 		await expect(hero.locator('[data-hero-link]')).toHaveCount(count);
 		if (segment === 'workbench') {
+			await expect(hero).toHaveAttribute('data-overlay-tone', 'dark');
+			const text = await hero.locator('h1').evaluate((node) => getComputedStyle(node).color);
+			await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCSS('color', text);
 			const urls = await hero
 				.locator('[data-hero-link]')
 				.evaluateAll((nodes) => nodes.map((link) => link.getAttribute('href')?.split('/').at(-2)));

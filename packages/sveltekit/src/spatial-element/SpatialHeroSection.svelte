@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Scan from '@lucide/svelte/icons/scan';
+	import ScanSearch from '@lucide/svelte/icons/scan-search';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
@@ -287,6 +287,7 @@
 	id={section.id}
 	data-spatial-hero-placeholder
 	data-hero-breadcrumbs={showBreadcrumbs || undefined}
+	data-hero-trail-tone={showBreadcrumbs ? overlayTone : undefined}
 	data-ps-section
 	aria-labelledby={headingId}
 	style:height={`calc(${openHeight} - var(--ps-nav-height, 0px))`}
@@ -382,7 +383,7 @@
 				style:opacity={contentOpacity}
 				inert={contentOpacity === 0}
 			>
-				<Scan size={22} />
+				<ScanSearch size={22} />
 			</button>
 		{/if}
 		{#if scrollIndicatorLabel}<button
@@ -560,14 +561,12 @@
 		font-weight: 650;
 		letter-spacing: -0.035em;
 		text-wrap: balance;
-		text-shadow: 0 1px 14px color-mix(in srgb, var(--hero-shade) 45%, transparent);
 	}
 	.support {
 		position: absolute;
 		top: 100%;
 		width: 100%;
 		padding-top: 20px;
-		text-shadow: 0 1px 5px var(--hero-shade), 0 0 12px var(--hero-shade);
 		font-size: clamp(14px, 1.35vw, 20px);
 		line-height: 1.5;
 	}
@@ -626,8 +625,11 @@
 	.scroll {
 		left: calc(50% - 22px);
 	}
+	[data-overlay-tone='dark'] .scroll {
+		color: var(--hero-text);
+	}
 	.scan {
-		right: max(18px, env(safe-area-inset-right));
+		left: max(18px, env(safe-area-inset-left));
 		/* Keep this control in the hero overlay so its panel fades and clips with it. */
 		box-sizing: border-box;
 		border-radius: var(--spatial-element-control-radius, 12px);
@@ -710,6 +712,10 @@
 		position: absolute;
 		width: 100%;
 		z-index: 21;
+	}
+	/* The fixed hero moves outside the page frame. Its placeholder retains the tone. */
+	:global(.content-page:has([data-hero-trail-tone='dark']) > .ps-page-frame > .breadcrumbs nav) {
+		color: light-dark(var(--spatial-element-section-standard, white), var(--spatial-element-ink, white));
 	}
 	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs nav) {
 		pointer-events: none;
