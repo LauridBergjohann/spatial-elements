@@ -107,6 +107,6 @@ export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
 		fallbackImage: base + segment + '.webp',
-		height: segment === 'industrial' || segment === 'workbench' ? selection : undefined
+		height: selection
 	};
 }

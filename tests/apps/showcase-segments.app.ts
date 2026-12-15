@@ -12,7 +12,6 @@ for (const [segment, title, next, count] of scenes) {
 	test(`segment hero layout and reversal on ${segment}`, async ({ page }) => {
 		if (!process.env.SPATIAL_GPU)
 			await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-		const short = segment === 'industrial' || segment === 'workbench';
 		await page.setViewportSize({ width: 1920, height: 900 });
 		await page.goto('/showcase/' + segment + '/?stage-test=1');
 		const hero = page.locator('[data-spatial-hero]');
@@ -63,7 +62,7 @@ for (const [segment, title, next, count] of scenes) {
 				.toBeGreaterThan(0);
 			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
-		const open = short ? 600 : 900;
+		const open = 600;
 		await expect
 			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
 			.toBeCloseTo(open, 0);
@@ -93,7 +92,7 @@ for (const [segment, title, next, count] of scenes) {
 			await page.setViewportSize({ width, height });
 			await expect
 				.poll(async () => (await hero.boundingBox())!.height)
-				.toBeCloseTo(short ? Math.min(720, (height * 2) / 3) : height, 0);
+				.toBeCloseTo(Math.min(720, (height * 2) / 3), 0);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true
 			);
