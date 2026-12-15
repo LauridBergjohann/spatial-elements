@@ -101,9 +101,9 @@ it('keeps reduced motion static and repaints on expiry only', () => {
 	expect(sweep.active).toBe(false);
 	expect(invalidate).toHaveBeenCalledOnce();
 });
-it('doubles signed filtered angles and retains the unit limit', () => {
-	expect(heroSensorTarget(2, 2)).toEqual([0.4, -0.4]);
-	expect(heroSensorTarget(-2, -3)).toEqual([-0.4, 0.6]);
-	expect(heroSensorTarget(12, 9)).toEqual([1, -1]);
-	expect(heroSensorTarget(-12, -9)).toEqual([-1, 1]);
+it('amplifies intentional device tilt with a bounded camera offset', () => {
+	expect(heroSensorTarget(2, 2)).toEqual([0.6, -0.6]);
+	expect(heroSensorTarget(-2, -3)).toEqual([-0.6, 0.9]);
+	expect(heroSensorTarget(12, 9)).toEqual([1.5, -1.5]);
+	expect(heroSensorTarget(-12, -9)).toEqual([-1.5, 1.5]);
 });

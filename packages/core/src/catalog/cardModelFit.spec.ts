@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Euler, Vector3 } from 'three';
-import { cardMotionFit, cardModelFit } from './cardModelFit.js';
+import { cardProximity } from './cardProximity.js';
+import { extendCardSupport, cardMotionFit, cardModelFit } from './cardModelFit.js';
 
 it('fits wide and tall geometry to the available rectangle including perspective', () => {
 	for (const size of [
@@ -42,4 +43,41 @@ it('protects the label at combined sensor and pointer limits', () => {
 			expect(Math.abs(p.y / (1 - p.z / 1000))).toBeLessThan(60);
 			expect(Math.abs(p.x / (1 - p.z / 1000))).toBeLessThan(200);
 		}
+});
+
+it('eases in before reaching the card, stays continuous on its edge and spans the caption', () => {
+	const area = { left: 220, top: 140, width: 400, height: 420 };
+	const horizontal = (x: number) => Math.abs(cardProximity(x, 350, area).x);
+	expect(horizontal(70)).toBe(0);
+	expect(horizontal(130)).toBeGreaterThan(0);
+	expect(horizontal(190)).toBeGreaterThan(horizontal(130));
+	expect(horizontal(219.99)).toBeCloseTo(horizontal(220));
+	expect(cardProximity(420, 535, area).y).toBeGreaterThan(0.85);
+	expect(horizontal(420)).toBe(0);
+});
+
+it('limits enlargement by the measured silhouette even at combined pitch, roll and yaw', () => {
+	const vertices = [new Vector3(3, 0, 0), new Vector3(0, 1, 2), new Vector3(-3, -1, 1)];
+	const support = new Vector3();
+	for (const v of vertices) extendCardSupport(support, v);
+	for (const [w, h] of [
+		[420, 296],
+		[238, 260],
+		[376, 122]
+	]) {
+		const scale = cardMotionFit(vertices, w, h, 1.18, support);
+		expect(scale).toBeLessThanOrEqual(cardMotionFit(vertices, w, h, 1.18) * 1.19);
+		for (const v of vertices)
+			for (const x of [-10, 0, 10])
+				for (const y of [-16, 0, 16])
+					for (const z of [-6, 0, 6]) {
+						const d = Math.PI / 180;
+						const p = v
+							.clone()
+							.multiplyScalar(scale)
+							.applyEuler(new Euler(x * d, y * d, z * d, 'ZXY'));
+						expect(Math.abs(p.x / (1 - p.z / 1000))).toBeLessThan(w / 2);
+						expect(Math.abs(p.y / (1 - p.z / 1000))).toBeLessThan(h / 2);
+					}
+	}
 });

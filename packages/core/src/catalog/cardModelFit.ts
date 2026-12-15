@@ -18,13 +18,15 @@ export function cardModelFit(
 	return Number.isFinite(scale) ? Math.max(0, scale) : 1;
 }
 
-/** Conservative ZXY envelope, including simultaneous tilt and mouse input.
- * Bound each axis after Y, X, then Z. Computed on layout, never on a sensor event. */
+/** Original box fit used as the sizing reference for existing collections.
+ * The measured envelope below sets the hard upper bound. */
 export function cardMotionFit(
 	corners: readonly { x: number; y: number; z: number }[],
 	width: number,
 	height: number,
-	scale: number
+	scale: number,
+	support?: { x: number; y: number; z: number },
+	inset = 0
 ) {
 	const yaw = Math.sin((22 * Math.PI) / 180),
 		pitch = Math.sin((13 * Math.PI) / 180),
@@ -42,8 +44,43 @@ export function cardMotionFit(
 			z: depth + pitch * y
 		};
 	});
-	return Math.min(
+	const previous = Math.min(
 		cardModelFit(corners, width, height) * scale,
 		cardModelFit(envelope, width, height, 0.98)
 	);
+	if (!support) return previous;
+	return Math.min(
+		previous * 1.19,
+		cardModelFit([support], width + inset * 2, height + inset * 2, 0.98)
+	);
+}
+
+export const cardAngles = { yaw: 16, pitch: 10, roll: 6 } as const;
+
+// Maximum of a cos(t) + b sin(t) over [0, angle] for non-negative a and b.
+function bound(degrees: number) {
+	const angle = (degrees * Math.PI) / 180,
+		sin = Math.sin(angle),
+		cos = Math.cos(angle);
+	return (a: number, b: number) =>
+		b * cos <= a * sin ? Math.sqrt(a * a + b * b) : a * cos + b * sin;
+}
+const yawBound = bound(cardAngles.yaw),
+	pitchBound = bound(cardAngles.pitch),
+	rollBound = bound(cardAngles.roll);
+
+/** Accumulate conservative ZXY extents once from the actual presented vertices. */
+export function extendCardSupport(
+	box: { x: number; y: number; z: number },
+	point: { x: number; y: number; z: number }
+) {
+	const x = Math.abs(point.x),
+		y = Math.abs(point.y),
+		z = Math.abs(point.z);
+	const horizontal = yawBound(x, z),
+		depth = yawBound(z, x);
+	const vertical = pitchBound(y, depth);
+	box.x = Math.max(box.x, rollBound(horizontal, vertical));
+	box.y = Math.max(box.y, rollBound(vertical, horizontal));
+	box.z = Math.max(box.z, pitchBound(depth, y));
 }
