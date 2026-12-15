@@ -22,6 +22,65 @@ const settled = async (page: Page) => {
 	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 };
 
+test('industrial shelf keeps a single live world through binding in both directions', async ({
+	page
+}) => {
+	test.setTimeout(120000);
+	const root = '/showcase/industrial/';
+	const hero = page.locator('[data-spatial-hero][data-ready=true]');
+	await page.goto(root + '?stage-test=1');
+	await hero.waitFor({ timeout: 60000 });
+	await page.evaluate(() => window.__stageVisualTest!.settle(16));
+	const shelf = hero.locator('[data-hero-link="0"]');
+	const destination = await shelf.getAttribute('href');
+	expect(destination).toBe(root + 'item-shelving/');
+	for (const forward of [true, false, true, false]) {
+		await page.evaluate(() => {
+			const frames: number[] = [];
+			const sample = () => {
+				const capture = window.__stageVisualTest?.getSpatialCapture();
+				const views = document.querySelectorAll('[data-environment-flight]');
+				if (capture && (capture.progress > 0 || views.length)) {
+					const active =
+						capture.live &&
+						views.length === 1 &&
+						getComputedStyle(views[0]).visibility === 'visible';
+					frames.push(active ? capture.progress : -1);
+				}
+				id = requestAnimationFrame(sample);
+			};
+			let id = requestAnimationFrame(sample);
+			Object.assign(window, {
+				endFlightSample: () => {
+					cancelAnimationFrame(id);
+					return frames;
+				}
+			});
+		});
+		if (forward) {
+			await shelf.evaluate((el) => (el as HTMLElement).click());
+			await page.waitForURL((u) => u.pathname === destination);
+			await settled(page);
+			const heading = page.locator('h1').first();
+			await expect(heading).toBeFocused();
+			await expect(heading).toHaveCSS('outline-style', 'none');
+		} else {
+			await page.goBack();
+			await hero.waitFor();
+			await expect(page.locator('[data-catalog-transition],[data-environment-flight]')).toHaveCount(
+				0
+			);
+			await page.evaluate(() => window.__stageVisualTest!.settle(12));
+		}
+		const frames = await page.evaluate(() =>
+			(window as Window & { endFlightSample?: () => number[] }).endFlightSample!()
+		);
+		expect(frames).not.toContain(-1);
+		expect(new Set(frames).size).toBeGreaterThan(2);
+		expect(frames).toEqual([...frames].sort((a, b) => a - b));
+	}
+});
+
 test('Joker ends at the same camera and pixels via hero, card, carousel, direct and reload', async ({
 	page
 }, info) => {

@@ -249,6 +249,7 @@ export class StageExperience {
 					this.heroMotion = true;
 					this.catalogMotionComplete = false;
 					this.detailPreparationGate.setPaused(true);
+					this.startFlight(source.spatialElementId, true);
 					this.requestRender();
 					return true;
 				}
@@ -431,8 +432,8 @@ export class StageExperience {
 			}
 			flight.setDetail(this.detailWorld);
 		} else this.detailPreparationGate.setPaused(false);
+		flight.setTarget(this.spatialCapture.sourceProjection, 0);
 	}
-	private returnFromDock = false;
 	private returnToSpatialHero = false;
 	private heroApproach?: SpatialElementProjection;
 	private previousEndpoint?: { id: string; width: number; height: number; detail: boolean; pose: SpatialElementProjection };
@@ -444,6 +445,13 @@ export class StageExperience {
 		if (!capture) return false;
 		const forward = this.adoptedForward;
 		const previous = this.previousEndpoint;
+		this.previousEndpoint = { id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
+		if (this.flight) {
+			// Publish the original pose during route binding. A speculative first
+			// leg would stop at the synchronous DOM swap and restart on a new arc.
+			this.pipeline.renderMotionLayer();
+			if (this.flight) return false;
+		}
 		let target: SpatialElementProjection | undefined;
 		if ((!forward || history) && previous?.id === id && previous.detail === forward &&
 			previous.width === innerWidth && previous.height === innerHeight) target = previous.pose;
@@ -451,18 +459,14 @@ export class StageExperience {
 			const layout = this.readLayoutMetrics?.('stable');
 			if (layout) target = this.spatialHero?.detailProjection(id, resolveDetailLayout(layout).mediaFit);
 		}
-		this.previousEndpoint = { id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
-		if (forward || (!this.returnFromDock && this.returnToSpatialHero && this.detailWorld?.ready))
-			this.startFlight(id, forward);
 		this.heroApproach = target;
-		if (target && !this.flight) this.pipeline.beginApproach(capture.sourceProjection, target);
+		if (target) this.pipeline.beginApproach(capture.sourceProjection, target);
 		return Boolean(target);
 	}
 
 	advanceHeroApproach(progress: number) {
 		if (!this.spatialCapture || !this.heroApproach) return;
 		this.spatialCapture.setTarget(this.heroApproach, progress, 0);
-		this.flight?.setTarget(this.heroApproach, progress, true);
 		this.pipeline.renderMotionLayer();
 	}
 	private returnSpatialElement?: string;
@@ -1470,7 +1474,10 @@ export class StageExperience {
 		// A submitted Low/panel frame is not yet GPU-ready. Drain the required binding work
 		// before the navigation bridge starts motion, especially on the first cold DETAIL.
 		const device = (this.renderer.backend as unknown as { device?: GPUDevice }).device;
-		if (!heroTransfer) await device?.queue.onSubmittedWorkDone();
+		// A shared world has already submitted the source and both dissolve
+		// variants. Finish their first-use pipeline compilation while the camera
+		// is still stationary. The isolated compositor approach remains independent.
+		if (!heroTransfer || this.flight) await device?.queue.onSubmittedWorkDone();
 		if (this.disposed || generation !== this.pageBinding.token) return;
 		if (this.spaceMouseEnabled && this.viewportTarget) void this.initializeSpaceMouse();
 	}
@@ -1487,7 +1494,8 @@ export class StageExperience {
 		// Svelte can bind the listing before either end of a scene flight
 		// registers. Avoid duplicate slot measurement and GLB decode in that
 		// interval. The first regular catalog frame drains the pending queue.
-		const transferring = !!this.spatialHero?.entering || this.previews.transferring;
+		const transferring = !!this.spatialHero?.entering || this.previews.transferring ||
+			(this.returnToSpatialHero && !!this.flight);
 		return this.catalogLayer.setSpatialElements(brandId, items, transferring);
 	}
 
@@ -1989,9 +1997,12 @@ export class StageExperience {
 		this.captureExitingMinimaps();
 		this.returnSpatialElement = spatialElementId;
 		this.returnProgress = 0;
-		this.catalogLayer?.setDestinationSpatialElement(spatialElementId);
-		// Freeze the existing background canvas without the independently retained hero.
-		if (this.pipeline.freezeBackground()) this.outgoingBackground = true;
+		if (returningToHero && this.detailWorld?.ready) this.startFlight(spatialElementId, false);
+		// The suspended hero already owns the product. Do not fetch an
+		// offscreen card with the same id as an additional return destination.
+		if (!this.flight) this.catalogLayer?.setDestinationSpatialElement(spatialElementId);
+		// A live world owns its own background. Only an isolated geometry needs a snapshot.
+		if (!this.flight && this.pipeline.freezeBackground()) this.outgoingBackground = true;
 		return true;
 	}
 
@@ -2048,7 +2059,6 @@ export class StageExperience {
 				}
 			}
 		});
-		this.returnFromDock = true;
 		this.returnToSpatialHero = returningToHero;
 		this.returnSpatialElement = spatialElementId;
 		this.returnProgress = 0;
@@ -2087,7 +2097,7 @@ export class StageExperience {
 	private prepareReturnDestination() {
 		if (!this.returnSpatialElement || !this.spatialCapture) return false;
 		if (this.returnToSpatialHero && this.getHeroEndpoint(this.returnSpatialElement)) {
-			this.returnProjection = this.spatialHero?.prepareDestination(this.returnSpatialElement, this.renderer);
+			this.returnProjection = this.spatialHero?.prepareDestination(this.returnSpatialElement, this.renderer, !!this.flight);
 			this.heroMotion = Boolean(this.returnProjection);
 			if (this.flight) {
 				if (this.returnProjection) {
@@ -2190,10 +2200,8 @@ export class StageExperience {
 		// Read compositor time on a paint frame, after Kit's layout task. A
 		// document timeline sampled inside the task still reports its old time.
 		if (this.heroApproach) {
-			if (!this.flight) {
-				const framing = this.pipeline.endApproach();
-				this.spatialCapture?.freeze(framing);
-			}
+			const framing = this.pipeline.endApproach();
+			this.spatialCapture?.freeze(framing);
 			this.heroApproach = undefined;
 		}
 		for (const entry of this.contentSecondaries)
@@ -2290,7 +2298,6 @@ export class StageExperience {
 		this.spatialHero?.reveal();
 		this.adoptedForward = false;
 		this.heroMotion = false;
-		this.returnFromDock = false;
 		this.returnToSpatialHero = false;
 		this.returnSpatialElement = undefined;
 		this.catalogDockTarget = false;
@@ -3730,7 +3737,7 @@ export class StageExperience {
 		// Theme/navigation changes can request a list-only frame while init() is
 		// still awaiting the GPU backend. init() requests a fresh frame when ready.
 		if (this.disposed || !this.renderer.initialized) return;
-		if (!force && (this.stagedAwaitingFirstFrame || this.heroApproach || (this.heroMotion && this.returnProjection && this.spatialCapture))) return;
+		if (!force && (this.stagedAwaitingFirstFrame || this.flight || this.heroApproach || (this.heroMotion && this.returnProjection && this.spatialCapture))) return;
 		if (this.controls) this.heroParallax.remove(this.camera, this.controls.target);
 		if (!this.disposed && (this.rendererSize.x !== window.innerWidth || this.rendererSize.y !== window.innerHeight))
 			this.resizeRenderer(false);
@@ -3765,8 +3772,8 @@ export class StageExperience {
 		this.advancePreparedPage(now);
 		this.lastFrameTime = now;
 		this.backgroundCanvas.style.visibility = '';
-		this.catalogLayerAnimating =
-			this.catalogLayer?.update(this.renderer, this.scene.environment, now, listOnly ? this.spatialHero?.contentTop : 0) ?? false;
+		this.catalogLayerAnimating = !(listOnly && this.flight && this.returnToSpatialHero) &&
+			(this.catalogLayer?.update(this.renderer, this.scene.environment, now, listOnly ? this.spatialHero?.contentTop : 0) ?? false);
 		this.updateControlsAvailability();
 		if (listOnly) {
 			this.sectionCallouts.clear(); this.inspection.clear();

@@ -131,6 +131,7 @@ interface CatalogTransitionHooks {
 	adoptGeometry?(destination: CatalogGeometryDestination): boolean;
 	geometryPoint?(): { x: number; y: number } | null;
 	beginMotion?(): TransitionMode;
+	createHeroReveal?(reverse: boolean): { setProgress(value: number): void; restore(): void };
 	startHeroApproach?(id: string, history: boolean): boolean;
 	advanceHeroApproach?(progress: number): void;
 	splitModelVisible?(): boolean;
@@ -172,6 +173,7 @@ interface TransitionCapture {
 	};
 	panelContent?: { element: HTMLElement; rect: DOMRect; panel: DOMRect; incoming: boolean }[];
 	spatialHero?: boolean;
+	reveal?: { setProgress(value: number): void; restore(): void };
 	approach?: { destination: string; elapsed: number; started: number; painted: Promise<void> };
 	backgroundPrepared?: boolean;
 	retarget?: boolean;
@@ -335,6 +337,15 @@ export class CatalogTransition {
 			return;
 		}
 		cancelAnimationFrame(capture.frame);
+		if (capture.reveal) {
+			// Freeze the current opacity on the root for the normal retarget path.
+			const opacity = transitionTiming(capture.elapsed, 'synchronous').enter;
+			this.root.style.setProperty('--catalog-enter-opacity', String(opacity));
+			this.root.style.setProperty('--catalog-shared-opacity', String(opacity));
+			this.root.style.setProperty('--catalog-exit-opacity', String(1 - opacity));
+			capture.reveal.restore();
+			capture.reveal = undefined;
+		}
 		// The old destination can unmount while the successor binds asynchronously.
 		// Its observer must not cancel the new owner when those old bounds disappear.
 		capture.layoutObserver?.disconnect();
@@ -1003,6 +1014,10 @@ export class CatalogTransition {
 						attribute.name !== 'data-catalog-model-ready' &&
 						attribute.name !== 'data-catalog-poster' &&
 						![
+							'data-side',
+							'data-background-size',
+							'data-background-color',
+							'data-inset',
 							'data-stage-panel-content',
 							'data-stage-panel-css-surface',
 							'data-stage-panel-render-mode',
@@ -1101,13 +1116,15 @@ export class CatalogTransition {
 	}
 
 	private setPresentation(presentation: CatalogTransitionPresentation) {
+		const reveal = this.captureState?.reveal;
+		reveal?.setProgress(presentation.enterOpacity);
 		for (const channel of ['enter', 'exit', 'shared'] as const) {
 			const value = presentation[`${channel}Opacity`];
 			const property = `--catalog-${channel}-opacity`;
 			const previous = this.root.style.getPropertyValue(property);
 			if (presentation.active) {
 				const next = String(value);
-				if (next !== previous) this.root.style.setProperty(property, next);
+				if (!reveal && next !== previous) this.root.style.setProperty(property, next);
 			} else if (previous) this.root.style.removeProperty(property);
 			const attribute = `data-catalog-${channel}-hidden`;
 			const hidden = presentation.active && value === 0;
@@ -1542,6 +1559,9 @@ export class CatalogTransition {
 				const mode =
 					capture.mode ?? (reverse ? 'synchronous' : this.hooks.beginMotion?.()) ?? 'asynchronous';
 				capture.mode = mode;
+				// Hero motion shares one reveal curve for panels and text. Animate only
+				// those paint owners, avoiding inherited style work across the whole page.
+				if (capture.spatialHero) capture.reveal = this.hooks.createHeroReveal?.(reverse);
 				capture.backgroundPrepared ??= !reverse && Boolean(this.hooks.backgroundPrepared?.());
 				capture.paused = false;
 				const owner = capture.owner!;
@@ -1555,14 +1575,16 @@ export class CatalogTransition {
 						// The existing wall-clock timeout still bounds prolonged or hidden-page work.
 						if (capture.spatialHero) now = performance.now();
 						const delta = capture.spatialHero && !elapsed
-							? 12 : Math.min(Math.max(now - previous, 0), 50);
+							? 12 : Math.min(Math.max(now - previous, 0), capture.spatialHero ? 32 : 50);
 						const nextElapsed = elapsed + delta * DURATION / (DURATION - approachTime);
 						// Submit one complete destination-pose frame before background/High work.
 						elapsed = elapsed < DURATION ? Math.min(nextElapsed, DURATION) : nextElapsed;
 						capture.elapsed = elapsed;
 						previous = now;
 						const timing = transitionTiming(elapsed, capture.spatialHero ? 'synchronous' : mode, capture.backgroundPrepared);
-						const progress = timing.motion;
+						// A single hero flight starts at rest after binding. Keep the camera
+						// and page reveal on one ease-in/out curve in both directions.
+						const progress = capture.spatialHero && !approachTime ? timing.enter : timing.motion;
 						// The table occupies the entire viewport. Crossfade it throughout motion,
 						// even when detail refinement continues after the car has landed.
 						const enter = timing.enter;
@@ -1703,6 +1725,7 @@ export class CatalogTransition {
 		window.removeEventListener('touchmove', this.interrupt, true);
 		window.removeEventListener('keydown', this.keydown);
 		if (!capture) return;
+		capture.reveal?.restore();
 		capture.observer?.disconnect();
 		capture.layoutObserver?.disconnect();
 		cancelAnimationFrame(capture.frame);

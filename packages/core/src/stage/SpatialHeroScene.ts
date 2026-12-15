@@ -614,12 +614,12 @@ export class SpatialHeroScene {
 		}
 	}
 
-	prepareDestination(id: string, renderer: THREE.WebGPURenderer) {
+	prepareDestination(id: string, renderer: THREE.WebGPURenderer, live = false) {
 		const model = this.getEndpoint(id);
 		if (!model) return;
 		this.hold(model);
 		model.root.visible = false;
-		this.render(renderer);
+		this.render(renderer, 1, live);
 		return this.projection(model);
 	}
 
@@ -633,7 +633,7 @@ export class SpatialHeroScene {
 		this.invalidate();
 	}
 
-	render(renderer: THREE.WebGPURenderer, cardResponse = 1) {
+	render(renderer: THREE.WebGPURenderer, cardResponse = 1, projectionOnly = false) {
 		if (this.dead || !this.ready || !this.binding) return;
 		const flightFrame = this.entrance?.flight.sample();
 		if (this.entrance && !flightFrame) {
@@ -802,6 +802,8 @@ export class SpatialHeroScene {
 				model.anchor.style.top = `${50 - 50 * max.y}%`;
 			}
 		}
+		// A live return only needs the measured lens. Reveal will draw the complete scene.
+		if (projectionOnly) return;
 		if (this.pendingPointer) {
 			const index = this.pick(this.pendingPointer);
 			this.pendingPointer = undefined;

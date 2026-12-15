@@ -38,7 +38,15 @@
 	const backgroundScope = backgroundId.replace(/[^a-zA-Z0-9_-]/g, '_');
 	onMount(() => {
 		const host = document.querySelector<HTMLElement>(`[data-spatial-content-page="${backgroundScope}"]`);
-		if (host) return attachContentSidebars(host);
+		if (!host) return;
+		// Native Page Sections (for example ImageSection below a short hero)
+		// also occupy the outgoing viewport. Include them in the same fade.
+		if (host.querySelector('[data-spatial-hero-placeholder]')) {
+			for (const section of host.querySelectorAll<HTMLElement>('[data-ps-section]:not([data-spatial-hero-placeholder])')) {
+				if (!section.closest('[data-catalog-transition-dom]')) section.dataset.catalogTransitionDom = 'exit';
+			}
+		}
+		return attachContentSidebars(host);
 	});
 	const backgroundRules = $derived.by(() => {
 		if (!background) return '';

@@ -35,6 +35,7 @@
 	import { resolveStageRenderSettings } from '@spatial-elements/core/stage/renderSettings';
 	import { VirtualScrollController } from '@spatial-elements/core/stage/VirtualScrollController';
 	import { StageFullscreenController } from '@spatial-elements/core/stage/StageFullscreenController';
+	import { createStagedDomReveal } from '../catalog/stagedDomReveal.js';
 	import ScrollNavigationBridge from '../catalog/ScrollNavigationBridge.svelte';
 	import type { startStagedCatalogNavigation as StartStagedCatalogNavigation, InterruptedCatalogPresentation } from '../catalog/stagedCatalogNavigation.js';
 	import { prepareCatalogSummaryTransfer } from '../catalog/catalogSummaryTransfer.js';
@@ -350,6 +351,7 @@
 		// Start virtual scrolling only after the WebGPU capability probe.
 		navigationFeedback = new NavigationFeedback(stage);
 		transition = new CatalogTransition(stage, catalogEndpoints, {
+			createHeroReveal: reverse => createStagedDomReveal(stage, reverse),
 			diagnose: reason => { if (visualTestController) stage.dataset.catalogTransitionDecision = reason; },
 			captureContentGeometry: (endpoint, secondary) =>
 				experience?.captureContentGeometry(endpoint.spatialElementId, secondary) ?? false,

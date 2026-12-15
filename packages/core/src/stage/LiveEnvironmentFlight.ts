@@ -40,11 +40,19 @@ export function matchesProduct(
 	profile: Profile
 ) {
 	const element = item.element;
+	const pair = element.geometry && resolveSpatialElementGeometry(element.geometry);
+	// A hero may use the full asset for its preview too (thin shelves, rails).
+	// Only normalize that explicit promotion. The frame, High resource including
+	// revision, and all other identity checks must still match the detail page.
+	const expected =
+		pair && pair.low === pair.high && profile.lodPair
+			? { ...profile.lodPair, low: profile.lodPair.high }
+			: profile.lodPair;
 	return (
 		!!profile.detailEnvironment &&
 		profile.spatialElementId === element.id &&
-		!!element.geometry &&
-		signature(resolveSpatialElementGeometry(element.geometry)) === signature(profile.lodPair) &&
+		!!pair &&
+		signature(pair) === signature(expected) &&
 		signature(element.model ?? {}) === signature(profile.model) &&
 		compatibleWorld(environment, item, profile.detailEnvironment)
 	);
@@ -119,7 +127,7 @@ export interface FlightSource {
 
 export class LiveEnvironmentFlight {
 	// Three caches render lists and node bindings per camera. Keep one GPU
-	// camera even when the predicted endpoint is corrected by real layout.
+	// camera from the stationary first frame until the destination takes over.
 	private readonly camera = new THREE.PerspectiveCamera();
 
 	private canvas = document.createElement('canvas');
@@ -135,8 +143,6 @@ export class LiveEnvironmentFlight {
 	private width = 0;
 	private height = 0;
 	private progress = 0;
-	private lead = 0;
-	private committed = false;
 	private target?: SpatialElementProjection;
 	private from: SpatialElementProjection;
 	private end?: ReturnType<typeof sampleFlight>;
@@ -145,7 +151,6 @@ export class LiveEnvironmentFlight {
 	private heroBottom: number;
 	private lastFrame = -1;
 	private version = 0;
-	private heroFrame?: THREE.Matrix4;
 	constructor(
 		private source: FlightSource,
 		private capture: SpatialGeometryCapture,
@@ -173,14 +178,7 @@ export class LiveEnvironmentFlight {
 	setBottom(bottom: number) {
 		this.heroBottom = bottom;
 	}
-	setTarget(target: SpatialElementProjection, t: number, approach = false) {
-		if (!approach && !this.committed) {
-			this.committed = true;
-			if (this.end) {
-				this.lead = this.progress;
-				this.heroFrame = this.end.placed;
-			}
-		}
+	setTarget(target: SpatialElementProjection, t: number) {
 		this.progress = t;
 		this.target = target;
 		this.version++;
@@ -201,19 +199,17 @@ export class LiveEnvironmentFlight {
 		const origin = this.from;
 		const destination = this.target;
 		const canonical = detail.frame(innerWidth < innerHeight, this.capture.model);
-		const pa = this.heroFrame ?? (this.forward ? origin.model : canonical);
+		const pa = this.forward ? origin.model : canonical;
 		const pb = this.forward ? canonical : destination.model;
-		const start = this.committed && this.first ? this.first.eye : flightCamera(origin, pa);
+		const start = flightCamera(origin, pa);
 		const finish = flightCamera(destination, pb);
 		const sample = sampleFlight(start, finish, pa, pb, t);
-		if (!this.committed) this.first = sample;
 		const placed = sample.placed;
 		const eye = this.camera.copy(sample.eye);
 		eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
 		eye.updateMatrixWorld(true);
 		const relocating = pa.elements.some((value, i) => Math.abs(pb.elements[i] - value) > 1e-5);
-		const global = this.lead + (1 - this.lead) * t;
-		const amount = this.forward ? global : 1 - global;
+		const amount = this.forward ? t : 1 - t;
 		const mix = THREE.MathUtils.smoothstep(amount, 0.06, 0.48);
 		const pivot = new THREE.Vector3().setFromMatrixPosition(placed);
 		const focus = eye.position
@@ -293,9 +289,9 @@ export class LiveEnvironmentFlight {
 				renderer.autoClear = false;
 				renderer.setClearColor(0x302a22, 1);
 				renderer.clear();
-				// Two complete opaque endpoints only while dissolving siblings. Both use
-				// the exact same moving eye. Glass, contacts and shadow maps fade together.
-				if (mix > 0 && mix < 1 && this.source.siblings.length) {
+				// Prime the dissolve on the stationary source frame, before the clock
+				// starts. Both passes share the exact same camera and retained product.
+				if (this.source.siblings.length && (!this.end || (mix > 0 && mix < 1))) {
 					draw(false);
 					this.blend ??= new EnvironmentBlend(true);
 					this.blend.composite(renderer, () => draw(true), 1 - mix);
@@ -319,11 +315,10 @@ export class LiveEnvironmentFlight {
 				camera: eye.matrixWorld.clone(),
 				clip: eye.projectionMatrix.clone().multiply(eye.matrixWorldInverse).multiply(placed)
 			},
-			global
+			t
 		);
 		return true;
 	}
-	private first?: ReturnType<typeof sampleFlight>;
 	dispose() {
 		if (this.disposed) return;
 		this.disposed = true;

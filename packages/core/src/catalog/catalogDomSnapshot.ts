@@ -36,6 +36,9 @@ export function snapshotCatalogDom(source: HTMLElement, scoped = false) {
 		const style = getComputedStyle(original);
 		elements.push({ source: original, copy: cloned, style });
 		freezeImageSource(original, cloned);
+		// Copies lose their section id. Keep any id-scoped crop on product
+		// photography below a short hero throughout the outgoing fade.
+		if (scoped && original.tagName === 'IMG') cloned.style.aspectRatio = style.aspectRatio;
 		if (style.display === 'none') {
 			cloned.replaceChildren();
 			cloned.style.cssText = 'display:none!important;';
