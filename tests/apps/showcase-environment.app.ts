@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 
 test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
@@ -190,7 +192,15 @@ test('shelf settles at rest and keeps the modelled hall throughout a full orbit'
 	expect(await stats(page)).toMatchObject({ passes: initial.passes, shadows: initial.shadows });
 	expect(requests.some((url) => url.endsWith('/assembly-hall.glb'))).toBe(true);
 	expect(requests.some((url) => url.endsWith('/assembly-floor.webp'))).toBe(true);
-	expect(requests.filter((url) => url.endsWith('/assembly-shadows.webp'))).toHaveLength(1);
+	// An older atlas has a different projection centre. Keep the URL tied to
+	// the bytes even across visits with a populated browser cache.
+	const atlas = await readFile('apps/website/static/assets/showcase/hero/assembly-shadows.webp');
+	const revision = createHash('sha256').update(atlas).digest('hex').slice(0, 16);
+	expect(
+		requests
+			.filter((url) => url.includes('/assembly-shadows.webp'))
+			.map((url) => new URL(url).search)
+	).toEqual(['?v=' + revision]);
 	expect(initial.shadows).toBe(0);
 	expect(requests.some((url) => url.endsWith('/hall.webp'))).toBe(false);
 	for (const azimuth of [45, 90, 135, 180, 225, 270, 315, 360]) {

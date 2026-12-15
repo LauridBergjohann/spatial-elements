@@ -3,6 +3,8 @@ import type {
 	SpatialEnvironment,
 	SpatialDetailEnvironment
 } from '@spatial-elements/sveltekit';
+import shadows from './assembly-shadows.json';
+
 export const showcaseHdr = '/assets/environments/studio.loghdr.webp';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
 export const playgroundEnvironment: SpatialEnvironment = {
@@ -54,9 +56,13 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 	])
 );
 const base = '/assets/showcase/hero/';
-// Tile order, frame and projection centre from bake-hall-shadows.mjs.
-function cast(index: number) {
-	return { index, size: 2.6, offset: [0.12, -0.0625] } as const;
+// One bake defines both the light projection and its placement in every view.
+function cast(id: keyof typeof shadows.tiles): SpatialPlacement {
+	const { index, yaw } = shadows.tiles[id];
+	return {
+		rotation: [0, yaw, 0],
+		shadowTile: { index, size: shadows.size, offset: [shadows.offsetX, shadows.offsetZ] }
+	};
 }
 function wood(name: string) {
 	return {
@@ -87,7 +93,10 @@ export const environments: Record<string, SpatialEnvironment> = {
 		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
 		surface: {
 			kind: 'floor',
-			shadowAtlas: { texture: base + 'assembly-shadows.webp', columns: 3 },
+			shadowAtlas: {
+				texture: base + 'assembly-shadows.webp?v=' + shadows.revision,
+				columns: Object.keys(shadows.tiles).length
+			},
 			size: [30, 48],
 			position: [0, 0, -8],
 			texture: base + 'assembly-floor.webp',
@@ -199,25 +208,22 @@ export const placements: Record<string, SpatialPlacement> = {
 	'item-shelving': {
 		scale: 1.8,
 		restOnSurface: true,
-		shadowTile: cast(0),
+		...cast('item-shelving'),
 		position: [-2.1, 0, -4.65],
-		rotation: [0, 0.39, 0],
 		portrait: { position: [-0.91, 0, -5.32] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
-		shadowTile: cast(1),
+		...cast('item-assembly-table'),
 		position: [1.62, 0, -4.38],
-		rotation: [0, -0.39, 0],
 		portrait: { position: [0.72, 0, -4.33] }
 	},
 	'item-impact-protector': {
 		scale: 0.405,
-		shadowTile: cast(2),
+		...cast('item-impact-protector'),
 		restOnSurface: true,
 		position: [-2.74, 0, -3.82],
-		rotation: [0, 0.8, 0],
 		portrait: { position: [-1.18, 0, -3.74] }
 	},
 	'tool-check-plus': {
