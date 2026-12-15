@@ -98,7 +98,9 @@
 {/key}
 
 <style>
-	:global(#item-introduction picture) {
+	/* Reserve the same crop before either lazy image finishes decoding. */
+	:global(#item-introduction picture),
+	:global(#wurm-introduction picture) {
 		--image-ratio: 1440 / 686;
 	}
 
