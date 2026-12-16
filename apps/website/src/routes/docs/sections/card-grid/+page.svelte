@@ -129,6 +129,13 @@
 				</a>.
 			</p>
 			<p>
+				Drag an object to inspect it from all sides. Dragging a scene orbits its camera within a
+				smaller range. Set <code>camera.orbit.previewYaw</code> and
+				<code>camera.orbit.previewPitch</code> in degrees to adjust the defaults of 14° and 7°. On touchscreens,
+				start horizontally over the media to turn, or vertically to scroll. A tap opens the link. Turning
+				persists while browsing the grid and resets on navigation.
+			</p>
+			<p>
 				<a href="/docs/reference/components/#spatial-card-grid-section-card-tone">
 					<code>cardTone</code>
 				</a>

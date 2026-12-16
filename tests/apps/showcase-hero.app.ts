@@ -36,6 +36,8 @@ for (const viewport of [
 				(window as any).__heroTitle = node;
 			});
 			const range = viewport.height - 66;
+			// A non-overlay scrollbar occupies part of the window on Windows.
+			const contentWidth = await page.evaluate(() => document.documentElement.clientWidth);
 			for (const progress of [0, 0.25, 0.5, 0.75, 1]) {
 				const scroll = Math.round(range * progress);
 				await page.evaluate((y) => window.scrollTo(0, y), scroll);
@@ -44,7 +46,8 @@ for (const viewport of [
 				const bounds = (await hero.boundingBox())!;
 				expect(bounds.height).toBeCloseTo(viewport.height - scroll, 0);
 				const title = (await page.locator('h1').boundingBox())!;
-				expect(title.x + title.width / 2).toBeCloseTo(viewport.width / 2, 0);
+				expect(bounds.width).toBe(contentWidth);
+				expect(title.x + title.width / 2).toBeCloseTo(contentWidth / 2, 0);
 				expect(title.y).toBeGreaterThanOrEqual(0);
 				expect(title.y + title.height).toBeLessThanOrEqual(bounds.height);
 				expect(
@@ -66,7 +69,7 @@ for (const viewport of [
 					() => window.__stageVisualTest!.getVisibilityStats().hero!
 				);
 				expect(after.renderPasses).toBe(before.renderPasses);
-				expect(after.bufferWidth).toBe(viewport.width);
+				expect(after.bufferWidth).toBe(contentWidth);
 				expect(after.bufferHeight).toBe(viewport.height);
 			}
 			await page.mouse.click(colorScheme === 'light' ? 16 : viewport.width / 2, 40);
@@ -103,7 +106,9 @@ test('hero fallback has native navigation, history, restoration and reduced moti
 		)
 		.toBeGreaterThan(0);
 	const font = await title.evaluate((node) => getComputedStyle(node).fontSize);
-	await expect(page.getByRole('link', { name: 'Explore Police Car Micro', exact: true })).toHaveCount(0);
+	await expect(
+		page.getByRole('link', { name: 'Explore Police Car Micro', exact: true })
+	).toHaveCount(0);
 	await page.evaluate(() => scrollTo(0, innerHeight - 66));
 	await expect(hero).toHaveAttribute('data-progress', '1.000');
 	expect(await title.evaluate((node) => getComputedStyle(node).fontSize)).toBe(font);
@@ -190,6 +195,54 @@ test('manual scan stays static with reduced motion and yields to hover', async (
 
 test.describe('touch hero', () => {
 	test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+	test('touch locks horizontal turns to a product, preserves scroll and supports a separate pinch', async ({
+		page
+	}) => {
+		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+		await page.goto('/showcase/playground/?stage-test=1');
+		const hero = page.locator('[data-spatial-hero]');
+		await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
+		const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+		const cdp = await page.context().newCDPSession(page);
+		const gesture = async (x: number, y: number, dx: number, dy: number, pinch = false) => {
+			for (let i = 0; i <= 10; i++) {
+				await cdp.send('Input.dispatchTouchEvent', {
+					type: i ? 'touchMove' : 'touchStart',
+					touchPoints: (pinch ? [-1, 1] : [0]).map((sign, id) => ({
+						id,
+						x: x + (dx * i) / 10 + sign * (34 + i * 4),
+						y: y + (dy * i) / 10
+					}))
+				});
+				await page.waitForTimeout(17);
+			}
+			await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+		};
+		const baseline = (await stats()).orbit;
+		await gesture(190, 510, 100, -15);
+		expect((await stats()).orbit).toEqual(baseline);
+		await gesture(82, 465, 120, -28);
+		await expect.poll(async () => (await stats()).orbit.yaw).toBeLessThan(-0.3);
+		await gesture(180, 445, 20, 10, true);
+		await expect.poll(async () => (await stats()).orbit.distance).toBeCloseTo(1 / 1.4);
+		expect(await page.evaluate(() => scrollY)).toBe(0);
+		await page.evaluate(() => {
+			document.addEventListener(
+				'scrollend',
+				() => (document.documentElement.dataset.swipeEnded = ''),
+				{ once: true }
+			);
+		});
+		await gesture(195, 570, 5, -210);
+		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+		await expect(page.locator('html')).toHaveAttribute('data-swipe-ended', '');
+		await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+		await expect(hero).toHaveAttribute('data-progress', '1.000');
+		await expect.poll(async () => (await stats()).orbit).toEqual(baseline);
+		await page.evaluate(() => scrollTo(0, 0));
+		await expect(hero).toHaveAttribute('data-progress', '0.000');
+		expect((await stats()).orbit).toEqual(baseline);
+	});
 	test('a tap on Scan replays the hint while a product tap opens its detail', async ({ page }) => {
 		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
 		await page.goto('/showcase/exclusive/?stage-test=1');
@@ -202,7 +255,8 @@ test.describe('touch hero', () => {
 		await expect.poll(async () => (await stats()).highlight.starts).toBe(2);
 		expect(await page.evaluate(() => scrollY)).toBe(0);
 		await expect(scan).toHaveCSS('touch-action', 'pan-y');
-		await page.touchscreen.tap(185, 425);
+		const watch = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
+		await page.touchscreen.tap(watch.x, watch.y + 75);
 		await expect(page).toHaveURL(/exclusive\/chronograph\//);
 	});
 });
@@ -277,7 +331,24 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	await canvas.dispatchEvent('click', { clientX: point!.x, clientY: point!.y });
 	await expect(page).toHaveURL(/playground\/\?/);
 	const startsBeforeNavigation = (await stats()).highlight.starts;
-	await page.mouse.click(point!.x, point!.y);
+	const home = { yaw: 0, pitch: 0, distance: 1, x: 0, y: 0 };
+	await page.mouse.down();
+	await page.mouse.move(point.x + 82, point.y + 24, { steps: 8 });
+	await page.mouse.up();
+	await page.keyboard.down('Control');
+	await page.mouse.wheel(0, -350);
+	await page.keyboard.up('Control');
+	await expect.poll(async () => (await stats()).orbit.distance).toBeLessThan(0.85);
+	await page.mouse.down({ button: 'right' });
+	await page.mouse.move(point.x + 147, point.y, { steps: 5 });
+	await page.mouse.up({ button: 'right' });
+	await expect.poll(async () => (await stats()).orbit.x).toBeLessThan(-0.03);
+	expect((await stats()).orbit.yaw).toBeLessThan(-0.1);
+	expect(await page.evaluate(() => scrollY)).toBe(0);
+	// Use the projected link after orbit and dolly, not the original screenshot position.
+	await page.waitForTimeout(400);
+	const moved = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
+	await page.mouse.click(moved.x, moved.y + 104);
 	await expect(page).toHaveURL(/brick-police-micro/);
 	await expect(hero).toHaveCount(0);
 	await flightEnded('forward');
@@ -294,6 +365,7 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	await expect(hero.locator('h1')).toHaveCSS('outline-style', 'none');
 	expect((await stats()).renderPasses).toBeGreaterThan(2);
 	const returned = await stats();
+	expect(returned.orbit).toEqual(home);
 	expect(returned.highlight.pending).toBe(false);
 	expect(returned.highlight.active).toBe(false);
 	expect(returned.highlight.starts).toBe(startsBeforeNavigation);

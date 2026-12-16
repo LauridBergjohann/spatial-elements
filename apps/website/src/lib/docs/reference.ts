@@ -907,11 +907,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroCamera {\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+			'interface SpatialHeroCamera {\n\t/** Limits for manual exploration relative to the authored shot. Angles in\n\t * degrees, zoom as a factor, pan as a fraction of the frame. Set on camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'orbit',
+						id: 'spatial-hero-camera-orbit',
+						type: 'false | { yaw?: number; pitch?: number; maxZoom?: number; pan?: number; previewYaw?: number; previewPitch?: number; }',
+						optional: true,
+						description:
+							'Limits for manual exploration relative to the authored shot. Angles in\ndegrees, zoom as a factor, pan as a fraction of the frame. Set on camera.'
+					},
 					{
 						name: 'previewDistance',
 						id: 'spatial-hero-camera-preview-distance',

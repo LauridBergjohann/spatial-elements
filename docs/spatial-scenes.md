@@ -46,6 +46,24 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   the hero or the camera distance. By default the preview inherits `camera.parallax`.
   Each scene eases into tracking over the first 400 ms inside its card and resets
   on exit. The outside proximity margin stays active during approach.
+- Drag the media of a grid card to turn the object or orbit the scene. The carousel keeps
+  its own swipe handling. Object yaw is continuous and pitch spans both poles. A per-instance
+  envelope keeps long models inside the media. The rotation survives off-screen release
+  on the same page. Neither card type captures wheel zoom or provides manual pan.
+- On the hero, drag to orbit, pinch or use Ctrl/Command and the wheel to zoom, then
+  Shift-drag, right-drag or use two fingers together to pan. A single touch must start
+  on a product's projected hull with a small touch margin. The first 10 px must be
+  predominantly horizontal before a touch drag can turn either axis. Vertical scrolling
+  stays native. Dragging suppresses the follow-up click, while taps and keyboard links
+  still navigate. Reduced motion keeps direct control and removes damping.
+- Configure `camera.orbit` on the scene's primary camera. The default `yaw` and `pitch`
+  are 25° and 12° each way. `previewYaw` and `previewPitch` default to 14° and 7°.
+  `maxZoom` is 1.4, and `pan` is 0.1 of the frame on each axis at most. Set
+  `camera.orbit` to `false` to disable manual hero and scene-card control.
+  Partial collapse weights the offset reversibly. Full collapse clears it.
+  The handoff starts from the submitted view. Camera adjustments fade with the live
+  canvas flight, and the product transfer captures the actual model-to-camera transform.
+  All navigation destinations, including history, start with their authored framing.
 - Set `environment.depthOfField.radius` to tune the blur relative to the shorter edge.
   Thin highlights may benefit from a higher `depthOfField.previewResolution` before
   filtering. This controls the minimum long edge for the room in cards, capped at

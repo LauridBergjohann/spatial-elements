@@ -291,6 +291,20 @@ const detail = {
 			With <code>deviceOrientation</code> enabled on the stage, it also follows permitted device tilt.
 			The effect stops in the compact header.
 		</p>
+		<p>
+			Drag the scene to orbit its shared target. On touchscreens, start with a horizontal swipe on a
+			product, then turn in either direction. A vertical swipe scrolls the page. Tap or click a
+			product to open it. Pinch or use Ctrl/Command with the wheel to zoom. When zoomed in, move two
+			fingers together, drag with the right mouse button or hold Shift while dragging to pan.
+		</p>
+		<p>
+			The default <code>camera.orbit</code> limits allow 25° of horizontal travel and 12° of
+			vertical travel in either direction, up to 1.4× zoom and 10% pan. Adjust
+			<code>yaw</code>, <code>pitch</code>, <code>maxZoom</code> and <code>pan</code> on this
+			object, or set <code>camera.orbit</code> to <code>false</code> to disable manual control. The view
+			returns to its initial framing as the header collapses. Navigation starts from the visible angle
+			and lands at the destination's own framing, including on Back.
+		</p>
 	</Section>
 	<Section
 		section={{
