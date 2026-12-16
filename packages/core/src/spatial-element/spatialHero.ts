@@ -25,8 +25,9 @@ export interface SpatialGroundProjection {
 	resolution?: 512 | 1024;
 }
 export interface SpatialHeroCamera {
-	/** Limits for manual exploration relative to the authored shot. Angles in
-	 * degrees, zoom as a factor, pan as a fraction of the frame. Set on camera. */
+	/** Optional limits relative to the authored shot. Omit yaw and previewYaw
+	 * for continuous horizontal rotation. Angles in degrees, zoom as a factor,
+	 * pan as a fraction of the frame. Set on the primary camera. */
 	orbit?: false | {
 		yaw?: number;
 		pitch?: number;

@@ -1,14 +1,8 @@
-import {
-	Box3,
-	MathUtils,
-	Matrix4,
-	Vector3,
-	type Object3D,
-	type PerspectiveCamera
-} from 'three/webgpu';
+import { MathUtils, Vector3, type PerspectiveCamera } from 'three/webgpu';
 import type { SpatialHeroCamera } from '../spatial-element/spatialHero.js';
 import { getWheelZoomTargetDistance } from './stageMath.js';
 
+const revolution = 2 * Math.PI;
 const up = new Vector3(0, 1, 0);
 const { clamp, degToRad } = MathUtils;
 type Limits = SpatialHeroCamera['orbit'];
@@ -26,14 +20,14 @@ export class SceneOrbit {
 	private readonly target = initial();
 	private last = 0;
 	private moving = false;
-	private readonly pan = new Vector3();
-	private readonly neutral = new Matrix4();
-	private readonly clip = new Matrix4();
-	private readonly bounds = new Box3();
-	private readonly projected = new Box3();
+	private readonly direction = new Vector3();
+	private restYaw = 0;
+	private minPitch = -Math.PI / 2;
+	private maxPitch = Math.PI / 2;
 
 	reset() {
 		if (!this.moving && !this.adjusted) return;
+		this.restYaw = 0;
 		Object.assign(this.pose, initial());
 		Object.assign(this.target, this.pose);
 		this.moving = false;
@@ -44,14 +38,20 @@ export class SceneOrbit {
 	}
 	turn(dx: number, dy: number, width: number, height: number, limits: Limits, preview: boolean) {
 		if (limits === false) return;
-		const yaw = degToRad(preview ? limit(limits?.previewYaw, 14, 45) : limit(limits?.yaw, 25, 75));
-		const pitch = degToRad(
-			preview ? limit(limits?.previewPitch, 7, 25) : limit(limits?.pitch, 12, 45)
-		);
-		const gain = (preview ? 0.96 : 1.65) / Math.max(220, Math.min(width, height));
+		const yaw = preview ? limits?.previewYaw : limits?.yaw;
+		const pitch = degToRad(limit(preview ? limits?.previewPitch : limits?.pitch, 90, 90));
 		const t = this.target;
-		t.yaw = clamp(t.yaw - dx * gain, -yaw, yaw);
-		t.pitch = clamp(t.pitch + dy * gain, -pitch, pitch);
+		const step = Math.PI / Math.max(220, Math.min(width, height * 2));
+		t.yaw -= dx * step;
+		if (yaw !== undefined && Number.isFinite(yaw)) {
+			const cap = degToRad(clamp(yaw, 0, 180));
+			t.yaw = clamp(t.yaw, -cap, cap);
+		}
+		t.pitch = clamp(
+			t.pitch + dy * step * 0.55,
+			Math.max(-pitch, this.minPitch),
+			Math.min(pitch, this.maxPitch)
+		);
 		this.wake();
 	}
 	wheel(delta: number, x: number, y: number, limits: Limits) {
@@ -92,66 +92,45 @@ export class SceneOrbit {
 		return !!(this.pose.yaw || this.pose.pitch || this.pose.distance !== 1);
 	}
 
-	/** Run after passive parallax. World yaw keeps the horizon level. */
-	apply(camera: PerspectiveCamera, look: Vector3, distance: number, weight: number) {
-		const { yaw, pitch, x, y, distance: dolly } = this.pose;
-		if (!weight || (!yaw && !pitch && dolly === 1)) return distance;
-		camera.rotateOnWorldAxis(up, yaw * weight);
-		const elevation = Math.asin(
-			clamp(this.pan.set(0, 0, 1).applyQuaternion(camera.quaternion).y, -1, 1)
-		);
-		// Avoid looking underneath a support or rolling over the vertical pole.
-		const low = Math.min(elevation, degToRad(2));
-		const high = Math.max(elevation, degToRad(86));
-		camera.rotateX(-clamp(pitch * weight, low - elevation, high - elevation));
-		const span = 2 * distance * Math.tan(degToRad(camera.fov / 2)) * weight;
-		look.add(
-			this.pan.set(x * span * camera.aspect, -y * span, 0).applyQuaternion(camera.quaternion)
-		);
-		return distance * (1 + (dolly - 1) * weight);
-	}
-
-	/** With narrow crops, turning around the shared centre can push the
-	 * nearest products out of frame. Correct the unzoomed framing only.
-	 * Project eight cached corners per placement, independent of mesh size. */
-	frame(
+	/** Rotate the eye around one fixed world point. Never reframe from the
+	 * projected bounds: a change in perspective must not move the pivot. */
+	apply(
 		camera: PerspectiveCamera,
-		models: readonly { root: Object3D; bounds: Box3 }[],
+		look: Vector3,
+		distance: number,
 		weight: number,
-		radius: number,
-		adjusted: number,
-		shift: number
+		passiveYaw = 0,
+		passivePitch = 0,
+		shift = 0
 	) {
-		const { yaw, pitch, x, y } = this.pose;
-		const amount = MathUtils.smoothstep(Math.hypot(yaw, pitch) * weight, 0, 0.18);
-		if (!amount || !models.length) return;
-		const span = 2 * radius * Math.tan(degToRad(camera.fov / 2)) * weight;
-		this.neutral
-			.makeTranslation(x * span * camera.aspect, -y * span, adjusted - radius)
-			.multiply(camera.matrixWorldInverse)
-			.premultiply(camera.projectionMatrix);
-		this.bounds.makeEmpty();
-		for (const { root, bounds } of models) {
-			// The placement is a direct child of the identity scene root.
-			this.clip.multiplyMatrices(this.neutral, root.matrix);
-			this.bounds.union(this.projected.copy(bounds).applyMatrix4(this.clip));
-		}
-		const { min, max } = this.bounds;
-		if (this.bounds.isEmpty() || max.z > 1 || min.z < 0) return;
-		const scale = Math.max(0.7, Math.min(1, 1.9 / (max.x - min.x), 1.82 / (max.y - min.y)));
-		const correction = (lo: number, hi: number, margin: number) =>
-			Math.max(0, -margin - lo * scale) - Math.max(0, hi * scale - margin);
-		const dx = correction(min.x, max.x, 0.95);
-		const dy = correction(min.y, max.y, 0.91);
-		if (!dx && !dy && scale === 1) return;
-		camera.zoom = 1 - amount * (1 - scale);
-		camera.setViewOffset(
-			camera.aspect,
-			1,
-			(-dx * amount * camera.aspect) / 2,
-			shift * camera.zoom + (dy * amount) / 2,
-			camera.aspect,
-			1
+		const { yaw, pitch, x, y, distance: dolly } = this.pose;
+		// Freeze the nearest equivalent home angle for an entire collapse or
+		// flight. Crossing ±π while damping must not change the return path.
+		if (weight === 1) this.restYaw = Math.round(yaw / revolution) * revolution;
+		const horizontal = (yaw - this.restYaw) * weight + passiveYaw;
+		const vertical = pitch * weight + passivePitch;
+		if (horizontal) camera.rotateOnWorldAxis(up, horizontal);
+		const elevation = Math.asin(
+			clamp(this.direction.set(0, 0, 1).applyQuaternion(camera.quaternion).y, -1, 1)
 		);
+		// Keep the lens above the work surface and avoid flipping at the pole.
+		// Clamp input too, so dragging away from an endpoint responds immediately.
+		this.minPitch = Math.min(0, degToRad(2) - elevation);
+		this.maxPitch = Math.max(0, degToRad(86) - elevation);
+		if (vertical) camera.rotateX(-clamp(vertical, this.minPitch, this.maxPitch));
+		const ratio = 1 + (dolly - 1) * weight;
+		camera.position
+			.set(0, 0, distance * ratio)
+			.applyQuaternion(camera.quaternion)
+			.add(look);
+
+		// An intentional pan while zoomed moves the crop, never the orbit centre.
+		const left = (x * weight) / ratio;
+		const top = shift + (y * weight) / ratio;
+		if (left || top)
+			camera.setViewOffset(camera.aspect, 1, left * camera.aspect, top, camera.aspect, 1);
+		else if (camera.view?.enabled) camera.clearViewOffset();
+		else camera.updateProjectionMatrix();
+		camera.updateMatrixWorld();
 	}
 }

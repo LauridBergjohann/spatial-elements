@@ -298,12 +298,13 @@ const detail = {
 			fingers together, drag with the right mouse button or hold Shift while dragging to pan.
 		</p>
 		<p>
-			The default <code>camera.orbit</code> limits allow 25° of horizontal travel and 12° of
-			vertical travel in either direction, up to 1.4× zoom and 10% pan. Adjust
-			<code>yaw</code>, <code>pitch</code>, <code>maxZoom</code> and <code>pan</code> on this
-			object, or set <code>camera.orbit</code> to <code>false</code> to disable manual control. The view
-			returns to its initial framing as the header collapses. Navigation starts from the visible angle
-			and lands at the destination's own framing, including on Back.
+			The camera turns all the way around a fixed target. Horizontal dragging keeps the camera at
+			the same height. Vertical dragging stays above the surface and stops short of the pole. The
+			defaults allow up to 1.4× zoom and 10% pan. To restrict travel, configure
+			<code>yaw</code>, <code>pitch</code>, <code>maxZoom</code> and <code>pan</code> on
+			<code>camera.orbit</code>, or set it to <code>false</code> to disable manual control. The view returns
+			to its initial framing as the header collapses. Navigation starts from the visible angle and lands
+			at the destination's own framing, including on Back.
 		</p>
 	</Section>
 	<Section

@@ -56,8 +56,11 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   predominantly horizontal before a touch drag can turn either axis. Vertical scrolling
   stays native. Dragging suppresses the follow-up click, while taps and keyboard links
   still navigate. Reduced motion keeps direct control and removes damping.
-- Configure `camera.orbit` on the scene's primary camera. The default `yaw` and `pitch`
-  are 25° and 12° each way. `previewYaw` and `previewPitch` default to 14° and 7°.
+- A hero or scene card orbits the authored target at constant radius. Horizontal
+  turns keep the same elevation and can continue through multiple revolutions.
+  Vertical dragging stops at 2° and 86° elevation for normal above-surface views.
+  Set `camera.orbit` on the primary camera to limit the angles in degrees per side.
+  Use `yaw` and `pitch` for the hero, `previewYaw` and `previewPitch` for the card.
   `maxZoom` is 1.4, and `pan` is 0.1 of the frame on each axis at most. Set
   `camera.orbit` to `false` to disable manual hero and scene-card control.
   Partial collapse weights the offset reversibly. Full collapse clears it.

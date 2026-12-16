@@ -823,28 +823,16 @@ export class SpatialHeroScene {
 				2 * Math.atan((Math.tan(half) * pose.minAspect) / this.camera.aspect)
 			);
 		}
-		// Orbit on the camera's own axes. Preserve focal length, distance and
-		// the authored up direction even near an overhead view.
 		this.camera.lookAt(look);
 		const baseGain = pose.parallax ?? 1;
 		const gain = THREE.MathUtils.lerp(baseGain, config.camera.previewParallax ?? baseGain, previewWeight);
-		this.camera.rotateY(offsetX * gain * 0.026);
-		this.camera.rotateX(-offsetY * gain * 0.014);
 		// Ease the card distance back to the authored pose, including reverse flights.
 		const travel =
 			config.environment.groundProjection || config.environment.panoramaProjection ? 0.012 : 0.045;
 		const radius = distance * previewDistance(config.camera, previewWeight, travel * baseGain);
-		const adjusted = this.orbit.apply(this.camera, look, radius, manualWeight);
-		this.camera.position
-			.set(0, 0, adjusted)
-			.applyQuaternion(this.camera.quaternion)
-			.add(look);
 		const shift = (frame.shift ?? 0) + previewWeight * (config.camera.previewShift ?? 0);
-		this.camera.zoom = 1;
-		if (shift) this.camera.setViewOffset(width, height, 0, height * shift, width, height);
-		else if (this.camera.view?.enabled) this.camera.clearViewOffset();
-		this.camera.updateProjectionMatrix();
-		this.camera.updateMatrixWorld();
+		this.orbit.apply(this.camera, look, radius, manualWeight,
+			offsetX * gain * 0.026, offsetY * gain * 0.014, shift);
 		// Camera-only portrait changes do not move shadow casters.
 		const placementMix =
 			portraitMix && config.elements.some((item) => item.portrait) ? portraitMix : 0;
@@ -877,12 +865,12 @@ export class SpatialHeroScene {
 					node.quaternion.slerpQuaternions(from.rotation, to.rotation, portraitMix);
 				};
 				blend(root, poses[0].root, poses[1]?.root);
+				// Project links and touch hulls before the renderer updates scene matrices.
 				root.updateMatrix();
 				if (contact && poses[0].contact) blend(contact, poses[0].contact, poses[1]?.contact);
 			}
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
-		this.orbit.frame(this.camera, this.models, manualWeight, radius, adjusted, shift);
 		this.world?.value.mount(this.scene, dark);
 		// Cards use the entire link for hit testing. The renderer already updates scene matrices.
 		if (!this.registration.preview) this.updateModelAnchors(changed, frame.progress);
