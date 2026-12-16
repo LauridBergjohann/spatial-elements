@@ -122,7 +122,21 @@ export class SpatialElementInteractionController {
 	}
 	initialize() {
 		this._controls = this.createControls();
-		if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') this.stopWheelZoomInput = this.wheelZoomInput.connect(window);
+		if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+			this.stopWheelZoomInput = this.wheelZoomInput.connect(window, (delta, x, y) => {
+				if (!this._controls || !this.canInteract || !this.ports.readGeometry().detail ||
+					this.pinch || this.nativeTouch || this.detailTouch || this._interactionPointers.size) return false;
+				if (delta) {
+					this.touchInertia.stop();
+					this.inspectionGesture.cancel();
+					this.clearTapSequence();
+					this.queueDolly(normalizeWheelZoomDelta(delta, 0, true),
+						Number.isFinite(x) ? x : window.innerWidth / 2,
+						Number.isFinite(y) ? y : window.innerHeight / 2);
+				}
+				return true;
+			});
+		}
 		this.reducedMotion = typeof window === 'undefined' ? undefined : window.matchMedia?.('(prefers-reduced-motion: reduce)');
 		this.reducedMotion?.addEventListener('change', this.motionPreferenceChanged);
 	}
@@ -885,7 +899,7 @@ export class SpatialElementInteractionController {
 			}
 			event.stopImmediatePropagation();
 			event.preventDefault();
-			if (event.deltaY !== 0) {
+			if (event.deltaY !== 0 && !this.wheelZoomInput.nativePinchActive) {
 				// Physical Ctrl/Command keeps the established wheel gain; browser
 				// pinch gets Orbit's precision-gesture gain without changing ownership.
 				this.queueDolly(normalizeWheelZoomDelta(event.deltaY, event.deltaMode, this.wheelZoomInput.isPinch(event, now)), event.clientX, event.clientY);

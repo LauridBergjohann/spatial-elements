@@ -9,8 +9,28 @@ export class WheelZoomInput {
 	private controlDown = false;
 	private lastTime = -Infinity;
 	private pinch = false;
+	private nativeScale?: number;
 
-	connect(target: EventTarget) {
+	connect(target: EventTarget, onScale?: (delta: number, x: number, y: number) => boolean) {
+		// Desktop WebKit sends cumulative GestureEvent.scale instead of Ctrl+wheel.
+		// Map successive scale ratios to the same logarithmic pixel deltas that
+		// Chromium sends for a precision pinch. Ignore touch-owned iOS sequences.
+		const end = () => { this.nativeScale = undefined; };
+		const gesture = (raw: Event) => {
+			const { scale, clientX, clientY } = raw as MouseEvent & { scale: number };
+			if (!onScale || !Number.isFinite(scale) || scale <= 0) return;
+			if (raw.type === 'gesturestart') this.nativeScale = scale;
+			if (this.nativeScale === undefined) return;
+			const delta = -100 * Math.log(scale / this.nativeScale);
+			this.nativeScale = scale;
+			if (onScale(delta, clientX, clientY)) raw.preventDefault();
+			else end();
+		};
+		const capture = { capture: true };
+		target.addEventListener('gesturestart', gesture, { ...capture, passive: false });
+		target.addEventListener('gesturechange', gesture, { ...capture, passive: false });
+		target.addEventListener('gestureend', end, capture);
+		target.addEventListener('touchstart', end, capture);
 		const modifier = (event: Event) => {
 			const down = Boolean((event as KeyboardEvent | PointerEvent).ctrlKey);
 			if (down !== this.controlDown) this.resetGesture();
@@ -23,13 +43,19 @@ export class WheelZoomInput {
 		for (const name of events) target.addEventListener(name, modifier, { capture: true });
 		target.addEventListener('blur', blur);
 		return () => {
-			for (const name of events) target.removeEventListener(name, modifier, { capture: true });
+			target.removeEventListener('gesturestart', gesture, capture);
+			target.removeEventListener('gesturechange', gesture, capture);
+			target.removeEventListener('gestureend', end, capture);
+			target.removeEventListener('touchstart', end, capture);
+			for (const name of events) target.removeEventListener(name, modifier, capture);
 			target.removeEventListener('blur', blur);
 			blur();
 		};
 	}
 
-	resetGesture() { this.lastTime = -Infinity; this.pinch = false; }
+	resetGesture() { this.lastTime = -Infinity; this.pinch = false; this.nativeScale = undefined; }
+
+	get nativePinchActive() { return this.nativeScale !== undefined; }
 
 	isPinch(event: Sample, now: number): boolean {
 		if (!event.ctrlKey || event.metaKey || this.controlDown || event.deltaMode !== 0) {

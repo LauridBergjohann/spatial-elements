@@ -4,6 +4,32 @@ import { WheelZoomInput } from './WheelZoomInput.js';
 const sample = { ctrlKey: true, metaKey: false, deltaY: -2, deltaMode: 0 };
 const control = (type: string, ctrlKey: boolean) => Object.assign(new Event(type), { ctrlKey });
 
+test('WebKit pinch consumes incremental log scale once and stops on touch, end, blur and teardown', () => {
+	const input = new WheelZoomInput(), target = new EventTarget();
+	let total = 0;
+	const disconnect = input.connect(target, (delta, x, y) => {
+		expect([x, y]).toEqual([150, 210]);
+		total += delta;
+		return true;
+	});
+	const send = (type: string, scale = 1) => target.dispatchEvent(
+		Object.assign(new Event(type, { cancelable: true }), { scale, clientX: 150, clientY: 210 })
+	);
+	expect(send('gesturestart')).toBe(false);
+	for (const scale of [1.12, 1.12, 0, NaN, 1.25]) send('gesturechange', scale);
+	expect(total).toBeCloseTo(-100 * Math.log(1.25));
+	send('gesturechange', 1);
+	expect(total).toBeCloseTo(0);
+	for (const cancel of ['gestureend', 'touchstart', 'blur']) {
+		send('gesturestart');
+		send(cancel);
+		expect(input.nativePinchActive).toBe(false);
+		expect(send('gesturechange', 2)).toBe(true);
+	}
+	disconnect();
+	expect(send('gesturestart')).toBe(true);
+});
+
 test('pinch works without keydown; physical Ctrl and Command retain wheel gain', () => {
 	const input = new WheelZoomInput(), target = new EventTarget();
 	const disconnect = input.connect(target);
