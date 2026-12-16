@@ -68,7 +68,7 @@ function copy(source: HTMLElement, deep = true) {
  * Never read back a GPU frame or run the outgoing card renderers. */
 export class SceneFlightLayers {
 	readonly overlay?: HTMLElement;
-	private scrollTransform?: string;
+	private scrollObserver?: MutationObserver;
 	private foreground?: HTMLElement;
 	private previousClip = '';
 	private hero?: HTMLElement;
@@ -100,6 +100,17 @@ export class SceneFlightLayers {
 		this.overlay.style.width = '100vw';
 		this.overlay.style.height = '100vh';
 		host.append(this.overlay);
+		// Browser history restores scroll while the new route is mounting,
+		// sometimes several frames before the next WebGPU submission. Anchor
+		// the flight to the viewport on that same DOM change, even while paused.
+		const overlay = this.overlay;
+		const anchor = () => {
+			const m = new DOMMatrixReadOnly(host.style.transform || undefined);
+			overlay.style.transform = `translate3d(${-m.m41}px,${-m.m42}px,0)`;
+		};
+		anchor();
+		this.scrollObserver = new MutationObserver(anchor);
+		this.scrollObserver.observe(host, { attributes: true, attributeFilter: ['style'] });
 		this.foreground = stage.querySelector<HTMLElement>('.stage-webgpu-foreground') ?? undefined;
 		this.previousClip = this.foreground?.style.clipPath ?? '';
 		const trail = host.querySelector<HTMLElement>('[data-spatial-content-page] .breadcrumbs');
@@ -281,14 +292,6 @@ export class SceneFlightLayers {
 		}
 	}
 	sample(box: Box, progress: number, clip: number[]) {
-		// Compensate only for changes to the virtual scroll translation. No
-		// layout reads on the flight clock, including history scroll restores.
-		const transform = this.overlay?.parentElement?.style.transform;
-		if (this.overlay && transform !== this.scrollTransform) {
-			this.scrollTransform = transform;
-			const m = new DOMMatrixReadOnly(transform || undefined);
-			this.overlay.style.transform = `translate3d(${-m.m41}px,${-m.m42}px,0)`;
-		}
 		if (this.foreground) {
 			// The catalog foreground is a separate canvas above the DOM. Keep
 			// neighbouring products visible only outside the traveling frame.
@@ -336,6 +339,7 @@ export class SceneFlightLayers {
 	}
 	close(finished: boolean) {
 		for (const { canvas, parent } of this.moved) if (parent.isConnected) parent.append(canvas);
+		this.scrollObserver?.disconnect();
 		this.overlay?.remove();
 		if (this.foreground) this.foreground.style.clipPath = this.previousClip;
 		for (const hidden of this.hidden) hidden.cancel();

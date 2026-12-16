@@ -30,6 +30,9 @@ async function track(page: Page) {
 							const start = node.getBoundingClientRect().width;
 							const measure = () => {
 								if (!node.isConnected) return;
+								const overlay = node.closest('[data-scene-layer=flight]');
+								if (overlay && Math.abs(overlay.getBoundingClientRect().top) > 0.5)
+									document.documentElement.dataset.flightDrift = 'true';
 								if (node.getBoundingClientRect().width < start * 0.94)
 									document.documentElement.dataset.lastReturn = node.dataset.sceneEntrance;
 								else requestAnimationFrame(measure);
@@ -489,6 +492,7 @@ if (process.env.SPATIAL_GPU) {
 			await page.goBack();
 			await expect(card).toBeFocused();
 			await expect(page.locator('html')).toHaveAttribute('data-last-return', area);
+			await expect(page.locator('html')).not.toHaveAttribute('data-flight-drift');
 			await expect(media).toBeInViewport();
 			expect(errors).toEqual([]);
 		});
