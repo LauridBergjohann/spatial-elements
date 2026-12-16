@@ -75,7 +75,12 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 			const compact = await settings.isVisible();
 			if (compact) await settings.click();
 			await page.getByRole('button', { name: mode, exact: true }).filter({ visible: true }).click();
-			await page.locator('#areas .copy-link[href="/showcase/exclusive/"]').click();
+			const collection = page.locator('#areas .copy-link[href="/showcase/exclusive/"]');
+			// The second row's caption sits below the viewport. Scroll the
+			// page itself before clicking inside the nested overlay region.
+			await collection.evaluate(link => window.scrollBy(0, link.getBoundingClientRect().top - 360));
+			await expect(collection).toBeInViewport();
+			await collection.click();
 			await expect(page).toHaveURL(/\/showcase\/exclusive\/$/);
 			if (enhanced) {
 				await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
