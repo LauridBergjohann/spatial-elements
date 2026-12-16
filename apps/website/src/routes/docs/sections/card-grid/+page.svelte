@@ -130,13 +130,12 @@
 			</p>
 			<p>
 				Drag an object to inspect it from all sides. Dragging a scene orbits a fixed target with
-				continuous horizontal rotation. To limit the angles, set <code>
-					camera.orbit.previewYaw
-				</code>
+				continuous rotation on both axes. The surface fades when viewed from below. To limit the
+				angles, set <code> camera.orbit.previewYaw </code>
 				and
 				<code>camera.orbit.previewPitch</code> in degrees. On touchscreens, start horizontally over the
-				media to turn, or vertically to scroll. A tap opens the link. Turning persists while browsing
-				the grid and resets on navigation.
+				media to turn, or vertically to scroll, including over the caption. A tap opens the link. Turning
+				persists while browsing the grid and resets on navigation.
 			</p>
 			<p>
 				<a href="/docs/reference/components/#spatial-card-grid-section-card-tone">

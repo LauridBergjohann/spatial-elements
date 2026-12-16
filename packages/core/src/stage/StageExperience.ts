@@ -3835,8 +3835,8 @@ export class StageExperience {
 				// to a small screen-relative orbit and keep the horizon level.
 				const room = this.detailWorld;
 				deviceAnimating = this.deviceMotion.update(
-					getListDeviceYaw() * (room ? 0.18 : 1),
-					getListDevicePitch() * (room ? 0.16 : 1),
+					getListDeviceYaw() * (room ? 0.24 : 1.2),
+					getListDevicePitch() * (room ? 0.21 : 1.2),
 					room ? 0 : getListDeviceRoll(), delta);
 			}
 			this.deviceMotion.apply(this.model, this.camera, this.initialControlsTarget);

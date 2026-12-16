@@ -17,13 +17,18 @@ export function cardProximity(x: number, y: number, rect: Rect, reach = true) {
 	return { x: axis((2 * dx) / width), y: axis((2 * dy) / height), weight };
 }
 
-/** Each scene has its own entry clock. Merely crossing a neighbouring
+/** Each interactive view has its own entry clock. Merely crossing a neighbouring
  * card's proximity margin must not consume its gentle start. */
 export class ScenePointerEntry {
 	private entered?: number;
 	update(weight: number, now: number) {
 		if (weight < 1) this.entered = undefined;
 		else this.entered ??= now;
+	}
+
+	blend(now: number, dtMs: number, passThrough: number, tracking: boolean) {
+		const rate = tracking ? this.response(now, passThrough) : 1;
+		return 1 - Math.exp((-Math.max(0, Math.min(32, dtMs)) * rate) / 85);
 	}
 
 	response(now: number, passThrough: number) {

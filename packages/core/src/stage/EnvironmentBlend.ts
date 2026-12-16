@@ -1,5 +1,40 @@
 import * as THREE from 'three/webgpu';
 import { texture, uniform, vec4 } from 'three/tsl';
+import type { SpatialEnvironmentWorld } from './SpatialEnvironmentWorld.js';
+
+/** Render the support in isolation, then dissolve the whole stack into the
+ * same room. The caller draws products over it with a fresh depth buffer. */
+export function drawSupport(
+	renderer: THREE.WebGPURenderer,
+	world: SpatialEnvironmentWorld,
+	scene: THREE.Scene,
+	eye: THREE.PerspectiveCamera,
+	amount: number,
+	blend: () => EnvironmentBlend
+) {
+	const layers = eye.layers.mask;
+	try {
+		eye.layers.set(30);
+		const room = world.focus?.backdrop ?? world.groundRoom;
+		if (room && amount < 1) {
+			world.groundRoom?.position.copy(eye.position);
+			const backdrop = () => renderer.render(room, eye);
+			if (amount <= 0) {
+				backdrop();
+				return 1;
+			}
+			renderer.render(scene, eye);
+			blend().composite(renderer, backdrop, 1 - amount);
+			return 2;
+		}
+		renderer.render(scene, eye);
+		if (!room && amount > 0 && amount < 1 && scene.background)
+			blend().render(renderer, scene, eye, 1 - amount);
+		return 1;
+	} finally {
+		eye.layers.mask = layers;
+	}
+}
 
 /** Only used when the support and the room have different opacity. Composite
  * the complete opaque stack once. Never expose the hidden faces of a slab. */

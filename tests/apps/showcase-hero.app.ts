@@ -195,7 +195,7 @@ test('manual scan stays static with reduced motion and yields to hover', async (
 
 test.describe('touch hero', () => {
 	test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-	test('touch locks horizontal turns to a product, preserves scroll and supports a separate pinch', async ({
+	test('touch turns even over empty space, preserves vertical scrolling and supports a pinch', async ({
 		page
 	}) => {
 		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
@@ -204,10 +204,21 @@ test.describe('touch hero', () => {
 		await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
 		const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
 		const cdp = await page.context().newCDPSession(page);
-		const gesture = async (x: number, y: number, dx: number, dy: number, pinch = false) => {
+		const gesture = async (
+			x: number,
+			y: number,
+			dx: number,
+			dy: number,
+			pinch = false,
+			hold = false
+		) => {
+			// A stalled GPU worker must not convert a simulated flick into
+			// a long hold by delaying delivery of the final CDP command.
+			const start = Date.now() / 1000;
 			for (let i = 0; i <= 10; i++) {
 				await cdp.send('Input.dispatchTouchEvent', {
 					type: i ? 'touchMove' : 'touchStart',
+					timestamp: start + i * 0.017,
 					touchPoints: (pinch ? [-1, 1] : [0]).map((sign, id) => ({
 						id,
 						x: x + (dx * i) / 10 + sign * (34 + i * 4),
@@ -216,15 +227,23 @@ test.describe('touch hero', () => {
 				});
 				await page.waitForTimeout(17);
 			}
-			await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+			if (hold) await page.waitForTimeout(110);
+			await cdp.send('Input.dispatchTouchEvent', {
+				type: 'touchEnd',
+				touchPoints: [],
+				timestamp: start + (hold ? 0.3 : 0.187)
+			});
 		};
 		const baseline = (await stats()).orbit;
-		await gesture(190, 510, 100, -15);
-		expect((await stats()).orbit).toEqual(baseline);
+		await gesture(190, 510, 100, -15, false, true);
+		await expect
+			.poll(async () => (await stats()).orbit.yaw)
+			.toBeCloseTo((-100 * Math.PI * 2) / 844, 1);
 		await gesture(82, 465, 120, -28);
-		await expect.poll(async () => (await stats()).orbit.yaw).toBeLessThan(-0.3);
+		// The second gesture is released in motion, so it travels past the direct 220px drag.
+		await expect.poll(async () => (await stats()).orbit.yaw).toBeLessThan(-1.7);
 		await gesture(180, 445, 20, 10, true);
-		await expect.poll(async () => (await stats()).orbit.distance).toBeCloseTo(1 / 1.4);
+		await expect.poll(async () => (await stats()).orbit.distance).toBeCloseTo(34 / 74, 1);
 		expect(await page.evaluate(() => scrollY)).toBe(0);
 		await page.evaluate(() => {
 			document.addEventListener(
@@ -259,6 +278,35 @@ test.describe('touch hero', () => {
 		await page.touchscreen.tap(watch.x, watch.y + 75);
 		await expect(page).toHaveURL(/exclusive\/chronograph\//);
 	});
+});
+
+test('hero follows a stationary pointer on reveal, eases re-entry and hides the surface below', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/consumer/?stage-test=1');
+	const hero = page.locator('[data-spatial-hero]');
+	await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
+	const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	await page.mouse.move(1320, 360);
+	await expect.poll(async () => (await stats()).motion[0]).toBeGreaterThan(1.4);
+	await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	await page.mouse.move(90, 360);
+	await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+	await expect.poll(async () => (await stats()).motion[0]).toBeLessThan(-1.4);
+	await page.mouse.move(90, 795);
+	await page.mouse.move(1330, 795);
+	await page.mouse.move(1330, 360);
+	expect((await stats()).motion[0]).toBeLessThan(0);
+	await expect.poll(async () => (await stats()).motion[0]).toBeGreaterThan(1.4);
+	await page.mouse.down();
+	await page.mouse.move(1330, 135, { steps: 6 });
+	await page.waitForTimeout(130);
+	await page.mouse.up();
+	await expect.poll(async () => (await stats()).orbit.pitch).toBeCloseTo(-Math.PI / 2, 2);
+	expect((await stats()).support).toBe(0);
 });
 
 test('hero geometry shows the model tooltip, respects gestures and moves in both directions', async ({
@@ -327,7 +375,7 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 		clientX: point!.x,
 		clientY: point!.y
 	});
-	await canvas.dispatchEvent('pointercancel');
+	await canvas.dispatchEvent('pointercancel', { pointerType: 'touch' });
 	await canvas.dispatchEvent('click', { clientX: point!.x, clientY: point!.y });
 	await expect(page).toHaveURL(/playground\/\?/);
 	const startsBeforeNavigation = (await stats()).highlight.starts;

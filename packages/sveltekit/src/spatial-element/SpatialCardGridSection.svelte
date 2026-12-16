@@ -226,6 +226,8 @@
 	}
 	/* Leave room for contrast before the eyebrow, including very light photos. */
 	:global(.catalog .ps-card[data-content-placement='overlay'] [data-ps-card-part='copy']) {
+		/* Hand vertical swipes to the page at either end of a scrollable caption. */
+		overscroll-behavior-y: auto;
 		padding-top: min(16%, 64px);
 		background: linear-gradient(
 			to bottom,

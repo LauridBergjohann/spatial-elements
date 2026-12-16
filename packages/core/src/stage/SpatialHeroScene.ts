@@ -1,10 +1,12 @@
-import { cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
+import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
 import { SceneOrbit } from './SceneOrbit.js';
 import { heroControls } from './heroControls.js';
 import { cardRotation } from './spatialDrag.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
+import { drawSupport, EnvironmentBlend } from './EnvironmentBlend.js';
+import { environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import { compatibleWorld, type FlightSource } from './LiveEnvironmentFlight.js';
 import * as THREE from 'three/webgpu';
 import {
@@ -97,6 +99,8 @@ export class SpatialHeroScene {
 	private aim = new THREE.Vector2();
 	private lastMotion = 0;
 	private orbit = new SceneOrbit();
+	private blend?: EnvironmentBlend;
+	private support = 1;
 	private controls?: ReturnType<typeof heroControls>;
 	private cardDrag?: ReturnType<typeof cardRotation>;
 	private held?: HeroModel;
@@ -155,7 +159,11 @@ export class SpatialHeroScene {
 	}
 
 	private readonly previewPointer = new THREE.Vector2();
-	private readonly previewEntry = new ScenePointerEntry();
+	private readonly entry = new ScenePointerEntry();
+	private readonly heroSpeed = new CardPointerMotion();
+	private cursor?: { x: number; y: number };
+	private previousBottom?: number;
+	private trackingHero = false;
 	private aimPreview(weight?: number) {
 		if (this.frozen || !this.binding?.preview || this.cardDrag?.dragging) return;
 		const [x, y] = this.sensor
@@ -176,7 +184,7 @@ export class SpatialHeroScene {
 			? cardProximity(point.x, point.y, hitRect ?? area.getBoundingClientRect(), card)
 			: { x: 0, y: 0, weight: 0 };
 		this.previewPointer.set(x * 2.25, -y * 2.25);
-		if (card) this.previewEntry.update(weight, performance.now());
+		if (card) this.entry.update(weight, performance.now());
 		this.aimPreview(card ? weight : undefined);
 	}
 
@@ -189,12 +197,17 @@ export class SpatialHeroScene {
 				this.orbit = previewOrbits.get(registration) ?? new SceneOrbit();
 				const drag = this.cardDrag = cardRotation(area, registration.canvas,
 					() => this.presented && !this.frozen && !this.entrance,
-					(dx, dy, width, height) => {
-						previewOrbits.set(registration, this.orbit);
-						this.aim.copy(this.motion);
-						this.orbit.turn(dx, dy, width, height, limits, true);
+					(dx, dy, width, height, coasting) => {
+						if (!coasting) {
+							previewOrbits.set(registration, this.orbit);
+							this.aim.copy(this.motion);
+							this.invalidate();
+						}
+						return this.orbit.turn(dx, dy, width, height, limits, true);
+					}, () => {
+						this.aimPreview();
 						this.invalidate();
-					}, () => this.aimPreview());
+					});
 				this.inputReleases.push(() => {
 					drag.dispose();
 					this.cardDrag = undefined;
@@ -203,7 +216,7 @@ export class SpatialHeroScene {
 			this.inputReleases.push(() => setCardProximity(area, 0));
 		}
 		this.previewPointer.set(0, 0);
-		this.previewEntry.update(0, 0);
+		this.entry.update(0, 0);
 		if (this.sensor) this.inputReleases.push(subscribeListDeviceYaw(() => this.aimPreview()));
 		this.aimPreview();
 	}
@@ -234,6 +247,7 @@ export class SpatialHeroScene {
 				})),
 			motion: this.motion.toArray(),
 			orbit: { ...this.orbit.pose },
+			support: this.support,
 			instances: this.instances.length,
 			bufferWidth: this.binding?.canvas.width ?? 0,
 			bufferHeight: this.binding?.canvas.height ?? 0
@@ -304,7 +318,6 @@ export class SpatialHeroScene {
 			const controls = this.controls = heroControls(registration, this.orbit,
 				() => this.presented && !this.held && !this.frozen && !this.entrance &&
 					registration.frame().progress < 0.4,
-				(event) => this.touchHit(this.point(event)),
 				() => {
 					this.moved = true;
 					this.cancelHighlight();
@@ -324,6 +337,19 @@ export class SpatialHeroScene {
 		parent?.addEventListener('click', activate, true);
 		this.inputReleases.push(() => parent?.removeEventListener('click', activate, true));
 		canvas.addEventListener('pointermove', this.move);
+		canvas.addEventListener('pointerenter', this.enterCanvas);
+		// Native scroll can reveal a scene beneath a stationary mouse. Store
+		// viewport coordinates even when the pointer is over later sections.
+		window.addEventListener('pointermove', this.rememberCursor, { passive: true, capture: true });
+		window.addEventListener('blur', this.forgetCursor);
+		window.addEventListener('pointerleave', this.forgetCursor);
+		this.inputReleases.push(() => {
+			window.removeEventListener('pointermove', this.rememberCursor, true);
+			window.removeEventListener('blur', this.forgetCursor);
+			window.removeEventListener('pointerleave', this.forgetCursor);
+			this.cursor = this.previousBottom = undefined;
+			this.heroSpeed.reset();
+		});
 		canvas.addEventListener('pointerleave', this.leave);
 		canvas.addEventListener('pointerdown', this.down);
 		canvas.addEventListener('pointercancel', this.cancel);
@@ -334,12 +360,13 @@ export class SpatialHeroScene {
 				subscribeListDeviceYaw(() => {
 					if (
 						this.controls?.active ||
+						this.orbit.zoomed ||
 						this.held ||
 						this.registration.frame().progress >= 0.4 ||
 						this.registration.frame().reducedMotion
 					)
 						return;
-					this.aim.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch()));
+					this.aim.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch())).multiplyScalar(1.25);
 					if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
 				})
 			);
@@ -495,7 +522,10 @@ export class SpatialHeroScene {
 						this.owned,
 						world.shadowAtlas
 					);
-					if (model.contact) this.scene.add(model.contact);
+					if (model.contact) {
+						model.contact.traverse((node) => node.layers.enable(30));
+						this.scene.add(model.contact);
+					}
 					this.models.push(model);
 					this.scene.add(root);
 				})
@@ -561,7 +591,7 @@ export class SpatialHeroScene {
 				siblings.push(m.root);
 				if (m.contact) siblings.push(m.contact);
 			}
-		return { item, detail, siblings, bottom: this.lastBottom, valid: () => !this.dead };
+		return { item, detail, siblings, heroSupport: this.support, bottom: this.lastBottom, valid: () => !this.dead };
 	}
 
 	/** Fit the first leg from the authored shared frame. No DOM, asset clone or GLB decode. */
@@ -747,19 +777,30 @@ export class SpatialHeroScene {
 			: sourceWeight * (1 - THREE.MathUtils.smoothstep(frame.progress, 0.05, 0.6));
 		if (frame.progress >= 0.4 && (this.pendingPointer || this.hovered !== undefined)) this.leave();
 		if (!this.held && !this.frozen) {
-			if (frame.reducedMotion) this.aim.set(0, 0);
 			const now = performance.now();
+			if (!this.binding.preview && this.previousBottom !== frame.contentTop) {
+				this.previousBottom = frame.contentTop;
+				if (this.cursor && !this.controls?.active && !this.orbit.zoomed && !frame.reducedMotion) {
+					const { x, y } = this.cursor;
+					const canvas = this.binding.canvas;
+					if (frame.progress < 0.6 && y < (frame.contentTop ?? 0) && document.elementFromPoint(x, y) === canvas) {
+						const bounds = canvas.getBoundingClientRect();
+						this.trackHero(2 * (x - bounds.left) / frame.width - 1, 1 - 2 * (y - bounds.top) / frame.height);
+					} else if (this.trackingHero) this.leave();
+				}
+			}
+			if (frame.reducedMotion) this.aim.set(0, 0);
+			this.controls?.advance(now, frame.reducedMotion);
+			this.cardDrag?.advance(now, frame.reducedMotion);
 			if (this.orbit.step(now, frame.reducedMotion)) this.invalidate();
 			const dt = Math.min(32, now - this.lastMotion);
 			this.lastMotion = now;
 			if (frame.reducedMotion || this.motion.distanceToSquared(this.aim) < 0.0001)
 				this.motion.copy(this.aim);
 			else {
-				const response =
-					this.previewPointer.lengthSq() && this.binding.preview?.hitArea.matches('.ps-card')
-						? this.previewEntry.response(now, cardResponse)
-						: 1;
-				this.motion.lerp(this.aim, 1 - Math.exp((-dt * response) / 85));
+				const card = !!this.previewPointer.lengthSq() && !!this.binding.preview?.hitArea.matches('.ps-card');
+				const speed = this.trackingHero ? this.heroSpeed.response(now) : cardResponse;
+				this.motion.lerp(this.aim, this.entry.blend(now, dt, speed, this.trackingHero || card));
 				this.invalidate();
 			}
 		}
@@ -913,8 +954,7 @@ export class SpatialHeroScene {
 				renderer.toneMappingExposure = config.environment.exposure ?? 1;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
-				this.world?.value.focus?.render(renderer, this.camera, 0, 1, preview);
-				renderer.render(this.scene, this.camera);
+				this.drawScene(renderer, look, preview);
 				this.highlighted = 0;
 				if (
 					!frame.flight &&
@@ -942,7 +982,7 @@ export class SpatialHeroScene {
 						// GPU allocations even for larger, author-defined collections.
 						const slot = config.highlight ? model.index % 4 : 0;
 						const outline = (this.outlines[slot] ??= new CatalogModelOutline());
-						const occluders = this.highlight ? [...this.solids] : [];
+						const occluders = this.highlight && this.support === 1 ? [...this.solids] : [];
 						for (const other of this.models) {
 							if (
 								this.highlight &&
@@ -993,22 +1033,43 @@ export class SpatialHeroScene {
 		}
 		if (!flightFrame) this.registration.onReady(true);
 	}
+	private drawScene(renderer: THREE.WebGPURenderer, focus: THREE.Vector3, preview: boolean) {
+		const world = this.world!.value;
+		const eye = this.camera;
+		const { support } = environmentVisibility(world.env, { softBackgroundBelow: true },
+			eye.position, focus, 0, true);
+		this.support = support;
+		world.focus?.render(renderer, eye, underViewSoftness(eye.position, focus),
+			world.env.surface?.kind === 'floor' ? support : 1, preview);
+		if (support === 1) {
+			renderer.render(this.scene, eye);
+			return;
+		}
+		const background = this.scene.background, node = this.scene.backgroundNode;
+		try {
+			if (support > 0 || world.focus || world.groundRoom) {
+				renderer.autoClear = false;
+				renderer.clear();
+				drawSupport(renderer, world, this.scene, eye, support,
+					() => this.blend ??= new EnvironmentBlend());
+				renderer.clearDepth();
+				this.scene.background = null;
+				this.scene.backgroundNode = null;
+			}
+			world.support.visible = false;
+			for (const { contact } of this.models) if (contact) contact.visible = false;
+			renderer.render(this.scene, eye);
+		} finally {
+			world.support.visible = true;
+			for (const model of this.models) if (model.contact) model.contact.visible = model !== this.held;
+			this.scene.background = background;
+			this.scene.backgroundNode = node;
+			renderer.autoClear = true;
+		}
+	}
 	private point(event: MouseEvent) {
 		const { width, height } = this.registration.frame();
 		return new THREE.Vector2((event.offsetX / width) * 2 - 1, 1 - (event.offsetY / height) * 2);
-	}
-	private touchHit(point: THREE.Vector2) {
-		const { width, height } = this.registration.frame();
-		// Expand each projected hull by a small, screen-space touch margin.
-		const test = new THREE.Vector2();
-		return this.models.some(({ projected: { min, max }, root }) => {
-			const cx = (min.x + max.x) / 2, cy = (min.y + max.y) / 2;
-			const w = (max.x - min.x) / 2, h = (max.y - min.y) / 2;
-			const u = (point.x - cx) / (w + 24 / width);
-			const v = (point.y - cy) / (h + 24 / height);
-			return Math.abs(u) <= 1 && Math.abs(v) <= 1 &&
-				insideHeroHull(root, this.camera, test.set(cx + u * w, cy + v * h));
-		});
 	}
 	private pick(point: THREE.Vector2) {
 		if (!this.ready || this.held || this.registration.frame().progress >= 0.4) return;
@@ -1032,6 +1093,36 @@ export class SpatialHeroScene {
 			.sort((a, b) => a.projected.min.z - b.projected.min.z)
 			.find((model) => insideHeroHull(model.root, this.camera, point))?.index;
 	}
+	private rememberCursor = (event: PointerEvent) => {
+		if (event.pointerType !== 'mouse') {
+			this.cursor = undefined;
+			return;
+		}
+		this.cursor = { x: event.clientX, y: event.clientY };
+		this.heroSpeed.move(event.clientX, event.clientY, event.timeStamp);
+	};
+	private forgetCursor = () => {
+		this.cursor = undefined;
+		this.heroSpeed.reset();
+		this.leave();
+	};
+	private trackHero(x: number, y: number) {
+		this.entry.update(1, performance.now());
+		this.trackingHero = true;
+		this.aim.set(x, y).clampScalar(-1, 1).multiplyScalar(2.1);
+	}
+	private enterCanvas = (event: PointerEvent) => {
+		// During a fast reveal the compact header button can still own the
+		// hit test on the last scroll frame. Once it yields to the canvas,
+		// pointerenter arrives without a matching pointermove.
+		if (!this.cursor || event.pointerType !== 'mouse' || this.held || this.frozen ||
+			this.controls?.active || this.orbit.zoomed) return;
+		const frame = this.registration.frame();
+		if (frame.reducedMotion || frame.progress >= 0.6) return;
+		const point = this.point(event);
+		this.trackHero(point.x, point.y);
+		this.invalidate();
+	};
 	private move = (event: PointerEvent) => {
 		if (
 			this.pointer &&
@@ -1041,8 +1132,8 @@ export class SpatialHeroScene {
 		const frame = this.registration.frame();
 		if (this.held || this.frozen || this.controls?.active || event.pointerType === 'touch' || frame.progress >= 0.4) return;
 		this.pendingPointer = this.point(event);
-		if (!frame.reducedMotion)
-			this.aim.copy(this.pendingPointer).clampScalar(-1, 1).multiplyScalar(2.1);
+		if (!frame.reducedMotion && !this.orbit.zoomed)
+			this.trackHero(this.pendingPointer.x, this.pendingPointer.y);
 		this.invalidate();
 	};
 	private hover(index?: number) {
@@ -1052,6 +1143,8 @@ export class SpatialHeroScene {
 		this.registration.canvas.style.cursor = index === undefined ? '' : 'pointer';
 	}
 	private leave = () => {
+		this.trackingHero = false;
+		this.entry.update(0, 0);
 		this.pendingPointer = undefined;
 		// Freeze the last submitted pose, even midway through damping.
 		this.aim.copy(this.motion);
@@ -1103,12 +1196,14 @@ export class SpatialHeroScene {
 		this.registration.onReady(false);
 		const canvas = this.registration.canvas;
 		canvas.removeEventListener('pointermove', this.move);
+		canvas.removeEventListener('pointerenter', this.enterCanvas);
 		canvas.removeEventListener('pointerleave', this.leave);
 		canvas.removeEventListener('pointerdown', this.down);
 		canvas.removeEventListener('pointercancel', this.cancel);
 		canvas.removeEventListener('click', this.click);
 		for (const release of this.inputReleases.splice(0)) release();
 		this.orbit = new SceneOrbit();
+		this.support = 1;
 		this.aim.set(0, 0);
 		this.motion.set(0, 0);
 		this.activated = undefined;
@@ -1125,6 +1220,7 @@ export class SpatialHeroScene {
 		this.entrance = undefined;
 		this.unbind();
 		this.outlines.forEach((outline) => outline.dispose());
+		this.blend?.dispose();
 		this.releaseResources();
 	}
 

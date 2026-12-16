@@ -1,3 +1,8 @@
+import { Vector3 } from 'three';
+import { TouchModelInertia } from './TouchModelInertia.js';
+
+const noPan = new Vector3();
+
 /** Wait for intent before stealing a link. With touch-action:pan-y the browser
  * keeps vertical scrolling, including inertia. Once horizontal intent is clear
  * the same contact may turn in either axis, also beyond the original target. */
@@ -9,7 +14,8 @@ export function dragIntent(dx: number, dy: number, touch: boolean) {
 type Mode = 'rotate' | 'pan';
 type Options = {
 	start(event: PointerEvent): Mode | undefined;
-	move(dx: number, dy: number, mode: Mode): void;
+	/** Return radians per pixel for rotation. Panning has no release velocity. */
+	move(dx: number, dy: number, mode: Mode, coasting: boolean): number | undefined;
 	end?(): void;
 };
 
@@ -18,6 +24,22 @@ export function spatialDrag(area: HTMLElement, options: Options) {
 	let pointer: { id: number; x: number; y: number; mode: Mode; touch: boolean } | undefined;
 	let dragging = false;
 	let blockClick = false;
+	// Lazily allocate only for surfaces the user actually turns. Sample in
+	// radians so a narrow card and a full viewport share the detail speed cap.
+	let inertia: TouchModelInertia | undefined;
+	let gain = 0;
+	let last = 0;
+	const stop = () => inertia?.stop();
+	const advance = (now: number, reduced: boolean) => {
+		if (!inertia?.active) return;
+		if (reduced || now - last > 250) return stop();
+		const dt = Math.max(0, now - last) / 1000;
+		last = now;
+		if (inertia.advance(dt)) {
+			const { x, y } = inertia.rotation;
+			if (!options.move(x / gain, y / gain, 'rotate', true)) stop();
+		}
+	};
 	const finish = () => {
 		if (!pointer) return;
 		window.removeEventListener('pointermove', move, true);
@@ -33,7 +55,11 @@ export function spatialDrag(area: HTMLElement, options: Options) {
 		}
 	};
 	const up = (event: PointerEvent) => {
-		if (pointer?.id === event.pointerId) finish();
+		if (pointer?.id !== event.pointerId) return;
+		if (dragging && gain && event.type === 'pointerup' && inertia?.release(event.timeStamp))
+			last = performance.now();
+		else stop();
+		finish();
 	};
 	const move = (event: PointerEvent) => {
 		if (!pointer || event.pointerId !== pointer.id) return;
@@ -52,7 +78,8 @@ export function spatialDrag(area: HTMLElement, options: Options) {
 		pointer.y = event.clientY;
 		// Captured drag samples should not also tilt neighbouring cards.
 		if (event.cancelable) event.preventDefault();
-		options.move(dx, dy, pointer.mode);
+		gain = options.move(dx, dy, pointer.mode, false) ?? 0;
+		if (gain) inertia?.sample(dx * gain, dy * gain, noPan, 1, event.timeStamp);
 	};
 	const down = (event: PointerEvent) => {
 		finish();
@@ -60,6 +87,9 @@ export function spatialDrag(area: HTMLElement, options: Options) {
 		if (blockClick || event.defaultPrevented) return;
 		const mode = options.start(event);
 		if (!mode) return;
+		gain = 0;
+		if (mode === 'rotate') (inertia ??= new TouchModelInertia()).begin(event.timeStamp);
+		else stop();
 		pointer = {
 			id: event.pointerId,
 			x: event.clientX,
@@ -85,14 +115,18 @@ export function spatialDrag(area: HTMLElement, options: Options) {
 	area.addEventListener('dragstart', nativeDrag, true);
 	area.addEventListener('click', click, true);
 	return {
+		advance,
+		stop,
 		get dragging() {
 			return dragging;
 		},
 		cancel() {
+			stop();
 			blockClick = true;
 			finish();
 		},
 		dispose() {
+			stop();
 			finish();
 			area.removeEventListener('pointerdown', down, true);
 			area.removeEventListener('dragstart', nativeDrag, true);
@@ -107,7 +141,13 @@ export function cardRotation(
 	area: HTMLElement,
 	media: HTMLElement,
 	enabled: () => boolean,
-	rotate: (dx: number, dy: number, width: number, height: number) => void,
+	rotate: (
+		dx: number,
+		dy: number,
+		width: number,
+		height: number,
+		coasting: boolean
+	) => number | undefined,
 	end?: () => void
 ) {
 	let box: DOMRect;
@@ -133,12 +173,13 @@ export function cardRotation(
 			)
 				return 'rotate';
 		},
-		move(dx, dy) {
-			if (enabled()) rotate(dx, dy, box.width, box.height);
+		move(dx, dy, _, coasting) {
+			if (enabled()) return rotate(dx, dy, box.width, box.height, coasting);
 		},
 		end
 	});
 	return {
+		advance: drag.advance,
 		get dragging() {
 			return drag.dragging;
 		},

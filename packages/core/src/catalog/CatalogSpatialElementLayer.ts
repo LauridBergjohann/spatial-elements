@@ -3,7 +3,7 @@ import { CarouselDeviceCamera, projectCarousel } from './CarouselDeviceCamera.js
 import { carouselRenderClip } from './carouselRenderClip.js';
 import { isCatalogActivationFocus } from './catalogActivationFocus.js';
 import { isDeviceOrientationPaused, getListDeviceYaw, getListDevicePitch, getListDeviceRoll, subscribeListDeviceYaw } from './listDeviceOrientation.js';
-import { CardPointerMotion, cardProximity, setCardProximity } from './cardProximity.js';
+import { CardPointerMotion, cardProximity, ScenePointerEntry, setCardProximity } from './cardProximity.js';
 import { cardAngles, cardMotionFit, extendCardSupport } from './cardModelFit.js';
 import { CardTurn } from './CardTurn.js';
 import { cardRotation } from '../stage/spatialDrag.js';
@@ -83,8 +83,7 @@ interface CatalogActor {
 	fitCorners: THREE.Vector3[];
 	supportPoints: THREE.Vector3[];
 	cardScale: number;
-	cardRadius: number;
-	cardInset: number;
+	entry: ScenePointerEntry;
 	turn?: CardTurn;
 	drag?: ReturnType<typeof cardRotation>;
 	cardSupport?: THREE.Vector3;
@@ -861,9 +860,11 @@ export class CatalogSpatialElementLayer {
 				this.pointer.y >= this.contentTop
 				? cardProximity(this.pointer.x - dx, this.pointer.y - dy, card) : { x: 0, y: 0, weight: 0 };
 			setCardProximity(actor.card, weight);
+			actor.entry.update(weight, now);
+			const blend = actor.entry.blend(now, cardDelta * 1000, cardResponse, !!(x || y));
 			for (const [key, target] of [['rotationX', y * 6.5], ['rotationY', x * 11]] as const) {
 				if (actor.drag?.dragging) continue;
-				const next = this.motion.matches ? 0 : THREE.MathUtils.damp(actor[key], target, 15 * (weight ? cardResponse : 1), cardDelta);
+				const next = this.motion.matches ? 0 : THREE.MathUtils.lerp(actor[key], target, blend);
 				actor[key] = Math.abs(next - target) < 0.015 ? target : next;
 				animating ||= actor[key] !== target;
 			}
@@ -895,12 +896,10 @@ export class CatalogSpatialElementLayer {
 			actor.view.rotation.set(THREE.MathUtils.degToRad(THREE.MathUtils.clamp(actor.devicePitch + actor.rotationX, -cardAngles.pitch, cardAngles.pitch)),
 				THREE.MathUtils.degToRad(THREE.MathUtils.clamp(actor.deviceYaw + actor.rotationY, -cardAngles.yaw, cardAngles.yaw)), THREE.MathUtils.degToRad(actor.deviceRoll), 'ZXY');
 			if (actor.turn) {
+				actor.drag?.advance(now, this.motion.matches);
 				const moving = actor.turn.step(cardDelta, this.motion.matches);
 				animating ||= moving;
 				actor.turn.apply(actor.view.quaternion, actor.viewOrientation);
-				actor.view.scale.setScalar(actor.turn.fit(actor.view.quaternion, actor.hitCorners,
-					actor.cardSupport!, actor.cardRadius, slot.width + actor.cardInset * 2,
-					slot.height + actor.cardInset * 2, actor.cardScale));
 			} else actor.view.quaternion.multiply(actor.viewOrientation);
 			if (this.isDestinationActor(actor)) actor.root.visible = false;
 		}
@@ -1587,7 +1586,6 @@ export class CatalogSpatialElementLayer {
 		);
 		const supportPoints = kind === 'carousel' ? carouselSupport(model, view.quaternion) : [];
 		const cardSupport = kind === 'carousel' ? undefined : new THREE.Vector3();
-		let cardRadiusSq = 0;
 		if (cardSupport) {
 			const vertex = new THREE.Vector3();
 			model.updateMatrixWorld(true);
@@ -1597,7 +1595,6 @@ export class CatalogSpatialElementLayer {
 				for (let i = 0; i < (positions?.count ?? 0); i++) {
 					mesh.getVertexPosition(i, vertex).applyMatrix4(mesh.matrixWorld).applyQuaternion(view.quaternion);
 					extendCardSupport(cardSupport, vertex);
-					cardRadiusSq = Math.max(cardRadiusSq, vertex.lengthSq());
 				}
 			});
 		}
@@ -1633,8 +1630,7 @@ export class CatalogSpatialElementLayer {
 			cardSupport,
 			supportPoints,
 			cardScale: 1,
-			cardInset: 0,
-			cardRadius: Math.sqrt(cardRadiusSq),
+			entry: new ScenePointerEntry(),
 			hover: 0,
 			referencePoint,
 			overrides,
@@ -1671,17 +1667,18 @@ export class CatalogSpatialElementLayer {
 				actor.drag?.dispose();
 				actor.drag = undefined;
 				actor.turn = undefined;
+				actor.entry.update(0, 0);
 				if (actor.card && actor.slot && !actor.pose) {
 					const slot = actor.slot;
 					actor.turn = this.turns.get(slot);
 					actor.drag = cardRotation(actor.card, slot,
 						() => actor.rendered && actor.root.visible && !this.transitionActive &&
 							!this.stagedSourceFrozen && !this.handoff,
-						(dx, dy, w, h) => {
+						(dx, dy, w, h, coasting) => {
 							if (!actor.turn) this.turns.set(slot, actor.turn = new CardTurn());
-							actor.turn.move(dx, dy, w, h, actor.viewOrientation);
-							this.invalidate();
-						});
+							if (!coasting) this.invalidate();
+							return actor.turn.move(dx, dy, w, h);
+						}, () => this.invalidate());
 				}
 			}
 			if (!actor.card || !actor.slot) continue;
@@ -1707,7 +1704,6 @@ export class CatalogSpatialElementLayer {
 				const area = actor.slotRect, card = actor.cardRect;
 				const inset = Math.max(0, Math.min(9, area.left - card.left - 2,
 					card.left + card.width - area.left - area.width - 2, area.top - card.top - 2));
-				actor.cardInset = inset;
 				actor.cardScale = cardMotionFit(actor.fitCorners, area.width, area.height,
 					actor.presentationScale, actor.cardSupport, inset);
 			}

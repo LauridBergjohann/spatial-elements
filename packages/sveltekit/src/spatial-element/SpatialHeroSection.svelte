@@ -476,7 +476,7 @@
 	canvas.loaded {
 		opacity: 1;
 	}
-	canvas.loaded:global([data-spatial-dragging]) {
+	.spatial-hero:global([data-spatial-dragging]) canvas.loaded {
 		cursor: grabbing !important;
 	}
 	.spatial-hero:global(:not(.returning)) canvas.loaded:global([data-spatial-rotatable]) {
@@ -532,6 +532,7 @@
 	}
 	.copy h1,
 	.support p {
+		touch-action: pan-y;
 		pointer-events: auto;
 		user-select: text;
 		-webkit-user-select: text;

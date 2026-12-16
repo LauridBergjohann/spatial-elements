@@ -173,10 +173,10 @@ if (process.env.SPATIAL_GPU) {
 				await expect.poll(async () => (await media.boundingBox())!.y).toBeCloseTo(180, 0);
 				const rect = (await media.boundingBox())!;
 				const start = await page.evaluate(() => scrollY);
-				const swipe = async (dx: number, dy: number) => {
+				const swipe = async (dx: number, dy: number, originY = rect.y + rect.height * 0.35) => {
 					for (let i = 0; i <= 10; i++) {
 						const x = rect.x + rect.width * 0.3 + (dx * i) / 10;
-						const y = rect.y + rect.height * 0.35 + (dy * i) / 10;
+						const y = originY + (dy * i) / 10;
 						await cdp.send('Input.dispatchTouchEvent', {
 							type: i ? 'touchMove' : 'touchStart',
 							touchPoints: [{ x, y }]
@@ -197,7 +197,16 @@ if (process.env.SPATIAL_GPU) {
 					)
 					.toBeGreaterThan(0.15);
 				expect(await page.evaluate(() => scrollY)).toBe(start);
-				await swipe(3, -120);
+				const caption = scene
+					? await media.evaluate((node) => {
+							const text = node
+								.closest('.ps-card')!
+								.querySelector('.description')!
+								.getBoundingClientRect();
+							return text.top + text.height / 2;
+						})
+					: undefined;
+				await swipe(3, -120, caption);
 				await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 50);
 			}
 		});
@@ -222,7 +231,7 @@ if (process.env.SPATIAL_GPU) {
 		await page.mouse.up();
 		await page.mouse.move(8, 8);
 		await expect.poll(async () => (await scene()).orbit?.yaw).toBeLessThan(-0.2);
-		await page.waitForTimeout(800);
+		await page.waitForTimeout(1350);
 		const idle = await scene();
 		await page.waitForTimeout(300);
 		expect((await scene()).renderPasses).toBe(idle.renderPasses);
@@ -444,6 +453,13 @@ if (process.env.SPATIAL_GPU) {
 		await expect(card).toBeInViewport();
 		const link = card.locator('a.media-link');
 		const id = await card.getAttribute('data-spatial-element-id');
+		const scale = () =>
+			page.evaluate(
+				(id) =>
+					window.__stageVisualTest!.getCarouselStats()?.actors
+						.find((a) => a.spatialElementId === id && a.band === undefined)?.modelScale,
+				id
+			);
 		const turn = () =>
 			page.evaluate(
 				(id) =>
@@ -453,12 +469,15 @@ if (process.env.SPATIAL_GPU) {
 				id
 			);
 		const rect = (await card.locator('[data-object-frame]').boundingBox())!;
+		const restScale = await scale();
+		expect(restScale).toBeGreaterThan(0);
 		await page.mouse.move(rect.x + 60, rect.y + 48);
 		await page.mouse.down();
 		await page.mouse.move(rect.x + 215, rect.y + 84, { steps: 10 });
 		await page.mouse.up();
 		await page.mouse.move(4, 18);
 		await expect.poll(async () => (await turn())?.yaw).toBeGreaterThan(1);
+		expect(await scale()).toBe(restScale);
 		const href = await link.getAttribute('href');
 		await track(page);
 		await page.evaluate(() => {

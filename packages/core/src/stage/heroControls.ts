@@ -9,7 +9,6 @@ export function heroControls(
 	registration: SpatialHeroRegistration,
 	orbit: SceneOrbit,
 	enabled: () => boolean,
-	hit: (event: PointerEvent) => boolean,
 	changed: () => void
 ) {
 	const { canvas } = registration;
@@ -17,26 +16,35 @@ export function heroControls(
 	const limits = registration.read().camera.orbit;
 	let pinch: { x: number; y: number; spread: number } | undefined;
 	let box: DOMRect;
-	const drag = spatialDrag(canvas, {
+	const surface = canvas.closest?.<HTMLElement>('[data-spatial-hero]') ?? canvas;
+	const drag = spatialDrag(surface, {
 		start(event) {
-			if (!enabled() || pinch || (event.pointerType === 'touch' && !hit(event))) return;
+			if (!enabled() || pinch) return;
+			if (
+				event.target !== canvas &&
+				(event.pointerType !== 'touch' ||
+					!(event.target as Element).closest('.copy h1, .support p'))
+			)
+				return;
 			if (orbit.zoomed && (event.button === 2 || event.shiftKey)) return 'pan';
 			if (event.button === 0) return 'rotate';
 		},
-		move(dx, dy, mode) {
+		move(dx, dy, mode, coasting) {
 			if (!enabled()) return;
 			const { width, height } = registration.frame();
 			if (!width || !height) return;
+			if (!coasting) changed();
 			if (mode === 'pan') orbit.zoom(1, 0, 0, dx / width, dy / height, limits);
-			else orbit.turn(dx, dy, width, height, limits, false);
-			changed();
-		}
+			else return orbit.turn(dx, dy, width, window.innerHeight || height, limits, false);
+		},
+		end: changed
 	});
 	const context = (event: MouseEvent) => {
 		if (enabled() && orbit.zoomed) event.preventDefault();
 	};
 	const applyWheel = (delta: number, x: number, y: number) => {
 		if (!delta) return;
+		drag.stop();
 		const rect = canvas.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
 		orbit.wheel(
@@ -111,6 +119,7 @@ export function heroControls(
 	canvas.addEventListener('touchend', contacts);
 	canvas.addEventListener('touchcancel', stop);
 	return {
+		advance: drag.advance,
 		get active() {
 			return drag.dragging || !!pinch;
 		},

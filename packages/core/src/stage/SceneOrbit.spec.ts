@@ -34,12 +34,13 @@ test('cursor zoom is bounded, can pan only inside the crop and unwinds to the ex
 	orbit.zoom(1, 0, 0, 0.2, 0.1, undefined);
 	orbit.step(0, true);
 	expect(orbit.pose.x).toBe(0);
-	orbit.wheel(-5000, 0.5, 0.1, undefined);
+	const custom = { maxZoom: 1.4, pan: 0.1 };
+	orbit.wheel(-5000, 0.5, 0.1, custom);
 	orbit.step(0, true);
 	expect(orbit.pose.distance).toBeCloseTo(1 / 1.4);
 	expect(orbit.pose.x).toBe(0.1);
 	expect(orbit.pose.y).toBeCloseTo(0.1 * (1 - 1 / 1.4));
-	orbit.zoom(1, 0, 0, 1, 1, undefined);
+	orbit.zoom(1, 0, 0, 1, 1, custom);
 	orbit.step(0, true);
 	expect(orbit.pose.x).toBe(-0.1);
 	orbit.wheel(5000, -0.5, 0, undefined);
@@ -61,11 +62,11 @@ test('the same lens follows drag, partial collapse and landing with no residual 
 		camera.quaternion.copy(start);
 		const look = new Vector3();
 		orbit.apply(camera, look, 1, weight);
-		expect(camera.position.distanceTo(look)).toBeCloseTo(1 - 0.2 * weight);
+		expect(camera.position.distanceTo(look)).toBeCloseTo(1);
 		expect(look.length()).toBe(0);
-		expect(camera.zoom).toBe(1);
+		expect(camera.zoom).toBeCloseTo(1.25 ** weight);
 		expect(new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).y).toBeCloseTo(0);
-		expect(new Vector3(0, 0, 1).applyQuaternion(camera.quaternion).y).toBeGreaterThan(0);
+
 		if (!weight) {
 			expect(camera.view?.enabled).toBe(false);
 			expect(camera.quaternion.equals(start)).toBe(true);
@@ -92,14 +93,14 @@ test.each([true, false])(
 		const height = camera.position.y;
 		const screen = pivot.clone().project(camera);
 		for (let i = 0; i < 32; i++) {
-			orbit.turn(80, 0, 640, 480, undefined, preview);
+			orbit.turn(preview ? 80 : 30, 0, 640, 480, undefined, preview);
 			orbit.step(0, true);
 			reset();
 			orbit.apply(camera, pivot, radius, 1, 0.045, 0, 0.08);
 			expect(camera.position.y).toBeCloseTo(height, 10);
-			expect(camera.position.distanceTo(pivot)).toBeCloseTo(radius * (preview ? 1 : 0.8), 10);
+			expect(camera.position.distanceTo(pivot)).toBeCloseTo(radius, 10);
 			expect(pivot.clone().project(camera).distanceTo(screen)).toBeCloseTo(0, 10);
-			expect(camera.zoom).toBe(1);
+			expect(camera.zoom).toBeCloseTo(preview ? 1 : 1.25);
 		}
 		expect(orbit.pose.yaw).toBeCloseTo(-4 * Math.PI);
 		// A transition after two whole turns must not rewind the turns.
@@ -115,23 +116,35 @@ test.each([true, false])(
 	}
 );
 
-test('lifting the camera orbits about the target and reverses immediately at the upper limit', () => {
-	const orbit = new SceneOrbit();
-	const camera = new PerspectiveCamera(40, 1);
-	const pivot = new Vector3();
-	function apply() {
-		camera.position.set(0, 1, 3);
-		camera.lookAt(pivot);
-		orbit.step(0, true);
-		orbit.apply(camera, pivot, Math.sqrt(10), 1);
-		expect(pivot.clone().project(camera).y).toBeCloseTo(0, 10);
-		expect(camera.position.length()).toBeCloseTo(Math.sqrt(10), 10);
-		return camera.position.y;
+test.each([true, false])(
+	'a full vertical orbit passes through both poles around the same point (card %s)',
+	(preview) => {
+		const orbit = new SceneOrbit();
+		const camera = new PerspectiveCamera(40, 1);
+		const pivot = new Vector3();
+		for (let n = 1; n <= 4; n++) {
+			orbit.turn(0, preview ? 240 : 120, 480, 480, undefined, preview);
+			orbit.step(0, true);
+			camera.position.set(0, 0, 3);
+			camera.lookAt(pivot);
+			orbit.apply(camera, pivot, 3, 1);
+			expect(pivot.clone().project(camera).y).toBeCloseTo(0, 10);
+			expect(camera.position.y).toBeCloseTo(3 * Math.sin((n * Math.PI) / 2), 10);
+			expect(camera.position.length()).toBeCloseTo(3, 10);
+		}
 	}
-	apply();
-	orbit.turn(0, 1500, 480, 480, undefined, false);
-	const top = apply();
-	expect(top).toBeGreaterThan(3);
-	orbit.turn(0, -10, 480, 480, undefined, false);
-	expect(apply()).toBeLessThan(top);
+);
+
+test('high magnification stays on the cursor without passing through foreground objects', () => {
+	const orbit = new SceneOrbit();
+	const camera = new PerspectiveCamera(45, 1.5);
+	camera.position.set(0, 0, 3);
+	camera.updateMatrixWorld();
+	const point = new Vector3(0.6, -0.5, 0.5).unproject(camera);
+	orbit.wheel(-15000, 0.3, 0.25, undefined);
+	orbit.step(0, true);
+	orbit.apply(camera, new Vector3(), 3, 1);
+	expect(camera.zoom).toBeCloseTo(40);
+	expect(point.project(camera).x).toBeCloseTo(0.6);
+	expect(point.y).toBeCloseTo(-0.5);
 });

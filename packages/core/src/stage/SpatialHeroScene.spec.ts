@@ -208,7 +208,6 @@ it.each([Math.PI / 4, Math.PI / 2])(
 			model.instance.scene.updateWorldMatrix(true, false);
 			check(model.instance.scene.matrixWorld);
 		} finally {
-			vi.unstubAllGlobals();
 			hero.dispose();
 			manager.dispose();
 		}

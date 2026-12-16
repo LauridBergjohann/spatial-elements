@@ -3,6 +3,12 @@ import type { SpatialHeroCamera } from '../spatial-element/spatialHero.js';
 import { getWheelZoomTargetDistance } from './stageMath.js';
 
 const revolution = 2 * Math.PI;
+const maxZoom = 40;
+function angle(value: number, degrees?: number) {
+	if (degrees === undefined || !Number.isFinite(degrees)) return value;
+	const cap = degToRad(clamp(degrees, 0, 180));
+	return clamp(value, -cap, cap);
+}
 const up = new Vector3(0, 1, 0);
 const { clamp, degToRad } = MathUtils;
 type Limits = SpatialHeroCamera['orbit'];
@@ -20,14 +26,12 @@ export class SceneOrbit {
 	private readonly target = initial();
 	private last = 0;
 	private moving = false;
-	private readonly direction = new Vector3();
 	private restYaw = 0;
-	private minPitch = -Math.PI / 2;
-	private maxPitch = Math.PI / 2;
+	private restPitch = 0;
 
 	reset() {
 		if (!this.moving && !this.adjusted) return;
-		this.restYaw = 0;
+		this.restYaw = this.restPitch = 0;
 		Object.assign(this.pose, initial());
 		Object.assign(this.target, this.pose);
 		this.moving = false;
@@ -38,24 +42,19 @@ export class SceneOrbit {
 	}
 	turn(dx: number, dy: number, width: number, height: number, limits: Limits, preview: boolean) {
 		if (limits === false) return;
-		const yaw = preview ? limits?.previewYaw : limits?.yaw;
-		const pitch = degToRad(limit(preview ? limits?.previewPitch : limits?.pitch, 90, 90));
+		// Use the detail viewer's angular travel per screen height. A small
+		// card uses its own width to keep fine adjustments controllable.
+		const step = preview
+			? Math.PI / Math.max(220, Math.min(width, height * 2))
+			: revolution / Math.max(height, 1);
 		const t = this.target;
-		const step = Math.PI / Math.max(220, Math.min(width, height * 2));
-		t.yaw -= dx * step;
-		if (yaw !== undefined && Number.isFinite(yaw)) {
-			const cap = degToRad(clamp(yaw, 0, 180));
-			t.yaw = clamp(t.yaw, -cap, cap);
-		}
-		t.pitch = clamp(
-			t.pitch + dy * step * 0.55,
-			Math.max(-pitch, this.minPitch),
-			Math.min(pitch, this.maxPitch)
-		);
+		t.yaw = angle(t.yaw - dx * step, preview ? limits?.previewYaw : limits?.yaw);
+		t.pitch = angle(t.pitch + dy * step, preview ? limits?.previewPitch : limits?.pitch);
 		this.wake();
+		return step;
 	}
 	wheel(delta: number, x: number, y: number, limits: Limits) {
-		const next = getWheelZoomTargetDistance(this.target.distance, delta, 1, 0.1, 1);
+		const next = getWheelZoomTargetDistance(this.target.distance, delta, 1, 1 / maxZoom, 1);
 		this.zoom(next / this.target.distance, x, y, 0, 0, limits);
 	}
 	/** x/y are relative to the frame centre. dx/dy move the pinch centroid.
@@ -63,8 +62,12 @@ export class SceneOrbit {
 	zoom(ratio: number, x: number, y: number, dx: number, dy: number, limits: Limits) {
 		if (limits === false) return;
 		const t = this.target;
-		const distance = clamp(t.distance * ratio, 1 / Math.max(1, limit(limits?.maxZoom, 1.4, 2)), 1);
-		const bound = Math.min((1 - distance) / 2, limit(limits?.pan, 0.1, 0.2));
+		const distance = clamp(
+			t.distance * ratio,
+			1 / Math.max(1, limit(limits?.maxZoom, maxZoom, maxZoom)),
+			1
+		);
+		const bound = Math.min((1 - distance) / 2, limit(limits?.pan, 0.5, 0.5));
 		t.x = bound ? clamp(t.x + x * (t.distance - distance) - dx * distance, -bound, bound) : 0;
 		t.y = bound ? clamp(t.y + y * (t.distance - distance) - dy * distance, -bound, bound) : 0;
 		t.distance = distance;
@@ -106,27 +109,24 @@ export class SceneOrbit {
 		const { yaw, pitch, x, y, distance: dolly } = this.pose;
 		// Freeze the nearest equivalent home angle for an entire collapse or
 		// flight. Crossing ±π while damping must not change the return path.
-		if (weight === 1) this.restYaw = Math.round(yaw / revolution) * revolution;
+		if (weight === 1) {
+			this.restYaw = Math.round(yaw / revolution) * revolution;
+			this.restPitch = Math.round(pitch / revolution) * revolution;
+		}
 		const horizontal = (yaw - this.restYaw) * weight + passiveYaw;
-		const vertical = pitch * weight + passivePitch;
+		const vertical = (pitch - this.restPitch) * weight + passivePitch;
 		if (horizontal) camera.rotateOnWorldAxis(up, horizontal);
-		const elevation = Math.asin(
-			clamp(this.direction.set(0, 0, 1).applyQuaternion(camera.quaternion).y, -1, 1)
-		);
-		// Keep the lens above the work surface and avoid flipping at the pole.
-		// Clamp input too, so dragging away from an endpoint responds immediately.
-		this.minPitch = Math.min(0, degToRad(2) - elevation);
-		this.maxPitch = Math.max(0, degToRad(86) - elevation);
-		if (vertical) camera.rotateX(-clamp(vertical, this.minPitch, this.maxPitch));
-		const ratio = 1 + (dolly - 1) * weight;
-		camera.position
-			.set(0, 0, distance * ratio)
-			.applyQuaternion(camera.quaternion)
-			.add(look);
+		if (vertical) camera.rotateX(-vertical);
+		// Optical zoom keeps every member of a group in front of the lens,
+		// even when zooming far into a product away from the shared pivot.
+		const ratio = dolly ** weight;
+		camera.zoom = 1 / ratio;
+		camera.position.set(0, 0, distance).applyQuaternion(camera.quaternion).add(look);
 
 		// An intentional pan while zoomed moves the crop, never the orbit centre.
-		const left = (x * weight) / ratio;
-		const top = shift + (y * weight) / ratio;
+		const crop = dolly < 1 ? (1 - ratio) / (1 - dolly) / ratio : 0;
+		const left = x * crop;
+		const top = shift + y * crop;
 		if (left || top)
 			camera.setViewOffset(camera.aspect, 1, left * camera.aspect, top, camera.aspect, 1);
 		else if (camera.view?.enabled) camera.clearViewOffset();
