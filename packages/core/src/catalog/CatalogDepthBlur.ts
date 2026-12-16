@@ -166,6 +166,13 @@ export class CatalogDepthBlur {
 		rect: BlurRect, radius: number, draw: (camera: THREE.PerspectiveCamera) => void) {
 		this.camera.copy(camera);
 		this.camera.setViewOffset(innerWidth, innerHeight, rect.left, rect.top, rect.width, rect.height);
+		// Preserve the carousel's stable lens shift, while leaving view.offsetY
+		// in screen pixels for the panel backdrop sampling rectangle.
+		const shift = camera.projectionMatrix.elements[9];
+		if (shift) {
+			this.camera.projectionMatrix.elements[9] += shift * innerHeight / rect.height;
+			this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
+		}
 		// The half-resolution Gaussian uses a kernel standard deviation of 7/3 texels.
 		this.direction.value.set(radius * 256 / rect.width / (7 / 3), radius * 256 / rect.height / (7 / 3));
 		renderer.setRenderTarget(this.capture!);

@@ -1,6 +1,22 @@
 import { expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three/webgpu';
-import { CarouselDeviceCamera } from './CarouselDeviceCamera.js';
+import { CarouselDeviceCamera, projectCarousel } from './CarouselDeviceCamera.js';
+
+it('reveals more canvas below all carousel seats without changing their screen position', () => {
+	const camera = new PerspectiveCamera(45, 1, 1, 6000);
+	camera.position.z = 2500;
+	camera.updateMatrixWorld();
+	for (const z of [0, -350, -1200]) {
+		const screen = (height: number) => {
+			const center = projectCarousel(camera, 1024, height, 600);
+			const point = new Vector3(100, center - 415, z);
+			const projected = point.clone().project(camera);
+			expect(projected.clone().unproject(camera).distanceTo(point)).toBeLessThan(1e-6);
+			return (1 - projected.y) * height / 2;
+		};
+		expect(screen(685)).toBeCloseTo(screen(600), 6);
+	}
+});
 
 it('orbits off-centre selected geometry without moving its projection, while background gains parallax', () => {
 	const camera = new PerspectiveCamera(45, 1, 1, 6000);

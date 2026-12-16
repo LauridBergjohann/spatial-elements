@@ -126,12 +126,8 @@
 
 <style>
 	.scene-placement {
-		/* Keep the grid track independent of the composited WebGPU surface.
-		 * WebKit otherwise rounds percentage heights again on hover repaints. */
-		contain: layout;
-		/* Keep the same compositing boundary when a neighbouring glow starts
-		 * animating, including with fractional grid tracks on Retina displays. */
-		transform: translateZ(0);
+		/* Keep grid tracks in normal layout. Only the media needs a GPU layer. */
+		isolation: isolate;
 		min-height: 0;
 		grid-column: span var(--ps-card-span, 1);
 		min-width: 0;
@@ -146,6 +142,17 @@
 			var(--ps-accent) var(--spatial-emphasis),
 			var(--ps-border)
 		);
+	}
+	/* A changing shadow extent makes WebKit reposition the backing layer of
+	 * neighbouring grid cells. Keep the shadow bounds fixed and fade the glow. */
+	:global(.catalog .ps-card[data-linked='true'] > [data-ps-card-part='surface']) {
+		box-shadow: none !important;
+		transition-property: border-color;
+	}
+	:global(
+		.catalog .ps-card[data-linked='true'][data-shadow='true'] > [data-ps-card-part='surface']
+	) {
+		box-shadow: var(--ps-surface-shadow, var(--ps-default-surface-shadow)) !important;
 	}
 	:global(
 		.catalog

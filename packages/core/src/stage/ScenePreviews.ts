@@ -6,6 +6,7 @@ import { compatibleScene, SceneEntrance } from './SceneEntrance.js';
 
 type View = {
 	scene?: SpatialHeroScene;
+	hitRect?: DOMRect;
 	visible: boolean;
 	release?: ReturnType<typeof setTimeout>;
 	cleanup(): void;
@@ -74,7 +75,9 @@ export class ScenePreviews {
 			view.visible = entry.isIntersecting;
 			if (view.visible) this.refreshPointer();
 			else {
-				view.release = setTimeout(release, 1200);
+				// Reuse a warm view when reversing a short scroll. Unmount still
+				// releases everything immediately on navigation.
+				view.release = setTimeout(release, 4000);
 				if (this.returning && registration.preview?.occurrence === this.returning.occurrence) {
 					// Allow history scroll restoration to land before declining an
 					// off-screen target (for example after a viewport change).
@@ -85,7 +88,7 @@ export class ScenePreviews {
 				}
 			}
 		});
-		const resize = new ResizeObserver(() => this.invalidate());
+		const resize = new ResizeObserver(this.refreshPointer);
 		const view: View = {
 			visible: false,
 			cleanup: () => {
@@ -98,6 +101,7 @@ export class ScenePreviews {
 		this.views.set(registration, view);
 		observer.observe(canvas);
 		resize.observe(canvas);
+		if (registration.preview) resize.observe(registration.preview.hitArea);
 		return () => {
 			view.cleanup();
 			if (this.views.delete(registration)) release();
@@ -129,7 +133,11 @@ export class ScenePreviews {
 		return false;
 	}
 
-	render(renderer: WebGPURenderer) {
+	get canDeferColdLoads() {
+		return this.views.size > 0 && !this.pointer && !this.transferring;
+	}
+
+	render(renderer: WebGPURenderer, scrolling = false) {
 		if (document.hidden) return;
 		if (this.held) return true;
 		const back = this.returning;
@@ -151,14 +159,26 @@ export class ScenePreviews {
 			if (!view.scene.entering) this.refreshPointer();
 			return true;
 		}
+		// The compositor already moves the card and its last frame together.
+		// Don't start GLB decoding, GPU pipelines or sensor redraws mid-fling.
+		// StageExperience schedules a fresh frame as soon as scrolling settles.
+		if (scrolling && !this.pointer) return;
 		const update = this.pointerDirty;
 		const response = this.cardPointer.response(performance.now());
 		this.pointerDirty = false;
+		// Read all hit boxes before proximity writes CSS variables on any card.
+		// Interleaved reads and writes force WebKit to lay out neighbouring rows.
+		if (update && this.pointer) {
+			for (const [registration, view] of this.views) {
+				if (view.visible && registration.canvas.isConnected)
+					view.hitRect = registration.preview?.hitArea.getBoundingClientRect();
+			}
+		}
 		for (const [registration, view] of this.views) {
 			if (!view.visible || !registration.canvas.isConnected) continue;
 			try {
 				view.scene ??= this.create(registration);
-				if (update) view.scene.approachPreview(this.pointer);
+				if (update) view.scene.approachPreview(this.pointer, view.hitRect);
 				view.scene.render(renderer, response);
 			} catch {
 				view.scene?.dispose();

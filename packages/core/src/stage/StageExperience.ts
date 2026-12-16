@@ -3611,6 +3611,19 @@ export class StageExperience {
 	}
 
 	private handlePointerMove(event: PointerEvent) {
+		// In a pure catalog, card and carousel proximity have their own input
+		// owners. There is no detail raycast or glass panel pointer to advance.
+		if (event.pointerType === 'mouse' && this.catalog && !this.viewportTarget && !this.visibleMinimapCount) {
+			const pointer = this.interaction.pointer;
+			const repaint = this.panels.respondsToPointer(event.clientX, event.clientY) ||
+				(pointer.active && this.panels.respondsToPointer(pointer.x, pointer.y));
+			// Retain the position for panels that scroll under a stationary mouse.
+			pointer.x = event.clientX;
+			pointer.y = event.clientY;
+			pointer.active = true;
+			if (repaint) this.requestRender();
+			return;
+		}
 		return this.interaction.handlePointerMove(event);
 	}
 
@@ -3756,7 +3769,7 @@ export class StageExperience {
 			if (!this.spatialHero?.entering) this.requestRender();
 			return;
 		}
-		if (listOnly && !document.hidden && this.previews?.render(this.renderer)) return;
+		if (listOnly && !document.hidden && this.previews?.render(this.renderer, this.scrollActive)) return;
 		if (!force && !this.renderInvalidated && !this.animationActive) {
 			// A hero-only pointer or tilt frame does not invalidate panels or catalog outputs.
 			if (listOnly) this.spatialHero?.render(this.renderer);
@@ -3773,7 +3786,9 @@ export class StageExperience {
 		this.lastFrameTime = now;
 		this.backgroundCanvas.style.visibility = '';
 		this.catalogLayerAnimating = !(listOnly && this.flight && this.returnToSpatialHero) &&
-			(this.catalogLayer?.update(this.renderer, this.scene.environment, now, listOnly ? this.spatialHero?.contentTop : 0) ?? false);
+			(this.catalogLayer?.update(this.renderer, this.scene.environment, now,
+				listOnly ? this.spatialHero?.contentTop : 0, this.readLayoutMetrics?.('stable')?.height,
+				listOnly && this.scrollActive && this.previews?.canDeferColdLoads) ?? false);
 		this.updateControlsAvailability();
 		if (listOnly) {
 			this.sectionCallouts.clear(); this.inspection.clear();

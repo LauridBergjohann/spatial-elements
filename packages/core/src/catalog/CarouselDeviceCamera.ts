@@ -1,5 +1,20 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three/webgpu';
 
+/** Match the stable layout's optical centre even while mobile chrome changes
+ * the visible canvas height. Extending the bottom edge must not move objects
+ * at different depths relative to each other. */
+export function projectCarousel(camera: PerspectiveCamera, width: number, height: number, layoutHeight: number) {
+	camera.aspect = width / height;
+	camera.fov = MathUtils.radToDeg(2 * Math.atan(height / 5000));
+	camera.updateProjectionMatrix();
+	const center = (layoutHeight > 0 ? layoutHeight : height) / 2;
+	if (center !== height / 2) {
+		camera.projectionMatrix.elements[9] = (2 * center - height) / height;
+		camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+	}
+	return center;
+}
+
 /** Small camera orbit around the selected geometry; UI uses a separate fixed camera. */
 export class CarouselDeviceCamera {
 	readonly angles = new Vector3();
