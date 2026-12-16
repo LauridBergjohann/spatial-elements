@@ -151,7 +151,9 @@ export class RoomFocus {
 		// The new tabletop sets use broad areas of baked light. Keep the four
 		// MSAA samples and proportional blur, with fewer background pixels
 		// on small cards. Thin industrial fixtures still need the full grid.
-		const minimum = preview && !this.floor ? 176 : 288;
+		const minimum = preview
+			? Math.max(this.floor ? 288 : 176, this.options.previewResolution || 0)
+			: 288;
 		const scale = Math.min(384, Math.max(minimum, longEdge * 0.2)) / longEdge;
 		const innerWidth = Math.max(1, Math.round(view.z * scale));
 		const innerHeight = Math.max(1, Math.round(view.w * scale));

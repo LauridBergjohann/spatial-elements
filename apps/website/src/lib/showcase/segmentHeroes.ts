@@ -41,7 +41,8 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			target: [0, 1.16, -4],
 			fov: 41,
 			minAspect: 2.32,
-			parallax: 0.35
+			parallax: 0.35,
+			previewParallax: 0.95
 		},
 		portraitCamera: {
 			position: [0, 1.5, 0],
@@ -65,6 +66,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			fov: 39.5,
 			minAspect: 1.73,
 			previewDistance: 0.79,
+			previewParallax: 0.7,
 			previewShift: 0.08
 		},
 		portraitCamera: {
@@ -89,6 +91,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			fov: 42,
 			minAspect: 1.72,
 			previewDistance: 0.8,
+			previewParallax: 0.76,
 			previewShift: 0.105
 		},
 		portraitCamera: {

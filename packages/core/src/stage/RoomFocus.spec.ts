@@ -56,6 +56,26 @@ it('filters once per camera pose at reduced resolution and releases all three ta
 	parent.dispose();
 });
 
+it('allows fine room details to use a denser card buffer without resizing the full view', () => {
+	const focus = new RoomFocus({ near: 1, far: 3, radius: 0.012, previewResolution: 320 }, new THREE.Group());
+	const output = new THREE.RenderTarget(480, 360);
+	const renderer = {
+		getRenderTarget: () => output,
+		setRenderTarget: vi.fn(),
+		render: vi.fn()
+	} as unknown as THREE.WebGPURenderer;
+	const eye = new THREE.PerspectiveCamera();
+	try {
+		focus.render(renderer, eye, 0, 1, true);
+		expect(focus['capture'].width).toBe(320 + 18);
+		focus.render(renderer, eye);
+		expect(focus['capture'].width).toBe(288 + 18);
+	} finally {
+		focus.dispose();
+		output.dispose();
+	}
+});
+
 it('anchors an atlas shadow to the same floor position across desktop and portrait', () => {
 	const owned: { dispose(): void }[] = [];
 	const placement = {

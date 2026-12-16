@@ -23,7 +23,7 @@ function interior(name: string, yaw: number): NonNullable<SpatialEnvironment['ob
 		resource: {
 			url: base + name + '.glb',
 			format: 'glb',
-			revision: 'room-1',
+			revision: name === 'study' ? 'room-2' : 'room-1',
 			requirements: {
 				decoders: ['draco'],
 				extensions: ['KHR_draco_mesh_compression', 'KHR_materials_unlit']
@@ -52,7 +52,7 @@ export const playgroundEnvironment: SpatialEnvironment = {
 	rotation: Math.PI,
 	intensity: 0.5,
 	exposure: 1,
-	depthOfField: { near: 1.4, far: 2.4, radius: 0.017 },
+	depthOfField: { near: 1.4, far: 2.4, radius: 0.0125 },
 	darkLightIntensity: 0.81,
 	darkBackgroundIntensity: 0.38,
 	surface: {
@@ -128,7 +128,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		exposure: 0.93,
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.33,
-		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
+		depthOfField: { near: 5.7, far: 12, radius: 0.0115 },
 		surface: {
 			kind: 'floor',
 			shadowAtlas: {
@@ -164,7 +164,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		darkBackgroundIntensity: 0.4,
 		rotation: -1.19,
 		intensity: 0.72,
-		depthOfField: { near: 1.4, far: 2.4, radius: 0.017 },
+		depthOfField: { near: 1.4, far: 2.4, radius: 0.0125 },
 		objects: [
 			interior('workshop', 0.79),
 			{
@@ -189,7 +189,8 @@ export const environments: Record<string, SpatialEnvironment> = {
 		hdr: base + 'poly_haven_studio.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
-		depthOfField: { near: 1.8, far: 2.8, radius: 0.016 },
+		// Thin highlights between the books need more samples before filtering.
+		depthOfField: { near: 1.8, far: 2.8, radius: 0.012, previewResolution: 288 },
 		rotation: 0.48,
 		intensity: 0.82,
 		surface: {

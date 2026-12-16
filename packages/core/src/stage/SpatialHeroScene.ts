@@ -1,4 +1,4 @@
-import { cardProximity, setCardProximity } from '../catalog/cardProximity.js';
+import { cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
@@ -142,6 +142,7 @@ export class SpatialHeroScene {
 	}
 
 	private readonly previewPointer = new THREE.Vector2();
+	private readonly previewEntry = new ScenePointerEntry();
 	private aimPreview(weight?: number) {
 		if (this.frozen || !this.binding?.preview) return;
 		const [x, y] = this.sensor
@@ -162,6 +163,7 @@ export class SpatialHeroScene {
 			? cardProximity(point.x, point.y, hitRect ?? area.getBoundingClientRect(), card)
 			: { x: 0, y: 0, weight: 0 };
 		this.previewPointer.set(x * 2.25, -y * 2.25);
+		if (card) this.previewEntry.update(weight, performance.now());
 		this.aimPreview(card ? weight : undefined);
 	}
 
@@ -169,6 +171,7 @@ export class SpatialHeroScene {
 		const area = this.binding?.preview?.hitArea;
 		if (area?.matches('.ps-card')) this.inputReleases.push(() => setCardProximity(area, 0));
 		this.previewPointer.set(0, 0);
+		this.previewEntry.update(0, 0);
 		if (this.sensor) this.inputReleases.push(subscribeListDeviceYaw(() => this.aimPreview()));
 		this.aimPreview();
 	}
@@ -696,7 +699,7 @@ export class SpatialHeroScene {
 			else {
 				const response =
 					this.previewPointer.lengthSq() && this.binding.preview?.hitArea.matches('.ps-card')
-						? cardResponse
+						? this.previewEntry.response(now, cardResponse)
 						: 1;
 				this.motion.lerp(this.aim, 1 - Math.exp((-dt * response) / 85));
 				this.invalidate();
@@ -745,6 +748,10 @@ export class SpatialHeroScene {
 		const look = new THREE.Vector3()
 			.fromArray(pose.target)
 			.lerp(new THREE.Vector3().fromArray(end.target), frame.progress);
+		// Choose the backend before RoomFocus copies the lens and adds its
+		// guard band. Three otherwise rebuilds that projection on the first
+		// WebGPU draw only, giving the room a different crop until first hover.
+		this.camera.coordinateSystem = renderer.coordinateSystem;
 		this.camera.fov = pose.fov ?? 36;
 		this.camera.aspect = width / height;
 		const distance = this.camera.position.distanceTo(look);
@@ -760,14 +767,15 @@ export class SpatialHeroScene {
 		// Orbit on the camera's own axes. Preserve focal length, distance and
 		// the authored up direction even near an overhead view.
 		this.camera.lookAt(look);
-		const gain = pose.parallax ?? 1;
+		const baseGain = pose.parallax ?? 1;
+		const gain = THREE.MathUtils.lerp(baseGain, config.camera.previewParallax ?? baseGain, previewWeight);
 		this.camera.rotateY(offsetX * gain * 0.026);
 		this.camera.rotateX(-offsetY * gain * 0.014);
 		// Ease the card distance back to the authored pose, including reverse flights.
 		const travel =
 			config.environment.groundProjection || config.environment.panoramaProjection ? 0.012 : 0.045;
 		this.camera.position
-			.set(0, 0, distance * previewDistance(config.camera, previewWeight, travel * gain))
+			.set(0, 0, distance * previewDistance(config.camera, previewWeight, travel * baseGain))
 			.applyQuaternion(this.camera.quaternion)
 			.add(look);
 		const shift = (frame.shift ?? 0) + previewWeight * (config.camera.previewShift ?? 0);
