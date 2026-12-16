@@ -83,8 +83,6 @@ export function sampleFlight(
 	t: number
 ) {
 	const placed = interpolatePose(pa, pb, t);
-	const eye = new THREE.PerspectiveCamera(45, 1, 0.0003, 1000);
-	eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
 	const v = a.position.clone().sub(new THREE.Vector3().setFromMatrixPosition(pa));
 	const w = b.position.clone().sub(new THREE.Vector3().setFromMatrixPosition(pb));
 	const distance = Math.exp(
@@ -94,6 +92,11 @@ export function sampleFlight(
 			t
 		)
 	);
+	// Match the hero's depth precision at the room end of a flight. A fixed
+	// 0.3 mm near plane loses the gap between a screen and its bezel at 2 m.
+	const near = THREE.MathUtils.clamp(distance * 0.04, 0.0003, 0.05);
+	const eye = new THREE.PerspectiveCamera(45, 1, near, 1000);
+	eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
 	const arc = new THREE.Quaternion().setFromUnitVectors(v.normalize(), w.normalize());
 	eye.position
 		.setFromMatrixPosition(placed)

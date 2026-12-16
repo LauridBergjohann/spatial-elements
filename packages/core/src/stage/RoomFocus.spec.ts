@@ -26,10 +26,10 @@ it('filters once per camera pose at reduced resolution and releases all three ta
 	focus.render(renderer, camera.clone());
 	expect(draw).toHaveBeenCalledTimes(3);
 	expect(seen.size).toBe(3);
-	for (const t of seen) expect([t.width, t.height]).toEqual([306, 198]);
+	for (const t of seen) expect([t.width, t.height]).toEqual(t === focus['capture'] ? [612, 396] : [306, 198]);
 	parent.setSize(448, 304);
 	focus.render(renderer, camera);
-	for (const t of seen) expect([t.width, t.height]).toEqual([306, 213]);
+	for (const t of seen) expect([t.width, t.height]).toEqual(t === focus['capture'] ? [612, 426] : [306, 213]);
 	const disposals = [...seen].map((t) => {
 		return vi.spyOn(t, 'dispose');
 	});
@@ -67,9 +67,9 @@ it('allows fine room details to use a denser card buffer without resizing the fu
 	const eye = new THREE.PerspectiveCamera();
 	try {
 		focus.render(renderer, eye, 0, 1, true);
-		expect(focus['capture'].width).toBe(320 + 18);
+		expect(focus['capture'].width).toBe(2 * (320 + 18));
 		focus.render(renderer, eye);
-		expect(focus['capture'].width).toBe(288 + 18);
+		expect(focus['capture'].width).toBe(2 * (288 + 18));
 	} finally {
 		focus.dispose();
 		output.dispose();
@@ -127,6 +127,8 @@ it('filters the original room at a fixed resolution, with stable brightness and 
 			expect(focus['capture'].texture.generateMipmaps).toBe(false);
 			const energy = focus['taps'].reduce((sum, tap) => sum + 2 * tap.value.y, focus['centre'].value);
 			expect(energy).toBeCloseTo(1, 10);
+			const horizontal = focus['coverage'].reduce((sum, tap) => sum + 2 * tap.value, focus['centre'].value);
+			expect(horizontal).toBeCloseTo(1, 10);
 			const crop = focus['crop'].value;
 			const projection = focus['camera'].projectionMatrix.elements;
 			for (const i of [0, 4, 8, 12]) {

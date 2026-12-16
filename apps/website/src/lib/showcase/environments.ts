@@ -190,7 +190,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
 		// Thin highlights between the books need more samples before filtering.
-		depthOfField: { near: 1.8, far: 2.8, radius: 0.012, previewResolution: 288 },
+		depthOfField: { near: 1.8, far: 2.8, radius: 0.012, previewResolution: 192 },
 		rotation: 0.48,
 		intensity: 0.82,
 		surface: {

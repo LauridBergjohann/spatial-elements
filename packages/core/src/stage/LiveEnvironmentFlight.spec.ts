@@ -65,6 +65,16 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 	expect(compatibleWorld({ ...env, rotation: 0 }, item, detail)).toBe(false);
 	expect(compatibleWorld(env, { ...item, scale: 0.1 }, detail)).toBe(false);
 });
+it('keeps the display and its backing distinct in the flight depth buffer', () => {
+	const camera = new THREE.PerspectiveCamera(42, 1.9, 0.01, 100);
+	camera.position.z = 2;
+	const pose = captureSpatialElementProjection(new THREE.Group(), camera);
+	const start = flightCamera(pose, pose.model);
+	const { eye } = sampleFlight(start, start, pose.model, pose.model, 0.5);
+	const front = new THREE.Vector3().project(eye).z;
+	const back = new THREE.Vector3(0, 0, -0.0005).project(eye).z;
+	expect(Math.abs(back - front) * 2 ** 23).toBeGreaterThan(8);
+});
 it('matches cropped start and off-axis target and visits a real intermediate viewpoint', () => {
 	const camera = new THREE.PerspectiveCamera(42, 1.9, 0.01, 100);
 	camera.position.set(0, 0.3, 1);

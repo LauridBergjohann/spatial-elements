@@ -36,6 +36,7 @@ export class RoomFocus {
 	private readonly vertical = uniform(new THREE.Vector2());
 	private readonly centre = uniform(1);
 	private readonly taps = Array.from({ length: pairs }, () => uniform(new THREE.Vector2()));
+	private readonly coverage = Array.from({ length: pairs * 2 }, () => uniform(0));
 	private readonly firstPass = new THREE.NodeMaterial();
 	private readonly secondPass = new THREE.NodeMaterial();
 	private readonly first = new THREE.QuadMesh(this.firstPass);
@@ -59,21 +60,23 @@ export class RoomFocus {
 		private readonly options: Focus,
 		support: THREE.Group
 	) {
-		// Filter the original MSAA resolve in two axes. Coarse mip levels make
-		// narrow ceiling lights pulse as they cross the downsampled pixel grid.
-		const filter = (map: THREE.Texture, axis: typeof this.horizontal, material: THREE.NodeMaterial) => {
+		// At twice the output resolution each texel centre of the first pass
+		// falls between four source texels. Integrate the whole 2x2 footprint
+		// there. Pairing taps before reduction would skip some of those texels
+		// and make thin, bright edges pulse as the camera moves.
+		const filter = (map: THREE.Texture, axis: typeof this.horizontal, material: THREE.NodeMaterial, reduce: boolean) => {
 			const source = texture(map);
 			let colour = source.sample(uv()).rgb.mul(this.centre);
-			for (const tap of this.taps) {
-				const delta = axis.mul(tap.x);
+			for (let i = 0; i < (reduce ? this.coverage.length : this.taps.length); i++) {
+				const delta = reduce ? axis.mul(i + 1) : axis.mul(this.taps[i].x);
 				const symmetric = source.sample(uv().sub(delta)).rgb.add(source.sample(uv().add(delta)).rgb);
-				colour = colour.add(symmetric.mul(tap.y));
+				colour = colour.add(symmetric.mul(reduce ? this.coverage[i] : this.taps[i].y));
 			}
 			material.fragmentNode = vec4(colour, 1);
 			material.depthWrite = material.depthTest = material.toneMapped = false;
 		};
-		filter(this.capture.texture, this.horizontal, this.firstPass);
-		filter(this.intermediate.texture, this.vertical, this.secondPass);
+		filter(this.capture.texture, this.horizontal, this.firstPass, true);
+		filter(this.intermediate.texture, this.vertical, this.secondPass, false);
 		this.background.colorNode = this.roomColour();
 		// Draw only the pixels that the floor and opaque products leave uncovered.
 		this.background.depthWrite = false;
@@ -90,8 +93,8 @@ export class RoomFocus {
 		return texture(this.blurred.texture, coord).rgb.mul(this.intensity);
 	}
 
-	/** Pair adjacent Gaussian coefficients into bilinear lookups. Each pass
-	 * covers 17 texels with nine reads. The total energy stays constant. */
+	/** Both axes use the same normalized Gaussian. Only the vertical pass
+	 * samples the reduced grid and can combine two adjacent coefficients. */
 	private setKernel(sigma: number) {
 		const width = Math.max(0.25, Math.min(3, sigma));
 		const weight = (x: number) => Math.exp(-0.5 * (x / width) ** 2);
@@ -103,6 +106,7 @@ export class RoomFocus {
 			total += 2 * (a + b);
 		}
 		this.centre.value = 1 / total;
+		for (let i = 0; i < this.coverage.length; i++) this.coverage[i].value = weight(i + 1) / total;
 		for (const tap of this.taps) tap.value.y /= total;
 	}
 
@@ -148,11 +152,10 @@ export class RoomFocus {
 		// lights between frames. Keep a minimum angular sample density before
 		// filtering, while retaining the same cap on the large hero and detail.
 		const longEdge = Math.max(1, view.z, view.w);
-		// The new tabletop sets use broad areas of baked light. Keep the four
-		// MSAA samples and proportional blur, with fewer background pixels
-		// on small cards. Thin industrial fixtures still need the full grid.
+		// Only the coverage pass uses twice this resolution. Keep both filter
+		// targets small when a sensor drives several visible cards at once.
 		const minimum = preview
-			? Math.max(this.floor ? 288 : 176, this.options.previewResolution || 0)
+			? Math.max(this.floor ? 192 : 128, this.options.previewResolution || 0)
 			: 288;
 		const scale = Math.min(384, Math.max(minimum, longEdge * 0.2)) / longEdge;
 		const innerWidth = Math.max(1, Math.round(view.z * scale));
@@ -162,15 +165,15 @@ export class RoomFocus {
 			this.ready &&
 			softness === this.softness &&
 			floorOpacity === this.floorOpacity &&
-			width === this.capture.width &&
-			height === this.capture.height &&
+			width === this.blurred.width &&
+			height === this.blurred.height &&
 			this.projection.equals(eye.projectionMatrix) &&
 			this.eye.equals(eye.matrixWorld)
 		)
 			return 0;
-		if (!this.ready || width !== this.capture.width || height !== this.capture.height ||
+		if (!this.ready || width !== this.blurred.width || height !== this.blurred.height ||
 			softness !== this.softness) {
-			this.capture.setSize(width, height);
+			this.capture.setSize(width * 2, height * 2);
 			this.intermediate.setSize(width, height);
 			this.blurred.setSize(width, height);
 			this.crop.value.set(innerWidth / width, innerHeight / height);
