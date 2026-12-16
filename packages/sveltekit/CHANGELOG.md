@@ -1,5 +1,13 @@
 # @spatial-elements/sveltekit
 
+## 1.0.0-beta.26
+
+### Patch Changes
+
+- 93104f0: Reduce redundant scene and carousel rendering, support WebKit trackpad pinch, and stabilize carousel positioning and live hero flights. Scene cards can supply a dark poster and a separate preview mesh without changing product navigation.
+- Updated dependencies [93104f0]
+  - @spatial-elements/core@1.0.0-beta.26
+
 ## 1.0.0-beta.25
 
 ### Patch Changes

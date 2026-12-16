@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared scene and transition release
+## Prepared interaction and transition release
 
-Both public packages are prepared as `1.0.0-beta.25`. The update adds per-scene card distances, smaller preview textures and modelled interiors. The live hero and detail transitions keep their camera, backdrop and shadows together.
+Both public packages are prepared as `1.0.0-beta.26`. The update reduces redundant rendering on the overview, adds native WebKit pinch zoom and stabilizes carousel framing. Scene cards support separate dark posters and lightweight geometry while keeping the same camera flight to the product.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 
