@@ -39,7 +39,7 @@ async function track(page: Page) {
 					}
 				}
 		});
-		observer.observe(document.body, { childList: true });
+		observer.observe(document.body, { childList: true, subtree: true });
 	});
 }
 
@@ -337,6 +337,75 @@ if (process.env.SPATIAL_GPU) {
 			await product.scrollIntoViewIfNeeded();
 			await expect(product).toHaveAttribute('data-catalog-model-ready', '');
 		});
+	test('a mobile return keeps the navigation, fades only the trail suffix and preserves caption lines', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page);
+		const link = page.locator('#areas .copy-link').first();
+		await link.click();
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+		await page.evaluate(() => {
+			const lines = (el: HTMLElement) => {
+				const range = document.createRange();
+				const text = el.firstChild!;
+				const rows: Record<string, string[]> = {};
+				for (const match of text.textContent!.matchAll(/\S+/g)) {
+					range.setStart(text, match.index);
+					range.setEnd(text, match.index + match[0].length);
+					const key = range.getBoundingClientRect().top.toFixed(1);
+					(rows[key] ??= []).push(match[0]);
+				}
+				return Object.values(rows);
+			};
+			const root = document.documentElement;
+			const nav = document.querySelector<HTMLElement>('[data-spatial-navigation-shell]')!;
+			const deadline = performance.now() + 10000;
+			const sample = () => {
+				const layer = document.querySelector<HTMLElement>('[data-scene-layer=flight]');
+				if (
+					layer &&
+					layer.parentNode === nav.parentNode &&
+					Number(getComputedStyle(nav).zIndex) > Number(layer.style.zIndex)
+				) {
+					const hero = layer.querySelector<HTMLElement>('[data-scene-layer=hero]');
+					const items = layer.querySelectorAll<HTMLElement>('[data-scene-layer=trail] li');
+					if (
+						hero?.querySelector('.scan') &&
+						Number(hero.style.opacity) > 0 &&
+						Number(hero.style.opacity) < 1 &&
+						items.length === 3 &&
+						getComputedStyle(items[1]).opacity === '1' &&
+						Number(items[2].style.opacity) > 0 &&
+						Number(items[2].style.opacity) < 1
+					)
+						root.dataset.trailFade = 'true';
+					const caption = layer.querySelector<HTMLElement>('[data-scene-layer=caption]');
+					if (caption && Number(caption.style.opacity) > 0) {
+						const real = document.querySelector<HTMLElement>('#areas .description')!;
+						const flight = caption.querySelector<HTMLElement>('.description')!;
+						if (JSON.stringify(lines(real)) !== JSON.stringify(lines(flight)))
+							root.dataset.rewrapped = 'true';
+						root.dataset.captionShown = 'true';
+					}
+				}
+				if (performance.now() < deadline && (layer || !root.dataset.captionShown))
+					requestAnimationFrame(sample);
+			};
+			sample();
+		});
+		await page.goBack();
+		await expect(link).toBeVisible();
+		await expect(page.locator('[data-scene-layer]')).toHaveCount(0);
+		const root = page.locator('html');
+		await expect(root).toHaveAttribute('data-trail-fade', 'true');
+		await expect(root).toHaveAttribute('data-caption-shown', 'true');
+		await expect(root).not.toHaveAttribute('data-rewrapped');
+		await expect(page.locator('.breadcrumbs [aria-current=page]')).toHaveText('Showcase');
+		await expect(page.locator('.breadcrumbs')).toHaveCSS('opacity', '1');
+	});
+
 	test('a breadcrumb returns to the same scene even when it omits the test query', async ({
 		page
 	}) => {

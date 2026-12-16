@@ -90,9 +90,9 @@ export class SceneEntrance {
 			}
 		}
 		this.canvas.style.cssText =
-			'position:fixed;pointer-events:none;z-index:2147483645;display:block;object-fit:fill;max-width:none;transform:none;opacity:1;visibility:visible';
+			'position:fixed;pointer-events:none;z-index:2;display:block;object-fit:fill;max-width:none;transform:none;opacity:1;visibility:visible';
 		this.position(this.box, 0);
-		document.body.appendChild(this.canvas);
+		(this.layers.overlay ?? document.body).appendChild(this.canvas);
 		this.timeout = setTimeout(expire, 1200);
 	}
 	private get duration() {
@@ -102,7 +102,8 @@ export class SceneEntrance {
 	// The rectangle, clip and WebGPU lens are sampled once per submitted
 	// frame. A compositor scale racing a main-thread resize makes edges reverse.
 	private position(box: Box, progress: number) {
-		this.layers.sample(box, progress);
+		const clip = this.clip.map((n, i) => n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress);
+		this.layers.sample(box, progress, clip);
 		Object.assign(this.canvas.style, {
 			left: box.left + 'px',
 			top: box.top + 'px',
@@ -110,9 +111,7 @@ export class SceneEntrance {
 			height: box.height + 'px',
 			clipPath:
 				'inset(' +
-				this.clip
-					.map((n, i) => n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress + 'px')
-					.join(' ') +
+				clip.map((n) => n + 'px').join(' ') +
 				' round ' +
 				this.radius * (this.returning ? progress : 1 - progress) +
 				'px)'

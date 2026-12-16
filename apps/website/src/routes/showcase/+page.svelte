@@ -22,7 +22,7 @@
 	}));
 </script>
 
-<ContentPage page={{ title: 'Showcase', breadcrumbs: [] }} hdr={showcaseHdr}>
+<ContentPage page={{ title: 'Showcase', breadcrumbs: [{ label: 'Showcase' }] }} hdr={showcaseHdr}>
 	<HeadingSection
 		section={{
 			id: 'page-heading',
