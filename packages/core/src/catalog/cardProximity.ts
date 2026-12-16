@@ -29,7 +29,7 @@ export class ScenePointerEntry {
 	response(now: number, passThrough: number) {
 		// The existing 85 ms exponential filter starts at ~300 ms and
 		// accelerates to ~60 ms. Brief crossings retain speed suppression.
-		const t = this.entered === undefined ? 0 : Math.min(1, Math.max(0, now - this.entered) / 230);
+		const t = this.entered === undefined ? 0 : Math.min(1, Math.max(0, now - this.entered) / 400);
 		const tracking = t * t * (3 - 2 * t);
 		return 0.28 * passThrough * (1 - tracking) + 1.4 * tracking;
 	}

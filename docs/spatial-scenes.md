@@ -44,7 +44,7 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   interpolate the distance along with the camera and card bounds.
 - Set `camera.previewParallax` to tune orbit strength for the card without altering
   the hero or the camera distance. By default the preview inherits `camera.parallax`.
-  Each scene eases into tracking over the first 230 ms inside its card and resets
+  Each scene eases into tracking over the first 400 ms inside its card and resets
   on exit. The outside proximity margin stays active during approach.
 - Set `environment.depthOfField.radius` to tune the blur relative to the shorter edge.
   Thin highlights may benefit from a higher `depthOfField.previewResolution` before

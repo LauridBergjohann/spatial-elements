@@ -9,12 +9,13 @@ it('softens a direct hit and tracks freely only after dwelling inside that card'
 	expect(first).toBeLessThan(0.35);
 	expect(entry.response(1000, 0.1)).toBeLessThan(first);
 	entry.update(1, 1100);
-	const moving = entry.response(1100, 1);
-	expect(moving).toBeGreaterThan(first);
-	expect(entry.response(1240, 1)).toBeGreaterThan(moving);
-	expect(entry.response(1240, 0.1)).toBeGreaterThan(1);
+	const tracking = entry.response(1400, 1);
+	expect(tracking).toBeGreaterThan(1);
+	expect(entry.response(1200, 1)).toBeCloseTo((first + tracking) / 2);
+	expect(entry.response(1399, 0.1)).toBeLessThan(tracking);
+	expect(entry.response(1400, 0.1)).toBe(tracking);
 	// Still in the glow margin, but no longer over the card.
-	entry.update(0.99, 1300);
-	entry.update(1, 1320);
-	expect(entry.response(1320, 1)).toBe(first);
+	entry.update(0.99, 1500);
+	entry.update(1, 1520);
+	expect(entry.response(1520, 1)).toBe(first);
 });
