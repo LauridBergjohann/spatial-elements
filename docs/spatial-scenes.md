@@ -42,6 +42,14 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   Omit the field for the default slight pullback. Use `camera.previewShift` to move
   the crop down by a fraction of the card height. Both directions of the transition
   interpolate the distance along with the camera and card bounds.
+- Set `camera.previewParallax` to tune orbit strength for the card without altering
+  the hero or the camera distance. By default the preview inherits `camera.parallax`.
+  Each scene eases into tracking over the first 230 ms inside its card and resets
+  on exit. The outside proximity margin stays active during approach.
+- Set `environment.depthOfField.radius` to tune the blur relative to the shorter edge.
+  Thin highlights may benefit from a higher `depthOfField.previewResolution` before
+  filtering. This controls the minimum long edge for the room in cards, capped at
+  384 pixels. The foreground keeps its own full resolution.
 - Optional `environment.surface.previewMaps` entries (`texture`, `normalMap`, `roughnessMap`)
   use the same UVs as the originals. Visible cards load in parallel. The hero requests the original maps on arrival.
   Regenerate the showcase mips with `node tooling/asset-pipeline/build-preview-maps.mjs`.
@@ -106,9 +114,12 @@ frame intervals and GPU queue submissions. The per-scene draw counts distinguish
 motion from idle frames and deliberately retained frames during a fling. These timings
 do not measure GPU completion or replace measurements on a physical phone.
 
-To reproduce the light and dark 3:2 loading and non-WebGPU posters for all five scenes, run
+To reproduce the light and dark loading and non-WebGPU posters for all five scenes, run
 `node tooling/asset-pipeline/render-scene-previews.mjs` against the local preview, then
-rebuild the website. It captures the actual settled stage cameras at 576×384. The scene
+rebuild the website. It captures the actual settled stage cameras at 576×384 for regular
+cards and 512×384 for the overview's 4:3 cards. The overlay capture keeps the caption's
+space but omits its gradient and text. Set `scene.overlayShift` to keep the crop fixed
+when the caption wraps, or omit it for automatic framing based on caption height. The scene
 defines `fallbackImage` and an optional `darkFallbackImage` selected by the surrounding
 PageShell theme. The poster fades over the first live frame unless reduced motion is enabled.
 The full hero overrides it with the original wide image

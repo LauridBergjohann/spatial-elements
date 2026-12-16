@@ -21,37 +21,53 @@ try {
 		await page.addInitScript((mode) => localStorage.setItem('spatial-elements-theme', mode), theme);
 		await page.goto(origin + '/showcase/');
 		await page.locator('[data-ps-theme="' + theme + '"] #areas').waitFor();
-		// Use multiples of the preview buffer step and remove decorative card edges.
-		await page.addStyleTag({
-			content: `
-		#areas .catalog { grid-template-columns: repeat(2, 576px) !important }
+		// Keep the overlay's layout while hiding its text and gradient. Hide
+		// the entire caption for the unshifted, below-image composition.
+		for (const overlay of [true, false]) {
+			const width = overlay ? 512 : 576;
+			const style = await page.addStyleTag({
+				content: `
+		#areas .catalog { grid-template-columns: repeat(2, ${width}px) !important }
+		#areas .ps-card { --ps-card-media-aspect: ${width}/384 !important }
+		#areas [data-ps-card-part="copy"] { ${overlay ? 'visibility: hidden' : 'display: none'} !important }
 		#areas .scene-placement { grid-column: span 1 !important }
 		#areas .scene-placement * { border-radius: 0 !important; box-shadow: none !important }
 		#areas .scene-placement *::after, #areas .scene-placement *::before { display: none !important }
 	`
-		});
-		const cards = page.locator('#areas [data-scene-preview]');
-		if (!(await cards.count())) throw Error('No scene cards found');
-		const posters = new Map();
-		for (const card of await cards.all()) {
-			const id = await card.getAttribute('data-scene-preview');
-			if (!/^[a-z0-9-]+$/.test(id) || posters.has(id)) throw Error('Invalid preview ID ' + id);
-			if (selected.length && !selected.includes(id)) continue;
-			const canvas = card.locator('canvas');
-			await canvas.waitFor({ state: 'visible', timeout: 60000 });
-			await card.locator('img').waitFor({ state: 'hidden' });
-			const box = await canvas.boundingBox();
-			if (!box || Math.round(box.width) !== 576 || Math.round(box.height) !== 384)
-				throw Error('Unexpected camera aspect for ' + id + ' ' + JSON.stringify(box));
-			const image = await page.screenshot({
-				clip: { x: Math.round(box.x), y: Math.round(box.y), width: 576, height: 384 }
 			});
-			posters.set(id, await sharp(image).webp({ quality: 90 }).toBuffer());
-		}
-		await mkdir(output, { recursive: true });
-		for (const [id, data] of posters) {
-			await writeFile(new URL(id + (theme === 'dark' ? '-dark' : '') + '.webp', output), data);
-			console.log(theme, id, data.length);
+			const cards = page.locator('#areas [data-scene-preview]');
+			if (!(await cards.count())) throw Error('No scene cards found');
+			await page.waitForFunction(
+				(width) =>
+					Array.from(document.querySelectorAll('#areas [data-scene-preview] canvas')).every(
+						(canvas) => canvas.width === width && canvas.height === 384
+					),
+				width,
+				{ timeout: 60000 }
+			);
+			const posters = new Map();
+			for (const card of await cards.all()) {
+				const id = await card.getAttribute('data-scene-preview');
+				if (!/^[a-z0-9-]+$/.test(id) || posters.has(id)) throw Error('Invalid preview ID ' + id);
+				if (selected.length && !selected.includes(id)) continue;
+				const canvas = card.locator('canvas');
+				await canvas.waitFor({ state: 'visible', timeout: 60000 });
+				await card.locator('img').waitFor({ state: 'hidden' });
+				const box = await canvas.boundingBox();
+				if (!box || Math.round(box.width) !== width || Math.round(box.height) !== 384)
+					throw Error('Unexpected camera aspect for ' + id + ' ' + JSON.stringify(box));
+				const image = await page.screenshot({
+					clip: { x: Math.round(box.x), y: Math.round(box.y), width, height: 384 }
+				});
+				posters.set(id, await sharp(image).webp({ quality: 90 }).toBuffer());
+			}
+			await mkdir(output, { recursive: true });
+			for (const [id, data] of posters) {
+				const name = id + (overlay ? '-overlay' : '') + (theme === 'dark' ? '-dark' : '');
+				await writeFile(new URL(name + '.webp', output), data);
+				console.log(name, data.length);
+			}
+			await style.evaluate((node) => node.remove());
 		}
 		await page.close();
 	}

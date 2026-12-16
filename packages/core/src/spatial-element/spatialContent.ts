@@ -34,6 +34,8 @@ export interface SpatialScene extends SpatialContent {
 	fallbackImage: string;
 	/** Card poster captured in the dark theme. Defaults to fallbackImage. */
 	darkFallbackImage?: string;
+	/** Extra vertical crop as a fraction of overlay card height. Omit to measure the caption. */
+	overlayShift?: number;
 	portraitFallbackImage?: string;
 	environment: SpatialEnvironment;
 	camera: SpatialHeroCamera;

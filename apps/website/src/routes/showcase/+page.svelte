@@ -10,7 +10,16 @@
 	import { showcaseHdr } from '#lib/showcase/optimized.ts';
 	import { segmentScenes } from '#lib/showcase/segmentHeroes.ts';
 	import { playgroundScene } from '#lib/showcase/playgroundHero.ts';
-	const areas = [...showcaseSegments.map((segment) => segmentScenes[segment.id]), playgroundScene];
+	const areas = [
+		...showcaseSegments.map((segment) => segmentScenes[segment.id]),
+		playgroundScene
+	].map((scene) => ({
+		...scene,
+		eyebrow: undefined,
+		overlayShift: scene.id === 'exclusive' ? 0.225 : 0.16,
+		fallbackImage: `/assets/showcase/previews/${scene.id}-overlay.webp`,
+		darkFallbackImage: `/assets/showcase/previews/${scene.id}-overlay-dark.webp`
+	}));
 </script>
 
 <ContentPage page={{ title: 'Showcase', breadcrumbs: [] }} hdr={showcaseHdr}>
@@ -28,7 +37,9 @@
 		list={areas}
 		cardSize="l"
 		cardTone="standard"
-		mediaAspect="3/2"
+		contentPlacement="overlay"
+		textTone="light"
+		mediaAspect="4/3"
 		mediaFit="cover"
 	/>
 	<SpatialCarouselSection
@@ -41,3 +52,11 @@
 		list={featuredItems}
 	/>
 </ContentPage>
+
+<style>
+	/* Keep the title and description together on narrow cards. */
+	:global(#areas .spatial-scene-card[data-content-placement='overlay'] [data-ps-card-part='copy']) {
+		padding-top: min(9%, 44px);
+		max-height: 70%;
+	}
+</style>

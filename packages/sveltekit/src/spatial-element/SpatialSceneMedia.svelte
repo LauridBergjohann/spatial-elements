@@ -40,7 +40,12 @@
 		const measure = () => {
 			width = host.clientWidth;
 			height = host.clientHeight;
-			shift = copy ? Math.min(0.25, (copy.offsetHeight / Math.max(1, height)) * 0.53) : 0;
+			// A fixed composition keeps the live shot aligned to its poster across
+			// line wrapping, late font loading and different viewport widths.
+			const caption = copy?.offsetHeight ?? 0;
+			shift = caption
+				? (scene.overlayShift ?? Math.min(0.25, (caption / Math.max(1, height)) * 0.53))
+				: 0;
 			stage.refreshHero?.();
 		};
 		measure();

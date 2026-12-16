@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const preview = (id: string) => '[data-scene-preview="' + id + '"][data-live]';
@@ -9,14 +10,14 @@ async function open(page: Page, url = '/showcase/') {
 	});
 	await expect(page.locator(preview('consumer')).first()).toBeVisible({ timeout: 60000 });
 }
-async function checkPoster(page: Page, selector: string) {
+async function checkPoster(page: Page, selector: string, width = 512) {
 	const poster = page.locator(selector + ' img');
 	await expect(poster).toBeVisible();
 	await expect
 		.poll(() =>
 			poster.evaluate((node: HTMLImageElement) => [node.naturalWidth, node.naturalHeight])
 		)
-		.toEqual([576, 384]);
+		.toEqual([width, 384]);
 }
 async function track(page: Page) {
 	await page.evaluate(() => {
@@ -67,7 +68,7 @@ test('hover leaves every card row fixed and pointer focus stays quiet across scr
 		);
 		expect(await rects()).toEqual(before);
 	}
-	const link = cards.first().locator('.primary-link');
+	const link = cards.first().locator('.copy-link');
 	await link.evaluate((el) =>
 		el.addEventListener('click', (event) => event.preventDefault(), { once: true })
 	);
@@ -78,7 +79,7 @@ test('hover leaves every card row fixed and pointer focus stays quiet across scr
 	await page.mouse.move(10, 10);
 	await page.keyboard.press('Shift+S');
 	await expect(link).toBeFocused();
-	const outline = () => link.evaluate((node) => getComputedStyle(node, '::after').outlineStyle);
+	const outline = () => link.evaluate((node) => getComputedStyle(node).outlineStyle);
 	expect(await outline()).toBe('none');
 	await page.keyboard.press('Tab');
 	// WebKit can skip anchors in the system tab sequence.
@@ -99,6 +100,10 @@ test('scene posters follow the selected theme independently of WebGPU and system
 	await page.goto('/showcase/');
 	const cards = page.locator('#areas [data-scene-preview]');
 	await expect(cards).toHaveCount(5);
+	await expect(
+		page.locator('#areas [data-content-placement=overlay][data-text-tone=light]')
+	).toHaveCount(5);
+	await expect(page.locator('#areas [data-ps-card-part=eyebrow]')).toHaveCount(0);
 	for (const card of await cards.all()) {
 		await card.scrollIntoViewIfNeeded();
 		await expect(card.locator('img')).toHaveAttribute('src', /-dark\.webp$/);
@@ -122,7 +127,7 @@ test('mixed cards keep native independent links and accessible copy without a GP
 	await expect(page.locator('#dark-text [data-text-tone="dark"]')).toHaveCount(3);
 	await expect(page.locator('#overlay a a')).toHaveCount(0);
 	await expect(page.locator('[data-scene-preview] canvas')).toHaveCount(0);
-	await checkPoster(page, '#below [data-scene-preview=consumer]');
+	await checkPoster(page, '#below [data-scene-preview=consumer]', 576);
 	await page.addStyleTag({ content: 'html {font-size: 150% !important;}' });
 	const card = page.locator('#overlay .ps-card').first();
 	await expect(card.locator('[data-ps-card-part="copy"]')).toHaveAttribute('tabindex', '0');
@@ -139,6 +144,39 @@ test('mixed cards keep native independent links and accessible copy without a GP
 });
 
 if (process.env.SPATIAL_GPU) {
+	test('the first room frame and the resting frame after hover have identical framing', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1916, height: 906 });
+		await open(page);
+		const media = page.locator(preview('consumer'));
+		await expect(media.locator('img')).toBeHidden();
+		const rect = (await media.boundingBox())!;
+		const clip = {
+			x: Math.ceil(rect.x + 15),
+			y: Math.ceil(rect.y + 4),
+			width: Math.floor(rect.width) - 30,
+			height: Math.floor(rect.height / 4)
+		};
+		const room = async () =>
+			sharp(await page.screenshot({ clip }))
+				.greyscale()
+				.raw()
+				.toBuffer();
+		const motion = () =>
+			page.evaluate(
+				() => window.__stageVisualTest!.getVisibilityStats().scenePreviews!.views[0].motion?.[0]
+			);
+		const initial = await room();
+		await page.mouse.move(rect.x + rect.width * 0.92, rect.y + rect.height * 0.44);
+		await expect.poll(motion).toBeGreaterThan(1.5);
+		await page.mouse.move(8, 8);
+		await expect.poll(motion).toBe(0);
+		const returned = await room();
+		const change = returned.reduce((sum, pixel, i) => sum + Math.abs(pixel - initial[i]), 0);
+		expect(change / initial.length).toBeLessThan(1);
+	});
+
 	for (const width of [1440, 390])
 		test('live scene ownership, focus and history at ' + width, async ({ page }) => {
 			await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -173,7 +211,7 @@ if (process.env.SPATIAL_GPU) {
 			const original = page.waitForRequest(/hero\/oak_veneer_03-diff\.webp/);
 			const detail = page.waitForRequest(/m750-high\.glb/);
 			await track(page);
-			const link = card.locator('.primary-link');
+			const link = card.locator('.copy-link');
 			await link.focus();
 			await link.press('Enter');
 			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
@@ -198,7 +236,7 @@ if (process.env.SPATIAL_GPU) {
 	}) => {
 		await open(page);
 		await track(page);
-		await page.locator('#areas .primary-link').first().click();
+		await page.locator('#areas .copy-link').first().click();
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 		await page.locator('.breadcrumbs a[href="/showcase/"]').first().click();
 		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
@@ -208,7 +246,7 @@ if (process.env.SPATIAL_GPU) {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await open(page);
 		await track(page);
-		await page.locator('#areas .primary-link').first().click();
+		await page.locator('#areas .copy-link').first().click();
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 		expect(await page.locator('html').getAttribute('data-last-entrance')).toBeNull();
 	});
@@ -233,7 +271,7 @@ if (process.env.SPATIAL_GPU) {
 			const errors: string[] = [];
 			page.on('pageerror', (error) => errors.push(error.message));
 			await open(page);
-			const card = page.locator('#areas a[href="/showcase/' + area + '/"]');
+			const card = page.locator('#areas .copy-link[href="/showcase/' + area + '/"]');
 			await card.evaluate((node) =>
 				scrollBy(0, node.closest('.ps-card')!.getBoundingClientRect().top - 135)
 			);
@@ -420,12 +458,12 @@ if (process.env.SPATIAL_GPU) {
 		page
 	}) => {
 		await open(page);
-		await page.locator('#areas .primary-link').first().click({ noWaitAfter: true });
+		await page.locator('#areas .copy-link').first().click({ noWaitAfter: true });
 		await page.locator('[data-scene-entrance]').waitFor({ state: 'attached' });
 		await page.goBack();
 		await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
 		await expect(page.locator(preview('consumer'))).toBeVisible();
-		await expect(page.locator('#areas .primary-link').first()).toBeFocused();
+		await expect(page.locator('#areas .copy-link').first()).toBeFocused();
 	});
 	test('failed preview keeps its poster and native destination', async ({ page }) => {
 		await page.route('**/*m750*.glb*', (route) => route.abort());
@@ -434,7 +472,7 @@ if (process.env.SPATIAL_GPU) {
 		await checkPoster(page, '[data-scene-preview=consumer]');
 		await expect(page.locator(preview('consumer'))).toHaveCount(0);
 		await page.unrouteAll({ behavior: 'wait' });
-		await page.locator('#areas .primary-link').first().click();
+		await page.locator('#areas .copy-link').first().click();
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true', {
 			timeout: 60000
 		});

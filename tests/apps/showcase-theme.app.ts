@@ -75,7 +75,7 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 			const compact = await settings.isVisible();
 			if (compact) await settings.click();
 			await page.getByRole('button', { name: mode, exact: true }).filter({ visible: true }).click();
-			await page.locator('#areas a[href="/showcase/exclusive/"]').click();
+			await page.locator('#areas .copy-link[href="/showcase/exclusive/"]').click();
 			await expect(page).toHaveURL(/\/showcase\/exclusive\/$/);
 			if (enhanced) {
 				await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
