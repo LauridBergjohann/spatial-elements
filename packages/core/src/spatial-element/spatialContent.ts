@@ -32,6 +32,8 @@ export interface SpatialScenePlacement extends SpatialPlacement {
 export interface SpatialScene extends SpatialContent {
 	kind: 'scene';
 	fallbackImage: string;
+	/** Card poster captured in the dark theme. Defaults to fallbackImage. */
+	darkFallbackImage?: string;
 	portraitFallbackImage?: string;
 	environment: SpatialEnvironment;
 	camera: SpatialHeroCamera;

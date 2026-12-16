@@ -3,6 +3,8 @@ import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js'
 
 /** Two required representations in the same authored coordinate frame. */
 export interface SpatialElementGeometry {
+	/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */
+	preview?: string | SpatialElementAssetResource;
 	/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */
 	low: string | SpatialElementAssetResource;
 	/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */
@@ -25,7 +27,8 @@ export function geometryFromLodPair(pair: SpatialElementLodPair): SpatialElement
 
 /** @internal Normalize URL shorthand once at the authoring/runtime boundary. */
 export function resolveSpatialElementGeometry(
-	geometry: SpatialElementGeometry
+	geometry: SpatialElementGeometry,
+	preview = false
 ): SpatialElementLodPair {
 	const resource = (value: string | SpatialElementAssetResource): SpatialElementAssetResource => {
 		const result =
@@ -37,11 +40,12 @@ export function resolveSpatialElementGeometry(
 		return result;
 	};
 	if (!geometry) throw new Error('Spatial elements require geometry: { low, high }.');
-	let low = resource(geometry.low),
+	const lowSource = preview ? geometry.preview ?? geometry.low : geometry.low;
+	let low = resource(lowSource),
 		high = resource(geometry.high);
 	if (low.url === high.url) {
 		if (
-			typeof geometry.low !== 'string' &&
+			typeof lowSource !== 'string' &&
 			typeof geometry.high !== 'string' &&
 			(low.revision !== high.revision ||
 				low.format !== high.format ||
@@ -52,7 +56,7 @@ export function resolveSpatialElementGeometry(
 			);
 		}
 		// A role never changes asset identity, including when one side uses URL shorthand.
-		low = high = typeof geometry.low !== 'string' ? low : high;
+		low = high = typeof lowSource !== 'string' ? low : high;
 	}
 	return {
 		low,

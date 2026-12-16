@@ -88,6 +88,27 @@ test('hover leaves every card row fixed and pointer focus stays quiet across scr
 	expect(await outline()).toBe('solid');
 });
 
+test('scene posters follow the selected theme independently of WebGPU and system mode', async ({
+	page
+}) => {
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'gpu', { value: undefined });
+		localStorage.setItem('spatial-elements-theme', 'dark');
+	});
+	await page.goto('/showcase/');
+	const cards = page.locator('#areas [data-scene-preview]');
+	await expect(cards).toHaveCount(5);
+	for (const card of await cards.all()) {
+		await card.scrollIntoViewIfNeeded();
+		await expect(card.locator('img')).toHaveAttribute('src', /-dark\.webp$/);
+		await checkPoster(
+			page,
+			'[data-scene-preview="' + (await card.getAttribute('data-scene-preview')) + '"]'
+		);
+	}
+});
+
 test('mixed cards keep native independent links and accessible copy without a GPU', async ({
 	page
 }) => {
@@ -226,6 +247,23 @@ if (process.env.SPATIAL_GPU) {
 			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
 			const link = hero.locator('[data-hero-link]').first();
 			const href = await link.getAttribute('href');
+			await page.evaluate(() => {
+				const root = document.documentElement;
+				root.dataset.liveFlights = '0';
+				new MutationObserver((records) => {
+					for (const record of records)
+						for (const node of record.addedNodes) {
+							if (
+								node instanceof HTMLCanvasElement &&
+								node.hasAttribute('data-environment-flight')
+							) {
+								root.dataset.liveFlights = String(Number(root.dataset.liveFlights) + 1);
+								if (node.clientWidth !== innerWidth || node.clientHeight !== innerHeight)
+									root.dataset.wrongFlightSize = 'true';
+							}
+						}
+				}).observe(document.body, { childList: true, subtree: true });
+			});
 			await link.evaluate((el) => (el as HTMLAnchorElement).click());
 			await page.waitForURL((u) => u.pathname === href);
 			await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '');
@@ -233,6 +271,8 @@ if (process.env.SPATIAL_GPU) {
 			await page.goBack();
 			await expect(hero).toBeVisible();
 			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+			await expect(page.locator('html')).toHaveAttribute('data-live-flights', '2');
+			await expect(page.locator('html')).not.toHaveAttribute('data-wrong-flight-size', 'true');
 			await page.goBack();
 			await expect(card).toBeFocused();
 			await expect(page.locator('html')).toHaveAttribute('data-last-return', area);

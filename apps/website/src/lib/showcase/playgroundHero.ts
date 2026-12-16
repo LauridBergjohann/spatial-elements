@@ -10,10 +10,11 @@ export const playgroundScene: SpatialScene = {
 	description: 'Take original brick models apart and put them together, one step at a time.',
 	href: '/showcase/playground/',
 	fallbackImage: '/assets/showcase/previews/playground.webp',
+	darkFallbackImage: '/assets/showcase/previews/playground-dark.webp',
 	portraitFallbackImage: '/assets/playground/hero/portrait.webp',
 	environment: playgroundEnvironment,
 	camera: { position: [0, 0.24, 0.64], target: [0, 0.085, 0], fov: 36 },
-	portraitCamera: { position: [0, 0.52, 1.05], target: [0, 0.14, 0], fov: 36 },
+	portraitCamera: { position: [0, 0.52, 1.05], target: [0, 0.14, 0], fov: 36, minAspect: 0.465 },
 	compactCamera: { position: [0, 0.23, 0.66], target: [0, 0.09, 0], fov: 36 },
 
 	placements: brickElements.map((element, index) => ({
@@ -25,7 +26,7 @@ export const playgroundScene: SpatialScene = {
 			// Assembly steps are only combined in this scene's small card mesh.
 			geometry: {
 				...element.geometry,
-				low: {
+				preview: {
 					...previews[element.id as keyof typeof previews],
 					format: 'glb',
 					requirements: { decoders: ['draco'], extensions: ['KHR_draco_mesh_compression'] }

@@ -154,12 +154,12 @@ export class SpatialHeroScene {
 		if (this.aim.distanceToSquared(this.motion) > 0.0001) this.invalidate();
 	}
 
-	approachPreview(point?: { x: number; y: number }) {
+	approachPreview(point?: { x: number; y: number }, hitRect?: DOMRect) {
 		const area = this.binding?.preview?.hitArea;
 		if (this.frozen || !area) return;
 		const card = area.matches('.ps-card');
 		const { x, y, weight } = point
-			? cardProximity(point.x, point.y, area.getBoundingClientRect(), card)
+			? cardProximity(point.x, point.y, hitRect ?? area.getBoundingClientRect(), card)
 			: { x: 0, y: 0, weight: 0 };
 		this.previewPointer.set(x * 2.25, -y * 2.25);
 		this.aimPreview(card ? weight : undefined);
@@ -392,7 +392,7 @@ export class SpatialHeroScene {
 		const jobs: Promise<unknown>[] = [this.registration.preview ? world.loaded : world.refineSurface()];
 		for (const [index, placement] of config.elements.entries()) {
 			if (!placement.element.geometry) continue;
-			const geometry = resolveSpatialElementGeometry(placement.element.geometry);
+			const geometry = resolveSpatialElementGeometry(placement.element.geometry, !!this.registration.preview);
 			const preview = !!this.registration.preview && geometry.low.url !== geometry.high.url;
 			const lease = this.assets.acquire(preview ? geometry.low : geometry.high);
 			this.releases.add(lease.release);
@@ -633,6 +633,25 @@ export class SpatialHeroScene {
 		this.invalidate();
 	}
 
+	private updateModelAnchors(changed: boolean, progress: number) {
+		this.scene.updateMatrixWorld(true);
+		const view = new THREE.Matrix4().multiplyMatrices(
+			this.camera.projectionMatrix,
+			this.camera.matrixWorldInverse
+		);
+		const transform = new THREE.Matrix4();
+		for (const model of this.models) {
+			if (model === this.held) continue;
+			const { min, max } = model.projected
+				.copy(model.bounds)
+				.applyMatrix4(transform.multiplyMatrices(view, model.root.matrixWorld));
+			if (model.anchor && changed && progress < 0.4) {
+				model.anchor.style.left = `${50 + 25 * (min.x + max.x)}%`;
+				model.anchor.style.top = `${50 - 50 * max.y}%`;
+			}
+		}
+	}
+
 	render(renderer: THREE.WebGPURenderer, cardResponse = 1, projectionOnly = false) {
 		if (this.dead || !this.ready || !this.binding) return;
 		const flightFrame = this.entrance?.flight.sample();
@@ -793,22 +812,8 @@ export class SpatialHeroScene {
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
 		this.world?.value.mount(this.scene, dark);
-		this.scene.updateMatrixWorld(true);
-		const view = new THREE.Matrix4().multiplyMatrices(
-			this.camera.projectionMatrix,
-			this.camera.matrixWorldInverse
-		);
-		const transform = new THREE.Matrix4();
-		for (const model of this.models) {
-			if (model === this.held) continue;
-			const { min, max } = model.projected
-				.copy(model.bounds)
-				.applyMatrix4(transform.multiplyMatrices(view, model.root.matrixWorld));
-			if (model.anchor && changed && frame.progress < 0.4) {
-				model.anchor.style.left = `${50 + 25 * (min.x + max.x)}%`;
-				model.anchor.style.top = `${50 - 50 * max.y}%`;
-			}
-		}
+		// Cards use the entire link for hit testing. The renderer already updates scene matrices.
+		if (!this.registration.preview) this.updateModelAnchors(changed, frame.progress);
 		// A live return only needs the measured lens. Reveal will draw the complete scene.
 		if (projectionOnly) return;
 		if (this.pendingPointer) {

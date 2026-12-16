@@ -1327,6 +1327,13 @@ export const reference: ReferenceEntry[] = [
 					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
 					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
 					{
+						name: 'darkFallbackImage',
+						id: 'spatial-element-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
 						name: 'portraitFallbackImage',
 						id: 'spatial-element-portrait-fallback-image',
 						type: 'string',
@@ -1598,7 +1605,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Pure data. Placements are local to the composition, never page or GPU instances.',
 		declaration:
-			"interface SpatialScene extends SpatialContent {\n\tkind: 'scene';\n\tfallbackImage: string;\n\tportraitFallbackImage?: string;\n\tenvironment: SpatialEnvironment;\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\tcompactCamera?: SpatialHeroCamera;\n\tplacements: readonly SpatialScenePlacement[];\n}",
+			"interface SpatialScene extends SpatialContent {\n\tkind: 'scene';\n\tfallbackImage: string;\n\t/** Card poster captured in the dark theme. Defaults to fallbackImage. */\n\tdarkFallbackImage?: string;\n\tportraitFallbackImage?: string;\n\tenvironment: SpatialEnvironment;\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\tcompactCamera?: SpatialHeroCamera;\n\tplacements: readonly SpatialScenePlacement[];\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1616,6 +1623,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-scene-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
 					},
 					{
 						name: 'portraitFallbackImage',
@@ -2290,6 +2304,13 @@ export const reference: ReferenceEntry[] = [
 					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
 					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
 					{
+						name: 'darkFallbackImage',
+						id: 'spatial-collection-entry-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
 						name: 'portraitFallbackImage',
 						id: 'spatial-collection-entry-portrait-fallback-image',
 						type: 'string',
@@ -2860,11 +2881,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Two required representations in the same authored coordinate frame.',
 		declaration:
-			"interface SpatialElementGeometry {\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
+			"interface SpatialElementGeometry {\n\t/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */\n\tpreview?: string | SpatialElementAssetResource;\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'preview',
+						id: 'spatial-element-geometry-preview',
+						type: 'string | SpatialElementAssetResource',
+						optional: true,
+						description:
+							'Optional scene-card mesh in the same frame. Does not replace either navigation LOD.'
+					},
 					{
 						name: 'low',
 						id: 'spatial-element-geometry-low',

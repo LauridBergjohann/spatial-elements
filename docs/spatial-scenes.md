@@ -49,9 +49,14 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   batch assembly steps by material for the overview. The detailed meshes retain every step.
 - A scene uses one independently retained CanvasTarget, camera and placement tree. IntersectionObserver
   admits visible views to the existing stage RAF. Invisible views stop drawing immediately and release
-  after 1.2 seconds. Route removal releases them immediately unless the view is moving into the hero.
+  after four seconds. Route removal releases them immediately unless the view is moving into the hero.
+  While scrolling without a mouse pointer, the compositor moves existing canvases and posters.
+  Scene creation and camera updates resume on the first settled stage frame.
   Background tabs use the stage visibility guard. Preview size is quantized in 16-pixel steps around
-  a 245,760-pixel budget. Previews use the object's low resource through entry.
+  a 245,760-pixel budget. A scene can supply `geometry.preview` in the same model frame,
+  for example a batched assembly. It only replaces the card mesh. The live camera flight
+  still checks both original navigation resources, the shared frame and placement.
+  Without that override previews use the object's low resource through entry.
   The incoming hero requests the detailed resources after landing. Each successful request replaces
   only the meshes below the shared pose. Failed downloads leave the live model intact. Direct hero
   visits load the high resources as before. The Industrial scene uses the full models at both sizes
@@ -94,10 +99,19 @@ context with the stage test controller, samples five live views on /showcase/, t
 to Consumer and back three times. It requires Chrome with WebGPU. The default origin
 is http://127.0.0.1:4175. Use SPATIAL_PREVIEW_ORIGIN to point at another local preview.
 
-To reproduce the five 3:2 loading and non-WebGPU posters, run
+Run `node scripts/profile-scene-interactions.mjs` to measure continuous pointer movement,
+synthetic tilt and an initial top-to-bottom-and-back scroll in a touch viewport. Compare
+several runs with the same display refresh rate and server. The script measures browser
+frame intervals and GPU queue submissions. The per-scene draw counts distinguish live
+motion from idle frames and deliberately retained frames during a fling. These timings
+do not measure GPU completion or replace measurements on a physical phone.
+
+To reproduce the light and dark 3:2 loading and non-WebGPU posters for all five scenes, run
 `node tooling/asset-pipeline/render-scene-previews.mjs` against the local preview, then
 rebuild the website. It captures the actual settled stage cameras at 576×384. The scene
-defines this default fallback. The full hero overrides it with the original wide image
+defines `fallbackImage` and an optional `darkFallbackImage` selected by the surrounding
+PageShell theme. The poster fades over the first live frame unless reduced motion is enabled.
+The full hero overrides it with the original wide image
 and retains the separate portrait image.
 
 The browser cases in `tests/apps/showcase-scenes.app.ts` cover mixed cards and the carousel,

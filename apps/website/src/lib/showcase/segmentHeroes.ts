@@ -27,6 +27,7 @@ function metadata(name: Segment) {
 		description,
 		href: '/showcase/' + name + '/',
 		fallbackImage: '/assets/showcase/previews/' + name + '.webp',
+		darkFallbackImage: '/assets/showcase/previews/' + name + '-dark.webp',
 		portraitFallbackImage: base + name + '-portrait.webp'
 	};
 }
@@ -46,7 +47,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			position: [0, 1.5, 0],
 			target: [0, 1.18, -4],
 			fov: 59,
-			minAspect: 0.68,
+			minAspect: 0.645,
 			parallax: 0.3
 		},
 		placements: [
@@ -111,7 +112,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			position: [0.076, 0.247, 0.54],
 			target: [0, 0.136, 0],
 			fov: 43,
-			minAspect: 0.445
+			minAspect: 0.41
 		},
 		placements: [
 			{ ...product('chronograph'), ...placements.chronograph },

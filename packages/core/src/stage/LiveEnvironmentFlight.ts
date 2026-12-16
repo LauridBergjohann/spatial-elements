@@ -165,7 +165,7 @@ export class LiveEnvironmentFlight {
 		this.canvas.setAttribute('aria-hidden', 'true');
 		this.canvas.dataset.environmentFlight = '';
 		this.canvas.style.cssText =
-			'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+			'position:fixed;top:0;left:0;max-width:none;max-height:none;pointer-events:none;z-index:1;';
 	}
 	matches(profile: Profile) {
 		return matchesProduct(this.source.item, this.source.detail.lease.value.env, profile);
@@ -290,7 +290,10 @@ export class LiveEnvironmentFlight {
 					this.width = innerWidth;
 					this.height = innerHeight;
 					renderer.setPixelRatio(Math.min(1, Math.sqrt(2073600 / (innerWidth * innerHeight))));
-					renderer.setSize(innerWidth, innerHeight, false);
+					// Match the destination renderer's CSS pixels exactly. A percentage
+					// width excludes classic scrollbar gutters from the flight canvas
+					// even though both projection matrices include them.
+					renderer.setSize(this.width, this.height, true);
 				}
 				renderer.setViewport(0, 0, this.width, this.height);
 				renderer.setScissorTest(false);

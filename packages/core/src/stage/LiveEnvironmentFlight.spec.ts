@@ -27,6 +27,9 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 		model: {}
 	} as ReturnType<typeof resolveStageProfile>;
 	expect(matchesProduct(item, env, profile)).toBe(true);
+	const cardGeometry = { ...geometry, preview: 'batched-card-only.glb' };
+	expect(resolveSpatialElementGeometry(cardGeometry, true).low.url).toBe(cardGeometry.preview);
+	expect(matchesProduct({ ...item, element: { ...item.element, geometry: cardGeometry } }, env, profile)).toBe(true);
 	const promoted = { ...item, element: { ...item.element, geometry: { ...geometry, low: 'hi' } } };
 	expect(matchesProduct(promoted, env, profile)).toBe(true);
 	for (const change of [

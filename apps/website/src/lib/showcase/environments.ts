@@ -86,9 +86,9 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 			rotation: [0, [-0.65, -0.45, -0.65][index], 0],
 			portrait: {
 				position: [
-					[-0.065, 0, 0.23],
-					[0.08, 0, 0.02],
-					[-0.04, 0, -0.18]
+					[-0.078, 0, 0.23],
+					[0.105, 0, 0.02],
+					[-0.11, 0, -0.18]
 				][index] as [number, number, number]
 			}
 		}
@@ -262,21 +262,21 @@ export const placements: Record<string, SpatialPlacement> = {
 		restOnSurface: true,
 		...cast('item-shelving'),
 		position: [-2.1, 0, -4.65],
-		portrait: { position: [-0.91, 0, -5.32] }
+		portrait: { position: [-1.04, 0, -5.32] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
 		...cast('item-assembly-table'),
 		position: [1.62, 0, -4.38],
-		portrait: { position: [0.72, 0, -4.33] }
+		portrait: { position: [0.8, 0, -4.33] }
 	},
 	'item-impact-protector': {
 		scale: 0.405,
 		...cast('item-impact-protector'),
 		restOnSurface: true,
 		position: [-2.74, 0, -3.82],
-		portrait: { position: [-1.18, 0, -3.74] }
+		portrait: { position: [-1.13, 0, -3.74] }
 	},
 	'tool-check-plus': {
 		restOnSurface: true,
@@ -322,14 +322,14 @@ export const placements: Record<string, SpatialPlacement> = {
 		position: [0.038, 0, 0.185],
 		rotation: [0, -0.086, 0],
 		scale: 0.4572,
-		portrait: { position: [-0.045, 0, 0.172] }
+		portrait: { position: [0.006, 0, 0.172] }
 	},
 	'logitech-m750': {
 		restOnSurface: true,
 		position: [0.352, 0, 0.175],
 		rotation: [0, Math.PI - 0.18, 0],
 		scale: 0.108,
-		portrait: { position: [0.229, 0, 0.19] }
+		portrait: { position: [0.328, 0, 0.185] }
 	},
 	'logitech-brio-500': {
 		// The front lip is 41 mm in front of the origin. Its bridge rests on
@@ -340,6 +340,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	nocturne: {
 		position: [0.07, 0.0017, -0.012],
+		portrait: { position: [0.078, 0.0017, -0.012] },
 		rotation: [0, 0.12, 0],
 		scale: 0.194,
 		restOnSurface: true
@@ -347,6 +348,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	chronograph: {
 		restOnSurface: true,
 		position: [-0.072, 0.0017, 0.013],
+		portrait: { position: [-0.078, 0.0017, 0.013] },
 		scale: 0.145,
 		// Match the detail's baked presentation so the studio keeps its original axes.
 		rotation: [Math.PI / 4, 0, 0]
