@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
 	Group,
 	Matrix4,
@@ -13,8 +13,13 @@ import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAsse
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 
+beforeEach(() => { vi.stubGlobal('window', new EventTarget()); });
+afterEach(() => { vi.unstubAllGlobals(); });
+
 function registration(): SpatialHeroRegistration {
 	const canvas = Object.assign(new EventTarget(), {
+		setAttribute: vi.fn(),
+		removeAttribute: vi.fn(),
 		width: 100,
 		height: 100,
 		style: {}
@@ -99,14 +104,24 @@ it('reuses scene resources across a detail trip without retaining canvas listene
 	const manager = new SpatialElementAssetManager({
 		loader: { load: async () => ({ scene: new Group() }) }
 	});
+	const on = vi.spyOn(source.canvas, 'addEventListener');
+	const globalOn = vi.spyOn(window, 'addEventListener');
 	const hero = new SpatialHeroScene(source, vi.fn(), manager, {} as EnvironmentCache);
 	try {
 		await hero.loaded;
 		const off = vi.spyOn(source.canvas, 'removeEventListener');
+		const globalOff = vi.spyOn(window, 'removeEventListener');
+		hero['orbit'].turn(75, 35, 100, 100, undefined, false);
+		hero['orbit'].step(0, true);
+		expect(hero.manuallyAdjusted).toBe(true);
 		expect(hero.suspend()).toBe(true);
-		expect(off).toHaveBeenCalledTimes(5);
+		for (const [type, handler] of on.mock.calls)
+			expect(off.mock.calls.some(([name, fn]) => name === type && fn === handler)).toBe(true);
+		for (const [type, handler] of globalOn.mock.calls)
+			expect(globalOff.mock.calls.some(([name, fn]) => name === type && fn === handler)).toBe(true);
 		expect(hero.resume(registration())).toBe(false);
 		expect(hero.resume(destination)).toBe(true);
+		expect(hero.manuallyAdjusted).toBe(false);
 		expect(hero.canvas).toBe(destination.canvas);
 		expect(load).toHaveBeenCalledTimes(1);
 		expect(dispose).not.toHaveBeenCalled();
@@ -245,11 +260,13 @@ it.each([true, false])(
 		config.elements[0].element.model = { rotation: { y: 0.3 } };
 		source.read = destination.read = () => config;
 		const style = { setProperty: vi.fn(), removeProperty: vi.fn() };
-		const hitArea = {
+		const hitArea = Object.assign(new EventTarget(), {
+			setAttribute: vi.fn(),
+			removeAttribute: vi.fn(),
 			style,
 			matches: (selector: string) => selector === '.ps-card',
 			getBoundingClientRect: () => ({ left: 100, top: 100, width: 400, height: 300 })
-		} as unknown as HTMLElement;
+		}) as unknown as HTMLElement;
 		source.preview = { occurrence: 'first', hitArea };
 		const requests: string[] = [];
 		const manager = new SpatialElementAssetManager({

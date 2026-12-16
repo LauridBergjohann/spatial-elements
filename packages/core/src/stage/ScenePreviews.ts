@@ -20,6 +20,7 @@ export class ScenePreviews {
 	private pointerDirty = false;
 	private move = (event: PointerEvent) => {
 		if (event.pointerType !== 'mouse') return this.leave();
+		if (event.defaultPrevented) return;
 		this.cardPointer.move(event.clientX, event.clientY, event.timeStamp);
 		this.pointer = { x: event.clientX, y: event.clientY };
 		this.refreshPointer();
@@ -38,6 +39,7 @@ export class ScenePreviews {
 		if (typeof window === 'undefined') return;
 		const method = active ? 'addEventListener' : 'removeEventListener';
 		window[method]('pointermove', this.move as EventListener);
+		window[method]('pointerup', this.move as EventListener);
 		window[method]('pointerleave', this.leave);
 		window[method]('blur', this.leave);
 		window[method]('scroll', this.refreshPointer, true);

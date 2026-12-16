@@ -125,6 +125,15 @@
 </Section>
 
 <style>
+	:global(.catalog .ps-card[data-spatial-rotatable]) {
+		touch-action: pan-y pinch-zoom;
+	}
+	:global(.catalog .ps-card[data-spatial-dragging]),
+	:global(.catalog .ps-card[data-spatial-dragging] *) {
+		cursor: grabbing !important;
+		user-select: none;
+		-webkit-user-select: none;
+	}
 	.scene-placement {
 		/* Keep grid tracks in normal layout. Only the media needs a GPU layer. */
 		isolation: isolate;

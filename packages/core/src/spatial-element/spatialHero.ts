@@ -25,6 +25,16 @@ export interface SpatialGroundProjection {
 	resolution?: 512 | 1024;
 }
 export interface SpatialHeroCamera {
+	/** Limits for manual exploration relative to the authored shot. Angles in
+	 * degrees, zoom as a factor, pan as a fraction of the frame. Set on camera. */
+	orbit?: false | {
+		yaw?: number;
+		pitch?: number;
+		maxZoom?: number;
+		pan?: number;
+		previewYaw?: number;
+		previewPitch?: number;
+	};
 	/** Scene card distance relative to the hero target distance. Values below 1 move closer.
 	 * Omit for the default pullback. Interpolates to 1 during the live hero flight. */
 	previewDistance?: number;

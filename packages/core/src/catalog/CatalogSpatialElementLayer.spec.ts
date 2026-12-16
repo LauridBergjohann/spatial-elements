@@ -216,6 +216,8 @@ describe('catalog preview lifetime', () => {
 			const attributes = new Set<string>();
 			const card = {
 				isConnected: true,
+				addEventListener: vi.fn(),
+				removeEventListener: vi.fn(),
 				style: { transform: '', setProperty: vi.fn(), removeProperty: vi.fn() },
 				getBoundingClientRect: () => rect,
 				hasAttribute: (name: string) => attributes.has(name),
@@ -303,11 +305,15 @@ describe('catalog preview lifetime', () => {
 		expect(renderFrame(100)).toBe(false);
 		const firstCard = (slots.get('0') as HTMLElement).closest('[data-catalog-card]')!;
 		for (let frame = 1; frame < 60; frame++) renderFrame(100 + frame / 60);
-		expect(firstCard.setAttribute).toHaveBeenCalledExactlyOnceWith('data-catalog-model-ready', '');
+		expect(vi.mocked(firstCard.setAttribute).mock.calls).toEqual([
+			['data-spatial-rotatable', ''],
+			['data-catalog-model-ready', '']
+		]);
 		// Retained DOM may remove presentation ownership; a later draw restores it.
 		firstCard.removeAttribute('data-catalog-model-ready');
 		renderFrame(101);
-		expect(firstCard.setAttribute).toHaveBeenCalledTimes(2);
+		expect(firstCard.setAttribute).toHaveBeenCalledTimes(3);
+		expect(firstCard.setAttribute).toHaveBeenLastCalledWith('data-catalog-model-ready', '');
 		const listDraws = vi.mocked(renderer.render).mock.calls.length;
 		layer.draw(renderer, 'rear');
 		expect(renderer.render).toHaveBeenCalledTimes(listDraws);

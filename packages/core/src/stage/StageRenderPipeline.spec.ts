@@ -476,6 +476,29 @@ test('a page with no rear output never creates or switches to a carousel canvas'
 	f.restored(); f.originalTarget.dispose();
 });
 
+test('moving a grid product clears the background once and a detail draw invalidates that clear', () => {
+	const f = rendererFixture();
+	const draw = vi.fn();
+	const pipeline = new StageRenderPipeline({
+		renderer: f.renderer, backgroundCanvasTarget: f.originalCanvas,
+		frame: () => ({ outgoingBackground: false }), interactionTheme: () => DEFAULT_INTERACTION_THEME,
+		catalogLayer: () => ({ draw, hasRearOutput: () => false }),
+		exitingMinimaps: () => [], contentSecondaries: () => [], minimaps: () => new Map(),
+		panelRuntimes: () => [], spatialCapture: () => undefined
+	} as unknown as StageRenderPorts);
+	Object.assign(pipeline, { foregroundCanvasTarget: {}, _stageDisplayQuad: {} });
+	vi.spyOn(pipeline, 'renderStageDisplay').mockImplementation(() => {});
+	vi.spyOn(pipeline, 'renderBackgroundPanels').mockImplementation(() => {});
+	pipeline.renderFrame(true, false);
+	pipeline.renderFrame(true, false);
+	expect(f.renderer.clear).toHaveBeenCalledTimes(3);
+	expect(draw).toHaveBeenLastCalledWith(f.renderer, 'front', undefined, true);
+	pipeline['renderBackgroundOutput']();
+	pipeline.renderFrame(true, false);
+	expect(f.renderer.clear).toHaveBeenCalledTimes(5);
+	f.originalTarget.dispose();
+});
+
 test('offscreen detail captures keep the model and reuse pixels until camera or appearance changes', () => {
 	const f = rendererFixture();
 	const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();

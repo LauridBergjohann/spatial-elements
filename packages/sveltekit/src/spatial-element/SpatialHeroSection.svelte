@@ -476,6 +476,12 @@
 	canvas.loaded {
 		opacity: 1;
 	}
+	canvas.loaded:global([data-spatial-dragging]) {
+		cursor: grabbing !important;
+	}
+	.spatial-hero:global(:not(.returning)) canvas.loaded:global([data-spatial-rotatable]) {
+		cursor: grab;
+	}
 	.shade {
 		position: absolute;
 		inset: 0;

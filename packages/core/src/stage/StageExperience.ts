@@ -445,7 +445,10 @@ export class StageExperience {
 		if (!capture) return false;
 		const forward = this.adoptedForward;
 		const previous = this.previousEndpoint;
-		this.previousEndpoint = { id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
+		// A dragged hero is a valid departure, never a speculative return
+		// target for the geometry-only fallback.
+		this.previousEndpoint = forward && this.spatialHero?.manuallyAdjusted ? undefined :
+			{ id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
 		if (this.flight) {
 			// Publish the original pose during route binding. A speculative first
 			// leg would stop at the synchronous DOM swap and restart on a new arc.
