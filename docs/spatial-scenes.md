@@ -101,8 +101,9 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   The live canvas moves outside the outgoing page. The stage freezes input and only adopts a registered
   scene with matching identity, environment, lens, placement and model sources. The flight follows the
   actual target bounds with a continuous portrait mix and a small dolly. It renders at the current CSS
-  aspect using one fixed backing size for the whole flight. Camera motion takes 410 ms on entry
-  and 390 ms on return. Each rendered frame samples one eased clock for the canvas rectangle,
+  aspect using one fixed backing size for the whole flight. Camera motion normally takes 410 ms
+  on entry and 390 ms on return. A late frame advances by at most 50 ms so a slow initial render
+  cannot skip the transition. Each frame samples one eased clock for the canvas rectangle,
   clip, camera projection and opacity. The four edges travel directly to the latest destination
   bounds. Visible neighbouring cards keep their last presented frames behind the moving scene.
   The caption travels with the lower edge and fades with its gradient. On return, outgoing

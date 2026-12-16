@@ -456,8 +456,9 @@ if (process.env.SPATIAL_GPU) {
 		const scale = () =>
 			page.evaluate(
 				(id) =>
-					window.__stageVisualTest!.getCarouselStats()?.actors
-						.find((a) => a.spatialElementId === id && a.band === undefined)?.modelScale,
+					window
+						.__stageVisualTest!.getCarouselStats()
+						?.actors.find((a) => a.spatialElementId === id && a.band === undefined)?.modelScale,
 				id
 			);
 		const turn = () =>

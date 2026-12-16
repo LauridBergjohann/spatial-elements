@@ -45,7 +45,8 @@ export class SceneEntrance {
 	private readonly canvas: HTMLCanvasElement;
 	private readonly origin: HTMLElement;
 	private readonly layers: SceneFlightLayers;
-	private started?: number;
+	private previous?: number;
+	private elapsed = 0;
 	private readonly returning: boolean;
 	private readonly scroll: number;
 	buffer?: { width: number; height: number };
@@ -160,8 +161,12 @@ export class SceneEntrance {
 		const rect = target.canvas.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
 		const now = performance.now();
-		this.started ??= now;
-		const p = Math.min(1, (now - this.started) / this.duration);
+		// A cold pipeline or a busy route mount can block longer than the
+		// whole flight. Keep real-time timing at 20 Hz and up, but never
+		// consume the entire dissolve in one late frame.
+		this.elapsed += Math.min(50, Math.max(0, now - (this.previous ?? now)));
+		this.previous = now;
+		const p = Math.min(1, this.elapsed / this.duration);
 		if (p >= 1) {
 			this.finished = true;
 			return;

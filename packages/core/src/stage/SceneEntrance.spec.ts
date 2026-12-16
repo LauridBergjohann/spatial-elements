@@ -183,14 +183,53 @@ it.each([
 		} as unknown as SpatialHeroRegistration;
 		flight.begin(target);
 		expect(flight.sample()).toMatchObject({ width: 300, height: 200 });
-		vi.advanceTimersByTime(midpoint);
+		const advance = () => {
+			for (let i = 0; i < 5; i++) {
+				vi.advanceTimersByTime(midpoint / 5);
+				if (i < 4) flight.sample();
+			}
+		};
+		advance();
 		expect(flight.sample()).toMatchObject({ width: 375, height: 650 });
 		const { width, height } = registration.canvas.style;
 		expect(parseFloat(width) / parseFloat(height)).toBeCloseTo(375 / 650);
 		expect(animate).not.toHaveBeenCalled();
-		vi.advanceTimersByTime(midpoint);
+		advance();
 		expect(flight.sample()).toBeUndefined();
 		flight.close();
 		pool.dispose();
 	}
 );
+
+it('preserves intermediate frames and monotonic edges after a stalled first submission', () => {
+	const { pool, scene, registration } = preview();
+	pool.adopt(registration);
+	const flight = scene.enter.mock.calls[0][0] as SceneEntrance;
+	const target = {
+		...registration,
+		preview: undefined,
+		canvas: {
+			isConnected: true,
+			closest: () => null,
+			getBoundingClientRect: () => ({ left: -20, top: -50, width: 900, height: 600 })
+		}
+	} as unknown as SpatialHeroRegistration;
+	flight.begin(target);
+	flight.sample();
+	let right = 300,
+		bottom = 200;
+	for (const delta of [650, 16, 16, 125, 16, 16]) {
+		vi.advanceTimersByTime(delta);
+		expect(flight.sample()).toBeDefined();
+		const { left, top, width, height } = registration.canvas.style;
+		const nextRight = parseFloat(left) + parseFloat(width);
+		const nextBottom = parseFloat(top) + parseFloat(height);
+		expect(nextRight).toBeGreaterThan(right);
+		expect(nextBottom).toBeGreaterThan(bottom);
+		expect(nextBottom).toBeLessThan(550);
+		right = nextRight;
+		bottom = nextBottom;
+	}
+	flight.close();
+	pool.dispose();
+});
