@@ -448,6 +448,53 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	expect(errors).toEqual([]);
 });
 
+test('history completes a partial assembly on its way back to a grid card', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/showcase/playground/?stage-test=1');
+	const card = page.locator('[data-catalog-card][data-spatial-element-id="brick-police-micro"]');
+	const stage = page.locator('.stage');
+	await page.locator('[data-spatial-hero][data-ready=true]').waitFor({ timeout: 60000 });
+	await card.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 135));
+	await expect(card).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
+	await card.locator('a.primary-link').click();
+	await expect(page).toHaveURL(/brick-police-micro/);
+	await expect(stage).not.toHaveAttribute('data-catalog-transition');
+	await expect
+		.poll(() => page.evaluate(() => window.__stageVisualTest?.getSequence()?.effective?.ready))
+		.toBe(true);
+	await page
+		.locator('#assembly-instructions')
+		.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 190));
+	await expect(page.locator('[data-spatial-element-dock-active]')).toBeAttached();
+	const slider = page.locator('#assembly-instructions-step');
+	await expect(slider).toBeEnabled();
+	const selected = await slider.evaluate((el: HTMLInputElement) => {
+		el.value = String(Math.round(Number(el.max) / 2));
+		el.dispatchEvent(new Event('input', { bubbles: true }));
+		return Number(el.value);
+	});
+	await expect
+		.poll(() => page.evaluate(() => window.__stageVisualTest?.getSequence()?.effective?.step))
+		.toBe(selected);
+	await page.evaluate(() => {
+		const progress = new Set<number>();
+		const deadline = performance.now() + 10000;
+		function sample() {
+			const capture = window.__stageVisualTest?.getSpatialCapture();
+			if (capture && capture.frames && capture.progress > 0 && capture.progress < 1)
+				progress.add(capture.progress);
+			if (progress.size > 1) document.documentElement.dataset.assemblyReturn = 'animated';
+			else if (performance.now() < deadline) requestAnimationFrame(sample);
+		}
+		sample();
+	});
+	await page.goBack();
+	await expect(page.locator('html')).toHaveAttribute('data-assembly-return', 'animated');
+	await expect(stage).not.toHaveAttribute('data-catalog-transition');
+	await expect(card).toBeInViewport();
+});
+
 test('history follows the large split model and falls back to the dock behind reading content', async ({
 	page
 }) => {

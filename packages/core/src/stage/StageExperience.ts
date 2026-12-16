@@ -1930,9 +1930,8 @@ export class StageExperience {
 	}
 
 	/** Transfer already prepared hero resources before releasePage/cancelHighRequest can dispose them. */
-	captureHeroPresentation(returningToHero = false) {
-		// Only the table path can complete a partial build on the retained instance.
-		if (this.hasPartialModelSequence && !returningToHero) return false;
+	captureHeroPresentation(completePartialBuild = false) {
+		if (this.hasPartialModelSequence && !completePartialBuild) return false;
 		if (!this.model || !this.pageModelReady || !this.stageViewportVisible || this.spatialCapture)
 			return false;
 		const highWeight =
@@ -1941,7 +1940,9 @@ export class StageExperience {
 		if (highWeight > 0 && !blend) return false;
 		const model = this.model;
 		const projection = captureSpatialElementProjection(model, this.camera);
-		if (returningToHero && this.hasPartialModelSequence) {
+		// The same retained instances complete their build during a return
+		// to either a grid card or a shared scene.
+		if (this.hasPartialModelSequence) {
 			const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
 			this.retainedSteps = this.modelSequence.retainSteps(roots);
 		}
@@ -1995,7 +1996,7 @@ export class StageExperience {
 	}
 
 	private captureReturnGeometry(spatialElementId: string, returningToHero = false) {
-		if (!this.captureHeroPresentation(returningToHero)) return false;
+		if (!this.captureHeroPresentation(true)) return false;
 		this.returnToSpatialHero = returningToHero;
 		this.captureExitingMinimaps();
 		this.returnSpatialElement = spatialElementId;
@@ -2029,7 +2030,6 @@ export class StageExperience {
 	}
 
 	private captureDockPresentation(spatialElementId: string, returningToHero = false) {
-		if (this.hasPartialModelSequence) return false;
 		if (this.spatialCapture || !this.assetInstance) return false;
 		const candidates = [...this.minimaps.values()].filter((minimap) => minimap.viewportVisible);
 		if (candidates.length !== 1) return false;
@@ -2038,6 +2038,8 @@ export class StageExperience {
 		if (!projection || minimap.displayOpacity < 0.999 || minimap.overlayProgress > 0.001)
 			return false;
 		const model = minimap.spatialElementRoot;
+		if (this.hasPartialModelSequence)
+			this.retainedSteps = this.modelSequence.retainSteps([model]);
 		const parent = model.parent!;
 		const low = this.assetInstance;
 		const generation = this.pageBinding.token;
