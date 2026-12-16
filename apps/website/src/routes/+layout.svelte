@@ -152,7 +152,8 @@
 	</div>
 {/snippet}
 <aside class="capability-notice webgpu-notice" role="status">
-	WebGPU is unavailable. Some interactive 3D features of Spatial Elements are disabled.
+	WebGPU is unavailable on your machine. Some interactive features of Spatial Elements are therefore
+	not available.
 </aside>
 
 <div data-website-theme={exclusive || industrial ? 'showcase' : 'default'}>

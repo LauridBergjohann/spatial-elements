@@ -7,7 +7,9 @@ test('the website only announces fallback after initialization and a delay', asy
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'fallback');
 	await expect(notice).toBeHidden();
 	await expect(notice).toBeVisible({ timeout: 5000 });
-	await expect(notice).toHaveText(/WebGPU is unavailable/);
+	await expect(notice).toHaveText(
+		'WebGPU is unavailable on your machine. Some interactive features of Spatial Elements are therefore not available.'
+	);
 	await expect(page.locator('.capability-notice:visible')).toHaveCount(1);
 });
 
