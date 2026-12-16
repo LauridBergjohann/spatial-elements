@@ -47,21 +47,26 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   Each scene eases into tracking over the first 400 ms inside its card and resets
   on exit. The outside proximity margin stays active during approach.
 - Drag the media of a grid card to turn the object or orbit the scene. The carousel keeps
-  its own swipe handling. Object yaw is continuous and pitch spans both poles. A per-instance
-  envelope keeps long models inside the media. The rotation survives off-screen release
+  its own swipe handling. Both axes allow continuous rotation. Object cards keep
+  their initial scale even when a long model extends beyond the media during
+  a turn. The rotation survives off-screen release
   on the same page. Neither card type captures wheel zoom or provides manual pan.
 - On the hero, drag to orbit, pinch or use Ctrl/Command and the wheel to zoom, then
-  Shift-drag, right-drag or use two fingers together to pan. A single touch must start
-  on a product's projected hull with a small touch margin. The first 10 px must be
+  Shift-drag, right-drag or use two fingers together to pan. A single touch can start
+  anywhere on the scene. The first 10 px must be
   predominantly horizontal before a touch drag can turn either axis. Vertical scrolling
   stays native. Dragging suppresses the follow-up click, while taps and keyboard links
-  still navigate. Reduced motion keeps direct control and removes damping.
+  still navigate. A flick coasts to a stop with the detail viewer's angular decay.
+  Holding still before release stops the rotation. Reduced motion keeps direct control
+  and removes damping and momentum.
 - A hero or scene card orbits the authored target at constant radius. Horizontal
   turns keep the same elevation and can continue through multiple revolutions.
-  Vertical dragging stops at 2° and 86° elevation for normal above-surface views.
+  Vertical dragging passes through both poles. The surface and contact shadows
+  fade at grazing angles just as they do on the detail page.
   Set `camera.orbit` on the primary camera to limit the angles in degrees per side.
   Use `yaw` and `pitch` for the hero, `previewYaw` and `previewPitch` for the card.
-  `maxZoom` is 1.4, and `pan` is 0.1 of the frame on each axis at most. Set
+  The hero allows up to 40× optical zoom. Pan stays within the visible crop
+  and can be limited further with `pan` as a fraction of the original frame. Set
   `camera.orbit` to `false` to disable manual hero and scene-card control.
   Partial collapse weights the offset reversibly. Full collapse clears it.
   The handoff starts from the submitted view. Camera adjustments fade with the live
@@ -97,11 +102,11 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   scene with matching identity, environment, lens, placement and model sources. The flight follows the
   actual target bounds with a continuous portrait mix and a small dolly. It renders at the current CSS
   aspect using one fixed backing size for the whole flight. Camera motion takes 410 ms on entry
-  and 390 ms on return. A compositor animation translates and scales the canvas uniformly.
-  Each rendered frame follows the same animation clock and adjusts the canvas aspect and live
-  projection together. A delayed main thread can miss intermediate camera samples without
-  extending the animation clock. If the destination moves, the stage switches to its measured
-  rectangle at the current progress. Catalog geometry loading resumes on the first regular
+  and 390 ms on return. Each rendered frame samples one eased clock for the canvas rectangle,
+  clip, camera projection and opacity. The four edges travel directly to the latest destination
+  bounds. Visible neighbouring cards keep their last presented frames behind the moving scene.
+  The caption travels with the lower edge and fades with its gradient. On return, outgoing
+  catalog models fade as the grid appears. Catalog geometry loading resumes on the first regular
   frame after landing. The destination binds input after the final handoff.
   The source expires if a compatible target never registers. Navigation never waits for preview assets.
   History restores scroll, focus and carousel selection. When the original occurrence is still

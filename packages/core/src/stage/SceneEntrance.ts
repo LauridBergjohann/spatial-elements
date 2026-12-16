@@ -1,5 +1,6 @@
 import type { SpatialHeroRegistration, SpatialHeroScene } from '../spatial-element/spatialHero.js';
-import { easeOutQuad, easeOutQuadCss } from '../catalog/transitionTiming.js';
+import { SceneFlightLayers } from './SceneFlightLayers.js';
+import { easeOutQuad } from '../catalog/transitionTiming.js';
 import { signature } from './SpatialEnvironmentWorld.js';
 
 type Frame = ReturnType<SpatialHeroRegistration['frame']>;
@@ -43,8 +44,7 @@ export class SceneEntrance {
 	private radius: number;
 	private readonly canvas: HTMLCanvasElement;
 	private readonly origin: HTMLElement;
-	private move?: Animation;
-	private destinationBox?: DOMRect;
+	private readonly layers: SceneFlightLayers;
 	private started?: number;
 	private readonly returning: boolean;
 	private readonly scroll: number;
@@ -53,12 +53,13 @@ export class SceneEntrance {
 	private endClip?: number[];
 	private destination?: SpatialHeroRegistration;
 	private timeout?: ReturnType<typeof setTimeout>;
-	private animation?: Animation;
+	private finished = false;
 	private closed = false;
 	constructor(source: SpatialHeroRegistration, expire: () => void) {
 		this.returning = !source.preview;
 		this.scroll = source.frame().progress ?? 0;
 		this.canvas = source.canvas;
+		this.layers = new SceneFlightLayers(source);
 		this.origin = source.canvas.parentElement!;
 		this.box = this.canvas.getBoundingClientRect();
 		this.shift = source.frame().shift ?? 0;
@@ -97,47 +98,29 @@ export class SceneEntrance {
 		return this.returning ? 390 : 410;
 	}
 
-	// The compositor advances translation and *uniform* scale between WebGPU
-	// submissions. The live lens and CSS aspect always change together, so even
-	// a delayed frame keeps round objects round during portrait transitions.
-	private animateBounds(rect: DOMRect) {
-		const from = this.box;
-		if (!from.width || !from.height || !this.canvas.animate) return;
-		this.destinationBox = rect;
-		this.canvas.style.transformOrigin = '0 0';
-		this.move = this.canvas.animate(
-			[
-				{ transform: 'translate3d(0,0,0) scale(1)' },
-				{
-					transform: `translate3d(${rect.left - from.left}px,${rect.top - from.top}px,0) scale(${this.scaleTo(rect)})`
-				}
-			],
-			{ duration: this.duration, easing: easeOutQuadCss, fill: 'both' }
-		);
-	}
-	private scaleTo(box: Box) {
-		return Math.sqrt((box.width * box.height) / (this.box.width * this.box.height));
-	}
+	// The rectangle, clip and WebGPU lens are sampled once per submitted
+	// frame. A compositor scale racing a main-thread resize makes edges reverse.
 	private position(box: Box, progress: number) {
-		const ratio = this.move ? 1 + (this.scaleTo(this.destinationBox!) - 1) * progress : 1;
+		this.layers.sample(box, progress);
 		Object.assign(this.canvas.style, {
-			left: (this.move ? this.box.left : box.left) + 'px',
-			top: (this.move ? this.box.top : box.top) + 'px',
-			width: box.width / ratio + 'px',
-			height: box.height / ratio + 'px',
+			left: box.left + 'px',
+			top: box.top + 'px',
+			width: box.width + 'px',
+			height: box.height + 'px',
 			clipPath:
 				'inset(' +
 				this.clip
-					.map((n, i) => (n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress) / ratio + 'px')
+					.map((n, i) => n * (1 - progress) + (this.endClip?.[i] ?? 0) * progress + 'px')
 					.join(' ') +
 				' round ' +
-				(this.radius * (this.returning ? progress : 1 - progress)) / ratio +
+				this.radius * (this.returning ? progress : 1 - progress) +
 				'px)'
 		});
 	}
 	begin(target: SpatialHeroRegistration) {
 		clearTimeout(this.timeout);
 		this.destination = target;
+		this.layers.begin(target);
 		// One backing allocation for the whole flight. CSS and the lens follow
 		// the same continuously changing aspect, independent of pixel storage.
 		const large = this.returning ? this.box : target.canvas.getBoundingClientRect();
@@ -168,12 +151,7 @@ export class SceneEntrance {
 			return;
 		}
 		const hero = target.canvas.closest<HTMLElement>('[data-spatial-hero]');
-		if (hero) {
-			hero.dataset.sceneEntering = '';
-			this.animation = hero
-				.closest('[data-spatial-content-page]')
-				?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: 'ease-out' });
-		}
+		if (hero) hero.dataset.sceneEntering = '';
 	}
 	sample(): Frame | undefined {
 		const target = this.destination!;
@@ -182,26 +160,11 @@ export class SceneEntrance {
 		const rect = target.canvas.getBoundingClientRect();
 		if (!rect.width || !rect.height) return;
 		const now = performance.now();
-		if (this.started === undefined) {
-			this.started = now;
-			this.animateBounds(rect);
-		}
-		const elapsed = Number(this.move?.currentTime ?? now - this.started);
-		const p = Math.min(1, elapsed / this.duration);
-		if (p >= 1) return;
-		const goal = this.destinationBox;
-		if (
-			this.move &&
-			goal &&
-			(Math.abs(rect.left - goal.left) > 1 ||
-				Math.abs(rect.top - goal.top) > 1 ||
-				Math.abs(rect.width - goal.width) > 1 ||
-				Math.abs(rect.height - goal.height) > 1)
-		) {
-			// A resize or scroll invalidates the compositor's endpoint.
-			this.move.cancel();
-			this.move = undefined;
-			this.started = now - elapsed;
+		this.started ??= now;
+		const p = Math.min(1, (now - this.started) / this.duration);
+		if (p >= 1) {
+			this.finished = true;
+			return;
 		}
 		// Ease elapsed time before reversing the endpoints so both directions
 		// start promptly and settle into the destination.
@@ -217,8 +180,7 @@ export class SceneEntrance {
 		if (this.closed) return;
 		this.closed = true;
 		clearTimeout(this.timeout);
-		this.animation?.cancel();
-		this.move?.cancel();
+		this.layers.close(this.finished);
 		const hero = this.destination?.canvas.closest('[data-spatial-hero]');
 		hero?.removeAttribute('data-scene-entering');
 		if (hero?.isConnected && !this.destination?.frame().reducedMotion)

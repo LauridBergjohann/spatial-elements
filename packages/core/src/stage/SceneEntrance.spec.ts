@@ -161,7 +161,7 @@ it.each([
 	{ returning: false, midpoint: 205 },
 	{ returning: true, midpoint: 195 }
 ])(
-	'eases the WebGPU lens and compositor together (returning=$returning)',
+	'samples the WebGPU lens and CSS box on one clock (returning=$returning)',
 	({ returning, midpoint }) => {
 		const { pool, scene, registration } = preview();
 		pool.adopt(registration);
@@ -170,8 +170,7 @@ it.each([
 			flight.close();
 			flight = new SceneEntrance({ ...registration, preview: undefined }, vi.fn());
 		}
-		const move = { currentTime: 0, cancel: vi.fn() };
-		const animate = vi.fn(() => move);
+		const animate = vi.fn();
 		Object.assign(registration.canvas, { animate });
 		const target = {
 			...registration,
@@ -184,15 +183,14 @@ it.each([
 		} as unknown as SpatialHeroRegistration;
 		flight.begin(target);
 		expect(flight.sample()).toMatchObject({ width: 300, height: 200 });
-		move.currentTime = midpoint;
+		vi.advanceTimersByTime(midpoint);
 		expect(flight.sample()).toMatchObject({ width: 375, height: 650 });
 		const { width, height } = registration.canvas.style;
 		expect(parseFloat(width) / parseFloat(height)).toBeCloseTo(375 / 650);
-		expect(animate).toHaveBeenCalledOnce();
-		move.currentTime = 495;
+		expect(animate).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(midpoint);
 		expect(flight.sample()).toBeUndefined();
 		flight.close();
-		expect(move.cancel).toHaveBeenCalledOnce();
 		pool.dispose();
 	}
 );
