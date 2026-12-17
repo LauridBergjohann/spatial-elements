@@ -18,17 +18,22 @@ test('industrial grid loads the compact workstation before the interactive guide
 		if (request.url().includes('item-workstation')) files.push(request.url().split('/').pop()!);
 	});
 	await page.goto('/showcase/industrial/?stage-test=1');
-	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
 	const card = page.locator(
 		'#item-products [data-catalog-card][data-spatial-element-id="item-workstation"]'
 	);
 	await page.evaluate(() => window.__stageVisualTest!.settle(30));
-	await page.mouse.wheel(0,(await card.boundingBox())!.y - 180);
+	await page.mouse.wheel(0, (await card.boundingBox())!.y - 180);
 	await expect(card).toBeInViewport();
 	await expect(card).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
 	await page.evaluate(() => window.__stageVisualTest!.settle(20));
 	expect(files.some((file) => file.includes('-low.glb'))).toBe(true);
-	expect(files.some((file) => /(?:-high|-sequenceLow)\.glb|\.pdf|\.bin/.test(file))).toBe(false);
+	// The hero and the incoming guide share the lighter sequence model.
+	expect(files.filter((file) => file.includes('-sequenceLow.glb'))).toHaveLength(1);
+	expect(files.some((file) => /-high\.glb|\.pdf|\.bin/.test(file))).toBe(false);
+	await expect(page.locator('[data-spatial-hero] a[href$="/item-workstation/"]')).toHaveCount(1);
 	await page.screenshot({ path: info.outputPath('card.png') });
 	await card.locator('a.primary-link').click();
 	await expect(page).toHaveURL(/industrial\/item-workstation\//);
@@ -64,6 +69,8 @@ for (const width of [1440, 390, 2754]) {
 		const capture = (name: string) => page.screenshot({ path: info.outputPath(name + '.png') });
 		await capture('overview');
 		await expect(page.locator('[data-spatial-feature-section]')).toHaveCount(3);
+		await expect(page.locator('[data-spatial-feature-section] h3')).toHaveCount(3);
+		await expect(page.locator('#photographs ~ #assembly-instructions')).toHaveCount(1);
 		if (width === 1440) {
 			for (const feature of ['electric-lift', 'tool-panel', 'monitor-arm']) {
 				await enter(page, feature);
@@ -77,6 +84,8 @@ for (const width of [1440, 390, 2754]) {
 			await expect(page.locator('[data-build-part="monitor"]')).toBeVisible();
 			await page.evaluate(() => window.__stageVisualTest!.settle(40));
 			await capture('step-27');
+			await step.fill('36');
+			await expect(page.getByRole('link', { name: 'Download PDF' })).toBeVisible();
 		}
 		await enter(page, 'components');
 		await expect(page.locator('#components')).toHaveAttribute('data-active', 'true');
@@ -91,6 +100,9 @@ for (const width of [1440, 390, 2754]) {
 		await expect(row.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
 		await page.evaluate(() => window.__stageVisualTest!.settle(30));
 		await capture('fullscreen');
+		const toggle = (await page.locator('[data-spatial-inspection-controls]').boundingBox())!;
+		expect(toggle.y).toBeLessThan(32);
+		expect(toggle.x + toggle.width).toBeGreaterThan(width - 32);
 		await panel.getByRole('button', { name: 'Show all' }).click();
 		await panel.locator('[data-inspection-item="cap"] button').click();
 		await expect

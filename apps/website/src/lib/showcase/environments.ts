@@ -269,7 +269,8 @@ export const placements: Record<string, SpatialPlacement> = {
 		scale: 2.26223,
 		...cast('item-workstation'),
 		restOnSurface: true,
-		position: [0, 0, -4.4]
+		position: [2.29, 0, -4.95],
+		portrait: { position: [0.78, 0, -5.8] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
@@ -282,7 +283,7 @@ export const placements: Record<string, SpatialPlacement> = {
 		scale: 0.405,
 		...cast('item-impact-protector'),
 		restOnSurface: true,
-		position: [-2.74, 0, -3.82],
+		position: [-2.95, 0, -4.33],
 		portrait: { position: [-1.13, 0, -3.74] }
 	},
 	'tool-check-plus': {

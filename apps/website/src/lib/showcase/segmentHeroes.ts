@@ -10,10 +10,13 @@ function product(id: string, fullDetail = false) {
 	// Thin shelves visibly change shading between levels. The complete industrial
 	// models cost only a few extra kilobytes and keep these details during flight.
 	const geometry = element.geometry;
-	const object =
-		fullDetail && geometry
-			? { ...element, geometry: { ...geometry, low: geometry.high } }
-			: element;
+	let object = element;
+	if (geometry && fullDetail) object = { ...element, geometry: { ...geometry, low: geometry.high } };
+	// Share the first assembly LOD with the incoming detail page. The overview
+	// still uses the five-draw preview and never preloads the full CAD model.
+	if (geometry && id === 'item-workstation') {
+		object = { ...element, geometry: { ...geometry, high: geometry.low } };
+	}
 	return { id, object };
 }
 const selection = { viewportFraction: 2 / 3, maxPx: 720 };
@@ -38,8 +41,8 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 		environment: environments.industrial,
 		camera: {
 			position: [0, 1.5, 0],
-			target: [0, 1.16, -4],
-			fov: 41,
+			target: [0, 1.53, -4],
+			fov: 44,
 			minAspect: 2.32,
 			parallax: 0.35,
 			previewParallax: 0.95
@@ -53,7 +56,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 		},
 		placements: [
 			{ ...product('item-shelving', true), ...placements['item-shelving'] },
-			{ ...product('item-assembly-table', true), ...placements['item-assembly-table'] },
+			{ ...product('item-workstation'), ...placements['item-workstation'] },
 			{ ...product('item-impact-protector', true), ...placements['item-impact-protector'] }
 		]
 	},

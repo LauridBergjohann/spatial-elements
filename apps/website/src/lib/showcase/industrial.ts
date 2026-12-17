@@ -28,7 +28,8 @@ export const industrialBrands = [
 
 export const industrialHighlights = [
 	'wurm-asv101',
-	'item-profile',
+	'item-assembly-table',
 	'wurm-fkl003',
-	'item-impact-protector'
+	'item-shelving',
+	'item-workstation'
 ];
