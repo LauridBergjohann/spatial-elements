@@ -75,7 +75,8 @@ export class SceneFlightLayers {
 	private heroBox?: Box;
 	private trail?: HTMLElement;
 	private suffix: HTMLElement[] = [];
-	private trailOffset = 0;
+	private trailLabel?: HTMLElement;
+	private labelOpacity = 1;
 	private trailColour?: string;
 	private trailNav?: HTMLElement;
 	private hidden: Animation[] = [];
@@ -184,6 +185,9 @@ export class SceneFlightLayers {
 		const trail = copy(el);
 		trail.dataset.sceneLayer = 'trail';
 		place(trail, rect);
+		// The flight sits outside the page's responsive grid scope. Preserve
+		// its resolved gutter, including the desktop breakpoint.
+		trail.style.padding = getComputedStyle(el).padding;
 		trail.style.zIndex = '5';
 		this.trailNav = trail.querySelector('nav')!;
 		this.trailNav.style.color = getComputedStyle(nav).color;
@@ -201,7 +205,9 @@ export class SceneFlightLayers {
 			if (from) this.suffix = [from];
 			return;
 		}
-		const start = from?.getBoundingClientRect();
+		const collection = this.returning ? target : from;
+		const current = collection?.querySelector<HTMLElement>('[aria-current=page]');
+		if (current) this.labelOpacity = Number(getComputedStyle(current).opacity);
 		if (!this.returning) {
 			from?.remove();
 			this.captureTrail(target);
@@ -209,7 +215,7 @@ export class SceneFlightLayers {
 		if (!this.trail) return;
 		const list = (el?: HTMLElement) =>
 			Array.from(el?.querySelectorAll<HTMLElement>('ol > li') ?? []);
-		const prefix = list(this.returning ? target : from);
+		const prefix = list(collection);
 		const items = list(this.trail);
 		let common = 0;
 		while (
@@ -218,8 +224,12 @@ export class SceneFlightLayers {
 		)
 			common++;
 		this.suffix = items.slice(common);
-		if (!start) return;
-		this.trailOffset = end.top - start.top;
+		// The collection changes between an aria-current span and a link.
+		// Interpolate the label alone, leaving its separator untouched.
+		if (current && prefix[common - 1]?.contains(current)) {
+			this.trailLabel = items[common - 1].querySelector('a') ?? undefined;
+		}
+		if (!from) return;
 		this.trailNav?.style.setProperty('--flight-trail-colour', this.trailNav.style.color);
 		this.trailColour = this.returning ? getComputedStyle(nav).color : sourceColour;
 	}
@@ -315,9 +325,9 @@ export class SceneFlightLayers {
 			this.hero.style.opacity = String(heroWeight);
 		}
 		for (const part of this.suffix) part.style.opacity = String(heroWeight);
+		if (this.trailLabel)
+			this.trailLabel.style.opacity = String(this.labelOpacity + heroWeight * (1 - this.labelOpacity));
 		if (this.trail && this.trailNav && this.trailColour) {
-			this.trail.style.translate =
-				'0 ' + (this.returning ? progress : progress - 1) * this.trailOffset + 'px';
 			this.trailNav.style.color = `color-mix(in srgb, ${this.trailColour} ${100 * (1 - heroWeight)}%, var(--flight-trail-colour))`;
 		}
 		const fade = this.returning ? smooth(progress, 0, 0.78) : smooth(progress, 0.78, 1);

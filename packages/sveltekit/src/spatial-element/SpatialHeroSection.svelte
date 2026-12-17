@@ -712,7 +712,7 @@
 		isolation: auto;
 	}
 	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs) {
-		margin-top: 6px;
+		margin-top: 0;
 		inset-inline: 0;
 		max-width: var(--ps-content-max, 1536px);
 		margin-inline: auto;

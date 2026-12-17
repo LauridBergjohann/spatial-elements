@@ -176,6 +176,10 @@
 </div>
 
 <style>
+	/* Keep the same glyph metrics across the different showcase typefaces. */
+	:global(.brand-stage-shell .breadcrumbs nav) {
+		font-family: system-ui, sans-serif;
+	}
 	.header-tools {
 		display: flex;
 		align-items: center;

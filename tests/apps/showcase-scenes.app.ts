@@ -340,6 +340,43 @@ if (process.env.SPATIAL_GPU) {
 			await product.scrollIntoViewIfNeeded();
 			await expect(product).toHaveAttribute('data-catalog-model-ready', '');
 		});
+	test('wide breadcrumbs stay fixed through both directions of a scene flight', async ({ page }) => {
+		await page.setViewportSize({ width: 1916, height: 904 });
+		await open(page);
+		await page.evaluate(() => {
+			const root = document.documentElement;
+			const positions = new Set<string>();
+			const deadline = performance.now() + 10000;
+			const sample = () => {
+				const flight = document.querySelector('[data-scene-layer=trail]');
+				const trail = flight ?? document.querySelector('.breadcrumbs');
+				const home = trail?.querySelector('li.home a');
+				const label = trail?.querySelector('li:nth-child(2) :is(a, span)');
+				if (home && label) {
+					const a = home.getBoundingClientRect();
+					const b = label.getBoundingClientRect();
+					positions.add([a.x, a.y, b.x, b.y].join(','));
+					if (flight) root.dataset.trailSampled = 'true';
+					if (positions.size > 1) root.dataset.trailMoved = [...positions].join(' / ');
+				}
+				if (performance.now() < deadline) requestAnimationFrame(sample);
+			};
+			sample();
+		});
+		const root = page.locator('html');
+		const link = page.locator('#areas .copy-link[href="/showcase/industrial/"]').first();
+		await link.click();
+		await expect(root).toHaveAttribute('data-trail-sampled', 'true');
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await expect(page.locator('[data-scene-layer]')).toHaveCount(0);
+		await root.evaluate((el) => el.removeAttribute('data-trail-sampled'));
+		await page.goBack();
+		await expect(root).toHaveAttribute('data-trail-sampled', 'true');
+		await expect(link).toBeVisible();
+		await expect(page.locator('[data-scene-layer]')).toHaveCount(0);
+		await expect(root).not.toHaveAttribute('data-trail-moved');
+	});
+
 	test('a mobile return keeps the navigation, fades only the trail suffix and preserves caption lines', async ({
 		page
 	}) => {
