@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest';
+import { inspectionIds } from '../../apps/website/src/lib/showcase/inspectionData';
+import { inspectionThumbnail } from '../../apps/website/src/lib/showcase/inspectionThumbnail';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
@@ -29,6 +31,26 @@ import path from 'node:path';
 const root = new URL('../../', import.meta.url);
 const read = async (file: string) => JSON.parse(await fs.readFile(new URL(file, root), 'utf8'));
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+test('every inspection entry has a thumbnail and matching brick colours share one file', async () => {
+	const paths = new Set<string>();
+	const bricks = new Map<string, string>();
+	for (const product of inspectionIds) {
+		const { rows } = await read(`apps/website/static/assets/inspection/${product}.json`);
+		for (const row of rows) {
+			const src = inspectionThumbnail(product, row.id);
+			paths.add(src);
+			if (product.startsWith('brick-')) {
+				expect(bricks.get(row.id) ?? src).toBe(src);
+				bricks.set(row.id, src);
+			}
+		}
+	}
+	for (const src of paths) {
+		const bytes = await fs.readFile(new URL('apps/website/static' + src, root));
+		expect(bytes.toString('ascii', 8, 12), src).toBe('WEBP');
+	}
+});
 
 test('every Wurm region clears its actual connector housing in both canonical LODs', async () => {
 	const assets = await read('apps/website/src/lib/showcase/geometry-assets.json'),
