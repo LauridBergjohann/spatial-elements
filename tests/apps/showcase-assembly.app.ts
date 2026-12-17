@@ -32,14 +32,14 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
   const next = page.getByRole('button', { name: 'Next building step' });
   const previous = page.getByRole('button', { name: 'Previous building step' });
   const total = (await read(page)).effective!.steps;
-  await expect(slider(page)).toHaveValue(String(total));
+  await expect(slider(page)).toHaveValue(String(total + 1));
   await expect(next).toBeDisabled();
   await slider(page).focus(); await page.keyboard.press('Home');
   await expect(previous).toBeDisabled();
   await next.click(); await expect(slider(page)).toHaveValue('2');
   const range = (await slider(page).boundingBox())!;
   await page.mouse.click(range.x + 14 + (range.width - 28) * 0.75, range.y + range.height / 2);
-  await expect(slider(page)).toHaveValue(String(Math.round(1 + (total - 1) * 0.75)));
+  await expect(slider(page)).toHaveValue(String(Math.round(1 + total * 0.75)));
   const panelAligned = () => controls.locator('.slider-thumb .assembly-control-panel').evaluate(node => {
    const dom = node.getBoundingClientRect(), rendered = window.__stageVisualTest!.getPanelRect(node as HTMLElement)!;
    return Math.max(Math.abs(dom.x - rendered.x), Math.abs(dom.y - rendered.y), Math.abs(dom.width - rendered.width));
@@ -199,6 +199,8 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   await enter(page); await expect.poll(async () => (await read(page)).effective?.step).toBe(total);
   await expect(page.getByRole('button', { name: 'Next building step' })).toBeDisabled();
   await page.getByRole('button', { name: 'Previous building step' }).click();
+  await expect(slider(page)).toHaveValue(String(total));
+  await page.getByRole('button', { name: 'Previous building step' }).click();
   await expect.poll(async () => (await read(page)).effective?.step).toBe(total - 1);
   await step(page, 4);
   const partial = await read(page);
@@ -303,7 +305,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1000 
    await page.evaluate(href => { const link = document.createElement('a'); link.href = href; document.body.append(link); link.click(); link.remove(); }, path(id) + '#assembly-instructions');
    await expect(page).toHaveURL(new RegExp('brick-police-' + id));
    await expect.poll(async () => (await read(page))?.effective?.ready).toBe(true);
-   await expect(slider(page)).toHaveValue(String((await read(page)).effective!.steps));
+   await expect(slider(page)).toHaveValue(String((await read(page)).effective!.steps + 1));
    await expect(slider(page)).toBeEnabled();
    await expect(page.locator('[data-spatial-assembly-controls]')).toHaveCount(1);
    await step(page, 2);
@@ -344,7 +346,7 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  const view = () => page.evaluate(() => window.__stageVisualTest!.getInspection()!);
  const pdf = page.getByRole('link', { name: 'Download PDF' });
  await expect(pdf).toHaveAttribute('href', '/assets/assembly/police-car-maxi.pdf');
- await expect(slider(page)).toHaveValue('44');
+ await expect(slider(page)).toHaveValue('45');
  await page.getByRole('button', { name: 'Start interactive build' }).click();
  await expect(slider(page)).toHaveValue('1');
  await expect.poll(async () => (await view())?.ready).toBe(true);
@@ -369,6 +371,8 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await page.getByRole('button', { name: 'Fullscreen', exact: true }).last().click();
  const panel = page.locator('[data-assembly-fullscreen-panel]');
  await expect(panel).toBeVisible();
+ const toggle = page.locator('[data-section-controls="assembly-instructions"] [data-spatial-element-view-toggle]');
+ await expect.poll(async () => { const box = await toggle.boundingBox(); return !!box && box.y < 32 && box.x + box.width > width - 32; }).toBe(true);
  await page.screenshot({path: test.info().outputPath('assembly-fullscreen.png')});
  await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().visibleMinimaps)).toBe(0);
  await page.getByRole('button', { name: 'Next building step' }).click();
@@ -383,6 +387,14 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0);
  await slider(page).fill('44');
  await expect(page.getByRole('heading', { name: 'Step 44/44' })).toBeVisible();
+ await page.getByRole('button', { name: 'Next building step' }).click();
+ await expect(slider(page)).toHaveValue('45');
+ await expect(page.getByRole('button', { name: 'Start interactive build' })).toBeVisible();
+ await page.getByRole('button', { name: 'Previous building step' }).click();
+ await expect(page.getByRole('heading', { name: 'Step 44/44' })).toBeVisible();
+ await page.getByRole('button', { name: 'Back to overview' }).click();
+ await expect(slider(page)).toHaveAttribute('aria-valuetext','Assembly overview');
+ await expect(page.getByRole('link',{name:'Download PDF'})).toBeVisible();
 });
 
 test('ordinary fullscreen stays a product viewer when entered from the overview', async ({ page }) => {

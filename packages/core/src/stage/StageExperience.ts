@@ -3478,8 +3478,7 @@ export class StageExperience {
 		const height = window.innerHeight;
 		const sectionFrame = this.readDetailSections?.()?.modelFrame;
 		if (this.fullscreenSection) {
-			const side = this.readDetailSource?.()?.fixedStage ? 'right' :
-				this.fullscreenSection.callouts?.find(s => s.id === this.sectionFullscreenId)?.element.dataset.contentSide;
+			const side = this.fullscreenSection.callouts?.find(s => s.id === this.sectionFullscreenId)?.element.dataset.contentSide;
 			const fit = sectionFullscreenLayout(width, height, side === 'left' ? 'left' : 'right').model;
 			this.stageViewportVisible = true;
 			this.viewportFrame.set(fit.x, fit.y, fit.width, fit.height);

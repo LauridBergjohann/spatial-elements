@@ -56,9 +56,9 @@
 		}
 		(element.closest('.stage') ?? document.body).append(node);
 		const update = () => {
-			const { panel, stacked } = sectionFullscreenLayout(innerWidth, innerHeight, split ? 'right' : contentSide);
+			const { panel, stacked } = sectionFullscreenLayout(innerWidth, innerHeight, contentSide);
 			Object.assign(node.style, {
-				left: panel.x + 'px', top: (stacked ? panel.y : innerHeight / 2) + 'px',
+				left: panel.x + 'px', top: (stacked ? panel.y : panel.y + panel.height / 2) + 'px',
 				width: panel.width + 'px', maxHeight: panel.height + 'px',
 				translate: stacked ? 'none' : '0 -50%'
 			});
@@ -90,7 +90,7 @@
 		const update = () => {
 			const metrics = stage?.getLayoutMetrics?.('stable');
 			const fit = metrics ? interactiveSectionFit(resolveDetailLayout(metrics)) : undefined;
-			const full = detached ? sectionFullscreenLayout(innerWidth, innerHeight, split ? 'right' : contentSide).controls : undefined;
+			const full = detached ? sectionFullscreenLayout(innerWidth, innerHeight, contentSide).controls : undefined;
 			const region = modelArea?.getBoundingClientRect();
 			const section = context.sectionBounds?.(id) ?? element?.getBoundingClientRect();
 			const left = full ? full.x + full.width / 2 : split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
@@ -112,7 +112,7 @@
 			const top = full ? full.y : fullscreen ? 16 : Math.max(start, Math.min(readingTop + 8, end - 100));
 			const bottom = full ? full.y + full.height : fullscreen ? viewportBottom : Math.min(end, Math.max(viewportBottom, start + 100));
 			const height = Math.max(0, bottom - top);
-			const layout = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10}`;
+			const layout = `position:fixed;left:${left - width / 2}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:none;--stage-dom-opacity:1;z-index:${detached ? 2147483003 : 10}`;
 			if (layout !== previousLayout) {
 				node.style.cssText = previousLayout = layout;
 			}
@@ -146,11 +146,12 @@
 		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
 	</div>
 	{#if controls || (inspection && stage?.isEnhanced?.() && (!split || standalone))}
-		<div bind:this={controlsElement} class="spatial-section-controls" data-section-controls={id} data-stage-dom-content>
+		<div bind:this={controlsElement} class="spatial-section-controls" inert={stage?.isFullscreen?.() && !standalone} data-section-controls={id} data-stage-dom-content>
 			{#if controls}
 				{@render controls()}
-			{:else if standalone || (active && opacity > 0.12 && !stage?.isFullscreen?.())}
-				<div class="inspection-view" data-spatial-inspection-controls>
+			{/if}
+			{#if standalone || (!split && active && stage?.isEnhanced?.() && opacity > 0.12 && !stage.isFullscreen?.())}
+				<div class="section-view" class:standalone data-spatial-inspection-controls={inspection ? '' : undefined}>
 					<SpatialElementViewToggle section enabled />
 				</div>
 			{/if}
@@ -181,7 +182,10 @@
 	.spatial-split-content { position: relative; }
 	[data-composition='flow']:not([data-spatial-feature-section]) .spatial-split-content { max-height: var(--spatial-split-panel-max-height, calc(100svh - 160px)); }
 	.spatial-split-panel-body { min-height: 0; }
-	.inspection-view { width: 80px; height: 40px; margin-left: auto; pointer-events: auto; }
+	.section-view { position: absolute; top: 0; right: 0; width: 80px; height: 40px; pointer-events: auto; }
+	/* The portal has no transform, so this stays relative to the fullscreen viewport. */
+	.section-view.standalone { position: fixed; top: 24px; right: 24px; }
+	@media (width < 840px) { .section-view.standalone { top: 12px; right: 12px; } }
 	[data-assembly-fullscreen-panel], [data-inspection-fullscreen-panel] {
 		position: fixed; box-sizing: border-box; z-index: 2147483002; pointer-events: auto;
 		padding: clamp(16px, 2vw, 28px); overflow: auto; overscroll-behavior: contain;

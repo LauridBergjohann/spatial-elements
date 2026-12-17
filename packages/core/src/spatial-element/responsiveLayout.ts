@@ -196,10 +196,12 @@ export function sectionFullscreenLayout(width: number, height: number, side: 'le
 	const gap = stacked ? 12 : 24;
 	const w = Math.max(1, width - pad * 2), h = Math.max(1, height - pad * 2);
 	const panelWidth = stacked ? w : Math.min(480, Math.round(w * 0.38));
-	const panelHeight = stacked ? Math.min(290, Math.round(h * 0.39)) : h;
+	// Leave space for the 40px view switch and its gutter above a right-hand panel.
+	const clearance = !stacked && side === 'right' ? 56 : 0;
+	const panelHeight = stacked ? Math.min(290, Math.round(h * 0.39)) : Math.max(1, h - clearance);
 	const panelLeft = !stacked && side === 'left';
 	const panel = { x: panelLeft ? pad : width - pad - panelWidth,
-		y: stacked ? height - pad - panelHeight : pad, width: panelWidth, height: panelHeight };
+		y: stacked ? height - pad - panelHeight : pad + clearance, width: panelWidth, height: panelHeight };
 	const controls = { x: panelLeft ? pad + panelWidth + gap : pad, y: pad,
 		width: stacked ? w : Math.max(1, w - panelWidth - gap),
 		height: stacked ? Math.max(1, h - panelHeight - gap) : h };

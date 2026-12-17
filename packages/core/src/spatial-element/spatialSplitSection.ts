@@ -28,7 +28,8 @@ export interface SpatialAssemblyContentState {
 	setHoveredItem(id?: string): void;
 	active: boolean;
 	ready: boolean;
-	/** Ignored while inactive or unavailable. Never changes the camera. */
+	/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.
+	 * Ignored while inactive or unavailable. Never changes the camera. */
 	setStep(step: number): void;
 }
 export interface SpatialSectionCallout {

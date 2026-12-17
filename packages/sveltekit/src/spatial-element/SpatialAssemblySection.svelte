@@ -6,7 +6,6 @@
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
 	import { getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
-	import SpatialElementViewToggle from './SpatialElementViewToggle.svelte';
 	import { SpatialInspectionSession } from '@spatial-elements/core/spatial-element/spatialInspection';
 	import AssemblyControlPanel from './AssemblyControlPanel.svelte';
 	import { useSpatialTheme } from './brandContext.js';
@@ -19,7 +18,10 @@
 	const sequence = $derived(context.sequence());
 	let selection = $state<{ key: string; step: number }>();
 	const started = $derived(selection?.key === `${sequence?.key}:${frame.id}`);
-	const selectedStep = $derived(started ? selection!.step : Math.max(1, sequence?.steps ?? 1));
+	const overview = $derived((sequence?.steps ?? 0) + 1);
+	const position = $derived(started ? selection!.step : overview);
+	// The overview shares the complete model with the last build step, without its highlights.
+	const selectedStep = $derived(Math.min(position, Math.max(1, overview - 1)));
 	const stepCount = $derived(sequence?.steps);
 	let revision = $state(0);
 	const session = $derived.by(() => {
@@ -44,10 +46,12 @@
 	const presentationOpacity = $derived(standalone ? 1 : stage.isEnhanced?.() ? context.assemblyOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
 	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
 	const zoomOpacity = $derived(standalone ? 1 : getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
-	const progress = $derived((selectedStep - 1) / Math.max(1, (sequence?.steps ?? 1) - 1));
+	const progress = $derived((position - 1) / Math.max(1, overview - 1));
 	function setStep(step: number) {
 		if (!active || !sequence?.ready || !Number.isFinite(step)) return;
-		selection = { key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.min(sequence.steps, Math.round(step))) };
+		session?.setHoveredItem();
+		selection = Math.round(step) >= overview ? undefined :
+			{ key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.round(step)) };
 	}
 	const contentState = $derived.by(() => {
 		revision;
@@ -70,16 +74,12 @@
 		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={`${frame.title}: building steps`} inert={zoomOpacity * presentationOpacity < 0.12}
 			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
-			<div class="assembly-view" class:interactive={context.composition() !== 'split' || standalone}>
-				{#if stage.isEnhanced?.() && (context.composition() !== 'split' || standalone)}
-					<SpatialElementViewToggle section enabled={visible && active} />
-				{/if}
-			</div>
+			<div class="view-space" aria-hidden="true"></div>
 			<div class="assembly-navigation">
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
 						<button use:mouseHover type="button" aria-label="Previous building step" use:tooltip={'Previous building step'}
-							disabled={!active || !ready || selectedStep <= 1} onclick={() => setStep(selectedStep - 1)}>
+							disabled={!active || !ready || position <= 1} onclick={() => setStep(position - 1)}>
 							<ArrowBigLeft size={20} strokeWidth={1.5} aria-hidden="true" /><span>Previous</span>
 						</button>
 					</AssemblyControlPanel>
@@ -89,14 +89,14 @@
 						<AssemblyControlPanel radius={3} {visible} opacity={presentationOpacity}><div class="slider-rail"><div class="slider-progress"></div></div></AssemblyControlPanel>
 					</div>
 					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} opacity={presentationOpacity} /></div>
-					<input id={`${frame.id}-step`} type="range" min="1" max={Math.max(1, contentState.steps)} step="1" value={selectedStep}
-						disabled={!active || !ready} aria-label="Building step" aria-valuetext={`Step ${selectedStep} of ${contentState.steps}`}
-						oninput={event => { setStep(event.currentTarget.valueAsNumber); event.currentTarget.value = String(selectedStep); }} />
+					<input id={`${frame.id}-step`} type="range" min="1" max={overview} step="1" value={position}
+						disabled={!active || !ready} aria-label="Building step" aria-valuetext={started ? `Step ${selectedStep} of ${contentState.steps}` : 'Assembly overview'}
+						oninput={event => { setStep(event.currentTarget.valueAsNumber); event.currentTarget.value = String(position); }} />
 				</div>
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
 						<button use:mouseHover type="button" aria-label="Next building step" use:tooltip={'Next building step'}
-							disabled={!active || !ready || selectedStep >= contentState.steps} onclick={() => setStep(selectedStep + 1)}>
+							disabled={!active || !ready || position >= overview} onclick={() => setStep(position + 1)}>
 							<span>Next</span><ArrowBigRight size={20} strokeWidth={1.5} aria-hidden="true" />
 						</button>
 					</AssemblyControlPanel>
@@ -110,8 +110,7 @@
 
 <style>
 	.assembly-controls { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; container: assembly-controls / inline-size; color: var(--spatial-element-ink, var(--ps-body, #222)); font: 14px/1.5 var(--ps-font-family, system-ui, sans-serif); pointer-events: none; }
-	.assembly-view { width: 80px; height: 40px; flex: none; align-self: flex-end; }
-	.assembly-view.interactive { pointer-events: auto; }
+	.view-space { height: 40px; flex: none; }
 	.assembly-navigation { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
 	.assembly-button { height: 44px; }
 	button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px; outline: 1px solid var(--ps-border); outline-offset: -1px; border: 0; border-radius: var(--assembly-control-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }

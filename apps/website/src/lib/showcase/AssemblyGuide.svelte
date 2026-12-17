@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { getContext, onMount } from 'svelte';
-	import { Download, Play } from '@lucide/svelte';
+	import { Download, Play, ArrowLeft } from '@lucide/svelte';
 	import { tooltip } from '@page-sections/svelte';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
@@ -34,23 +34,23 @@
 			return count ? [{ row, count }] : [];
 		});
 	});
-	let pending = $state(false);
-	function start() {
-		if (build.active) build.setStep(1);
-		else pending = stage.navigateToSection?.('assembly-instructions') ?? false;
+	let pending = $state<number>();
+	function goTo(step: number) {
+		if (build.active) build.setStep(step);
+		else if (stage.navigateToSection?.('assembly-instructions')) pending = step;
 	}
 	onMount(() => {
 		const cancel = (event: Event) => {
 			const { cancelled, targetId } = (event as CustomEvent<StageAnchorNavigationDetail>).detail;
-			if (cancelled || targetId !== 'assembly-instructions') pending = false;
+			if (cancelled || targetId !== 'assembly-instructions') pending = undefined;
 		};
 		window.addEventListener(STAGE_ANCHOR_NAVIGATION_END_EVENT, cancel);
 		return () => window.removeEventListener(STAGE_ANCHOR_NAVIGATION_END_EVENT, cancel);
 	});
 	$effect(() => {
 		if (pending && build.active && build.ready) {
-			pending = false;
-			build.setStep(1);
+			build.setStep(pending);
+			pending = undefined;
 		}
 	});
 </script>
@@ -64,7 +64,7 @@
 		</p>
 		<div class="actions">
 			<a href={pdf} download><Download size={17} />Download PDF</a>
-			<button type="button" disabled={!build.ready} onclick={start}>
+			<button type="button" disabled={!build.ready} onclick={() => goTo(1)}>
 				<Play size={17} />Start interactive build
 			</button>
 		</div>
@@ -94,6 +94,9 @@
 				</li>
 			{/each}
 		</ul>
+		<button class="overview" type="button" onclick={() => goTo(build.steps + 1)}>
+			<ArrowLeft size={16} />Back to overview
+		</button>
 	{/if}
 </div>
 
@@ -151,6 +154,15 @@
 		color: white;
 		background: var(--accent);
 		border-color: transparent;
+	}
+	.overview {
+		color: var(--accent);
+		background: transparent;
+		padding-inline: 0;
+		margin-top: 12px;
+	}
+	.overview:hover {
+		text-decoration: underline;
 	}
 	button:disabled {
 		opacity: 0.55;

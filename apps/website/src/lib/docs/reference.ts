@@ -3615,7 +3615,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		declaration:
-			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
 		variants: [
 			{
 				label: 'Fields',

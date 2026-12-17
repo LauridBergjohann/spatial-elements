@@ -51,7 +51,7 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 		await openAssembly();
 		await expect(slider).toHaveValue('5');
 		await slider.press('End');
-		await expect(slider).toHaveValue(String(model.steps));
+		await expect(slider).toHaveValue(String(model.steps + 1));
 		await overview();
 		await page
 			.getByRole('navigation', { name: 'Breadcrumb', exact: true })
