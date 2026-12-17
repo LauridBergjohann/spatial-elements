@@ -960,7 +960,7 @@
       "low": {
         "url": "/assets/showcase/item-profile/item-profile-low.glb",
         "format": "glb",
-        "revision": "2002d4e24192d4716cad3f7bf9414e30dd9279b0ae9965a0bdf389fcdcf05ebc",
+        "revision": "883d0aba8f59d035ccf55bdfe7a748065bf5be505dcbffa00b8e1dcbdc4dd541",
         "requirements": {
           "decoders": [
             "draco"
@@ -976,7 +976,7 @@
       "high": {
         "url": "/assets/showcase/item-profile/item-profile-high.glb",
         "format": "glb",
-        "revision": "0bbc23faca06c27c09b3432ea0296e75946e42c0d10b21ee6fab737f3906634f",
+        "revision": "35292d413d0635aa5ee2b5c467814dcedbadbbfd72c76f73293afeec3168ba77",
         "requirements": {
           "decoders": [
             "draco"
@@ -1037,7 +1037,7 @@
       "low": {
         "url": "/assets/showcase/item-connector/item-connector-low.glb",
         "format": "glb",
-        "revision": "87b759076d7ea7938b574744c9a818d1a846ed51938c7d5bb381d805b3ab858b",
+        "revision": "e48e47b7c081f36cdf69d1c7f2490b91990c998c7496a816c80399e207d7f571",
         "requirements": {
           "decoders": [
             "draco"
@@ -1054,7 +1054,7 @@
       "high": {
         "url": "/assets/showcase/item-connector/item-connector-high.glb",
         "format": "glb",
-        "revision": "0749d7566eeea424ca7769cf87bb53b0aeb4e91c39aa6192c937061b5b4f903a",
+        "revision": "c8deffb7f805a64208ac3aa320f47f2425baba2dbd025b23d94a9035b37c30c8",
         "requirements": {
           "decoders": [
             "draco"
@@ -1268,7 +1268,7 @@
       "low": {
         "url": "/assets/showcase/item-robot/item-robot-low.glb",
         "format": "glb",
-        "revision": "73bf46c41cd5fa91c699dd717a78fc372b625a83f73b66643665894bdad6e968",
+        "revision": "16ca553737507475effcf998fbb29eb725b022d04128628557baf0e262b174c2",
         "requirements": {
           "decoders": [
             "draco"
@@ -1283,7 +1283,7 @@
       "high": {
         "url": "/assets/showcase/item-robot/item-robot-high.glb",
         "format": "glb",
-        "revision": "53e850096b61a4a155946990d2d86ea7aae5bfa2e77583a18d2125fd1aaac85d",
+        "revision": "f34bd44ba7fa0547db13bd7d3237ab00ad394204f7a80b9fdc85bf6c3ec215c9",
         "requirements": {
           "decoders": [
             "draco"
@@ -1911,7 +1911,7 @@
       "low": {
         "url": "/assets/showcase/item-shelving/item-shelving-low.glb",
         "format": "glb",
-        "revision": "3d2cdf666af0b312d9337d0ab121395e05b5829b245bf4c3b982762e35fc6908",
+        "revision": "dd0270c27210bad1aa146eed19c861667d1560ec2eb53c1d19aada996ef7f9f2",
         "requirements": {
           "decoders": [
             "draco"
@@ -1924,7 +1924,7 @@
       "high": {
         "url": "/assets/showcase/item-shelving/item-shelving-high.glb",
         "format": "glb",
-        "revision": "26eeadbe057735fe8d3524c94ae3eae8854cdd9d4b11f335487ffa69436f2a98",
+        "revision": "bc008d0e5eb5bd5c947c47835942d4bd573772c80d783b3a369d0b4646f20826",
         "requirements": {
           "decoders": [
             "draco"
@@ -1982,12 +1982,13 @@
       "low": {
         "url": "/assets/showcase/item-assembly-table/item-assembly-table-low.glb",
         "format": "glb",
-        "revision": "e6273d20cb11de8f47a5b26fd2a0d0440024d32e5a52732a281ff51be045f77e",
+        "revision": "2fb10c7a7ee940a04e155438fc12b6591c5a62e9897ade318349a58f27ecb86b",
         "requirements": {
           "decoders": [
             "draco"
           ],
           "extensions": [
+            "EXT_texture_webp",
             "KHR_draco_mesh_compression"
           ]
         }
@@ -1995,12 +1996,13 @@
       "high": {
         "url": "/assets/showcase/item-assembly-table/item-assembly-table-high.glb",
         "format": "glb",
-        "revision": "37412fe002f4a2d225d17b480470f81a68f6833d6e23350bec5eb71cb302f6c8",
+        "revision": "407161fb3a2ec511454fb78a6e5d74b75f1b2ba1675ec742c3a3b46a7ba1ebf2",
         "requirements": {
           "decoders": [
             "draco"
           ],
           "extensions": [
+            "EXT_texture_webp",
             "KHR_draco_mesh_compression"
           ]
         }
@@ -2121,12 +2123,12 @@
     "spatialElementId": "item-workstation",
     "pair": {
       "status": "provisional-shared-frame",
-      "revision": "f100755c9c2abcedd4ec1d85c6805998d75d9cb84df9049e279ff549a2a2016e",
+      "revision": "36b7783c37a8e5c10541f7707027bce3b2236aeccd0003d9fc7d286d8b10becd",
       "sourceUrl": "/assets/showcase/item-workstation/item-workstation-high.glb",
       "low": {
         "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
         "format": "glb",
-        "revision": "b0f1e73fb31a6be3cdc121a7b40a9ec79333eb7221dd6a28e5ed61cf52ed8ffc",
+        "revision": "0f46888646d7df948d8beab85b3b462d28bc1015e3e7acf2723b7c52951e5aaf",
         "requirements": {
           "decoders": [
             "draco"
@@ -2139,7 +2141,7 @@
       "high": {
         "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
         "format": "glb",
-        "revision": "d2fb2572f0946cb893c2da618f771195313356569d0038245a0b93fe82153b81",
+        "revision": "524c50b59dd42ca9cb2ee539801c44f050fd53a28cfe3aaafd898b7a26a8c91a",
         "requirements": {
           "decoders": [
             "draco"
@@ -2152,7 +2154,7 @@
       "sequenceLow": {
         "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
         "format": "glb",
-        "revision": "ad583916e497f4e812e3576f6f89c50c8ca6a37f99f13e8fa4e9b7aa61f6aaff",
+        "revision": "6c9f542365cd4fedac959e1bae17b3ace270786f91397aa4bd4ceba059575f25",
         "requirements": {
           "decoders": [
             "draco"

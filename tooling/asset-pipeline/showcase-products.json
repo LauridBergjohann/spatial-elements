@@ -128,9 +128,11 @@
 		{
 			"brand": "item",
 			"id": "item-connector",
-			"source": "item/Verbinder_V01.glb",
-			"lowTriangles": 800,
-			"highTriangles": 1152,
+			"threadSource": "item/Verbinder_V01.glb",
+			"source": ".artifacts/showcase/item-connector.glb",
+			"lowSource": ".artifacts/showcase/item-connector-light.glb",
+			"lowTriangles": 4400,
+			"highTriangles": 26000,
 			"normalizeFrame": true
 		},
 		{
@@ -152,6 +154,7 @@
 		{
 			"brand": "item",
 			"id": "item-robot",
+			"preserveMaterials": ["Aufkleber"],
 			"source": "item/Robby_V01.glb",
 			"lowTriangles": 5500,
 			"highTriangles": 25000,
@@ -170,6 +173,7 @@
 		{
 			"brand": "item",
 			"id": "item-assembly-table",
+			"highTextureEdge": 2048,
 			"generated": true,
 			"source": ".artifacts/showcase/item-assembly-table.glb",
 			"lowTriangles": 9100,

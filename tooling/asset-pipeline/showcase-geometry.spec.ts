@@ -89,6 +89,43 @@ for (const entry of report) {
 
 const generated = new Set(products.products.filter(product => product.generated).map(product => product.id));
 
+it('keeps industrial finishes and the single display and badge faces across LODs', () => {
+	function model(id: string, lod: string) {
+		const bytes = readFileSync(new URL(
+			`../../apps/website/static/assets/showcase/item-${id}/item-${id}-${lod}.glb`, import.meta.url
+		));
+		const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());
+		return (name: string) => {
+			const index = gltf.materials.findIndex((material: { name: string }) => material.name === name);
+			expect(index, `${id}/${lod}/${name}`).toBeGreaterThanOrEqual(0);
+			let triangles = 0;
+			for (const mesh of gltf.meshes) for (const primitive of mesh.primitives) {
+				if (primitive.material === index) triangles += gltf.accessors[primitive.indices].count / 3;
+			}
+			expect(triangles).toBeGreaterThan(0);
+			return { ...gltf.materials[index], triangles };
+		};
+	}
+	const { metallicFactor, roughnessFactor } = model('workstation', 'high')('Anodised aluminium').pbrMetallicRoughness;
+	for (const lod of ['low', 'high', 'sequenceLow']) {
+		const station = model('workstation', lod);
+		expect(station('Display').triangles).toBe(2);
+		expect(station('Grooves').pbrMetallicRoughness.baseColorTexture).toBeDefined();
+		expect(station('Anodised aluminium').pbrMetallicRoughness).toMatchObject({ metallicFactor, roughnessFactor });
+		if (lod === 'sequenceLow') continue;
+		const robot = model('robot', lod), profile = model('profile', lod), table = model('assembly-table', lod);
+		for (const finish of [robot('Aluminium'), profile('Profil.002'), table('Anodised aluminium'),
+			model('shelving', lod)('Anodised aluminium')]) {
+			expect(finish.pbrMetallicRoughness).toMatchObject({ metallicFactor, roughnessFactor });
+		}
+		expect(robot('Aufkleber').triangles).toBe(2);
+		expect(profile('Profil_Kante.002').normalTexture).toBeDefined();
+		expect(profile('Profil_Kante.002').pbrMetallicRoughness.baseColorTexture).toBeDefined();
+		expect(table('Beech').pbrMetallicRoughness.baseColorTexture).toBeDefined();
+		expect(model('connector', lod)('Gewinde').triangles).toBeGreaterThan(3000);
+	}
+});
+
 it('keeps the existing catalog within its reviewed geometry and draw-call budgets', () => {
 	const original = report.filter(entry => entry.brandId !== 'wurm' && !generated.has(entry.spatialElementId) && !entry.pair.sequenceLow);
 	expect(

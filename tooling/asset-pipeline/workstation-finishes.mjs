@@ -110,12 +110,38 @@ export function block(material, box) {
 		(min.z + max.z) / 2
 	);
 }
+export function panel(id) {
+	const swing = id === 230;
+	const box = new BoxGeometry(swing ? 540 : 854, 400, 14);
+	const { normal, uv } = box.attributes;
+	for (let i = 0; i < uv.count; i++) {
+		const front = normal.getZ(i) > 0.99;
+		uv.setXY(
+			i,
+			front ? (id === 135 ? 0.65 : 0.23) + 0.16 * uv.getX(i) : 0.04,
+			front ? uv.getY(i) : 0.02
+		);
+	}
+	if (swing) box.rotateY((-25 * Math.PI) / 180);
+	return swing
+		? shape(box, 19, 1796.6, 1402.5, 395.963)
+		: shape(box, 19, 1012, id === 130 ? 1389.5 : 1789.5, 154);
+}
 export function monitor() {
-	// The outer face of the exported 112 mm square plate is at z=790.87.
+	// Replace the two front triangles of the flat area with the actual screen.
+	// At grazing angles even a small physical gap can quantize to the same depth.
+	const shell = shape(new RoundedBoxGeometry(490, 287, 18, 3, 5), 3, 30, 1737.29, 821.87);
+	const front = 830.87;
+	const keep = [];
+	for (let i = 0; i < shell.indices.length; i += 3) {
+		const tri = shell.indices.subarray(i, i + 3);
+		if (!tri.every((j) => Math.abs(shell.p[3 * j + 2] - front) < 0.001)) keep.push(...tri);
+	}
+	if (keep.length !== shell.indices.length - 6) throw Error('Unexpected display face');
+	shell.indices = Uint32Array.from(keep);
 	return [
 		shape(new RoundedBoxGeometry(210, 145, 22, 3, 9), 4, 30, 1737.29, 801.87),
-		shape(new RoundedBoxGeometry(490, 287, 18, 3, 5), 3, 30, 1737.29, 821.87),
-		shape(new PlaneGeometry(478, 269), 18, 30, 1740, 831.4),
-		shape(new RoundedBoxGeometry(5, 1.3, 1, 1, 0.4), 15, 248, 1599, 831)
+		shell,
+		shape(new PlaneGeometry(480, 277), 18, 30, 1737.29, front)
 	];
 }

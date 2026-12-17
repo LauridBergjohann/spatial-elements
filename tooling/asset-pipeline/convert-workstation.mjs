@@ -1,8 +1,6 @@
 // node tooling/asset-pipeline/convert-workstation.mjs <unpacked glTF dir> <C0101 PDF>
-// Requires pdftoppm. The source node map is intentionally bound to this export.
-import { readFile, readdir, writeFile, mkdir, copyFile, mkdtemp, rm } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
+// The source node map is intentionally bound to this export.
+import { readFile, readdir, writeFile, mkdir, copyFile } from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { Document } from '@gltf-transform/core';
@@ -15,7 +13,8 @@ import { writeSurfaces } from './inspection/write-surfaces.mjs';
 import { render, size } from './inspection/rasterize.mjs';
 import { parts } from './workstation-parts.mjs';
 import { bakeOcclusion } from './workstation-occlusion.mjs';
-import { block, beech, screen, worktop, monitor } from './workstation-finishes.mjs';
+import { aluminium, anodise, grooveMap } from './industrial-finishes.mjs';
+import { panel, block, beech, screen, worktop, monitor } from './workstation-finishes.mjs';
 
 const [folder, pdf] = process.argv.slice(2);
 const id = 'item-workstation',
@@ -49,6 +48,12 @@ function array(i) {
 }
 function meshes(i) {
 	if (i === 'monitor') return monitor();
+	if (i === 130 || i === 135) return [panel(i)];
+	if (i === 230)
+		return cad.nodes[i].children.flatMap(meshes).map((g) => {
+			const size = new Box3().setFromArray(g.p).getSize(new Vector3());
+			return size.x > 490 && size.y >= 399 ? panel(i) : g;
+		});
 	if (i === 240) return [worktop()];
 	const node = cad.nodes[i];
 	if (node.children) return node.children.flatMap(meshes);
@@ -62,7 +67,7 @@ function meshes(i) {
 
 const colors = [
 	'888c94',
-	'a4a9af',
+	aluminium.hex,
 	'575b61',
 	'22282e',
 	'34383e',
@@ -70,7 +75,7 @@ const colors = [
 	'b7babc',
 	'646b71',
 	'cf9b66',
-	'989da3',
+	aluminium.hex,
 	'93979a',
 	'bc2721',
 	'cad0d1',
@@ -79,18 +84,21 @@ const colors = [
 	'2a8656',
 	'edb020',
 	'b0b8bf',
-	'245575'
+	'245575',
+	aluminium.hex
 ];
 const finish = (i) =>
-	i === 8
-		? 'Beech'
-		: i === 18
-			? 'Display'
-			: [1, 6, 9].includes(i)
-				? 'Anodised aluminium'
-				: [5, 17].includes(i)
-					? 'Steel'
-					: 'Polymer';
+	i === 19
+		? 'Grooves'
+		: i === 8
+			? 'Beech'
+			: i === 18
+				? 'Display'
+				: [1, 6, 9].includes(i)
+					? 'Anodised aluminium'
+					: [5, 17].includes(i)
+						? 'Steel'
+						: 'Polymer';
 const rows = new Map(),
 	steps = Array.from({ length: 35 }, () => []),
 	instances = [];
@@ -112,6 +120,10 @@ for (const [step, key, label, detail, ...nodes] of parts) {
 }
 assert.deepEqual(used.filter(Number.isInteger).sort(), [...cad.nodes[277].children].sort());
 assert.ok(steps.every((s) => s.length));
+assert.equal(
+	instances.flatMap((instance) => instance.groups).filter((g) => g.material === 19).length,
+	3
+);
 bakeOcclusion(instances);
 const origin = bounds.getCenter(new Vector3()).toArray(),
 	span = bounds.getSize(new Vector3()).toArray();
@@ -151,13 +163,21 @@ async function exportModel(lod) {
 		buffer = doc.createBuffer();
 	const materials = new Map();
 	for (const [name, metal, rough] of [
-		['Anodised aluminium', 0.64, 0.35],
+		['Anodised aluminium', aluminium.metalness, aluminium.roughness],
+		['Grooves', aluminium.metalness, aluminium.roughness],
 		['Steel', 0.82, 0.29],
 		['Polymer', 0.02, 0.52],
 		['Beech', 0, 0.43],
 		['Display', 0.04, 0.26]
 	]) {
 		const mat = doc.createMaterial(name).setMetallicFactor(metal).setRoughnessFactor(rough);
+		if (name === 'Grooves')
+			anodise(mat).setBaseColorTexture(
+				doc
+					.createTexture('Slot profile')
+					.setMimeType('image/png')
+					.setImage(await grooveMap())
+			);
 		if (name === 'Beech' || name === 'Display') {
 			const image =
 				name === 'Beech' ? await beech(low ? 512 : 2048) : await screen(low ? 320 : 960);
@@ -199,7 +219,7 @@ async function exportModel(lod) {
 				if (reduced.length) indices = reduced;
 			}
 			const coords = canonical(g.p),
-				name = finish(g.material);
+				name = card && finish(g.material) === 'Steel' ? 'Anodised aluminium' : finish(g.material);
 			const colorspace = new Color('#' + colors[g.material]);
 			const rgb = colorspace.toArray().map((c) => Math.round(c * 255));
 			const batch = batches[card ? 0 : step - 1];
@@ -209,7 +229,8 @@ async function exportModel(lod) {
 				const j = 3 * i;
 				pos.push(coords[j], coords[j + 1], coords[j + 2]);
 				norm.push(g.n[j], g.n[j + 1], g.n[j + 2]);
-				if (name === 'Display' || name === 'Beech') tex.push(g.uv[i * 2], g.uv[i * 2 + 1]);
+				if (name === 'Display' || name === 'Beech' || name === 'Grooves')
+					tex.push(g.uv[i * 2], g.uv[i * 2 + 1]);
 				else {
 					const shade = g.shade?.[i] ?? 1;
 					color.push(
@@ -268,7 +289,7 @@ async function exportModel(lod) {
 	await doc.transform(
 		dedup(),
 		weld(),
-		draco({ quantizePosition: 16, quantizeNormal: 11, quantizationVolume: 'scene' })
+		draco({ quantizePosition: 18, quantizeNormal: 12, quantizationVolume: 'scene' })
 	);
 	const bytes = await io.writeBinary(doc);
 	const decoded = await io.readBinary(bytes);
@@ -375,49 +396,4 @@ await register('tooling/asset-pipeline/showcase-geometry-report', 'spatialElemen
 		'Added a display at the VESA plate and a radiused beech top.'
 	]
 });
-const images = [];
-const temp = await mkdtemp(path.join(tmpdir(), 'item-guide-'));
-try {
-	execFileSync('pdftoppm', [
-		'-scale-to',
-		'1900',
-		'-png',
-		'-f',
-		'8',
-		'-l',
-		'10',
-		pdf,
-		path.join(temp, 'drawing')
-	]);
-	const manifest = JSON.parse(await readFile('tooling/asset-pipeline/showcase-media.json'));
-	for (const { source, label, alt } of manifest.products.find((p) => p.id === id).images) {
-		const page = Number(source.slice(-2));
-		const src = path.join(temp, 'drawing-' + String(page).padStart(2, '0') + '.png');
-		const image = id + '-image-0' + (page - 7);
-		async function save(suffix, width) {
-			const url = base + '-image-0' + (page - 7) + suffix + '.webp';
-			const {
-				height,
-				size,
-				width: w
-			} = await sharp(src)
-				.resize({ width, height: width, fit: 'inside', withoutEnlargement: true })
-				.webp({ quality: 94 })
-				.toFile(root + url);
-			return { src: url, width: w, height, bytes: size };
-		}
-		images.push({
-			id: image,
-			label,
-			alt,
-			role: 'gallery',
-			fit: 'contain',
-			...(await save('', 1600)),
-			small: await save('-small', 560)
-		});
-	}
-} finally {
-	await rm(temp, { recursive: true });
-}
-await register('photo-assets', 'productId', { productId: id, images });
 await copyFile(pdf, root + '/assets/assembly/' + id + '.pdf');

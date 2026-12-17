@@ -93,10 +93,10 @@
   },
   {
     "id": "item-assembly-table",
-    "browser": "158.0.8127.108",
-    "source": "ee65a03e9ff99c8c72ccd8657aaf560df684c6b6f60b95f754be3f265a955ea2",
-    "low": "e6273d20cb11de8f47a5b26fd2a0d0440024d32e5a52732a281ff51be045f77e",
-    "high": "37412fe002f4a2d225d17b480470f81a68f6833d6e23350bec5eb71cb302f6c8",
+    "browser": "159.0.8154.59",
+    "source": "bda0bb2499fe02efa0c967fa1bdeee1f7676f729846970c5b1571a0bb2e85763",
+    "low": "2fb10c7a7ee940a04e155438fc12b6591c5a62e9897ade318349a58f27ecb86b",
+    "high": "407161fb3a2ec511454fb78a6e5d74b75f1b2ba1675ec742c3a3b46a7ba1ebf2",
     "frame": {
       "assetToFrame": [
         0.6249999906867744,
@@ -148,16 +148,16 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 26804,
-    "sha256": "d165a1a8e970e90b40b2e982cb6dcd902f8d6475b4ed6459f18ad8ce34962bf1",
+    "posterBytes": 30976,
+    "sha256": "541153994ddeb8582778a2f5a4bbf595b2d351f7f7ef77bbb2d6ff9cf3bbb062",
     "comparisons": []
   },
   {
     "id": "item-connector",
-    "browser": "157.0.8103.78",
-    "source": "69d963a7a9a01c824de11a585b7c9311cfa207e30dcc5c4fed12cd8e8bfc403b",
-    "low": "87b759076d7ea7938b574744c9a818d1a846ed51938c7d5bb381d805b3ab858b",
-    "high": "0749d7566eeea424ca7769cf87bb53b0aeb4e91c39aa6192c937061b5b4f903a",
+    "browser": "159.0.8154.59",
+    "source": "7424adb354d8a26feb581fe0777adeb13f55d93ce3146d0cd03881195d411c50",
+    "low": "e48e47b7c081f36cdf69d1c7f2490b91990c998c7496a816c80399e207d7f571",
+    "high": "c8deffb7f805a64208ac3aa320f47f2425baba2dbd025b23d94a9035b37c30c8",
     "frame": {
       "assetToFrame": [
         28.571424910566936,
@@ -195,70 +195,32 @@
         "azimuth": 30,
         "elevation": 20,
         "fitScale": 1.15
+      },
+      "minimap": {
+        "hoverModelScale": 1.3,
+        "expandedHoverModelScale": 1.1,
+        "dockedView": {
+          "scale": 1.4,
+          "azimuth": 35,
+          "elevation": 15
+        }
+      },
+      "gridView": {
+        "azimuth": 45,
+        "elevation": 10,
+        "scale": 1
+      },
+      "carouselView": {
+        "azimuth": 45,
+        "elevation": 0,
+        "scale": 1
       }
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 26452,
-    "sha256": "9208e9ed01effc476fb06dc46fa62f0d400fe37fe3bd431f9f88c15f66792c77",
-    "comparisons": [
-      {
-        "view": "detail-pose",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.9999891478925207,
-        "meanRgbError": 0.009420501716335274
-      },
-      {
-        "view": "detail-pose",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9985512436515172,
-        "meanRgbError": 0.006880548228609787
-      },
-      {
-        "view": "back",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.9999945739168181,
-        "meanRgbError": 0.0069061058862895115
-      },
-      {
-        "view": "back",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9987085922027185,
-        "meanRgbError": 0.00633104036988155
-      },
-      {
-        "view": "side",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.999986417534058,
-        "meanRgbError": 0.021142152816117175
-      },
-      {
-        "view": "side",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9983210162603465,
-        "meanRgbError": 0.011737144318506615
-      },
-      {
-        "view": "minimap",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 1,
-        "meanRgbError": 0.003647219885273286
-      },
-      {
-        "view": "minimap",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9971128322966601,
-        "meanRgbError": 0.006788415880066486
-      }
-    ]
+    "posterBytes": 19962,
+    "sha256": "52a8ce155dba0a5025442799a598186b3822c309f3d1166c57c5f2512164ca4f",
+    "comparisons": []
   },
   {
     "id": "item-end-cap",
@@ -382,10 +344,10 @@
   },
   {
     "id": "item-profile",
-    "browser": "157.0.8103.78",
+    "browser": "159.0.8154.59",
     "source": "aba862da800c2de9ab108f87ccb9bbff82d9ba43ee9104d6ae30b492b2efe650",
-    "low": "2002d4e24192d4716cad3f7bf9414e30dd9279b0ae9965a0bdf389fcdcf05ebc",
-    "high": "0bbc23faca06c27c09b3432ea0296e75946e42c0d10b21ee6fab737f3906634f",
+    "low": "883d0aba8f59d035ccf55bdfe7a748065bf5be505dcbffa00b8e1dcbdc4dd541",
+    "high": "35292d413d0635aa5ee2b5c467814dcedbadbbfd72c76f73293afeec3168ba77",
     "frame": {
       "assetToFrame": [
         9.900988089229823,
@@ -432,20 +394,30 @@
           "azimuth": -20,
           "elevation": 20
         }
+      },
+      "gridView": {
+        "azimuth": -20,
+        "elevation": 15,
+        "scale": 1.2
+      },
+      "carouselView": {
+        "azimuth": -20,
+        "elevation": 0,
+        "scale": 1.2
       }
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 20322,
-    "sha256": "2b85b7c9131718c1d5206e9f3d9bc1b2f2fe482c848abbae58f1c3d12618b9de",
+    "posterBytes": 22940,
+    "sha256": "7868e02cb1e35b6728bb6459086d7488654e232b2ea0ecc2b4fc6193c227ec55",
     "comparisons": []
   },
   {
     "id": "item-robot",
-    "browser": "157.0.8103.78",
+    "browser": "159.0.8154.59",
     "source": "6adc0a3e4be5cc9477efc8612fc45b2acf03ca5b1ff00034cfbb3a511e411f2f",
-    "low": "73bf46c41cd5fa91c699dd717a78fc372b625a83f73b66643665894bdad6e968",
-    "high": "53e850096b61a4a155946990d2d86ea7aae5bfa2e77583a18d2125fd1aaac85d",
+    "low": "16ca553737507475effcf998fbb29eb725b022d04128628557baf0e262b174c2",
+    "high": "f34bd44ba7fa0547db13bd7d3237ab00ad394204f7a80b9fdc85bf6c3ec215c9",
     "frame": {
       "assetToFrame": [
         4.830916129505293,
@@ -483,77 +455,40 @@
         "azimuth": 30,
         "elevation": 20,
         "fitScale": 1.15
+      },
+      "minimap": {
+        "modelScale": 1,
+        "hoverModelScale": 1.2,
+        "expandedHoverModelScale": 1.2,
+        "dockedView": {
+          "scale": 1.2,
+          "azimuth": -20,
+          "elevation": 10
+        }
+      },
+      "gridView": {
+        "azimuth": -20,
+        "elevation": 10,
+        "scale": 1.1
+      },
+      "carouselView": {
+        "azimuth": -20,
+        "elevation": 0,
+        "scale": 1.1
       }
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 19634,
-    "sha256": "007ab461f51fccc57e4a738c6b9affd03f86e6be13b51e91982429dfeaf765b7",
-    "comparisons": [
-      {
-        "view": "detail-pose",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.9978262166793116,
-        "meanRgbError": 0.004415089594249957
-      },
-      {
-        "view": "detail-pose",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9810781604384058,
-        "meanRgbError": 0.032205546581647225
-      },
-      {
-        "view": "back",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.998034319715242,
-        "meanRgbError": 0.004751716975373266
-      },
-      {
-        "view": "back",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9759507730742343,
-        "meanRgbError": 0.04032015258933092
-      },
-      {
-        "view": "side",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.998389097829829,
-        "meanRgbError": 0.003924379130393878
-      },
-      {
-        "view": "side",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9887934959349594,
-        "meanRgbError": 0.028539803390190764
-      },
-      {
-        "view": "minimap",
-        "from": "source",
-        "to": "high",
-        "silhouetteIoU": 0.99829314559202,
-        "meanRgbError": 0.004193265998837549
-      },
-      {
-        "view": "minimap",
-        "from": "high",
-        "to": "low",
-        "silhouetteIoU": 0.9831688295863036,
-        "meanRgbError": 0.023269171496052267
-      }
-    ]
+    "posterBytes": 22276,
+    "sha256": "03397f4f1b8672ada050f9479829aadb29df0e3569b49b98f375bd2a85ab32dc",
+    "comparisons": []
   },
   {
     "id": "item-shelving",
-    "browser": "158.0.8127.108",
-    "source": "21e999166755914c657ab7ba2d8796bbc606fd2a325598304872d2807d893b6e",
-    "low": "3d2cdf666af0b312d9337d0ab121395e05b5829b245bf4c3b982762e35fc6908",
-    "high": "26eeadbe057735fe8d3524c94ae3eae8854cdd9d4b11f335487ffa69436f2a98",
+    "browser": "159.0.8154.59",
+    "source": "0adee5c289c93b68f7d76416e126db52fded91e2f0b1aeb82d7c9cd3b021e618",
+    "low": "dd0270c27210bad1aa146eed19c861667d1560ec2eb53c1d19aada996ef7f9f2",
+    "high": "bc008d0e5eb5bd5c947c47835942d4bd573772c80d783b3a369d0b4646f20826",
     "frame": {
       "assetToFrame": [
         0.5555555702566553,
@@ -605,16 +540,16 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 32848,
-    "sha256": "dce388118a0345e8ade6a8491c2b7fd688990410cd65c936756d68f6f929b49c",
+    "posterBytes": 30472,
+    "sha256": "ed208039041ccbb30a52a050c5a2f5f6dbe029929d1fe4390ad969307858578c",
     "comparisons": []
   },
   {
     "id": "item-workstation",
     "browser": "159.0.8154.59",
     "source": "79d692831ff3cdb61f2722412e1be9f99f53fe53061ae1c10ecc20783ba4af51",
-    "low": "b0f1e73fb31a6be3cdc121a7b40a9ec79333eb7221dd6a28e5ed61cf52ed8ffc",
-    "high": "d2fb2572f0946cb893c2da618f771195313356569d0038245a0b93fe82153b81",
+    "low": "0f46888646d7df948d8beab85b3b462d28bc1015e3e7acf2723b7c52951e5aaf",
+    "high": "524c50b59dd42ca9cb2ee539801c44f050fd53a28cfe3aaafd898b7a26a8c91a",
     "frame": {
       "assetToFrame": [
         1,
@@ -666,8 +601,8 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 55448,
-    "sha256": "002aac7db86ef69cb04bb19a80e12ce60b38f82f36fd4c3154627b683b5db457",
+    "posterBytes": 50186,
+    "sha256": "743dc1af1e43ae01760e5b69db0cf35fe926b4e904aeedc670b116c06654e853",
     "comparisons": []
   },
   {

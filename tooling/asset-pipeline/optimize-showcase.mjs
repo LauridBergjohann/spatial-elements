@@ -19,6 +19,7 @@ import sharp from 'sharp';
 import { createIO, readAsset, hash, stripSceneEquipment } from './showcase-io.mjs';
 import { atlasMaterials } from './showcase-atlas.mjs';
 
+import { finishProfiles, threadBolt } from './industrial-details.mjs';
 import { makeDecanter } from './studio-props.mjs';
 import { makeIndustrialExample } from './industrial-examples.mjs';
 const repo = fileURLToPath(new URL('../../', import.meta.url));
@@ -56,14 +57,18 @@ await MeshoptSimplifier.ready;
 
 for (const product of config.products) {
 	if (selection && selection !== product.id) continue;
-	const library = product.generated ? path.resolve(repo) : sourceRoot;
+	const library = product.generated || product.threadSource ? path.resolve(repo) : sourceRoot;
 	const sourcePath = path.resolve(library, product.source);
 	assert.ok(
 		sourcePath.startsWith(library + path.sep),
 		'Sources must remain inside the selected source directory.'
 	);
 	if (product.id === 'nocturne') await makeDecanter(io, sourcePath);
-	else if (product.generated) await makeIndustrialExample(io, product.id, staticRoot, sourcePath);
+	else if (product.threadSource) {
+		const bolt = path.resolve(sourceRoot, product.threadSource);
+		await threadBolt(io, bolt, sourcePath, false);
+		await threadBolt(io, bolt, path.resolve(library, product.lowSource), true);
+	} else if (product.generated) await makeIndustrialExample(io, product.id, staticRoot, sourcePath);
 	const original = await readAsset(io, sourcePath);
 	const equipment = stripSceneEquipment(original.document);
 	removeHelpers(original.document, product.excludeNodes);
@@ -118,6 +123,7 @@ for (const product of config.products) {
 		const document = asset.document;
 		stripSceneEquipment(document);
 		removeHelpers(document, product.excludeNodes);
+		await finishProfiles(document, product.id);
 		await document.transform(dequantize(), prune(), dedup(), flatten(), join(), weld());
 		const target = product[`${lod}Triangles`];
 		const errorLimit = lod === 'low' ? (product.lowError ?? 0.012) : 0.003;
@@ -222,7 +228,7 @@ for (const product of config.products) {
 		brandId: product.brand,
 		spatialElementId: product.id,
 		source: {
-			origin: product.generated ? 'repository' : 'products',
+			origin: product.generated || product.threadSource ? 'repository' : 'products',
 			file: product.source,
 			sha256: original.costs.sha256,
 			costs: original.costs,
