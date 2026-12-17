@@ -190,7 +190,7 @@ export function interactiveSectionFit(layout: ReturnType<typeof resolveDetailLay
 }
 
 /** One geometry contract for the camera, controls and detached reading panel. */
-export function assemblyFullscreenLayout(width: number, height: number, side: 'left' | 'right') {
+export function sectionFullscreenLayout(width: number, height: number, side: 'left' | 'right') {
 	const stacked = width < 840;
 	const pad = stacked ? 12 : 24;
 	const gap = stacked ? 12 : 24;

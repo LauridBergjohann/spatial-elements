@@ -21,7 +21,7 @@ export class StageFullscreenController {
 		this.active = true;
 		this.element.setAttribute('data-stage-fullscreen', '');
 		this.changed(true);
-		if (!this.scrollDocument() || this.element.hasAttribute?.('data-stage-assembly-fullscreen')) {
+		if (!this.scrollDocument() || this.element.hasAttribute?.('data-stage-section-fullscreen')) {
 			const scroll = { left: window.scrollX, top: window.scrollY, behavior: 'instant' as const };
 			const roots = [document.documentElement, document.body];
 			const styles = roots.map(root => [root.style.getPropertyValue('overflow'), root.style.getPropertyPriority('overflow')]);

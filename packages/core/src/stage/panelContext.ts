@@ -119,7 +119,7 @@ export interface StageContext {
 	resetView(): void;
 	/** True for both native fullscreen and its viewport fallback. */
 	isFullscreen?(): boolean;
-	assemblyFullscreenId?(): string | undefined;
+	sectionFullscreenId?(): string | undefined;
 	/** Current camera zoom focus, from the fitted detail view (0) to close-up (1). */
 	getZoomFocus?(): number;
 	/** Damped UI focus shared by panels and the document-scrolled detail pane. */

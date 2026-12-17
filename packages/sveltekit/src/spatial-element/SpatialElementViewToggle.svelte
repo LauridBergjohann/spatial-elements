@@ -8,10 +8,10 @@
 	import { useSpatialMessages } from './messagesContext.js';
 	let {
 		enabled,
-		assembly = false,
+		section = false,
 		focusAnchor,
 		onchange
-	}: { enabled: boolean; assembly?: boolean; focusAnchor?: HTMLElement; onchange?: () => void } = $props();
+	}: { enabled: boolean; section?: boolean; focusAnchor?: HTMLElement; onchange?: () => void } = $props();
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const theme = $derived(readTheme());
@@ -45,7 +45,7 @@
 	visible={enabled}
 	shape={{ ...theme.panelShape, radius: radii.control }}
 	theme={theme.panelTheme}
-	focusReactive={assembly ? false : 'top-right'}
+	focusReactive={section ? false : 'top-right'}
 	{focusAnchor}
 	transitionGroup="enter"
 >

@@ -19,6 +19,25 @@ async function enter(page: Page, id: string) {
 
 test.beforeEach(() => test.skip(!process.env.SPATIAL_GPU));
 
+test('inspection fullscreen keeps a filtered tool selection through native exit', async ({ page }) => {
+	await open(page, 1440, 'workbench/kraftform-kompakt');
+	await enter(page, 'set-contents');
+	const section = page.locator('#set-contents');
+	await section.getByRole('searchbox').fill('Zyklop Speed ratchet');
+	await page.locator('[data-spatial-inspection-controls]').getByRole('button', { name: 'Fullscreen' }).click();
+	const panel = page.locator('[data-inspection-fullscreen-panel]');
+	await expect(panel.getByRole('searchbox')).toHaveValue('Zyklop Speed ratchet');
+	await panel.locator('[data-inspection-item] button').click();
+	await expect(panel.locator('[data-inspection-item] button')).toHaveAttribute('aria-pressed', 'true');
+	await page.evaluate(async () => {
+		if (document.fullscreenElement) await document.exitFullscreen();
+		else window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+	});
+	await expect(panel).toHaveCount(0);
+	await expect(section.getByRole('searchbox')).toHaveValue('Zyklop Speed ratchet');
+	await expect(section.locator('[data-inspection-item] button')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('3XL hides the rail for assembly and inspection, zoom restores the minimap alone', async ({
 	page
 }) => {

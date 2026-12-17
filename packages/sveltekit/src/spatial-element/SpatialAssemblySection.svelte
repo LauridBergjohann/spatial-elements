@@ -40,7 +40,7 @@
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
-	const standalone = $derived(stage.assemblyFullscreenId?.() === frame.id);
+	const standalone = $derived(stage.sectionFullscreenId?.() === frame.id);
 	const presentationOpacity = $derived(standalone ? 1 : stage.isEnhanced?.() ? context.assemblyOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
 	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
 	const zoomOpacity = $derived(standalone ? 1 : getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
@@ -72,7 +72,7 @@
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
 			<div class="assembly-view" class:interactive={context.composition() !== 'split' || standalone}>
 				{#if stage.isEnhanced?.() && (context.composition() !== 'split' || standalone)}
-					<SpatialElementViewToggle assembly enabled={visible && active} />
+					<SpatialElementViewToggle section enabled={visible && active} />
 				{/if}
 			</div>
 			<div class="assembly-navigation">

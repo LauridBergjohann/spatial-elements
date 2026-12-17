@@ -68,20 +68,29 @@ export class InspectionListLayout {
 			height: innerHeight
 		};
 		const layout = resolveDetailLayout(metrics);
-		const style = getComputedStyle(this.panel);
+		// In fullscreen the live table is moved out of the document panel.
+		const detached = this.root.closest<HTMLElement>('[data-inspection-fullscreen-panel]');
+		const panel = detached ?? this.panel;
+		const style = getComputedStyle(panel);
 		const supplied = parseFloat(style.getPropertyValue('--spatial-split-panel-max-height'));
 		// The panel starts after the section padding and model slot. Reserve
 		// the overlapping half of the docked submenu at the bottom of 3XL.
 		const viewportBudget = layout.pane
 			? (layout.submenu?.y ?? layout.pane.body.y + layout.pane.body.height) -
-				layout.pane.body.y - this.panel.offsetTop - 4
+				layout.pane.body.y -
+				this.panel.offsetTop -
+				4
 			: innerHeight -
 				(parseFloat(style.getPropertyValue('--spatial-element-section-scroll-offset')) || 100) -
 				24;
-		const maximum = Number.isFinite(supplied) ? Math.min(supplied, viewportBudget) : viewportBudget;
+		const maximum = detached
+			? parseFloat(style.maxHeight) - 2
+			: Number.isFinite(supplied)
+				? Math.min(supplied, viewportBudget)
+				: viewportBudget;
 		// scrollHeight preserves the intrinsic chrome when an ancestor already caps
 		// its border box. Reading offset sizes avoids zoom transforms changing the budget.
-		const overhead = Math.max(0, this.panel.scrollHeight - this.list.offsetHeight);
+		const overhead = Math.max(0, panel.scrollHeight - this.list.offsetHeight);
 		const available = Math.max(48, maximum - overhead);
 		// Remember measured rows when the preview contracts. Otherwise a taller
 		// newly exposed row can oscillate between fitting and being removed.

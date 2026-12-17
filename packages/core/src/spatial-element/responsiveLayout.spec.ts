@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-	assemblyFullscreenLayout, interactiveSectionFit,
+	sectionFullscreenLayout, interactiveSectionFit,
 	contentSpanWidth, resolveCardLayout, resolveContentGrid, resolveContentSpan,
 	resolveCarouselLayout, resolveDetailLayout, resolveDetailSectionLayout, resolveMenuOffset, resolvePanelHeight,
 	resolveResponsiveLayout, resolveViewportLayout, resolveZoomLayout, spatialLayoutTokens
@@ -19,7 +19,7 @@ describe('responsive layout contract', () => {
 	it.each([[390, 844], [820, 390], [840, 620], [1440, 900], [2754, 1000]])(
 		'keeps the fullscreen model and controls clear of the instructions at %ix%i', (width, height) => {
 			for (const side of ['left', 'right'] as const) {
-				const { panel, model, controls, stacked } = assemblyFullscreenLayout(width, height, side);
+				const { panel, model, controls, stacked } = sectionFullscreenLayout(width, height, side);
 				expect(stacked).toBe(width < 840);
 				expect(model.y).toBeGreaterThan(controls.y);
 				expect(model.y + model.height).toBeLessThan(controls.y + controls.height);
