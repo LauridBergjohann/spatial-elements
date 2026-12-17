@@ -94,6 +94,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 	const box = new Box3().setFromObject(model),
 		center = box.getCenter(new Vector3());
 	const translation = new Matrix4().makeTranslation(-center.x, -box.min.y, -center.z);
+	const instanceSteps = new Map();
 	const buckets = new Map(),
 		materials = new Map();
 	const surfaceInputs = [],
@@ -142,6 +143,8 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 			}
 			buckets.get(key).geometries.push(slice);
 			assert.ok(instanceId, 'Surface without an original part instance');
+			assert.equal(instanceSteps.get(instanceId) ?? step, step, 'Part spans multiple build steps');
+			instanceSteps.set(instanceId, step);
 			slice.userData.inspectionInstance = instanceId;
 			surfaceSlices.push(slice);
 			surfaceInputs.push({
@@ -212,6 +215,10 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		}
 	}
 	const steps = [...new Set([...buckets.values()].map((b) => b.step))].sort((a, b) => a - b);
+	const assemblySteps = steps.map((step) =>
+		inventory.instances.filter(({ id }) => instanceSteps.get(id) === step).map(({ id }) => id)
+	);
+	assert.equal(assemblySteps.flat().length, inventory.instances.length);
 	const representations = {};
 	for (const lod of ['low', 'high']) {
 		const document = new Document(),
@@ -447,6 +454,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 					frameRevision: entry.geometry.revision,
 					geometry: exported.resource,
 					items: [...rows.values()].map(({ id, targetIds }) => ({ id, targetIds })),
+					assemblySteps,
 					targets: exported.targets
 				},
 				provenance: {

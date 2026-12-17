@@ -32,6 +32,26 @@ const root = new URL('../../', import.meta.url);
 const read = async (file: string) => JSON.parse(await fs.readFile(new URL(file, root), 'utf8'));
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
+test('assembly guides cover every physical brick exactly once and match the PDF parts trays', async () => {
+	const models = await read('apps/website/src/lib/showcase/brick-assets.json');
+	const fourth: Record<string, number[]> = { micro: [1, 1, 2, 2], medi: [1, 2, 2], maxi: [2, 4, 4] };
+	for (const { id, steps, bricks } of models) {
+		const size = id.slice('brick-police-'.length);
+		const base = 'apps/website/static/assets/';
+		const { definition, rows } = await read(base + 'inspection/' + id + '.json');
+		const additions: string[][] = definition.assemblySteps;
+		expect(additions).toHaveLength(steps);
+		expect(additions.every(group => group.length > 0)).toBe(true);
+		expect(additions.flat()).toHaveLength(bricks);
+		expect(additions.flat().sort()).toEqual(definition.targets.map((t: { id: string }) => t.id).sort());
+		expect(rows.map((row: { targetIds: string[] }) =>
+			row.targetIds.filter(target => additions[3].includes(target)).length
+		).filter(Boolean).sort()).toEqual(fourth[size]);
+		const pdf = await fs.readFile(new URL(base + 'assembly/police-car-' + size + '.pdf', root));
+		expect(pdf.toString('ascii', 0, 5)).toBe('%PDF-');
+	}
+});
+
 test('every inspection entry has a thumbnail and matching brick colours share one file', async () => {
 	const paths = new Set<string>();
 	const bricks = new Map<string, string>();
