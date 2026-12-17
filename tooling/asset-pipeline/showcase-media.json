@@ -4,11 +4,11 @@
 		{
 			"id": "item-workstation",
 			"directory": "C0101-441DCJ147",
-			"generator": "convert-workstation.mjs",
+			"generator": "workstation-drawings.mjs",
 			"images": [
-				{ "source": "page-08", "label": "Overall dimensions", "alt": "Dimensioned isometric drawing of the workstation" },
-				{ "source": "page-09", "label": "Orthographic views", "alt": "Front, side and plan views of the workbench" },
-				{ "source": "page-10", "label": "Assembly drawing", "alt": "Exploded drawing with item part references" }
+				{ "source": "front", "label": "Front elevation", "alt": "Workstation with monitor, overall width and height, and worktop height in the model" },
+				{ "source": "plan", "label": "Plan view", "alt": "Overhead view of the 1,500 by 750 mm worktop and the space taken by the fittings" },
+				{ "source": "axonometric", "label": "Assembly overview", "alt": "Axonometric drawing identifying the display, tool panel, lifting column and beech top" }
 			]
 		},
 		{

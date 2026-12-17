@@ -13,6 +13,42 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
+{#snippet gallery()}
+	{#if data.product.photos.length}
+		<Section
+			section={{
+				id: 'photographs',
+				title: data.element.id === 'item-workstation' ? 'Drawings' : 'Product photographs',
+				headline:
+					data.element.id === 'item-workstation' ? 'Technical drawings' : 'From every angle',
+				background: { color: 'standard', size: 'standard' }
+			}}
+		>
+			<div class="product-gallery">
+				{#each data.product.photos as photo (photo.id)}
+					<figure>
+						<a href={photo.src} aria-label={`Open image: ${photo.label}`}>
+							<img
+								src={photo.src}
+								srcset={photo.small.src !== photo.src
+									? `${photo.small.src} ${photo.small.width}w, ${photo.src} ${photo.width}w`
+									: undefined}
+								sizes="(max-width: 600px) 90vw, (max-width: 1100px) 44vw, 560px"
+								width={photo.width}
+								height={photo.height}
+								alt={photo.alt}
+								loading="lazy"
+								decoding="async"
+							/>
+						</a>
+						<figcaption>{photo.label}</figcaption>
+					</figure>
+				{/each}
+			</div>
+		</Section>
+	{/if}
+{/snippet}
+
 <SpatialElementPage spatialElement={data.element}>
 	{#snippet headerDetails()}<ShowcaseOrder product={data.product} {orders} compact />{/snippet}
 	{#snippet actionIcon()}<SquareArrowRightExit
@@ -83,7 +119,7 @@
 			</SpatialFeatureSection>
 		{/each}
 	{:else if data.element.id === 'item-workstation' && data.inspection}
-		<WorkstationSections inventory={data.inspection} />
+		<WorkstationSections inventory={data.inspection} drawings={gallery} />
 	{:else if data.inspection}
 		<ShowcaseInspection data={data.inspection} />
 	{:else}
@@ -111,38 +147,7 @@
 		</Section>
 	{/if}
 
-	{#if data.product.photos.length}
-		<Section
-			section={{
-				id: 'photographs',
-				title: data.element.id === 'item-workstation' ? 'Drawings' : 'Product photographs',
-				headline: data.element.id === 'item-workstation' ? 'Technical drawings' : 'From every angle',
-				background: { color: 'standard', size: 'standard' }
-			}}
-		>
-			<div class="product-gallery">
-				{#each data.product.photos as photo (photo.id)}
-					<figure>
-						<a href={photo.src} aria-label={`Open image: ${photo.label}`}>
-							<img
-								src={photo.src}
-								srcset={photo.small.src !== photo.src
-									? `${photo.small.src} ${photo.small.width}w, ${photo.src} ${photo.width}w`
-									: undefined}
-								sizes="(max-width: 600px) 90vw, (max-width: 1100px) 44vw, 560px"
-								width={photo.width}
-								height={photo.height}
-								alt={photo.alt}
-								loading="lazy"
-								decoding="async"
-							/>
-						</a>
-						<figcaption>{photo.label}</figcaption>
-					</figure>
-				{/each}
-			</div>
-		</Section>
-	{/if}
+	{#if data.element.id !== 'item-workstation'}{@render gallery()}{/if}
 
 	{#if data.product.video}
 		<Section
@@ -183,9 +188,11 @@
 	>
 		<div class="prose">
 			{#if data.element.id === 'item-workstation'}
-				<p>CAD model, drawings and German assembly guide courtesy of item Industrietechnik.
-					This visualisation adds a beech finish and an optional monitor. The interactive guide groups
-					fasteners with their assemblies. Refer to the original PDF for installation details.</p>
+				<p>
+					CAD model, drawings and German assembly guide courtesy of item Industrietechnik. This
+					visualisation adds a beech finish and an optional monitor. The interactive guide groups
+					fasteners with their assemblies. Refer to the original PDF for installation details.
+				</p>
 			{:else if data.product.manufacturerId === 'atelier'}
 				<p>Nocturne Reserve is a design study created for Spatial Elements. It is not for sale.</p>
 			{:else}

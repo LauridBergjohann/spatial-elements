@@ -177,10 +177,11 @@ the expanded showcase has more products than the previous website.
 The website ships an adaptation of the [item workstation](https://www.item24.com/de-de/ergonomischer-arbeitsplatz-mit-individueller-werkzeug-organisation-a1002006243)
 and the original German instructions, used with permission. The CAD inputs stay
 outside the public tree. Unpack the supplied glTF ZIP into an empty folder.
-Run from the repository root with Poppler's `pdftoppm` on PATH and Chrome installed.
+Run from the repository root with Chrome installed.
 
 ```sh
 node tooling/asset-pipeline/convert-workstation.mjs <gltf-folder> <full_doc_de-DE_C0101-441DCJ147_abcdeixz.pdf>
+node tooling/asset-pipeline/workstation-drawings.mjs
 node tooling/asset-pipeline/bake-hall-shadows.mjs
 node tooling/asset-pipeline/render-showcase.mjs --only=item-workstation
 ```
@@ -194,7 +195,8 @@ pages 3–10 before changing the hashes. Each top-level group must occur once.
 Page 11 supplies the assembled base. Pages 12–20 drive steps 1–35. The
 visualisation groups fasteners with the parts they attach and adds the optional
 display in step 27. The rounded beech top replaces the plain CAD slab. Three
-drawings from pages 8–10 appear in the media rail. The original PDF is linked
+drawings are projected from the high-detail model for the gallery and media rail.
+Dimensions refer to the displayed configuration. The original PDF is linked
 for download and remains the reference for installation.
 
 All meshes use the same centred frame. The grid model batches by finish and

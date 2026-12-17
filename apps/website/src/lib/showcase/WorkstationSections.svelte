@@ -1,11 +1,12 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { SpatialFeatureSection, SpatialAssemblySection } from '@spatial-elements/sveltekit';
 	import AssemblyGuide from './AssemblyGuide.svelte';
 	import ShowcaseInspection from './ShowcaseInspection.svelte';
 	import { workstationFeatures } from './workstation';
 	import type { ShowcaseInspection as Inventory } from './inspectionData';
 
-	let { inventory }: { inventory: Inventory } = $props();
+	let { inventory, drawings }: { inventory: Inventory; drawings: Snippet } = $props();
 
 	// The manufacturer starts with a preassembled workstation on page 11.
 	const instructions = [
@@ -50,6 +51,7 @@
 {#each workstationFeatures as feature, index (feature.id)}
 	<SpatialFeatureSection
 		id={feature.id}
+		headingLevel={3}
 		title={feature.title}
 		view={feature.view}
 		callout={feature.callout}
@@ -57,13 +59,15 @@
 	>
 		<div class="feature">
 			<span>0{index + 1} &nbsp; / &nbsp; {feature.title}</span>
-			<h2>{feature.headline}</h2>
+			<h3>{feature.headline}</h3>
 			<p>{feature.description}</p>
 			<small>{feature.caption}</small>
 		</div>
 	</SpatialFeatureSection>
 {/each}
+{@render drawings()}
 <SpatialAssemblySection
+	contentSide="left"
 	id="assembly-instructions"
 	title="Assembly instructions"
 	parts={inventory.definition}
@@ -93,7 +97,7 @@
 		font-weight: 650;
 		letter-spacing: 0.06em;
 	}
-	h2 {
+	h3 {
 		color: var(--ps-heading);
 		font-size: clamp(1.35rem, 2vw, 2.1rem);
 		line-height: 1.14;
