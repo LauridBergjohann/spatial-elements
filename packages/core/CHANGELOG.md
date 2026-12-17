@@ -4,6 +4,8 @@
 
 ### Patch Changes
 
+- Orbit objects and scenes in cards and heroes with inertial motion and horizontal touch gestures. Preserve the active navigation source and the shared camera through model changes.
+- Add coordinated part highlighting, step inventories and a return to the completed model for assembly guides.
 - 93104f0: Reduce redundant scene and carousel rendering, support WebKit trackpad pinch, and stabilize carousel positioning and live hero flights. Scene cards can supply a dark poster and a separate preview mesh without changing product navigation.
 
 ## 1.0.0-beta.25

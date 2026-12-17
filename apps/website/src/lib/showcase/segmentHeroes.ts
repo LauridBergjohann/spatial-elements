@@ -11,7 +11,8 @@ function product(id: string, fullDetail = false) {
 	// models cost only a few extra kilobytes and keep these details during flight.
 	const geometry = element.geometry;
 	let object = element;
-	if (geometry && fullDetail) object = { ...element, geometry: { ...geometry, low: geometry.high } };
+	if (geometry && fullDetail)
+		object = { ...element, geometry: { ...geometry, low: geometry.high } };
 	// Share the first assembly LOD with the incoming detail page. The overview
 	// still uses the five-draw preview and never preloads the full CAD model.
 	if (geometry && id === 'item-workstation') {

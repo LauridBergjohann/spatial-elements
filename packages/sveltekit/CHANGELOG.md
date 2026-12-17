@@ -4,6 +4,8 @@
 
 ### Patch Changes
 
+- Support interactive scene cards with overlay captions, touch navigation and smooth handoffs to the hero.
+- Add component thumbnails, sortable inspection lists, illustrated assembly steps and fullscreen views for both sections.
 - 93104f0: Reduce redundant scene and carousel rendering, support WebKit trackpad pinch, and stabilize carousel positioning and live hero flights. Scene cards can supply a dark poster and a separate preview mesh without changing product navigation.
 - Updated dependencies [93104f0]
   - @spatial-elements/core@1.0.0-beta.26
