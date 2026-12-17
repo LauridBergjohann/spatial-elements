@@ -24,8 +24,8 @@ const parts = model
 const size = 1600,
 	scale = 2,
 	w = size * scale;
-const ink = '#193952',
-	accent = '#14788f';
+const ink = '#151617',
+	accent = '#202122';
 function view(direction, zoom) {
 	const z = new Vector3(...direction).normalize(),
 		x = Math.abs(z.y) === 1 ? new Vector3(1, 0, 0) : new Vector3(z.z, 0, -z.x).normalize(),
@@ -40,18 +40,17 @@ function view(direction, zoom) {
 		n = new Vector3();
 	const bounds = {},
 		palette = [
-			[240, 246, 249],
-			[222, 238, 244],
-			[190, 215, 226],
-			[246, 218, 170],
-			[126, 190, 202]
+			[224, 224, 222],
+			[196, 196, 194],
+			[143, 143, 141],
+			[217, 180, 129],
+			[85, 86, 87]
 		];
 	for (const primitive of parts) {
 		const pos = primitive.getAttribute('POSITION'),
 			index = primitive.getIndices().getArray(),
 			mat = primitive.getMaterial().getName();
 		const color = ['Anodised aluminium', 'Grooves', 'Polymer', 'Beech', 'Display'].indexOf(mat);
-		const uv = mat === 'Grooves' ? primitive.getAttribute('TEXCOORD_0')?.getArray() : null;
 		const pts = new Float32Array(pos.getCount() * 3);
 		const box = (bounds[mat] ??= { x: Infinity, X: -Infinity, y: Infinity, Y: -Infinity });
 		for (let i = 0; i < pos.getCount(); i++) {
@@ -78,7 +77,7 @@ function view(direction, zoom) {
 			const det = n.z;
 			if (Math.abs(det) < 1e-6) continue;
 			n.normalize().multiplyScalar(Math.sign(det));
-			const light = 174 + Math.round(38 * n.z - 19 * n.y - 15 * n.x);
+			const light = 153 + Math.round(61 * n.z - 27 * n.y - 22 * n.x);
 			for (let j = t; j <= bottom; j++)
 				for (let k = l; k <= r; k++) {
 					const dx = k + 0.5 - a.x,
@@ -92,26 +91,16 @@ function view(direction, zoom) {
 						depth[at] = d;
 						shade[at] = light;
 						fill[at] = Math.max(0, color);
-						if (uv) {
-							const sample = (k) =>
-								uv[2 * index[i] + k] * (1 - u - v) +
-								uv[2 * index[i + 1] + k] * u +
-								uv[2 * index[i + 2] + k] * v;
-							const tx = sample(0),
-								ty = sample(1);
-							if (tx > 0.125 && Math.abs(((ty * 10 + (tx > 0.5 ? 0.5 : 0)) % 1) - 0.5) < 0.065)
-								shade[at] -= 23;
-						}
 					}
 				}
 		}
 	}
 	const image = Buffer.alloc(w * w * 4);
-	const offsets = [-2, 2, -2 * w, 2 * w];
+	const offsets = [-3, 3, -3 * w, 3 * w];
 	for (let i = 0; i < w * w; i++) {
 		if (depth[i] === -Infinity) continue;
-		const edge = offsets.some((j) => depth[i] - depth[i + j] > 15 || shade[i] - shade[i + j] > 32);
-		const rgb = edge ? [24, 56, 78] : palette[fill[i]];
+		const edge = offsets.some((j) => depth[i] - depth[i + j] > 11 || shade[i] - shade[i + j] > 32);
+		const rgb = edge ? [25, 25, 25] : palette[fill[i]];
 		for (let k = 0; k < 3; k++)
 			image[4 * i + k] = Math.min(255, rgb[k] * (edge ? 1 : shade[i] / 220));
 		image[4 * i + 3] = 255;
@@ -119,9 +108,9 @@ function view(direction, zoom) {
 	return { image, bounds };
 }
 function label(x, y, text, font = 31, align = 'middle', color = ink) {
-	return `<text x="${x}" y="${y}" text-anchor="${align}" fill="${color}" font-family="Arial, sans-serif" font-weight="600" font-size="${font}">${text}</text>`;
+	return `<text x="${x}" y="${y}" text-anchor="${align}" fill="${color}" font-family="Arial, sans-serif" font-weight="700" font-size="${font}">${text}</text>`;
 }
-function line(d, color = accent, width = 2) {
+function line(d, color = accent, width = 3.2) {
 	return `<path d="${d}" stroke="${color}" stroke-width="${width}" fill="none"/>`;
 }
 function dim(a, b, base, target, text, vertical = false) {
@@ -130,10 +119,10 @@ function dim(a, b, base, target, text, vertical = false) {
 	return (
 		`<g transform="${vertical ? 'translate(0 1600) rotate(-90)' : ''}">` +
 		line(
-			`M${a} ${target} V${base - 12 * h} M${b} ${target} V${base - 12 * h} M${a} ${base} H${center - 58} M${center + 58} ${base} H${b}`
+			`M${a} ${target} V${base - 12 * h} M${b} ${target} V${base - 12 * h} M${a} ${base} H${center - 65} M${center + 65} ${base} H${b}`
 		) +
 		line(`M${a - 8} ${base + 8}l16 -16 M${b - 8} ${base + 8}l16 -16`, accent, 4) +
-		label(center, base + 11, text, 32, 'middle', accent) +
+		label(center, base + 13, text, 38, 'middle', accent) +
 		'</g>'
 	);
 }

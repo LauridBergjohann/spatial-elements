@@ -746,12 +746,12 @@
         "src": "/assets/showcase/item-workstation/item-workstation-image-01.webp",
         "width": 1600,
         "height": 1600,
-        "bytes": 67404,
+        "bytes": 57846,
         "small": {
           "src": "/assets/showcase/item-workstation/item-workstation-image-01-small.webp",
           "width": 620,
           "height": 620,
-          "bytes": 24704
+          "bytes": 20632
         }
       },
       {
@@ -763,12 +763,12 @@
         "src": "/assets/showcase/item-workstation/item-workstation-image-02.webp",
         "width": 1600,
         "height": 1600,
-        "bytes": 61006,
+        "bytes": 47938,
         "small": {
           "src": "/assets/showcase/item-workstation/item-workstation-image-02-small.webp",
           "width": 620,
           "height": 620,
-          "bytes": 21198
+          "bytes": 17220
         }
       },
       {
@@ -780,12 +780,12 @@
         "src": "/assets/showcase/item-workstation/item-workstation-image-03.webp",
         "width": 1600,
         "height": 1600,
-        "bytes": 146466,
+        "bytes": 151264,
         "small": {
           "src": "/assets/showcase/item-workstation/item-workstation-image-03-small.webp",
           "width": 620,
           "height": 620,
-          "bytes": 46452
+          "bytes": 44046
         }
       }
     ]
