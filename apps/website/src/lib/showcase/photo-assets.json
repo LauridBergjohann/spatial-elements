@@ -746,12 +746,12 @@
         "src": "/assets/showcase/item-workstation/item-workstation-image-01.webp",
         "width": 1600,
         "height": 1600,
-        "bytes": 87762,
+        "bytes": 67404,
         "small": {
           "src": "/assets/showcase/item-workstation/item-workstation-image-01-small.webp",
           "width": 620,
           "height": 620,
-          "bytes": 27298
+          "bytes": 24704
         }
       },
       {
@@ -763,29 +763,29 @@
         "src": "/assets/showcase/item-workstation/item-workstation-image-02.webp",
         "width": 1600,
         "height": 1600,
-        "bytes": 74570,
+        "bytes": 61006,
         "small": {
           "src": "/assets/showcase/item-workstation/item-workstation-image-02-small.webp",
           "width": 620,
           "height": 620,
-          "bytes": 22482
+          "bytes": 21198
         }
       },
       {
         "id": "item-workstation-image-03",
         "label": "Assembly overview",
-        "alt": "Axonometric drawing identifying the display, tool panel, lifting column and beech top",
+        "alt": "Axonometric view of the display, tool panel, lifting column and beech top",
         "role": "gallery",
         "fit": "contain",
         "src": "/assets/showcase/item-workstation/item-workstation-image-03.webp",
         "width": 1600,
         "height": 1600,
-        "bytes": 181974,
+        "bytes": 146466,
         "small": {
           "src": "/assets/showcase/item-workstation/item-workstation-image-03-small.webp",
           "width": 620,
           "height": 620,
-          "bytes": 43998
+          "bytes": 46452
         }
       }
     ]

@@ -71,6 +71,23 @@ for (const width of [1440, 390, 2754]) {
 		await expect(page.locator('[data-spatial-feature-section]')).toHaveCount(3);
 		await expect(page.locator('[data-spatial-feature-section] h3')).toHaveCount(3);
 		await expect(page.locator('#photographs ~ #assembly-instructions')).toHaveCount(1);
+		const drawings = page.locator('#photographs figure img');
+		await expect(drawings).toHaveCount(3);
+		expect(
+			await drawings.evaluateAll((images) =>
+				images.every((image) => {
+					const frame = image.closest('a')!.getBoundingClientRect();
+					const picture = image.getBoundingClientRect();
+					return (
+						getComputedStyle(image).objectFit === 'contain' &&
+						frame.width > 0 &&
+						Math.abs(frame.width - frame.height) < 1 &&
+						picture.width <= frame.width + 1 &&
+						picture.height <= frame.height + 1
+					);
+				})
+			)
+		).toBe(true);
 		if (width === 1440) {
 			for (const feature of ['electric-lift', 'tool-panel', 'monitor-arm']) {
 				await enter(page, feature);

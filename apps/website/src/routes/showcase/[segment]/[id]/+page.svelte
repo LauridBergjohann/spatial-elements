@@ -24,7 +24,7 @@
 				background: { color: 'standard', size: 'standard' }
 			}}
 		>
-			<div class="product-gallery">
+			<div class="product-gallery" class:drawings={data.element.id === 'item-workstation'}>
 				{#each data.product.photos as photo (photo.id)}
 					<figure>
 						<a href={photo.src} aria-label={`Open image: ${photo.label}`}>
@@ -269,7 +269,14 @@
 		background: var(--ps-section-muted);
 		overflow: hidden;
 	}
+	.drawings figure a {
+		background: transparent;
+		aspect-ratio: 1;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	}
 	figure img {
+		min-width: 0;
+		min-height: 0;
 		display: block;
 		width: 100%;
 		height: 100%;

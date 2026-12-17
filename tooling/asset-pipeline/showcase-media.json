@@ -8,7 +8,7 @@
 			"images": [
 				{ "source": "front", "label": "Front elevation", "alt": "Workstation with monitor, overall width and height, and worktop height in the model" },
 				{ "source": "plan", "label": "Plan view", "alt": "Overhead view of the 1,500 by 750 mm worktop and the space taken by the fittings" },
-				{ "source": "axonometric", "label": "Assembly overview", "alt": "Axonometric drawing identifying the display, tool panel, lifting column and beech top" }
+				{ "source": "axonometric", "label": "Assembly overview", "alt": "Axonometric view of the display, tool panel, lifting column and beech top" }
 			]
 		},
 		{
