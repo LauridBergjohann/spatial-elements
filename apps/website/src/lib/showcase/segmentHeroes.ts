@@ -128,6 +128,6 @@ export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
 		fallbackImage: base + segment + '.webp',
-		height: selection
+		height: segment === 'exclusive' ? { viewportFraction: 1 } : selection
 	};
 }

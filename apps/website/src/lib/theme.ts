@@ -124,6 +124,13 @@ function watchesTheme(mode: 'light' | 'dark', namespace: string) {
 	const standard = dark ? '#0a211c' : '#103328';
 	const muted = dark ? '#071a16' : '#0b2a22';
 	const accent = dark ? '#d5b975' : '#caa75c';
+	const glass = {
+		tint: dark ? '#161920' : '#1f1f1f',
+		tintOpacity: dark ? 0.8 : 0.6,
+		backdropBlur: 5,
+		shadowColor: '#01130d',
+		shadowIntensity: dark ? 0.46 : 0.38
+	};
 	return createSpatialTheme({
 		id: namespace,
 		name: 'Spatial Elements',
@@ -141,25 +148,15 @@ function watchesTheme(mode: 'light' | 'dark', namespace: string) {
 		},
 		interactionTheme: { outlineColor: accent, outlineOpacity: 0.96, outlineThickness: 3 },
 		panelTheme: {
+			...glass,
 			surface: 'glass',
-			backdropBlur: 5,
 			refraction: 20,
-			tint: dark ? '#161920' : '#1f1f1f',
-			shadowColor: '#01130d',
-			tintOpacity: dark ? 0.8 : 0.6,
 			bezel: 20,
 			thickness: 0.45,
 			specularOpacity: 0.2,
-			shadowIntensity: dark ? 0.46 : 0.38,
 			opacity: 1
 		},
-		dockedPanelTheme: {
-			backdropBlur: 5,
-			tint: dark ? '#23262d' : '#464646',
-			shadowColor: '#01130d',
-			tintOpacity: 0.9,
-			shadowIntensity: 0.45
-		},
+		dockedPanelTheme: glass,
 		sectionTheme: { tint: standard, tintOpacity: dark ? 0.85 : 0.7, backdropBlur: 10 },
 		sectionBackgrounds: { standard, muted },
 		colors: {

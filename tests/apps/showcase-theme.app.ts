@@ -110,6 +110,13 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 			await expect(watch).toBeInViewport();
 			await watch.click();
 			await expect(page).toHaveURL(/\/showcase\/exclusive\/chronograph\/$/);
+			expect(await page.locator('.brand-stage-shell').evaluate(el => {
+				const s = getComputedStyle(el);
+				return ['tint-rgb', 'tint-opacity', 'backdrop-blur'].every(key => {
+					const panel = s.getPropertyValue('--spatial-element-panel-' + key).trim();
+					return panel && s.getPropertyValue('--spatial-element-docked-panel-' + key).trim() === panel;
+				});
+			})).toBe(true);
 			if (enhanced) {
 				await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '', { timeout: 60000 });
 				await expect(page.locator('[data-catalog-transition]')).toHaveCount(0, { timeout: 30000 });
