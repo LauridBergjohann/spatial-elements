@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { SpatialElementPage, SpatialAssemblySection, Section } from '@spatial-elements/sveltekit';
 	import type { PageData } from './$types';
-	import BrickAssembly from '#lib/showcase/BrickAssembly.svelte';
+	import AssemblyGuide from '#lib/showcase/AssemblyGuide.svelte';
 	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
 	let { data }: { data: PageData } = $props();
 </script>
@@ -30,7 +30,7 @@
 	>
 		{#snippet children(state)}
 			{#if data.inspection}
-				<BrickAssembly {state} inventory={data.inspection} />
+				<AssemblyGuide {state} inventory={data.inspection} />
 			{/if}
 		{/snippet}
 	</SpatialAssemblySection>
