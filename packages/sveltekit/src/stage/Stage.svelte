@@ -176,6 +176,7 @@
 	let readDetailSections: (() => import('@spatial-elements/core/spatial-element/spatialSplitSection').DetailSectionFrame | undefined) | undefined;
 	$effect(() => { experience?.setDetailSectionsReader(() => readDetailSections?.()); });
 	let fullscreen = $state(false);
+	let assemblyFullscreenId = $state<string>();
 	let fullscreenController: StageFullscreenController | undefined;
 	let isFallback = $state(true);
 	let domLayerHidden = $state(false);
@@ -329,6 +330,7 @@
 			experience?.resetView();
 		},
 		isFullscreen: () => fullscreen,
+		assemblyFullscreenId: () => assemblyFullscreenId,
 		getZoomFocus: () => zoomFocusState.focus,
 		getZoomUiFocus: () => zoomFocusState.uiFocus,
 		setFullscreen: (active) => fullscreenController?.setFullscreen(active)
@@ -344,6 +346,8 @@
 		fullscreenController = new StageFullscreenController(stage, (active) => {
 			fullscreen = active;
 			experience?.setFullscreen(active);
+			assemblyFullscreenId = experience?.assemblyFullscreenId;
+			stage.toggleAttribute('data-stage-assembly-fullscreen', Boolean(assemblyFullscreenId));
 		}, () => catalog?.view === 'detail');
 		document.documentElement.classList.add('stage-route');
 		document.body.classList.add('stage-route');

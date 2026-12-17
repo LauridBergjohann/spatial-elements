@@ -1,11 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import {
+	assemblyFullscreenLayout, interactiveSectionFit,
 	contentSpanWidth, resolveCardLayout, resolveContentGrid, resolveContentSpan,
 	resolveCarouselLayout, resolveDetailLayout, resolveDetailSectionLayout, resolveMenuOffset, resolvePanelHeight,
 	resolveResponsiveLayout, resolveViewportLayout, resolveZoomLayout, spatialLayoutTokens
 } from './responsiveLayout.js';
 
 describe('responsive layout contract', () => {
+	it('reclaims the rail up to the pane edge only for the split layout', () => {
+		const overview = resolveDetailLayout({ width: 2754, height: 1000 });
+		const fit = interactiveSectionFit(overview);
+		expect(fit.x).toBe(overview.rail.rect.x);
+		expect(fit.width).toBeGreaterThan(overview.mediaFit.width);
+		expect(fit.x + fit.width).toBe(overview.mediaFit.x + overview.mediaFit.width);
+		const flow = resolveDetailLayout({ width: 1440, height: 1000 });
+		expect(interactiveSectionFit(flow)).toEqual(flow.mediaFit);
+	});
+	it.each([[390, 844], [820, 390], [840, 620], [1440, 900], [2754, 1000]])(
+		'keeps the fullscreen model and controls clear of the instructions at %ix%i', (width, height) => {
+			for (const side of ['left', 'right'] as const) {
+				const { panel, model, controls, stacked } = assemblyFullscreenLayout(width, height, side);
+				expect(stacked).toBe(width < 840);
+				expect(model.y).toBeGreaterThan(controls.y);
+				expect(model.y + model.height).toBeLessThan(controls.y + controls.height);
+				if (stacked) expect(controls.y + controls.height).toBeLessThan(panel.y);
+				else if (side === 'left') expect(panel.x + panel.width).toBeLessThan(controls.x);
+				else expect(controls.x + controls.width).toBeLessThan(panel.x);
+			}
+		}
+	);
 	it.each([[390, 844], [768, 1024], [390, 568]])('fits compact model and panel together in %ix%i', (width, height) => {
 		const layout = resolveDetailLayout({ width, height });
 		const section = resolveDetailSectionLayout(layout, 76, height);

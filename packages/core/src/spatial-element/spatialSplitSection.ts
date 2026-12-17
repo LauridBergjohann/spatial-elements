@@ -15,13 +15,17 @@ export interface SpatialSplitRegistration {
 	modelArea: HTMLElement;
 	callout?: SpatialSectionCallout;
 	/** Selected locally; only the page's bounded active section may apply it. */
-	assembly?: { selectedStep: number };
+	assembly?: { selectedStep: number; parts?: SpatialInspectionSession };
 	inspection?: SpatialInspectionSession;
 }
 /** Values supplied to SpatialAssemblySection's unrestricted content snippet. */
 export interface SpatialAssemblyContentState {
 	selectedStep: number;
 	steps: number;
+	/** True after an explicit step change, including the final step of a guided build. */
+	started: boolean;
+	hoveredItemId?: string;
+	setHoveredItem(id?: string): void;
 	active: boolean;
 	ready: boolean;
 	/** Ignored while inactive or unavailable. Never changes the camera. */

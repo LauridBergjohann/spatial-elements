@@ -103,7 +103,7 @@ import { type CssProjectionQuad } from './minimap/MinimapProjection.js';
 import type { StageMinimapState } from './minimap/MinimapState.js';
 import { disposeMaterialOnly, getMeshBounds, getMeshMaterials, isMesh } from './stageSceneUtils.js';
 import { isOutlineMesh } from './interactionOutline.js';
-import { resolveDetailLayout, resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
+import { assemblyFullscreenLayout, resolveDetailLayout, resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
 import type { LayoutRect } from '../spatial-element/responsiveLayout.js';
 import { detailCameraFit, detailCameraFitDistance } from '../catalog/stagedDetailGeometry.js';
 import type { StagedDockTargetOptions } from '../catalog/stagedDockGeometry.js';
@@ -665,7 +665,7 @@ export class StageExperience {
 	refreshDetailSections() { this.requestRender(); }
 	setDetailSectionsReader(read: () => DetailSectionFrame | undefined) {
 		this.detailStory.reset(); this.readDetailSource = read;
-		this.readDetailSections = () => this.detailStory.value ?? this.readDetailSource?.(); this.requestRender();
+		this.readDetailSections = () => this.fullscreenBuild ?? this.detailStory.value ?? this.readDetailSource?.(); this.requestRender();
 	}
 	private sectionPose(view?: SpatialSectionView): DetailCameraPose {
 		const direction = this.initialCameraPosition.clone().sub(this.initialControlsTarget).normalize();
@@ -725,8 +725,14 @@ export class StageExperience {
 			paneLeft: layout.base.pane.x };
 	}
 	private fullscreen = false;
+	private fullscreenBuild?: DetailSectionFrame;
+	get assemblyFullscreenId() { return this.fullscreenBuild?.assembly?.id; }
 	setFullscreen(fullscreen: boolean) {
 		if (this.fullscreen === fullscreen) return;
+		const frame = this.readDetailSections?.();
+		// Native fullscreen can resize the document and even cross layout breakpoints.
+		// Freeze the reading position, but keep the step and picking surfaces live.
+		this.fullscreenBuild = fullscreen && frame?.assembly ? { ...frame, navigation: undefined } : undefined;
 		this.fullscreen = fullscreen;
 		this.interaction.setFullscreen(fullscreen);
 		this.resizeRenderer();
@@ -802,7 +808,7 @@ export class StageExperience {
 		this.interaction = new SpatialElementInteractionController({
 			onSpaceMouseStateChange: options.onSpaceMouseStateChange,
 			inspection: {
-				active: () => this.inspection.group.visible,
+				active: () => this.inspection.selectable,
 				pick: (x, y) => this.inspection.pick(x, y, this.camera, window.innerWidth, window.innerHeight),
 				hover: hit => this.inspection.hover(hit),
 				select: hit => this.inspection.select(hit)
@@ -879,7 +885,9 @@ export class StageExperience {
 			frame: () => ({
 				presentation: this.catalogPresentation,
 				minimapFocus: this.minimapFocus,
-				uiFocus: this.panelUiFocus,
+				// Fullscreen normally clears all content on zoom. The build has
+				// already isolated its controls and keeps them at their native pose.
+				uiFocus: this.fullscreenBuild ? 0 : this.panelUiFocus,
 				fullscreen: this.fullscreen,
 				pointer: this.pointer
 			}),
@@ -3410,6 +3418,7 @@ export class StageExperience {
 		if (!target) return true;
 		if (!this.detailMediaActive && target.frame.closest('[data-spatial-model-controls]')) return false;
 		if (target.getVisible?.() === false) return false;
+		if (this.fullscreenBuild) return Boolean(target.frame.closest('[data-spatial-assembly-controls]'));
 		if (this.fullscreen) return Boolean(target.minimap || target.focusReactive === 'top-right' ||
 			target.content.hasAttribute('data-stage-fullscreen-visible'));
 		const cachedRect = this.pageBinding.getPanelRect(target.frame);
@@ -3465,6 +3474,15 @@ export class StageExperience {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
 		const sectionFrame = this.readDetailSections?.()?.modelFrame;
+		if (this.fullscreenBuild) {
+			const side = this.readDetailSource?.()?.fixedStage ? 'right' :
+				this.fullscreenBuild.callouts?.find(s => s.id === this.assemblyFullscreenId)?.element.dataset.contentSide;
+			const fit = assemblyFullscreenLayout(width, height, side === 'left' ? 'left' : 'right').model;
+			this.stageViewportVisible = true;
+			this.viewportFrame.set(fit.x, fit.y, fit.width, fit.height);
+			this.viewportLayoutSize.set(fit.width, fit.height);
+			return;
+		}
 		if (sectionFrame && !this.fullscreen) {
 			this.stageViewportVisible = true;
 			this.viewportFrame.set(sectionFrame.left, sectionFrame.top, sectionFrame.width, sectionFrame.height);
@@ -3600,7 +3618,7 @@ export class StageExperience {
 		const viewportCenterY = this.viewportFrame.y + this.viewportFrame.w * 0.5;
 		// Click enlargement clears the surrounding UI and eases the authored stage
 		// projection into the whole viewport without panning the model's orbit target.
-		const stageAlignment = 1 - this.interaction.viewportCentering;
+		const stageAlignment = this.fullscreenBuild ? 1 : 1 - this.interaction.viewportCentering;
 		const offsetX = (width * 0.5 - viewportCenterX) * stageAlignment;
 		const projectionHeight = this.detailProjectionHeight();
 		const offsetY = (projectionHeight - height) * 0.5 +
@@ -3818,7 +3836,17 @@ export class StageExperience {
 		// Restore the actual section pose before measuring the destination, even
 		// while the foreground capture exclusively owns the moving model.
 		const binding = Boolean(source && this.catalogHandoff && !this.catalogDockTarget && !this.detailStory.value);
-		if (source && this.detailMediaActive && (binding || (!this.catalogHandoff && !this.spatialCapture))) {
+		if (source && this.fullscreenBuild) {
+			const id = this.assemblyFullscreenId!;
+			const section = source.callouts?.find(s => s.id === id);
+			if (section?.assembly && (source.callouts !== this.fullscreenBuild.callouts ||
+				this.fullscreenBuild.assemblyPresentation?.progress !== 1)) {
+				const selectedStep = section.assembly.selectedStep;
+				this.fullscreenBuild.callouts = source.callouts;
+				this.fullscreenBuild.assembly = { id, selectedStep };
+				this.fullscreenBuild.assemblyPresentation = { id, selectedStep, progress: 1 };
+			}
+		} else if (source && this.detailMediaActive && (binding || (!this.catalogHandoff && !this.spatialCapture))) {
 			const presented = this.detailStory.advance(source, now, delta,
 				this.detailReducedMotion?.matches === true, this.storyContacts.size > 0);
 			source.onPresentation?.(presented);
@@ -3866,10 +3894,15 @@ export class StageExperience {
 
 		this.renderPanelContents();
 		this.inspectionRotation.makeRotationFromEuler(new THREE.Euler(this.modelSettings.rotation?.x ?? 0, this.modelSettings.rotation?.y ?? 0, this.modelSettings.rotation?.z ?? 0));
-		const inspectionOwner = this.readDetailSections?.()?.callouts?.find(section => section.inspection === this.readDetailSections?.()?.inspection);
+		const detail = this.readDetailSections?.();
+		const build = detail?.assembly;
+		const inspectionOwner = detail?.callouts?.find(section => build ? section.id === build.id :
+			Boolean(detail.inspection) && section.inspection === detail.inspection);
+		const parts = inspectionOwner?.assembly?.parts;
+		const additions = build && parts?.definition.assemblySteps?.[build.selectedStep - 1];
 		if (inspectionOwner) this.inspection.setAccent(getComputedStyle(inspectionOwner.element).getPropertyValue('--spatial-element-accent').trim() || '#007d67');
-		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? this.readDetailSections?.()?.inspection : undefined,
-			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation);
+		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? additions ? parts : detail?.inspection : undefined,
+			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation, additions);
 		this.interaction.updateInspectionHover();
 		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,
 			this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture && !this.fullscreen ? getPanelFocusOpacity(this.panelUiFocus) : 0);
@@ -3877,7 +3910,7 @@ export class StageExperience {
 		this.scheduleStagedPreparation();
 
 		this.animationActive =
-			this.detailStory.animating ||
+			(!this.fullscreenBuild && this.detailStory.animating) ||
 			deviceAnimating ||
 			(this.detailMediaActive && this.presentation.readiness.animating) ||
 			this.catalogLayerAnimating ||

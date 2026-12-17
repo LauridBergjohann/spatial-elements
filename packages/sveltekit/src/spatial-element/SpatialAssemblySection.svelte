@@ -6,31 +6,55 @@
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
 	import { getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
+	import SpatialElementViewToggle from './SpatialElementViewToggle.svelte';
+	import { SpatialInspectionSession } from '@spatial-elements/core/spatial-element/spatialInspection';
 	import AssemblyControlPanel from './AssemblyControlPanel.svelte';
 	import { useSpatialTheme } from './brandContext.js';
 	import SpatialSectionFrame from './SpatialSectionFrame.svelte';
 	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import type { SpatialAssemblySectionProps } from './sectionProps.js';
-	let { children, ...frame }: SpatialAssemblySectionProps = $props();
+	let { children, parts, ...frame }: SpatialAssemblySectionProps = $props();
 	const context = getContext<SpatialSplitContext | undefined>(SPATIAL_SPLIT_CONTEXT);
 	if (!context) throw new Error('SpatialAssemblySection requires a SpatialElementPage parent.');
 	const sequence = $derived(context.sequence());
 	let selection = $state<{ key: string; step: number }>();
-	const selectedStep = $derived(selection?.key === `${sequence?.key}:${frame.id}` ? selection.step : Math.max(1, sequence?.steps ?? 1));
+	const started = $derived(selection?.key === `${sequence?.key}:${frame.id}`);
+	const selectedStep = $derived(started ? selection!.step : Math.max(1, sequence?.steps ?? 1));
+	const stepCount = $derived(sequence?.steps);
+	let revision = $state(0);
+	const session = $derived.by(() => {
+		context.elementKey();
+		if (!parts?.assemblySteps) return;
+		if (parts.assemblySteps.length !== stepCount) throw new Error('Assembly part groups must match the model sequence.');
+		return new SpatialInspectionSession(parts, () => {
+			revision++;
+			stage.refreshDetailSections?.();
+		});
+	});
+	$effect(() => {
+		const current = session;
+		return () => current?.dispose();
+	});
 	const active = $derived(context.assemblyActiveId() === frame.id);
 	const ready = $derived(Boolean(sequence?.ready));
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
-	const presentationOpacity = $derived(stage.isEnhanced?.() ? context.assemblyOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
+	const standalone = $derived(stage.assemblyFullscreenId?.() === frame.id);
+	const presentationOpacity = $derived(standalone ? 1 : stage.isEnhanced?.() ? context.assemblyOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
 	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
-	const zoomOpacity = $derived(getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
+	const zoomOpacity = $derived(standalone ? 1 : getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
 	const progress = $derived((selectedStep - 1) / Math.max(1, (sequence?.steps ?? 1) - 1));
 	function setStep(step: number) {
 		if (!active || !sequence?.ready || !Number.isFinite(step)) return;
 		selection = { key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.min(sequence.steps, Math.round(step))) };
 	}
-	const contentState = $derived({ selectedStep, steps: sequence?.steps ?? 0, active, ready, setStep });
+	const contentState = $derived.by(() => {
+		revision;
+		return { selectedStep, steps: sequence?.steps ?? 0, started, active, ready, setStep,
+			hoveredItemId: session?.state.hoveredItemId,
+			setHoveredItem: (id?: string) => session?.setHoveredItem(id) };
+	});
 	$effect(() => {
 		selectedStep;
 		// Measure the thumb after its native range position changes, before focus
@@ -41,15 +65,15 @@
 	});
 </script>
 
-<SpatialSectionFrame {...frame} assembly={{ selectedStep }}>
+<SpatialSectionFrame {...frame} assembly={{ selectedStep, parts: started ? session : undefined }}>
 	{#snippet controls()}
 		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={`${frame.title}: building steps`} inert={zoomOpacity * presentationOpacity < 0.12}
 			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
-			<div class="assembly-step">
-				<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
-					<output for={`${frame.id}-step`} aria-live="polite" aria-label={`Step ${selectedStep} of ${contentState.steps}`}>Step {selectedStep}/{contentState.steps}</output>
-				</AssemblyControlPanel>
+			<div class="assembly-view" class:interactive={context.composition() !== 'split' || standalone}>
+				{#if stage.isEnhanced?.() && (context.composition() !== 'split' || standalone)}
+					<SpatialElementViewToggle assembly enabled={visible && active} />
+				{/if}
 			</div>
 			<div class="assembly-navigation">
 				<div class="assembly-button">
@@ -86,8 +110,8 @@
 
 <style>
 	.assembly-controls { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; container: assembly-controls / inline-size; color: var(--spatial-element-ink, var(--ps-body, #222)); font: 14px/1.5 var(--ps-font-family, system-ui, sans-serif); pointer-events: none; }
-	.assembly-step { width: 100px; height: 40px; flex: none; }
-	output { display: grid; place-items: center; height: 40px; font-variant-numeric: tabular-nums; white-space: nowrap; border-radius: var(--assembly-control-radius); outline: 1px solid var(--ps-border); outline-offset: -1px; }
+	.assembly-view { width: 80px; height: 40px; flex: none; align-self: flex-end; }
+	.assembly-view.interactive { pointer-events: auto; }
 	.assembly-navigation { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
 	.assembly-button { height: 44px; }
 	button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px; outline: 1px solid var(--ps-border); outline-offset: -1px; border: 0; border-radius: var(--assembly-control-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }

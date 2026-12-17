@@ -18,7 +18,10 @@ export class StageFullscreenController {
 			return;
 		}
 		this.returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
-		if (!this.scrollDocument()) {
+		this.active = true;
+		this.element.setAttribute('data-stage-fullscreen', '');
+		this.changed(true);
+		if (!this.scrollDocument() || this.element.hasAttribute?.('data-stage-assembly-fullscreen')) {
 			const scroll = { left: window.scrollX, top: window.scrollY, behavior: 'instant' as const };
 			const roots = [document.documentElement, document.body];
 			const styles = roots.map(root => [root.style.getPropertyValue('overflow'), root.style.getPropertyPriority('overflow')]);
@@ -31,9 +34,6 @@ export class StageFullscreenController {
 				window.scrollTo(scroll);
 			};
 		}
-		this.active = true;
-		this.element.setAttribute('data-stage-fullscreen', '');
-		this.changed(true);
 		// Fullscreen the document on detail pages so its native scroll extent remains intact.
 		this.fullscreenTarget = this.scrollDocument() && typeof document.documentElement.requestFullscreen === 'function' ? document.documentElement : this.element;
 		// Call within the click's user activation. Missing/denied APIs retain the

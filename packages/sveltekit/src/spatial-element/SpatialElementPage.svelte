@@ -10,7 +10,7 @@
 	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation, detailNavigationParentId, type DetailNavigationFrame } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
 	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
-	import { resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
+	import { interactiveSectionFit, resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
 		type CatalogEndpointRegistry
@@ -303,8 +303,17 @@
 		if (layout && spatialBounds.length) {
 			const { x: left, y: top, width, height } = layout.mediaFit;
 			for (const anchor of detailFrame.anchors) {
+				const section = views.get(anchor.id);
+				if (pane && (section?.assembly || section?.inspection)) {
+					const fit = interactiveSectionFit(layout);
+					anchor.modelFrame = { left: fit.x, top: fit.y, width: fit.width, height: fit.height };
+					continue;
+				}
 				const r = pane ? undefined : modelGeometry.get(anchor.id);
-				const h = r ? Math.min(r.height, height) : height;
+				// Compact controls occupy the last row of the in-flow model slot.
+				// Keep wheels and other low parts clear of the slider at rest.
+				const controlsInset = section?.assembly && sectionLayout?.compact && r ? Math.min(46, r.height * 0.18) : 0;
+				const h = r ? Math.min(r.height - controlsInset, height) : height;
 				const w = r ? Math.min(r.width, width) : width;
 				anchor.modelFrame = r ? { left: r.left + (r.width - w) / 2,
 					top: sectionLayout?.compact ? r.top - y : offset + (readingHeight - h) / 2, width: w, height: h }

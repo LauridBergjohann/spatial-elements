@@ -3352,7 +3352,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\ttargets: readonly SpatialInspectionTarget[];\n\t/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */\n\tgeometry?: { url: string; sha256: string };\n}',
+			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\t/** Per-step additions, indexed from step 1 at offset 0. IDs refer to individual targets. */\n\tassemblySteps?: readonly (readonly string[])[];\n\ttargets: readonly SpatialInspectionTarget[];\n\t/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */\n\tgeometry?: { url: string; sha256: string };\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3371,6 +3371,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly SpatialInspectionItem[]',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'assemblySteps',
+						id: 'spatial-inspection-definition-assembly-steps',
+						type: 'readonly (readonly string[])[]',
+						optional: true,
+						description:
+							'Per-step additions, indexed from step 1 at offset 0. IDs refer to individual targets.'
 					},
 					{
 						name: 'targets',
@@ -3607,7 +3615,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		declaration:
-			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\tactive: boolean;\n\tready: boolean;\n\t/** Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3624,6 +3632,21 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-assembly-content-state-steps',
 						type: 'number',
 						optional: false,
+						description: ''
+					},
+					{
+						name: 'started',
+						id: 'spatial-assembly-content-state-started',
+						type: 'boolean',
+						optional: false,
+						description:
+							'True after an explicit step change, including the final step of a guided build.'
+					},
+					{
+						name: 'hoveredItemId',
+						id: 'spatial-assembly-content-state-hovered-item-id',
+						type: 'string',
+						optional: true,
 						description: ''
 					},
 					{
@@ -6988,6 +7011,14 @@ export const reference: ReferenceEntry[] = [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'parts',
+						id: 'spatial-assembly-section-parts',
+						type: 'SpatialInspectionDefinition',
+						optional: true,
+						description:
+							"Optional per-instance assembly steps and inspection surfaces in the model's canonical frame."
+					},
 					{
 						name: 'children',
 						id: 'spatial-assembly-section-children',
