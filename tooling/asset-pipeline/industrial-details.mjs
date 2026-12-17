@@ -5,7 +5,7 @@ import * as T from 'three';
 import sharp from 'sharp';
 import { bakeOcclusion } from './workstation-occlusion.mjs';
 import { compactPrimitive } from '@gltf-transform/functions';
-import { aluminium, anodise } from './industrial-finishes.mjs';
+import { aluminium, anodise, channelOcclusion } from './industrial-finishes.mjs';
 
 function attribute(doc, type, data) {
 	return doc
@@ -101,7 +101,7 @@ async function finishExtrusion(doc) {
 				// Bake the reduced skylight inside the extrusion, also used by
 				// the rack and table. Keep the outer radii fully reflective.
 				const open = T.MathUtils.smoothstep(Math.max(Math.abs(x), Math.abs(y)), 7, 19.5);
-				const k = 0.24 + 0.76 * open;
+				const k = 1 - channelOcclusion * 0.76 * (1 - open);
 				color.push(k, k, k);
 				uv.push(0.5 + (x + y) / 82, 0.5 + v.z / 101);
 			}

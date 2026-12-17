@@ -13,7 +13,7 @@ import { writeSurfaces } from './inspection/write-surfaces.mjs';
 import { render, size } from './inspection/rasterize.mjs';
 import { parts } from './workstation-parts.mjs';
 import { bakeOcclusion } from './workstation-occlusion.mjs';
-import { aluminium } from './industrial-finishes.mjs';
+import { aluminium, channelOcclusion } from './industrial-finishes.mjs';
 import {
 	finishPanel,
 	previewPanel,
@@ -229,7 +229,12 @@ async function exportModel(lod) {
 			const rgb = colorspace.toArray().map((c) => Math.round(c * 255));
 			// Limit baked cavity shading on reflective extrusions. The surrounding
 			// panels would otherwise absorb even the reflected studio light.
-			const occlusionStrength = finish(g.material) === 'Anodised aluminium' || cabinet ? 0.5 : 1;
+			const occlusionStrength =
+				name === 'Grooves'
+					? channelOcclusion
+					: finish(g.material) === 'Anodised aluminium' || cabinet
+						? 0.5
+						: 1;
 			const batch = batches[card ? 0 : step - 1];
 			if (!batch.has(name)) batch.set(name, { pos: [], norm: [], color: [], tex: [] });
 			const { pos, norm, color, tex } = batch.get(name);

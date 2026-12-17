@@ -130,6 +130,33 @@ it('keeps industrial finishes and the single display and badge faces across LODs
 	}
 });
 
+it('keeps reflected light in the recesses of the profile and tool panels at every resolution', async () => {
+	const io = await createIO();
+	for (const [id, material] of [['item-profile', 'Profil.002'], ['item-workstation', 'Grooves']]) {
+		const { pair } = runtime.find(entry => entry.spatialElementId === id)!;
+		for (const model of [pair.low, pair.sequenceLow, pair.high]) {
+			if (!model) continue;
+			const doc: import('@gltf-transform/core').Document = await io.readBinary(
+				readFileSync(new URL('../../apps/website/static' + model.url, import.meta.url))
+			);
+			// Compare linear reflectance within one finish. The profile stores a
+			// multiplier, while the tool panels include the silver base colour.
+			let darkest = Infinity, brightest = 0;
+			for (const mesh of doc.getRoot().listMeshes()) for (const primitive of mesh.listPrimitives()) {
+				if (primitive.getMaterial()?.getName() !== material) continue;
+				const colors = primitive.getAttribute('COLOR_0')!;
+				for (let i = 0; i < colors.getCount(); i++) {
+					const red = colors.getElement(i, [])[0];
+					darkest = Math.min(darkest, red);
+					brightest = Math.max(brightest, red);
+				}
+			}
+			expect(darkest / brightest, model.url).toBeGreaterThan(0.5);
+			expect(darkest / brightest, model.url).toBeLessThan(0.75);
+		}
+	}
+});
+
 it('retains the open 40 mm tool channels in all three workstation models', async () => {
 	const io = await createIO();
 	const station = runtime.find((entry) => entry.spatialElementId === 'item-workstation')!;
