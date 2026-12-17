@@ -213,6 +213,8 @@ for (const viewport of [
 		expect(await panel.evaluate((n) => n.scrollWidth <= document.documentElement.clientWidth)).toBe(
 			true
 		);
+		if (viewport.width < 840)
+			await panel.getByRole('button', { name: 'Search entries' }).click();
 		await page.getByRole('searchbox').fill('socket');
 		const first = page.locator('[data-inspection-item] button').first();
 		if (viewport.width < 840)

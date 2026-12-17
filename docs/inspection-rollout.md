@@ -13,8 +13,21 @@ The detail routes load their own checked JSON inventory from `apps/website/stati
 node tooling/asset-pipeline/inspection/generate-wurm.mjs
 npm run assets:bricks
 node tooling/asset-pipeline/inspection/generate-wera.mjs --source ../assets/products
+node tooling/asset-pipeline/inspection/render-thumbnails.mjs ../assets/products
 npm test -- tooling/asset-pipeline/inspection.spec.ts
 ```
+
+The last generator renders transparent 112 × 112 WebP thumbnails offline. Brick inventories share
+`assets/inspection/thumbnails/bricks/` by LDraw part number and colour. Wera rows use their reviewed
+source components. The documented strips and pouch have illustrations and remain unavailable for
+3D selection. Wurm rows highlight their measured connector regions on the module housing.
+The browser loads the row images lazily and keeps the separate picking geometry on demand.
+
+The showcase table retains the inventory order until a column is sorted. A third click restores
+that order. The collapsed list leaves touch scrolling to the page. Only the expanded list owns
+an internal scroll area. In XS and S the search control shares the heading row, and XS omits the
+function column. In the 3XL split pane, Assembly and Inspection hide the media rail, with the
+minimap fading back in on zoom.
 
 Only Wera regeneration needs the external source directory. Builds and runtime use checked artifacts. The initial inventory is retained as historical evidence; current variant, coverage, hashes and costs are in each generated JSON's `provenance`, stripped from the route's returned browser data.
 

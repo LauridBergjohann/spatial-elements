@@ -70,8 +70,11 @@ export class InspectionListLayout {
 		const layout = resolveDetailLayout(metrics);
 		const style = getComputedStyle(this.panel);
 		const supplied = parseFloat(style.getPropertyValue('--spatial-split-panel-max-height'));
+		// The panel starts after the section padding and model slot. Reserve
+		// the overlapping half of the docked submenu at the bottom of 3XL.
 		const viewportBudget = layout.pane
-			? layout.pane.body.height - 24
+			? (layout.submenu?.y ?? layout.pane.body.y + layout.pane.body.height) -
+				layout.pane.body.y - this.panel.offsetTop - 4
 			: innerHeight -
 				(parseFloat(style.getPropertyValue('--spatial-element-section-scroll-offset')) || 100) -
 				24;

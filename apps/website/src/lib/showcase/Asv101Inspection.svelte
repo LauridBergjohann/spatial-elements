@@ -20,13 +20,13 @@
 	inspection={asv101Inspection}
 >
 	{#snippet children(state)}
-		<h2>Connections</h2>
-		<InspectionTable {rows} {state} descriptions />
+		<InspectionTable
+			{rows}
+			{state}
+			product="wurm-asv101"
+			sectionId="connections"
+			title="Connections"
+			descriptions
+		/>
 	{/snippet}
 </SpatialInspectionSection>
-
-<style>
-	h2 {
-		margin: 0 0 0.75rem;
-	}
-</style>

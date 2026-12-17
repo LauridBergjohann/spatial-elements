@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { inspectionListSize } from '../apps/website/src/lib/showcase/inspectionListLayout';
+import { sortInspectionRows, nextInspectionSort } from '../apps/website/src/lib/showcase/inspectionData';
+
+it('sorts numerically, keeps ties stable, switches columns and restores authored order', () => {
+	const rows = [12, 1, 2, 1].map((quantity, i) => ({
+		id: String(i), label: 'Part ' + (12 - i), targetIds: [], quantity
+	}));
+	let sort = nextInspectionSort(undefined, 'quantity');
+	const ids = () => sortInspectionRows(rows, sort).map(r => r.id);
+	expect(ids()).toEqual(['1', '3', '2', '0']);
+	sort = nextInspectionSort(sort, 'quantity');
+	expect(ids()).toEqual(['0', '2', '1', '3']);
+	sort = nextInspectionSort(sort, 'quantity');
+	expect(ids()).toEqual(['0', '1', '2', '3']);
+	sort = nextInspectionSort(nextInspectionSort(sort, 'quantity'), 'label');
+	expect(ids()).toEqual(['3', '2', '1', '0']);
+});
 
 describe('inspection preview fitting', () => {
 	it('uses a compact phone preview and a larger wide-screen preview', () => {
