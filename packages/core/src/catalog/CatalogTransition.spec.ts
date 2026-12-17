@@ -70,6 +70,20 @@ describe('catalog transition eligibility and identity', () => {
 		return captureGeometry;
 	}
 
+	it('keeps hero ownership across a cold endpoint miss, commit retry and history return', () => {
+		const list = url('/demo/categories/mixed'), detail = url('/demo/elements/column');
+		const getContentSlot = vi.fn(() => 'catalog.card');
+		const transition = new CatalogTransition({} as HTMLElement,
+			{ navigation, getContentSlot } as unknown as ConstructorParameters<typeof CatalogTransition>[1],
+			{ startHeroApproach: () => false, getHeroEndpoint: () => undefined } as unknown as ConstructorParameters<typeof CatalogTransition>[2]);
+		transition.startHero(list, detail, 'link', true);
+		transition.capture(list, detail, 'link', true);
+		expect(getContentSlot).not.toHaveBeenCalled();
+		expect(transition.isHeroJourney(detail, list, 'popstate')).toBe(true);
+		expect(transition.isHeroJourney(list, detail, 'popstate')).toBe(true);
+		expect(transition.isHeroJourney(list, detail, 'link')).toBe(false);
+	});
+
 	it('allows S cards without an authored eyebrow to reach the prepared geometry capture', () => {
 		expect(captureEligibility({ omitEyebrow: true })).toHaveBeenCalledWith({ brandId: 'demo', spatialElementId: 'column', slot: 'catalog.card', role: 'geometry' });
 	});

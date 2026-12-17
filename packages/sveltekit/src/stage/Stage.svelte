@@ -641,7 +641,7 @@
 		earlyTransition = candidate;
 		return candidate?.handle;
 	}
-	function captureNavigation(navigation: OnNavigate): Promise<void> | undefined {
+	function captureNavigation(navigation: OnNavigate, anchor?: HTMLAnchorElement): Promise<void> | undefined {
 		try {
 			if (navigation.from && !destroyed) recordNavigationPage(navigation.from.url);
 			navigationTimings = { dataReady: performance.now(), captured: 0, restoring: 0, bound: 0 };
@@ -686,13 +686,15 @@
 				navigationTimings.captured = performance.now();
 				return;
 			}
-			summaryTransfer = navigation.from && navigation.to && presentationHost
+			const hero = Boolean(navigation.from && navigation.to &&
+				transition?.isHeroJourney(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link')));
+			summaryTransfer = !hero && navigation.from && navigation.to && presentationHost
 				? prepareCatalogSummaryTransfer({ from: navigation.from.url, to: navigation.to.url,
 					type: navigation.type, endpoints: catalogEndpoints, host: presentationHost }) : undefined;
 			reuseCatalogPage = Boolean(
 				navigation.from &&
 				navigation.to &&
-				transition?.capture(navigation.from.url, navigation.to.url, navigation.type)
+				transition?.capture(navigation.from.url, navigation.to.url, navigation.type, hero)
 			);
 			navigationTimings.captured = performance.now();
 			if (reuseCatalogPage) {

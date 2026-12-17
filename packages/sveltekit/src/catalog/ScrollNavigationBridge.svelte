@@ -43,7 +43,7 @@
 		/** Starts only a source-only transition whose destination is already known. */
 		onEarlyStart?: (navigation: BeforeNavigate) => EarlyNavigationHandle | undefined;
 		/** Secure ownership synchronously. An already moving model may need one paint opportunity. */
-		onCapture?: (navigation: OnNavigate) => Promise<void> | undefined;
+		onCapture?: (navigation: OnNavigate, anchor?: HTMLAnchorElement) => Promise<void> | undefined;
 		onInterrupt?: () => void;
 		/** Cancel only a still-owned visual handoff after route commit; retain destination binding. */
 		onInterruptCommitted?: (reason: EarlyNavigationCancelReason) => boolean;
@@ -412,8 +412,10 @@
 			? handlesNavigation(navigation)
 			: navigation.from?.url.origin === destination.url.origin;
 		if (!owner?.active || !handled) return;
-		const viewContext =
-			navigation.type === 'popstate' ? {} : readCatalogViewContext(destination.url);
+		const anchor = navigation.type === 'link' ? earlyAnchors.get(navigation.event) : undefined;
+		const viewContext = anchor
+			? readCatalogLinkContext(anchor, destination.url)
+			: navigation.type === 'popstate' ? {} : readCatalogViewContext(destination.url);
 		const target: ScrollRestoreTarget =
 			navigation.type === 'popstate' && destination.scroll
 				? { ...destination.scroll }
@@ -428,7 +430,7 @@
 		active = binding;
 		let firstPaint: Promise<void> | undefined;
 		try {
-			firstPaint = onCapture?.(navigation);
+			firstPaint = onCapture?.(navigation, anchor);
 		} catch {
 			if (epoch !== generation) return;
 			interruptVisuals();
