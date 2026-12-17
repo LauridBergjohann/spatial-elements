@@ -1,5 +1,6 @@
 import { detailEnvironment, showcaseHdr } from './environments';
 import { zyklopSplitSections } from './zyklopSplitSections';
+import { workstationFeatures } from './workstation';
 import assets from './geometry-assets.json';
 import presentations from './presentation.json';
 import { geometryFromLodPair, type SpatialElementLodPair } from '@spatial-elements/core';
@@ -16,6 +17,19 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 		SpatialElementData,
 		'model' | 'camera' | 'minimap' | 'gridView' | 'carouselView'
 	>;
+	const featureSections =
+		product.id === 'zyklop-speed'
+			? zyklopSplitSections
+			: product.id === 'item-workstation'
+				? workstationFeatures
+				: undefined;
+	const geometry = geometryFromLodPair(asset.pair as unknown as SpatialElementLodPair);
+	// The catalog uses the batched model. On detail pages even the first
+	// representation needs the independently visible assembly steps.
+	if (asset.pair.sequenceLow) {
+		geometry.preview = geometry.low;
+		geometry.low = asset.pair.sequenceLow as typeof geometry.low;
+	}
 	return {
 		...presentation,
 		id: product.id,
@@ -23,17 +37,17 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 		title: product.title,
 		pageTitle: product.title + ' | Spatial Elements',
 		eyebrow: product.productNumber ?? product.manufacturer.name + ' \u00b7 Demonstration',
-		features:
-			product.id === 'zyklop-speed'
-				? zyklopSplitSections.map(({ title, id }) => ({
-						label: title,
-						href: '#' + id,
-						marker: '•'
-					}))
-				: product.features.map((label) => ({ label, marker: '•' })),
+		features: featureSections
+			? featureSections.map(({ title, id }) => ({
+					label: title,
+					href: '#' + id,
+					marker: '•'
+				}))
+			: product.features.map((label) => ({ label, marker: '•' })),
 		hdr: showcaseHdr,
 		...detailEnvironment(product.id, product.segment.id),
-		geometry: geometryFromLodPair(asset.pair as unknown as SpatialElementLodPair),
+		geometry,
+		...(product.id === 'item-workstation' ? { modelSequence: { steps: 35 } } : {}),
 		fallbackImage: `/assets/showcase/${product.id}/${product.id}-poster.webp`,
 		fallbackImageSize: [1024, 1024],
 		action: {

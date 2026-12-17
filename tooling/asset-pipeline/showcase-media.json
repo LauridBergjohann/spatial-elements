@@ -2,6 +2,16 @@
 	"schemaVersion": 1,
 	"products": [
 		{
+			"id": "item-workstation",
+			"directory": "C0101-441DCJ147",
+			"generator": "convert-workstation.mjs",
+			"images": [
+				{ "source": "page-08", "label": "Overall dimensions", "alt": "Dimensioned isometric drawing of the workstation" },
+				{ "source": "page-09", "label": "Orthographic views", "alt": "Front, side and plan views of the workbench" },
+				{ "source": "page-10", "label": "Assembly drawing", "alt": "Exploded drawing with item part references" }
+			]
+		},
+		{
 			"id": "joker",
 			"directory": "wera Joker",
 			"images": [

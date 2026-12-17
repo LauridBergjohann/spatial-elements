@@ -90,7 +90,7 @@ for (const entry of report) {
 const generated = new Set(products.products.filter(product => product.generated).map(product => product.id));
 
 it('keeps the existing catalog within its reviewed geometry and draw-call budgets', () => {
-	const original = report.filter(entry => entry.brandId !== 'wurm' && !generated.has(entry.spatialElementId));
+	const original = report.filter(entry => entry.brandId !== 'wurm' && !generated.has(entry.spatialElementId) && !entry.pair.sequenceLow);
 	expect(
 		original.reduce((sum, entry) => sum + entry.representations.low.costs.triangleCount, 0)
 	).toBeLessThan(500000);
@@ -101,10 +101,17 @@ it('keeps the existing catalog within its reviewed geometry and draw-call budget
 
 it('keeps the complete item and Wurm collection within the industrial category budget', () => {
 	const industrial = report.filter(entry => productSegment(entry.brandId).id === 'industrial');
-	expect(industrial).toHaveLength(15);
+	expect(industrial).toHaveLength(16);
 	const examples = industrial.filter(entry => generated.has(entry.spatialElementId));
 	expect(examples).toHaveLength(2);
 	for (const example of examples) expect(example.representations.low.costs.drawCalls).toBe(2);
-	expect(industrial.reduce((sum, entry) => sum + entry.representations.low.costs.triangleCount, 0)).toBeLessThan(150000);
-	expect(industrial.reduce((sum, entry) => sum + entry.representations.low.costs.drawCalls, 0)).toBeLessThanOrEqual(24);
+	// Retain the previous budget and account separately for the new CAD scene.
+	const original = industrial.filter(entry => !entry.pair.sequenceLow);
+	expect(original).toHaveLength(15);
+	expect(original.reduce((sum, entry) => sum + entry.representations.low.costs.triangleCount, 0)).toBeLessThan(150000);
+	expect(original.reduce((sum, entry) => sum + entry.representations.low.costs.drawCalls, 0)).toBeLessThanOrEqual(24);
+	const card = industrial.find(entry => entry.spatialElementId === 'item-workstation')!.representations.low.costs;
+	expect(card.triangleCount).toBeLessThanOrEqual(30000);
+	expect(card.drawCalls).toBeLessThanOrEqual(5);
+	expect(card.transferBytes).toBeLessThan(240000);
 });

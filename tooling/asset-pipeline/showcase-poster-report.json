@@ -610,6 +610,67 @@
     "comparisons": []
   },
   {
+    "id": "item-workstation",
+    "browser": "159.0.8154.59",
+    "source": "79d692831ff3cdb61f2722412e1be9f99f53fe53061ae1c10ecc20783ba4af51",
+    "low": "b0f1e73fb31a6be3cdc121a7b40a9ec79333eb7221dd6a28e5ed61cf52ed8ffc",
+    "high": "d2fb2572f0946cb893c2da618f771195313356569d0038245a0b93fe82153b81",
+    "frame": {
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.5,
+          -0.49608130459285216,
+          -0.2214054945913564
+        ],
+        "max": [
+          0.5,
+          0.49608130459285216,
+          0.2214054945913564
+        ]
+      }
+    },
+    "pose": {
+      "camera": {
+        "azimuth": 23,
+        "elevation": 13,
+        "fitScale": 1.08
+      },
+      "gridView": {
+        "azimuth": 25,
+        "elevation": 14,
+        "scale": 1.08
+      },
+      "carouselView": {
+        "azimuth": 24,
+        "elevation": 13,
+        "scale": 1
+      }
+    },
+    "width": 1024,
+    "height": 1024,
+    "posterBytes": 55448,
+    "sha256": "002aac7db86ef69cb04bb19a80e12ce60b38f82f36fd4c3154627b683b5db457",
+    "comparisons": []
+  },
+  {
     "id": "joker",
     "browser": "157.0.8103.78",
     "source": "56e582400ff51c61ffa39858b6b9a93135b45f079f2426aca8549f3197b2334d",

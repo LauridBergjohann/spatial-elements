@@ -6,6 +6,7 @@
 	import ShowcaseOrder from '#lib/showcase/ShowcaseOrder.svelte';
 	import { useShowcaseOrders } from '#lib/showcase/showcaseOrders.svelte.ts';
 	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
+	import WorkstationSections from '#lib/showcase/WorkstationSections.svelte';
 	import { zyklopSplitSections } from '#lib/showcase/zyklopSplitSections.ts';
 	const orders = useShowcaseOrders();
 	import type { PageData } from './$types';
@@ -29,6 +30,9 @@
 	>
 		<div class="prose">
 			<p>{data.product.description}</p>
+			{#if data.element.id === 'item-workstation'}
+				<p><a href="#assembly-instructions">Open the assembly guide</a></p>
+			{/if}
 			{#if data.inspection}
 				<p>
 					<a href={'#' + data.inspection.anchor}>
@@ -78,6 +82,8 @@
 				</div>
 			</SpatialFeatureSection>
 		{/each}
+	{:else if data.element.id === 'item-workstation' && data.inspection}
+		<WorkstationSections inventory={data.inspection} />
 	{:else if data.inspection}
 		<ShowcaseInspection data={data.inspection} />
 	{:else}
@@ -109,8 +115,8 @@
 		<Section
 			section={{
 				id: 'photographs',
-				title: 'Product photographs',
-				headline: 'From every angle',
+				title: data.element.id === 'item-workstation' ? 'Drawings' : 'Product photographs',
+				headline: data.element.id === 'item-workstation' ? 'Technical drawings' : 'From every angle',
 				background: { color: 'standard', size: 'standard' }
 			}}
 		>
@@ -176,7 +182,11 @@
 		}}
 	>
 		<div class="prose">
-			{#if data.product.manufacturerId === 'atelier'}
+			{#if data.element.id === 'item-workstation'}
+				<p>CAD model, drawings and German assembly guide courtesy of item Industrietechnik.
+					This visualisation adds a beech finish and an optional monitor. The interactive guide groups
+					fasteners with their assemblies. Refer to the original PDF for installation details.</p>
+			{:else if data.product.manufacturerId === 'atelier'}
 				<p>Nocturne Reserve is a design study created for Spatial Elements. It is not for sale.</p>
 			{:else}
 				<p>

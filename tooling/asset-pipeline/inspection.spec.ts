@@ -52,6 +52,33 @@ test('assembly guides cover every physical brick exactly once and match the PDF 
 	}
 });
 
+test('workstation frame, both assembly models and all inspection instances agree', async () => {
+	const catalog = await read('apps/website/src/lib/showcase/geometry-assets.json');
+	const { pair } = catalog.find((a: any) => a.spatialElementId === 'item-workstation');
+	const base = 'apps/website/static';
+	const { definition, rows } = await read(base + '/assets/inspection/item-workstation.json');
+	const index = indexInspection(definition);
+	expect(definition.frameRevision).toBe(pair.revision);
+	expect(index.targets.size).toBe(72);
+	expect(rows).toHaveLength(44);
+	expect(rows.flatMap((row: any) => row.targetIds).sort()).toEqual([...index.targets.keys()].sort());
+	expect(definition.assemblySteps).toHaveLength(35);
+	expect(definition.assemblySteps.every((s: string[]) => s.length)).toBe(true);
+	expect(definition.assemblySteps[26]).toEqual(['vesa-1', 'monitor-1']);
+	const bytes = await fs.readFile(new URL(base + definition.geometry.url, root));
+	expect(sha(bytes)).toBe(definition.geometry.sha256);
+	const surfaces = decodeInspectionSurfaces(await unpackInspectionSurfaces(gunzipSync(bytes)), pair.revision);
+	expect([...surfaces.keys()].sort()).toEqual([...index.targets.keys()].sort());
+	for (const surface of surfaces.values()) surface.dispose();
+	for (const model of [pair.sequenceLow, pair.high]) {
+		const glb = await fs.readFile(new URL(base + model.url, root));
+		expect(sha(glb)).toBe(model.revision);
+		const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+		expect(json.nodes.map((node: any) => node.extras.spatialSequenceStep))
+			.toEqual(Array.from({ length: 35 }, (_, i) => i + 1));
+	}
+});
+
 test('every inspection entry has a thumbnail and matching brick colours share one file', async () => {
 	const paths = new Set<string>();
 	const bricks = new Map<string, string>();

@@ -18,8 +18,8 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 		await expect(page.locator('#example-products [data-carousel-spatial-element]')).toHaveCount(4);
 		await expect(page.locator('#example-products a[href="/showcase/industrial/wurm-fkl003/"]').first()).toBeAttached();
 		await expect(page.locator('#example-products a[href="/showcase/industrial/item-impact-protector/"]').first()).toBeAttached();
-		await expect(page.locator('#item-products [data-catalog-card]')).toHaveCount(7);
-		for (const example of ['item-shelving', 'item-assembly-table']) {
+		await expect(page.locator('#item-products [data-catalog-card]')).toHaveCount(8);
+		for (const example of ['item-shelving', 'item-assembly-table', 'item-workstation']) {
 			await expect(page.locator(`#item-products a[href="/showcase/industrial/${example}/"]`).first()).toBeAttached();
 		}
 		await expect(page.locator('#wurm-products [data-catalog-card]')).toHaveCount(8);

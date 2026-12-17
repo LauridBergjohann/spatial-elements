@@ -265,6 +265,12 @@ export const placements: Record<string, SpatialPlacement> = {
 		position: [-2.1, 0, -4.65],
 		portrait: { position: [-1.04, 0, -5.32] }
 	},
+	'item-workstation': {
+		scale: 2.26223,
+		...cast('item-workstation'),
+		restOnSurface: true,
+		position: [0, 0, -4.4]
+	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
@@ -364,7 +370,7 @@ export function detailEnvironment(id: string, segment: string): SpatialDetailEnv
 			surfaceVisibility: segment === 'exclusive' ? 'hidden' : 'auto',
 			softBackgroundBelow: segment !== 'exclusive',
 			splitSections:
-				segment === 'playground'
+				segment === 'playground' || id === 'item-workstation'
 					? 'keep'
 					: segment === 'consumer' || segment === 'exclusive'
 						? 'background'

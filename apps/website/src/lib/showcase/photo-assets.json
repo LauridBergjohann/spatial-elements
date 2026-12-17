@@ -733,5 +733,61 @@
         }
       }
     ]
+  },
+  {
+    "productId": "item-workstation",
+    "images": [
+      {
+        "id": "item-workstation-image-01",
+        "label": "Overall dimensions",
+        "alt": "Dimensioned isometric drawing of the workstation",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-workstation/item-workstation-image-01.webp",
+        "width": 1132,
+        "height": 1600,
+        "bytes": 146432,
+        "small": {
+          "src": "/assets/showcase/item-workstation/item-workstation-image-01-small.webp",
+          "width": 396,
+          "height": 560,
+          "bytes": 30000
+        }
+      },
+      {
+        "id": "item-workstation-image-02",
+        "label": "Orthographic views",
+        "alt": "Front, side and plan views of the workbench",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-workstation/item-workstation-image-02.webp",
+        "width": 1132,
+        "height": 1600,
+        "bytes": 137826,
+        "small": {
+          "src": "/assets/showcase/item-workstation/item-workstation-image-02-small.webp",
+          "width": 396,
+          "height": 560,
+          "bytes": 26924
+        }
+      },
+      {
+        "id": "item-workstation-image-03",
+        "label": "Assembly drawing",
+        "alt": "Exploded drawing with item part references",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-workstation/item-workstation-image-03.webp",
+        "width": 1132,
+        "height": 1600,
+        "bytes": 212306,
+        "small": {
+          "src": "/assets/showcase/item-workstation/item-workstation-image-03-small.webp",
+          "width": 396,
+          "height": 560,
+          "bytes": 40440
+        }
+      }
+    ]
   }
 ]

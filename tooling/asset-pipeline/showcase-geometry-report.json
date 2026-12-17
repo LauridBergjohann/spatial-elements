@@ -9892,5 +9892,322 @@
       }
     },
     "decisions": []
+  },
+  {
+    "schemaVersion": 1,
+    "brandId": "item",
+    "spatialElementId": "item-workstation",
+    "pair": {
+      "status": "provisional-shared-frame",
+      "revision": "f100755c9c2abcedd4ec1d85c6805998d75d9cb84df9049e279ff549a2a2016e",
+      "sourceUrl": "/assets/showcase/item-workstation/item-workstation-high.glb",
+      "low": {
+        "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
+        "format": "glb",
+        "revision": "b0f1e73fb31a6be3cdc121a7b40a9ec79333eb7221dd6a28e5ed61cf52ed8ffc",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
+        "format": "glb",
+        "revision": "d2fb2572f0946cb893c2da618f771195313356569d0038245a0b93fe82153b81",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "sequenceLow": {
+        "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
+        "format": "glb",
+        "revision": "ad583916e497f4e812e3576f6f89c50c8ca6a37f99f13e8fa4e9b7aa61f6aaff",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.5,
+          -0.49608130459285216,
+          -0.2214054945913564
+        ],
+        "max": [
+          0.5,
+          0.49608130459285216,
+          0.2214054945913564
+        ]
+      }
+    },
+    "poster": {
+      "src": "/assets/showcase/item-workstation/item-workstation-poster.webp",
+      "alt": "Height-adjustable workstation with a tool panel and monitor",
+      "width": 1024,
+      "height": 1024
+    },
+    "source": {
+      "origin": "item",
+      "file": "85074e58-e4f2-4d5d-a7f6-3b33c5ac5444.gltf",
+      "sha256": "79d692831ff3cdb61f2722412e1be9f99f53fe53061ae1c10ecc20783ba4af51",
+      "costs": {
+        "sha256": "ef498f9064edc12a3c1c0acfd6773a6011d36903c64f9c784bc682591870998e",
+        "transferBytes": 21347011,
+        "triangleCount": 481074,
+        "vertexCount": 916594,
+        "drawCalls": 239,
+        "materialCount": 18,
+        "decodedGeometryBytes": 21155416,
+        "estimatedTextureBytes": 0,
+        "textures": [],
+        "bounds": {
+          "min": [
+            -26,
+            29.5,
+            -79.02130126953125
+          ],
+          "max": [
+            2047.22998046875,
+            2274,
+            922.718994140625
+          ]
+        },
+        "extensions": [],
+        "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+      },
+      "excludedNodes": []
+    },
+    "tools": {
+      "recipe": "convert-workstation.mjs"
+    },
+    "representations": {
+      "low": {
+        "resource": {
+          "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
+          "format": "glb",
+          "revision": "b0f1e73fb31a6be3cdc121a7b40a9ec79333eb7221dd6a28e5ed61cf52ed8ffc",
+          "requirements": {
+            "decoders": [
+              "draco"
+            ],
+            "extensions": [
+              "KHR_draco_mesh_compression"
+            ]
+          }
+        },
+        "costs": {
+          "sha256": "b0f1e73fb31a6be3cdc121a7b40a9ec79333eb7221dd6a28e5ed61cf52ed8ffc",
+          "transferBytes": 231436,
+          "triangleCount": 29913,
+          "vertexCount": 34132,
+          "drawCalls": 5,
+          "materialCount": 5,
+          "decodedGeometryBytes": 1102542,
+          "estimatedTextureBytes": 1006251,
+          "textures": [
+            {
+              "width": 512,
+              "height": 256,
+              "bytes": 25212,
+              "mimeType": "image/jpeg",
+              "slots": [
+                "baseColorTexture"
+              ],
+              "estimatedGpuBytes": 699051
+            },
+            {
+              "width": 320,
+              "height": 180,
+              "bytes": 15268,
+              "mimeType": "image/jpeg",
+              "slots": [
+                "baseColorTexture",
+                "emissiveTexture"
+              ],
+              "estimatedGpuBytes": 307200
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.5,
+              -0.49608099460601807,
+              -0.22046799957752228
+            ],
+            "max": [
+              0.5,
+              0.4960758686065674,
+              0.22140274941921234
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "sequenceLow": {
+        "resource": {
+          "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
+          "format": "glb",
+          "revision": "ad583916e497f4e812e3576f6f89c50c8ca6a37f99f13e8fa4e9b7aa61f6aaff",
+          "requirements": {
+            "decoders": [
+              "draco"
+            ],
+            "extensions": [
+              "KHR_draco_mesh_compression"
+            ]
+          }
+        },
+        "costs": {
+          "sha256": "ad583916e497f4e812e3576f6f89c50c8ca6a37f99f13e8fa4e9b7aa61f6aaff",
+          "transferBytes": 602860,
+          "triangleCount": 100625,
+          "vertexCount": 106123,
+          "drawCalls": 64,
+          "materialCount": 5,
+          "decodedGeometryBytes": 3470571,
+          "estimatedTextureBytes": 1006251,
+          "textures": [
+            {
+              "width": 512,
+              "height": 256,
+              "bytes": 25212,
+              "mimeType": "image/jpeg",
+              "slots": [
+                "baseColorTexture"
+              ],
+              "estimatedGpuBytes": 699051
+            },
+            {
+              "width": 320,
+              "height": 180,
+              "bytes": 15268,
+              "mimeType": "image/jpeg",
+              "slots": [
+                "baseColorTexture",
+                "emissiveTexture"
+              ],
+              "estimatedGpuBytes": 307200
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.5,
+              -0.49608099460601807,
+              -0.2214049994945526
+            ],
+            "max": [
+              0.5,
+              0.4960758686065674,
+              0.2214118242263794
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "resource": {
+          "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
+          "format": "glb",
+          "revision": "d2fb2572f0946cb893c2da618f771195313356569d0038245a0b93fe82153b81",
+          "requirements": {
+            "decoders": [
+              "draco"
+            ],
+            "extensions": [
+              "KHR_draco_mesh_compression"
+            ]
+          }
+        },
+        "costs": {
+          "sha256": "d2fb2572f0946cb893c2da618f771195313356569d0038245a0b93fe82153b81",
+          "transferBytes": 1692040,
+          "triangleCount": 293214,
+          "vertexCount": 272696,
+          "drawCalls": 64,
+          "materialCount": 5,
+          "decodedGeometryBytes": 9123576,
+          "estimatedTextureBytes": 13949611,
+          "textures": [
+            {
+              "width": 2048,
+              "height": 1024,
+              "bytes": 328757,
+              "mimeType": "image/jpeg",
+              "slots": [
+                "baseColorTexture"
+              ],
+              "estimatedGpuBytes": 11184811
+            },
+            {
+              "width": 960,
+              "height": 540,
+              "bytes": 75844,
+              "mimeType": "image/jpeg",
+              "slots": [
+                "baseColorTexture",
+                "emissiveTexture"
+              ],
+              "estimatedGpuBytes": 2764800
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.5,
+              -0.49608099460601807,
+              -0.2214049994945526
+            ],
+            "max": [
+              0.5,
+              0.4960758686065674,
+              0.2214118242263794
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      }
+    },
+    "decisions": [
+      "Batch the card by finish. Keep 35 independently visible steps in both detail representations.",
+      "Added a display at the VESA plate and a radiused beech top."
+    ]
   }
 ]

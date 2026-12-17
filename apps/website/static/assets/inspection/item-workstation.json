@@ -1,0 +1,1162 @@
+{
+  "id": "item-workstation",
+  "title": "Components",
+  "anchor": "components",
+  "view": {
+    "azimuth": 23,
+    "elevation": 13,
+    "zoom": 1.04
+  },
+  "rows": [
+    {
+      "id": "lift",
+      "label": "Electric frame",
+      "detail": "Twin lifting columns and feet",
+      "quantity": 1,
+      "targetIds": [
+        "lift-1"
+      ]
+    },
+    {
+      "id": "braces",
+      "label": "Frame braces",
+      "detail": "Cross profiles beneath the top",
+      "quantity": 1,
+      "targetIds": [
+        "braces-1"
+      ]
+    },
+    {
+      "id": "cables",
+      "label": "Cable tray",
+      "detail": "Rear cable management",
+      "quantity": 1,
+      "targetIds": [
+        "cables-1"
+      ]
+    },
+    {
+      "id": "top",
+      "label": "Beech worktop",
+      "detail": "1,500 × 750 × 40 mm",
+      "quantity": 1,
+      "targetIds": [
+        "top-1"
+      ]
+    },
+    {
+      "id": "posts",
+      "label": "Rear uprights",
+      "detail": "Vertical profiles",
+      "quantity": 2,
+      "targetIds": [
+        "posts-1",
+        "posts-2"
+      ]
+    },
+    {
+      "id": "header",
+      "label": "Top beam",
+      "detail": "Upright connection",
+      "quantity": 1,
+      "targetIds": [
+        "header-1"
+      ]
+    },
+    {
+      "id": "rails",
+      "label": "Overhead rails",
+      "detail": "Guide for the sliding carriage",
+      "quantity": 1,
+      "targetIds": [
+        "rails-1"
+      ]
+    },
+    {
+      "id": "carriage",
+      "label": "Sliding carriage",
+      "detail": "Overhead tool support",
+      "quantity": 1,
+      "targetIds": [
+        "carriage-1"
+      ]
+    },
+    {
+      "id": "fixing",
+      "label": "Panel mounting kit",
+      "detail": "Grooved profile connection",
+      "quantity": 6,
+      "targetIds": [
+        "fixing-1",
+        "fixing-2",
+        "fixing-3",
+        "fixing-4",
+        "fixing-5",
+        "fixing-6"
+      ]
+    },
+    {
+      "id": "panel",
+      "label": "Grooved panel",
+      "detail": "854 × 400 mm",
+      "quantity": 2,
+      "targetIds": [
+        "panel-1",
+        "panel-2"
+      ]
+    },
+    {
+      "id": "divider",
+      "label": "Centre upright",
+      "detail": "40 × 40 mm",
+      "quantity": 1,
+      "targetIds": [
+        "divider-1"
+      ]
+    },
+    {
+      "id": "tilt",
+      "label": "Angle lock",
+      "detail": "Tray inclination",
+      "quantity": 2,
+      "targetIds": [
+        "tilt-1",
+        "tilt-2"
+      ]
+    },
+    {
+      "id": "tray",
+      "label": "Inclined tray",
+      "detail": "Rimmed storage surface",
+      "quantity": 1,
+      "targetIds": [
+        "tray-1"
+      ]
+    },
+    {
+      "id": "storage",
+      "label": "Storage system",
+      "detail": "600 mm",
+      "quantity": 1,
+      "targetIds": [
+        "storage-1"
+      ]
+    },
+    {
+      "id": "bin-rail",
+      "label": "Bin rail",
+      "detail": "1,370 mm carrier profile",
+      "quantity": 1,
+      "targetIds": [
+        "bin-rail-1"
+      ]
+    },
+    {
+      "id": "yellow",
+      "label": "Yellow parts bin",
+      "detail": "105 × 130 mm",
+      "quantity": 2,
+      "targetIds": [
+        "yellow-1",
+        "yellow-2"
+      ]
+    },
+    {
+      "id": "green",
+      "label": "Green parts bin",
+      "detail": "105 × 130 mm",
+      "quantity": 1,
+      "targetIds": [
+        "green-1"
+      ]
+    },
+    {
+      "id": "red",
+      "label": "Red parts bin",
+      "detail": "105 × 130 mm",
+      "quantity": 1,
+      "targetIds": [
+        "red-1"
+      ]
+    },
+    {
+      "id": "grey",
+      "label": "Grey parts bin",
+      "detail": "105 × 130 mm",
+      "quantity": 2,
+      "targetIds": [
+        "grey-1",
+        "grey-2"
+      ]
+    },
+    {
+      "id": "blue",
+      "label": "Blue parts bin",
+      "detail": "105 × 130 mm",
+      "quantity": 1,
+      "targetIds": [
+        "blue-1"
+      ]
+    },
+    {
+      "id": "connectors",
+      "label": "Automatic fastener",
+      "detail": "Profile joint",
+      "quantity": 6,
+      "targetIds": [
+        "connectors-1",
+        "connectors-2",
+        "connectors-3",
+        "connectors-4",
+        "connectors-5",
+        "connectors-6"
+      ]
+    },
+    {
+      "id": "board",
+      "label": "Information board",
+      "detail": "Panel and retaining strips",
+      "quantity": 1,
+      "targetIds": [
+        "board-1"
+      ]
+    },
+    {
+      "id": "round",
+      "label": "Curved hook",
+      "detail": "R30",
+      "quantity": 2,
+      "targetIds": [
+        "round-1",
+        "round-2"
+      ]
+    },
+    {
+      "id": "hook",
+      "label": "Single hook",
+      "detail": "40 × 20 mm",
+      "quantity": 2,
+      "targetIds": [
+        "hook-1",
+        "hook-2"
+      ]
+    },
+    {
+      "id": "rack",
+      "label": "Tool rack",
+      "detail": "Ten slots",
+      "quantity": 1,
+      "targetIds": [
+        "rack-1"
+      ]
+    },
+    {
+      "id": "pliers-grey",
+      "label": "Grey pliers holder",
+      "detail": "60 × 30 mm",
+      "quantity": 1,
+      "targetIds": [
+        "pliers-grey-1"
+      ]
+    },
+    {
+      "id": "pliers",
+      "label": "Black pliers holder",
+      "detail": "Hand tool storage",
+      "quantity": 2,
+      "targetIds": [
+        "pliers-1",
+        "pliers-2"
+      ]
+    },
+    {
+      "id": "pen",
+      "label": "Pen holder",
+      "detail": "Writing tools",
+      "quantity": 1,
+      "targetIds": [
+        "pen-1"
+      ]
+    },
+    {
+      "id": "double",
+      "label": "Double hook",
+      "detail": "80 × 20 mm",
+      "quantity": 1,
+      "targetIds": [
+        "double-1"
+      ]
+    },
+    {
+      "id": "bits",
+      "label": "Bit holder",
+      "detail": "Driver bits",
+      "quantity": 2,
+      "targetIds": [
+        "bits-1",
+        "bits-2"
+      ]
+    },
+    {
+      "id": "magnet-grey",
+      "label": "Grey magnetic holder",
+      "detail": "Magnetic retention",
+      "quantity": 1,
+      "targetIds": [
+        "magnet-grey-1"
+      ]
+    },
+    {
+      "id": "magnet",
+      "label": "Black magnetic holder",
+      "detail": "Magnetic retention",
+      "quantity": 2,
+      "targetIds": [
+        "magnet-1",
+        "magnet-2"
+      ]
+    },
+    {
+      "id": "driver",
+      "label": "Screwdriver holder",
+      "detail": "Vertical storage",
+      "quantity": 3,
+      "targetIds": [
+        "driver-1",
+        "driver-2",
+        "driver-3"
+      ]
+    },
+    {
+      "id": "swing",
+      "label": "Pivoting tool panel",
+      "detail": "Articulated arm and panel",
+      "quantity": 1,
+      "targetIds": [
+        "swing-1"
+      ]
+    },
+    {
+      "id": "drawer",
+      "label": "Drawer unit",
+      "detail": "Under the worktop",
+      "quantity": 1,
+      "targetIds": [
+        "drawer-1"
+      ]
+    },
+    {
+      "id": "vesa",
+      "label": "Monitor arm",
+      "detail": "Height-adjustable VESA mount",
+      "quantity": 1,
+      "targetIds": [
+        "vesa-1"
+      ]
+    },
+    {
+      "id": "monitor",
+      "label": "Monitor",
+      "detail": "Optional display added to this example",
+      "quantity": 1,
+      "targetIds": [
+        "monitor-1"
+      ]
+    },
+    {
+      "id": "spanner",
+      "label": "Spanner holder",
+      "detail": "Individual tool slot",
+      "quantity": 6,
+      "targetIds": [
+        "spanner-1",
+        "spanner-2",
+        "spanner-3",
+        "spanner-4",
+        "spanner-5",
+        "spanner-6"
+      ]
+    },
+    {
+      "id": "cup",
+      "label": "Cup holder",
+      "detail": "On the pivoting panel",
+      "quantity": 1,
+      "targetIds": [
+        "cup-1"
+      ]
+    },
+    {
+      "id": "ring",
+      "label": "Beaker holder",
+      "detail": "Ø 80 mm",
+      "quantity": 1,
+      "targetIds": [
+        "ring-1"
+      ]
+    },
+    {
+      "id": "balancer",
+      "label": "Spring balancer",
+      "detail": "Suspended tool support",
+      "quantity": 1,
+      "targetIds": [
+        "balancer-1"
+      ]
+    },
+    {
+      "id": "beaker",
+      "label": "Tool beaker",
+      "detail": "Ø 80 mm",
+      "quantity": 1,
+      "targetIds": [
+        "beaker-1"
+      ]
+    },
+    {
+      "id": "handles",
+      "label": "Pull handle",
+      "detail": "160 mm",
+      "quantity": 2,
+      "targetIds": [
+        "handles-1",
+        "handles-2"
+      ]
+    },
+    {
+      "id": "cap",
+      "label": "End cap",
+      "detail": "40 × 40 mm",
+      "quantity": 1,
+      "targetIds": [
+        "cap-1"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "f100755c9c2abcedd4ec1d85c6805998d75d9cb84df9049e279ff549a2a2016e",
+    "geometry": {
+      "url": "/assets/inspection/item-workstation.bin",
+      "sha256": "e5dd66d1c0c8f5d38ceb27cb6ab344472c9aec6c137362a1bc3f3452a944c770"
+    },
+    "targets": [
+      {
+        "id": "lift-1",
+        "surface": true
+      },
+      {
+        "id": "braces-1",
+        "surface": true
+      },
+      {
+        "id": "cables-1",
+        "surface": true
+      },
+      {
+        "id": "top-1",
+        "surface": true
+      },
+      {
+        "id": "posts-1",
+        "surface": true
+      },
+      {
+        "id": "posts-2",
+        "surface": true
+      },
+      {
+        "id": "header-1",
+        "surface": true
+      },
+      {
+        "id": "rails-1",
+        "surface": true
+      },
+      {
+        "id": "carriage-1",
+        "surface": true
+      },
+      {
+        "id": "fixing-1",
+        "surface": true
+      },
+      {
+        "id": "panel-1",
+        "surface": true
+      },
+      {
+        "id": "divider-1",
+        "surface": true
+      },
+      {
+        "id": "fixing-2",
+        "surface": true
+      },
+      {
+        "id": "fixing-3",
+        "surface": true
+      },
+      {
+        "id": "panel-2",
+        "surface": true
+      },
+      {
+        "id": "tilt-1",
+        "surface": true
+      },
+      {
+        "id": "tilt-2",
+        "surface": true
+      },
+      {
+        "id": "tray-1",
+        "surface": true
+      },
+      {
+        "id": "storage-1",
+        "surface": true
+      },
+      {
+        "id": "bin-rail-1",
+        "surface": true
+      },
+      {
+        "id": "yellow-1",
+        "surface": true
+      },
+      {
+        "id": "yellow-2",
+        "surface": true
+      },
+      {
+        "id": "green-1",
+        "surface": true
+      },
+      {
+        "id": "red-1",
+        "surface": true
+      },
+      {
+        "id": "grey-1",
+        "surface": true
+      },
+      {
+        "id": "grey-2",
+        "surface": true
+      },
+      {
+        "id": "blue-1",
+        "surface": true
+      },
+      {
+        "id": "fixing-4",
+        "surface": true
+      },
+      {
+        "id": "fixing-5",
+        "surface": true
+      },
+      {
+        "id": "fixing-6",
+        "surface": true
+      },
+      {
+        "id": "connectors-1",
+        "surface": true
+      },
+      {
+        "id": "connectors-2",
+        "surface": true
+      },
+      {
+        "id": "connectors-3",
+        "surface": true
+      },
+      {
+        "id": "connectors-4",
+        "surface": true
+      },
+      {
+        "id": "connectors-5",
+        "surface": true
+      },
+      {
+        "id": "connectors-6",
+        "surface": true
+      },
+      {
+        "id": "board-1",
+        "surface": true
+      },
+      {
+        "id": "round-1",
+        "surface": true
+      },
+      {
+        "id": "hook-1",
+        "surface": true
+      },
+      {
+        "id": "hook-2",
+        "surface": true
+      },
+      {
+        "id": "rack-1",
+        "surface": true
+      },
+      {
+        "id": "pliers-grey-1",
+        "surface": true
+      },
+      {
+        "id": "pliers-1",
+        "surface": true
+      },
+      {
+        "id": "pliers-2",
+        "surface": true
+      },
+      {
+        "id": "pen-1",
+        "surface": true
+      },
+      {
+        "id": "double-1",
+        "surface": true
+      },
+      {
+        "id": "bits-1",
+        "surface": true
+      },
+      {
+        "id": "bits-2",
+        "surface": true
+      },
+      {
+        "id": "magnet-grey-1",
+        "surface": true
+      },
+      {
+        "id": "magnet-1",
+        "surface": true
+      },
+      {
+        "id": "magnet-2",
+        "surface": true
+      },
+      {
+        "id": "driver-1",
+        "surface": true
+      },
+      {
+        "id": "driver-2",
+        "surface": true
+      },
+      {
+        "id": "driver-3",
+        "surface": true
+      },
+      {
+        "id": "swing-1",
+        "surface": true
+      },
+      {
+        "id": "drawer-1",
+        "surface": true
+      },
+      {
+        "id": "vesa-1",
+        "surface": true
+      },
+      {
+        "id": "monitor-1",
+        "surface": true
+      },
+      {
+        "id": "spanner-1",
+        "surface": true
+      },
+      {
+        "id": "spanner-2",
+        "surface": true
+      },
+      {
+        "id": "spanner-3",
+        "surface": true
+      },
+      {
+        "id": "spanner-4",
+        "surface": true
+      },
+      {
+        "id": "spanner-5",
+        "surface": true
+      },
+      {
+        "id": "spanner-6",
+        "surface": true
+      },
+      {
+        "id": "round-2",
+        "surface": true
+      },
+      {
+        "id": "cup-1",
+        "surface": true
+      },
+      {
+        "id": "ring-1",
+        "surface": true
+      },
+      {
+        "id": "balancer-1",
+        "surface": true
+      },
+      {
+        "id": "beaker-1",
+        "surface": true
+      },
+      {
+        "id": "handles-1",
+        "surface": true
+      },
+      {
+        "id": "handles-2",
+        "surface": true
+      },
+      {
+        "id": "cap-1",
+        "surface": true
+      }
+    ],
+    "items": [
+      {
+        "id": "lift",
+        "targetIds": [
+          "lift-1"
+        ]
+      },
+      {
+        "id": "braces",
+        "targetIds": [
+          "braces-1"
+        ]
+      },
+      {
+        "id": "cables",
+        "targetIds": [
+          "cables-1"
+        ]
+      },
+      {
+        "id": "top",
+        "targetIds": [
+          "top-1"
+        ]
+      },
+      {
+        "id": "posts",
+        "targetIds": [
+          "posts-1",
+          "posts-2"
+        ]
+      },
+      {
+        "id": "header",
+        "targetIds": [
+          "header-1"
+        ]
+      },
+      {
+        "id": "rails",
+        "targetIds": [
+          "rails-1"
+        ]
+      },
+      {
+        "id": "carriage",
+        "targetIds": [
+          "carriage-1"
+        ]
+      },
+      {
+        "id": "fixing",
+        "targetIds": [
+          "fixing-1",
+          "fixing-2",
+          "fixing-3",
+          "fixing-4",
+          "fixing-5",
+          "fixing-6"
+        ]
+      },
+      {
+        "id": "panel",
+        "targetIds": [
+          "panel-1",
+          "panel-2"
+        ]
+      },
+      {
+        "id": "divider",
+        "targetIds": [
+          "divider-1"
+        ]
+      },
+      {
+        "id": "tilt",
+        "targetIds": [
+          "tilt-1",
+          "tilt-2"
+        ]
+      },
+      {
+        "id": "tray",
+        "targetIds": [
+          "tray-1"
+        ]
+      },
+      {
+        "id": "storage",
+        "targetIds": [
+          "storage-1"
+        ]
+      },
+      {
+        "id": "bin-rail",
+        "targetIds": [
+          "bin-rail-1"
+        ]
+      },
+      {
+        "id": "yellow",
+        "targetIds": [
+          "yellow-1",
+          "yellow-2"
+        ]
+      },
+      {
+        "id": "green",
+        "targetIds": [
+          "green-1"
+        ]
+      },
+      {
+        "id": "red",
+        "targetIds": [
+          "red-1"
+        ]
+      },
+      {
+        "id": "grey",
+        "targetIds": [
+          "grey-1",
+          "grey-2"
+        ]
+      },
+      {
+        "id": "blue",
+        "targetIds": [
+          "blue-1"
+        ]
+      },
+      {
+        "id": "connectors",
+        "targetIds": [
+          "connectors-1",
+          "connectors-2",
+          "connectors-3",
+          "connectors-4",
+          "connectors-5",
+          "connectors-6"
+        ]
+      },
+      {
+        "id": "board",
+        "targetIds": [
+          "board-1"
+        ]
+      },
+      {
+        "id": "round",
+        "targetIds": [
+          "round-1",
+          "round-2"
+        ]
+      },
+      {
+        "id": "hook",
+        "targetIds": [
+          "hook-1",
+          "hook-2"
+        ]
+      },
+      {
+        "id": "rack",
+        "targetIds": [
+          "rack-1"
+        ]
+      },
+      {
+        "id": "pliers-grey",
+        "targetIds": [
+          "pliers-grey-1"
+        ]
+      },
+      {
+        "id": "pliers",
+        "targetIds": [
+          "pliers-1",
+          "pliers-2"
+        ]
+      },
+      {
+        "id": "pen",
+        "targetIds": [
+          "pen-1"
+        ]
+      },
+      {
+        "id": "double",
+        "targetIds": [
+          "double-1"
+        ]
+      },
+      {
+        "id": "bits",
+        "targetIds": [
+          "bits-1",
+          "bits-2"
+        ]
+      },
+      {
+        "id": "magnet-grey",
+        "targetIds": [
+          "magnet-grey-1"
+        ]
+      },
+      {
+        "id": "magnet",
+        "targetIds": [
+          "magnet-1",
+          "magnet-2"
+        ]
+      },
+      {
+        "id": "driver",
+        "targetIds": [
+          "driver-1",
+          "driver-2",
+          "driver-3"
+        ]
+      },
+      {
+        "id": "swing",
+        "targetIds": [
+          "swing-1"
+        ]
+      },
+      {
+        "id": "drawer",
+        "targetIds": [
+          "drawer-1"
+        ]
+      },
+      {
+        "id": "vesa",
+        "targetIds": [
+          "vesa-1"
+        ]
+      },
+      {
+        "id": "monitor",
+        "targetIds": [
+          "monitor-1"
+        ]
+      },
+      {
+        "id": "spanner",
+        "targetIds": [
+          "spanner-1",
+          "spanner-2",
+          "spanner-3",
+          "spanner-4",
+          "spanner-5",
+          "spanner-6"
+        ]
+      },
+      {
+        "id": "cup",
+        "targetIds": [
+          "cup-1"
+        ]
+      },
+      {
+        "id": "ring",
+        "targetIds": [
+          "ring-1"
+        ]
+      },
+      {
+        "id": "balancer",
+        "targetIds": [
+          "balancer-1"
+        ]
+      },
+      {
+        "id": "beaker",
+        "targetIds": [
+          "beaker-1"
+        ]
+      },
+      {
+        "id": "handles",
+        "targetIds": [
+          "handles-1",
+          "handles-2"
+        ]
+      },
+      {
+        "id": "cap",
+        "targetIds": [
+          "cap-1"
+        ]
+      }
+    ],
+    "assemblySteps": [
+      [
+        "fixing-1"
+      ],
+      [
+        "panel-1",
+        "divider-1"
+      ],
+      [
+        "fixing-2",
+        "fixing-3"
+      ],
+      [
+        "panel-2"
+      ],
+      [
+        "tilt-1",
+        "tilt-2",
+        "tray-1"
+      ],
+      [
+        "storage-1"
+      ],
+      [
+        "bin-rail-1"
+      ],
+      [
+        "yellow-1",
+        "yellow-2"
+      ],
+      [
+        "green-1"
+      ],
+      [
+        "red-1"
+      ],
+      [
+        "grey-1",
+        "grey-2"
+      ],
+      [
+        "blue-1"
+      ],
+      [
+        "fixing-4",
+        "fixing-5",
+        "fixing-6"
+      ],
+      [
+        "connectors-1",
+        "connectors-2",
+        "connectors-3",
+        "connectors-4",
+        "connectors-5",
+        "connectors-6",
+        "board-1"
+      ],
+      [
+        "round-1"
+      ],
+      [
+        "hook-1",
+        "hook-2"
+      ],
+      [
+        "rack-1"
+      ],
+      [
+        "pliers-grey-1"
+      ],
+      [
+        "pliers-1",
+        "pliers-2"
+      ],
+      [
+        "pen-1",
+        "double-1"
+      ],
+      [
+        "bits-1",
+        "bits-2"
+      ],
+      [
+        "magnet-grey-1"
+      ],
+      [
+        "magnet-1",
+        "magnet-2"
+      ],
+      [
+        "driver-1",
+        "driver-2",
+        "driver-3"
+      ],
+      [
+        "swing-1"
+      ],
+      [
+        "drawer-1"
+      ],
+      [
+        "vesa-1",
+        "monitor-1"
+      ],
+      [
+        "spanner-1",
+        "spanner-2",
+        "spanner-3",
+        "spanner-4",
+        "spanner-5",
+        "spanner-6"
+      ],
+      [
+        "round-2"
+      ],
+      [
+        "cup-1"
+      ],
+      [
+        "ring-1"
+      ],
+      [
+        "balancer-1"
+      ],
+      [
+        "beaker-1"
+      ],
+      [
+        "handles-1",
+        "handles-2"
+      ],
+      [
+        "cap-1"
+      ]
+    ]
+  }
+}

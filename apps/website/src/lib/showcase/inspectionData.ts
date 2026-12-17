@@ -43,6 +43,7 @@ export function sortInspectionRows(rows: InspectionRow[], sort?: InspectionSort)
 }
 
 export const inspectionIds = new Set([
+	'item-workstation',
 	'wurm-asv101',
 	'wurm-atv230',
 	'wurm-fkl003',

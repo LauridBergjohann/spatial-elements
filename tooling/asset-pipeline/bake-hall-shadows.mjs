@@ -17,7 +17,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const tiles = [
 	['item-shelving', 0.39],
 	['item-assembly-table', -0.39],
-	['item-impact-protector', 0.8]
+	['item-impact-protector', 0.8],
+	['item-workstation', 0]
 ];
 const n = 896,
 	size = 2.6,
@@ -40,6 +41,8 @@ async function bake([id, yaw], tile) {
 		.getRoot()
 		.listScenes()[0]
 		.traverse((node) => {
+			// Only the preassembled frame stays in place through the entire guide.
+			if (node.getExtras().spatialSequenceStep > 1) return;
 			const transform = frame.clone().multiply(new Matrix4().fromArray(node.getWorldMatrix()));
 			for (const p of node.getMesh()?.listPrimitives() ?? []) {
 				const vs = p.getAttribute('POSITION'),
