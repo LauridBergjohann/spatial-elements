@@ -26,7 +26,7 @@ it('filters once per camera pose at reduced resolution and releases all three ta
 	focus.render(renderer, camera.clone());
 	expect(draw).toHaveBeenCalledTimes(3);
 	expect(seen.size).toBe(3);
-	for (const t of seen) expect([t.width, t.height]).toEqual(t === focus['capture'] ? [612, 396] : [306, 198]);
+	for (const t of seen) expect([t.width, t.height]).toEqual(t === focus['capture'] ? [814, 522] : [407, 261]);
 	parent.setSize(448, 304);
 	focus.render(renderer, camera);
 	for (const t of seen) expect([t.width, t.height]).toEqual(t === focus['capture'] ? [612, 426] : [306, 213]);
@@ -70,6 +70,62 @@ it('allows fine room details to use a denser card buffer without resizing the fu
 		expect(focus['capture'].width).toBe(2 * (320 + 18));
 		focus.render(renderer, eye);
 		expect(focus['capture'].width).toBe(2 * (288 + 18));
+	} finally {
+		focus.dispose();
+		output.dispose();
+	}
+});
+
+it('reprojects room points at their own depths without new passes during passive motion', () => {
+	const focus = new RoomFocus({ near: 1, far: 3, radius: 0.012 }, new THREE.Group());
+	const output = new THREE.RenderTarget(480, 360);
+	let current = output;
+	let mrt: THREE.MRTNode | null = null;
+	const renderer = {
+		getRenderTarget: () => current,
+		setRenderTarget: (target: THREE.RenderTarget) => { current = target; },
+		getMRT: () => mrt,
+		setMRT: (next: THREE.MRTNode | null) => { mrt = next; },
+		render: vi.fn()
+	};
+	const origin = new THREE.PerspectiveCamera(42, 4 / 3, 0.05, 1000);
+	origin.setViewOffset(480, 360, 20, 32, 480, 360);
+	origin.position.set(0.1, 0.5, 1.5);
+	origin.lookAt(0, 0.3, 0);
+	origin.updateMatrixWorld();
+	const eye = origin.clone();
+	const draw = (anchor?: THREE.PerspectiveCamera) =>
+		focus.render(renderer as unknown as THREE.WebGPURenderer, eye, 0, 1, true, anchor);
+	try {
+		expect(draw(origin)).toBe(3);
+		expect(mrt).toBeNull();
+		eye.position.x += 0.075;
+		eye.position.y -= 0.02;
+		eye.lookAt(0, 0.3, 0);
+		eye.updateMatrixWorld();
+		expect(draw(origin)).toBe(0);
+		expect(renderer.render).toHaveBeenCalledTimes(3);
+		for (const point of [new THREE.Vector3(0.2, 0.1, -0.5), new THREE.Vector3(-0.2, 0.4, -4)]) {
+			const projected = point.clone().project(eye);
+			const ray = new THREE.Vector3(0.5 + projected.x / 2, 0.5 - projected.y / 2, 1)
+				.applyMatrix3(focus['rays'].value);
+			const offset = focus['origin'].value;
+			const depth = -point.clone().applyMatrix4(origin.matrixWorldInverse).z;
+			ray.multiplyScalar((1 - offset.z / depth) / ray.z).addScaledVector(offset, 1 / depth);
+			const expected = point.clone().project(focus['camera']);
+			expect(ray.x).toBeCloseTo(0.5 + expected.x / 2, 8);
+			expect(ray.y).toBeCloseTo(0.5 - expected.y / 2, 8);
+		}
+		expect(draw()).toBe(3);
+		expect(focus['origin'].value.length()).toBeCloseTo(0);
+		expect(draw(origin)).toBe(3);
+		origin.position.y += 0.1;
+		origin.updateMatrixWorld();
+		renderer.render.mockImplementationOnce(() => { throw new Error('interrupted'); });
+		expect(() => draw(origin)).toThrow('interrupted');
+		expect(mrt).toBeNull();
+		expect(current).toBe(output);
+		expect(draw(origin)).toBe(3);
 	} finally {
 		focus.dispose();
 		output.dispose();

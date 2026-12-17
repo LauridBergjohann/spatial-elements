@@ -73,6 +73,7 @@ const previewOrbits = new WeakMap<SpatialHeroRegistration, SceneOrbit>();
 export class SpatialHeroScene {
 	private scene = new THREE.Scene();
 	private camera = new THREE.PerspectiveCamera(36, 1, 0.001, 1000);
+	private readonly roomCamera = new THREE.PerspectiveCamera();
 	private target?: THREE.CanvasTarget;
 	private binding?: SpatialHeroRegistration;
 	private get registration() {
@@ -872,6 +873,16 @@ export class SpatialHeroScene {
 			config.environment.groundProjection || config.environment.panoramaProjection ? 0.012 : 0.045;
 		const radius = distance * previewDistance(config.camera, previewWeight, travel * baseGain);
 		const shift = (frame.shift ?? 0) + previewWeight * (config.camera.previewShift ?? 0);
+		// Only small, passive pointer/tilt offsets reuse the room at the base
+		// pose. Manual orbits, zoom and flights retain a live camera throughout.
+		// Decide from the whole input range, so moving to an edge cannot
+		// switch capture modes mid-gesture on a custom, high-gain camera.
+		const anchored = this.world?.value.focus && !flightFrame && !this.orbit.adjusted &&
+			this.camera.fov >= 32 && Math.abs(gain) * 2.6 <= 3.2;
+		if (anchored) {
+			this.roomCamera.copy(this.camera);
+			this.orbit.apply(this.roomCamera, look, radius, manualWeight, 0, 0, shift);
+		}
 		this.orbit.apply(this.camera, look, radius, manualWeight,
 			offsetX * gain * 0.026, offsetY * gain * 0.014, shift);
 		// Camera-only portrait changes do not move shadow casters.
@@ -954,7 +965,7 @@ export class SpatialHeroScene {
 				renderer.toneMappingExposure = config.environment.exposure ?? 1;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
-				this.drawScene(renderer, look, preview);
+				this.drawScene(renderer, look, preview, anchored ? this.roomCamera : undefined);
 				this.highlighted = 0;
 				if (
 					!frame.flight &&
@@ -1033,14 +1044,14 @@ export class SpatialHeroScene {
 		}
 		if (!flightFrame) this.registration.onReady(true);
 	}
-	private drawScene(renderer: THREE.WebGPURenderer, focus: THREE.Vector3, preview: boolean) {
+	private drawScene(renderer: THREE.WebGPURenderer, focus: THREE.Vector3, preview: boolean, anchor?: THREE.PerspectiveCamera) {
 		const world = this.world!.value;
 		const eye = this.camera;
 		const { support } = environmentVisibility(world.env, { softBackgroundBelow: true },
 			eye.position, focus, 0, true);
 		this.support = support;
 		world.focus?.render(renderer, eye, underViewSoftness(eye.position, focus),
-			world.env.surface?.kind === 'floor' ? support : 1, preview);
+			world.env.surface?.kind === 'floor' ? support : 1, preview, support === 1 ? anchor : undefined);
 		if (support === 1) {
 			renderer.render(this.scene, eye);
 			return;

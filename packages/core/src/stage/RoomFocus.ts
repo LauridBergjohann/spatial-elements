@@ -1,14 +1,17 @@
 import * as THREE from 'three/webgpu';
 import {
+	float,
 	mix,
+	mrt,
 	output,
 	positionView,
 	screenUV,
+	select,
 	smoothstep,
 	texture,
 	uniform,
 	uv,
-	vec2,
+	vec3,
 	vec4
 } from 'three/tsl';
 import type { SpatialEnvironment } from '../spatial-element/spatialHero.js';
@@ -47,7 +50,16 @@ export class RoomFocus {
 	setIntensity(value: number) {
 		this.intensity.value = value;
 	}
-	private readonly blurred = new THREE.RenderTarget(1, 1, { depthBuffer: false });
+	// Eight-bit linear output quantises the dark side of a blurred silhouette
+	// before the final tone mapping. Preserve fractional colour and depth.
+	private readonly blurred = new THREE.RenderTarget(1, 1, { depthBuffer: false, type: THREE.HalfFloatType });
+	private readonly depthOutput: THREE.MRTNode;
+	private readonly depthScale: number;
+	private readonly rays = uniform(new THREE.Matrix3());
+	private readonly origin = uniform(new THREE.Vector3());
+	private readonly rotation = new THREE.Matrix4();
+	private readonly lens = new THREE.Matrix3();
+	private anchored = false;
 	private readonly viewport = new THREE.Vector4();
 	private readonly projection = new THREE.Matrix4();
 	private readonly eye = new THREE.Matrix4();
@@ -60,19 +72,26 @@ export class RoomFocus {
 		private readonly options: Focus,
 		support: THREE.Group
 	) {
+		// Pack inverse distance in unused alpha. The first-pass colour and
+		// depth resolve at exactly the same samples, including foliage edges.
+		this.capture.texture.name = 'room';
+		this.depthScale = Math.max(0.001, options.near * 0.5);
+		this.depthOutput = mrt({
+			room: vec4(output.rgb, positionView.z.negate().reciprocal().mul(this.depthScale).clamp())
+		});
 		// At twice the output resolution each texel centre of the first pass
 		// falls between four source texels. Integrate the whole 2x2 footprint
 		// there. Pairing taps before reduction would skip some of those texels
 		// and make thin, bright edges pulse as the camera moves.
 		const filter = (map: THREE.Texture, axis: typeof this.horizontal, material: THREE.NodeMaterial, reduce: boolean) => {
 			const source = texture(map);
-			let colour = source.sample(uv()).rgb.mul(this.centre);
+			let colour = source.sample(uv()).mul(this.centre);
 			for (let i = 0; i < (reduce ? this.coverage.length : this.taps.length); i++) {
 				const delta = reduce ? axis.mul(i + 1) : axis.mul(this.taps[i].x);
-				const symmetric = source.sample(uv().sub(delta)).rgb.add(source.sample(uv().add(delta)).rgb);
+				const symmetric = source.sample(uv().sub(delta)).add(source.sample(uv().add(delta)));
 				colour = colour.add(symmetric.mul(reduce ? this.coverage[i] : this.taps[i].y));
 			}
-			material.fragmentNode = vec4(colour, 1);
+			material.fragmentNode = colour;
 			material.depthWrite = material.depthTest = material.toneMapped = false;
 		};
 		filter(this.capture.texture, this.horizontal, this.firstPass, true);
@@ -89,8 +108,47 @@ export class RoomFocus {
 		this.backdrop.add(backdrop);
 	}
 	private roomColour() {
-		const coord = screenUV.sub(0.5).mul(this.crop).add(0.5);
-		return texture(this.blurred.texture, coord).rgb.mul(this.intensity);
+		const room = texture(this.blurred.texture);
+		const ray = this.rays.mul(vec3(screenUV, 1));
+		const uvAtInfinity = ray.xy.div(ray.z);
+		const shift = this.origin.xy.sub(uvAtInfinity.mul(this.origin.z));
+		const guess = uvAtInfinity.add(shift.div(Math.max(0.001, this.options.far)));
+		// Detail views, flights and manual rotations already have an exact
+		// capture. Skip the dependent depth read when the eyes coincide.
+		const inverseDepth = room.sample(guess).level(float(0)).a.mul(1 / this.depthScale);
+		const coords = select(
+			this.origin.dot(this.origin).greaterThan(0),
+			uvAtInfinity.add(shift.mul(inverseDepth)),
+			uvAtInfinity
+		);
+		return room.sample(coords).rgb.mul(this.intensity);
+	}
+
+	/** Transform the current viewing ray and eye into the capture's projective
+	 * coordinates. At each pixel the ray is intersected with the stored view
+	 * depth. The perspective divide also accounts for off-centre card crops. */
+	private project(eye: THREE.PerspectiveCamera, reference: THREE.PerspectiveCamera) {
+		const a = eye.projectionMatrix.elements, b = reference.projectionMatrix.elements;
+		const { x, y } = this.crop.value;
+		if (eye === reference) {
+			this.rays.value.set(x, 0, (1 - x) / 2, 0, y, (1 - y) / 2, 0, 0, 1);
+			this.origin.value.set(0, 0, 0);
+			return;
+		}
+		this.rotation.multiplyMatrices(reference.matrixWorldInverse, eye.matrixWorld);
+		const rays = this.rays.value.set(
+			2 / a[0], 0, (a[8] - 1) / a[0],
+			0, -2 / a[5], (a[9] + 1) / a[5],
+			0, 0, -1
+		);
+		rays.premultiply(this.lens.setFromMatrix4(this.rotation));
+		this.lens.set(
+			x * b[0] / 2, 0, (x * b[8] - 1) / 2,
+			0, -y * b[5] / 2, (-y * b[9] - 1) / 2,
+			0, 0, -1
+		);
+		rays.premultiply(this.lens);
+		this.origin.value.setFromMatrixPosition(this.rotation).applyMatrix3(this.lens);
 	}
 
 	/** Both axes use the same normalized Gaussian. Only the vertical pass
@@ -145,9 +203,11 @@ export class RoomFocus {
 	}
 
 	/** Number of additional draws for the stage diagnostics. */
-	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false) {
+	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false, anchor?: THREE.PerspectiveCamera) {
 		const current = renderer.getRenderTarget();
 		const view = current?.viewport ?? renderer.getViewport(this.viewport);
+		const reference = anchor ?? eye;
+		const anchored = !!anchor;
 		// Sampling a card at one fifth resolution loses whole strips of ceiling
 		// lights between frames. Keep a minimum angular sample density before
 		// filtering, while retaining the same cap on the large hero and detail.
@@ -157,18 +217,23 @@ export class RoomFocus {
 		const minimum = preview
 			? Math.max(this.floor ? 192 : 128, this.options.previewResolution || 0)
 			: 288;
-		const scale = Math.min(384, Math.max(minimum, longEdge * 0.2)) / longEdge;
+		const scale = Math.min(512, Math.max(minimum, longEdge * (preview ? 0.2 : 0.27))) / longEdge;
 		const innerWidth = Math.max(1, Math.round(view.z * scale));
 		const innerHeight = Math.max(1, Math.round(view.w * scale));
-		const width = innerWidth + 2 * border, height = innerHeight + 2 * border;
+		// Allow passive yaw/pitch to reveal the edges beyond the neutral pose.
+		const pad = anchored ? Math.ceil(Math.min(innerWidth, innerHeight) * 0.14) : 0;
+		const width = innerWidth + 2 * (border + pad), height = innerHeight + 2 * (border + pad);
+		this.crop.value.set(innerWidth / width, innerHeight / height);
+		this.project(eye, reference);
 		if (
 			this.ready &&
+			anchored === this.anchored &&
 			softness === this.softness &&
 			floorOpacity === this.floorOpacity &&
 			width === this.blurred.width &&
 			height === this.blurred.height &&
-			this.projection.equals(eye.projectionMatrix) &&
-			this.eye.equals(eye.matrixWorld)
+			this.projection.equals(reference.projectionMatrix) &&
+			this.eye.equals(reference.matrixWorld)
 		)
 			return 0;
 		if (!this.ready || width !== this.blurred.width || height !== this.blurred.height ||
@@ -176,7 +241,6 @@ export class RoomFocus {
 			this.capture.setSize(width * 2, height * 2);
 			this.intermediate.setSize(width, height);
 			this.blurred.setSize(width, height);
-			this.crop.value.set(innerWidth / width, innerHeight / height);
 			const sigma = this.options.radius * Math.min(innerWidth, innerHeight) * (0.58 + 0.32 * softness);
 			this.setKernel(sigma);
 			const step = Math.max(1, sigma / 3);
@@ -190,7 +254,7 @@ export class RoomFocus {
 			this.floor.opacity = floorOpacity;
 			this.floor.visible = floorOpacity > 0;
 		}
-		this.camera.copy(eye);
+		this.camera.copy(reference);
 		// Capture a guard band instead of stretching edge texels across the
 		// filter. Scale whole projection rows to preserve off-centre framing.
 		const projection = this.camera.projectionMatrix;
@@ -201,20 +265,25 @@ export class RoomFocus {
 		this.camera.projectionMatrixInverse.copy(projection).invert();
 		this.camera.layers.set(0);
 		const auto = renderer.autoClear;
+		const previousMRT = renderer.getMRT?.() ?? null;
 		try {
 			renderer.autoClear = true;
 			renderer.setRenderTarget(this.capture);
+			if (anchored || previousMRT) renderer.setMRT(anchored ? this.depthOutput : null);
 			renderer.render(this.scene, this.camera);
+			if (anchored) renderer.setMRT(null);
 			renderer.setRenderTarget(this.intermediate);
 			this.first.render(renderer);
 			renderer.setRenderTarget(this.blurred);
 			this.second.render(renderer);
 		} finally {
+			if (anchored || previousMRT) renderer.setMRT(previousMRT);
 			renderer.setRenderTarget(current);
 			renderer.autoClear = auto;
 		}
-		this.eye.copy(eye.matrixWorld);
-		this.projection.copy(eye.projectionMatrix);
+		this.anchored = anchored;
+		this.eye.copy(reference.matrixWorld);
+		this.projection.copy(reference.projectionMatrix);
 		this.ready = true;
 		return 3;
 	}

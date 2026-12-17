@@ -51,6 +51,15 @@ test('outline masks preserve small silhouettes, reuse allocation during hover an
 		const dispose = vi.spyOn(capture, 'dispose');
 		f.draw(205, 202);
 		expect(dispose).not.toHaveBeenCalled();
+		// Oscillate just above and below the padded 256px boundary.
+		f.draw(250, 202);
+		expect(capture.width).toBe(320);
+		dispose.mockClear();
+		f.draw(242, 202);
+		f.draw(250, 202);
+		expect(dispose).not.toHaveBeenCalled();
+		f.draw(200, 202);
+		expect(capture.width).toBe(256);
 		vi.stubGlobal('innerWidth', 4000); vi.stubGlobal('innerHeight', 3000);
 		f.draw(2000, 1500);
 		expect(capture.width).toBe(1024);

@@ -17,6 +17,13 @@ interface HeroMask {
 	phase?: number;
 }
 
+function maskExtent(size: number, current: number) {
+	// Grow immediately. Allow some motion back across a bucket edge before
+	// reallocating the multisampled target and its depth buffer again.
+	if (size <= current && size > current - 80) return current;
+	return Math.min(1024, Math.ceil(size / 64) * 64);
+}
+
 /** A shared, cropped silhouette target. Idle hover fades reuse its last mask. */
 export class CatalogModelOutline {
 	private readonly scene = new THREE.Scene();
@@ -105,7 +112,8 @@ export class CatalogModelOutline {
 		this.camera.projectionMatrixInverse.copy(this.camera.projectionMatrix).invert();
 		// Keep the silhouette close to CSS-pixel resolution, with a bounded budget.
 		// Bucket dimensions so a moving/hovering model does not reallocate its GPU target every pixel.
-		const maskWidth = Math.min(1024, Math.ceil(width / 64) * 64), maskHeight = Math.min(1024, Math.ceil(height / 64) * 64);
+		const maskWidth = maskExtent(width, this.capture.width);
+		const maskHeight = maskExtent(height, this.capture.height);
 		const resized = this.capture.width !== maskWidth || this.capture.height !== maskHeight;
 		if (resized) this.capture.setSize(maskWidth, maskHeight);
 		const changed = resized || this.source !== model || !this.modelMatrix.equals(model.matrixWorld) ||
