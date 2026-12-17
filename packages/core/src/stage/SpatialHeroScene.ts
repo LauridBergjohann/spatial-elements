@@ -1,6 +1,7 @@
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
+import { batchHeroAssembly } from './batchHeroAssembly.js';
 import { SceneOrbit } from './SceneOrbit.js';
 import { heroControls } from './heroControls.js';
 import { cardRotation } from './spatialDrag.js';
@@ -17,7 +18,7 @@ import {
 	pose as applyPose
 } from './SpatialEnvironmentWorld.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
-import { resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
+import { heroResource, resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
 import type {
 	SpatialElementAssetManager,
 	SpatialElementAssetInstance
@@ -101,6 +102,8 @@ export class SpatialHeroScene {
 	private lastMotion = 0;
 	private orbit = new SceneOrbit();
 	private blend?: EnvironmentBlend;
+	private warmup?: number;
+	private warmedFlight = false;
 	private support = 1;
 	private controls?: ReturnType<typeof heroControls>;
 	private cardDrag?: ReturnType<typeof cardRotation>;
@@ -417,9 +420,12 @@ export class SpatialHeroScene {
 				object.receiveShadow = true;
 			}
 		});
-		if (overrides.size) {
+		const batches = element.geometry?.heroLod === 'low' && !instance.animations.length
+			? batchHeroAssembly(instance.scene) : [];
+		if (overrides.size || batches.length) {
 			const dispose = instance.dispose.bind(instance);
 			instance.dispose = () => {
+				batches.splice(0).forEach((geometry) => geometry.dispose());
 				overrides.forEach((m) => m.dispose());
 				dispose();
 			};
@@ -431,7 +437,7 @@ export class SpatialHeroScene {
 	private async refine(model: HeroModel) {
 		if (!model.previewRelease) return;
 		const { element } = this.configuration.elements[model.index];
-		const lease = this.assets.acquire(resolveSpatialElementGeometry(element.geometry!).high);
+		const lease = this.assets.acquire(heroResource(element.geometry!));
 		this.releases.add(lease.release);
 		let replacement: SpatialElementAssetInstance | undefined;
 		try {
@@ -473,9 +479,10 @@ export class SpatialHeroScene {
 		const jobs: Promise<unknown>[] = [this.registration.preview ? world.loaded : world.refineSurface()];
 		for (const [index, placement] of config.elements.entries()) {
 			if (!placement.element.geometry) continue;
-			const geometry = resolveSpatialElementGeometry(placement.element.geometry, !!this.registration.preview);
-			const preview = !!this.registration.preview && geometry.low.url !== geometry.high.url;
-			const lease = this.assets.acquire(preview ? geometry.low : geometry.high);
+			const geometry = placement.element.geometry;
+			const resource = heroResource(geometry, !!this.registration.preview);
+			const preview = !!this.registration.preview && resource.url !== heroResource(geometry).url;
+			const lease = this.assets.acquire(resource);
 			this.releases.add(lease.release);
 			jobs.push(
 				lease.createInstance().then((instance) => {
@@ -562,7 +569,7 @@ export class SpatialHeroScene {
 	}
 
 	private lastBottom = 0;
-	flightSource(id: string): FlightSource | undefined {
+	flightSource(id: string, returningFromOverview = false): FlightSource | undefined {
 		const { environment, elements } = this.configuration;
 		const model = this.matchingModel(id);
 		if (!model || this.dead || !this.ready || this.binding?.frame().reducedMotion) return;
@@ -592,7 +599,12 @@ export class SpatialHeroScene {
 				siblings.push(m.root);
 				if (m.contact) siblings.push(m.contact);
 			}
-		return { item, detail, siblings, heroSupport: this.support, bottom: this.lastBottom, valid: () => !this.dead };
+		// Borrow the already uploaded static geometry on the trip back. The
+		// destination must be able to hide its own root while measuring it.
+		const returnModel = returningFromOverview && element.geometry?.heroLod === 'low'
+			? model.handoff.clone(true) : undefined;
+		if (returnModel) returnModel.visible = true;
+		return { item, detail, siblings, returnModel, heroSupport: this.support, bottom: this.lastBottom, valid: () => !this.dead };
 	}
 
 	/** Fit the first leg from the authored shared frame. No DOM, asset clone or GLB decode. */
@@ -1042,7 +1054,42 @@ export class SpatialHeroScene {
 			renderer.shadowMap.type = shadowType;
 			renderer.setOutputRenderTarget(output);
 		}
-		if (!flightFrame) this.registration.onReady(true);
+		if (!flightFrame) {
+			this.registration.onReady(true);
+			this.scheduleFlightWarmup(renderer);
+		}
+	}
+
+	// The dissolve uses a single-sample, half-float target instead of the
+	// multisampled hero canvas. Compile that variant during idle time on heavy
+	// assembly heroes. Never mount a second scene or prefetch the detail GLB.
+	private scheduleFlightWarmup(renderer: THREE.WebGPURenderer) {
+		if (this.warmedFlight || this.warmup !== undefined || !window.requestIdleCallback ||
+			this.registration.preview || this.models.length < 2 || this.registration.frame().reducedMotion ||
+			!this.configuration.elements.some(item => item.element.geometry?.heroLod === 'low')) return;
+		this.warmup = window.requestIdleCallback(() => {
+			this.warmup = undefined;
+			if (this.dead || this.held || this.frozen || !this.binding || !this.presented ||
+				this.entrance || document.hidden || !renderer.initialized) return;
+			this.warmedFlight = true;
+			const target = new THREE.RenderTarget(1, 1, { type: THREE.HalfFloatType });
+			const shadows = renderer.shadowMap.enabled;
+			const type = renderer.shadowMap.type;
+			try {
+				const pending = withRendererState(renderer, () => {
+					renderer.setRenderTarget(target);
+					renderer.shadowMap.enabled = true;
+					if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
+					return renderer.compileAsync(this.scene, this.camera);
+				});
+				void pending.catch(() => {}).finally(() => target.dispose());
+			} catch {
+				target.dispose();
+			} finally {
+				renderer.shadowMap.enabled = shadows;
+				renderer.shadowMap.type = type;
+			}
+		});
 	}
 	private drawScene(renderer: THREE.WebGPURenderer, focus: THREE.Vector3, preview: boolean, anchor?: THREE.PerspectiveCamera) {
 		const world = this.world!.value;
@@ -1089,6 +1136,12 @@ export class SpatialHeroScene {
 			({ projected: { min, max } }) =>
 				point.x >= min.x && point.x <= max.x && point.y >= min.y && point.y <= max.y
 		);
+		// With one candidate the hit area is exactly its projected hull. Only
+		// overlapping products need a per-triangle raycast to resolve depth.
+		if (candidates.length === 1) {
+			const [model] = candidates;
+			return insideHeroHull(model.root, this.camera, point) ? model.index : undefined;
+		}
 		const hits = this.raycaster.intersectObjects(
 			candidates.map((model) => model.root),
 			true
@@ -1198,6 +1251,8 @@ export class SpatialHeroScene {
 		);
 	};
 	private unbind() {
+		if (this.warmup !== undefined) window.cancelIdleCallback(this.warmup);
+		this.warmup = undefined;
 		if (!this.binding) return;
 		this.highlight?.cancel();
 		this.focused = undefined;

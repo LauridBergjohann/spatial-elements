@@ -122,6 +122,8 @@ export function sampleFlight(
 
 export interface FlightSource {
 	heroSupport?: number;
+	/** Optional shared hero instance for a complete assembly returning from overview. */
+	returnModel?: THREE.Object3D;
 	item: SpatialHeroElement;
 	detail: DetailEnvironment;
 	siblings: THREE.Object3D[];
@@ -171,6 +173,10 @@ export class LiveEnvironmentFlight {
 		this.canvas.style.cssText =
 			'position:fixed;top:0;left:0;max-width:none;max-height:none;pointer-events:none;z-index:1;';
 	}
+	get drawsHigh() {
+		return this.source.item.element.geometry?.heroLod !== 'low';
+	}
+
 	matches(profile: Profile) {
 		return matchesProduct(this.source.item, this.source.detail.lease.value.env, profile);
 	}
@@ -257,7 +263,7 @@ export class LiveEnvironmentFlight {
 		const shift = new THREE.Vector3()
 			.setFromMatrixPosition(placed)
 			.sub(new THREE.Vector3().setFromMatrixPosition(canonical));
-		const model = this.capture.model;
+		const model = this.source.returnModel ?? this.capture.model;
 		const draw = (siblings: boolean) => {
 			const objects = siblings ? this.source.siblings : [];
 			const parents = objects.map((o) => o.parent);

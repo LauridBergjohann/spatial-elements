@@ -242,7 +242,8 @@ export class StageExperience {
 			case 'detail.hero':
 				return this.captureReturnGeometry(source.spatialElementId, spatialHero);
 			default:
-				if (spatialHero && this.getHeroEndpoint(source.spatialElementId)) {
+				if (spatialHero) {
+					if (!this.getHeroEndpoint(source.spatialElementId)) return false;
 					this.spatialCapture = this.spatialHero?.capture(source.spatialElementId, this.renderer);
 					if (!this.spatialCapture) return false;
 					this.catalogHandoff = this.adoptedForward = true;
@@ -408,6 +409,7 @@ export class StageExperience {
 	private heroMotion = false;
 	private flight?: LiveEnvironmentFlight;
 	private stopFlight() {
+		if (this.flight) this.pipeline.releaseFlightOverlay();
 		this.flight?.dispose();
 		this.flight = undefined;
 	}
@@ -415,7 +417,7 @@ export class StageExperience {
 		if (!this.spatialCapture || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 			return;
 		const hero = this.spatialHero ?? this.suspendedHero;
-		const source = hero?.flightSource(id);
+		const source = hero?.flightSource(id, !forward && !this.retainedSteps && !this.panelFocus && !this.fullscreen);
 		if (!source) return;
 		this.stopFlight();
 		const flight = (this.flight = new LiveEnvironmentFlight(
@@ -431,7 +433,7 @@ export class StageExperience {
 				return;
 			}
 			flight.setDetail(this.detailWorld);
-		} else this.detailPreparationGate.setPaused(false);
+		} else if (flight.drawsHigh) this.detailPreparationGate.setPaused(false);
 		flight.setTarget(this.spatialCapture.sourceProjection, 0);
 	}
 	private returnToSpatialHero = false;
@@ -842,6 +844,7 @@ export class StageExperience {
 			})
 		});
 		this.minimapController = new MinimapController({
+			previewMaterialGain: () => this.modelSettings.previewMaterialGain,
 			sequenceTransition: root => this.modelSequence.transition(root),
 			withSequenceEndpoint: (root, complete, draw) => this.modelSequence.withEndpoint([root], complete, draw),
 			sensorRotation: () => this.deviceMotion.rotation,
@@ -1488,9 +1491,8 @@ export class StageExperience {
 		// A submitted Low/panel frame is not yet GPU-ready. Drain the required binding work
 		// before the navigation bridge starts motion, especially on the first cold DETAIL.
 		const device = (this.renderer.backend as unknown as { device?: GPUDevice }).device;
-		// A shared world has already submitted the source and both dissolve
-		// variants. Finish their first-use pipeline compilation while the camera
-		// is still stationary. The isolated compositor approach remains independent.
+		// Finish first-use pipeline compilation while the camera is stationary.
+		// Otherwise a cold WebGPU queue can stall the second moving frame.
 		if (!heroTransfer || this.flight) await device?.queue.onSubmittedWorkDone();
 		if (this.disposed || generation !== this.pageBinding.token) return;
 		if (this.spaceMouseEnabled && this.viewportTarget) void this.initializeSpaceMouse();
@@ -2283,6 +2285,14 @@ export class StageExperience {
 		cancelAnimationFrame(this.renderRequestId);
 		this.renderRequestId = 0;
 		if (this.heroMotion && this.spatialCapture && this.returnProjection && !this.catalogDockTarget) {
+			// On return, fade the stationary rail as a layer. On entry, avoid
+			// clearing a full-screen transparent canvas while the rail is hidden.
+			if (this.flight) {
+				const forward = this.flight.forward;
+				if ((!forward || !Array.from(this.minimaps.values()).some(m => m.viewportVisible && m.displayOpacity > 0)) &&
+					this.pipeline.renderFlightWithOverlay(forward ? 0 : this.catalogPresentation.exitOpacity)) return;
+				this.pipeline.releaseFlightOverlay();
+			}
 			// Submit the live world (or legacy retained geometry) on the external clock.
 			this.pipeline.renderMotionLayer();
 			return;
@@ -2955,7 +2965,7 @@ export class StageExperience {
 		signal: AbortSignal
 	) {
 		// The same High resource is already being drawn by the live camera.
-		if (this.flight?.forward) return;
+		if (this.flight?.forward && this.flight.drawsHigh) return;
 		return this.detailPreparationGate.run(
 			() =>
 				this.preparationGate.run(async () => {

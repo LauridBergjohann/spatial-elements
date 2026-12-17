@@ -1082,6 +1082,24 @@ export class StageRenderPipeline {
 		return { dx: dx * progress, dy: dy * progress, scale: 1 + (scale - 1) * progress };
 	}
 
+	private flightOverlay?: { opacity: string; transition: string };
+	renderFlightWithOverlay(opacity: number) {
+		const canvas = this.foregroundCanvas;
+		if (!canvas || !this.ports.renderFlight) return false;
+		const rendered = withRendererState(this.ports.renderer, () => this.ports.renderFlight?.());
+		if (!rendered) return false;
+		this.flightOverlay ??= { opacity: canvas.style.opacity, transition: canvas.style.transition };
+		canvas.style.transition = 'none';
+		canvas.style.opacity = String(opacity);
+		return true;
+	}
+
+	releaseFlightOverlay() {
+		if (this.flightOverlay && this.foregroundCanvas)
+			Object.assign(this.foregroundCanvas.style, this.flightOverlay);
+		this.flightOverlay = undefined;
+	}
+
 	renderMotionLayer() {
 		withRendererState(this.ports.renderer, () => this.renderForegroundLayer());
 	}

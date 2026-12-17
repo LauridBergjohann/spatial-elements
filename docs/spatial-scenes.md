@@ -91,10 +91,12 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   for example a batched assembly. It only replaces the card mesh. The live camera flight
   still checks both original navigation resources, the shared frame and placement.
   Without that override previews use the object's low resource through entry.
-  The incoming hero requests the detailed resources after landing. Each successful request replaces
+  The incoming hero requests its configured resources after landing. Each successful request replaces
   only the meshes below the shared pose. Failed downloads leave the live model intact. Direct hero
-  visits load the high resources as before. The Industrial scene uses the full models at both sizes
-  to retain thin shelf details. The hall filters the distant room at 288–384 px on the longer edge
+  visits load high by default. Set `geometry.heroLod: 'low'` to draw the first detail representation
+  in the hero, as on the Industrial workstation. Keep the high asset and its revision unchanged.
+  The shelf uses high at both sizes to retain thin shelf details.
+  The hall filters the distant room at 288–384 px on the longer edge
   before padding. This keeps small ceiling lights from falling between samples in card previews.
   Shadow maps update with placement changes. The product sweep and picking only run in the full hero.
 - A same-origin native link supplies the concrete source to the existing navigation bridge at capture.

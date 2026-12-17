@@ -54,6 +54,8 @@ export type StageMaterialSettings = StagePhysicalMaterialSettings;
 
 /** Controls the authored model pose and which meshes represent the actual element. */
 export interface StageModelSettings {
+	/** Linear base-colour gain by glTF material name in isolated cards, carousels and minimaps. Defaults to 1. */
+	previewMaterialGain?: Readonly<Record<string, number>>;
 	/** Optional rotation applied on top of the GLB scene's authored root rotation. */
 	rotation?: StageModelRotation;
 	/**

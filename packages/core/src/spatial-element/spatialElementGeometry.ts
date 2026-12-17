@@ -3,6 +3,8 @@ import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js'
 
 /** Two required representations in the same authored coordinate frame. */
 export interface SpatialElementGeometry {
+	/** Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity. */
+	heroLod?: 'low' | 'high';
 	/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */
 	preview?: string | SpatialElementAssetResource;
 	/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */
@@ -17,6 +19,12 @@ export interface SpatialElementGeometry {
 	revision?: string;
 	/** Optional provenance; declaring a shared frame does not verify physical dimensions. */
 	status?: SpatialElementLodPair['status'];
+}
+
+/** @internal Select a render resource without rewriting the shared pair used by camera flights. */
+export function heroResource(geometry: SpatialElementGeometry, preview = false) {
+	const pair = resolveSpatialElementGeometry(geometry, preview);
+	return preview || geometry.heroLod === 'low' ? pair.low : pair.high;
 }
 
 /** Adapt an existing asset-pipeline LOD pair without exposing its redundant sourceUrl. */

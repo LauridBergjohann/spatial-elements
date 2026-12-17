@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import type { Material, Mesh, Object3D } from 'three';
 import { MINIMAP_MODEL_RENDER_ORDER } from '../stageConstants.js';
 import { disposeMaterialOnly } from '../stageSceneUtils.js';
-import { MODEL_ENVIRONMENT_INTENSITY } from '../modelLighting.js';
+import { lightPreviewMaterial, MODEL_ENVIRONMENT_INTENSITY } from '../modelLighting.js';
 import { releaseMeshOpacity, setMeshOpacity } from '../meshOpacity.js';
 
 /** Original material state retained while a minimap fades between overlay and hover views. */
@@ -17,7 +17,7 @@ export interface MinimapMaterialOpacityState {
 const ownedMaterials = new WeakMap<Mesh, Material | Material[]>();
 
 /** Clones minimap materials so opacity changes cannot mutate the main element. */
-export function prepareMinimapModel(model: Object3D) {
+export function prepareMinimapModel(model: Object3D, gains?: Readonly<Record<string, number>>) {
 	const materials: MinimapMaterialOpacityState[] = [];
 	model.traverse((child) => {
 		const mesh = child as Mesh;
@@ -28,6 +28,7 @@ export function prepareMinimapModel(model: Object3D) {
 		ownedMaterials.set(mesh, mesh.material);
 		const meshMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
 		meshMaterials.forEach((material, index) => {
+			lightPreviewMaterial(material, gains);
 			materials.push({
 				get material() { return Array.isArray(mesh.material) ? mesh.material[index] : mesh.material; },
 				opacity: material.opacity,

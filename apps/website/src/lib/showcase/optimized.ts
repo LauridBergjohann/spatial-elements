@@ -10,6 +10,15 @@ import type { ShowcaseProduct } from './products';
 /** Shared by the product pages, category cards and the offline poster renderer. */
 export { showcaseHdr };
 
+// Isolated previews receive the studio HDR without the hall's two window lights.
+const previewGain: Record<string, Readonly<Record<string, number>>> = {
+	'item-workstation': { 'Anodised aluminium': 1.42, Grooves: 1.42 },
+	'item-assembly-table': { 'Anodised aluminium': 1.42 },
+	'item-shelving': { 'Anodised aluminium': 1.42 },
+	'item-robot': { Aluminium: 1.42, Aufkleber: 1.42 },
+	'item-profile': { 'Profil.002': 1.42, 'Profil_Kante.002': 1.42 }
+};
+
 export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElementData {
 	const asset = assets.find((item) => item.spatialElementId === product.id);
 	if (!asset) throw new Error('Missing showcase assets: ' + product.id);
@@ -32,6 +41,9 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 	}
 	return {
 		...presentation,
+		...(previewGain[product.id] && {
+			model: { ...presentation.model, previewMaterialGain: previewGain[product.id] }
+		}),
 		id: product.id,
 		brandId: 'showcase',
 		title: product.title,

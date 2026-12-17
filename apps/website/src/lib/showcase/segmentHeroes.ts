@@ -15,7 +15,7 @@ function product(id: string, fullDetail = false) {
 	// Share the first assembly LOD with the incoming detail page. The overview
 	// still uses the five-draw preview and never preloads the full CAD model.
 	if (geometry && id === 'item-workstation') {
-		object = { ...element, geometry: { ...geometry, high: geometry.low } };
+		object = { ...element, geometry: { ...geometry, heroLod: 'low' } };
 	}
 	return { id, object };
 }

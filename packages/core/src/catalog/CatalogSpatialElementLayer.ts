@@ -22,6 +22,7 @@ import { prepareSpatialElementFrame } from '../stage/spatialElementFrame.js';
 import type { SpatialElementRefinement } from '../stage/SpatialElementRefinement.js';
 import { resolveSpatialElementLodPair } from './spatialElementLodPair.js';
 import * as THREE from 'three/webgpu';
+import { lightPreviewMaterial } from '../stage/modelLighting.js';
 import type { SpatialListItem } from '../spatial-element/types.js';
 import { getSpatialElementScene, hasSpatialElementScene, type SpatialElementScene } from '../spatial-element/spatialElementScene.js';
 import { getStageVisualScrollPosition } from '../stage/scrollFrame.js';
@@ -1546,13 +1547,18 @@ export class CatalogSpatialElementLayer {
 			);
 		applyModelMaterialOverrides(instance.scene, stage.model?.materialOverrides);
 		const overrides = new Set<THREE.Material>();
+		const gains = stage.model?.previewMaterialGain;
+		const previews = gains && new Set<THREE.Material>();
 		const excluded = new Set(stage.model?.excludeMeshes ?? []);
 		instance.scene.traverse((object) => {
 			if (!isMesh(object)) return;
 			if (excluded.has(object.name)) object.visible = false;
 			if (stage.model?.materialOverrides?.[object.name])
 				getMeshMaterials(object).forEach((material) => overrides.add(material));
+			// Instance materials are private, but several meshes may share one.
+			if (previews) getMeshMaterials(object).forEach((material) => previews.add(material));
 		});
+		previews?.forEach((material) => lightPreviewMaterial(material, gains));
 		const sourceBounds = getMeshBounds(instance.scene, (mesh) => !excluded.has(mesh.name));
 		if (sourceBounds.isEmpty()) {
 			for (const material of overrides) material.dispose();

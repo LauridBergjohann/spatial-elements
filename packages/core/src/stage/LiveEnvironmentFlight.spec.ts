@@ -4,7 +4,7 @@ import {
 	captureSpatialElementProjection,
 	type SpatialGeometryCapture
 } from '../catalog/SpatialGeometryCapture.js';
-import { resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
+import { heroResource, resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
 import {
 	LiveEnvironmentFlight,
 	flightCamera,
@@ -28,6 +28,12 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 	} as ReturnType<typeof resolveStageProfile>;
 	expect(matchesProduct(item, env, profile)).toBe(true);
 	const cardGeometry = { ...geometry, preview: 'batched-card-only.glb' };
+	const assembly = { ...cardGeometry, heroLod: 'low' as const };
+	expect(heroResource(assembly, true).url).toBe(cardGeometry.preview);
+	expect(heroResource(assembly).url).toBe(geometry.low);
+	expect(heroResource(cardGeometry).url).toBe(geometry.high);
+	expect(matchesProduct({ ...item, element: { ...item.element, geometry: assembly } }, env, profile)).toBe(true);
+	expect(matchesProduct({ ...item, element: { ...item.element, geometry: { ...assembly, high: geometry.low } } }, env, profile)).toBe(false);
 	expect(resolveSpatialElementGeometry(cardGeometry, true).low.url).toBe(cardGeometry.preview);
 	expect(matchesProduct({ ...item, element: { ...item.element, geometry: cardGeometry } }, env, profile)).toBe(true);
 	const promoted = { ...item, element: { ...item.element, geometry: { ...geometry, low: 'hi' } } };

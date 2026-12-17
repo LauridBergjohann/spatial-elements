@@ -2929,11 +2929,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Two required representations in the same authored coordinate frame.',
 		declaration:
-			"interface SpatialElementGeometry {\n\t/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */\n\tpreview?: string | SpatialElementAssetResource;\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
+			"interface SpatialElementGeometry {\n\t/** Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity. */\n\theroLod?: 'low' | 'high';\n\t/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */\n\tpreview?: string | SpatialElementAssetResource;\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'heroLod',
+						id: 'spatial-element-geometry-hero-lod',
+						type: "'low' | 'high'",
+						optional: true,
+						description:
+							"Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity."
+					},
 					{
 						name: 'preview',
 						id: 'spatial-element-geometry-preview',
@@ -4580,11 +4588,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Controls the authored model pose and which meshes represent the actual element.',
 		declaration:
-			"interface StageModelSettings {\n\t/** Optional rotation applied on top of the GLB scene's authored root rotation. */\n\trotation?: StageModelRotation;\n\t/**\n\t * Exact, case-sensitive mesh names that remain visible on the main stage but do\n\t * not participate in element bounds, picking, outlining, or element minimaps.\n\t */\n\texcludeMeshes?: readonly string[];\n\t/** Physical material replacements keyed by exact, case-sensitive mesh name. */\n\tmaterialOverrides?: Readonly<Record<string, StageMaterialSettings>>;\n}",
+			"interface StageModelSettings {\n\t/** Linear base-colour gain by glTF material name in isolated cards, carousels and minimaps. Defaults to 1. */\n\tpreviewMaterialGain?: Readonly<Record<string, number>>;\n\t/** Optional rotation applied on top of the GLB scene's authored root rotation. */\n\trotation?: StageModelRotation;\n\t/**\n\t * Exact, case-sensitive mesh names that remain visible on the main stage but do\n\t * not participate in element bounds, picking, outlining, or element minimaps.\n\t */\n\texcludeMeshes?: readonly string[];\n\t/** Physical material replacements keyed by exact, case-sensitive mesh name. */\n\tmaterialOverrides?: Readonly<Record<string, StageMaterialSettings>>;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'previewMaterialGain',
+						id: 'stage-model-settings-preview-material-gain',
+						type: 'Readonly<Record<string, number>>',
+						optional: true,
+						description:
+							'Linear base-colour gain by glTF material name in isolated cards, carousels and minimaps. Defaults to 1.'
+					},
 					{
 						name: 'rotation',
 						id: 'stage-model-settings-rotation',
