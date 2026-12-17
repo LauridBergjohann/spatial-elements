@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { SpatialElementPage, SpatialAssemblySection, Section } from '@spatial-elements/sveltekit';
 	import type { PageData } from './$types';
+	import BrickAssembly from '#lib/showcase/BrickAssembly.svelte';
 	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
 	let { data }: { data: PageData } = $props();
 </script>
@@ -24,23 +25,13 @@
 		id="assembly-instructions"
 		title="Assembly instructions"
 		contentSide="left"
+		parts={data.inspection?.definition}
 		view={{ azimuth: 45, elevation: 30 }}
 	>
-		{#snippet children({ selectedStep, steps })}
-			<h2>Assembly instructions</h2>
-			<p>{data.model.description}</p>
-			<p>
-				Step {selectedStep} of {steps} shows the model after completing that stage of the build.
-			</p>
-			<p>
-				Use Previous, Next or the slider beside the model to explore the existing building sequence.
-				Rotate the model to examine the parts from another angle.
-			</p>
-			<p>
-				Start with the complete car and move back through the build. Your selected step is
-				remembered while you explore the complete model in the parts list. Return here to resume
-				that step.
-			</p>
+		{#snippet children(state)}
+			{#if data.inspection}
+				<BrickAssembly {state} inventory={data.inspection} />
+			{/if}
 		{/snippet}
 	</SpatialAssemblySection>
 	{#if data.inspection}<ShowcaseInspection data={data.inspection} />{/if}
