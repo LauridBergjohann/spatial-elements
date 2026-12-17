@@ -193,13 +193,16 @@
 					visualisation adds a beech finish and an optional monitor. The interactive guide groups
 					fasteners with their assemblies. Refer to the original PDF for installation details.
 				</p>
-			{:else if data.product.manufacturerId === 'atelier'}
+			{/if}
+			{#if data.product.manufacturerId === 'atelier'}
 				<p>Nocturne Reserve is a design study created for Spatial Elements. It is not for sale.</p>
 			{:else}
 				<p>
-					This independent showcase demonstrates Spatial Elements using a model from the
-					{data.product.manufacturer.name} collection. You cannot purchase products here. For official
-					product and purchasing information, please visit
+					{#if data.element.id !== 'item-workstation'}
+						This independent showcase demonstrates Spatial Elements using a model from the
+						{data.product.manufacturer.name} collection.
+					{/if}
+					You cannot purchase products here. For official product and purchasing information, please visit
 					<a href={data.product.manufacturer.href}>{data.product.manufacturer.domain}</a>.
 				</p>
 			{/if}
