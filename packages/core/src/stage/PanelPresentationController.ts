@@ -236,6 +236,15 @@ export class PanelPresentationController {
 	private readonly panelRuntimes: StagePanelRuntime[] = [];
 	private visiblePanelCount = 0;
 	private visibleMinimapCount = 0;
+	private readonly pointerRegions: { x: number; y: number; width: number; height: number }[] = [];
+	/** Use the last submitted layout, never a DOM measurement in pointermove. */
+	respondsToPointer(x: number, y: number) {
+		return this.pointerRegions.some(region => {
+			const dx = Math.max(0, Math.abs(x - region.x) - region.width / 2);
+			const dy = Math.max(0, Math.abs(y - region.y) - region.height / 2);
+			return getPanelPointerInfluence(Math.hypot(dx, dy), region.width, region.height) > 0;
+		});
+	}
 	rememberDomHome(element: HTMLElement) {
 		if (!element.parentNode) return;
 		if (!this.domHomes.has(element)) this.domHomes.set(element, {
@@ -615,6 +624,7 @@ export class PanelPresentationController {
 		let animationActive = false;
 		this.visiblePanelCount = 0;
 		this.visibleMinimapCount = 0;
+		this.pointerRegions.length = 0;
 
 		this.panelRuntimes.forEach((panel, index) => {
 			const panelFocus = panel.focusReactive === false || panel.focusReactive === 'top-right' ? 0 : uiFocus;
@@ -704,6 +714,9 @@ export class PanelPresentationController {
 			let targetPointerLift = 0;
 			let pointerInfluence = 0;
 
+			if (panel.pointerReactive && viewportVisible && !transitionBlocked && !reducedMotion) {
+				this.pointerRegions.push({ x: centerX, y: centerY, width: visualWidth, height: visualHeight });
+			}
 			if (panel.pointerReactive && this.pointer.active && viewportVisible && !transitionBlocked && !reducedMotion) {
 				const pointerX = this.pointer.x - centerX;
 				const pointerY = this.pointer.y - centerY;

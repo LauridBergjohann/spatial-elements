@@ -10,10 +10,14 @@ function product(id: string, fullDetail = false) {
 	// Thin shelves visibly change shading between levels. The complete industrial
 	// models cost only a few extra kilobytes and keep these details during flight.
 	const geometry = element.geometry;
-	const object =
-		fullDetail && geometry
-			? { ...element, geometry: { ...geometry, low: geometry.high } }
-			: element;
+	let object = element;
+	if (geometry && fullDetail)
+		object = { ...element, geometry: { ...geometry, low: geometry.high } };
+	// Share the first assembly LOD with the incoming detail page. The overview
+	// still uses the five-draw preview and never preloads the full CAD model.
+	if (geometry && id === 'item-workstation') {
+		object = { ...element, geometry: { ...geometry, heroLod: 'low' } };
+	}
 	return { id, object };
 }
 const selection = { viewportFraction: 2 / 3, maxPx: 720 };
@@ -27,6 +31,7 @@ function metadata(name: Segment) {
 		description,
 		href: '/showcase/' + name + '/',
 		fallbackImage: '/assets/showcase/previews/' + name + '.webp',
+		darkFallbackImage: '/assets/showcase/previews/' + name + '-dark.webp',
 		portraitFallbackImage: base + name + '-portrait.webp'
 	};
 }
@@ -37,21 +42,22 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 		environment: environments.industrial,
 		camera: {
 			position: [0, 1.5, 0],
-			target: [0, 1.16, -4],
-			fov: 41,
+			target: [0, 1.53, -4],
+			fov: 44,
 			minAspect: 2.32,
-			parallax: 0.35
+			parallax: 0.35,
+			previewParallax: 0.95
 		},
 		portraitCamera: {
 			position: [0, 1.5, 0],
 			target: [0, 1.18, -4],
 			fov: 59,
-			minAspect: 0.68,
+			minAspect: 0.645,
 			parallax: 0.3
 		},
 		placements: [
 			{ ...product('item-shelving', true), ...placements['item-shelving'] },
-			{ ...product('item-assembly-table', true), ...placements['item-assembly-table'] },
+			{ ...product('item-workstation'), ...placements['item-workstation'] },
 			{ ...product('item-impact-protector', true), ...placements['item-impact-protector'] }
 		]
 	},
@@ -64,6 +70,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			fov: 39.5,
 			minAspect: 1.73,
 			previewDistance: 0.79,
+			previewParallax: 0.7,
 			previewShift: 0.08
 		},
 		portraitCamera: {
@@ -88,6 +95,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			fov: 42,
 			minAspect: 1.72,
 			previewDistance: 0.8,
+			previewParallax: 0.76,
 			previewShift: 0.105
 		},
 		portraitCamera: {
@@ -111,7 +119,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			position: [0.076, 0.247, 0.54],
 			target: [0, 0.136, 0],
 			fov: 43,
-			minAspect: 0.445
+			minAspect: 0.41
 		},
 		placements: [
 			{ ...product('chronograph'), ...placements.chronograph },
@@ -124,6 +132,6 @@ export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
 		fallbackImage: base + segment + '.webp',
-		height: selection
+		height: segment === 'exclusive' ? { viewportFraction: 1 } : selection
 	};
 }

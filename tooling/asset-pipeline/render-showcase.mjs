@@ -133,10 +133,25 @@ try {
 				renderer.toneMapping = T.ACESFilmicToneMapping;
 				renderer.toneMappingExposure = 1.15;
 				const scene = new T.Scene();
-				const hdr = await new HDRLoader().loadAsync(bricks ? '/assets/playground/brick-studio.hdr' : '/assets/environments/studio.hdr');
+				const industrial = asset.brandId === 'item';
+				async function industrialStudio() {
+					const { decodePackedEnvironment } = await import('/_library/catalog/packedEnvironment.js');
+					const response = await fetch('/assets/environments/industrial.loghdr.webp');
+					const { data, width, height } = await decodePackedEnvironment(
+						await response.arrayBuffer(), new AbortController().signal
+					);
+					const texture = new T.DataTexture(data, width, height, T.RGBAFormat, T.HalfFloatType);
+					texture.flipY = true;
+					texture.colorSpace = T.LinearSRGBColorSpace;
+					texture.minFilter = texture.magFilter = T.LinearFilter;
+					texture.needsUpdate = true;
+					return texture;
+				}
+				const hdr = industrial ? await industrialStudio() :
+					await new HDRLoader().loadAsync(bricks ? '/assets/playground/brick-studio.hdr' : '/assets/environments/studio.hdr');
 				hdr.mapping = T.EquirectangularReflectionMapping;
 				scene.environment = hdr;
-				if (bricks) scene.environmentIntensity = 0.5;
+				if (bricks || industrial) scene.environmentIntensity = 0.5;
 				if (!bricks) {
 					scene.add(new T.HemisphereLight(0xffffff, 0x20242d, 0.8));
 					const key = new T.DirectionalLight(0xffffff, 2.6);

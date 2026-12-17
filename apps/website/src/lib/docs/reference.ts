@@ -21,7 +21,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: { near: number; far: number; radius: number };\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -107,7 +107,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'depthOfField',
 						id: 'spatial-environment-depth-of-field',
-						type: '{ near: number; far: number; radius: number }',
+						type: '{ near: number; far: number; radius: number; previewResolution?: number; }',
 						optional: true,
 						description:
 							'Keep products sharp, blur the distant floor and unowned architecture.\nNear/far are view distances. Radius is a fraction of the shorter viewport side.'
@@ -132,6 +132,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'depthOfField.previewResolution',
+						id: 'spatial-environment-depth-of-field-preview-resolution',
+						type: 'number',
+						optional: true,
+						description:
+							'Minimum long edge of the blurred room capture in cards (pixels, capped at 384).'
 					},
 					{
 						name: 'groundProjection',
@@ -899,11 +907,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroCamera {\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'orbit',
+						id: 'spatial-hero-camera-orbit',
+						type: 'false | { yaw?: number; pitch?: number; maxZoom?: number; pan?: number; previewYaw?: number; previewPitch?: number; }',
+						optional: true,
+						description:
+							'Optional limits relative to the authored shot. Omit angular limits\nfor continuous rotation on both axes. Angles in degrees, zoom as a factor,\npan as a fraction of the frame. Set on the primary camera.'
+					},
 					{
 						name: 'previewDistance',
 						id: 'spatial-hero-camera-preview-distance',
@@ -918,6 +934,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: 'Shift the card crop down by a fraction of its height. Defaults to zero.'
+					},
+					{
+						name: 'previewParallax',
+						id: 'spatial-hero-camera-preview-parallax',
+						type: 'number',
+						optional: true,
+						description:
+							'Orbit multiplier for the card camera. Blends back to parallax during the hero flight.'
 					},
 					{
 						name: 'parallax',
@@ -1327,6 +1351,21 @@ export const reference: ReferenceEntry[] = [
 					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
 					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
 					{
+						name: 'darkFallbackImage',
+						id: 'spatial-element-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
+						name: 'overlayShift',
+						id: 'spatial-element-overlay-shift',
+						type: 'number',
+						optional: true,
+						description:
+							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
+					},
+					{
 						name: 'portraitFallbackImage',
 						id: 'spatial-element-portrait-fallback-image',
 						type: 'string',
@@ -1598,7 +1637,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Pure data. Placements are local to the composition, never page or GPU instances.',
 		declaration:
-			"interface SpatialScene extends SpatialContent {\n\tkind: 'scene';\n\tfallbackImage: string;\n\tportraitFallbackImage?: string;\n\tenvironment: SpatialEnvironment;\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\tcompactCamera?: SpatialHeroCamera;\n\tplacements: readonly SpatialScenePlacement[];\n}",
+			"interface SpatialScene extends SpatialContent {\n\tkind: 'scene';\n\tfallbackImage: string;\n\t/** Card poster captured in the dark theme. Defaults to fallbackImage. */\n\tdarkFallbackImage?: string;\n\t/** Extra vertical crop as a fraction of overlay card height. Omit to measure the caption. */\n\toverlayShift?: number;\n\tportraitFallbackImage?: string;\n\tenvironment: SpatialEnvironment;\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\tcompactCamera?: SpatialHeroCamera;\n\tplacements: readonly SpatialScenePlacement[];\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1616,6 +1655,21 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-scene-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
+						name: 'overlayShift',
+						id: 'spatial-scene-overlay-shift',
+						type: 'number',
+						optional: true,
+						description:
+							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
 					},
 					{
 						name: 'portraitFallbackImage',
@@ -2290,6 +2344,21 @@ export const reference: ReferenceEntry[] = [
 					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
 					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
 					{
+						name: 'darkFallbackImage',
+						id: 'spatial-collection-entry-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
+						name: 'overlayShift',
+						id: 'spatial-collection-entry-overlay-shift',
+						type: 'number',
+						optional: true,
+						description:
+							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
+					},
+					{
 						name: 'portraitFallbackImage',
 						id: 'spatial-collection-entry-portrait-fallback-image',
 						type: 'string',
@@ -2860,11 +2929,27 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Two required representations in the same authored coordinate frame.',
 		declaration:
-			"interface SpatialElementGeometry {\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
+			"interface SpatialElementGeometry {\n\t/** Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity. */\n\theroLod?: 'low' | 'high';\n\t/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */\n\tpreview?: string | SpatialElementAssetResource;\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'heroLod',
+						id: 'spatial-element-geometry-hero-lod',
+						type: "'low' | 'high'",
+						optional: true,
+						description:
+							"Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity."
+					},
+					{
+						name: 'preview',
+						id: 'spatial-element-geometry-preview',
+						type: 'string | SpatialElementAssetResource',
+						optional: true,
+						description:
+							'Optional scene-card mesh in the same frame. Does not replace either navigation LOD.'
+					},
 					{
 						name: 'low',
 						id: 'spatial-element-geometry-low',
@@ -3275,7 +3360,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\ttargets: readonly SpatialInspectionTarget[];\n\t/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */\n\tgeometry?: { url: string; sha256: string };\n}',
+			'interface SpatialInspectionDefinition {\n\t/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */\n\tframeRevision: string;\n\titems: readonly SpatialInspectionItem[];\n\t/** Per-step additions, indexed from step 1 at offset 0. IDs refer to individual targets. */\n\tassemblySteps?: readonly (readonly string[])[];\n\ttargets: readonly SpatialInspectionTarget[];\n\t/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */\n\tgeometry?: { url: string; sha256: string };\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3294,6 +3379,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly SpatialInspectionItem[]',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'assemblySteps',
+						id: 'spatial-inspection-definition-assembly-steps',
+						type: 'readonly (readonly string[])[]',
+						optional: true,
+						description:
+							'Per-step additions, indexed from step 1 at offset 0. IDs refer to individual targets.'
 					},
 					{
 						name: 'targets',
@@ -3530,7 +3623,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		declaration:
-			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\tactive: boolean;\n\tready: boolean;\n\t/** Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3547,6 +3640,21 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-assembly-content-state-steps',
 						type: 'number',
 						optional: false,
+						description: ''
+					},
+					{
+						name: 'started',
+						id: 'spatial-assembly-content-state-started',
+						type: 'boolean',
+						optional: false,
+						description:
+							'True after an explicit step change, including the final step of a guided build.'
+					},
+					{
+						name: 'hoveredItemId',
+						id: 'spatial-assembly-content-state-hovered-item-id',
+						type: 'string',
+						optional: true,
 						description: ''
 					},
 					{
@@ -4480,11 +4588,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Controls the authored model pose and which meshes represent the actual element.',
 		declaration:
-			"interface StageModelSettings {\n\t/** Optional rotation applied on top of the GLB scene's authored root rotation. */\n\trotation?: StageModelRotation;\n\t/**\n\t * Exact, case-sensitive mesh names that remain visible on the main stage but do\n\t * not participate in element bounds, picking, outlining, or element minimaps.\n\t */\n\texcludeMeshes?: readonly string[];\n\t/** Physical material replacements keyed by exact, case-sensitive mesh name. */\n\tmaterialOverrides?: Readonly<Record<string, StageMaterialSettings>>;\n}",
+			"interface StageModelSettings {\n\t/** Linear base-colour gain by glTF material name in isolated cards, carousels and minimaps. Defaults to 1. */\n\tpreviewMaterialGain?: Readonly<Record<string, number>>;\n\t/** Optional rotation applied on top of the GLB scene's authored root rotation. */\n\trotation?: StageModelRotation;\n\t/**\n\t * Exact, case-sensitive mesh names that remain visible on the main stage but do\n\t * not participate in element bounds, picking, outlining, or element minimaps.\n\t */\n\texcludeMeshes?: readonly string[];\n\t/** Physical material replacements keyed by exact, case-sensitive mesh name. */\n\tmaterialOverrides?: Readonly<Record<string, StageMaterialSettings>>;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'previewMaterialGain',
+						id: 'stage-model-settings-preview-material-gain',
+						type: 'Readonly<Record<string, number>>',
+						optional: true,
+						description:
+							'Linear base-colour gain by glTF material name in isolated cards, carousels and minimaps. Defaults to 1.'
+					},
 					{
 						name: 'rotation',
 						id: 'stage-model-settings-rotation',
@@ -6911,6 +7027,14 @@ export const reference: ReferenceEntry[] = [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'parts',
+						id: 'spatial-assembly-section-parts',
+						type: 'SpatialInspectionDefinition',
+						optional: true,
+						description:
+							"Optional per-instance assembly steps and inspection surfaces in the model's canonical frame."
+					},
 					{
 						name: 'children',
 						id: 'spatial-assembly-section-children',

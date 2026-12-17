@@ -8,6 +8,18 @@ import {
 } from './MinimapModel.js';
 
 describe('minimap model preparation', () => {
+	it('compensates named studio materials without changing the product or unrelated surfaces', () => {
+		const metal = new THREE.MeshStandardMaterial({ color: 0x888888 });
+		metal.name = 'Satin';
+		const paint = new THREE.MeshStandardMaterial({ color: 0x888888 });
+		const mesh = new THREE.Mesh(new THREE.BoxGeometry(), [metal, paint]);
+		prepareMinimapModel(mesh, { Satin: 1.4 });
+		expect(mesh.material[0].color.r).toBeCloseTo(metal.color.r * 1.4);
+		expect(mesh.material[1].color.r).toBe(paint.color.r);
+		expect(metal.color.r).toBe(paint.color.r);
+		disposeMinimapModelMaterials(mesh);
+	});
+
 	it('isolates material state from the main spatialElement model', () => {
 		const first = new THREE.MeshBasicMaterial({
 			opacity: 0.65,

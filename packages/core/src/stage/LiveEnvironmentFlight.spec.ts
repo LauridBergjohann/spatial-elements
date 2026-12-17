@@ -4,7 +4,7 @@ import {
 	captureSpatialElementProjection,
 	type SpatialGeometryCapture
 } from '../catalog/SpatialGeometryCapture.js';
-import { resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
+import { heroResource, resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
 import {
 	LiveEnvironmentFlight,
 	flightCamera,
@@ -27,6 +27,15 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 		model: {}
 	} as ReturnType<typeof resolveStageProfile>;
 	expect(matchesProduct(item, env, profile)).toBe(true);
+	const cardGeometry = { ...geometry, preview: 'batched-card-only.glb' };
+	const assembly = { ...cardGeometry, heroLod: 'low' as const };
+	expect(heroResource(assembly, true).url).toBe(cardGeometry.preview);
+	expect(heroResource(assembly).url).toBe(geometry.low);
+	expect(heroResource(cardGeometry).url).toBe(geometry.high);
+	expect(matchesProduct({ ...item, element: { ...item.element, geometry: assembly } }, env, profile)).toBe(true);
+	expect(matchesProduct({ ...item, element: { ...item.element, geometry: { ...assembly, high: geometry.low } } }, env, profile)).toBe(false);
+	expect(resolveSpatialElementGeometry(cardGeometry, true).low.url).toBe(cardGeometry.preview);
+	expect(matchesProduct({ ...item, element: { ...item.element, geometry: cardGeometry } }, env, profile)).toBe(true);
 	const promoted = { ...item, element: { ...item.element, geometry: { ...geometry, low: 'hi' } } };
 	expect(matchesProduct(promoted, env, profile)).toBe(true);
 	for (const change of [
@@ -61,6 +70,16 @@ it('rejects matching URLs with a different stage, placement, product, or asset r
 	).toBe(false);
 	expect(compatibleWorld({ ...env, rotation: 0 }, item, detail)).toBe(false);
 	expect(compatibleWorld(env, { ...item, scale: 0.1 }, detail)).toBe(false);
+});
+it('keeps the display and its backing distinct in the flight depth buffer', () => {
+	const camera = new THREE.PerspectiveCamera(42, 1.9, 0.01, 100);
+	camera.position.z = 2;
+	const pose = captureSpatialElementProjection(new THREE.Group(), camera);
+	const start = flightCamera(pose, pose.model);
+	const { eye } = sampleFlight(start, start, pose.model, pose.model, 0.5);
+	const front = new THREE.Vector3().project(eye).z;
+	const back = new THREE.Vector3(0, 0, -0.0005).project(eye).z;
+	expect(Math.abs(back - front) * 2 ** 23).toBeGreaterThan(8);
 });
 it('matches cropped start and off-axis target and visits a real intermediate viewpoint', () => {
 	const camera = new THREE.PerspectiveCamera(42, 1.9, 0.01, 100);

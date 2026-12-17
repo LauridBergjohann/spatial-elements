@@ -103,7 +103,7 @@ import { type CssProjectionQuad } from './minimap/MinimapProjection.js';
 import type { StageMinimapState } from './minimap/MinimapState.js';
 import { disposeMaterialOnly, getMeshBounds, getMeshMaterials, isMesh } from './stageSceneUtils.js';
 import { isOutlineMesh } from './interactionOutline.js';
-import { resolveDetailLayout, resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
+import { sectionFullscreenLayout, resolveDetailLayout, resolveZoomLayout } from '../spatial-element/responsiveLayout.js';
 import type { LayoutRect } from '../spatial-element/responsiveLayout.js';
 import { detailCameraFit, detailCameraFitDistance } from '../catalog/stagedDetailGeometry.js';
 import type { StagedDockTargetOptions } from '../catalog/stagedDockGeometry.js';
@@ -242,7 +242,8 @@ export class StageExperience {
 			case 'detail.hero':
 				return this.captureReturnGeometry(source.spatialElementId, spatialHero);
 			default:
-				if (spatialHero && this.getHeroEndpoint(source.spatialElementId)) {
+				if (spatialHero) {
+					if (!this.getHeroEndpoint(source.spatialElementId)) return false;
 					this.spatialCapture = this.spatialHero?.capture(source.spatialElementId, this.renderer);
 					if (!this.spatialCapture) return false;
 					this.catalogHandoff = this.adoptedForward = true;
@@ -408,6 +409,7 @@ export class StageExperience {
 	private heroMotion = false;
 	private flight?: LiveEnvironmentFlight;
 	private stopFlight() {
+		if (this.flight) this.pipeline.releaseFlightOverlay();
 		this.flight?.dispose();
 		this.flight = undefined;
 	}
@@ -415,7 +417,7 @@ export class StageExperience {
 		if (!this.spatialCapture || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 			return;
 		const hero = this.spatialHero ?? this.suspendedHero;
-		const source = hero?.flightSource(id);
+		const source = hero?.flightSource(id, !forward && !this.retainedSteps && !this.panelFocus && !this.fullscreen);
 		if (!source) return;
 		this.stopFlight();
 		const flight = (this.flight = new LiveEnvironmentFlight(
@@ -431,7 +433,7 @@ export class StageExperience {
 				return;
 			}
 			flight.setDetail(this.detailWorld);
-		} else this.detailPreparationGate.setPaused(false);
+		} else if (flight.drawsHigh) this.detailPreparationGate.setPaused(false);
 		flight.setTarget(this.spatialCapture.sourceProjection, 0);
 	}
 	private returnToSpatialHero = false;
@@ -445,7 +447,10 @@ export class StageExperience {
 		if (!capture) return false;
 		const forward = this.adoptedForward;
 		const previous = this.previousEndpoint;
-		this.previousEndpoint = { id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
+		// A dragged hero is a valid departure, never a speculative return
+		// target for the geometry-only fallback.
+		this.previousEndpoint = forward && this.spatialHero?.manuallyAdjusted ? undefined :
+			{ id, width: innerWidth, height: innerHeight, detail: !forward, pose: capture.sourceProjection };
 		if (this.flight) {
 			// Publish the original pose during route binding. A speculative first
 			// leg would stop at the synchronous DOM swap and restart on a new arc.
@@ -662,7 +667,7 @@ export class StageExperience {
 	refreshDetailSections() { this.requestRender(); }
 	setDetailSectionsReader(read: () => DetailSectionFrame | undefined) {
 		this.detailStory.reset(); this.readDetailSource = read;
-		this.readDetailSections = () => this.detailStory.value ?? this.readDetailSource?.(); this.requestRender();
+		this.readDetailSections = () => this.fullscreenSection ?? this.detailStory.value ?? this.readDetailSource?.(); this.requestRender();
 	}
 	private sectionPose(view?: SpatialSectionView): DetailCameraPose {
 		const direction = this.initialCameraPosition.clone().sub(this.initialControlsTarget).normalize();
@@ -722,8 +727,18 @@ export class StageExperience {
 			paneLeft: layout.base.pane.x };
 	}
 	private fullscreen = false;
+	private fullscreenSection?: DetailSectionFrame;
+	get sectionFullscreenId() {
+		const frame = this.fullscreenSection;
+		return frame?.assembly?.id ?? (frame?.inspection ? frame.story?.ownerId : undefined);
+	}
 	setFullscreen(fullscreen: boolean) {
 		if (this.fullscreen === fullscreen) return;
+		const frame = this.readDetailSections?.();
+		// Native fullscreen can resize the document and even cross layout breakpoints.
+		// Freeze the reading position, but keep the step and picking surfaces live.
+		this.fullscreenSection = fullscreen && (frame?.assembly || (frame?.inspection && frame.story?.ownerId))
+			? { ...frame, navigation: undefined } : undefined;
 		this.fullscreen = fullscreen;
 		this.interaction.setFullscreen(fullscreen);
 		this.resizeRenderer();
@@ -799,7 +814,7 @@ export class StageExperience {
 		this.interaction = new SpatialElementInteractionController({
 			onSpaceMouseStateChange: options.onSpaceMouseStateChange,
 			inspection: {
-				active: () => this.inspection.group.visible,
+				active: () => this.inspection.selectable,
 				pick: (x, y) => this.inspection.pick(x, y, this.camera, window.innerWidth, window.innerHeight),
 				hover: hit => this.inspection.hover(hit),
 				select: hit => this.inspection.select(hit)
@@ -829,6 +844,7 @@ export class StageExperience {
 			})
 		});
 		this.minimapController = new MinimapController({
+			previewMaterialGain: () => this.modelSettings.previewMaterialGain,
 			sequenceTransition: root => this.modelSequence.transition(root),
 			withSequenceEndpoint: (root, complete, draw) => this.modelSequence.withEndpoint([root], complete, draw),
 			sensorRotation: () => this.deviceMotion.rotation,
@@ -876,7 +892,8 @@ export class StageExperience {
 			frame: () => ({
 				presentation: this.catalogPresentation,
 				minimapFocus: this.minimapFocus,
-				uiFocus: this.panelUiFocus,
+				// A detached section keeps its own controls visible while zooming.
+				uiFocus: this.fullscreenSection ? 0 : this.panelUiFocus,
 				fullscreen: this.fullscreen,
 				pointer: this.pointer
 			}),
@@ -1474,9 +1491,8 @@ export class StageExperience {
 		// A submitted Low/panel frame is not yet GPU-ready. Drain the required binding work
 		// before the navigation bridge starts motion, especially on the first cold DETAIL.
 		const device = (this.renderer.backend as unknown as { device?: GPUDevice }).device;
-		// A shared world has already submitted the source and both dissolve
-		// variants. Finish their first-use pipeline compilation while the camera
-		// is still stationary. The isolated compositor approach remains independent.
+		// Finish first-use pipeline compilation while the camera is stationary.
+		// Otherwise a cold WebGPU queue can stall the second moving frame.
 		if (!heroTransfer || this.flight) await device?.queue.onSubmittedWorkDone();
 		if (this.disposed || generation !== this.pageBinding.token) return;
 		if (this.spaceMouseEnabled && this.viewportTarget) void this.initializeSpaceMouse();
@@ -1927,9 +1943,8 @@ export class StageExperience {
 	}
 
 	/** Transfer already prepared hero resources before releasePage/cancelHighRequest can dispose them. */
-	captureHeroPresentation(returningToHero = false) {
-		// Only the table path can complete a partial build on the retained instance.
-		if (this.hasPartialModelSequence && !returningToHero) return false;
+	captureHeroPresentation(completePartialBuild = false) {
+		if (this.hasPartialModelSequence && !completePartialBuild) return false;
 		if (!this.model || !this.pageModelReady || !this.stageViewportVisible || this.spatialCapture)
 			return false;
 		const highWeight =
@@ -1938,7 +1953,9 @@ export class StageExperience {
 		if (highWeight > 0 && !blend) return false;
 		const model = this.model;
 		const projection = captureSpatialElementProjection(model, this.camera);
-		if (returningToHero && this.hasPartialModelSequence) {
+		// The same retained instances complete their build during a return
+		// to either a grid card or a shared scene.
+		if (this.hasPartialModelSequence) {
 			const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
 			this.retainedSteps = this.modelSequence.retainSteps(roots);
 		}
@@ -1992,7 +2009,7 @@ export class StageExperience {
 	}
 
 	private captureReturnGeometry(spatialElementId: string, returningToHero = false) {
-		if (!this.captureHeroPresentation(returningToHero)) return false;
+		if (!this.captureHeroPresentation(true)) return false;
 		this.returnToSpatialHero = returningToHero;
 		this.captureExitingMinimaps();
 		this.returnSpatialElement = spatialElementId;
@@ -2026,7 +2043,6 @@ export class StageExperience {
 	}
 
 	private captureDockPresentation(spatialElementId: string, returningToHero = false) {
-		if (this.hasPartialModelSequence) return false;
 		if (this.spatialCapture || !this.assetInstance) return false;
 		const candidates = [...this.minimaps.values()].filter((minimap) => minimap.viewportVisible);
 		if (candidates.length !== 1) return false;
@@ -2035,6 +2051,8 @@ export class StageExperience {
 		if (!projection || minimap.displayOpacity < 0.999 || minimap.overlayProgress > 0.001)
 			return false;
 		const model = minimap.spatialElementRoot;
+		if (this.hasPartialModelSequence)
+			this.retainedSteps = this.modelSequence.retainSteps([model]);
 		const parent = model.parent!;
 		const low = this.assetInstance;
 		const generation = this.pageBinding.token;
@@ -2267,6 +2285,14 @@ export class StageExperience {
 		cancelAnimationFrame(this.renderRequestId);
 		this.renderRequestId = 0;
 		if (this.heroMotion && this.spatialCapture && this.returnProjection && !this.catalogDockTarget) {
+			// On return, fade the stationary rail as a layer. On entry, avoid
+			// clearing a full-screen transparent canvas while the rail is hidden.
+			if (this.flight) {
+				const forward = this.flight.forward;
+				if ((!forward || !Array.from(this.minimaps.values()).some(m => m.viewportVisible && m.displayOpacity > 0)) &&
+					this.pipeline.renderFlightWithOverlay(forward ? 0 : this.catalogPresentation.exitOpacity)) return;
+				this.pipeline.releaseFlightOverlay();
+			}
 			// Submit the live world (or legacy retained geometry) on the external clock.
 			this.pipeline.renderMotionLayer();
 			return;
@@ -2939,7 +2965,7 @@ export class StageExperience {
 		signal: AbortSignal
 	) {
 		// The same High resource is already being drawn by the live camera.
-		if (this.flight?.forward) return;
+		if (this.flight?.forward && this.flight.drawsHigh) return;
 		return this.detailPreparationGate.run(
 			() =>
 				this.preparationGate.run(async () => {
@@ -3405,6 +3431,7 @@ export class StageExperience {
 		if (!target) return true;
 		if (!this.detailMediaActive && target.frame.closest('[data-spatial-model-controls]')) return false;
 		if (target.getVisible?.() === false) return false;
+		if (this.fullscreenSection) return target.frame.closest<HTMLElement>('[data-section-controls]')?.dataset.sectionControls === this.sectionFullscreenId;
 		if (this.fullscreen) return Boolean(target.minimap || target.focusReactive === 'top-right' ||
 			target.content.hasAttribute('data-stage-fullscreen-visible'));
 		const cachedRect = this.pageBinding.getPanelRect(target.frame);
@@ -3460,6 +3487,14 @@ export class StageExperience {
 		const width = window.innerWidth;
 		const height = window.innerHeight;
 		const sectionFrame = this.readDetailSections?.()?.modelFrame;
+		if (this.fullscreenSection) {
+			const side = this.fullscreenSection.callouts?.find(s => s.id === this.sectionFullscreenId)?.element.dataset.contentSide;
+			const fit = sectionFullscreenLayout(width, height, side === 'left' ? 'left' : 'right').model;
+			this.stageViewportVisible = true;
+			this.viewportFrame.set(fit.x, fit.y, fit.width, fit.height);
+			this.viewportLayoutSize.set(fit.width, fit.height);
+			return;
+		}
 		if (sectionFrame && !this.fullscreen) {
 			this.stageViewportVisible = true;
 			this.viewportFrame.set(sectionFrame.left, sectionFrame.top, sectionFrame.width, sectionFrame.height);
@@ -3595,7 +3630,7 @@ export class StageExperience {
 		const viewportCenterY = this.viewportFrame.y + this.viewportFrame.w * 0.5;
 		// Click enlargement clears the surrounding UI and eases the authored stage
 		// projection into the whole viewport without panning the model's orbit target.
-		const stageAlignment = 1 - this.interaction.viewportCentering;
+		const stageAlignment = this.fullscreenSection ? 1 : 1 - this.interaction.viewportCentering;
 		const offsetX = (width * 0.5 - viewportCenterX) * stageAlignment;
 		const projectionHeight = this.detailProjectionHeight();
 		const offsetY = (projectionHeight - height) * 0.5 +
@@ -3611,6 +3646,19 @@ export class StageExperience {
 	}
 
 	private handlePointerMove(event: PointerEvent) {
+		// In a pure catalog, card and carousel proximity have their own input
+		// owners. There is no detail raycast or glass panel pointer to advance.
+		if (event.pointerType === 'mouse' && this.catalog && !this.viewportTarget && !this.visibleMinimapCount) {
+			const pointer = this.interaction.pointer;
+			const repaint = this.panels.respondsToPointer(event.clientX, event.clientY) ||
+				(pointer.active && this.panels.respondsToPointer(pointer.x, pointer.y));
+			// Retain the position for panels that scroll under a stationary mouse.
+			pointer.x = event.clientX;
+			pointer.y = event.clientY;
+			pointer.active = true;
+			if (repaint) this.requestRender();
+			return;
+		}
 		return this.interaction.handlePointerMove(event);
 	}
 
@@ -3756,7 +3804,7 @@ export class StageExperience {
 			if (!this.spatialHero?.entering) this.requestRender();
 			return;
 		}
-		if (listOnly && !document.hidden && this.previews?.render(this.renderer)) return;
+		if (listOnly && !document.hidden && this.previews?.render(this.renderer, this.scrollActive)) return;
 		if (!force && !this.renderInvalidated && !this.animationActive) {
 			// A hero-only pointer or tilt frame does not invalidate panels or catalog outputs.
 			if (listOnly) this.spatialHero?.render(this.renderer);
@@ -3773,7 +3821,9 @@ export class StageExperience {
 		this.lastFrameTime = now;
 		this.backgroundCanvas.style.visibility = '';
 		this.catalogLayerAnimating = !(listOnly && this.flight && this.returnToSpatialHero) &&
-			(this.catalogLayer?.update(this.renderer, this.scene.environment, now, listOnly ? this.spatialHero?.contentTop : 0) ?? false);
+			(this.catalogLayer?.update(this.renderer, this.scene.environment, now,
+				listOnly ? this.spatialHero?.contentTop : 0, this.readLayoutMetrics?.('stable')?.height,
+				listOnly && this.scrollActive && this.previews?.canDeferColdLoads) ?? false);
 		this.updateControlsAvailability();
 		if (listOnly) {
 			this.sectionCallouts.clear(); this.inspection.clear();
@@ -3798,7 +3848,17 @@ export class StageExperience {
 		// Restore the actual section pose before measuring the destination, even
 		// while the foreground capture exclusively owns the moving model.
 		const binding = Boolean(source && this.catalogHandoff && !this.catalogDockTarget && !this.detailStory.value);
-		if (source && this.detailMediaActive && (binding || (!this.catalogHandoff && !this.spatialCapture))) {
+		if (source && this.fullscreenSection) {
+			const id = this.sectionFullscreenId!;
+			const section = source.callouts?.find(s => s.id === id);
+			if (section?.assembly && (source.callouts !== this.fullscreenSection.callouts ||
+				this.fullscreenSection.assemblyPresentation?.progress !== 1)) {
+				const selectedStep = section.assembly.selectedStep;
+				this.fullscreenSection.callouts = source.callouts;
+				this.fullscreenSection.assembly = { id, selectedStep };
+				this.fullscreenSection.assemblyPresentation = { id, selectedStep, progress: 1 };
+			}
+		} else if (source && this.detailMediaActive && (binding || (!this.catalogHandoff && !this.spatialCapture))) {
 			const presented = this.detailStory.advance(source, now, delta,
 				this.detailReducedMotion?.matches === true, this.storyContacts.size > 0);
 			source.onPresentation?.(presented);
@@ -3817,8 +3877,8 @@ export class StageExperience {
 				// to a small screen-relative orbit and keep the horizon level.
 				const room = this.detailWorld;
 				deviceAnimating = this.deviceMotion.update(
-					getListDeviceYaw() * (room ? 0.18 : 1),
-					getListDevicePitch() * (room ? 0.16 : 1),
+					getListDeviceYaw() * (room ? 0.24 : 1.2),
+					getListDevicePitch() * (room ? 0.21 : 1.2),
 					room ? 0 : getListDeviceRoll(), delta);
 			}
 			this.deviceMotion.apply(this.model, this.camera, this.initialControlsTarget);
@@ -3846,10 +3906,15 @@ export class StageExperience {
 
 		this.renderPanelContents();
 		this.inspectionRotation.makeRotationFromEuler(new THREE.Euler(this.modelSettings.rotation?.x ?? 0, this.modelSettings.rotation?.y ?? 0, this.modelSettings.rotation?.z ?? 0));
-		const inspectionOwner = this.readDetailSections?.()?.callouts?.find(section => section.inspection === this.readDetailSections?.()?.inspection);
+		const detail = this.readDetailSections?.();
+		const build = detail?.assembly;
+		const inspectionOwner = detail?.callouts?.find(section => build ? section.id === build.id :
+			Boolean(detail.inspection) && section.inspection === detail.inspection);
+		const parts = inspectionOwner?.assembly?.parts;
+		const additions = build && parts?.definition.assemblySteps?.[build.selectedStep - 1];
 		if (inspectionOwner) this.inspection.setAccent(getComputedStyle(inspectionOwner.element).getPropertyValue('--spatial-element-accent').trim() || '#007d67');
-		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? this.readDetailSections?.()?.inspection : undefined,
-			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation);
+		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? additions ? parts : detail?.inspection : undefined,
+			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation, additions);
 		this.interaction.updateInspectionHover();
 		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,
 			this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture && !this.fullscreen ? getPanelFocusOpacity(this.panelUiFocus) : 0);
@@ -3857,7 +3922,7 @@ export class StageExperience {
 		this.scheduleStagedPreparation();
 
 		this.animationActive =
-			this.detailStory.animating ||
+			(!this.fullscreenSection && this.detailStory.animating) ||
 			deviceAnimating ||
 			(this.detailMediaActive && this.presentation.readiness.animating) ||
 			this.catalogLayerAnimating ||

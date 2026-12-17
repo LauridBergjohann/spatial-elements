@@ -18,6 +18,10 @@ body {
 .ps-shell a {
 	color: var(--ps-accent);
 }
+/* Light drafting ink on dark surfaces. Rotate the hue back to keep the beech warm. */
+.ps-shell[data-ps-theme='dark'] img[src*='/item-workstation/item-workstation-image-'] {
+	filter: invert(1) hue-rotate(180deg) brightness(1.2);
+}
 /* Appearance is defined once in lib/theme.ts for Page Sections and spatial surfaces. */
 .ps-shell[data-ps-theme='light'] {
 	--ps-selection: #eeeeee;

@@ -960,7 +960,7 @@
       "low": {
         "url": "/assets/showcase/item-profile/item-profile-low.glb",
         "format": "glb",
-        "revision": "2002d4e24192d4716cad3f7bf9414e30dd9279b0ae9965a0bdf389fcdcf05ebc",
+        "revision": "4bfd5f1cfe5bd82813b07a21b3833b1a81862a08756ed16dc4b43b885a894cea",
         "requirements": {
           "decoders": [
             "draco"
@@ -976,7 +976,7 @@
       "high": {
         "url": "/assets/showcase/item-profile/item-profile-high.glb",
         "format": "glb",
-        "revision": "0bbc23faca06c27c09b3432ea0296e75946e42c0d10b21ee6fab737f3906634f",
+        "revision": "1d80fadd7f78326bd851f61a1d2cf68c0a0b636ebc3eb886b53aba1ed33a153c",
         "requirements": {
           "decoders": [
             "draco"
@@ -1037,7 +1037,7 @@
       "low": {
         "url": "/assets/showcase/item-connector/item-connector-low.glb",
         "format": "glb",
-        "revision": "87b759076d7ea7938b574744c9a818d1a846ed51938c7d5bb381d805b3ab858b",
+        "revision": "1bd377afe70ad5b354536bc7d78bf0d3beb557045b1056aa6f43421535843677",
         "requirements": {
           "decoders": [
             "draco"
@@ -1054,7 +1054,7 @@
       "high": {
         "url": "/assets/showcase/item-connector/item-connector-high.glb",
         "format": "glb",
-        "revision": "0749d7566eeea424ca7769cf87bb53b0aeb4e91c39aa6192c937061b5b4f903a",
+        "revision": "67ec52a7ab9d63f9ca20ca2946441cbb8512a224a180f4b0ddf87434c3c6e8d1",
         "requirements": {
           "decoders": [
             "draco"
@@ -1116,7 +1116,7 @@
       "low": {
         "url": "/assets/showcase/item-end-cap/item-end-cap-low.glb",
         "format": "glb",
-        "revision": "f574621b1dd2954bd9c7034b8fd9eac495d8a76df271c7c072c40c5d59f61be8",
+        "revision": "61882b515b2f08a7bbb38a1fe4674e81feb442d505f038124d836ff9510631b7",
         "requirements": {
           "decoders": [
             "draco"
@@ -1132,7 +1132,7 @@
       "high": {
         "url": "/assets/showcase/item-end-cap/item-end-cap-high.glb",
         "format": "glb",
-        "revision": "1e08a964c426866bb015f6129706c3c61dc1a6afdc297821ee195064c91d45dd",
+        "revision": "3eef81ffcdcf671e5720935abff5609eda62d8b994535778d70b3b7b9ffc7ee8",
         "requirements": {
           "decoders": [
             "draco"
@@ -1193,7 +1193,7 @@
       "low": {
         "url": "/assets/showcase/item-impact-protector/item-impact-protector-low.glb",
         "format": "glb",
-        "revision": "8920fdf0ef8c2e98da0975aea19c800ef7e621f75f3bb0f746716d198baeb5af",
+        "revision": "f7f1b647cc8f74e2bffa367c3594a92f45888dd565f566452902d8ef4e157012",
         "requirements": {
           "decoders": [
             "draco"
@@ -1208,7 +1208,7 @@
       "high": {
         "url": "/assets/showcase/item-impact-protector/item-impact-protector-high.glb",
         "format": "glb",
-        "revision": "1c6689f6aa458c224b41799204c03781c29350c46968a2cd25175cf975918d41",
+        "revision": "56b582557581e596cab9af964fa2b16dac530a18edc36c75159514c8dd2632a7",
         "requirements": {
           "decoders": [
             "draco"
@@ -1268,7 +1268,7 @@
       "low": {
         "url": "/assets/showcase/item-robot/item-robot-low.glb",
         "format": "glb",
-        "revision": "73bf46c41cd5fa91c699dd717a78fc372b625a83f73b66643665894bdad6e968",
+        "revision": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
         "requirements": {
           "decoders": [
             "draco"
@@ -1283,7 +1283,7 @@
       "high": {
         "url": "/assets/showcase/item-robot/item-robot-high.glb",
         "format": "glb",
-        "revision": "53e850096b61a4a155946990d2d86ea7aae5bfa2e77583a18d2125fd1aaac85d",
+        "revision": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
         "requirements": {
           "decoders": [
             "draco"
@@ -1911,7 +1911,7 @@
       "low": {
         "url": "/assets/showcase/item-shelving/item-shelving-low.glb",
         "format": "glb",
-        "revision": "3d2cdf666af0b312d9337d0ab121395e05b5829b245bf4c3b982762e35fc6908",
+        "revision": "227cbdbd41fe26037631155f99d21f8bfe28431434827285f69875acda29778d",
         "requirements": {
           "decoders": [
             "draco"
@@ -1924,7 +1924,7 @@
       "high": {
         "url": "/assets/showcase/item-shelving/item-shelving-high.glb",
         "format": "glb",
-        "revision": "26eeadbe057735fe8d3524c94ae3eae8854cdd9d4b11f335487ffa69436f2a98",
+        "revision": "12bf468fa210b42f128eae03783637b10c12dbee38a34baa0a5d011c55d14e9b",
         "requirements": {
           "decoders": [
             "draco"
@@ -1982,12 +1982,13 @@
       "low": {
         "url": "/assets/showcase/item-assembly-table/item-assembly-table-low.glb",
         "format": "glb",
-        "revision": "e6273d20cb11de8f47a5b26fd2a0d0440024d32e5a52732a281ff51be045f77e",
+        "revision": "b62cbe68c827a2740336484efebb02dcaec2e93ecefbe5c2ce0fe62031708644",
         "requirements": {
           "decoders": [
             "draco"
           ],
           "extensions": [
+            "EXT_texture_webp",
             "KHR_draco_mesh_compression"
           ]
         }
@@ -1995,12 +1996,13 @@
       "high": {
         "url": "/assets/showcase/item-assembly-table/item-assembly-table-high.glb",
         "format": "glb",
-        "revision": "37412fe002f4a2d225d17b480470f81a68f6833d6e23350bec5eb71cb302f6c8",
+        "revision": "65a0533d205c7f5b25954d59d489398a7a2ad72e12a5688fd4cc5dbbd00c8e2d",
         "requirements": {
           "decoders": [
             "draco"
           ],
           "extensions": [
+            "EXT_texture_webp",
             "KHR_draco_mesh_compression"
           ]
         }
@@ -2112,6 +2114,90 @@
     "poster": {
       "src": "/assets/showcase/nocturne/nocturne-poster.webp",
       "alt": "atelier nocturne in the interactive detail view",
+      "width": 1024,
+      "height": 1024
+    }
+  },
+  {
+    "brandId": "item",
+    "spatialElementId": "item-workstation",
+    "pair": {
+      "status": "provisional-shared-frame",
+      "revision": "32503d2963756083c902908e23b59f0e492b0b34b0d6ed6ffafd2fc5d269980d",
+      "sourceUrl": "/assets/showcase/item-workstation/item-workstation-high.glb",
+      "low": {
+        "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
+        "format": "glb",
+        "revision": "7f3dfa9d005a6ad217cd0edc60d94daf085b1b6616da21c4c6ba9b19cdc2eb5f",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "high": {
+        "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
+        "format": "glb",
+        "revision": "95ffb7fbeaaaa752284bc824bd3d85b141e3ffc65d8dd42c1eaf60caf7475069",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "sequenceLow": {
+        "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
+        "format": "glb",
+        "revision": "8aecfa95c912395401f813466f789001d1ccd7e8fa72765d3a9e177bc3be52e0",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        }
+      },
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.5,
+          -0.49608130459285216,
+          -0.2214054945913564
+        ],
+        "max": [
+          0.5,
+          0.49608130459285216,
+          0.2214054945913564
+        ]
+      }
+    },
+    "poster": {
+      "src": "/assets/showcase/item-workstation/item-workstation-poster.webp",
+      "alt": "Height-adjustable workstation with a tool panel and monitor",
       "width": 1024,
       "height": 1024
     }

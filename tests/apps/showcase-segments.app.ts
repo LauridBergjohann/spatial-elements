@@ -72,7 +72,7 @@ for (const [segment, title, next, count] of scenes) {
 				.toBeGreaterThan(0);
 			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
-		const open = 600;
+		const open = segment === 'exclusive' ? 900 : 600;
 		await expect
 			.poll(async () => (await page.locator('#' + next).boundingBox())!.y)
 			.toBeCloseTo(open, 0);
@@ -103,7 +103,7 @@ for (const [segment, title, next, count] of scenes) {
 			await page.setViewportSize({ width, height });
 			await expect
 				.poll(async () => (await hero.boundingBox())!.height)
-				.toBeCloseTo(Math.min(720, (height * 2) / 3), 0);
+				.toBeCloseTo(segment === 'exclusive' ? height : Math.min(720, (height * 2) / 3), 0);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true
 			);
@@ -208,7 +208,7 @@ async function monitorFlight(page: Page) {
 }
 
 for (const [segment, id, index] of [
-	['industrial', 'item-impact-protector', 2],
+	['industrial', 'item-workstation', 1],
 	['workbench', 'joker', 3]
 ] as const) {
 	test(`same product flies from the activated hero or carousel on ${segment}`, async ({ page }) => {
@@ -254,8 +254,8 @@ for (const [segment, id, index] of [
 		};
 		const link = hero.locator('[data-hero-link="' + index + '"]');
 		const point = (await link.boundingBox())!;
-		// The anchor sits above the projected bounds. Aim at the guard or the Joker shaft.
-		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 55 : 36) };
+		// The anchor sits above the projected bounds. Aim at the back panel or the Joker shaft.
+		const xy = { x: point.x, y: point.y + (segment === 'industrial' ? 165 : 36) };
 		await page.mouse.move(xy.x, xy.y);
 		await expect
 			.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero?.hovered))
@@ -273,7 +273,7 @@ for (const [segment, id, index] of [
 		expect(await motion()).toEqual(before);
 		await carousel
 			.locator('.controls button')
-			.nth(segment === 'industrial' ? 3 : 1)
+			.nth(segment === 'industrial' ? 4 : 1)
 			.evaluate((n) => (n as HTMLButtonElement).click());
 		const summary = selected.locator('.panel-copy');
 		await expect(summary).toHaveAttribute('href', new RegExp('/' + id + '/'));

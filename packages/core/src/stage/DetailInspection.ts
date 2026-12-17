@@ -39,6 +39,9 @@ export class DetailInspection {
 	private accent = '#007d67';
 	private session?: SpatialInspectionSession;
 	private readonly regions = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
+	private additions?: ReadonlySet<string>;
+	private stepIds?: readonly string[];
+	get selectable() { return this.group.visible && !this.additions; }
 	private loading?: AbortController;
 	private surfacesReady = false;
 	private surfaceTolerance = 0;
@@ -58,12 +61,16 @@ export class DetailInspection {
 		model: Object3D | undefined,
 		roots: Object3D[],
 		frameRevision: string | undefined,
-		rotation: Matrix4
+		rotation: Matrix4,
+		stepIds?: readonly string[]
 	) {
 		if (this.session !== session) {
-			this.clear();
+			// Both sections can share the same verified surfaces and acceleration
+			// structures. Only the current section receives hover and selection events.
+			if (session && this.session?.definition === session.definition) this.session.setAvailability(false, false);
+			else this.clear();
 			this.session = session;
-			if (session) {
+			if (session && !this.loading && !this.regions.size) {
 				this.surfacesReady = !session.definition.geometry;
 				if (session.definition.geometry) this.loadSurfaces(session);
 				for (const [id, target] of session.index.targets) {
@@ -83,6 +90,12 @@ export class DetailInspection {
 					this.regions.set(id, mesh);
 				}
 			}
+		}
+		if (this.stepIds !== stepIds) {
+			this.stepIds = stepIds;
+			this.additions = stepIds && new Set(stepIds);
+			session?.hoverTarget();
+			session?.setHoveredItem();
 		}
 		const ready = Boolean(
 			model &&
@@ -122,8 +135,9 @@ export class DetailInspection {
 		const state = session!.state;
 		for (const [id, mesh] of this.regions) {
 			const owner = session!.index.owners.get(id);
-			const selected = owner === state.selectedItemId,
-				hovered = owner === state.hoveredItemId;
+			const selected = this.additions ? this.additions.has(id) : owner === state.selectedItemId;
+			const hovered = (!this.additions || selected) && owner === state.hoveredItemId;
+			mesh.userData.inspectionHovered = hovered;
 			mesh.visible = selected || hovered;
 			mesh.userData.inspectionSelected = selected;
 			mesh.material.opacity = 0; // Picking geometry is rendered only into the outline mask.
@@ -154,10 +168,13 @@ export class DetailInspection {
 			this.accelerated
 				? this.accelerated.distance(mesh, this.ray)
 				: this.ray.intersectObject(mesh, false)[0]?.distance;
-		const hits = [...this.regions].flatMap(([id, mesh]) => {
+		const hits: { id: string; distance: number }[] = [];
+		for (const id of this.additions ?? this.regions.keys()) {
+			const mesh = this.regions.get(id);
+			if (!mesh) continue;
 			const distance = distanceTo(mesh);
-			return distance === undefined ? [] : [{ id, distance }];
-		});
+			if (distance !== undefined) hits.push({ id, distance });
+		}
 		hits.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
 		const nearest = hits[0];
 		if (!nearest) return;
@@ -175,7 +192,7 @@ export class DetailInspection {
 		this.session?.hoverTarget(hit?.session === this.session ? hit.targetId : undefined);
 	}
 	select(hit: SpatialInspectionHit) {
-		if (hit.session !== this.session || !this.group.visible || !this.session.available) return false;
+		if (this.additions || hit.session !== this.session || !this.group.visible || !this.session.available) return false;
 		const item = this.session.index.owners.get(hit.targetId);
 		if (item && item === this.session.state.selectedItemId) {
 			this.session.selectItem(undefined);
@@ -214,7 +231,8 @@ export class DetailInspection {
 					x,
 					y,
 					opacity: mesh.material.opacity,
-					outline: mesh.visible ? (mesh.userData.inspectionSelected ? 3 : 1) : 0,
+					outline: mesh.visible && mesh.userData.inspectionSelected ? 3 : 0,
+					tinted: Boolean(mesh.visible && mesh.userData.inspectionHovered),
 					pickable: this.pick(x, y, camera, width, height)?.targetId === id
 				};
 			}),
@@ -233,7 +251,7 @@ export class DetailInspection {
 			import('./InspectionRaycast.js')
 		])
 			.then(([geometries, { InspectionRaycast }]) => {
-				if (controller.signal.aborted || this.session !== session) {
+				if (controller.signal.aborted || this.session?.definition !== session.definition) {
 					for (const geometry of geometries.values()) geometry.dispose();
 					return;
 				}
@@ -286,6 +304,7 @@ export class DetailInspection {
 		this.surfaceTolerance = 0;
 		this.session?.setAvailability(false, false);
 		this.session = undefined;
+		this.additions = this.stepIds = undefined;
 		for (const mesh of this.regions.values()) {
 
 			mesh.geometry.dispose();

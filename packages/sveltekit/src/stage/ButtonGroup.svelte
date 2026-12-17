@@ -62,6 +62,7 @@
 		shape={{ ...shape, radius, contentInset: 0 }}
 		{theme}
 		pointerReactive={false}
+		{visible}
 		{focusReactive}
 		{focusAnchor}
 		{transitionGroup}

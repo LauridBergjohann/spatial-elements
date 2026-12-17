@@ -6,6 +6,7 @@ import type {
 import shadows from './assembly-shadows.json';
 
 export const showcaseHdr = '/assets/environments/studio.loghdr.webp';
+export const industrialHdr = '/assets/environments/industrial.loghdr.webp';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
 const base = '/assets/showcase/hero/';
 function previewMaps(texture: string, normal?: string, roughness?: string) {
@@ -23,7 +24,7 @@ function interior(name: string, yaw: number): NonNullable<SpatialEnvironment['ob
 		resource: {
 			url: base + name + '.glb',
 			format: 'glb',
-			revision: 'room-1',
+			revision: name === 'study' ? 'room-2' : 'room-1',
 			requirements: {
 				decoders: ['draco'],
 				extensions: ['KHR_draco_mesh_compression', 'KHR_materials_unlit']
@@ -52,7 +53,7 @@ export const playgroundEnvironment: SpatialEnvironment = {
 	rotation: Math.PI,
 	intensity: 0.5,
 	exposure: 1,
-	depthOfField: { near: 1.4, far: 2.4, radius: 0.017 },
+	depthOfField: { near: 1.4, far: 2.4, radius: 0.0125 },
 	darkLightIntensity: 0.81,
 	darkBackgroundIntensity: 0.38,
 	surface: {
@@ -86,9 +87,9 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 			rotation: [0, [-0.65, -0.45, -0.65][index], 0],
 			portrait: {
 				position: [
-					[-0.065, 0, 0.23],
-					[0.08, 0, 0.02],
-					[-0.04, 0, -0.18]
+					[-0.078, 0, 0.23],
+					[0.105, 0, 0.02],
+					[-0.11, 0, -0.18]
 				][index] as [number, number, number]
 			}
 		}
@@ -120,7 +121,7 @@ const windowLight = [
 
 export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
-		hdr: base + 'hall.loghdr.webp',
+		hdr: industrialHdr,
 		// The HDR supplies ambient light and reflections. The camera moves through a real
 		// hall with an independently shaded concrete floor at y = 0.
 		rotation: -0.625,
@@ -128,7 +129,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		exposure: 0.93,
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.33,
-		depthOfField: { near: 5.7, far: 12, radius: 0.013 },
+		depthOfField: { near: 5.7, far: 12, radius: 0.0115 },
 		surface: {
 			kind: 'floor',
 			shadowAtlas: {
@@ -141,8 +142,9 @@ export const environments: Record<string, SpatialEnvironment> = {
 			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
-			color: '#c4c0bb',
-			roughness: 0.67
+			// Light, sealed concrete with broad reflections from the hall windows.
+			color: '#e8ecf1',
+			roughness: 0.43
 		},
 		objects: [
 			{
@@ -164,7 +166,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		darkBackgroundIntensity: 0.4,
 		rotation: -1.19,
 		intensity: 0.72,
-		depthOfField: { near: 1.4, far: 2.4, radius: 0.017 },
+		depthOfField: { near: 1.4, far: 2.4, radius: 0.0125 },
 		objects: [
 			interior('workshop', 0.79),
 			{
@@ -189,7 +191,8 @@ export const environments: Record<string, SpatialEnvironment> = {
 		hdr: base + 'poly_haven_studio.loghdr.webp',
 		darkLightIntensity: 0.81,
 		darkBackgroundIntensity: 0.45,
-		depthOfField: { near: 1.8, far: 2.8, radius: 0.016 },
+		// Thin highlights between the books need more samples before filtering.
+		depthOfField: { near: 1.8, far: 2.8, radius: 0.012, previewResolution: 192 },
 		rotation: 0.48,
 		intensity: 0.82,
 		surface: {
@@ -262,21 +265,28 @@ export const placements: Record<string, SpatialPlacement> = {
 		restOnSurface: true,
 		...cast('item-shelving'),
 		position: [-2.1, 0, -4.65],
-		portrait: { position: [-0.91, 0, -5.32] }
+		portrait: { position: [-1.04, 0, -5.32] }
+	},
+	'item-workstation': {
+		scale: 2.26223,
+		...cast('item-workstation'),
+		restOnSurface: true,
+		position: [2.29, 0, -4.95],
+		portrait: { position: [0.78, 0, -5.8] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
 		...cast('item-assembly-table'),
 		position: [1.62, 0, -4.38],
-		portrait: { position: [0.72, 0, -4.33] }
+		portrait: { position: [0.8, 0, -4.33] }
 	},
 	'item-impact-protector': {
 		scale: 0.405,
 		...cast('item-impact-protector'),
 		restOnSurface: true,
-		position: [-2.74, 0, -3.82],
-		portrait: { position: [-1.18, 0, -3.74] }
+		position: [-2.95, 0, -4.33],
+		portrait: { position: [-1.13, 0, -3.74] }
 	},
 	'tool-check-plus': {
 		restOnSurface: true,
@@ -322,14 +332,14 @@ export const placements: Record<string, SpatialPlacement> = {
 		position: [0.038, 0, 0.185],
 		rotation: [0, -0.086, 0],
 		scale: 0.4572,
-		portrait: { position: [-0.045, 0, 0.172] }
+		portrait: { position: [0.006, 0, 0.172] }
 	},
 	'logitech-m750': {
 		restOnSurface: true,
 		position: [0.352, 0, 0.175],
 		rotation: [0, Math.PI - 0.18, 0],
 		scale: 0.108,
-		portrait: { position: [0.229, 0, 0.19] }
+		portrait: { position: [0.328, 0, 0.185] }
 	},
 	'logitech-brio-500': {
 		// The front lip is 41 mm in front of the origin. Its bridge rests on
@@ -340,6 +350,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	nocturne: {
 		position: [0.07, 0.0017, -0.012],
+		portrait: { position: [0.078, 0.0017, -0.012] },
 		rotation: [0, 0.12, 0],
 		scale: 0.194,
 		restOnSurface: true
@@ -347,6 +358,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	chronograph: {
 		restOnSurface: true,
 		position: [-0.072, 0.0017, 0.013],
+		portrait: { position: [-0.078, 0.0017, 0.013] },
 		scale: 0.145,
 		// Match the detail's baked presentation so the studio keeps its original axes.
 		rotation: [Math.PI / 4, 0, 0]
@@ -361,7 +373,7 @@ export function detailEnvironment(id: string, segment: string): SpatialDetailEnv
 			surfaceVisibility: segment === 'exclusive' ? 'hidden' : 'auto',
 			softBackgroundBelow: segment !== 'exclusive',
 			splitSections:
-				segment === 'playground'
+				segment === 'playground' || id === 'item-workstation'
 					? 'keep'
 					: segment === 'consumer' || segment === 'exclusive'
 						? 'background'

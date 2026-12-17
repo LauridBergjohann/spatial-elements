@@ -476,6 +476,12 @@
 	canvas.loaded {
 		opacity: 1;
 	}
+	.spatial-hero:global([data-spatial-dragging]) canvas.loaded {
+		cursor: grabbing !important;
+	}
+	.spatial-hero:global(:not(.returning)) canvas.loaded:global([data-spatial-rotatable]) {
+		cursor: grab;
+	}
 	.shade {
 		position: absolute;
 		inset: 0;
@@ -526,6 +532,7 @@
 	}
 	.copy h1,
 	.support p {
+		touch-action: pan-y;
 		pointer-events: auto;
 		user-select: text;
 		-webkit-user-select: text;
@@ -705,7 +712,7 @@
 		isolation: auto;
 	}
 	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs) {
-		margin-top: 6px;
+		margin-top: 0;
 		inset-inline: 0;
 		max-width: var(--ps-content-max, 1536px);
 		margin-inline: auto;

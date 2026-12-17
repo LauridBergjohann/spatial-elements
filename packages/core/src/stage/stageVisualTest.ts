@@ -35,7 +35,7 @@ export type StageVisualTestRenderTargetStats = ReturnType<
 export interface StageVisualTestVisibilityStats {
 	environment?: ReturnType<StageExperience['getVisualTestVisibilityStats']>['environment'];
 	scenePreviews?: ReturnType<StageExperience['getVisualTestVisibilityStats']>['scenePreviews'];
-	hero?: { entering?: boolean; focused?: number; highlight: { active: boolean; pending: boolean; starts: number; visible: number }; hovered?: number; motion: number[]; outline: { captures: number; passes: number }; renderPasses: number; ready: boolean; instances: number; bufferWidth: number; bufferHeight: number } | null;
+	hero?: ReturnType<StageExperience['getVisualTestVisibilityStats']>['hero'];
 	stageViewportVisible: boolean;
 	visiblePanels: number;
 	visibleMinimaps: number;

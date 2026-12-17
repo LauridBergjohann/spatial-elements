@@ -5,12 +5,51 @@ test.skip(!process.env.SPATIAL_GPU, 'Requires the explicit SPATIAL_GPU=1 run on 
 
 // Position the carousel under the compact header before testing its own framing.
 async function showCarousel(page: Page) {
-	await page.evaluate(() => {
+	await page.evaluate(async () => {
+		// After a breakpoint change the hero and sections above the carousel
+		// need to finish their ResizeObserver layout before measuring its top.
+		// The stage test clock advances WebGPU, not browser scroll anchoring.
+		const frame = () => new Promise(requestAnimationFrame);
+		await frame();
+		await frame();
+		await frame();
 		const first = document.querySelector<HTMLElement>('[data-carousel-section]')!;
 		window.scrollBy(0, first.getBoundingClientRect().top - 80);
+		await frame();
+		await frame();
 	});
 	await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-progress', '1.000');
 }
+
+test('changing only visible height keeps the selected and distant carousel seats anchored', async ({ page }) => {
+	await page.setViewportSize({ width: 1115, height: 675 });
+	await page.goto('/showcase/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '', { timeout: 60000 });
+	const section = page.locator('.carousel-drag-section').first();
+	await section.evaluate(node => scrollBy(0, node.getBoundingClientRect().top - 70));
+	await expect(section.locator('.carousel-spatial-element.selected')).toHaveAttribute('data-catalog-model-ready', '', { timeout: 25000 });
+	const positions = () => section.evaluate(async node => {
+		await new Promise(requestAnimationFrame);
+		await new Promise(requestAnimationFrame);
+		await window.__stageVisualTest!.settle(8);
+		const top = node.getBoundingClientRect().top;
+		return Array.from(node.querySelectorAll('.spatial-element-target'), target => {
+			const rect = target.getBoundingClientRect();
+			return rect.top + rect.height / 2 - top;
+		});
+	});
+	await expect.poll(async () => (await positions()).length).toBeGreaterThan(1);
+	const before = await positions();
+	// Browser chrome expands the canvas but leaves CSS svh and the layout intact.
+	await page.evaluate(() => {
+		Object.defineProperty(window, 'innerHeight', { configurable: true, value: innerHeight + 68 });
+		dispatchEvent(new Event('resize'));
+	});
+	await expect(page.locator('.stage-webgpu-carousel-rear')).toHaveCSS('height', '743px');
+	const after = await positions();
+	expect(after).toHaveLength(before.length);
+	for (const [i, y] of before.entries()) expect(Math.abs(after[i] - y)).toBeLessThan(0.5);
+});
 
 test('last carousel fits below the compact header across viewport sizes and stays stable while scrolling', async ({ page }, info) => {
 	await page.goto('/showcase/industrial/?stage-test=1');

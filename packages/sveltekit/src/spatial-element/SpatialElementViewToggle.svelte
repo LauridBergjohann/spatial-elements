@@ -8,9 +8,10 @@
 	import { useSpatialMessages } from './messagesContext.js';
 	let {
 		enabled,
+		section = false,
 		focusAnchor,
 		onchange
-	}: { enabled: boolean; focusAnchor?: HTMLElement; onchange: () => void } = $props();
+	}: { enabled: boolean; section?: boolean; focusAnchor?: HTMLElement; onchange?: () => void } = $props();
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const theme = $derived(readTheme());
@@ -20,7 +21,7 @@
 	const fullscreen = $derived(stage.isFullscreen?.() ?? false);
 	const zoomFocus = $derived(stage.getZoomUiFocus?.() ?? stage.getZoomFocus?.() ?? 0);
 	function select(value: string) {
-		onchange();
+		onchange?.();
 		stage.setFullscreen?.(value === 'fullscreen');
 		if (value === 'detail') stage.resetView();
 	}
@@ -44,7 +45,7 @@
 	visible={enabled}
 	shape={{ ...theme.panelShape, radius: radii.control }}
 	theme={theme.panelTheme}
-	focusReactive="top-right"
+	focusReactive={section ? false : 'top-right'}
 	{focusAnchor}
 	transitionGroup="enter"
 >

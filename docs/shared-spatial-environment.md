@@ -112,6 +112,44 @@ Local production preview on Windows, headless Chrome 158.0.8127.108 with WebGPU,
 
 The filtered room adds two small passes per changed eye. It increases the time between frames during some orbits and scrolls. Warm handoffs were shorter here, but the first return took longer. Both versions recorded zero room draws while settled. Dynamic shadow updates on entry dropped from two to zero. The room mesh, floor and shadow textures together grew from 863,464 to 938,420 bytes, excluding the poster and lighting HDR. These short desktop runs do not establish mobile performance.
 
+### Camera flight invariants
+
+- The clicked occurrence owns the navigation through route loading, binding and history return.
+  A pending or unavailable hero cannot borrow a card or carousel endpoint for the same product.
+- Keep both canonical geometry resources, their revisions, placement and frame stable across
+  pages. Use `geometry.preview` for batched cards and `geometry.heroLod` for the live hero.
+  Asset selection and flight identity are separate decisions.
+- During a compatible move, one camera renders one retained product and world. Prepare more
+  detailed geometry outside the moving frames. Check cold entry and repeated back navigation
+  in `showcase-environment.app.ts`. A recipe name alone cannot prove that a live flight ran.
+- `model.previewMaterialGain` adjusts named materials on private copies for isolated studio
+  previews. It must leave the shared asset, hero, detail and other materials unchanged.
+
+### Industrial workstation round trip
+
+Local static build, Chrome WebGPU on Intel Gen11, 1918 × 904 CSS pixels. Start at
+`/showcase/industrial/?stage-test=1`, wait for the hero, settle 22 frames, move the
+mouse to (1320, 315), click after 135 ms, then use browser Back. Repeat in the same tab.
+Sample the stage on every animation frame. Start is the first observed
+`data-catalog-transition="animating"` after requesting navigation. Gap is the largest
+interval between samples in that phase. Values are milliseconds for one paired run.
+
+| Trip | Start before | Start after | Gap before | Gap after |
+| --- | ---: | ---: | ---: | ---: |
+| First entry | 901 | 1149 | 610 | 52 |
+| First return | 352 | 388 | 578 | 52 |
+| Repeat entry | 443 | 350 | 30 | 47 |
+| Repeat return | 385 | 425 | 124 | 39 |
+
+The original run had zero live camera samples. All four corrected trips used the
+shared world and kept the list at scroll position zero. The first entry still pays
+for page binding and GPU preparation. Cold latency and frame intervals vary with
+system load. These measurements do not establish a sustained 60 fps.
+
+The static hero draws the 93,165-triangle step model in six material batches instead
+of 66 step draws. The detail page keeps the separate steps and the 278,256-triangle
+high model. A return from an unfinished build retains the actual step state.
+
 ### Original live camera comparison
 
 The local baseline includes the existing outline sweep and mobile fixes (f99f7a2). The comparison uses the live camera build with the idle and shadow optimizations (f0577c6 plus showcase pose and documentation edits), before refining the out-of-range hall fallback and the media subscription lifetime. Windows on a Core i7-1065G7, local production preview, Playwright, headless Chrome 158.0.8127.108, WebGPU, 1440 × 900 CSS pixels, DPR 1. A separate adapter query in the same Chrome configuration reported Intel Gen 11 with no fallback flag. Orientation input was suppressed. The first navigation starts at a ready hero in a fresh browser context. This includes shared assets already on the hero. It does not measure a cold OS cache or a cold direct URL.

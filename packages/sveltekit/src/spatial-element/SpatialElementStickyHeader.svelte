@@ -149,6 +149,7 @@
 
 	<div
 		class="spatial-element-sticky-tabs"
+		class:zooming={zoomProgress > 0}
 		style:--sticky-zoom-progress={zoomProgress}
 		style:--sticky-zoom-opacity={getPanelFocusOpacity(zoomFocus)}
 		data-zoom-hidden={zoomProgress > 0.98 || undefined}
@@ -170,6 +171,8 @@
 		translate: 0 calc(-120px * var(--sticky-zoom-progress, 0));
 		filter: blur(calc(7px * var(--sticky-zoom-progress, 0)));
 	}
+	/* Even blur(0px) isolates the tab backdrop from the page behind it. */
+	.spatial-element-sticky-tabs:not(.zooming) { filter: none; }
 	.spatial-element-sticky-tabs[data-zoom-hidden],
 	.spatial-element-sticky-tabs[data-zoom-hidden] :global(*),
 	.spatial-element-sticky-header[data-zoom-hidden],

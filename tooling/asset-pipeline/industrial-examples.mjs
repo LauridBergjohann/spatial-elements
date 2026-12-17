@@ -1,3 +1,5 @@
+import { aluminium, anodise } from './industrial-finishes.mjs';
+import { beech, worktop } from './workstation-finishes.mjs';
 import { Document } from '@gltf-transform/core';
 import { getBounds } from '@gltf-transform/functions';
 import * as T from 'three';
@@ -26,11 +28,15 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 		.listPrimitives()
 		.map((primitive) => {
 			const part = new T.BufferGeometry();
-			for (const attr of ['POSITION', 'NORMAL']) {
+			for (const attr of ['POSITION', 'NORMAL', 'COLOR_0']) {
 				const a = primitive.getAttribute(attr);
+				if (!a) continue;
 				const v = new Float32Array(a.getCount() * 3);
 				for (let i = 0; i < a.getCount(); i++) v.set(a.getElement(i, []), 3 * i);
-				part.setAttribute(attr.toLowerCase(), new T.BufferAttribute(v, 3));
+				part.setAttribute(
+					attr === 'COLOR_0' ? 'color' : attr.toLowerCase(),
+					new T.BufferAttribute(v, 3)
+				);
 			}
 			part.setIndex(Array.from(primitive.getIndices().getArray()));
 			return part
@@ -46,6 +52,9 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 		const rgb = new T.Color(hex);
 		const colors = new Float32Array(g.attributes.position.count * 3);
 		for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
+		if (g.attributes.color) {
+			for (let i = 0; i < colors.length; i++) colors[i] *= g.attributes.color.array[i];
+		}
 		g.setAttribute('color', new T.BufferAttribute(colors, 3));
 		batch.push(g.translate(...position));
 	}
@@ -59,7 +68,7 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 			}
 			if (axis === 'x') g.rotateY(Math.PI / 2);
 			if (axis === 'y') g.rotateX(-Math.PI / 2);
-			add(metal, g, [x, y, z], 0xc1c7ce);
+			add(metal, g, [x, y, z], parseInt(aluminium.hex, 16));
 		}
 	}
 	const rack = id === 'item-shelving';
@@ -77,7 +86,12 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 				[center[0], 0.022, center[2]],
 				0x818991
 			);
-			add(solids, new T.CylinderGeometry(0.019, 0.019, 0.012, 20), [i * x, 0.006, j * z], rubber);
+			add(
+				rack ? solids : metal,
+				new T.CylinderGeometry(0.019, 0.019, 0.012, 20),
+				[i * x, 0.006, j * z],
+				rubber
+			);
 			if (rack) add(solids, new T.BoxGeometry(0.04, 0.004, 0.04), [i * x, 1.798, j * z], rubber);
 		}
 	for (const y of rack ? [0.14, 0.655, 1.17, 1.685] : [0.2, 0.84]) {
@@ -90,37 +104,57 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 				solids,
 				new RoundedBoxGeometry(1.12, 0.021, 0.497, 1, 0.002),
 				[0, y + 0.0305, 0],
-				0xb0bcc4
+				0x505357
 			);
 	}
 	if (!rack) {
-		add(solids, new RoundedBoxGeometry(1.6, 0.04, 0.8, 2, 0.004), [0, 0.88, 0], 0xe9ce99);
+		const { p, n, uv } = worktop();
+		const board = new T.BufferGeometry();
+		board.setAttribute('position', new T.BufferAttribute(p, 3));
+		board.setAttribute('normal', new T.BufferAttribute(n, 3));
+		board.setAttribute('uv', new T.BufferAttribute(uv, 2));
+		solids.push(
+			board
+				.translate(-750, -909.5, -536)
+				.scale(1.6 / 1500, 0.001, 0.8 / 750)
+				.translate(0, 0.88, 0)
+		);
 		for (const i of [-1, 1])
 			for (const j of [-1, 1])
-				add(solids, new T.BoxGeometry(0.043, 0.014, 0.043), [i * x, 0.039, j * z], rubber);
+				add(metal, new T.BoxGeometry(0.043, 0.014, 0.043), [i * x, 0.039, j * z], rubber);
 	}
 	const doc = new Document(),
 		buffer = doc.createBuffer(),
 		mesh = doc.createMesh(id);
 	for (const batch of [metal, solids]) {
 		const g = mergeGeometries(batch);
-		const primitive = doc.createPrimitive().setMaterial(
-			doc
-				.createMaterial(batch === metal ? 'Anodised aluminium' : 'Panels and pads')
-				.setMetallicFactor(batch === metal ? 0.6 : 0)
-				.setRoughnessFactor(batch === metal ? 0.32 : 0.58)
-		);
+		const wood = batch === solids && !rack;
+		const material =
+			batch === metal
+				? anodise(doc.createMaterial('Anodised aluminium'), true)
+				: doc
+						.createMaterial(wood ? 'Beech' : 'Panels and pads')
+						.setRoughnessFactor(wood ? 0.43 : 0.58)
+						.setMetallicFactor(0);
+		if (wood)
+			material.setBaseColorTexture(
+				doc
+					.createTexture('Beech')
+					.setImage(await beech(2048))
+					.setMimeType('image/jpeg')
+			);
+		const primitive = doc.createPrimitive().setMaterial(material);
 		for (const [name, attribute] of [
 			['POSITION', 'position'],
 			['NORMAL', 'normal'],
-			['COLOR_0', 'color']
+			wood ? ['TEXCOORD_0', 'uv'] : ['COLOR_0', 'color']
 		])
 			primitive.setAttribute(
 				name,
 				doc
 					.createAccessor()
 					.setBuffer(buffer)
-					.setType('VEC3')
+					.setType(attribute === 'uv' ? 'VEC2' : 'VEC3')
 					.setArray(g.attributes[attribute].array)
 			);
 		mesh.addPrimitive(primitive);

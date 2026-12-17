@@ -1,5 +1,6 @@
-import { detailEnvironment, showcaseHdr } from './environments';
+import { detailEnvironment, industrialHdr, showcaseHdr } from './environments';
 import { zyklopSplitSections } from './zyklopSplitSections';
+import { workstationFeatures } from './workstation';
 import assets from './geometry-assets.json';
 import presentations from './presentation.json';
 import { geometryFromLodPair, type SpatialElementLodPair } from '@spatial-elements/core';
@@ -9,6 +10,10 @@ import type { ShowcaseProduct } from './products';
 /** Shared by the product pages, category cards and the offline poster renderer. */
 export { showcaseHdr };
 
+// Only the furniture loses the hall's two directional lights in the isolated
+// previews. The standalone profile and robot use the same studio at every size.
+const furniturePreview = { 'Anodised aluminium': 1.21, Grooves: 1.21 };
+
 export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElementData {
 	const asset = assets.find((item) => item.spatialElementId === product.id);
 	if (!asset) throw new Error('Missing showcase assets: ' + product.id);
@@ -16,24 +21,40 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 		SpatialElementData,
 		'model' | 'camera' | 'minimap' | 'gridView' | 'carouselView'
 	>;
+	const featureSections =
+		product.id === 'zyklop-speed'
+			? zyklopSplitSections
+			: product.id === 'item-workstation'
+				? workstationFeatures
+				: undefined;
+	const geometry = geometryFromLodPair(asset.pair as unknown as SpatialElementLodPair);
+	// The catalog uses the batched model. On detail pages even the first
+	// representation needs the independently visible assembly steps.
+	if (asset.pair.sequenceLow) {
+		geometry.preview = geometry.low;
+		geometry.low = asset.pair.sequenceLow as typeof geometry.low;
+	}
 	return {
 		...presentation,
+		...(['item-workstation', 'item-assembly-table', 'item-shelving'].includes(product.id) && {
+			model: { ...presentation.model, previewMaterialGain: furniturePreview }
+		}),
 		id: product.id,
 		brandId: 'showcase',
 		title: product.title,
 		pageTitle: product.title + ' | Spatial Elements',
 		eyebrow: product.productNumber ?? product.manufacturer.name + ' \u00b7 Demonstration',
-		features:
-			product.id === 'zyklop-speed'
-				? zyklopSplitSections.map(({ title, id }) => ({
-						label: title,
-						href: '#' + id,
-						marker: '•'
-					}))
-				: product.features.map((label) => ({ label, marker: '•' })),
-		hdr: showcaseHdr,
+		features: featureSections
+			? featureSections.map(({ title, id }) => ({
+					label: title,
+					href: '#' + id,
+					marker: '•'
+				}))
+			: product.features.map((label) => ({ label, marker: '•' })),
+		hdr: product.manufacturerId === 'item' ? industrialHdr : showcaseHdr,
 		...detailEnvironment(product.id, product.segment.id),
-		geometry: geometryFromLodPair(asset.pair as unknown as SpatialElementLodPair),
+		geometry,
+		...(product.id === 'item-workstation' ? { modelSequence: { steps: 35 } } : {}),
 		fallbackImage: `/assets/showcase/${product.id}/${product.id}-poster.webp`,
 		fallbackImageSize: [1024, 1024],
 		action: {

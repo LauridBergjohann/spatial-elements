@@ -83,8 +83,6 @@ export function sampleFlight(
 	t: number
 ) {
 	const placed = interpolatePose(pa, pb, t);
-	const eye = new THREE.PerspectiveCamera(45, 1, 0.0003, 1000);
-	eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
 	const v = a.position.clone().sub(new THREE.Vector3().setFromMatrixPosition(pa));
 	const w = b.position.clone().sub(new THREE.Vector3().setFromMatrixPosition(pb));
 	const distance = Math.exp(
@@ -94,6 +92,11 @@ export function sampleFlight(
 			t
 		)
 	);
+	// Match the hero's depth precision at the room end of a flight. A fixed
+	// 0.3 mm near plane loses the gap between a screen and its bezel at 2 m.
+	const near = THREE.MathUtils.clamp(distance * 0.04, 0.0003, 0.05);
+	const eye = new THREE.PerspectiveCamera(45, 1, near, 1000);
+	eye.coordinateSystem = THREE.WebGPUCoordinateSystem;
 	const arc = new THREE.Quaternion().setFromUnitVectors(v.normalize(), w.normalize());
 	eye.position
 		.setFromMatrixPosition(placed)
@@ -118,6 +121,9 @@ export function sampleFlight(
 }
 
 export interface FlightSource {
+	heroSupport?: number;
+	/** Optional shared hero instance for a complete assembly returning from overview. */
+	returnModel?: THREE.Object3D;
 	item: SpatialHeroElement;
 	detail: DetailEnvironment;
 	siblings: THREE.Object3D[];
@@ -165,8 +171,12 @@ export class LiveEnvironmentFlight {
 		this.canvas.setAttribute('aria-hidden', 'true');
 		this.canvas.dataset.environmentFlight = '';
 		this.canvas.style.cssText =
-			'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;';
+			'position:fixed;top:0;left:0;max-width:none;max-height:none;pointer-events:none;z-index:1;';
 	}
+	get drawsHigh() {
+		return this.source.item.element.geometry?.heroLod !== 'low';
+	}
+
 	matches(profile: Profile) {
 		return matchesProduct(this.source.item, this.source.detail.lease.value.env, profile);
 	}
@@ -233,15 +243,16 @@ export class LiveEnvironmentFlight {
 		// A return from underneath must cross the plane before the table can
 		// reappear. Let only the final hero pose override the grazing-angle rule.
 		const heroWeight = 1 - THREE.MathUtils.smoothstep(amount, 0, 0.2);
+		const heroSupport = this.source.heroSupport ?? 1;
 		// An intentionally hidden tray belongs only to the hero. Let it dissolve
 		// across the move even before the first measured detail frame is ready.
 		const tray = detail.options.surfaceVisibility === 'hidden';
 		const visibility = {
 			support: tray
-				? 1 - THREE.MathUtils.smoothstep(amount, 0.08, 0.86)
+				? heroSupport * (1 - THREE.MathUtils.smoothstep(amount, 0.08, 0.86))
 				: Math.min(
 						1 + (this.detailVisibility.support - 1) * amount,
-						THREE.MathUtils.lerp(view.support, 1, heroWeight)
+						THREE.MathUtils.lerp(view.support, heroSupport, heroWeight)
 					),
 			background: Math.min(
 				1 + (this.detailVisibility.background - 1) * amount,
@@ -252,7 +263,7 @@ export class LiveEnvironmentFlight {
 		const shift = new THREE.Vector3()
 			.setFromMatrixPosition(placed)
 			.sub(new THREE.Vector3().setFromMatrixPosition(canonical));
-		const model = this.capture.model;
+		const model = this.source.returnModel ?? this.capture.model;
 		const draw = (siblings: boolean) => {
 			const objects = siblings ? this.source.siblings : [];
 			const parents = objects.map((o) => o.parent);
@@ -290,7 +301,10 @@ export class LiveEnvironmentFlight {
 					this.width = innerWidth;
 					this.height = innerHeight;
 					renderer.setPixelRatio(Math.min(1, Math.sqrt(2073600 / (innerWidth * innerHeight))));
-					renderer.setSize(innerWidth, innerHeight, false);
+					// Match the destination renderer's CSS pixels exactly. A percentage
+					// width excludes classic scrollbar gutters from the flight canvas
+					// even though both projection matrices include them.
+					renderer.setSize(this.width, this.height, true);
 				}
 				renderer.setViewport(0, 0, this.width, this.height);
 				renderer.setScissorTest(false);

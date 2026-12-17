@@ -10,6 +10,7 @@ export const showcaseElements: SpatialObject[] = showcaseProducts.map((product) 
 
 export const showcaseItems = getSpatialListItems(showcaseElements, '/showcase').map((item) => ({
 	...item,
+	...(item.geometry?.preview ? { geometry: { ...item.geometry, low: item.geometry.preview } } : {}),
 	href: showcaseProducts.find((product) => product.id === item.id)!.href
 }));
 export const featuredItems = [

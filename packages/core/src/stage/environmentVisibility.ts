@@ -27,7 +27,8 @@ export function environmentVisibility(
 	options: SpatialEnvironmentOptions,
 	eye: Vector3,
 	focus: Vector3,
-	split: number
+	split: number,
+	hero = false
 ) {
 	const ground = env.groundProjection;
 	const distance = Math.max(1e-6, eye.distanceTo(focus));
@@ -40,7 +41,7 @@ export function environmentVisibility(
 	// A standing observer can look horizontally across a room. Only fade
 	// a modelled floor when the camera actually approaches the ground.
 	const angle =
-		env.surface?.kind === 'floor' ? 1 : smooth(elevation, -0.025, tabletop ? 0.16 : Math.sin(Math.PI / 12));
+		env.surface?.kind === 'floor' ? 1 : smooth(elevation, -0.025, hero ? 0.065 : tabletop ? 0.16 : Math.sin(Math.PI / 12));
 	const story = options.splitSections === 'keep' || !options.splitSections ? 1 : 1 - split;
 	const surface =
 		options.surfaceVisibility === 'hidden'

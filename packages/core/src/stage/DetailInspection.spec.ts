@@ -17,6 +17,32 @@ const definition: SpatialInspectionDefinition = {
 	items: [{ id: 'pair', targetIds: ['b', 'a'] }],
 	targets: ['b', 'a'].map((id) => ({ id, region: { center: [0, 0, 0.7], size: [0.3, 0.3, 0.1] } }))
 };
+test('a build only tints and outlines new instances, and never selects them', () => {
+	const inspector = new DetailInspection(() => {}), model = new Group();
+	const camera = new PerspectiveCamera(40, 1, 0.1, 20);
+	camera.position.z = 3;
+	camera.updateMatrixWorld();
+	const build = new SpatialInspectionSession(definition);
+	const additions = ['b'];
+	inspector.update(build, model, [model], 'one', new Matrix4(), additions);
+	const hit = inspector.pick(50, 50, camera, 100, 100)!;
+	expect(hit.targetId).toBe('b');
+	inspector.hover(hit);
+	expect(build.state.hoveredItemId).toBe('pair');
+	expect(inspector.select(hit)).toBe(false);
+	inspector.update(build, model, [model], 'one', new Matrix4(), additions);
+	const targets = inspector.snapshot(camera, 100, 100).targets;
+	expect(targets.find(t => t.id === 'b')).toMatchObject({ tinted: true, outline: 3 });
+	expect(targets.find(t => t.id === 'a')).toMatchObject({ tinted: false, outline: 0 });
+	inspector.update(build, model, [model], 'one', new Matrix4(), ['a']);
+	expect(build.state.hoveredItemId).toBeUndefined();
+	const inspection = new SpatialInspectionSession(definition);
+	inspector.update(inspection, model, [model], 'one', new Matrix4());
+	expect(build.available).toBe(false);
+	expect(inspector.selectable).toBe(true);
+	expect(inspector.snapshot(camera, 100, 100).targets.every(t => !t.outline && !t.tinted)).toBe(true);
+	inspector.dispose();
+});
 test('selecting another surface of the same selected part deselects it without another list reveal', () => {
 	const session = new SpatialInspectionSession(definition);
 	const requestRender = vi.fn(), inspector = new DetailInspection(requestRender), model = new Group();

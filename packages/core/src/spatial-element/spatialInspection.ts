@@ -22,6 +22,8 @@ export interface SpatialInspectionDefinition {
 	/** Must match the verified LOD pair revision. Never silently reuse stale coordinates. */
 	frameRevision: string;
 	items: readonly SpatialInspectionItem[];
+	/** Per-step additions, indexed from step 1 at offset 0. IDs refer to individual targets. */
+	assemblySteps?: readonly (readonly string[])[];
 	targets: readonly SpatialInspectionTarget[];
 	/** Gzip-compressed canonical surface data. Loaded only while this inspection is active. */
 	geometry?: { url: string; sha256: string };
@@ -79,6 +81,13 @@ export function indexInspection(definition: SpatialInspectionDefinition) {
 		}
 	}
 	for (const id of targets.keys()) if (!owners.has(id)) fail('unassigned target: ' + id);
+	if (definition.assemblySteps) {
+		const seen = new Set<string>();
+		for (const step of definition.assemblySteps) for (const id of step) {
+			if (!targets.has(id) || seen.has(id)) fail('invalid or repeated assembly target: ' + id);
+			seen.add(id);
+		}
+	}
 	return { items, targets, owners };
 }
 /** One local page-visit selection. Retained by the section, leased by the stage. */

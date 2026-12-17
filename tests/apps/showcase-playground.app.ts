@@ -51,7 +51,7 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 		await openAssembly();
 		await expect(slider).toHaveValue('5');
 		await slider.press('End');
-		await expect(slider).toHaveValue(String(model.steps));
+		await expect(slider).toHaveValue(String(model.steps + 1));
 		await overview();
 		await page
 			.getByRole('navigation', { name: 'Breadcrumb', exact: true })
@@ -92,12 +92,23 @@ test('Brick Playground has three local models, detail metadata and an accessible
 	for (const model of models) {
 		await page.getByRole('link', { name: model.title, exact: true }).click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(model.title);
-		await expect(page.locator('input[type=range]')).toBeDisabled();
-		await expect(page.getByRole('status', { name: `Step ${model.steps} of ${model.steps}` })).toHaveText(
-			`Step ${model.steps}/${model.steps}`
+		const slider = page.locator('#assembly-instructions-step');
+		await expect(slider).toBeDisabled();
+		await expect(slider).toHaveValue(String(model.steps + 1));
+		await expect(slider).toHaveAttribute('aria-valuetext', 'Assembly overview');
+		const guide = page.locator('#assembly-instructions');
+		await expect(guide).toContainText(`Build the car in ${model.steps} steps`);
+		await expect(guide.getByRole('button', { name: 'Start interactive build' })).toBeDisabled();
+		const download = guide.getByRole('link', { name: 'Download PDF' });
+		await expect(download).toBeVisible();
+		await expect(download).toHaveAttribute(
+			'href',
+			`/assets/assembly/${model.id.replace('brick-police-', 'police-car-')}.pdf`
 		);
 		await expect(page.locator('.feature-list')).toContainText(`${model.bricks} bricks`);
-		await expect(page.locator(`img[src$="${model.id}-poster.webp"]`).first()).toBeVisible();
+		const poster = page.locator('.stage-viewport-fallback-image');
+		await expect(poster).toHaveAttribute('src', `/assets/playground/${model.id}-poster.webp`);
+		await expect(poster).toBeVisible();
 		await page
 			.getByRole('navigation', { name: 'Breadcrumb', exact: true })
 			.filter({ visible: true })
@@ -105,7 +116,7 @@ test('Brick Playground has three local models, detail metadata and an accessible
 			.getByRole('link', { name: 'Playground', exact: true })
 			.click();
 	}
-	expect((await page.goto('/showcase/playground/missing/'))?.status()).toBe(404);
+	expect((await page.request.get('/showcase/playground/missing/')).status()).toBe(404);
 });
 
 for (const viewport of [

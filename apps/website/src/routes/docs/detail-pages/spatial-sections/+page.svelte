@@ -137,9 +137,17 @@
 			<p>
 				The children snippet receives <code>selectedStep</code>, <code>steps</code>,
 				<code>active</code>, <code>ready</code> and <code>setStep(step)</code>. Built-in
-				Previous/Next buttons, the step badge and the integer slider share this state. Selection
-				starts at the last step and is remembered for this section during the current page visit.
-				Returning or resizing preserves it; reloading starts a new visit.
+				Previous/Next buttons and the integer slider share this state. Selection starts at the last
+				step and is remembered for this section during the current page visit. Use
+				<code>started</code> to distinguish the initial overview from the last guided step. The fullscreen
+				toggle keeps the instructions and controls alongside the live model.
+			</p>
+			<p>
+				For per-step highlights, pass an inspection definition as <code>parts</code>. Each entry of
+				<code>assemblySteps</code>
+				lists the individual target IDs introduced at that step. The first entry corresponds to step 1.
+				Use <code>hoveredItemId</code> and
+				<code>setHoveredItem(id)</code> to link a parts tray to the model.
 			</p>
 			<p>
 				Entering blends the complete product into the selected build; leaving for another spatial
@@ -206,8 +214,8 @@
 				unavailable.
 			</p>
 			<p>
-				The stage draws a thin hover contour and a thicker selection contour, with contrast support
-				and a dimmer occluded contour. A selectable target uses the pointer cursor. Single clicks
+				Hovering tints the part in the accent colour, even behind other parts. A contrast edge keeps
+				the selection outline visible. A selectable target uses the pointer cursor. Single clicks
 				select parts instead of toggling zoom; double-click zoom remains available.
 			</p>
 			<p>

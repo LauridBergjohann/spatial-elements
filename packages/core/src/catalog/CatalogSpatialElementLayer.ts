@@ -1,10 +1,12 @@
 import { CatalogGeometryFade } from './CatalogGeometryFade.js';
-import { CarouselDeviceCamera } from './CarouselDeviceCamera.js';
+import { CarouselDeviceCamera, projectCarousel } from './CarouselDeviceCamera.js';
 import { carouselRenderClip } from './carouselRenderClip.js';
 import { isCatalogActivationFocus } from './catalogActivationFocus.js';
 import { isDeviceOrientationPaused, getListDeviceYaw, getListDevicePitch, getListDeviceRoll, subscribeListDeviceYaw } from './listDeviceOrientation.js';
-import { CardPointerMotion, cardProximity, setCardProximity } from './cardProximity.js';
+import { CardPointerMotion, cardProximity, ScenePointerEntry, setCardProximity } from './cardProximity.js';
 import { cardAngles, cardMotionFit, extendCardSupport } from './cardModelFit.js';
+import { CardTurn } from './CardTurn.js';
+import { cardRotation } from '../stage/spatialDrag.js';
 import { createStagedDetailGeometry } from './stagedDetailGeometry.js';
 import { createStagedDockGeometry, type StagedDockTargetOptions } from './stagedDockGeometry.js';
 import { sourceDomProjectiveMatrix } from './SourceDomMotion.js';
@@ -20,6 +22,7 @@ import { prepareSpatialElementFrame } from '../stage/spatialElementFrame.js';
 import type { SpatialElementRefinement } from '../stage/SpatialElementRefinement.js';
 import { resolveSpatialElementLodPair } from './spatialElementLodPair.js';
 import * as THREE from 'three/webgpu';
+import { lightPreviewMaterial } from '../stage/modelLighting.js';
 import type { SpatialListItem } from '../spatial-element/types.js';
 import { getSpatialElementScene, hasSpatialElementScene, type SpatialElementScene } from '../spatial-element/spatialElementScene.js';
 import { getStageVisualScrollPosition } from '../stage/scrollFrame.js';
@@ -81,6 +84,9 @@ interface CatalogActor {
 	fitCorners: THREE.Vector3[];
 	supportPoints: THREE.Vector3[];
 	cardScale: number;
+	entry: ScenePointerEntry;
+	turn?: CardTurn;
+	drag?: ReturnType<typeof cardRotation>;
 	cardSupport?: THREE.Vector3;
 	hover: number;
 	blur?: number;
@@ -242,6 +248,7 @@ export class CatalogSpatialElementLayer {
 				blur: actor.blur ?? 0,
 				hover: actor.hover,
 				proximityTilt: { x: actor.rotationX, y: actor.rotationY },
+				turn: actor.turn && { yaw: actor.turn.yaw, pitch: actor.turn.pitch },
 				deviceTilt: { yaw: actor.deviceYaw, pitch: actor.devicePitch, roll: actor.deviceRoll }
 			}))
 		};
@@ -298,25 +305,49 @@ export class CatalogSpatialElementLayer {
 	private lastScrollX = Number.NaN;
 	private lastScrollY = Number.NaN;
 	private lastTime = 0;
+	private carouselCenterY?: number;
 	private exitOpacity = 1;
 	private transitionActive = false;
+	// A scrolled-away model may lose its GPU instance. Its page-local slot
+	// keeps the turn until navigation, independently for repeated products.
+	private readonly turns = new WeakMap<HTMLElement, CardTurn>();
 	private destinationSpatialElement?: string;
 	private destinationLoad?: Promise<void>;
 	get destinationReady() { return this.destinationLoad; }
 	private destinationOccurrences = new Set<string>();
 	private detachedInstances = 0;
+	// Scene cards draw on their own canvases. Moving over them must not also
+	// run the full-screen carousel glass, blur and foreground passes. Use the
+	// same cached, scroll-adjusted CSS boxes as update(), including the exit.
+	private affectsPointer(x: number, y: number) {
+		if (this.layoutDirty) return true;
+		for (const actor of this.actors.values()) {
+			if (!actor.root.visible) continue;
+			const rect = actor.pose ? actor.renderRect : actor.cardRect;
+			if (!rect) continue;
+			const margin = actor.pose ? 150 : 76;
+			const left = rect.left + (actor.pose ? 0 : actor.scrollX - this.lastScrollX);
+			const top = rect.top + (actor.pose ? 0 : actor.scrollY - this.lastScrollY);
+			if (x >= left - margin && x <= left + rect.width + margin &&
+				y >= top - margin && y <= top + rect.height + margin) return true;
+		}
+		return false;
+	}
 	private readonly pointerMove = (event: PointerEvent) => {
+		if (event.defaultPrevented) return;
 		if (event.pointerType !== 'mouse') {
 			this.pointerLeave();
 			return;
 		}
 		if (this.pointer.active && this.pointer.x === event.clientX && this.pointer.y === event.clientY)
 			return;
+		const repaint = this.affectsPointer(event.clientX, event.clientY) ||
+			(this.pointer.active && this.affectsPointer(this.pointer.x, this.pointer.y));
 		this.cardPointer.move(event.clientX, event.clientY, event.timeStamp);
 		this.pointer.x = event.clientX;
 		this.pointer.y = event.clientY;
 		this.pointer.active = true;
-		this.invalidate();
+		if (repaint) this.invalidate();
 	};
 	private readonly pointerDown = (event: PointerEvent) => {
 		if (event.pointerType !== 'mouse') this.pointerLeave();
@@ -324,8 +355,9 @@ export class CatalogSpatialElementLayer {
 		this.pointer.pressed = true;
 		this.invalidate();
 	};
-	private readonly pointerUp = () => {
+	private readonly pointerUp = (event: PointerEvent) => {
 		if (!this.pointer.pressed) return;
+		if (event.pointerType === 'mouse' && event.type === 'pointerup') this.pointerMove(event);
 		this.pointer.pressed = false;
 		this.invalidate();
 	};
@@ -405,7 +437,7 @@ export class CatalogSpatialElementLayer {
 	) {
 		this.unsubscribeDeviceYaw = subscribeListDeviceYaw(() => {
 			if (!this.transitionActive && [...this.actors.values()].some(actor =>
-				actor.root.visible && actor.card?.closest('[data-device-orientation]')))
+				actor.root.visible && this.sensorVisible(actor) && actor.card?.closest('[data-device-orientation]')))
 				this.invalidate();
 		});
 		this.scene.environmentIntensity = 0.5;
@@ -562,7 +594,8 @@ export class CatalogSpatialElementLayer {
 	}
 
 	private contentTop = 0;
-	update(renderer: THREE.WebGPURenderer, environment: THREE.Texture | null, now: number, contentTop = 0) {
+	update(renderer: THREE.WebGPURenderer, environment: THREE.Texture | null, now: number,
+		contentTop = 0, layoutHeight = window.innerHeight, deferColdLoads = false) {
 		if (this.disposed) return false;
 		const width = Math.max(window.innerWidth, 1);
 		const height = Math.max(window.innerHeight, 1);
@@ -572,9 +605,7 @@ export class CatalogSpatialElementLayer {
 		this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 2000));
 		this.camera.updateProjectionMatrix();
 		this.carouselCamera.coordinateSystem = renderer.coordinateSystem;
-		this.carouselCamera.aspect = width / height;
-		this.carouselCamera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 5000));
-		this.carouselCamera.updateProjectionMatrix();
+		const center = this.carouselCenterY = projectCarousel(this.carouselCamera, width, height, layoutHeight);
 		this.carouselUiCamera.copy(this.carouselCamera);
 		this.carouselUiCamera.position.set(0, 0, 2500);
 		this.carouselUiCamera.quaternion.identity();
@@ -689,7 +720,7 @@ export class CatalogSpatialElementLayer {
 				const perspective = pose.orbit ? 1 : 1 - pose.depth / 2500;
 				actor.root.matrix.makeTranslation(
 					(x - width / 2) * perspective + (pose.orbit?.x ?? 0),
-					(height / 2 - y) * perspective + (pose.orbit?.y ?? 0),
+					(center - y) * perspective + (pose.orbit?.y ?? 0),
 					pose.depth
 				);
 				actor.root.matrixWorldNeedsUpdate = true;
@@ -717,7 +748,7 @@ export class CatalogSpatialElementLayer {
 						point.clone().applyMatrix4(actor.view.matrix).applyMatrix4(upright).y));
 					actor.view.position.y += (-floor - bottom) / upright.elements[5];
 					actor.view.updateMatrix();
-					groundMatrix = new THREE.Matrix4().makeTranslation(x - width / 2, height / 2 - y, 0)
+					groundMatrix = new THREE.Matrix4().makeTranslation(x - width / 2, center - y, 0)
 						.multiply(new THREE.Matrix4().makeRotationX(pitch))
 						.multiply(new THREE.Matrix4().makeTranslation(0, -floor, 0));
 				}
@@ -830,8 +861,11 @@ export class CatalogSpatialElementLayer {
 				this.pointer.y >= this.contentTop
 				? cardProximity(this.pointer.x - dx, this.pointer.y - dy, card) : { x: 0, y: 0, weight: 0 };
 			setCardProximity(actor.card, weight);
+			actor.entry.update(weight, now);
+			const blend = actor.entry.blend(now, cardDelta * 1000, cardResponse, !!(x || y));
 			for (const [key, target] of [['rotationX', y * 6.5], ['rotationY', x * 11]] as const) {
-				const next = this.motion.matches ? 0 : THREE.MathUtils.damp(actor[key], target, 15 * (weight ? cardResponse : 1), cardDelta);
+				if (actor.drag?.dragging) continue;
+				const next = this.motion.matches ? 0 : THREE.MathUtils.lerp(actor[key], target, blend);
 				actor[key] = Math.abs(next - target) < 0.015 ? target : next;
 				animating ||= actor[key] !== target;
 			}
@@ -862,7 +896,12 @@ export class CatalogSpatialElementLayer {
 			// Rotate around the model's own centre, leaving the panel and copy still.
 			actor.view.rotation.set(THREE.MathUtils.degToRad(THREE.MathUtils.clamp(actor.devicePitch + actor.rotationX, -cardAngles.pitch, cardAngles.pitch)),
 				THREE.MathUtils.degToRad(THREE.MathUtils.clamp(actor.deviceYaw + actor.rotationY, -cardAngles.yaw, cardAngles.yaw)), THREE.MathUtils.degToRad(actor.deviceRoll), 'ZXY');
-			actor.view.quaternion.multiply(actor.viewOrientation);
+			if (actor.turn) {
+				actor.drag?.advance(now, this.motion.matches);
+				const moving = actor.turn.step(cardDelta, this.motion.matches);
+				animating ||= moving;
+				actor.turn.apply(actor.view.quaternion, actor.viewOrientation);
+			} else actor.view.quaternion.multiply(actor.viewOrientation);
 			if (this.isDestinationActor(actor)) actor.root.visible = false;
 		}
 		if (!this.transitionActive && !this.handoff && !this.stagedSourceFrozen) {
@@ -876,7 +915,11 @@ export class CatalogSpatialElementLayer {
 			this.carouselSelection = selected;
 		}
 		for (const project of projectCarousels) project();
-		if (this.queueDirty && !this.handoff && !this.stagedSourceFrozen) {
+		// During a touch fling through an overview keep the native carousel
+		// posters until settled, avoiding first-use glass and blur compilation.
+		// Retained actors keep drawing, and navigation targets never wait.
+		if (this.queueDirty && !this.handoff && !this.stagedSourceFrozen &&
+			(!deferColdLoads || this.destinationSpatialElement || this.transitionActive || this.actors.size)) {
 			this.queueDirty = false;
 			void this.loadVisibleSpatialElements(this.generation);
 		}
@@ -886,7 +929,7 @@ export class CatalogSpatialElementLayer {
 		return animating;
 	}
 
-	draw(renderer: THREE.WebGPURenderer, band: 'rear' | 'front', warmOutput?: CatalogWarmOutputContext) {
+	draw(renderer: THREE.WebGPURenderer, band: 'rear' | 'front', warmOutput?: CatalogWarmOutputContext, depthCleared = false) {
 		const width = window.innerWidth,
 			height = window.innerHeight;
 		const all = [...this.actors.values()].filter(
@@ -899,7 +942,7 @@ export class CatalogSpatialElementLayer {
 		this.passes++;
 		for (const actor of all) actor.root.visible = (actor.band ?? 'front') === band;
 		this.geometryFade.render(renderer, this.exitOpacity, () => {
-			renderer.clearDepth();
+			if (!depthCleared) renderer.clearDepth();
 			const shown = [...this.actors.values()].filter(
 				(actor) => actor.root.visible && this.handoff?.actor !== actor
 			);
@@ -1001,7 +1044,29 @@ export class CatalogSpatialElementLayer {
 	}
 	/** A retained glass panel outlives its source actors during staged reveal. */
 	hasRearOutput() {
+		// The residency margin keeps nearby models warm. Don't re-render a
+		// fully clipped carousel (including its glass and blur) on every scroll.
+		if (!this.stagedPanel && !this.transitionActive && this.actors.size &&
+			![...this.actors.values()].some(actor => actor.pose && this.inViewport(actor))) return false;
 		return this.glass.hasActivePanels() || (this.exitOpacity > 0 && this.hasCarousel());
+	}
+
+	private inViewport(actor: CatalogActor) {
+		const clip = actor.pose ? actor.clip : undefined;
+		return !clip || (clip.top < window.innerHeight && clip.top + clip.height > this.contentTop);
+	}
+
+	private sensorVisible(actor: CatalogActor) {
+		if (!this.inViewport(actor)) return false;
+		const rect = actor.pose ? actor.renderRect : actor.cardRect;
+		if (!rect) return true;
+		const x = rect.left + (actor.pose ? 0 : actor.scrollX - this.lastScrollX);
+		const y = rect.top + (actor.pose ? 0 : actor.scrollY - this.lastScrollY);
+		// Projected boxes include empty corners. A sliver of a distant seat
+		// mustn't keep all full-screen blur/glass passes running on tilt.
+		const inset = actor.pose ? Math.min(12, rect.width / 4, rect.height / 4) : 0;
+		return x + inset < window.innerWidth && x + rect.width > inset &&
+			y + inset < window.innerHeight && y + rect.height > this.contentTop + inset;
 	}
 
 	renderRear(renderer: THREE.WebGPURenderer, warmOutput?: CatalogWarmOutputContext) {
@@ -1246,7 +1311,7 @@ export class CatalogSpatialElementLayer {
 		if (!this.glass.hasPanel(card)) return false;
 		const matrix = sourceDomProjectiveMatrix(corners, width, height);
 		if (!matrix) return false;
-		const screenToWorld = new THREE.Matrix4().makeTranslation(-innerWidth / 2, innerHeight / 2, 0)
+		const screenToWorld = new THREE.Matrix4().makeTranslation(-innerWidth / 2, this.carouselCenterY ?? innerHeight / 2, 0)
 			.multiply(new THREE.Matrix4().makeScale(1, -1, 1));
 		const planeToLocal = new THREE.Matrix4().makeTranslation(width / 2, height / 2, 0)
 			.multiply(new THREE.Matrix4().makeScale(1, -1, 1));
@@ -1482,13 +1547,18 @@ export class CatalogSpatialElementLayer {
 			);
 		applyModelMaterialOverrides(instance.scene, stage.model?.materialOverrides);
 		const overrides = new Set<THREE.Material>();
+		const gains = stage.model?.previewMaterialGain;
+		const previews = gains && new Set<THREE.Material>();
 		const excluded = new Set(stage.model?.excludeMeshes ?? []);
 		instance.scene.traverse((object) => {
 			if (!isMesh(object)) return;
 			if (excluded.has(object.name)) object.visible = false;
 			if (stage.model?.materialOverrides?.[object.name])
 				getMeshMaterials(object).forEach((material) => overrides.add(material));
+			// Instance materials are private, but several meshes may share one.
+			if (previews) getMeshMaterials(object).forEach((material) => previews.add(material));
 		});
+		previews?.forEach((material) => lightPreviewMaterial(material, gains));
 		const sourceBounds = getMeshBounds(instance.scene, (mesh) => !excluded.has(mesh.name));
 		if (sourceBounds.isEmpty()) {
 			for (const material of overrides) material.dispose();
@@ -1566,6 +1636,7 @@ export class CatalogSpatialElementLayer {
 			cardSupport,
 			supportPoints,
 			cardScale: 1,
+			entry: new ScenePointerEntry(),
 			hover: 0,
 			referencePoint,
 			overrides,
@@ -1589,6 +1660,7 @@ export class CatalogSpatialElementLayer {
 			const list = document.querySelector<HTMLElement>(
 				`[data-catalog-list][data-brand-id="${CSS.escape(actor.brandId)}"]`
 			);
+			const previous = actor.slot;
 			actor.slot =
 				list?.querySelector<HTMLElement>(
 					`[data-catalog-geometry][data-spatial-element-id="${CSS.escape(actor.spatialElementId)}"]${actor.occurrence ? `[data-catalog-occurrence="${CSS.escape(actor.occurrence)}"]` : ''}`
@@ -1596,6 +1668,25 @@ export class CatalogSpatialElementLayer {
 			actor.card =
 				actor.slot?.closest<HTMLElement>('[data-catalog-card], [data-carousel-spatial-element]') ??
 				undefined;
+			if (actor.slot !== previous) {
+				if (previous) this.layoutObserver.unobserve(previous);
+				actor.drag?.dispose();
+				actor.drag = undefined;
+				actor.turn = undefined;
+				actor.entry.update(0, 0);
+				if (actor.card && actor.slot && !actor.pose) {
+					const slot = actor.slot;
+					actor.turn = this.turns.get(slot);
+					actor.drag = cardRotation(actor.card, slot,
+						() => actor.rendered && actor.root.visible && !this.transitionActive &&
+							!this.stagedSourceFrozen && !this.handoff,
+						(dx, dy, w, h, coasting) => {
+							if (!actor.turn) this.turns.set(slot, actor.turn = new CardTurn());
+							if (!coasting) this.invalidate();
+							return actor.turn.move(dx, dy, w, h);
+						}, () => this.invalidate());
+				}
+			}
 			if (!actor.card || !actor.slot) continue;
 			measured.push({ actor, previousTransform: actor.card.style.transform });
 			actor.card.style.transform = 'none';
@@ -1748,6 +1839,7 @@ export class CatalogSpatialElementLayer {
 	private disposeActor(actor: CatalogActor) {
 		this.stagedSourceCapture = undefined;
 		this.outline.release(actor.model);
+		actor.drag?.dispose();
 		if (actor.summaryPanel) this.layoutObserver.unobserve(actor.summaryPanel);
 		actor.root.removeFromParent();
 		actor.model.removeFromParent();

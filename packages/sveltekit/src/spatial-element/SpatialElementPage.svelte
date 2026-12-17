@@ -10,7 +10,7 @@
 	import { DETAIL_NAVIGATION_PRESENTATION, DetailNavigationPresentation, detailNavigationParentId, type DetailNavigationFrame } from '@spatial-elements/core/spatial-element/DetailNavigationPresentation';
 	import { resolveDetailSectionFocus } from '@spatial-elements/core/spatial-element/detailSectionFocus';
 	import { resolveActiveAssemblySection } from '@spatial-elements/core/spatial-element/activeAssemblySection';
-	import { resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
+	import { interactiveSectionFit, resolveDetailLayout, resolveDetailSectionLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import {
 		CATALOG_ENDPOINTS,
 		type CatalogEndpointRegistry
@@ -252,11 +252,16 @@
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
 		// The model and bounded panel form one station on phones. A tall 3XL
 		// inventory starts its station near the heading rather than halfway down the list.
-		const poseCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
+		const initialCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
 			? bound.top + Math.min(paneSectionHeight, bound.bottom - bound.top) / 2 : (bound.top + bound.bottom) / 2;
 		const first = spatialBounds[0];
-		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, poseCentre(first) + y) : undefined;
+		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, initialCentre(first) + y) : undefined;
 		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
+		// Match explicit tab/row navigation. A tall inventory must start
+		// below the fixed pane header, with its actions clear of the submenu.
+		const poseCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
+			? bound.top + Math.min(focusLine - offset, (bound.bottom - bound.top) / 2)
+			: (bound.top + bound.bottom) / 2;
 		if (overview) mainElement.style.setProperty('--spatial-split-focus-y', focusLine + 'px');
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
 		// Reserve camera travel without adding blank space to the reading pane.
@@ -298,8 +303,17 @@
 		if (layout && spatialBounds.length) {
 			const { x: left, y: top, width, height } = layout.mediaFit;
 			for (const anchor of detailFrame.anchors) {
+				const section = views.get(anchor.id);
+				if (pane && (section?.assembly || section?.inspection)) {
+					const fit = interactiveSectionFit(layout);
+					anchor.modelFrame = { left: fit.x, top: fit.y, width: fit.width, height: fit.height };
+					continue;
+				}
 				const r = pane ? undefined : modelGeometry.get(anchor.id);
-				const h = r ? Math.min(r.height, height) : height;
+				// Compact controls occupy the last row of the in-flow model slot.
+				// Keep wheels and other low parts clear of the slider at rest.
+				const controlsInset = section?.assembly && sectionLayout?.compact && r ? Math.min(46, r.height * 0.18) : 0;
+				const h = r ? Math.min(r.height - controlsInset, height) : height;
 				const w = r ? Math.min(r.width, width) : width;
 				anchor.modelFrame = r ? { left: r.left + (r.width - w) / 2,
 					top: sectionLayout?.compact ? r.top - y : offset + (readingHeight - h) / 2, width: w, height: h }
@@ -460,7 +474,12 @@
 		data-spatial-detail-media-region
 		data-spatial-detail-fixed
 	>
-		<SpatialElementMediaRail {spatialElement} selectedId={selectedMedia.id} onselect={selectMedia} />
+		<SpatialElementMediaRail
+			{spatialElement}
+			selectedId={selectedMedia.id}
+			onselect={selectMedia}
+			sectionMode={splitPane && !!(activeAssemblyId || activeInspectionId)}
+		/>
 
 		<StageViewport
 			catalogEndpoint={{

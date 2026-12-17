@@ -1,4 +1,4 @@
-import { EnvironmentBlend } from './EnvironmentBlend.js';
+import { drawSupport, EnvironmentBlend } from './EnvironmentBlend.js';
 import { environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import * as THREE from 'three/webgpu';
 import type {
@@ -338,23 +338,8 @@ export class DetailEnvironment {
 				// The shadow camera still sees the model while this pass draws only
 				// the support. All layers share a single depth buffer until composited.
 				if (background > 0) {
-					eye.layers.set(30);
-					const room = world.focus?.backdrop ?? world.groundRoom;
-					if (room && background > support) {
-						world.groundRoom?.position.copy(eye.position);
-						const backdrop = () => renderer.render(room, eye);
-						if (support > 0) {
-							draw();
-							this.blend ??= new EnvironmentBlend();
-							this.blend.composite(renderer, backdrop, (background - support) / background);
-						} else backdrop();
-						this.passes++;
-					} else draw();
-					eye.layers.mask = layers;
-					if (!room && support > 0 && background > support && this.scene.background) {
-						this.blend ??= new EnvironmentBlend();
-						this.blend.render(renderer, this.scene, eye, (background - support) / background);
-					}
+					this.passes += drawSupport(renderer, world, this.scene, eye, support / background,
+						() => this.blend ??= new EnvironmentBlend());
 				}
 				if (background < 1) cover(1 - background);
 				if (visible) {

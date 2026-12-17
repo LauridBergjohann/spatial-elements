@@ -87,6 +87,7 @@ export interface MinimapPorts {
 	sequenceTransition?(root: Object3D): SequenceTransition | undefined;
 	withSequenceEndpoint?(root: Object3D, complete: boolean, draw: () => void): void;
 	sensorRotation?(): THREE.Quaternion;
+	previewMaterialGain?(): Readonly<Record<string, number>> | undefined;
 	renderer: THREE.WebGPURenderer;
 	camera: THREE.PerspectiveCamera;
 	panelCamera: THREE.PerspectiveCamera;
@@ -214,7 +215,7 @@ export class MinimapController {
 		modelCenter.position.copy(center).multiplyScalar(-1);
 		const model = new THREE.Group();
 		model.add(modelCenter);
-		prepareMinimapModel(model);
+		prepareMinimapModel(model, this.ports.previewMaterialGain?.());
 		const baseWidth = Math.max(panel.options.width, 1);
 		const baseHeight = Math.max(panel.options.height, 1);
 		const baseRadius = panel.options.radius;
@@ -342,7 +343,7 @@ export class MinimapController {
 		displayCenter.position.copy(center).multiplyScalar(-1);
 		const displayModel = new THREE.Group();
 		displayModel.add(displayCenter);
-		const displayMaterials = prepareMinimapModel(displayModel);
+		const displayMaterials = prepareMinimapModel(displayModel, this.ports.previewMaterialGain?.());
 		displayModel.renderOrder = MINIMAP_MODEL_RENDER_ORDER;
 		const restQuaternion = getMinimapRestQuaternion(this.initialCameraWorldQuaternion, this.initialModelWorldQuaternion);
 		const dockedQuaternion = getMinimapDockedQuaternion(options.dockedView, this.cameraSettings, this.initialModelWorldQuaternion);
@@ -715,6 +716,7 @@ export class MinimapController {
 			record(this.modelInteractionActive ? 1 : 0);
 			record(this.scrollActive ? 1 : 0);
 			record(this.ports.target(minimap.panelIndex)?.getSurfaceOpacity?.() ?? 1);
+			record(this.ports.target(minimap.panelIndex)?.getPresentationOpacity?.() ?? 1);
 			// The dock can stay transparent while zoom reveals the panel beneath the viewport.
 			record(this.ports.frame().minimapFocus ?? 0);
 			record(this.ports.frame().fullscreen ? 1 : 0);
@@ -1072,7 +1074,8 @@ export class MinimapController {
 		const reveal = smoothstep(0.38, 0.95, THREE.MathUtils.clamp(minimap.pointerReveal, 0, 1));
 		const overlayProgress = THREE.MathUtils.clamp(minimap.overlayProgress, 0, 1);
 		const overlayFade = 1 - reveal;
-		const transitionOpacity = this.getPanelTransitionOpacity(this.ports.panel(minimap.panelIndex));
+		const transitionOpacity = this.getPanelTransitionOpacity(this.ports.panel(minimap.panelIndex)) *
+			(this.ports.target(minimap.panelIndex)?.getPresentationOpacity?.() ?? 1);
 		const visibleOverlay = overlayProgress * overlayFade * transitionOpacity;
 		const surfaceOpacity = THREE.MathUtils.clamp(
 			this.ports.frame().fullscreen ? 1 : (this.ports.target(minimap.panelIndex)?.getSurfaceOpacity?.() ?? 1),

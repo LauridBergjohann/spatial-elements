@@ -9,6 +9,20 @@
 	let { scene, occurrence }: { scene: SpatialScene; occurrence: string } = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	let host: HTMLDivElement;
+	let dark = $state(false);
+	$effect(() => {
+		if (!scene.darkFallbackImage) return;
+		// Follow the local PageShell, including explicit overrides of the OS theme.
+		const shell = host.closest('[data-ps-theme], .ps-shell');
+		if (!shell) return;
+		const sync = () => {
+			dark = shell.getAttribute('data-ps-theme') === 'dark';
+		};
+		sync();
+		const observer = new MutationObserver(sync);
+		observer.observe(shell, { attributeFilter: ['data-ps-theme'] });
+		return () => observer.disconnect();
+	});
 	$effect(() => {
 		if (!stage?.isEnhanced?.() || !stage.registerScenePreview) return;
 		const config = spatialHeroFrom(scene);
@@ -26,7 +40,12 @@
 		const measure = () => {
 			width = host.clientWidth;
 			height = host.clientHeight;
-			shift = copy ? Math.min(0.25, (copy.offsetHeight / Math.max(1, height)) * 0.53) : 0;
+			// A fixed composition keeps the live shot aligned to its poster across
+			// line wrapping, late font loading and different viewport widths.
+			const caption = copy?.offsetHeight ?? 0;
+			shift = caption
+				? (scene.overlayShift ?? Math.min(0.25, (caption / Math.max(1, height)) * 0.53))
+				: 0;
 			stage.refreshHero?.();
 		};
 		measure();
@@ -56,7 +75,13 @@
 </script>
 
 <div class="scene-media" data-scene-preview={scene.id} bind:this={host} aria-hidden="true">
-	<img src={scene.fallbackImage} loading="lazy" decoding="async" draggable="false" alt="" />
+	<img
+		src={(dark && scene.darkFallbackImage) || scene.fallbackImage}
+		loading="lazy"
+		decoding="async"
+		draggable="false"
+		alt=""
+	/>
 </div>
 
 <style>
@@ -72,10 +97,21 @@
 	}
 	img {
 		object-fit: cover;
+		z-index: 1;
 	}
 	.scene-media:not([data-live]) :global(canvas),
-	.scene-media:global([data-receiving]) img,
-	.scene-media:global([data-live]) img {
+	.scene-media:global([data-receiving]) img {
 		visibility: hidden;
+	}
+	.scene-media:global([data-live]) img {
+		opacity: 0;
+		visibility: hidden;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.scene-media:global([data-live]) img {
+			transition:
+				opacity 220ms ease-out,
+				visibility 0s 220ms;
+		}
 	}
 </style>

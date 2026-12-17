@@ -2,11 +2,12 @@
 	import { getContext, onDestroy, untrack } from 'svelte';
 	import { SECTION_SURFACES, type SectionSurfaceRegistry } from '@page-sections/core';
 	import SectionSurfaceGroup from './SectionSurfaceGroup.svelte';
+	import SpatialElementViewToggle from './SpatialElementViewToggle.svelte';
 	import { SPATIAL_SPLIT_CONTEXT, type SpatialSplitContext } from '@spatial-elements/core/spatial-element/spatialSplitSection';
 	import { SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, type SpatialElementSectionRegistry } from '@spatial-elements/core/spatial-element/spatialElementSectionRegistry';
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusBlur } from '@spatial-elements/core/stage/panelFocusMath';
-	import { resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
+	import { sectionFullscreenLayout, interactiveSectionFit, resolveDetailLayout } from '@spatial-elements/core/spatial-element/responsiveLayout';
 	import { subscribeStageScrollFrame } from '@spatial-elements/core/stage/scrollFrame';
 	import type { SpatialSectionFrameProps } from './sectionProps.js';
 	let { id, title, contentSide = 'right', headingLevel = 2, view, callout, assembly, inspection, controls, children }: SpatialSectionFrameProps = $props();
@@ -24,6 +25,8 @@
 	let element = $state<HTMLElement>();
 	let modelArea = $state<HTMLDivElement>();
 	let controlsElement = $state<HTMLDivElement>();
+	let panelBody = $state<HTMLDivElement>();
+	const standalone = $derived(stage?.sectionFullscreenId?.() === id);
 	const split = $derived(context.composition() === 'split');
 	$effect(() => surface?.update({ color: split ? 'standard' : 'transparent', size: 'standard' }));
 	const active = $derived(inspection ? context.inspectionActiveId() === id : assembly ? context.assemblyActiveId() === id : context.activeId() === id);
@@ -38,11 +41,41 @@
 		if (callout && (callout.anchor.length !== 3 || callout.anchor.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('SpatialSectionCallout.anchor must contain three finite bounding-box fractions from 0 to 1.');
 		if (element && modelArea) return context.register(() => ({ id, view, callout, assembly, inspection, element: element!, modelArea: modelArea! }));
 	});
-	$effect(() => { assembly?.selectedStep; context.refresh(); });
+	$effect(() => { assembly?.selectedStep; assembly?.parts; context.refresh(); });
+	$effect(() => {
+		if (!standalone || !panelBody || !element) return;
+		// Move the existing content out of the inert document, keeping its
+		// original slot measured so closing fullscreen restores the reading position.
+		const node = panelBody, host = node.parentElement!;
+		const placeholder = document.createElement('div');
+		placeholder.style.height = node.offsetHeight + 'px';
+		node.before(placeholder);
+		const theme = getComputedStyle(host);
+		for (const name of ['--spatial-pane-tint','--spatial-pane-tint-opacity','--spatial-pane-blur','--spatial-element-accent']) {
+			node.style.setProperty(name, theme.getPropertyValue(name));
+		}
+		(element.closest('.stage') ?? document.body).append(node);
+		const update = () => {
+			const { panel, stacked } = sectionFullscreenLayout(innerWidth, innerHeight, contentSide);
+			Object.assign(node.style, {
+				left: panel.x + 'px', top: (stacked ? panel.y : panel.y + panel.height / 2) + 'px',
+				width: panel.width + 'px', maxHeight: panel.height + 'px',
+				translate: stacked ? 'none' : '0 -50%'
+			});
+		};
+		update();
+		window.addEventListener('resize', update);
+		return () => {
+			window.removeEventListener('resize', update);
+			placeholder.replaceWith(node);
+			node.removeAttribute('style');
+		};
+	});
 	$effect(() => {
 		const node = controlsElement;
 		if (!node || !stage?.isEnhanced?.()) return;
 		stage.isFullscreen?.();
+		const detached = standalone;
 		// The stage owns material/zoom projection; the document section bounds the
 		// sticky track. Both control rows stay visible together whenever space allows.
 		const marker = document.createComment('spatial-section-controls');
@@ -56,11 +89,12 @@
 		let previousMeasurement = '';
 		const update = () => {
 			const metrics = stage?.getLayoutMetrics?.('stable');
-			const fit = metrics ? resolveDetailLayout(metrics).mediaFit : undefined;
+			const fit = metrics ? interactiveSectionFit(resolveDetailLayout(metrics)) : undefined;
+			const full = detached ? sectionFullscreenLayout(innerWidth, innerHeight, contentSide).controls : undefined;
 			const region = modelArea?.getBoundingClientRect();
 			const section = context.sectionBounds?.(id) ?? element?.getBoundingClientRect();
-			const left = split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
-			const width = Math.max(0, split ? fit?.width ?? innerWidth / 2 - 32 : region?.width ?? innerWidth - 32);
+			const left = full ? full.x + full.width / 2 : split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
+			const width = full?.width ?? Math.max(0, split ? fit?.width ?? innerWidth / 2 - 32 : region?.width ?? innerWidth - 32);
 			const fullscreen = element?.closest('.stage')?.hasAttribute('data-stage-fullscreen');
 			node.setAttribute('data-stage-fixed-region', '');
 			const footer = !fullscreen && element?.closest('.brand-stage-shell')?.querySelector('.spatial-footer')?.getBoundingClientRect();
@@ -75,10 +109,10 @@
 			const start = (bounds?.top ?? readingTop) + 8;
 			const end = (bounds?.bottom ?? innerHeight) - 8;
 			const viewportBottom = innerHeight - Math.max(footerInset, 20);
-			const top = fullscreen ? 16 : Math.max(start, Math.min(readingTop + 8, end - 100));
-			const bottom = fullscreen ? viewportBottom : Math.min(end, Math.max(viewportBottom, start + 100));
+			const top = full ? full.y : fullscreen ? 16 : Math.max(start, Math.min(readingTop + 8, end - 100));
+			const bottom = full ? full.y + full.height : fullscreen ? viewportBottom : Math.min(end, Math.max(viewportBottom, start + 100));
 			const height = Math.max(0, bottom - top);
-			const layout = `position:fixed;left:${left}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:-50% 0;--stage-dom-opacity:1;z-index:${fullscreen ? 2147483001 : 10}`;
+			const layout = `position:fixed;left:${left - width / 2}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:none;--stage-dom-opacity:1;z-index:${detached ? 2147483003 : 10}`;
 			if (layout !== previousLayout) {
 				node.style.cssText = previousLayout = layout;
 			}
@@ -111,13 +145,28 @@
 	<div bind:this={modelArea} class="spatial-split-model" aria-hidden="true">
 		{#if !stage?.isEnhanced?.() && context.fallback()}<img class="spatial-split-poster" src={context.fallback()} alt="" loading="lazy" />{/if}
 	</div>
-	{#if controls}<div bind:this={controlsElement} class="spatial-section-controls" data-stage-dom-content>{@render controls()}</div>{/if}
+	{#if controls || (inspection && stage?.isEnhanced?.() && (!split || standalone))}
+		<div bind:this={controlsElement} class="spatial-section-controls" inert={stage?.isFullscreen?.() && !standalone} data-section-controls={id} data-stage-dom-content>
+			{#if controls}
+				{@render controls()}
+			{/if}
+			{#if standalone || (!split && active && stage?.isEnhanced?.() && opacity > 0.12 && !stage.isFullscreen?.())}
+				<div class="section-view" class:standalone data-spatial-inspection-controls={inspection ? '' : undefined}>
+					<SpatialElementViewToggle section enabled />
+				</div>
+			{/if}
+		</div>
+	{/if}
 	</div>
 	<div class="spatial-split-content" data-stage-dom-content data-spatial-split-content
 		style:opacity={opacity} style:filter={progress ? 'blur(' + getPanelFocusBlur(focus, { width: 440, height: 500 }) + 'px)' : undefined}
 		style:transform={progress ? 'perspective(1000px) translateX(' + (contentSide === 'left' ? -1 : 1) * 100 * progress + 'px) translateZ(' + 360 * progress + 'px)' : undefined}
 		style:visibility={opacity < 0.01 ? 'hidden' : 'visible'}>
-		<div class="spatial-split-panel-body"><SectionSurfaceGroup>{@render children()}</SectionSurfaceGroup></div>
+		<div bind:this={panelBody} class="spatial-split-panel-body"
+			data-assembly-fullscreen-panel={standalone && assembly ? '' : undefined}
+			data-inspection-fullscreen-panel={standalone && inspection ? '' : undefined}>
+			<SectionSurfaceGroup>{@render children()}</SectionSurfaceGroup>
+		</div>
 	</div>
 </section>
 
@@ -133,6 +182,18 @@
 	.spatial-split-content { position: relative; }
 	[data-composition='flow']:not([data-spatial-feature-section]) .spatial-split-content { max-height: var(--spatial-split-panel-max-height, calc(100svh - 160px)); }
 	.spatial-split-panel-body { min-height: 0; }
+	.section-view { position: absolute; top: 0; right: 0; width: 80px; height: 40px; pointer-events: auto; }
+	/* The portal has no transform, so this stays relative to the fullscreen viewport. */
+	.section-view.standalone { position: fixed; top: 24px; right: 24px; }
+	@media (width < 840px) { .section-view.standalone { top: 12px; right: 12px; } }
+	[data-assembly-fullscreen-panel], [data-inspection-fullscreen-panel] {
+		position: fixed; box-sizing: border-box; z-index: 2147483002; pointer-events: auto;
+		padding: clamp(16px, 2vw, 28px); overflow: auto; overscroll-behavior: contain;
+		border-radius: var(--ps-radius, 16px); border: 1px solid var(--ps-border);
+		background: color-mix(in srgb, var(--spatial-pane-tint, #fff) var(--spatial-pane-tint-opacity, 85%), transparent);
+		backdrop-filter: blur(var(--spatial-pane-blur, 8px)); color: var(--ps-body);
+		box-shadow: 0 6px 24px #0001; touch-action: pan-y;
+	}
 	[data-composition='flow']:not([data-spatial-feature-section]) .spatial-split-panel-body { max-height: calc(var(--spatial-split-panel-max-height, 100svh - 160px) - 48px); overflow: auto; }
 	[data-composition='flow'][data-spatial-inspection-section] .spatial-split-panel-body { overflow: visible; }
 	/* Inspection scrolling stays inside its table; the model slot remains stable. */

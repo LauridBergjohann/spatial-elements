@@ -42,6 +42,40 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   Omit the field for the default slight pullback. Use `camera.previewShift` to move
   the crop down by a fraction of the card height. Both directions of the transition
   interpolate the distance along with the camera and card bounds.
+- Set `camera.previewParallax` to tune orbit strength for the card without altering
+  the hero or the camera distance. By default the preview inherits `camera.parallax`.
+  Each scene eases into tracking over the first 400 ms inside its card and resets
+  on exit. The outside proximity margin stays active during approach.
+- Drag the media of a grid card to turn the object or orbit the scene. The carousel keeps
+  its own swipe handling. Both axes allow continuous rotation. Object cards keep
+  their initial scale even when a long model extends beyond the media during
+  a turn. The rotation survives off-screen release
+  on the same page. Neither card type captures wheel zoom or provides manual pan.
+- On the hero, drag to orbit, pinch or use Ctrl/Command and the wheel to zoom, then
+  Shift-drag, right-drag or use two fingers together to pan. A single touch can start
+  anywhere on the scene. The first 10 px must be
+  predominantly horizontal before a touch drag can turn either axis. Vertical scrolling
+  stays native. Dragging suppresses the follow-up click, while taps and keyboard links
+  still navigate. A flick coasts to a stop with the detail viewer's angular decay.
+  Holding still before release stops the rotation. Reduced motion keeps direct control
+  and removes damping and momentum.
+- A hero or scene card orbits the authored target at constant radius. Horizontal
+  turns keep the same elevation and can continue through multiple revolutions.
+  Vertical dragging passes through both poles. The surface and contact shadows
+  fade at grazing angles just as they do on the detail page.
+  Set `camera.orbit` on the primary camera to limit the angles in degrees per side.
+  Use `yaw` and `pitch` for the hero, `previewYaw` and `previewPitch` for the card.
+  The hero allows up to 40× optical zoom. Pan stays within the visible crop
+  and can be limited further with `pan` as a fraction of the original frame. Set
+  `camera.orbit` to `false` to disable manual hero and scene-card control.
+  Partial collapse weights the offset reversibly. Full collapse clears it.
+  The handoff starts from the submitted view. Camera adjustments fade with the live
+  canvas flight, and the product transfer captures the actual model-to-camera transform.
+  All navigation destinations, including history, start with their authored framing.
+- Set `environment.depthOfField.radius` to tune the blur relative to the shorter edge.
+  Thin highlights may benefit from a higher `depthOfField.previewResolution` before
+  filtering. This controls the minimum long edge for the room in cards, capped at
+  384 pixels. The foreground keeps its own full resolution.
 - Optional `environment.surface.previewMaps` entries (`texture`, `normalMap`, `roughnessMap`)
   use the same UVs as the originals. Visible cards load in parallel. The hero requests the original maps on arrival.
   Regenerate the showcase mips with `node tooling/asset-pipeline/build-preview-maps.mjs`.
@@ -49,25 +83,33 @@ The browser demo lives at `/showcase/mixed/`. The stage's test controller is ava
   batch assembly steps by material for the overview. The detailed meshes retain every step.
 - A scene uses one independently retained CanvasTarget, camera and placement tree. IntersectionObserver
   admits visible views to the existing stage RAF. Invisible views stop drawing immediately and release
-  after 1.2 seconds. Route removal releases them immediately unless the view is moving into the hero.
+  after four seconds. Route removal releases them immediately unless the view is moving into the hero.
+  While scrolling without a mouse pointer, the compositor moves existing canvases and posters.
+  Scene creation and camera updates resume on the first settled stage frame.
   Background tabs use the stage visibility guard. Preview size is quantized in 16-pixel steps around
-  a 245,760-pixel budget. Previews use the object's low resource through entry.
-  The incoming hero requests the detailed resources after landing. Each successful request replaces
+  a 245,760-pixel budget. A scene can supply `geometry.preview` in the same model frame,
+  for example a batched assembly. It only replaces the card mesh. The live camera flight
+  still checks both original navigation resources, the shared frame and placement.
+  Without that override previews use the object's low resource through entry.
+  The incoming hero requests its configured resources after landing. Each successful request replaces
   only the meshes below the shared pose. Failed downloads leave the live model intact. Direct hero
-  visits load the high resources as before. The Industrial scene uses the full models at both sizes
-  to retain thin shelf details. The hall filters the distant room at 288–384 px on the longer edge
+  visits load high by default. Set `geometry.heroLod: 'low'` to draw the first detail representation
+  in the hero, as on the Industrial workstation. Keep the high asset and its revision unchanged.
+  The shelf uses high at both sizes to retain thin shelf details.
+  The hall filters the distant room at 288–384 px on the longer edge
   before padding. This keeps small ceiling lights from falling between samples in card previews.
   Shadow maps update with placement changes. The product sweep and picking only run in the full hero.
 - A same-origin native link supplies the concrete source to the existing navigation bridge at capture.
   The live canvas moves outside the outgoing page. The stage freezes input and only adopts a registered
   scene with matching identity, environment, lens, placement and model sources. The flight follows the
   actual target bounds with a continuous portrait mix and a small dolly. It renders at the current CSS
-  aspect using one fixed backing size for the whole flight. Camera motion takes 410 ms on entry
-  and 390 ms on return. A compositor animation translates and scales the canvas uniformly.
-  Each rendered frame follows the same animation clock and adjusts the canvas aspect and live
-  projection together. A delayed main thread can miss intermediate camera samples without
-  extending the animation clock. If the destination moves, the stage switches to its measured
-  rectangle at the current progress. Catalog geometry loading resumes on the first regular
+  aspect using one fixed backing size for the whole flight. Camera motion normally takes 410 ms
+  on entry and 390 ms on return. A late frame advances by at most 50 ms so a slow initial render
+  cannot skip the transition. Each frame samples one eased clock for the canvas rectangle,
+  clip, camera projection and opacity. The four edges travel directly to the latest destination
+  bounds. Visible neighbouring cards keep their last presented frames behind the moving scene.
+  The caption travels with the lower edge and fades with its gradient. On return, outgoing
+  catalog models fade as the grid appears. Catalog geometry loading resumes on the first regular
   frame after landing. The destination binds input after the final handoff.
   The source expires if a compatible target never registers. Navigation never waits for preview assets.
   History restores scroll, focus and carousel selection. When the original occurrence is still
@@ -94,10 +136,22 @@ context with the stage test controller, samples five live views on /showcase/, t
 to Consumer and back three times. It requires Chrome with WebGPU. The default origin
 is http://127.0.0.1:4175. Use SPATIAL_PREVIEW_ORIGIN to point at another local preview.
 
-To reproduce the five 3:2 loading and non-WebGPU posters, run
+Run `node scripts/profile-scene-interactions.mjs` to measure continuous pointer movement,
+synthetic tilt and an initial top-to-bottom-and-back scroll in a touch viewport. Compare
+several runs with the same display refresh rate and server. The script measures browser
+frame intervals and GPU queue submissions. The per-scene draw counts distinguish live
+motion from idle frames and deliberately retained frames during a fling. These timings
+do not measure GPU completion or replace measurements on a physical phone.
+
+To reproduce the light and dark loading and non-WebGPU posters for all five scenes, run
 `node tooling/asset-pipeline/render-scene-previews.mjs` against the local preview, then
-rebuild the website. It captures the actual settled stage cameras at 576×384. The scene
-defines this default fallback. The full hero overrides it with the original wide image
+rebuild the website. It captures the actual settled stage cameras at 576×384 for regular
+cards and 512×384 for the overview's 4:3 cards. The overlay capture keeps the caption's
+space but omits its gradient and text. Set `scene.overlayShift` to keep the crop fixed
+when the caption wraps, or omit it for automatic framing based on caption height. The scene
+defines `fallbackImage` and an optional `darkFallbackImage` selected by the surrounding
+PageShell theme. The poster fades over the first live frame unless reduced motion is enabled.
+The full hero overrides it with the original wide image
 and retains the separate portrait image.
 
 The browser cases in `tests/apps/showcase-scenes.app.ts` cover mixed cards and the carousel,

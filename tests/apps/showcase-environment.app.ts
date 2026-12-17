@@ -22,74 +22,89 @@ const settled = async (page: Page) => {
 	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 };
 
-test('industrial shelf keeps a single live world through binding in both directions', async ({
-	page
-}) => {
-	test.setTimeout(120000);
-	const root = '/showcase/industrial/';
-	const hero = page.locator('[data-spatial-hero][data-ready=true]');
-	await page.goto(root + '?stage-test=1');
-	await hero.waitFor({ timeout: 60000 });
-	await page.evaluate(() => window.__stageVisualTest!.settle(16));
-	const shelf = hero.locator('[data-hero-link="0"]');
-	const destination = await shelf.getAttribute('href');
-	expect(destination).toBe(root + 'item-shelving/');
-	for (const forward of [true, false, true, false]) {
-		await page.evaluate(() => {
-			const frames: number[] = [];
-			const sample = () => {
-				const capture = window.__stageVisualTest?.getSpatialCapture();
-				const views = document.querySelectorAll('[data-environment-flight]');
-				if (capture && (capture.progress > 0 || views.length)) {
-					const active =
-						capture.live &&
-						views.length === 1 &&
-						getComputedStyle(views[0]).visibility === 'visible';
-					// An exiting section cannot cover the bottom of the moving product.
-					const copy = document.querySelector<HTMLElement>('[data-catalog-exit-copy].ps-section');
-					const list = document.querySelector<HTMLElement>('[data-catalog-list]');
-					const covered =
-						active &&
-						capture.progress > 0 &&
-						((copy &&
-							Number(getComputedStyle(copy).zIndex) >= Number(getComputedStyle(views[0]).zIndex)) ||
-							(list && !copy && list.style.clipPath === ''));
-					frames.push(active && !covered ? capture.progress : -1);
-				}
-				id = requestAnimationFrame(sample);
-			};
-			let id = requestAnimationFrame(sample);
-			Object.assign(window, {
-				endFlightSample: () => {
-					cancelAnimationFrame(id);
-					return frames;
-				}
+for (const [product, index] of [
+	['shelving', 0],
+	['workstation', 1]
+] as const)
+	test(`industrial ${product} keeps a single live world through binding in both directions`, async ({
+		page
+	}) => {
+		test.setTimeout(120000);
+		const root = '/showcase/industrial/';
+		const hero = page.locator('[data-spatial-hero][data-ready=true]');
+		await page.goto(root + '?stage-test=1');
+		await hero.waitFor({ timeout: 60000 });
+		await page.evaluate(() => window.__stageVisualTest!.settle(16));
+		const link = hero.locator('[data-hero-link="' + index + '"]');
+		const destination = await link.getAttribute('href');
+		expect(destination).toBe(root + 'item-' + product + '/');
+		for (const forward of [true, false, true, false]) {
+			await page.evaluate(() => {
+				const frames: number[] = [];
+				const camera = new Set<string>();
+				let maxScroll = 0;
+				const sample = () => {
+					const capture = window.__stageVisualTest?.getSpatialCapture();
+					maxScroll = Math.max(maxScroll, scrollY);
+					const views = document.querySelectorAll('[data-environment-flight]');
+					if (capture && (capture.progress > 0 || views.length)) {
+						const active =
+							capture.live &&
+							views.length === 1 &&
+							getComputedStyle(views[0]).visibility === 'visible';
+						// An exiting section cannot cover the bottom of the moving product.
+						const copy = document.querySelector<HTMLElement>('[data-catalog-exit-copy].ps-section');
+						const list = document.querySelector<HTMLElement>('[data-catalog-list]');
+						const covered =
+							active &&
+							capture.progress > 0 &&
+							((copy &&
+								Number(getComputedStyle(copy).zIndex) >=
+									Number(getComputedStyle(views[0]).zIndex)) ||
+								(list && !copy && list.style.clipPath === ''));
+						if (active && capture.eye) camera.add(capture.eye.map((v) => v.toFixed(3)).join(','));
+						frames.push(active && !covered ? capture.progress : -1);
+					}
+					id = requestAnimationFrame(sample);
+				};
+				let id = requestAnimationFrame(sample);
+				Object.assign(window, {
+					endFlightSample: () => {
+						cancelAnimationFrame(id);
+						return { frames, poses: camera.size, maxScroll };
+					}
+				});
 			});
-		});
-		if (forward) {
-			await shelf.evaluate((el) => (el as HTMLElement).click());
-			await page.waitForURL((u) => u.pathname === destination);
-			await settled(page);
-			const heading = page.locator('h1').first();
-			await expect(heading).toBeFocused();
-			await expect(heading).toHaveCSS('outline-style', 'none');
-		} else {
-			await page.goBack();
-			await hero.waitFor();
-			await expect(page.locator('[data-catalog-transition],[data-environment-flight]')).toHaveCount(
-				0
+			if (forward) {
+				await link.evaluate((el) => (el as HTMLElement).click());
+				await page.waitForURL((u) => u.pathname === destination);
+				await settled(page);
+				const heading = page.locator('h1').first();
+				await expect(heading).toBeFocused();
+				await expect(heading).toHaveCSS('outline-style', 'none');
+			} else {
+				await page.goBack();
+				await hero.waitFor();
+				await expect(
+					page.locator('[data-catalog-transition],[data-environment-flight]')
+				).toHaveCount(0);
+				await page.evaluate(() => window.__stageVisualTest!.settle(12));
+				await expect(page.locator('[data-catalog-list]')).toHaveCSS('clip-path', 'none');
+			}
+			const { frames, poses, maxScroll } = await page.evaluate(() =>
+				(
+					window as Window & {
+						endFlightSample?: () => { frames: number[]; poses: number; maxScroll: number };
+					}
+				).endFlightSample!()
 			);
-			await page.evaluate(() => window.__stageVisualTest!.settle(12));
-			await expect(page.locator('[data-catalog-list]')).toHaveCSS('clip-path', 'none');
+			expect(maxScroll).toBeLessThan(2);
+			expect(poses).toBeGreaterThan(2);
+			expect(frames).not.toContain(-1);
+			expect(new Set(frames).size).toBeGreaterThan(2);
+			expect(frames).toEqual([...frames].sort((a, b) => a - b));
 		}
-		const frames = await page.evaluate(() =>
-			(window as Window & { endFlightSample?: () => number[] }).endFlightSample!()
-		);
-		expect(frames).not.toContain(-1);
-		expect(new Set(frames).size).toBeGreaterThan(2);
-		expect(frames).toEqual([...frames].sort((a, b) => a - b));
-	}
-});
+	});
 
 test('Joker ends at the same camera and pixels via hero, card, carousel, direct and reload', async ({
 	page
@@ -235,7 +250,9 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 		)
 		.toBe('high');
 	expect(await stats(page)).toBeUndefined();
-	expect(requests.some((url) => /\/hall\.(?:hdr|loghdr\.webp)/.test(url))).toBe(false);
+	expect(requests.some((url) => /\/(?:hall|industrial)\.(?:hdr|loghdr\.webp)/.test(url))).toBe(
+		false
+	);
 });
 test('shelf settles at rest and keeps the modelled hall throughout a full orbit', async ({
 	page
@@ -262,6 +279,7 @@ test('shelf settles at rest and keeps the modelled hall throughout a full orbit'
 	expect(await stats(page)).toMatchObject({ passes: initial.passes, shadows: initial.shadows });
 	expect(requests.some((url) => url.endsWith('/assembly-hall.glb'))).toBe(true);
 	expect(requests.some((url) => url.endsWith('/assembly-floor.webp'))).toBe(true);
+	expect(requests.some((url) => url.endsWith('/environments/industrial.loghdr.webp'))).toBe(true);
 	// An older atlas has a different projection centre. Keep the URL tied to
 	// the bytes even across visits with a populated browser cache.
 	const atlas = await readFile('apps/website/static/assets/showcase/hero/assembly-shadows.webp');

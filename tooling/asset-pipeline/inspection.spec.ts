@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest';
+import { inspectionIds } from '../../apps/website/src/lib/showcase/inspectionData';
+import { inspectionThumbnail } from '../../apps/website/src/lib/showcase/inspectionThumbnail';
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
@@ -29,6 +31,73 @@ import path from 'node:path';
 const root = new URL('../../', import.meta.url);
 const read = async (file: string) => JSON.parse(await fs.readFile(new URL(file, root), 'utf8'));
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+test('assembly guides cover every physical brick exactly once and match the PDF parts trays', async () => {
+	const models = await read('apps/website/src/lib/showcase/brick-assets.json');
+	const fourth: Record<string, number[]> = { micro: [1, 1, 2, 2], medi: [1, 2, 2], maxi: [2, 4, 4] };
+	for (const { id, steps, bricks } of models) {
+		const size = id.slice('brick-police-'.length);
+		const base = 'apps/website/static/assets/';
+		const { definition, rows } = await read(base + 'inspection/' + id + '.json');
+		const additions: string[][] = definition.assemblySteps;
+		expect(additions).toHaveLength(steps);
+		expect(additions.every(group => group.length > 0)).toBe(true);
+		expect(additions.flat()).toHaveLength(bricks);
+		expect(additions.flat().sort()).toEqual(definition.targets.map((t: { id: string }) => t.id).sort());
+		expect(rows.map((row: { targetIds: string[] }) =>
+			row.targetIds.filter(target => additions[3].includes(target)).length
+		).filter(Boolean).sort()).toEqual(fourth[size]);
+		const pdf = await fs.readFile(new URL(base + 'assembly/police-car-' + size + '.pdf', root));
+		expect(pdf.toString('ascii', 0, 5)).toBe('%PDF-');
+	}
+});
+
+test('workstation frame, both assembly models and all inspection instances agree', async () => {
+	const catalog = await read('apps/website/src/lib/showcase/geometry-assets.json');
+	const { pair } = catalog.find((a: any) => a.spatialElementId === 'item-workstation');
+	const base = 'apps/website/static';
+	const { definition, rows } = await read(base + '/assets/inspection/item-workstation.json');
+	const index = indexInspection(definition);
+	expect(definition.frameRevision).toBe(pair.revision);
+	expect(index.targets.size).toBe(72);
+	expect(rows).toHaveLength(44);
+	expect(rows.flatMap((row: any) => row.targetIds).sort()).toEqual([...index.targets.keys()].sort());
+	expect(definition.assemblySteps).toHaveLength(35);
+	expect(definition.assemblySteps.every((s: string[]) => s.length)).toBe(true);
+	expect(definition.assemblySteps[26]).toEqual(['vesa-1', 'monitor-1']);
+	const bytes = await fs.readFile(new URL(base + definition.geometry.url, root));
+	expect(sha(bytes)).toBe(definition.geometry.sha256);
+	const surfaces = decodeInspectionSurfaces(await unpackInspectionSurfaces(gunzipSync(bytes)), pair.revision);
+	expect([...surfaces.keys()].sort()).toEqual([...index.targets.keys()].sort());
+	for (const surface of surfaces.values()) surface.dispose();
+	for (const model of [pair.sequenceLow, pair.high]) {
+		const glb = await fs.readFile(new URL(base + model.url, root));
+		expect(sha(glb)).toBe(model.revision);
+		const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
+		expect(json.nodes.map((node: any) => node.extras.spatialSequenceStep))
+			.toEqual(Array.from({ length: 35 }, (_, i) => i + 1));
+	}
+});
+
+test('every inspection entry has a thumbnail and matching brick colours share one file', async () => {
+	const paths = new Set<string>();
+	const bricks = new Map<string, string>();
+	for (const product of inspectionIds) {
+		const { rows } = await read(`apps/website/static/assets/inspection/${product}.json`);
+		for (const row of rows) {
+			const src = inspectionThumbnail(product, row.id);
+			paths.add(src);
+			if (product.startsWith('brick-')) {
+				expect(bricks.get(row.id) ?? src).toBe(src);
+				bricks.set(row.id, src);
+			}
+		}
+	}
+	for (const src of paths) {
+		const bytes = await fs.readFile(new URL('apps/website/static' + src, root));
+		expect(bytes.toString('ascii', 8, 12), src).toBe('WEBP');
+	}
+});
 
 test('every Wurm region clears its actual connector housing in both canonical LODs', async () => {
 	const assets = await read('apps/website/src/lib/showcase/geometry-assets.json'),

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import sharp from 'sharp';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const preview = (id: string) => '[data-scene-preview="' + id + '"][data-live]';
@@ -9,14 +10,14 @@ async function open(page: Page, url = '/showcase/') {
 	});
 	await expect(page.locator(preview('consumer')).first()).toBeVisible({ timeout: 60000 });
 }
-async function checkPoster(page: Page, selector: string) {
+async function checkPoster(page: Page, selector: string, width = 512) {
 	const poster = page.locator(selector + ' img');
 	await expect(poster).toBeVisible();
 	await expect
 		.poll(() =>
 			poster.evaluate((node: HTMLImageElement) => [node.naturalWidth, node.naturalHeight])
 		)
-		.toEqual([576, 384]);
+		.toEqual([width, 384]);
 }
 async function track(page: Page) {
 	await page.evaluate(() => {
@@ -29,6 +30,9 @@ async function track(page: Page) {
 							const start = node.getBoundingClientRect().width;
 							const measure = () => {
 								if (!node.isConnected) return;
+								const overlay = node.closest('[data-scene-layer=flight]');
+								if (overlay && Math.abs(overlay.getBoundingClientRect().top) > 0.5)
+									document.documentElement.dataset.flightDrift = 'true';
 								if (node.getBoundingClientRect().width < start * 0.94)
 									document.documentElement.dataset.lastReturn = node.dataset.sceneEntrance;
 								else requestAnimationFrame(measure);
@@ -38,7 +42,7 @@ async function track(page: Page) {
 					}
 				}
 		});
-		observer.observe(document.body, { childList: true });
+		observer.observe(document.body, { childList: true, subtree: true });
 	});
 }
 
@@ -67,7 +71,7 @@ test('hover leaves every card row fixed and pointer focus stays quiet across scr
 		);
 		expect(await rects()).toEqual(before);
 	}
-	const link = cards.first().locator('.primary-link');
+	const link = cards.first().locator('.copy-link');
 	await link.evaluate((el) =>
 		el.addEventListener('click', (event) => event.preventDefault(), { once: true })
 	);
@@ -78,7 +82,7 @@ test('hover leaves every card row fixed and pointer focus stays quiet across scr
 	await page.mouse.move(10, 10);
 	await page.keyboard.press('Shift+S');
 	await expect(link).toBeFocused();
-	const outline = () => link.evaluate((node) => getComputedStyle(node, '::after').outlineStyle);
+	const outline = () => link.evaluate((node) => getComputedStyle(node).outlineStyle);
 	expect(await outline()).toBe('none');
 	await page.keyboard.press('Tab');
 	// WebKit can skip anchors in the system tab sequence.
@@ -86,6 +90,31 @@ test('hover leaves every card row fixed and pointer focus stays quiet across scr
 	else await page.keyboard.press('Shift+Tab');
 	await expect(link).toBeFocused();
 	expect(await outline()).toBe('solid');
+});
+
+test('scene posters follow the selected theme independently of WebGPU and system mode', async ({
+	page
+}) => {
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, 'gpu', { value: undefined });
+		localStorage.setItem('spatial-elements-theme', 'dark');
+	});
+	await page.goto('/showcase/');
+	const cards = page.locator('#areas [data-scene-preview]');
+	await expect(cards).toHaveCount(5);
+	await expect(
+		page.locator('#areas [data-content-placement=overlay][data-text-tone=light]')
+	).toHaveCount(5);
+	await expect(page.locator('#areas [data-ps-card-part=eyebrow]')).toHaveCount(0);
+	for (const card of await cards.all()) {
+		await card.scrollIntoViewIfNeeded();
+		await expect(card.locator('img')).toHaveAttribute('src', /-dark\.webp$/);
+		await checkPoster(
+			page,
+			'[data-scene-preview="' + (await card.getAttribute('data-scene-preview')) + '"]'
+		);
+	}
 });
 
 test('mixed cards keep native independent links and accessible copy without a GPU', async ({
@@ -101,7 +130,7 @@ test('mixed cards keep native independent links and accessible copy without a GP
 	await expect(page.locator('#dark-text [data-text-tone="dark"]')).toHaveCount(3);
 	await expect(page.locator('#overlay a a')).toHaveCount(0);
 	await expect(page.locator('[data-scene-preview] canvas')).toHaveCount(0);
-	await checkPoster(page, '#below [data-scene-preview=consumer]');
+	await checkPoster(page, '#below [data-scene-preview=consumer]', 576);
 	await page.addStyleTag({ content: 'html {font-size: 150% !important;}' });
 	const card = page.locator('#overlay .ps-card').first();
 	await expect(card.locator('[data-ps-card-part="copy"]')).toHaveAttribute('tabindex', '0');
@@ -118,6 +147,145 @@ test('mixed cards keep native independent links and accessible copy without a GP
 });
 
 if (process.env.SPATIAL_GPU) {
+	test.describe('touch grid', () => {
+		test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+		test('a horizontal swipe turns either media type while a vertical swipe scrolls', async ({
+			page,
+			browserName
+		}) => {
+			test.skip(browserName !== 'chromium', 'Uses native Chromium touch input');
+			const cdp = await page.context().newCDPSession(page);
+			for (const scene of [true, false]) {
+				if (scene) await open(page);
+				else {
+					await page.goto('/showcase/playground/?stage-test=1');
+					await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+					await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '');
+				}
+				const media = page
+					.locator(scene ? preview('consumer') : '[data-catalog-card] [data-object-frame]')
+					.first();
+				await media.evaluate((node) =>
+					scrollBy({ top: node.getBoundingClientRect().top - 180, behavior: 'instant' })
+				);
+				if (!scene)
+					await expect(page.locator('[data-catalog-card]').first()).toHaveAttribute(
+						'data-catalog-model-ready',
+						''
+					);
+				await expect.poll(async () => (await media.boundingBox())!.y).toBeCloseTo(180, 0);
+				const rect = (await media.boundingBox())!;
+				const start = await page.evaluate(() => scrollY);
+				const swipe = async (dx: number, dy: number, originY = rect.y + rect.height * 0.35) => {
+					for (let i = 0; i <= 10; i++) {
+						const x = rect.x + rect.width * 0.3 + (dx * i) / 10;
+						const y = originY + (dy * i) / 10;
+						await cdp.send('Input.dispatchTouchEvent', {
+							type: i ? 'touchMove' : 'touchStart',
+							touchPoints: [{ x, y }]
+						});
+					}
+					await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+				};
+				await swipe(125, 12);
+				await expect
+					.poll(() =>
+						page.evaluate((scene) => {
+							const api = window.__stageVisualTest!;
+							const pose = scene
+								? api.getVisibilityStats().scenePreviews?.views[0].orbit
+								: api.getCarouselStats()?.actors.find((a) => a.turn)?.turn;
+							return Math.abs(pose?.yaw ?? 0);
+						}, scene)
+					)
+					.toBeGreaterThan(0.15);
+				expect(await page.evaluate(() => scrollY)).toBe(start);
+				const caption = scene
+					? await media.evaluate((node) => {
+							const text = node
+								.closest('.ps-card')!
+								.querySelector('.description')!
+								.getBoundingClientRect();
+							return text.top + text.height / 2;
+						})
+					: undefined;
+				await swipe(3, -120, caption);
+				await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(start + 50);
+			}
+		});
+	});
+
+	test('a dragged scene flies from the card to the hero and resets on each change of page', async ({
+		page
+	}) => {
+		await open(page);
+		await track(page);
+		const media = page.locator(preview('consumer')).first();
+		const scene = () =>
+			page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().scenePreviews!.views[0]);
+		const hero = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+		const initial = { yaw: 0, pitch: 0, distance: 1, x: 0, y: 0 };
+		const rect = (await media.boundingBox())!;
+		const x = rect.x + rect.width * 0.3,
+			y = rect.y + rect.height * 0.3;
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x + 110, y + 24, { steps: 8 });
+		await page.mouse.up();
+		await page.mouse.move(8, 8);
+		await expect.poll(async () => (await scene()).orbit?.yaw).toBeLessThan(-0.2);
+		await page.waitForTimeout(1350);
+		const idle = await scene();
+		await page.waitForTimeout(300);
+		expect((await scene()).renderPasses).toBe(idle.renderPasses);
+		await page.mouse.click(x, y);
+		await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		expect((await hero()).orbit).toEqual(initial);
+		await page.mouse.move(710, 365);
+		await page.mouse.down();
+		await page.mouse.move(570, 405, { steps: 8 });
+		await page.mouse.up();
+		await expect.poll(async () => (await hero()).orbit.yaw).toBeGreaterThan(0.2);
+		await page.goBack();
+		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
+		await expect(media).toBeVisible();
+		await expect.poll(async () => (await scene()).orbit).toEqual(initial);
+	});
+
+	test('the first room frame and the resting frame after hover have identical framing', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 1916, height: 906 });
+		await open(page);
+		const media = page.locator(preview('consumer'));
+		await expect(media.locator('img')).toBeHidden();
+		const rect = (await media.boundingBox())!;
+		const clip = {
+			x: Math.ceil(rect.x + 15),
+			y: Math.ceil(rect.y + 4),
+			width: Math.floor(rect.width) - 30,
+			height: Math.floor(rect.height / 4)
+		};
+		const room = async () =>
+			sharp(await page.screenshot({ clip }))
+				.greyscale()
+				.raw()
+				.toBuffer();
+		const motion = () =>
+			page.evaluate(
+				() => window.__stageVisualTest!.getVisibilityStats().scenePreviews!.views[0].motion?.[0]
+			);
+		const initial = await room();
+		await page.mouse.move(rect.x + rect.width * 0.92, rect.y + rect.height * 0.44);
+		await expect.poll(motion).toBeGreaterThan(1.5);
+		await page.mouse.move(8, 8);
+		await expect.poll(motion).toBe(0);
+		const returned = await room();
+		const change = returned.reduce((sum, pixel, i) => sum + Math.abs(pixel - initial[i]), 0);
+		expect(change / initial.length).toBeLessThan(1);
+	});
+
 	for (const width of [1440, 390])
 		test('live scene ownership, focus and history at ' + width, async ({ page }) => {
 			await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
@@ -152,7 +320,7 @@ if (process.env.SPATIAL_GPU) {
 			const original = page.waitForRequest(/hero\/oak_veneer_03-diff\.webp/);
 			const detail = page.waitForRequest(/m750-high\.glb/);
 			await track(page);
-			const link = card.locator('.primary-link');
+			const link = card.locator('.copy-link');
 			await link.focus();
 			await link.press('Enter');
 			await expect(page.locator('html')).toHaveAttribute('data-last-entrance', 'consumer');
@@ -172,12 +340,118 @@ if (process.env.SPATIAL_GPU) {
 			await product.scrollIntoViewIfNeeded();
 			await expect(product).toHaveAttribute('data-catalog-model-ready', '');
 		});
+	test('wide breadcrumbs stay fixed through both directions of a scene flight', async ({ page }) => {
+		await page.setViewportSize({ width: 1916, height: 904 });
+		await open(page);
+		await page.evaluate(() => {
+			const root = document.documentElement;
+			const positions = new Set<string>();
+			const deadline = performance.now() + 10000;
+			const sample = () => {
+				const flight = document.querySelector('[data-scene-layer=trail]');
+				const trail = flight ?? document.querySelector('.breadcrumbs');
+				const home = trail?.querySelector('li.home a');
+				const label = trail?.querySelector('li:nth-child(2) :is(a, span)');
+				if (home && label) {
+					const a = home.getBoundingClientRect();
+					const b = label.getBoundingClientRect();
+					positions.add([a.x, a.y, b.x, b.y].join(','));
+					if (flight) root.dataset.trailSampled = 'true';
+					if (positions.size > 1) root.dataset.trailMoved = [...positions].join(' / ');
+				}
+				if (performance.now() < deadline) requestAnimationFrame(sample);
+			};
+			sample();
+		});
+		const root = page.locator('html');
+		const link = page.locator('#areas .copy-link[href="/showcase/industrial/"]').first();
+		await link.click();
+		await expect(root).toHaveAttribute('data-trail-sampled', 'true');
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await expect(page.locator('[data-scene-layer]')).toHaveCount(0);
+		await root.evaluate((el) => el.removeAttribute('data-trail-sampled'));
+		await page.goBack();
+		await expect(root).toHaveAttribute('data-trail-sampled', 'true');
+		await expect(link).toBeVisible();
+		await expect(page.locator('[data-scene-layer]')).toHaveCount(0);
+		await expect(root).not.toHaveAttribute('data-trail-moved');
+	});
+
+	test('a mobile return keeps the navigation, fades only the trail suffix and preserves caption lines', async ({
+		page
+	}) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await open(page);
+		const link = page.locator('#areas .copy-link').first();
+		await link.click();
+		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+		await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
+		await page.evaluate(() => {
+			const lines = (el: HTMLElement) => {
+				const range = document.createRange();
+				const text = el.firstChild!;
+				const rows: Record<string, string[]> = {};
+				for (const match of text.textContent!.matchAll(/\S+/g)) {
+					range.setStart(text, match.index);
+					range.setEnd(text, match.index + match[0].length);
+					const key = range.getBoundingClientRect().top.toFixed(1);
+					(rows[key] ??= []).push(match[0]);
+				}
+				return Object.values(rows);
+			};
+			const root = document.documentElement;
+			const nav = document.querySelector<HTMLElement>('[data-spatial-navigation-shell]')!;
+			const deadline = performance.now() + 10000;
+			const sample = () => {
+				const layer = document.querySelector<HTMLElement>('[data-scene-layer=flight]');
+				if (
+					layer &&
+					layer.parentNode === nav.parentNode &&
+					Number(getComputedStyle(nav).zIndex) > Number(layer.style.zIndex)
+				) {
+					const hero = layer.querySelector<HTMLElement>('[data-scene-layer=hero]');
+					const items = layer.querySelectorAll<HTMLElement>('[data-scene-layer=trail] li');
+					if (
+						hero?.querySelector('.scan') &&
+						Number(hero.style.opacity) > 0 &&
+						Number(hero.style.opacity) < 1 &&
+						items.length === 3 &&
+						getComputedStyle(items[1]).opacity === '1' &&
+						Number(items[2].style.opacity) > 0 &&
+						Number(items[2].style.opacity) < 1
+					)
+						root.dataset.trailFade = 'true';
+					const caption = layer.querySelector<HTMLElement>('[data-scene-layer=caption]');
+					if (caption && Number(caption.style.opacity) > 0) {
+						const real = document.querySelector<HTMLElement>('#areas .description')!;
+						const flight = caption.querySelector<HTMLElement>('.description')!;
+						if (JSON.stringify(lines(real)) !== JSON.stringify(lines(flight)))
+							root.dataset.rewrapped = 'true';
+						root.dataset.captionShown = 'true';
+					}
+				}
+				if (performance.now() < deadline && (layer || !root.dataset.captionShown))
+					requestAnimationFrame(sample);
+			};
+			sample();
+		});
+		await page.goBack();
+		await expect(link).toBeVisible();
+		await expect(page.locator('[data-scene-layer]')).toHaveCount(0);
+		const root = page.locator('html');
+		await expect(root).toHaveAttribute('data-trail-fade', 'true');
+		await expect(root).toHaveAttribute('data-caption-shown', 'true');
+		await expect(root).not.toHaveAttribute('data-rewrapped');
+		await expect(page.locator('.breadcrumbs [aria-current=page]')).toHaveText('Showcase');
+		await expect(page.locator('.breadcrumbs')).toHaveCSS('opacity', '1');
+	});
+
 	test('a breadcrumb returns to the same scene even when it omits the test query', async ({
 		page
 	}) => {
 		await open(page);
 		await track(page);
-		await page.locator('#areas .primary-link').first().click();
+		await page.locator('#areas .copy-link').first().click();
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 		await page.locator('.breadcrumbs a[href="/showcase/"]').first().click();
 		await expect(page.locator('html')).toHaveAttribute('data-last-return', 'consumer');
@@ -187,7 +461,7 @@ if (process.env.SPATIAL_GPU) {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await open(page);
 		await track(page);
-		await page.locator('#areas .primary-link').first().click();
+		await page.locator('#areas .copy-link').first().click();
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
 		expect(await page.locator('html').getAttribute('data-last-entrance')).toBeNull();
 	});
@@ -212,7 +486,7 @@ if (process.env.SPATIAL_GPU) {
 			const errors: string[] = [];
 			page.on('pageerror', (error) => errors.push(error.message));
 			await open(page);
-			const card = page.locator('#areas a[href="/showcase/' + area + '/"]');
+			const card = page.locator('#areas .copy-link[href="/showcase/' + area + '/"]');
 			await card.evaluate((node) =>
 				scrollBy(0, node.closest('.ps-card')!.getBoundingClientRect().top - 135)
 			);
@@ -226,6 +500,23 @@ if (process.env.SPATIAL_GPU) {
 			await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
 			const link = hero.locator('[data-hero-link]').first();
 			const href = await link.getAttribute('href');
+			await page.evaluate(() => {
+				const root = document.documentElement;
+				root.dataset.liveFlights = '0';
+				new MutationObserver((records) => {
+					for (const record of records)
+						for (const node of record.addedNodes) {
+							if (
+								node instanceof HTMLCanvasElement &&
+								node.hasAttribute('data-environment-flight')
+							) {
+								root.dataset.liveFlights = String(Number(root.dataset.liveFlights) + 1);
+								if (node.clientWidth !== innerWidth || node.clientHeight !== innerHeight)
+									root.dataset.wrongFlightSize = 'true';
+							}
+						}
+				}).observe(document.body, { childList: true, subtree: true });
+			});
 			await link.evaluate((el) => (el as HTMLAnchorElement).click());
 			await page.waitForURL((u) => u.pathname === href);
 			await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '');
@@ -233,9 +524,12 @@ if (process.env.SPATIAL_GPU) {
 			await page.goBack();
 			await expect(hero).toBeVisible();
 			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+			await expect(page.locator('html')).toHaveAttribute('data-live-flights', '2');
+			await expect(page.locator('html')).not.toHaveAttribute('data-wrong-flight-size', 'true');
 			await page.goBack();
 			await expect(card).toBeFocused();
 			await expect(page.locator('html')).toHaveAttribute('data-last-return', area);
+			await expect(page.locator('html')).not.toHaveAttribute('data-flight-drift');
 			await expect(media).toBeInViewport();
 			expect(errors).toEqual([]);
 		});
@@ -268,6 +562,33 @@ if (process.env.SPATIAL_GPU) {
 		const card = section.locator('[data-catalog-card][data-catalog-model-ready]').first();
 		await expect(card).toBeInViewport();
 		const link = card.locator('a.media-link');
+		const id = await card.getAttribute('data-spatial-element-id');
+		const scale = () =>
+			page.evaluate(
+				(id) =>
+					window
+						.__stageVisualTest!.getCarouselStats()
+						?.actors.find((a) => a.spatialElementId === id && a.band === undefined)?.modelScale,
+				id
+			);
+		const turn = () =>
+			page.evaluate(
+				(id) =>
+					window
+						.__stageVisualTest!.getCarouselStats()
+						?.actors.find((a) => a.spatialElementId === id && a.turn)?.turn,
+				id
+			);
+		const rect = (await card.locator('[data-object-frame]').boundingBox())!;
+		const restScale = await scale();
+		expect(restScale).toBeGreaterThan(0);
+		await page.mouse.move(rect.x + 60, rect.y + 48);
+		await page.mouse.down();
+		await page.mouse.move(rect.x + 215, rect.y + 84, { steps: 10 });
+		await page.mouse.up();
+		await page.mouse.move(4, 18);
+		await expect.poll(async () => (await turn())?.yaw).toBeGreaterThan(1);
+		expect(await scale()).toBe(restScale);
 		const href = await link.getAttribute('href');
 		await track(page);
 		await page.evaluate(() => {
@@ -287,6 +608,7 @@ if (process.env.SPATIAL_GPU) {
 		await expect(page.locator('html')).toHaveAttribute('data-last-recipe', 'hero-to-list');
 		await expect(card).toBeInViewport();
 		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+		expect(await turn()).toBeUndefined();
 	});
 	test('object and scene cards fade in the outline and glow over the same short approach', async ({
 		page
@@ -380,12 +702,12 @@ if (process.env.SPATIAL_GPU) {
 		page
 	}) => {
 		await open(page);
-		await page.locator('#areas .primary-link').first().click({ noWaitAfter: true });
+		await page.locator('#areas .copy-link').first().click({ noWaitAfter: true });
 		await page.locator('[data-scene-entrance]').waitFor({ state: 'attached' });
 		await page.goBack();
 		await expect(page.locator('[data-scene-entrance]')).toHaveCount(0);
 		await expect(page.locator(preview('consumer'))).toBeVisible();
-		await expect(page.locator('#areas .primary-link').first()).toBeFocused();
+		await expect(page.locator('#areas .copy-link').first()).toBeFocused();
 	});
 	test('failed preview keeps its poster and native destination', async ({ page }) => {
 		await page.route('**/*m750*.glb*', (route) => route.abort());
@@ -394,7 +716,7 @@ if (process.env.SPATIAL_GPU) {
 		await checkPoster(page, '[data-scene-preview=consumer]');
 		await expect(page.locator(preview('consumer'))).toHaveCount(0);
 		await page.unrouteAll({ behavior: 'wait' });
-		await page.locator('#areas .primary-link').first().click();
+		await page.locator('#areas .copy-link').first().click();
 		await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true', {
 			timeout: 60000
 		});

@@ -1,6 +1,7 @@
 import type { SpatialInspectionDefinition, SpatialInspectionSession, SpatialInspectionContentState } from '@spatial-elements/core/spatial-element/spatialInspection';
 import type { Snippet } from 'svelte';
 import type {
+	SpatialSplitRegistration,
 	SpatialSectionView,
 	SpatialSectionCallout,
 	SpatialAssemblyContentState
@@ -18,7 +19,7 @@ export interface SpatialSectionFrameProps {
 	/** Optional model-to-heading connector. Active panel emphasis remains when omitted. */
 	callout?: SpatialSectionCallout;
 	/** Internal local sequence state, interpreted by the central page controller. */
-	assembly?: { selectedStep: number };
+	assembly?: SpatialSplitRegistration['assembly'];
 	/** Internal inspection session, leased by the central stage. */
 	inspection?: SpatialInspectionSession;
 	/** Interactive siblings of the decorative model placeholder. */
@@ -31,6 +32,8 @@ export interface SpatialAssemblySectionProps extends Omit<
 	SpatialSectionFrameProps,
 	'children' | 'assembly' | 'inspection' | 'controls' | 'callout'
 > {
+	/** Optional per-instance assembly steps and inspection surfaces in the model's canonical frame. */
+	parts?: SpatialInspectionDefinition;
 	/** Unrestricted content receives the remembered step and current availability. */
 	children: Snippet<[SpatialAssemblyContentState]>;
 }

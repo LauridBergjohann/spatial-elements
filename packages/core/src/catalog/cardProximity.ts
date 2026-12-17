@@ -17,6 +17,29 @@ export function cardProximity(x: number, y: number, rect: Rect, reach = true) {
 	return { x: axis((2 * dx) / width), y: axis((2 * dy) / height), weight };
 }
 
+/** Each interactive view has its own entry clock. Merely crossing a neighbouring
+ * card's proximity margin must not consume its gentle start. */
+export class ScenePointerEntry {
+	private entered?: number;
+	update(weight: number, now: number) {
+		if (weight < 1) this.entered = undefined;
+		else this.entered ??= now;
+	}
+
+	blend(now: number, dtMs: number, passThrough: number, tracking: boolean) {
+		const rate = tracking ? this.response(now, passThrough) : 1;
+		return 1 - Math.exp((-Math.max(0, Math.min(32, dtMs)) * rate) / 85);
+	}
+
+	response(now: number, passThrough: number) {
+		// The existing 85 ms exponential filter starts at ~300 ms and
+		// accelerates to ~60 ms. Brief crossings retain speed suppression.
+		const t = this.entered === undefined ? 0 : Math.min(1, Math.max(0, now - this.entered) / 400);
+		const tracking = t * t * (3 - 2 * t);
+		return 0.28 * passThrough * (1 - tracking) + 1.4 * tracking;
+	}
+}
+
 const emphasis = new WeakMap<HTMLElement, number>();
 
 /** Reuse the measured motion falloff for both borders and glow, including the card centre. */

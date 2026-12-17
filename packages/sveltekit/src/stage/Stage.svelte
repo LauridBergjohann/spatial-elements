@@ -176,6 +176,7 @@
 	let readDetailSections: (() => import('@spatial-elements/core/spatial-element/spatialSplitSection').DetailSectionFrame | undefined) | undefined;
 	$effect(() => { experience?.setDetailSectionsReader(() => readDetailSections?.()); });
 	let fullscreen = $state(false);
+	let sectionFullscreenId = $state<string>();
 	let fullscreenController: StageFullscreenController | undefined;
 	let isFallback = $state(true);
 	let domLayerHidden = $state(false);
@@ -283,6 +284,7 @@
 		getModelSequence: (key) => modelSequenceState.key === key ? modelSequenceState.state : undefined,
 		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
 		refreshDetailSections: () => experience?.refreshDetailSections(),
+		navigateToSection: (id) => virtualScroll?.navigateToSection(id) ?? false,
 		registerDetailSections(read) {
 			const release = () => { if (readDetailSections === read) readDetailSections = undefined; };
 			readDetailSections = read;
@@ -328,6 +330,7 @@
 			experience?.resetView();
 		},
 		isFullscreen: () => fullscreen,
+		sectionFullscreenId: () => sectionFullscreenId,
 		getZoomFocus: () => zoomFocusState.focus,
 		getZoomUiFocus: () => zoomFocusState.uiFocus,
 		setFullscreen: (active) => fullscreenController?.setFullscreen(active)
@@ -343,6 +346,8 @@
 		fullscreenController = new StageFullscreenController(stage, (active) => {
 			fullscreen = active;
 			experience?.setFullscreen(active);
+			sectionFullscreenId = experience?.sectionFullscreenId;
+			stage.toggleAttribute('data-stage-section-fullscreen', Boolean(sectionFullscreenId));
 		}, () => catalog?.view === 'detail');
 		document.documentElement.classList.add('stage-route');
 		document.body.classList.add('stage-route');
@@ -636,7 +641,7 @@
 		earlyTransition = candidate;
 		return candidate?.handle;
 	}
-	function captureNavigation(navigation: OnNavigate): Promise<void> | undefined {
+	function captureNavigation(navigation: OnNavigate, anchor?: HTMLAnchorElement): Promise<void> | undefined {
 		try {
 			if (navigation.from && !destroyed) recordNavigationPage(navigation.from.url);
 			navigationTimings = { dataReady: performance.now(), captured: 0, restoring: 0, bound: 0 };
@@ -681,13 +686,15 @@
 				navigationTimings.captured = performance.now();
 				return;
 			}
-			summaryTransfer = navigation.from && navigation.to && presentationHost
+			const hero = Boolean(navigation.from && navigation.to &&
+				transition?.isHeroJourney(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link')));
+			summaryTransfer = !hero && navigation.from && navigation.to && presentationHost
 				? prepareCatalogSummaryTransfer({ from: navigation.from.url, to: navigation.to.url,
 					type: navigation.type, endpoints: catalogEndpoints, host: presentationHost }) : undefined;
 			reuseCatalogPage = Boolean(
 				navigation.from &&
 				navigation.to &&
-				transition?.capture(navigation.from.url, navigation.to.url, navigation.type)
+				transition?.capture(navigation.from.url, navigation.to.url, navigation.type, hero)
 			);
 			navigationTimings.captured = performance.now();
 			if (reuseCatalogPage) {

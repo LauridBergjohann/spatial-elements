@@ -203,8 +203,10 @@ export class StageRenderPipeline {
 		}
 		if (!owner.resize()) this.fallbackBackgroundOutput();
 	}
+	private backgroundCleared = false;
 	private renderBackgroundOutput(publish = true) {
 		if (!this._stageDisplayQuad || (publish && this.backgroundOutputHeld)) return;
+		this.backgroundCleared = false;
 		const owner = this.backgroundOutput;
 		if (owner?.getStats().mode === 'explicit') {
 			try {
@@ -227,7 +229,9 @@ export class StageRenderPipeline {
 		}
 	}
 	private clearBackgroundOutput() {
-		if (this.backgroundOutputHeld) return;
+		// In a grid the detail canvas stays transparent while the products
+		// move on the foreground canvas. Avoid a full-screen clear per sample.
+		if (this.backgroundOutputHeld || this.backgroundCleared) return;
 		if (this.backgroundOutput?.getStats().mode === 'explicit') {
 			try { if (this.backgroundOutput.clearTransparent()) return; }
 			catch { /* Terminal fallback, as for complete composition. */ }
@@ -235,6 +239,7 @@ export class StageRenderPipeline {
 		}
 		this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
 		this.ports.renderer.setRenderTarget(null); this.ports.renderer.setClearColor(0, 0); this.ports.renderer.clear();
+		this.backgroundCleared = true;
 	}
 	/** Retain the last DETAIL background while its geometry is owned by a transition. */
 	freezeBackground() {
@@ -889,6 +894,7 @@ export class StageRenderPipeline {
 		height: number,
 		pixelRatio: number
 	) {
+		if (target === this.ports.backgroundCanvasTarget) this.backgroundCleared = false;
 		this.ports.renderer.setCanvasTarget(target);
 		this.ports.renderer.setPixelRatio(pixelRatio);
 		// The CSS display rectangle must match the camera/buffer even while mobile
@@ -1076,6 +1082,24 @@ export class StageRenderPipeline {
 		return { dx: dx * progress, dy: dy * progress, scale: 1 + (scale - 1) * progress };
 	}
 
+	private flightOverlay?: { opacity: string; transition: string };
+	renderFlightWithOverlay(opacity: number) {
+		const canvas = this.foregroundCanvas;
+		if (!canvas || !this.ports.renderFlight) return false;
+		const rendered = withRendererState(this.ports.renderer, () => this.ports.renderFlight?.());
+		if (!rendered) return false;
+		this.flightOverlay ??= { opacity: canvas.style.opacity, transition: canvas.style.transition };
+		canvas.style.transition = 'none';
+		canvas.style.opacity = String(opacity);
+		return true;
+	}
+
+	releaseFlightOverlay() {
+		if (this.flightOverlay && this.foregroundCanvas)
+			Object.assign(this.foregroundCanvas.style, this.flightOverlay);
+		this.flightOverlay = undefined;
+	}
+
 	renderMotionLayer() {
 		withRendererState(this.ports.renderer, () => this.renderForegroundLayer());
 	}
@@ -1088,9 +1112,11 @@ export class StageRenderPipeline {
 		this.ports.renderer.setClearColor(0x000000, 0);
 		this.ports.renderer.clear();
 		this.renderMinimapScene();
-		for (const entry of this.ports.exitingMinimaps())
+		const exiting = this.ports.exitingMinimaps();
+		for (const entry of exiting)
 			if (entry.minimap.displayOpacity > 0) entry.capture.render(this.ports.renderer);
-		this.ports.catalogLayer()?.draw(this.ports.renderer, 'front');
+		this.ports.catalogLayer()?.draw(this.ports.renderer, 'front', undefined,
+			!this.ports.minimaps().size && !exiting.length);
 		for (const entry of this.ports.contentSecondaries()) entry.capture.render(this.ports.renderer);
 		if (this.approach) {
 			this.ports.renderer.setCanvasTarget(this.approach.target);

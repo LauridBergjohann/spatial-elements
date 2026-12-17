@@ -10,6 +10,7 @@ export class InspectionOutlinePass {
 	private readonly depthMaterial = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
 	private readonly selectedMaterial = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
 	private readonly hoverMaterial = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
+	private readonly combinedMaterial = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
 	private readonly composite = new THREE.NodeMaterial();
 	private readonly quad = new THREE.QuadMesh(this.composite);
 	private readonly near = uniform(0.01);
@@ -30,25 +31,33 @@ export class InspectionOutlinePass {
 		const visible = positionView.z.greaterThanEqual(surfaceZ.sub(positionView.z.abs().mul(0.0005).max(0.0001))).toFloat();
 		this.selectedMaterial.fragmentNode = vec4(1, 0, visible, 0);
 		this.hoverMaterial.fragmentNode = vec4(0, 1, 0, visible);
+		this.combinedMaterial.fragmentNode = vec4(1, 1, visible, visible);
+		// Independent channels survive occlusion and overlap. Max blending avoids
+		// accumulating opacity on internal faces of a multipart brick.
+		for (const material of [this.selectedMaterial, this.hoverMaterial, this.combinedMaterial]) {
+			material.transparent = true;
+			material.depthTest = material.depthWrite = false;
+			material.blending = THREE.CustomBlending;
+			material.blendEquation = THREE.MaxEquation;
+			material.blendSrc = material.blendDst = THREE.OneFactor;
+			material.forceSinglePass = true;
+		}
 		const mask = texture(this.mask.texture);
 		const centre = mask.sample(uv());
-		let selected = max(centre, centre), hovered = max(centre, centre);
-		let selectedOuter = max(centre, centre), hoveredOuter = max(centre, centre);
+		let selected = max(centre, centre);
+		let selectedOuter = max(centre, centre);
 		for (const [x, y] of [[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]]) {
 			selected = max(selected, mask.sample(uv().add(this.texel.mul(vec2(x, y)).mul(3))));
-			hovered = max(hovered, mask.sample(uv().add(this.texel.mul(vec2(x, y)))));
 			selectedOuter = max(selectedOuter, mask.sample(uv().add(this.texel.mul(vec2(x, y)).mul(4))));
-			hoveredOuter = max(hoveredOuter, mask.sample(uv().add(this.texel.mul(vec2(x, y)).mul(2))));
 		}
 		const selectedEdge = selected.r.sub(centre.r).max(0);
-		const hoverEdge = hovered.g.sub(centre.g).max(0);
-		const alpha = max(selectedEdge.mul(selected.b.mul(0.7).add(0.3)), hoverEdge.mul(hovered.a.mul(0.7).add(0.3)));
-		// One neutral pixel outside the accent silhouette separates it from similar
-		// product colours. Reuse the same mask/depth captures, including occlusion.
-		const halo = max(selectedOuter.r.sub(centre.r).max(0).mul(selectedOuter.b.mul(0.7).add(0.3)),
-			hoveredOuter.g.sub(centre.g).max(0).mul(hoveredOuter.a.mul(0.7).add(0.3)));
-		this.composite.fragmentNode = vec4(mix(this.contrast, this.accent, max(selectedEdge, hoverEdge)), max(alpha, halo.mul(0.9)));
-		for (const material of [this.depthMaterial, this.selectedMaterial, this.hoverMaterial, this.composite]) material.toneMapped = false;
+		const alpha = selectedEdge.mul(selected.b.mul(0.7).add(0.3));
+		const halo = selectedOuter.r.sub(centre.r).max(0).mul(selectedOuter.b.mul(0.7).add(0.3));
+		// Tint the silhouette itself, including occluded portions. Keep the
+		// selected contour and its contrast rim independent of hover.
+		const tint = centre.g.mul(centre.a.mul(0.14).add(0.24));
+		this.composite.fragmentNode = vec4(mix(this.contrast, this.accent, max(selectedEdge, centre.g)), max(tint, max(alpha, halo.mul(0.9))));
+		for (const material of [this.depthMaterial, this.selectedMaterial, this.hoverMaterial, this.combinedMaterial, this.composite]) material.toneMapped = false;
 		for (const target of [this.depth, this.mask]) {
 			target.texture.colorSpace = THREE.NoColorSpace;
 			target.texture.minFilter = target.texture.magFilter = THREE.NearestFilter;
@@ -77,7 +86,9 @@ export class InspectionOutlinePass {
 				renderer.setRenderTarget(this.mask); renderer.clear();
 				renderer.setRenderObjectFunction((object, scene, camera, geometry, material, group, lights, clipping) => {
 					renderer.renderObject(object, scene, camera, geometry,
-						object.userData.inspectionSelected ? this.selectedMaterial : this.hoverMaterial, group, lights, clipping);
+						object.userData.inspectionSelected
+							? object.userData.inspectionHovered ? this.combinedMaterial : this.selectedMaterial
+							: this.hoverMaterial, group, lights, clipping);
 				});
 				renderer.render(maskScene, camera);
 				renderer.setRenderObjectFunction(renderObject);
@@ -89,6 +100,6 @@ export class InspectionOutlinePass {
 	}
 	dispose() {
 		this.depth.dispose(); this.mask.dispose();
-		for (const material of [this.depthMaterial, this.selectedMaterial, this.hoverMaterial, this.composite]) material.dispose();
+		for (const material of [this.depthMaterial, this.selectedMaterial, this.hoverMaterial, this.combinedMaterial, this.composite]) material.dispose();
 	}
 }

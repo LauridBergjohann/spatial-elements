@@ -53,9 +53,9 @@ for (const width of [390, 1440, 2754])
 			.poll(async () =>
 				(await read(page)).targets
 					.filter((t) => t.itemId === 'control-outputs')
-					.map((t) => t.outline)
+					.map((t) => [t.outline, t.tinted])
 			)
-			.toEqual([1, 1]);
+			.toEqual([[0, true], [0, true]]);
 		await row(page, 'control-outputs').getByRole('button').click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe('control-outputs');
 		await expect

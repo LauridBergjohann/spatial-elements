@@ -26,6 +26,13 @@ function within(parent, child) {
 }
 
 for (const product of manifest.products) {
+	if (product.generator) {
+		const previous = JSON.parse(await fs.readFile(path.join(repository, 'apps/website/src/lib/showcase/photo-assets.json'), 'utf8'));
+		const generated = previous.find(entry => entry.productId === product.id);
+		if (!generated) throw new Error('Generate ' + product.id + ' with ' + product.generator + ' first.');
+		assets.push(generated);
+		continue;
+	}
 	if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product.id))
 		throw new Error(`Invalid product ID: ${product.id}`);
 	const directory = within(publicDirectory, path.join(publicDirectory, product.id));

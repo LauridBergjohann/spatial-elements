@@ -171,3 +171,60 @@ without them for timing comparisons. `showcase-performance.json` records the
 reviewed comparison, its hardware, workload differences and limitations.
 Use one GPU browser at a time and compare the same device, viewport and content;
 the expanded showcase has more products than the previous website.
+
+## Industrial finishes and lighting
+
+Run `node tooling/asset-pipeline/industrial-studio.mjs` to bake the neutral
+studio reflections. The item models and the industrial catalog share the
+same packed environment. The hall adds two directional lights.
+
+The shelf and table reuse the decoded 40 × 40 extrusion. After changing
+`industrial-finishes.mjs`, rebuild `item-profile` first, then the furniture
+and robot with `optimize-showcase.mjs --product=<id>`. Rebuild the workstation
+separately as described below. Regenerate the product posters with
+`render-showcase.mjs --only=<comma-separated-ids>`. With the updated site
+running on port 4175, run `render-showcase-heroes.mjs industrial` and
+`render-scene-previews.mjs industrial` for the responsive fallbacks.
+
+## Ergonomic workstation (item A1002006243)
+
+The website ships an adaptation of the [item workstation](https://www.item24.com/de-de/ergonomischer-arbeitsplatz-mit-individueller-werkzeug-organisation-a1002006243)
+and the original German instructions, used with permission. The CAD inputs stay
+outside the public tree. Unpack the supplied glTF ZIP into an empty folder.
+Run from the repository root with Chrome installed.
+
+```sh
+node tooling/asset-pipeline/convert-workstation.mjs <gltf-folder> <full_doc_de-DE_C0101-441DCJ147_abcdeixz.pdf>
+node tooling/asset-pipeline/workstation-drawings.mjs
+node tooling/asset-pipeline/bake-hall-shadows.mjs
+node tooling/asset-pipeline/render-showcase.mjs --only=item-workstation
+```
+
+The glTF contains named assemblies, normals and separate material assignments.
+STEP would require a new tessellation pass. OBJ loses the assembly hierarchy.
+The generator checks both glTF hashes before using the reviewed node indices
+in `workstation-parts.mjs`. For a new export, review those assignments against
+pages 3–10 before changing the hashes. Each top-level group must occur once.
+
+Page 11 supplies the assembled base. Pages 12–20 drive steps 1–35. The
+visualisation groups fasteners with the parts they attach and adds the optional
+display in step 27. The rounded beech top replaces the plain CAD slab. Three
+drawings are projected from the high-detail model for the gallery and media rail.
+Dimensions refer to the displayed configuration. The original PDF is linked
+for download and remains the reference for installation.
+
+All meshes use the same centred frame. The grid model batches by finish and
+omits small internal fixings. The two detail models batch by step and finish.
+The separate inspection mesh keeps individual instances selectable even when
+their display meshes are joined. Short-range occlusion is baked into vertex
+colours offline. Only the permanent base casts a baked shadow in the hall, so
+the shadow remains valid during the assembly sequence.
+
+The high-detail model uses the three original CAD panels. Both lighter models
+extrude a section with alternating T slots at 40 mm intervals. The reduced
+section omits enclosed bores and rounds each lip with a single chamfer.
+Keep the openings aligned with the CAD targets for inspection and assembly.
+
+Run `npm test` to check the frame, inventories, geometry budgets and media.
+The browser tests in `tests/apps/workstation.app.ts` also exercise the grid
+handoff, assembly controls and fullscreen inspection.

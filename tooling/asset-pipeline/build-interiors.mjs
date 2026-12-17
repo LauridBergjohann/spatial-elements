@@ -77,6 +77,7 @@ function shade(points, indices, normals, colors, emission, windows) {
 }
 
 async function build(name, deskHeight, halfWidth, halfDepth, height) {
+	if (process.argv.length > 2 && !process.argv.slice(2).includes(name)) return;
 	const shop = name === 'workshop',
 		lounge = name === 'living-room';
 	const X = halfWidth,
@@ -471,7 +472,9 @@ async function build(name, deskHeight, halfWidth, halfDepth, height) {
 			for (let i = 0; i < 4; i++) {
 				const y = 1.244 + i * 0.443;
 				box(mid, y, -Z + 0.243, 2.12, 0.044, 0.49, timber);
-				box(mid, y - 0.035, -Z + 0.345, 1.944, 0.015, 0.022, '#ffe0a6', undefined, 0.94);
+				// A wider, softer diffuser sits flush under the shelf. A thin
+				// bright strip with a tiny gap strobes as the camera tilts.
+				box(mid, y - 0.039, -Z + 0.345, 1.944, 0.034, 0.032, '#d7b783', undefined, 0.78);
 			}
 			for (const x of [mid - 1.027, mid + 0.15, mid + 1.027])
 				box(x, 1.68, -Z + 0.232, 0.053, 1.911, 0.47, timber);

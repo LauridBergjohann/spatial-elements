@@ -733,5 +733,61 @@
         }
       }
     ]
+  },
+  {
+    "productId": "item-workstation",
+    "images": [
+      {
+        "id": "item-workstation-image-01",
+        "label": "Front elevation",
+        "alt": "Workstation with monitor, overall width and height, and worktop height in the model",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-workstation/item-workstation-image-01.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 57846,
+        "small": {
+          "src": "/assets/showcase/item-workstation/item-workstation-image-01-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 20632
+        }
+      },
+      {
+        "id": "item-workstation-image-02",
+        "label": "Plan view",
+        "alt": "Overhead view of the 1,500 by 750 mm worktop and the space taken by the fittings",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-workstation/item-workstation-image-02.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 47938,
+        "small": {
+          "src": "/assets/showcase/item-workstation/item-workstation-image-02-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 17220
+        }
+      },
+      {
+        "id": "item-workstation-image-03",
+        "label": "Assembly overview",
+        "alt": "Axonometric view of the display, tool panel, lifting column and beech top",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-workstation/item-workstation-image-03.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 151264,
+        "small": {
+          "src": "/assets/showcase/item-workstation/item-workstation-image-03-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 44046
+        }
+      }
+    ]
   }
 ]

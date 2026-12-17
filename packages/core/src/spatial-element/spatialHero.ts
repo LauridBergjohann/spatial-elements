@@ -25,11 +25,24 @@ export interface SpatialGroundProjection {
 	resolution?: 512 | 1024;
 }
 export interface SpatialHeroCamera {
+	/** Optional limits relative to the authored shot. Omit angular limits
+	 * for continuous rotation on both axes. Angles in degrees, zoom as a factor,
+	 * pan as a fraction of the frame. Set on the primary camera. */
+	orbit?: false | {
+		yaw?: number;
+		pitch?: number;
+		maxZoom?: number;
+		pan?: number;
+		previewYaw?: number;
+		previewPitch?: number;
+	};
 	/** Scene card distance relative to the hero target distance. Values below 1 move closer.
 	 * Omit for the default pullback. Interpolates to 1 during the live hero flight. */
 	previewDistance?: number;
 	/** Shift the card crop down by a fraction of its height. Defaults to zero. */
 	previewShift?: number;
+	/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */
+	previewParallax?: number;
 	/** Reduce pointer and device travel near a photographic capture point. */
 	parallax?: number;
 	/** Widen the field of view on narrower crops to retain the authored framing. */
@@ -56,7 +69,13 @@ export interface SpatialEnvironment {
 	darkBackgroundIntensity?: number;
 	/** Keep products sharp, blur the distant floor and unowned architecture.
 	 * Near/far are view distances. Radius is a fraction of the shorter viewport side. */
-	depthOfField?: { near: number; far: number; radius: number };
+	depthOfField?: {
+		near: number;
+		far: number;
+		radius: number;
+		/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */
+		previewResolution?: number;
+	};
 	/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */
 	groundProjection?: SpatialGroundProjection;
 	exposure?: number;

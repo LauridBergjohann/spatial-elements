@@ -6,11 +6,48 @@
 	import ShowcaseOrder from '#lib/showcase/ShowcaseOrder.svelte';
 	import { useShowcaseOrders } from '#lib/showcase/showcaseOrders.svelte.ts';
 	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
+	import WorkstationSections from '#lib/showcase/WorkstationSections.svelte';
 	import { zyklopSplitSections } from '#lib/showcase/zyklopSplitSections.ts';
 	const orders = useShowcaseOrders();
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 </script>
+
+{#snippet gallery()}
+	{#if data.product.photos.length}
+		<Section
+			section={{
+				id: 'photographs',
+				title: data.element.id === 'item-workstation' ? 'Drawings' : 'Product photographs',
+				headline:
+					data.element.id === 'item-workstation' ? 'Technical drawings' : 'From every angle',
+				background: { color: 'standard', size: 'standard' }
+			}}
+		>
+			<div class="product-gallery" class:drawings={data.element.id === 'item-workstation'}>
+				{#each data.product.photos as photo (photo.id)}
+					<figure>
+						<a href={photo.src} aria-label={`Open image: ${photo.label}`}>
+							<img
+								src={photo.src}
+								srcset={photo.small.src !== photo.src
+									? `${photo.small.src} ${photo.small.width}w, ${photo.src} ${photo.width}w`
+									: undefined}
+								sizes="(max-width: 600px) 90vw, (max-width: 1100px) 44vw, 560px"
+								width={photo.width}
+								height={photo.height}
+								alt={photo.alt}
+								loading="lazy"
+								decoding="async"
+							/>
+						</a>
+						<figcaption>{photo.label}</figcaption>
+					</figure>
+				{/each}
+			</div>
+		</Section>
+	{/if}
+{/snippet}
 
 <SpatialElementPage spatialElement={data.element}>
 	{#snippet headerDetails()}<ShowcaseOrder product={data.product} {orders} compact />{/snippet}
@@ -29,6 +66,9 @@
 	>
 		<div class="prose">
 			<p>{data.product.description}</p>
+			{#if data.element.id === 'item-workstation'}
+				<p><a href="#assembly-instructions">Open the assembly guide</a></p>
+			{/if}
 			{#if data.inspection}
 				<p>
 					<a href={'#' + data.inspection.anchor}>
@@ -78,6 +118,8 @@
 				</div>
 			</SpatialFeatureSection>
 		{/each}
+	{:else if data.element.id === 'item-workstation' && data.inspection}
+		<WorkstationSections inventory={data.inspection} drawings={gallery} />
 	{:else if data.inspection}
 		<ShowcaseInspection data={data.inspection} />
 	{:else}
@@ -105,38 +147,7 @@
 		</Section>
 	{/if}
 
-	{#if data.product.photos.length}
-		<Section
-			section={{
-				id: 'photographs',
-				title: 'Product photographs',
-				headline: 'From every angle',
-				background: { color: 'standard', size: 'standard' }
-			}}
-		>
-			<div class="product-gallery">
-				{#each data.product.photos as photo (photo.id)}
-					<figure>
-						<a href={photo.src} aria-label={`Open image: ${photo.label}`}>
-							<img
-								src={photo.src}
-								srcset={photo.small.src !== photo.src
-									? `${photo.small.src} ${photo.small.width}w, ${photo.src} ${photo.width}w`
-									: undefined}
-								sizes="(max-width: 600px) 90vw, (max-width: 1100px) 44vw, 560px"
-								width={photo.width}
-								height={photo.height}
-								alt={photo.alt}
-								loading="lazy"
-								decoding="async"
-							/>
-						</a>
-						<figcaption>{photo.label}</figcaption>
-					</figure>
-				{/each}
-			</div>
-		</Section>
-	{/if}
+	{#if data.element.id !== 'item-workstation'}{@render gallery()}{/if}
 
 	{#if data.product.video}
 		<Section
@@ -176,13 +187,22 @@
 		}}
 	>
 		<div class="prose">
+			{#if data.element.id === 'item-workstation'}
+				<p>
+					CAD model, drawings and German assembly guide courtesy of item Industrietechnik. This
+					visualisation adds a beech finish and an optional monitor. The interactive guide groups
+					fasteners with their assemblies. Refer to the original PDF for installation details.
+				</p>
+			{/if}
 			{#if data.product.manufacturerId === 'atelier'}
 				<p>Nocturne Reserve is a design study created for Spatial Elements. It is not for sale.</p>
 			{:else}
 				<p>
-					This independent showcase demonstrates Spatial Elements using a model from the
-					{data.product.manufacturer.name} collection. You cannot purchase products here. For official
-					product and purchasing information, please visit
+					{#if data.element.id !== 'item-workstation'}
+						This independent showcase demonstrates Spatial Elements using a model from the
+						{data.product.manufacturer.name} collection.
+					{/if}
+					You cannot purchase products here. For official product and purchasing information, please visit
 					<a href={data.product.manufacturer.href}>{data.product.manufacturer.domain}</a>.
 				</p>
 			{/if}
@@ -252,7 +272,14 @@
 		background: var(--ps-section-muted);
 		overflow: hidden;
 	}
+	.drawings figure a {
+		background: transparent;
+		aspect-ratio: 1;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+	}
 	figure img {
+		min-width: 0;
+		min-height: 0;
 		display: block;
 		width: 100%;
 		height: 100%;

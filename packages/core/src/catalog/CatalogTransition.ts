@@ -605,18 +605,24 @@ export class CatalogTransition {
 				};
 			});
 	}
-	/** A table has no moving summary actors. Start its real geometry while Kit
-	 * resolves the route, keeping the same lease through commit and restoration. */
+	/** Resolve ownership independently of endpoint readiness, both before and after route loading. */
+	isHeroJourney(from: URL, to: URL, type: string, clickedHero = false) {
+		if (clickedHero) return true;
+		if (!this.heroOrigin) return false;
+		const intent = resolveCatalogIntent(from, to, type, this.endpoints.navigation);
+		if (!intent || intent.identity.spatialElementId !== this.heroOrigin.id) return false;
+		return intent.direction === 'detail-to-list'
+			? this.heroOrigin.href === to.href
+			: intent.history && this.heroOrigin.href === from.href;
+	}
+
+	/** Start the live camera while Kit resolves the route. */
 	startHero(from: URL, to: URL, type: string, clickedHero = false) {
 		if (this.captureState || !this.hooks.startHeroApproach || to.hash ||
-			(type !== 'link' && type !== 'popstate')) return;
+			(type !== 'link' && type !== 'popstate') || !this.isHeroJourney(from, to, type, clickedHero)) return;
 		const intent = resolveCatalogIntent(from, to, type, this.endpoints.navigation);
 		if (!intent) return;
 		const id = intent.identity.spatialElementId;
-		if (intent.direction === 'detail-to-list'
-			? this.heroOrigin?.id !== id || this.heroOrigin.href !== to.href
-			: !(clickedHero || (intent.history && this.heroOrigin?.id === id && this.heroOrigin.href === from.href))
-				|| !this.hooks.getHeroEndpoint?.(id)) return;
 		this.capture(from, to, type, true);
 		this.approachHero(to, id, intent.history);
 	}
@@ -749,7 +755,7 @@ export class CatalogTransition {
 		}
 		this.cancel();
 		const journey = resolveCatalogJourney(fromURL, toURL, type, this.endpoints.navigation);
-		const context = type === 'popstate' ? {} : readCatalogViewContext(toURL);
+		const context = type === 'popstate' || heroActivation ? {} : readCatalogViewContext(toURL);
 		const inventory =
 			journey?.kind === 'content-view' ? this.contentEndpoints(journey.brandId) : [];
 		const sourcePairs = planCatalogParticipants(
@@ -791,6 +797,14 @@ export class CatalogTransition {
 		// The same product can be live in the header, a card and a carousel.
 		// Only the activated link (or its recorded history trip) owns the flight.
 		const hero = heroActivation && intent && !reverse && !view ? this.hooks.getHeroEndpoint?.(intent.identity.spatialElementId) : undefined;
+		if (!reverse && !view) {
+			this.heroOrigin = heroActivation && intent ? { href: fromURL.href, id: intent.identity.spatialElementId } : undefined;
+			// A not-yet-ready source may be retried at commit, never replaced by a card.
+			if (heroActivation && !hero) {
+				this.hooks.diagnose?.('source-endpoint');
+				return;
+			}
+		}
 		const returningToHero = Boolean(reverse && this.heroOrigin?.href === toURL.href &&
 			this.heroOrigin.id === intent?.identity.spatialElementId);
 		const contentSlot = hero || returningToHero ? 'catalog.card' : intent
@@ -820,8 +834,6 @@ export class CatalogTransition {
 					composition,
 					reverse ? (contentSlot?.startsWith('carousel.') ? 'carousel' : 'list') : 'hero'
 				);
-		if (!reverse && !view)
-			this.heroOrigin = hero && intent ? { href: fromURL.href, id: intent.identity.spatialElementId } : undefined;
 		if (recipe && (hero || returningToHero)) recipe.roles = [];
 		if (recipe && !reverse && contentSlot === 'carousel.neighbour') {
 			recipe.source = contentSlot;
@@ -1179,7 +1191,11 @@ export class CatalogTransition {
 		try {
 			const reverse = Boolean(capture.view) || isReturnRecipe(capture.recipe);
 			const hero = reverse && capture.spatialHero && !capture.view && this.hooks.getHeroEndpoint?.(capture.identity.spatialElementId);
-			if (reverse) capture.spatialHero = Boolean(hero);
+			if (reverse && capture.spatialHero && !hero) {
+				this.hooks.diagnose?.('destination-geometry-endpoint');
+				this.cancel();
+				return;
+			}
 			if (hero) {
 				// The table owns no shared summary. Fade the detail text with the outgoing page.
 				for (const actor of capture.actors) capture.exiting.push(actor.element);

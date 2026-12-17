@@ -705,12 +705,17 @@
 	"item-shelving": {
 		"camera": { "azimuth": -25, "elevation": 12, "fitScale": 1.12 },
 		"gridView": { "azimuth": -25, "elevation": 18, "scale": 1.06 },
-		"carouselView": { "azimuth": 25, "elevation": 16, "scale": 1 }
+		"carouselView": { "azimuth": 25, "elevation": 0, "scale": 1 }
+	},
+	"item-workstation": {
+		"camera": { "azimuth": 23, "elevation": 13, "fitScale": 1.08 },
+		"gridView": { "azimuth": 25, "elevation": 14, "scale": 1.08 },
+		"carouselView": { "azimuth": 24, "elevation": 0, "scale": 1 }
 	},
 	"item-assembly-table": {
 		"camera": { "azimuth": 27, "elevation": 23, "fitScale": 1.12 },
 		"gridView": { "azimuth": 27, "elevation": 18, "scale": 1.06 },
-		"carouselView": { "azimuth": 25, "elevation": 16, "scale": 1 }
+		"carouselView": { "azimuth": 25, "elevation": 0, "scale": 1 }
 	},
 	"nocturne": {
 		"camera": {

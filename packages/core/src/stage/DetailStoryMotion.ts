@@ -287,7 +287,7 @@ export class DetailStoryMotion {
 		const assemblyAnchor = source.anchors.find(value => value.id === assemblyPresentation?.id);
 		const assemblySection = sections.find(value => value.id === assemblyPresentation?.id)?.assembly;
 		const assembly = assemblyPresentation && assemblySection && assemblyPresentation.progress > 0 && visible(assemblyAnchor) > 0
-			? { id: assemblyPresentation.id, ...assemblySection } : undefined;
+			? { id: assemblyPresentation.id, selectedStep: assemblySection.selectedStep } : undefined;
 		this.output = { ...source, documentScrollY: source.scrollY, scrollY: navigation ? storyScroll(source, this.position) : source.scrollY, navigation, modelFrame,
 			activeId: active ? anchor.id : source.activeId,
 			assembly,

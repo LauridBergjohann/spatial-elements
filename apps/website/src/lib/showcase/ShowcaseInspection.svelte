@@ -12,17 +12,13 @@
 	inspection={data.definition}
 >
 	{#snippet children(state)}
-		<h2>{data.title}</h2>
 		{#key data.id}<InspectionTable
+				product={data.id}
+				title={data.title}
+				sectionId={data.anchor}
 				rows={data.rows}
 				{state}
 				parts={data.anchor === 'parts-list'}
 			/>{/key}
 	{/snippet}
 </SpatialInspectionSection>
-
-<style>
-	h2 {
-		margin: 0 0 0.75rem;
-	}
-</style>

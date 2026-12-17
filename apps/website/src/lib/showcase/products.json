@@ -317,6 +317,15 @@
 		"sourceUrl": "https://www.item24.com/en-us/profile-8-40x40-light-natural-2633"
 	},
 	{
+		"id": "item-workstation",
+		"manufacturer": "item",
+		"title": "Ergonomic Workstation",
+		"productNumber": "item · A1002006243",
+		"description": "A height-adjustable bench for assembly work. A pivoting tool panel, colour-coded bins and an overhead balancer keep the work surface clear. Explore the electric frame, follow the 35 assembly steps or select a component to see where it fits.",
+		"features": ["Electric height adjustment","Tool organisation","Articulated monitor arm"],
+		"sourceUrl": "https://www.item24.com/de-de/ergonomischer-arbeitsplatz-mit-individueller-werkzeug-organisation-a1002006243"
+	},
+	{
 		"id": "item-assembly-table",
 		"manufacturer": "item",
 		"title": "Assembly Table",

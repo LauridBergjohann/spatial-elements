@@ -38,7 +38,8 @@ const bridgeFactory = compile(`
  const handlesNavigation = () => true, readCatalogViewContext = () => ({}),
    tick = () => Promise.resolve(), entryState = () => ({ id: 'actual-entry', focus: 'actual-focus' }),
    ensureEntry = () => {}, syncStageScrollToNative = () => {};
- const entryPositions = new Map();
+ const entryPositions = new Map(), earlyAnchors = ports.earlyAnchors ?? new WeakMap(),
+   readCatalogLinkContext = () => ({});
  let generation = 0, active, pendingNavigation = true, focusRevision = 0;
  const hook = ${navigateCallback};
  return { hook, state: () => active, supersede() { ++generation; active = undefined; } };
@@ -65,7 +66,7 @@ function sourceFixture() {
 	const ports = {
 		fullscreenController: { setFullscreen: vi.fn(() => { order.push('leave'); }) },
 		navigationFeedback: { get painted() { return readPainted(); } },
-		transition: { capture: snapshot }, experience: { releasePage },
+		transition: { capture: snapshot, isHeroJourney: (_from: URL, _to: URL, _type: string, clicked = false) => clicked }, experience: { releasePage },
 		pageSignature: () => 'source-signature', setZoomFocusState: vi.fn(), restingZoomFocus: {}
 	};
 	return { ports, readPainted, feedback, snapshot, releasePage, order,
@@ -83,12 +84,24 @@ function routerFixture(onCapture: (navigation: unknown) => undefined) {
 	return { ports, restoring, ...bridgeFactory(ports) };
 }
 
+test('the activated hero link survives the router boundary without claiming the carousel summary', () => {
+	const source = sourceFixture(), nav = navigation(), prepareCatalogSummaryTransfer = vi.fn();
+	const capture = captureFactory({ ...source.ports, presentationHost: {}, prepareCatalogSummaryTransfer });
+	const router = routerFixture(capture.captureNavigation);
+	const event = {};
+	const anchor = { hasAttribute: (name: string) => name === 'data-hero-link' };
+	const bridge = bridgeFactory({ ...router.ports, earlyAnchors: new WeakMap([[event, anchor]]) });
+	bridge.hook({ ...nav.value, event });
+	expect(source.snapshot).toHaveBeenCalledExactlyOnceWith(nav.value.from.url, nav.value.to.url, 'link', true);
+	expect(prepareCatalogSummaryTransfer).not.toHaveBeenCalled();
+});
+
 test.each(['link', 'goto', 'popstate'] as const)(
 	'%s secures the source synchronously while feedback paint is unresolved, without holding the router', async type => {
 		const source = sourceFixture(), capture = captureFactory(source.ports), nav = navigation(type);
 		const router = routerFixture(capture.captureNavigation);
 		expect(router.hook(nav.value)).toBeUndefined();
-		expect(source.snapshot).toHaveBeenCalledExactlyOnceWith(nav.value.from.url, nav.value.to.url, type);
+		expect(source.snapshot).toHaveBeenCalledExactlyOnceWith(nav.value.from.url, nav.value.to.url, type, false);
 		expect(source.readPainted).not.toHaveBeenCalled();
 		expect(source.releasePage).toHaveBeenCalledOnce();
 		expect(capture.state().isPageReady).toBe(false);

@@ -93,6 +93,7 @@ export interface StageContext {
 	registerHero?(registration: import('../spatial-element/spatialHero.js').SpatialHeroRegistration): () => void;
 	refreshHero?(): void;
 	refreshDetailSections?(): void;
+	navigateToSection?(id: string): boolean;
 	registerDetailSections?(read: () => import('../spatial-element/spatialSplitSection.js').DetailSectionFrame | undefined): () => void;
 	/** Reactive, detail-only model state. Unavailable during SSR or model preparation. */
 	getModelSequence?(key: string): import('./ModelSequenceController.js').SpatialModelSequenceState | undefined;
@@ -118,6 +119,7 @@ export interface StageContext {
 	resetView(): void;
 	/** True for both native fullscreen and its viewport fallback. */
 	isFullscreen?(): boolean;
+	sectionFullscreenId?(): string | undefined;
 	/** Current camera zoom focus, from the fitted detail view (0) to close-up (1). */
 	getZoomFocus?(): number;
 	/** Damped UI focus shared by panels and the document-scrolled detail pane. */
