@@ -285,6 +285,21 @@ export class VirtualScrollController {
 			element.hasAttribute('data-spatial-split-section') ||
 			target.hasAttribute('data-spatial-element-tab-id') ||
 			target.hasAttribute('data-spatial-element-section-navigation');
+		this.navigate(element, url, animated);
+	};
+
+	/** Explicit section actions use the same reading line and history as the tab bar. */
+	navigateToSection(id: string) {
+		if (!this.started || this.navigation) return false;
+		const url = new URL(window.location.href);
+		url.hash = encodeURIComponent(id);
+		const element = this.getHashTarget(url.hash);
+		if (!element?.hasAttribute('data-spatial-split-section')) return false;
+		this.navigate(element, url, true);
+		return true;
+	}
+
+	private navigate(element: HTMLElement, url: URL, animated: boolean) {
 		const navigationHash =
 			animated && element.hasAttribute('data-stage-scroll-top') ? '' : url.hash;
 		// Assembly visits are history destinations: back/forward must return to the
@@ -303,7 +318,7 @@ export class VirtualScrollController {
 			}
 		}
 		this.scrollElementIntoView(element, false, animated);
-	};
+	}
 
 	private scheduleHashNavigation() {
 		if (!this.started || this.hashFrame || this.navigation) return;
@@ -360,6 +375,9 @@ export class VirtualScrollController {
 		const viewport = this.getScrollViewport(element);
 		if (element.hasAttribute('data-spatial-split-section')) {
 			const focus = Number.parseFloat(style.getPropertyValue('--spatial-split-focus-y'));
+			if (element.hasAttribute('data-spatial-inspection-section') && element.dataset.composition === 'split' && Number.isFinite(focus)) {
+				return Math.max(0, documentTop - Math.max(viewport.top, focus - rect.height / 2));
+			}
 			return Math.max(0, documentTop + rect.height / 2 - (Number.isFinite(focus)
 				? focus : (Math.max(viewport.top, scrollMarginTop) + viewport.bottom) / 2));
 		}

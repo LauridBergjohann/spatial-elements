@@ -283,6 +283,7 @@
 		getModelSequence: (key) => modelSequenceState.key === key ? modelSequenceState.state : undefined,
 		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
 		refreshDetailSections: () => experience?.refreshDetailSections(),
+		navigateToSection: (id) => virtualScroll?.navigateToSection(id) ?? false,
 		registerDetailSections(read) {
 			const release = () => { if (readDetailSections === read) readDetailSections = undefined; };
 			readDetailSections = read;

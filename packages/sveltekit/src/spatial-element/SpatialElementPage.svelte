@@ -252,11 +252,16 @@
 		const spatialBounds = bounds.filter(bound => views.has(bound.id));
 		// The model and bounded panel form one station on phones. A tall 3XL
 		// inventory starts its station near the heading rather than halfway down the list.
-		const poseCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
+		const initialCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
 			? bound.top + Math.min(paneSectionHeight, bound.bottom - bound.top) / 2 : (bound.top + bound.bottom) / 2;
 		const first = spatialBounds[0];
-		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, poseCentre(first) + y) : undefined;
+		const overview = pane && first ? resolveDetailSectionFocus(offset, readingBottom, initialCentre(first) + y) : undefined;
 		const focusLine = overview?.focus ?? (offset + readingBottom) / 2;
+		// Match explicit tab/row navigation. A tall inventory must start
+		// below the fixed pane header, with its actions clear of the submenu.
+		const poseCentre = (bound: typeof spatialBounds[number]) => pane && views.get(bound.id)?.inspection
+			? bound.top + Math.min(focusLine - offset, (bound.bottom - bound.top) / 2)
+			: (bound.top + bound.bottom) / 2;
 		if (overview) mainElement.style.setProperty('--spatial-split-focus-y', focusLine + 'px');
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
 		// Reserve camera travel without adding blank space to the reading pane.
@@ -460,7 +465,12 @@
 		data-spatial-detail-media-region
 		data-spatial-detail-fixed
 	>
-		<SpatialElementMediaRail {spatialElement} selectedId={selectedMedia.id} onselect={selectMedia} />
+		<SpatialElementMediaRail
+			{spatialElement}
+			selectedId={selectedMedia.id}
+			onselect={selectMedia}
+			sectionMode={splitPane && !!(activeAssemblyId || activeInspectionId)}
+		/>
 
 		<StageViewport
 			catalogEndpoint={{

@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { getContext, onMount } from 'svelte';
+	import { Tween, prefersReducedMotion } from 'svelte/motion';
+	import { cubicInOut } from 'svelte/easing';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
-	import { getPanelFocusOpacity } from '@spatial-elements/core/stage/panelFocusMath';
+	import { getPanelFocusOpacity, getPanelFocusProgress } from '@spatial-elements/core/stage/panelFocusMath';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import Play from '@lucide/svelte/icons/play';
 	import OverflowControls from './OverflowControls.svelte';
@@ -16,14 +18,31 @@
 	let {
 		spatialElement,
 		selectedId,
+		sectionMode = false,
 		onselect
 	}: {
 		spatialElement: SpatialElementData;
 		selectedId?: string;
+		sectionMode?: boolean;
 		onselect?: (media: SpatialElementMediaItem) => void;
 	} = $props();
 	let rail = $state<HTMLElement>();
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
+	// Keep the measured rail and live minimap registered across mode changes.
+	// The panel surface, portaled content and model share this one fade.
+	const fade = new Tween(1);
+	$effect(() => {
+		void fade.set(sectionMode ? 0 : 1, {
+			duration: prefersReducedMotion.current ? 0 : 210,
+			easing: cubicInOut
+		});
+	});
+	const railOpacity = $derived(fade.current);
+	const mapOpacity = $derived(Math.max(railOpacity, getPanelFocusProgress(stage.getZoomUiFocus?.() ?? 0)));
+	$effect(() => {
+		railOpacity;
+		stage.refreshDetailSections?.();
+	});
 	const focused = $derived(
 		(stage.getZoomUiFocus?.() ?? 0) > 0.01 || (stage.isFullscreen?.() ?? false)
 	);
@@ -87,17 +106,18 @@
 	});
 </script>
 
-<div class="rail-frame">
+<div class="rail-frame" class:quiet={sectionMode} style:--rail-opacity={railOpacity}>
 	<aside
 		bind:this={rail}
 		class="spatial-element-rail"
 		class:focused
 		data-spatial-element-media-rail
-		inert={getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0) < 0.12 || (stage.isFullscreen?.() ?? false)}
+		inert={sectionMode || getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0) < 0.12 || (stage.isFullscreen?.() ?? false)}
 		aria-label="Product media"
 	>
 		{#each spatialElement.media as media (media.id)}
 			{@const active = selectedId ? selectedId === media.id : media.kind === 'minimap'}
+			{@const opacity = media.kind === 'minimap' ? mapOpacity : railOpacity}
 			<div
 				class="spatial-element-media-anchor"
 				data-media-id={media.id}
@@ -115,7 +135,8 @@
 					transitionGroup="enter"
 					nativeContent={media.kind !== 'minimap'}
 					pointerReactive={media.kind === 'minimap'}
-					visible={media.kind !== 'minimap' || minimapInRail || focused || minimapDocked}
+					visible={opacity > 0 && (media.kind !== 'minimap' || minimapInRail || focused || minimapDocked)}
+					data-stage-presentation-opacity={opacity}
 					minimapSelected={active}
 					class={`thumbnail-panel ${active ? 'active' : ''}`}
 					borderColor={active ? 'transparent' : 'var(--ps-border)'}
@@ -191,10 +212,12 @@
 			</div>
 		{/each}
 	</aside>
-	<OverflowControls target={rail} responsive label="media" hidden={focused} />
+	<OverflowControls target={rail} responsive label="media" hidden={focused || sectionMode} />
 </div>
 
 <style>
+	.rail-frame.quiet .spatial-element-rail { pointer-events: none; }
+	:global(.stage:not(.stage-enhanced)) .rail-frame { opacity: var(--rail-opacity); }
 	.rail-frame {
 		position: relative;
 		flex: none;

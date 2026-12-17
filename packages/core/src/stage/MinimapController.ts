@@ -715,6 +715,7 @@ export class MinimapController {
 			record(this.modelInteractionActive ? 1 : 0);
 			record(this.scrollActive ? 1 : 0);
 			record(this.ports.target(minimap.panelIndex)?.getSurfaceOpacity?.() ?? 1);
+			record(this.ports.target(minimap.panelIndex)?.getPresentationOpacity?.() ?? 1);
 			// The dock can stay transparent while zoom reveals the panel beneath the viewport.
 			record(this.ports.frame().minimapFocus ?? 0);
 			record(this.ports.frame().fullscreen ? 1 : 0);
@@ -1072,7 +1073,8 @@ export class MinimapController {
 		const reveal = smoothstep(0.38, 0.95, THREE.MathUtils.clamp(minimap.pointerReveal, 0, 1));
 		const overlayProgress = THREE.MathUtils.clamp(minimap.overlayProgress, 0, 1);
 		const overlayFade = 1 - reveal;
-		const transitionOpacity = this.getPanelTransitionOpacity(this.ports.panel(minimap.panelIndex));
+		const transitionOpacity = this.getPanelTransitionOpacity(this.ports.panel(minimap.panelIndex)) *
+			(this.ports.target(minimap.panelIndex)?.getPresentationOpacity?.() ?? 1);
 		const visibleOverlay = overlayProgress * overlayFade * transitionOpacity;
 		const surfaceOpacity = THREE.MathUtils.clamp(
 			this.ports.frame().fullscreen ? 1 : (this.ports.target(minimap.panelIndex)?.getSurfaceOpacity?.() ?? 1),
