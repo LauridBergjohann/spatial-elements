@@ -72,7 +72,7 @@ const colors = [
 	'22282e',
 	'34383e',
 	'a8adb3',
-	'b7babc',
+	aluminium.hex,
 	'646b71',
 	'cf9b66',
 	aluminium.hex,
@@ -222,6 +222,9 @@ async function exportModel(lod) {
 				name = card && finish(g.material) === 'Steel' ? 'Anodised aluminium' : finish(g.material);
 			const colorspace = new Color('#' + colors[g.material]);
 			const rgb = colorspace.toArray().map((c) => Math.round(c * 255));
+			// Limit baked cavity shading on reflective extrusions. The surrounding
+			// panels would otherwise absorb even the reflected studio light.
+			const occlusionStrength = finish(g.material) === 'Anodised aluminium' ? 0.35 : 1;
 			const batch = batches[card ? 0 : step - 1];
 			if (!batch.has(name)) batch.set(name, { pos: [], norm: [], color: [], tex: [] });
 			const { pos, norm, color, tex } = batch.get(name);
@@ -232,7 +235,7 @@ async function exportModel(lod) {
 				if (name === 'Display' || name === 'Beech' || name === 'Grooves')
 					tex.push(g.uv[i * 2], g.uv[i * 2 + 1]);
 				else {
-					const shade = g.shade?.[i] ?? 1;
+					const shade = 1 - (1 - (g.shade?.[i] ?? 1)) * occlusionStrength;
 					color.push(
 						Math.round(rgb[0] * shade),
 						Math.round(rgb[1] * shade),

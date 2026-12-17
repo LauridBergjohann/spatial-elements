@@ -1268,7 +1268,7 @@
       "low": {
         "url": "/assets/showcase/item-robot/item-robot-low.glb",
         "format": "glb",
-        "revision": "16ca553737507475effcf998fbb29eb725b022d04128628557baf0e262b174c2",
+        "revision": "9b9b28ae4b3097f7253e7a7d6492eece51e1a529cc9aedb0cd6e040a270e49f0",
         "requirements": {
           "decoders": [
             "draco"
@@ -1283,7 +1283,7 @@
       "high": {
         "url": "/assets/showcase/item-robot/item-robot-high.glb",
         "format": "glb",
-        "revision": "f34bd44ba7fa0547db13bd7d3237ab00ad394204f7a80b9fdc85bf6c3ec215c9",
+        "revision": "c0cee24f831662aefe418291b69f8dd6456ea70587c1f52fed6e808a3f8cd5d9",
         "requirements": {
           "decoders": [
             "draco"
@@ -1911,7 +1911,7 @@
       "low": {
         "url": "/assets/showcase/item-shelving/item-shelving-low.glb",
         "format": "glb",
-        "revision": "dd0270c27210bad1aa146eed19c861667d1560ec2eb53c1d19aada996ef7f9f2",
+        "revision": "5f92f8bf9d60bc1863e0c2136f76b0a93025cc8fb3fc153b0d1aba77dc295e18",
         "requirements": {
           "decoders": [
             "draco"
@@ -1924,7 +1924,7 @@
       "high": {
         "url": "/assets/showcase/item-shelving/item-shelving-high.glb",
         "format": "glb",
-        "revision": "bc008d0e5eb5bd5c947c47835942d4bd573772c80d783b3a369d0b4646f20826",
+        "revision": "999c0ad83a5ad5fe44d92e18f73fcd1353db7a5c5af45314cf5ef73bec82ddf0",
         "requirements": {
           "decoders": [
             "draco"
@@ -2123,12 +2123,12 @@
     "spatialElementId": "item-workstation",
     "pair": {
       "status": "provisional-shared-frame",
-      "revision": "36b7783c37a8e5c10541f7707027bce3b2236aeccd0003d9fc7d286d8b10becd",
+      "revision": "33b0f1f5abaa31521d47a857394e21ffbe55ea70c5b5e39d95a983dbc7ac16e7",
       "sourceUrl": "/assets/showcase/item-workstation/item-workstation-high.glb",
       "low": {
         "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
         "format": "glb",
-        "revision": "0f46888646d7df948d8beab85b3b462d28bc1015e3e7acf2723b7c52951e5aaf",
+        "revision": "7c83fd9a4ff848fc5d06bdfd31ebc701421f6e4849def80a009740f4ebf78f93",
         "requirements": {
           "decoders": [
             "draco"
@@ -2141,7 +2141,7 @@
       "high": {
         "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
         "format": "glb",
-        "revision": "524c50b59dd42ca9cb2ee539801c44f050fd53a28cfe3aaafd898b7a26a8c91a",
+        "revision": "5093a39be54c793c0910a0b30bc8d27308403eb16164c151f1bec408ac4819a5",
         "requirements": {
           "decoders": [
             "draco"
@@ -2154,7 +2154,7 @@
       "sequenceLow": {
         "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
         "format": "glb",
-        "revision": "6c9f542365cd4fedac959e1bae17b3ace270786f91397aa4bd4ceba059575f25",
+        "revision": "c5963910c319d7a377c03c636d243fef6b1c9b99b7fb253b3df5f6db4b6fba46",
         "requirements": {
           "decoders": [
             "draco"

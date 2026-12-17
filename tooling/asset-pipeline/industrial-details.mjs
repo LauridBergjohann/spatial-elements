@@ -89,6 +89,10 @@ export async function finishProfiles(doc, id) {
 			.map((p) => [p.getMaterial().getName(), p])
 	);
 	const silver = anodise(parts.Aluminium.getMaterial());
+	parts.Kunststoff.getMaterial()
+		.setBaseColorFactor([...new T.Color('#a7aaad').toArray(), 1])
+		.setMetallicFactor(0.08)
+		.setRoughnessFactor(0.49);
 	for (const key of ['Aluminium-Towalisiert', 'Stanz']) parts[key].setMaterial(silver);
 	const steel = parts.Schrauben.getMaterial()
 		.setMetallicFactor(0.68)

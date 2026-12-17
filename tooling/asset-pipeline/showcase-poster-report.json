@@ -416,8 +416,8 @@
     "id": "item-robot",
     "browser": "159.0.8154.59",
     "source": "6adc0a3e4be5cc9477efc8612fc45b2acf03ca5b1ff00034cfbb3a511e411f2f",
-    "low": "16ca553737507475effcf998fbb29eb725b022d04128628557baf0e262b174c2",
-    "high": "f34bd44ba7fa0547db13bd7d3237ab00ad394204f7a80b9fdc85bf6c3ec215c9",
+    "low": "9b9b28ae4b3097f7253e7a7d6492eece51e1a529cc9aedb0cd6e040a270e49f0",
+    "high": "c0cee24f831662aefe418291b69f8dd6456ea70587c1f52fed6e808a3f8cd5d9",
     "frame": {
       "assetToFrame": [
         4.830916129505293,
@@ -479,16 +479,16 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 22276,
-    "sha256": "03397f4f1b8672ada050f9479829aadb29df0e3569b49b98f375bd2a85ab32dc",
+    "posterBytes": 22300,
+    "sha256": "2610e7a2d4349fa4066644e9b3784196cf2c2337bb0118f376ab664679ef0459",
     "comparisons": []
   },
   {
     "id": "item-shelving",
     "browser": "159.0.8154.59",
-    "source": "0adee5c289c93b68f7d76416e126db52fded91e2f0b1aeb82d7c9cd3b021e618",
-    "low": "dd0270c27210bad1aa146eed19c861667d1560ec2eb53c1d19aada996ef7f9f2",
-    "high": "bc008d0e5eb5bd5c947c47835942d4bd573772c80d783b3a369d0b4646f20826",
+    "source": "bbb91c79f2e16169d78ea71bad3d5645841e9e40ab8680955976eeee4980ba94",
+    "low": "5f92f8bf9d60bc1863e0c2136f76b0a93025cc8fb3fc153b0d1aba77dc295e18",
+    "high": "999c0ad83a5ad5fe44d92e18f73fcd1353db7a5c5af45314cf5ef73bec82ddf0",
     "frame": {
       "assetToFrame": [
         0.5555555702566553,
@@ -540,16 +540,16 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 30472,
-    "sha256": "ed208039041ccbb30a52a050c5a2f5f6dbe029929d1fe4390ad969307858578c",
+    "posterBytes": 29224,
+    "sha256": "ae7f3a0d04c7cf896ef3b841d0ad49eb36e03833992626146c69728c3a611abf",
     "comparisons": []
   },
   {
     "id": "item-workstation",
     "browser": "159.0.8154.59",
     "source": "79d692831ff3cdb61f2722412e1be9f99f53fe53061ae1c10ecc20783ba4af51",
-    "low": "0f46888646d7df948d8beab85b3b462d28bc1015e3e7acf2723b7c52951e5aaf",
-    "high": "524c50b59dd42ca9cb2ee539801c44f050fd53a28cfe3aaafd898b7a26a8c91a",
+    "low": "7c83fd9a4ff848fc5d06bdfd31ebc701421f6e4849def80a009740f4ebf78f93",
+    "high": "5093a39be54c793c0910a0b30bc8d27308403eb16164c151f1bec408ac4819a5",
     "frame": {
       "assetToFrame": [
         1,
@@ -601,8 +601,8 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 50186,
-    "sha256": "743dc1af1e43ae01760e5b69db0cf35fe926b4e904aeedc670b116c06654e853",
+    "posterBytes": 47282,
+    "sha256": "e03037912694e8fbe9554ea646efc0811f1db42faf40df4e296ac969eb65c8ea",
     "comparisons": []
   },
   {

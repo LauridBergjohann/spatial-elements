@@ -97,7 +97,7 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 				solids,
 				new RoundedBoxGeometry(1.12, 0.021, 0.497, 1, 0.002),
 				[0, y + 0.0305, 0],
-				0xb0bcc4
+				0xffffff
 			);
 	}
 	if (!rack) {
