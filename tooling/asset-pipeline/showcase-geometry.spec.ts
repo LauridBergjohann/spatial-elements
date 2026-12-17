@@ -6,6 +6,9 @@ import products from './showcase-products.json';
 import runtime from '../../apps/website/src/lib/showcase/geometry-assets.json';
 import catalog from '../../apps/website/src/lib/showcase/products.json';
 import { productSegment } from '../../apps/website/src/lib/showcase/segments';
+import { createIO } from './showcase-io.mjs';
+import { Ray, Vector3 } from 'three';
+import presentations from '../../apps/website/src/lib/showcase/presentation.json';
 
 it('ships one reviewed LOD pair for every showcase product without the offline audit in the client bundle', () => {
 	const ids = catalog.map(product => product.id).sort();
@@ -110,7 +113,7 @@ it('keeps industrial finishes and the single display and badge faces across LODs
 	for (const lod of ['low', 'high', 'sequenceLow']) {
 		const station = model('workstation', lod);
 		expect(station('Display').triangles).toBe(2);
-		expect(station('Grooves').pbrMetallicRoughness.baseColorTexture).toBeDefined();
+		expect(station('Grooves').pbrMetallicRoughness.baseColorTexture).toBeUndefined();
 		expect(station('Anodised aluminium').pbrMetallicRoughness).toMatchObject({ metallicFactor, roughnessFactor });
 		if (lod === 'sequenceLow') continue;
 		const robot = model('robot', lod), profile = model('profile', lod), table = model('assembly-table', lod);
@@ -120,10 +123,53 @@ it('keeps industrial finishes and the single display and badge faces across LODs
 		}
 		expect(robot('Aufkleber').triangles).toBe(2);
 		expect(profile('Profil_Kante.002').normalTexture).toBeDefined();
-		expect(profile('Profil_Kante.002').pbrMetallicRoughness.baseColorTexture).toBeDefined();
+		expect(profile('Profil_Kante.002').pbrMetallicRoughness.baseColorTexture).toBeUndefined();
+		expect(profile('Profil.002').normalTexture).toBeDefined();
 		expect(table('Beech').pbrMetallicRoughness.baseColorTexture).toBeDefined();
 		expect(model('connector', lod)('Gewinde').triangles).toBeGreaterThan(3000);
 	}
+});
+
+it('retains the open 40 mm tool channels in all three workstation models', async () => {
+	const io = await createIO();
+	const station = runtime.find((entry) => entry.spatialElementId === 'item-workstation')!;
+	const { pair } = station;
+	const v = new Vector3(), a = new Vector3(), b = new Vector3(), c = new Vector3();
+	for (const resource of [pair.low, pair.sequenceLow!, pair.high]) {
+		const doc: import('@gltf-transform/core').Document = await io.readBinary(
+			readFileSync(new URL('../../apps/website/static' + resource.url, import.meta.url))
+		);
+		const panels = doc.getRoot().listMeshes().flatMap(mesh => mesh.listPrimitives())
+			.filter(p => p.getMaterial()?.getName() === 'Grooves');
+		// Probe a section through the front face of the lower 854 mm panel.
+		// Model space is centred and normalised by the longest CAD extent.
+		const width = 2262.23;
+		function depth(y: number) {
+			const ray = new Ray(new Vector3(0, pair.bounds.min[1] + (1189.5 - 29.5 + y) / width, 1),
+				new Vector3(0, 0, -1));
+			let front = -Infinity;
+			for (const panel of panels) {
+				const pos = panel.getAttribute('POSITION')!;
+				const ix = panel.getIndices()!.getArray()!;
+				const coords = pos.getArray()!;
+				for (let i = 0; i < ix.length; i += 3) {
+					a.fromArray(coords, ix[i] * 3);
+					b.fromArray(coords, ix[i + 1] * 3);
+					c.fromArray(coords, ix[i + 2] * 3);
+					if (ray.intersectTriangle(a, b, c, true, v)) front = Math.max(front, v.z);
+				}
+			}
+			expect(Number.isFinite(front)).toBe(true);
+			return front * width;
+		}
+		const face = depth(10);
+		for (const y of [20, 60, 100]) expect(face - depth(y)).toBeCloseTo(12.55, 1);
+	}
+});
+
+it('lets the carousel floor supply the only pitch for freestanding furniture', () => {
+	for (const id of ['item-assembly-table', 'item-shelving', 'item-workstation'] as const)
+		expect(presentations[id].carouselView.elevation).toBe(0);
 });
 
 it('keeps the existing catalog within its reviewed geometry and draw-call budgets', () => {

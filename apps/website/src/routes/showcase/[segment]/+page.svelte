@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import {
 		ContentPage,
 		SpatialCardGridSection,
@@ -7,7 +8,7 @@
 	} from '@spatial-elements/sveltekit';
 	import { HeadingSection, ImageSection, Section } from '@page-sections/svelte';
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
-	import { showcaseHdr } from '#lib/showcase/optimized.ts';
+	import { industrialHdr, showcaseHdr } from '#lib/showcase/environments.ts';
 	import { segmentHero } from '#lib/showcase/segmentHeroes.ts';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
@@ -33,8 +34,11 @@
 </script>
 
 {#key data.segment.id}
+	<!-- The outgoing stage still reads its light during teardown, after SvelteKit
+	     has replaced the route data. Keep it fixed for this keyed segment. -->
+	{@const hdr = untrack(() => (data.segment.id === 'industrial' ? industrialHdr : showcaseHdr))}
 	<ContentPage
-		hdr={showcaseHdr}
+		{hdr}
 		page={{
 			title: data.segment.title,
 			breadcrumbs: [{ label: 'Showcase', href: '/showcase/' }, { label: data.segment.title }]

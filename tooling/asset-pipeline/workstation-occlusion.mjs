@@ -3,7 +3,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 
 // Sample short-range occlusion once in CAD space. It gives the recessed
 // aluminium channels depth without screen-space passes or additional maps.
-export function bakeOcclusion(instances) {
+export function bakeOcclusion(instances, range = 60) {
 	const groups = instances.flatMap((instance) => instance.groups);
 	const vertices = [],
 		indices = [];
@@ -38,8 +38,8 @@ export function bakeOcclusion(instances) {
 				if (w < 0.1) continue;
 				total += w;
 				ray.direction.copy(dir);
-				const hit = bvh.raycastFirst(ray, DoubleSide, 0.05, 60);
-				if (hit) blocked += w * (1 - hit.distance / 60);
+				const hit = bvh.raycastFirst(ray, DoubleSide, 0.05, range);
+				if (hit) blocked += w * (1 - hit.distance / range);
 			}
 			group.shade[i / 3] = 1 - (0.8 * blocked) / (total || 1);
 		}

@@ -250,7 +250,9 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 		)
 		.toBe('high');
 	expect(await stats(page)).toBeUndefined();
-	expect(requests.some((url) => /\/hall\.(?:hdr|loghdr\.webp)/.test(url))).toBe(false);
+	expect(requests.some((url) => /\/(?:hall|industrial)\.(?:hdr|loghdr\.webp)/.test(url))).toBe(
+		false
+	);
 });
 test('shelf settles at rest and keeps the modelled hall throughout a full orbit', async ({
 	page
@@ -277,6 +279,7 @@ test('shelf settles at rest and keeps the modelled hall throughout a full orbit'
 	expect(await stats(page)).toMatchObject({ passes: initial.passes, shadows: initial.shadows });
 	expect(requests.some((url) => url.endsWith('/assembly-hall.glb'))).toBe(true);
 	expect(requests.some((url) => url.endsWith('/assembly-floor.webp'))).toBe(true);
+	expect(requests.some((url) => url.endsWith('/environments/industrial.loghdr.webp'))).toBe(true);
 	// An older atlas has a different projection centre. Keep the URL tied to
 	// the bytes even across visits with a populated browser cache.
 	const atlas = await readFile('apps/website/static/assets/showcase/hero/assembly-shadows.webp');

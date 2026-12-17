@@ -1,4 +1,4 @@
-import { detailEnvironment, showcaseHdr } from './environments';
+import { detailEnvironment, industrialHdr, showcaseHdr } from './environments';
 import { zyklopSplitSections } from './zyklopSplitSections';
 import { workstationFeatures } from './workstation';
 import assets from './geometry-assets.json';
@@ -10,14 +10,9 @@ import type { ShowcaseProduct } from './products';
 /** Shared by the product pages, category cards and the offline poster renderer. */
 export { showcaseHdr };
 
-// Isolated previews receive the studio HDR without the hall's two window lights.
-const previewGain: Record<string, Readonly<Record<string, number>>> = {
-	'item-workstation': { 'Anodised aluminium': 1.42, Grooves: 1.42 },
-	'item-assembly-table': { 'Anodised aluminium': 1.42 },
-	'item-shelving': { 'Anodised aluminium': 1.42 },
-	'item-robot': { Aluminium: 1.42, Aufkleber: 1.42 },
-	'item-profile': { 'Profil.002': 1.42, 'Profil_Kante.002': 1.42 }
-};
+// Only the furniture loses the hall's two directional lights in the isolated
+// previews. The standalone profile and robot use the same studio at every size.
+const furniturePreview = { 'Anodised aluminium': 1.21, Grooves: 1.21 };
 
 export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElementData {
 	const asset = assets.find((item) => item.spatialElementId === product.id);
@@ -41,8 +36,8 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 	}
 	return {
 		...presentation,
-		...(previewGain[product.id] && {
-			model: { ...presentation.model, previewMaterialGain: previewGain[product.id] }
+		...(['item-workstation', 'item-assembly-table', 'item-shelving'].includes(product.id) && {
+			model: { ...presentation.model, previewMaterialGain: furniturePreview }
 		}),
 		id: product.id,
 		brandId: 'showcase',
@@ -56,7 +51,7 @@ export function optimizedSpatialElement(product: ShowcaseProduct): SpatialElemen
 					marker: '•'
 				}))
 			: product.features.map((label) => ({ label, marker: '•' })),
-		hdr: showcaseHdr,
+		hdr: product.manufacturerId === 'item' ? industrialHdr : showcaseHdr,
 		...detailEnvironment(product.id, product.segment.id),
 		geometry,
 		...(product.id === 'item-workstation' ? { modelSequence: { steps: 35 } } : {}),

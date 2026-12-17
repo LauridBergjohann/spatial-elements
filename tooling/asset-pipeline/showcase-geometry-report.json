@@ -5957,7 +5957,7 @@
       "low": {
         "url": "/assets/showcase/item-profile/item-profile-low.glb",
         "format": "glb",
-        "revision": "883d0aba8f59d035ccf55bdfe7a748065bf5be505dcbffa00b8e1dcbdc4dd541",
+        "revision": "1cea57ffcf4fa16e880c71437c65d3b859d5997d493cb9aadbffe90d2ace79a8",
         "requirements": {
           "decoders": [
             "draco"
@@ -5973,7 +5973,7 @@
       "high": {
         "url": "/assets/showcase/item-profile/item-profile-high.glb",
         "format": "glb",
-        "revision": "35292d413d0635aa5ee2b5c467814dcedbadbbfd72c76f73293afeec3168ba77",
+        "revision": "f7f116945dc458912140611587af8b6d8a652de3c9f84bcdf1ff8ee1c970f1ba",
         "requirements": {
           "decoders": [
             "draco"
@@ -6028,7 +6028,7 @@
         "resource": {
           "url": "/assets/showcase/item-profile/item-profile-low.glb",
           "format": "glb",
-          "revision": "883d0aba8f59d035ccf55bdfe7a748065bf5be505dcbffa00b8e1dcbdc4dd541",
+          "revision": "1cea57ffcf4fa16e880c71437c65d3b859d5997d493cb9aadbffe90d2ace79a8",
           "requirements": {
             "decoders": [
               "draco"
@@ -6042,34 +6042,34 @@
           }
         },
         "costs": {
-          "sha256": "883d0aba8f59d035ccf55bdfe7a748065bf5be505dcbffa00b8e1dcbdc4dd541",
-          "transferBytes": 32368,
+          "sha256": "1cea57ffcf4fa16e880c71437c65d3b859d5997d493cb9aadbffe90d2ace79a8",
+          "transferBytes": 49124,
           "triangleCount": 999,
           "vertexCount": 983,
           "drawCalls": 2,
           "materialCount": 2,
-          "decodedGeometryBytes": 33402,
-          "estimatedTextureBytes": 2796204,
+          "decodedGeometryBytes": 43522,
+          "estimatedTextureBytes": 873814,
           "textures": [
             {
               "width": 512,
-              "height": 512,
-              "bytes": 11902,
+              "height": 32,
+              "bytes": 1094,
               "mimeType": "image/webp",
               "slots": [
                 "normalTexture"
               ],
-              "estimatedGpuBytes": 1398102
+              "estimatedGpuBytes": 87382
             },
             {
-              "width": 512,
-              "height": 512,
-              "bytes": 9862,
+              "width": 384,
+              "height": 384,
+              "bytes": 35536,
               "mimeType": "image/webp",
               "slots": [
-                "baseColorTexture"
+                "normalTexture"
               ],
-              "estimatedGpuBytes": 1398102
+              "estimatedGpuBytes": 786432
             }
           ],
           "bounds": {
@@ -6096,7 +6096,7 @@
           "sourceFile": "item/Profil_V01.glb",
           "targetTriangles": 1000,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0.004439560696482658,
+          "maximumMeasuredError": 0.004439984913915396,
           "atlasedMaterials": 0,
           "preservedMaterials": [],
           "boundsRelativeDeviation": 9.44231783669042e-8
@@ -6106,7 +6106,7 @@
         "resource": {
           "url": "/assets/showcase/item-profile/item-profile-high.glb",
           "format": "glb",
-          "revision": "35292d413d0635aa5ee2b5c467814dcedbadbbfd72c76f73293afeec3168ba77",
+          "revision": "f7f116945dc458912140611587af8b6d8a652de3c9f84bcdf1ff8ee1c970f1ba",
           "requirements": {
             "decoders": [
               "draco"
@@ -6120,34 +6120,34 @@
           }
         },
         "costs": {
-          "sha256": "35292d413d0635aa5ee2b5c467814dcedbadbbfd72c76f73293afeec3168ba77",
-          "transferBytes": 46996,
+          "sha256": "f7f116945dc458912140611587af8b6d8a652de3c9f84bcdf1ff8ee1c970f1ba",
+          "transferBytes": 74976,
           "triangleCount": 1192,
           "vertexCount": 1160,
           "drawCalls": 2,
           "materialCount": 2,
-          "decodedGeometryBytes": 39568,
-          "estimatedTextureBytes": 2796204,
+          "decodedGeometryBytes": 51328,
+          "estimatedTextureBytes": 873814,
           "textures": [
             {
               "width": 512,
-              "height": 512,
-              "bytes": 19818,
+              "height": 32,
+              "bytes": 1346,
               "mimeType": "image/webp",
               "slots": [
                 "normalTexture"
               ],
-              "estimatedGpuBytes": 1398102
+              "estimatedGpuBytes": 87382
             },
             {
-              "width": 512,
-              "height": 512,
-              "bytes": 15376,
+              "width": 384,
+              "height": 384,
+              "bytes": 59774,
               "mimeType": "image/webp",
               "slots": [
-                "baseColorTexture"
+                "normalTexture"
               ],
-              "estimatedGpuBytes": 1398102
+              "estimatedGpuBytes": 786432
             }
           ],
           "bounds": {
@@ -6190,15 +6190,15 @@
     "source": {
       "origin": "repository",
       "file": ".artifacts/showcase/item-connector.glb",
-      "sha256": "7424adb354d8a26feb581fe0777adeb13f55d93ce3146d0cd03881195d411c50",
+      "sha256": "a6417910e71f70f05fdc601a851d61d64eae9597482ed2337d0ce273a86cbefa",
       "costs": {
-        "sha256": "7424adb354d8a26feb581fe0777adeb13f55d93ce3146d0cd03881195d411c50",
-        "transferBytes": 996596,
-        "triangleCount": 24758,
-        "vertexCount": 13112,
+        "sha256": "a6417910e71f70f05fdc601a851d61d64eae9597482ed2337d0ce273a86cbefa",
+        "transferBytes": 996548,
+        "triangleCount": 24756,
+        "vertexCount": 13110,
         "drawCalls": 3,
         "materialCount": 3,
-        "decodedGeometryBytes": 473724,
+        "decodedGeometryBytes": 473664,
         "estimatedTextureBytes": 1411436,
         "textures": [
           {
@@ -6258,7 +6258,7 @@
       "low": {
         "url": "/assets/showcase/item-connector/item-connector-low.glb",
         "format": "glb",
-        "revision": "e48e47b7c081f36cdf69d1c7f2490b91990c998c7496a816c80399e207d7f571",
+        "revision": "1bd377afe70ad5b354536bc7d78bf0d3beb557045b1056aa6f43421535843677",
         "requirements": {
           "decoders": [
             "draco"
@@ -6275,7 +6275,7 @@
       "high": {
         "url": "/assets/showcase/item-connector/item-connector-high.glb",
         "format": "glb",
-        "revision": "c8deffb7f805a64208ac3aa320f47f2425baba2dbd025b23d94a9035b37c30c8",
+        "revision": "67ec52a7ab9d63f9ca20ca2946441cbb8512a224a180f4b0ddf87434c3c6e8d1",
         "requirements": {
           "decoders": [
             "draco"
@@ -6331,7 +6331,7 @@
         "resource": {
           "url": "/assets/showcase/item-connector/item-connector-low.glb",
           "format": "glb",
-          "revision": "e48e47b7c081f36cdf69d1c7f2490b91990c998c7496a816c80399e207d7f571",
+          "revision": "1bd377afe70ad5b354536bc7d78bf0d3beb557045b1056aa6f43421535843677",
           "requirements": {
             "decoders": [
               "draco"
@@ -6346,13 +6346,13 @@
           }
         },
         "costs": {
-          "sha256": "e48e47b7c081f36cdf69d1c7f2490b91990c998c7496a816c80399e207d7f571",
-          "transferBytes": 144020,
-          "triangleCount": 4284,
-          "vertexCount": 2683,
+          "sha256": "1bd377afe70ad5b354536bc7d78bf0d3beb557045b1056aa6f43421535843677",
+          "transferBytes": 145576,
+          "triangleCount": 4402,
+          "vertexCount": 2690,
           "drawCalls": 3,
           "materialCount": 3,
-          "decodedGeometryBytes": 98576,
+          "decodedGeometryBytes": 97732,
           "estimatedTextureBytes": 1398102,
           "textures": [
             {
@@ -6369,12 +6369,12 @@
           "bounds": {
             "min": [
               -0.008500000048428769,
-              -0.012199985394547024,
+              -0.012199985394421452,
               -0.017500001745152417
             ],
             "max": [
               0.008500052500514998,
-              0.012200002134634453,
+              0.012200002134508881,
               0.01750000273940082
             ]
           },
@@ -6391,7 +6391,7 @@
           "sourceFile": ".artifacts/showcase/item-connector-light.glb",
           "targetTriangles": 4400,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0,
+          "maximumMeasuredError": 0.005847889464348555,
           "atlasedMaterials": 0,
           "preservedMaterials": [],
           "boundsRelativeDeviation": 0.000001498630843121548
@@ -6401,7 +6401,7 @@
         "resource": {
           "url": "/assets/showcase/item-connector/item-connector-high.glb",
           "format": "glb",
-          "revision": "c8deffb7f805a64208ac3aa320f47f2425baba2dbd025b23d94a9035b37c30c8",
+          "revision": "67ec52a7ab9d63f9ca20ca2946441cbb8512a224a180f4b0ddf87434c3c6e8d1",
           "requirements": {
             "decoders": [
               "draco"
@@ -6416,13 +6416,13 @@
           }
         },
         "costs": {
-          "sha256": "c8deffb7f805a64208ac3aa320f47f2425baba2dbd025b23d94a9035b37c30c8",
-          "transferBytes": 252500,
-          "triangleCount": 24758,
-          "vertexCount": 13008,
+          "sha256": "67ec52a7ab9d63f9ca20ca2946441cbb8512a224a180f4b0ddf87434c3c6e8d1",
+          "transferBytes": 251668,
+          "triangleCount": 24756,
+          "vertexCount": 13002,
           "drawCalls": 3,
           "materialCount": 3,
-          "decodedGeometryBytes": 469220,
+          "decodedGeometryBytes": 469064,
           "estimatedTextureBytes": 1398102,
           "textures": [
             {
@@ -6526,7 +6526,7 @@
     "tools": {
       "gltfTransform": "4.5.0",
       "meshoptimizer": "1.2.0",
-      "sharp": "0.35.4",
+      "sharp": "0.35.5",
       "recipe": "showcase-2"
     },
     "pair": {
@@ -6536,7 +6536,7 @@
       "low": {
         "url": "/assets/showcase/item-end-cap/item-end-cap-low.glb",
         "format": "glb",
-        "revision": "f574621b1dd2954bd9c7034b8fd9eac495d8a76df271c7c072c40c5d59f61be8",
+        "revision": "61882b515b2f08a7bbb38a1fe4674e81feb442d505f038124d836ff9510631b7",
         "requirements": {
           "decoders": [
             "draco"
@@ -6552,7 +6552,7 @@
       "high": {
         "url": "/assets/showcase/item-end-cap/item-end-cap-high.glb",
         "format": "glb",
-        "revision": "1e08a964c426866bb015f6129706c3c61dc1a6afdc297821ee195064c91d45dd",
+        "revision": "3eef81ffcdcf671e5720935abff5609eda62d8b994535778d70b3b7b9ffc7ee8",
         "requirements": {
           "decoders": [
             "draco"
@@ -6607,7 +6607,7 @@
         "resource": {
           "url": "/assets/showcase/item-end-cap/item-end-cap-low.glb",
           "format": "glb",
-          "revision": "f574621b1dd2954bd9c7034b8fd9eac495d8a76df271c7c072c40c5d59f61be8",
+          "revision": "61882b515b2f08a7bbb38a1fe4674e81feb442d505f038124d836ff9510631b7",
           "requirements": {
             "decoders": [
               "draco"
@@ -6621,8 +6621,8 @@
           }
         },
         "costs": {
-          "sha256": "f574621b1dd2954bd9c7034b8fd9eac495d8a76df271c7c072c40c5d59f61be8",
-          "transferBytes": 32548,
+          "sha256": "61882b515b2f08a7bbb38a1fe4674e81feb442d505f038124d836ff9510631b7",
+          "transferBytes": 32444,
           "triangleCount": 1008,
           "vertexCount": 913,
           "drawCalls": 2,
@@ -6675,7 +6675,7 @@
         "resource": {
           "url": "/assets/showcase/item-end-cap/item-end-cap-high.glb",
           "format": "glb",
-          "revision": "1e08a964c426866bb015f6129706c3c61dc1a6afdc297821ee195064c91d45dd",
+          "revision": "3eef81ffcdcf671e5720935abff5609eda62d8b994535778d70b3b7b9ffc7ee8",
           "requirements": {
             "decoders": [
               "draco"
@@ -6689,8 +6689,8 @@
           }
         },
         "costs": {
-          "sha256": "1e08a964c426866bb015f6129706c3c61dc1a6afdc297821ee195064c91d45dd",
-          "transferBytes": 50216,
+          "sha256": "3eef81ffcdcf671e5720935abff5609eda62d8b994535778d70b3b7b9ffc7ee8",
+          "transferBytes": 50112,
           "triangleCount": 2498,
           "vertexCount": 1904,
           "drawCalls": 2,
@@ -6797,7 +6797,7 @@
     "tools": {
       "gltfTransform": "4.5.0",
       "meshoptimizer": "1.2.0",
-      "sharp": "0.35.4",
+      "sharp": "0.35.5",
       "recipe": "showcase-2"
     },
     "pair": {
@@ -6807,7 +6807,7 @@
       "low": {
         "url": "/assets/showcase/item-impact-protector/item-impact-protector-low.glb",
         "format": "glb",
-        "revision": "8920fdf0ef8c2e98da0975aea19c800ef7e621f75f3bb0f746716d198baeb5af",
+        "revision": "f7f1b647cc8f74e2bffa367c3594a92f45888dd565f566452902d8ef4e157012",
         "requirements": {
           "decoders": [
             "draco"
@@ -6822,7 +6822,7 @@
       "high": {
         "url": "/assets/showcase/item-impact-protector/item-impact-protector-high.glb",
         "format": "glb",
-        "revision": "1c6689f6aa458c224b41799204c03781c29350c46968a2cd25175cf975918d41",
+        "revision": "56b582557581e596cab9af964fa2b16dac530a18edc36c75159514c8dd2632a7",
         "requirements": {
           "decoders": [
             "draco"
@@ -6876,7 +6876,7 @@
         "resource": {
           "url": "/assets/showcase/item-impact-protector/item-impact-protector-low.glb",
           "format": "glb",
-          "revision": "8920fdf0ef8c2e98da0975aea19c800ef7e621f75f3bb0f746716d198baeb5af",
+          "revision": "f7f1b647cc8f74e2bffa367c3594a92f45888dd565f566452902d8ef4e157012",
           "requirements": {
             "decoders": [
               "draco"
@@ -6889,13 +6889,13 @@
           }
         },
         "costs": {
-          "sha256": "8920fdf0ef8c2e98da0975aea19c800ef7e621f75f3bb0f746716d198baeb5af",
-          "transferBytes": 16852,
-          "triangleCount": 499,
-          "vertexCount": 543,
+          "sha256": "f7f1b647cc8f74e2bffa367c3594a92f45888dd565f566452902d8ef4e157012",
+          "transferBytes": 16752,
+          "triangleCount": 500,
+          "vertexCount": 537,
           "drawCalls": 1,
           "materialCount": 1,
-          "decodedGeometryBytes": 20370,
+          "decodedGeometryBytes": 20184,
           "estimatedTextureBytes": 1398102,
           "textures": [
             {
@@ -6932,7 +6932,7 @@
           "sourceFile": "item/Anfahrschutz_V01.glb",
           "targetTriangles": 500,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0.0010056461906060576,
+          "maximumMeasuredError": 0.0009592064889147878,
           "atlasedMaterials": 0,
           "preservedMaterials": [],
           "boundsRelativeDeviation": 0.0000012244707182116297
@@ -6942,7 +6942,7 @@
         "resource": {
           "url": "/assets/showcase/item-impact-protector/item-impact-protector-high.glb",
           "format": "glb",
-          "revision": "1c6689f6aa458c224b41799204c03781c29350c46968a2cd25175cf975918d41",
+          "revision": "56b582557581e596cab9af964fa2b16dac530a18edc36c75159514c8dd2632a7",
           "requirements": {
             "decoders": [
               "draco"
@@ -6955,8 +6955,8 @@
           }
         },
         "costs": {
-          "sha256": "1c6689f6aa458c224b41799204c03781c29350c46968a2cd25175cf975918d41",
-          "transferBytes": 38140,
+          "sha256": "56b582557581e596cab9af964fa2b16dac530a18edc36c75159514c8dd2632a7",
+          "transferBytes": 38112,
           "triangleCount": 651,
           "vertexCount": 688,
           "drawCalls": 1,
@@ -7068,7 +7068,7 @@
       "low": {
         "url": "/assets/showcase/item-robot/item-robot-low.glb",
         "format": "glb",
-        "revision": "9b9b28ae4b3097f7253e7a7d6492eece51e1a529cc9aedb0cd6e040a270e49f0",
+        "revision": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
         "requirements": {
           "decoders": [
             "draco"
@@ -7083,7 +7083,7 @@
       "high": {
         "url": "/assets/showcase/item-robot/item-robot-high.glb",
         "format": "glb",
-        "revision": "c0cee24f831662aefe418291b69f8dd6456ea70587c1f52fed6e808a3f8cd5d9",
+        "revision": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
         "requirements": {
           "decoders": [
             "draco"
@@ -7137,7 +7137,7 @@
         "resource": {
           "url": "/assets/showcase/item-robot/item-robot-low.glb",
           "format": "glb",
-          "revision": "9b9b28ae4b3097f7253e7a7d6492eece51e1a529cc9aedb0cd6e040a270e49f0",
+          "revision": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
           "requirements": {
             "decoders": [
               "draco"
@@ -7150,19 +7150,19 @@
           }
         },
         "costs": {
-          "sha256": "9b9b28ae4b3097f7253e7a7d6492eece51e1a529cc9aedb0cd6e040a270e49f0",
-          "transferBytes": 45724,
-          "triangleCount": 6158,
-          "vertexCount": 6801,
+          "sha256": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
+          "transferBytes": 62416,
+          "triangleCount": 6242,
+          "vertexCount": 6909,
           "drawCalls": 4,
           "materialCount": 4,
-          "decodedGeometryBytes": 200204,
+          "decodedGeometryBytes": 286160,
           "estimatedTextureBytes": 445099,
           "textures": [
             {
               "width": 163,
               "height": 512,
-              "bytes": 3132,
+              "bytes": 3126,
               "mimeType": "image/webp",
               "slots": [
                 "baseColorTexture"
@@ -7172,7 +7172,7 @@
           ],
           "bounds": {
             "min": [
-              -0.09009523190345092,
+              -0.09018805302259203,
               -1.2368203895783783e-9,
               -0.046499990317655934
             ],
@@ -7193,7 +7193,7 @@
           "sourceFile": "item/Robby_V01.glb",
           "targetTriangles": 5500,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0.01199763547629118,
+          "maximumMeasuredError": 0.011809548363089561,
           "atlasedMaterials": 0,
           "preservedMaterials": [
             "Aufkleber"
@@ -7205,7 +7205,7 @@
         "resource": {
           "url": "/assets/showcase/item-robot/item-robot-high.glb",
           "format": "glb",
-          "revision": "c0cee24f831662aefe418291b69f8dd6456ea70587c1f52fed6e808a3f8cd5d9",
+          "revision": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
           "requirements": {
             "decoders": [
               "draco"
@@ -7218,19 +7218,19 @@
           }
         },
         "costs": {
-          "sha256": "c0cee24f831662aefe418291b69f8dd6456ea70587c1f52fed6e808a3f8cd5d9",
-          "transferBytes": 147936,
-          "triangleCount": 25024,
-          "vertexCount": 25237,
+          "sha256": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
+          "transferBytes": 198848,
+          "triangleCount": 25036,
+          "vertexCount": 25269,
           "drawCalls": 4,
           "materialCount": 4,
-          "decodedGeometryBytes": 755864,
+          "decodedGeometryBytes": 1059884,
           "estimatedTextureBytes": 1092267,
           "textures": [
             {
               "width": 256,
               "height": 800,
-              "bytes": 6264,
+              "bytes": 6268,
               "mimeType": "image/webp",
               "slots": [
                 "baseColorTexture"
@@ -7261,7 +7261,7 @@
           "sourceFile": "item/Robby_V01.glb",
           "targetTriangles": 25000,
           "errorLimit": 0.003,
-          "maximumMeasuredError": 0.0029501847457140684,
+          "maximumMeasuredError": 0.0029350402764976025,
           "atlasedMaterials": 0,
           "preservedMaterials": [
             "Aufkleber"
@@ -9199,9 +9199,9 @@
     "source": {
       "origin": "repository",
       "file": ".artifacts/showcase/item-shelving.glb",
-      "sha256": "bbb91c79f2e16169d78ea71bad3d5645841e9e40ab8680955976eeee4980ba94",
+      "sha256": "fefb8c2abd9046c030ff7650e6d131f4f0df6e134bcd358ac1a6e6bbc1a62fe6",
       "costs": {
-        "sha256": "bbb91c79f2e16169d78ea71bad3d5645841e9e40ab8680955976eeee4980ba94",
+        "sha256": "fefb8c2abd9046c030ff7650e6d131f4f0df6e134bcd358ac1a6e6bbc1a62fe6",
         "transferBytes": 2683356,
         "triangleCount": 24832,
         "vertexCount": 74496,
@@ -9240,7 +9240,7 @@
       "low": {
         "url": "/assets/showcase/item-shelving/item-shelving-low.glb",
         "format": "glb",
-        "revision": "5f92f8bf9d60bc1863e0c2136f76b0a93025cc8fb3fc153b0d1aba77dc295e18",
+        "revision": "6ed0f9163e5a00a63fe45987c8120af5f384b815b773c864406aab7c2f9f3d47",
         "requirements": {
           "decoders": [
             "draco"
@@ -9253,7 +9253,7 @@
       "high": {
         "url": "/assets/showcase/item-shelving/item-shelving-high.glb",
         "format": "glb",
-        "revision": "999c0ad83a5ad5fe44d92e18f73fcd1353db7a5c5af45314cf5ef73bec82ddf0",
+        "revision": "8d5099ec6331bacaa66fe3f338d98192dc362a33718b16dbc37860e8a96d21aa",
         "requirements": {
           "decoders": [
             "draco"
@@ -9305,7 +9305,7 @@
         "resource": {
           "url": "/assets/showcase/item-shelving/item-shelving-low.glb",
           "format": "glb",
-          "revision": "5f92f8bf9d60bc1863e0c2136f76b0a93025cc8fb3fc153b0d1aba77dc295e18",
+          "revision": "6ed0f9163e5a00a63fe45987c8120af5f384b815b773c864406aab7c2f9f3d47",
           "requirements": {
             "decoders": [
               "draco"
@@ -9316,13 +9316,13 @@
           }
         },
         "costs": {
-          "sha256": "5f92f8bf9d60bc1863e0c2136f76b0a93025cc8fb3fc153b0d1aba77dc295e18",
-          "transferBytes": 47848,
+          "sha256": "6ed0f9163e5a00a63fe45987c8120af5f384b815b773c864406aab7c2f9f3d47",
+          "transferBytes": 64172,
           "triangleCount": 14498,
-          "vertexCount": 14072,
+          "vertexCount": 14059,
           "drawCalls": 2,
           "materialCount": 2,
-          "decodedGeometryBytes": 593580,
+          "decodedGeometryBytes": 593112,
           "estimatedTextureBytes": 0,
           "textures": [],
           "bounds": {
@@ -9346,7 +9346,7 @@
           "sourceFile": ".artifacts/showcase/item-shelving.glb",
           "targetTriangles": 14500,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0.0004790132225025445,
+          "maximumMeasuredError": 0.00048824481200426817,
           "atlasedMaterials": 0,
           "preservedMaterials": [],
           "boundsRelativeDeviation": 0.0000019205941602519752
@@ -9356,7 +9356,7 @@
         "resource": {
           "url": "/assets/showcase/item-shelving/item-shelving-high.glb",
           "format": "glb",
-          "revision": "999c0ad83a5ad5fe44d92e18f73fcd1353db7a5c5af45314cf5ef73bec82ddf0",
+          "revision": "8d5099ec6331bacaa66fe3f338d98192dc362a33718b16dbc37860e8a96d21aa",
           "requirements": {
             "decoders": [
               "draco"
@@ -9367,8 +9367,8 @@
           }
         },
         "costs": {
-          "sha256": "999c0ad83a5ad5fe44d92e18f73fcd1353db7a5c5af45314cf5ef73bec82ddf0",
-          "transferBytes": 64856,
+          "sha256": "8d5099ec6331bacaa66fe3f338d98192dc362a33718b16dbc37860e8a96d21aa",
+          "transferBytes": 83412,
           "triangleCount": 24832,
           "vertexCount": 24064,
           "drawCalls": 2,
@@ -9413,9 +9413,9 @@
     "source": {
       "origin": "repository",
       "file": ".artifacts/showcase/item-assembly-table.glb",
-      "sha256": "bda0bb2499fe02efa0c967fa1bdeee1f7676f729846970c5b1571a0bb2e85763",
+      "sha256": "2f79c1eed7753c3458384b6d2a7bd67656f89fd5621552e7b206dbc1ed7c93c8",
       "costs": {
-        "sha256": "bda0bb2499fe02efa0c967fa1bdeee1f7676f729846970c5b1571a0bb2e85763",
+        "sha256": "2f79c1eed7753c3458384b6d2a7bd67656f89fd5621552e7b206dbc1ed7c93c8",
         "transferBytes": 1863572,
         "triangleCount": 14260,
         "vertexCount": 42780,
@@ -9465,7 +9465,7 @@
       "low": {
         "url": "/assets/showcase/item-assembly-table/item-assembly-table-low.glb",
         "format": "glb",
-        "revision": "2fb10c7a7ee940a04e155438fc12b6591c5a62e9897ade318349a58f27ecb86b",
+        "revision": "e5fcd82f8461dc881a54ce8cc96b516c8864a794db1be12b87e53929643ad2f2",
         "requirements": {
           "decoders": [
             "draco"
@@ -9479,7 +9479,7 @@
       "high": {
         "url": "/assets/showcase/item-assembly-table/item-assembly-table-high.glb",
         "format": "glb",
-        "revision": "407161fb3a2ec511454fb78a6e5d74b75f1b2ba1675ec742c3a3b46a7ba1ebf2",
+        "revision": "c46adc4e7946c3373c85435b3156d15ca32c4db45f8922eff7853d923381f75c",
         "requirements": {
           "decoders": [
             "draco"
@@ -9532,7 +9532,7 @@
         "resource": {
           "url": "/assets/showcase/item-assembly-table/item-assembly-table-low.glb",
           "format": "glb",
-          "revision": "2fb10c7a7ee940a04e155438fc12b6591c5a62e9897ade318349a58f27ecb86b",
+          "revision": "e5fcd82f8461dc881a54ce8cc96b516c8864a794db1be12b87e53929643ad2f2",
           "requirements": {
             "decoders": [
               "draco"
@@ -9544,13 +9544,13 @@
           }
         },
         "costs": {
-          "sha256": "2fb10c7a7ee940a04e155438fc12b6591c5a62e9897ade318349a58f27ecb86b",
-          "transferBytes": 40948,
+          "sha256": "e5fcd82f8461dc881a54ce8cc96b516c8864a794db1be12b87e53929643ad2f2",
+          "transferBytes": 50260,
           "triangleCount": 9098,
-          "vertexCount": 8768,
+          "vertexCount": 8771,
           "drawCalls": 2,
           "materialCount": 2,
-          "decodedGeometryBytes": 369460,
+          "decodedGeometryBytes": 369568,
           "estimatedTextureBytes": 699051,
           "textures": [
             {
@@ -9586,7 +9586,7 @@
           "sourceFile": ".artifacts/showcase/item-assembly-table.glb",
           "targetTriangles": 9100,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0.00027291159494780004,
+          "maximumMeasuredError": 0.0002729334810283035,
           "atlasedMaterials": 0,
           "preservedMaterials": [],
           "boundsRelativeDeviation": 0.0000018998980239048895
@@ -9596,7 +9596,7 @@
         "resource": {
           "url": "/assets/showcase/item-assembly-table/item-assembly-table-high.glb",
           "format": "glb",
-          "revision": "407161fb3a2ec511454fb78a6e5d74b75f1b2ba1675ec742c3a3b46a7ba1ebf2",
+          "revision": "c46adc4e7946c3373c85435b3156d15ca32c4db45f8922eff7853d923381f75c",
           "requirements": {
             "decoders": [
               "draco"
@@ -9608,8 +9608,8 @@
           }
         },
         "costs": {
-          "sha256": "407161fb3a2ec511454fb78a6e5d74b75f1b2ba1675ec742c3a3b46a7ba1ebf2",
-          "transferBytes": 336412,
+          "sha256": "c46adc4e7946c3373c85435b3156d15ca32c4db45f8922eff7853d923381f75c",
+          "transferBytes": 346448,
           "triangleCount": 14260,
           "vertexCount": 13696,
           "drawCalls": 2,
@@ -9918,12 +9918,12 @@
     "spatialElementId": "item-workstation",
     "pair": {
       "status": "provisional-shared-frame",
-      "revision": "33b0f1f5abaa31521d47a857394e21ffbe55ea70c5b5e39d95a983dbc7ac16e7",
+      "revision": "d5c9948a9c7c389b2985a999cd7159c9b6e50e62d6ca5838f7a8fb824b9e7fd1",
       "sourceUrl": "/assets/showcase/item-workstation/item-workstation-high.glb",
       "low": {
         "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
         "format": "glb",
-        "revision": "7c83fd9a4ff848fc5d06bdfd31ebc701421f6e4849def80a009740f4ebf78f93",
+        "revision": "82f1b964be4dc854ccfc0fae930ff741ee1f3b5129369ae1d9a9372b142a2ca3",
         "requirements": {
           "decoders": [
             "draco"
@@ -9936,7 +9936,7 @@
       "high": {
         "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
         "format": "glb",
-        "revision": "5093a39be54c793c0910a0b30bc8d27308403eb16164c151f1bec408ac4819a5",
+        "revision": "44bec65d5ac7c7ae4a1ee075f43d50c9afff2dcbff4ce95c0d929c024298444c",
         "requirements": {
           "decoders": [
             "draco"
@@ -9949,7 +9949,7 @@
       "sequenceLow": {
         "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
         "format": "glb",
-        "revision": "c5963910c319d7a377c03c636d243fef6b1c9b99b7fb253b3df5f6db4b6fba46",
+        "revision": "a2a41a698cbdf8dee54ebffd3facc2ddad35687df303393d4f785f4f2c203058",
         "requirements": {
           "decoders": [
             "draco"
@@ -10035,7 +10035,7 @@
         "resource": {
           "url": "/assets/showcase/item-workstation/item-workstation-low.glb",
           "format": "glb",
-          "revision": "7c83fd9a4ff848fc5d06bdfd31ebc701421f6e4849def80a009740f4ebf78f93",
+          "revision": "82f1b964be4dc854ccfc0fae930ff741ee1f3b5129369ae1d9a9372b142a2ca3",
           "requirements": {
             "decoders": [
               "draco"
@@ -10046,25 +10046,15 @@
           }
         },
         "costs": {
-          "sha256": "7c83fd9a4ff848fc5d06bdfd31ebc701421f6e4849def80a009740f4ebf78f93",
-          "transferBytes": 225080,
-          "triangleCount": 25291,
-          "vertexCount": 28822,
+          "sha256": "82f1b964be4dc854ccfc0fae930ff741ee1f3b5129369ae1d9a9372b142a2ca3",
+          "transferBytes": 233612,
+          "triangleCount": 27571,
+          "vertexCount": 32242,
           "drawCalls": 5,
           "materialCount": 6,
-          "decodedGeometryBytes": 931800,
-          "estimatedTextureBytes": 1181014,
+          "decodedGeometryBytes": 1037460,
+          "estimatedTextureBytes": 1006251,
           "textures": [
-            {
-              "width": 32,
-              "height": 1024,
-              "bytes": 2155,
-              "mimeType": "image/png",
-              "slots": [
-                "baseColorTexture"
-              ],
-              "estimatedGpuBytes": 174763
-            },
             {
               "width": 512,
               "height": 256,
@@ -10109,7 +10099,7 @@
         "resource": {
           "url": "/assets/showcase/item-workstation/item-workstation-sequenceLow.glb",
           "format": "glb",
-          "revision": "c5963910c319d7a377c03c636d243fef6b1c9b99b7fb253b3df5f6db4b6fba46",
+          "revision": "a2a41a698cbdf8dee54ebffd3facc2ddad35687df303393d4f785f4f2c203058",
           "requirements": {
             "decoders": [
               "draco"
@@ -10120,25 +10110,15 @@
           }
         },
         "costs": {
-          "sha256": "c5963910c319d7a377c03c636d243fef6b1c9b99b7fb253b3df5f6db4b6fba46",
-          "transferBytes": 605280,
-          "triangleCount": 93165,
-          "vertexCount": 97981,
+          "sha256": "a2a41a698cbdf8dee54ebffd3facc2ddad35687df303393d4f785f4f2c203058",
+          "transferBytes": 615556,
+          "triangleCount": 95445,
+          "vertexCount": 101401,
           "drawCalls": 66,
           "materialCount": 6,
-          "decodedGeometryBytes": 3206337,
-          "estimatedTextureBytes": 1181014,
+          "decodedGeometryBytes": 3311997,
+          "estimatedTextureBytes": 1006251,
           "textures": [
-            {
-              "width": 32,
-              "height": 1024,
-              "bytes": 2155,
-              "mimeType": "image/png",
-              "slots": [
-                "baseColorTexture"
-              ],
-              "estimatedGpuBytes": 174763
-            },
             {
               "width": 512,
               "height": 256,
@@ -10183,7 +10163,7 @@
         "resource": {
           "url": "/assets/showcase/item-workstation/item-workstation-high.glb",
           "format": "glb",
-          "revision": "5093a39be54c793c0910a0b30bc8d27308403eb16164c151f1bec408ac4819a5",
+          "revision": "44bec65d5ac7c7ae4a1ee075f43d50c9afff2dcbff4ce95c0d929c024298444c",
           "requirements": {
             "decoders": [
               "draco"
@@ -10194,25 +10174,15 @@
           }
         },
         "costs": {
-          "sha256": "5093a39be54c793c0910a0b30bc8d27308403eb16164c151f1bec408ac4819a5",
-          "transferBytes": 1749356,
-          "triangleCount": 278256,
-          "vertexCount": 257056,
+          "sha256": "44bec65d5ac7c7ae4a1ee075f43d50c9afff2dcbff4ce95c0d929c024298444c",
+          "transferBytes": 1821336,
+          "triangleCount": 293304,
+          "vertexCount": 272840,
           "drawCalls": 66,
           "materialCount": 6,
-          "decodedGeometryBytes": 8611908,
-          "estimatedTextureBytes": 14124374,
+          "decodedGeometryBytes": 9128004,
+          "estimatedTextureBytes": 13949611,
           "textures": [
-            {
-              "width": 32,
-              "height": 1024,
-              "bytes": 2155,
-              "mimeType": "image/png",
-              "slots": [
-                "baseColorTexture"
-              ],
-              "estimatedGpuBytes": 174763
-            },
             {
               "width": 2048,
               "height": 1024,
@@ -10256,6 +10226,7 @@
     },
     "decisions": [
       "Batch the card by finish. Keep 35 independently visible steps in both detail representations.",
+      "Keep CAD slots at full resolution and extrude open T channels for both smaller variants.",
       "Added a display at the VESA plate and a radiused beech top."
     ]
   }

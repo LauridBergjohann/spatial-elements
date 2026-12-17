@@ -434,10 +434,10 @@
     }
   ],
   "definition": {
-    "frameRevision": "33b0f1f5abaa31521d47a857394e21ffbe55ea70c5b5e39d95a983dbc7ac16e7",
+    "frameRevision": "d5c9948a9c7c389b2985a999cd7159c9b6e50e62d6ca5838f7a8fb824b9e7fd1",
     "geometry": {
       "url": "/assets/inspection/item-workstation.bin",
-      "sha256": "4fdd4e547dfd4476f36a3c1916e3cdd8cbb0559f315d53b88cf22f600449fd82"
+      "sha256": "65fb7be98c36ead3b6fa2aae7ab8402598d4dae70e3ab8a7afacfbcd4dc309df"
     },
     "targets": [
       {

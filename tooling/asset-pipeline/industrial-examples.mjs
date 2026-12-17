@@ -28,11 +28,15 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 		.listPrimitives()
 		.map((primitive) => {
 			const part = new T.BufferGeometry();
-			for (const attr of ['POSITION', 'NORMAL']) {
+			for (const attr of ['POSITION', 'NORMAL', 'COLOR_0']) {
 				const a = primitive.getAttribute(attr);
+				if (!a) continue;
 				const v = new Float32Array(a.getCount() * 3);
 				for (let i = 0; i < a.getCount(); i++) v.set(a.getElement(i, []), 3 * i);
-				part.setAttribute(attr.toLowerCase(), new T.BufferAttribute(v, 3));
+				part.setAttribute(
+					attr === 'COLOR_0' ? 'color' : attr.toLowerCase(),
+					new T.BufferAttribute(v, 3)
+				);
 			}
 			part.setIndex(Array.from(primitive.getIndices().getArray()));
 			return part
@@ -48,6 +52,9 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 		const rgb = new T.Color(hex);
 		const colors = new Float32Array(g.attributes.position.count * 3);
 		for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
+		if (g.attributes.color) {
+			for (let i = 0; i < colors.length; i++) colors[i] *= g.attributes.color.array[i];
+		}
 		g.setAttribute('color', new T.BufferAttribute(colors, 3));
 		batch.push(g.translate(...position));
 	}
@@ -97,7 +104,7 @@ export async function makeIndustrialExample(io, id, staticRoot, output) {
 				solids,
 				new RoundedBoxGeometry(1.12, 0.021, 0.497, 1, 0.002),
 				[0, y + 0.0305, 0],
-				0xffffff
+				0x505357
 			);
 	}
 	if (!rack) {

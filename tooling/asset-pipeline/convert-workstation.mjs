@@ -13,8 +13,16 @@ import { writeSurfaces } from './inspection/write-surfaces.mjs';
 import { render, size } from './inspection/rasterize.mjs';
 import { parts } from './workstation-parts.mjs';
 import { bakeOcclusion } from './workstation-occlusion.mjs';
-import { aluminium, anodise, grooveMap } from './industrial-finishes.mjs';
-import { panel, block, beech, screen, worktop, monitor } from './workstation-finishes.mjs';
+import { aluminium } from './industrial-finishes.mjs';
+import {
+	finishPanel,
+	previewPanel,
+	block,
+	beech,
+	screen,
+	worktop,
+	monitor
+} from './workstation-finishes.mjs';
 
 const [folder, pdf] = process.argv.slice(2);
 const id = 'item-workstation',
@@ -48,17 +56,12 @@ function array(i) {
 }
 function meshes(i) {
 	if (i === 'monitor') return monitor();
-	if (i === 130 || i === 135) return [panel(i)];
-	if (i === 230)
-		return cad.nodes[i].children.flatMap(meshes).map((g) => {
-			const size = new Box3().setFromArray(g.p).getSize(new Vector3());
-			return size.x > 490 && size.y >= 399 ? panel(i) : g;
-		});
 	if (i === 240) return [worktop()];
 	const node = cad.nodes[i];
 	if (node.children) return node.children.flatMap(meshes);
 	return cad.meshes[node.mesh].primitives.map(({ material, indices, attributes }) => ({
-		material,
+		// The swing arm contains a third extrusion alongside the hinge hardware.
+		...([130, 135, 208].includes(i) ? { material: 19, panelId: i } : { material }),
 		indices: array(indices),
 		p: array(attributes.POSITION),
 		n: array(attributes.NORMAL)
@@ -120,11 +123,16 @@ for (const [step, key, label, detail, ...nodes] of parts) {
 }
 assert.deepEqual(used.filter(Number.isInteger).sort(), [...cad.nodes[277].children].sort());
 assert.ok(steps.every((s) => s.length));
-assert.equal(
-	instances.flatMap((instance) => instance.groups).filter((g) => g.material === 19).length,
-	3
-);
+const panels = instances.flatMap(({ groups }) => groups).filter((g) => g.panelId);
+assert.deepEqual(panels.map((g) => g.panelId).sort(), [130, 135, 208]);
 bakeOcclusion(instances);
+for (const g of panels) {
+	g.preview = previewPanel(g.panelId);
+	// CAD accessors are views into the original, hashed binary.
+	g.n = g.n.slice();
+	finishPanel(g, g.panelId);
+	finishPanel(g.preview, g.panelId);
+}
 const origin = bounds.getCenter(new Vector3()).toArray(),
 	span = bounds.getSize(new Vector3()).toArray();
 const scale = Math.max(...span);
@@ -137,7 +145,7 @@ const expanded = (p, indices) =>
 		(_, i) => p[indices[Math.floor(i / 3)] * 3 + (i % 3)]
 	);
 function reduce(g, low) {
-	if (g.uv || g.indices.length <= 180) return g.indices;
+	if (g.material === 19 || g.uv || g.indices.length <= 180) return g.indices;
 	// Millimetre error bounds keep rails straight and sharp folds intact.
 	const [indices] = MeshoptSimplifier.simplifyWithAttributes(
 		g.indices,
@@ -164,20 +172,13 @@ async function exportModel(lod) {
 	const materials = new Map();
 	for (const [name, metal, rough] of [
 		['Anodised aluminium', aluminium.metalness, aluminium.roughness],
-		['Grooves', aluminium.metalness, aluminium.roughness],
+		['Grooves', aluminium.metalness, 0.39],
 		['Steel', 0.82, 0.29],
 		['Polymer', 0.02, 0.52],
 		['Beech', 0, 0.43],
 		['Display', 0.04, 0.26]
 	]) {
 		const mat = doc.createMaterial(name).setMetallicFactor(metal).setRoughnessFactor(rough);
-		if (name === 'Grooves')
-			anodise(mat).setBaseColorTexture(
-				doc
-					.createTexture('Slot profile')
-					.setMimeType('image/png')
-					.setImage(await grooveMap())
-			);
 		if (name === 'Beech' || name === 'Display') {
 			const image =
 				name === 'Beech' ? await beech(low ? 512 : 2048) : await screen(low ? 320 : 960);
@@ -195,15 +196,17 @@ async function exportModel(lod) {
 			// At card scale the internal profile cavities and captive fasteners are subpixel.
 			if (card && ['connectors', 'fixing'].includes(key)) continue;
 			const g =
-				card &&
-				[
-					244, 245, 246, 247, 241, 249, 250, 251, 252, 160, 166, 255, 256, 257, 43, 271, 52, 61,
-					157, 159, 273, 274, 275, 276
-				].includes(group.node)
-					? block(group.material, new Box3().setFromArray(group.p))
-					: group;
+				low && group.preview
+					? group.preview
+					: card &&
+						  [
+								244, 245, 246, 247, 241, 249, 250, 251, 252, 160, 166, 255, 256, 257, 43, 271, 52,
+								61, 157, 159, 273, 274, 275, 276
+						  ].includes(group.node)
+						? block(group.material, new Box3().setFromArray(group.p))
+						: group;
 			let indices = reduce(g, low);
-			if (card && !g.uv && indices.length > 105) {
+			if (card && g.material !== 19 && !g.uv && indices.length > 105) {
 				const [reduced] = MeshoptSimplifier.simplifyWithAttributes(
 					indices,
 					g.p,
@@ -220,11 +223,13 @@ async function exportModel(lod) {
 			}
 			const coords = canonical(g.p),
 				name = card && finish(g.material) === 'Steel' ? 'Anodised aluminium' : finish(g.material);
-			const colorspace = new Color('#' + colors[g.material]);
+			// The CAD reuses the grey plastic swatch for the powder-coated cabinet.
+			const cabinet = key === 'drawer' && g.material === 7;
+			const colorspace = new Color(cabinet ? '#b5b6b5' : '#' + colors[g.material]);
 			const rgb = colorspace.toArray().map((c) => Math.round(c * 255));
 			// Limit baked cavity shading on reflective extrusions. The surrounding
 			// panels would otherwise absorb even the reflected studio light.
-			const occlusionStrength = finish(g.material) === 'Anodised aluminium' ? 0.35 : 1;
+			const occlusionStrength = finish(g.material) === 'Anodised aluminium' || cabinet ? 0.5 : 1;
 			const batch = batches[card ? 0 : step - 1];
 			if (!batch.has(name)) batch.set(name, { pos: [], norm: [], color: [], tex: [] });
 			const { pos, norm, color, tex } = batch.get(name);
@@ -232,8 +237,7 @@ async function exportModel(lod) {
 				const j = 3 * i;
 				pos.push(coords[j], coords[j + 1], coords[j + 2]);
 				norm.push(g.n[j], g.n[j + 1], g.n[j + 2]);
-				if (name === 'Display' || name === 'Beech' || name === 'Grooves')
-					tex.push(g.uv[i * 2], g.uv[i * 2 + 1]);
+				if (name === 'Display' || name === 'Beech') tex.push(g.uv[i * 2], g.uv[i * 2 + 1]);
 				else {
 					const shade = 1 - (1 - (g.shade?.[i] ?? 1)) * occlusionStrength;
 					color.push(
@@ -396,6 +400,7 @@ await register('tooling/asset-pipeline/showcase-geometry-report', 'spatialElemen
 	representations,
 	decisions: [
 		'Batch the card by finish. Keep 35 independently visible steps in both detail representations.',
+		'Keep CAD slots at full resolution and extrude open T channels for both smaller variants.',
 		'Added a display at the VESA plate and a radiused beech top.'
 	]
 });

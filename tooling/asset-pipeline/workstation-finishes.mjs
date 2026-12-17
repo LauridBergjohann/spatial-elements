@@ -1,5 +1,5 @@
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { BoxGeometry, PlaneGeometry } from 'three';
+import { BoxGeometry, ExtrudeGeometry, PlaneGeometry, Shape } from 'three';
 import sharp from 'sharp';
 
 // A continuous grain field in millimetres. Quarter-cut staves have different
@@ -110,22 +110,79 @@ export function block(material, box) {
 		(min.z + max.z) / 2
 	);
 }
-export function panel(id) {
-	const swing = id === 230;
-	const box = new BoxGeometry(swing ? 540 : 854, 400, 14);
-	const { normal, uv } = box.attributes;
-	for (let i = 0; i < uv.count; i++) {
-		const front = normal.getZ(i) > 0.99;
-		uv.setXY(
-			i,
-			front ? (id === 135 ? 0.65 : 0.23) + 0.16 * uv.getX(i) : 0.04,
-			front ? uv.getY(i) : 0.02
-		);
+const swingYaw = (-25 * Math.PI) / 180;
+
+// Weight the small lip radii towards the adjoining panel face. Their individual
+// facets are subpixel at the default viewing distance. Keep the perpendicular
+// walls, the floor of each slot and the end faces at their true orientation.
+export function finishPanel({ n }, id) {
+	const yaw = id === 208 ? swingYaw : 0;
+	const s = Math.sin(yaw),
+		c = Math.cos(yaw);
+	for (let i = 0; i < n.length; i += 3) {
+		const lengthwise = c * n[i] - s * n[i + 2];
+		if (Math.abs(lengthwise) > 0.01) continue;
+		const h = n[i + 1],
+			depth = s * n[i] + c * n[i + 2];
+		if (Math.abs(depth) < 0.01 || Math.abs(h) < 0.01) continue;
+		const length = Math.hypot(depth, 0.2 * h);
+		n[i] = (s * depth) / length;
+		n[i + 1] = (h * 0.2) / length;
+		n[i + 2] = (c * depth) / length;
 	}
-	if (swing) box.rotateY((-25 * Math.PI) / 180);
-	return swing
-		? shape(box, 19, 1796.6, 1402.5, 395.963)
-		: shape(box, 19, 1012, id === 130 ? 1389.5 : 1789.5, 154);
+}
+
+// At preview scale keep the CAD's alternating T slots (40 mm pitch on
+// each face, 8.3 mm throat). Omit the enclosed bores and sub-mm fillets.
+// Extrude the entire section once so the lips cannot intersect a backing plane.
+export function previewPanel(id) {
+	const swing = id === 208;
+	const width = swing ? 540 : 854;
+	const section = new Shape();
+	section.moveTo(-200, 7);
+	for (const side of [1, -1]) {
+		const shifted = (id === 135) === (side === 1);
+		for (let y = shifted ? -160 : -180; y < 200; y += 40) {
+			for (const [dy, z] of [
+				[-5.65, 7],
+				[-4.15, 5.5],
+				[-4.15, 2.5],
+				[-6.85, 2.5],
+				[-6.85, -5.55],
+				[6.85, -5.55],
+				[6.85, 2.5],
+				[4.15, 2.5],
+				[4.15, 5.5],
+				[5.65, 7]
+			])
+				section.lineTo(side * (y + dy), side * z);
+		}
+		section.lineTo(side * 200, side * 7);
+		section.lineTo(side * 200, -side * 7);
+	}
+	const geo = new ExtrudeGeometry(section, { depth: width, bevelEnabled: false });
+	// Map (height, thickness, extrusion) to (X, Y, Z).
+	geo
+		.translate(0, 0, -width / 2)
+		.rotateZ(Math.PI / 2)
+		.rotateY(Math.PI / 2);
+	// The only vertices in this extrusion are at the two open ends. Sampling
+	// occlusion there would light the whole channel from the sides. Use the
+	// CAD bake's middle-of-channel values for the lands, lips and recesses.
+	const { position, normal } = geo.attributes;
+	const shade = Float32Array.from({ length: position.count }, (_, i) => {
+		if (Math.abs(normal.getX(i)) > 0.99) return 1;
+		const z = position.getZ(i);
+		const depth = Math.abs(normal.getZ(i)) < 0.01 ? Math.abs(z) : z * Math.sign(normal.getZ(i));
+		return depth > 6.9 ? 1 : depth > 5 ? 0.65 : depth > 2 ? 0.43 : 0.37;
+	});
+	if (swing) geo.rotateY(swingYaw);
+	const part = swing
+		? shape(geo, 19, 1796.6, 1402.5, 395.963)
+		: shape(geo, 19, 1012, id === 130 ? 1389.5 : 1789.5, 154);
+	delete part.uv;
+	part.shade = shade;
+	return part;
 }
 export function monitor() {
 	// Replace the two front triangles of the flat area with the actual screen.

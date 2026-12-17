@@ -6,6 +6,7 @@ import type {
 import shadows from './assembly-shadows.json';
 
 export const showcaseHdr = '/assets/environments/studio.loghdr.webp';
+export const industrialHdr = '/assets/environments/industrial.loghdr.webp';
 export const brickHdr = '/assets/playground/brick-studio.hdr';
 const base = '/assets/showcase/hero/';
 function previewMaps(texture: string, normal?: string, roughness?: string) {
@@ -120,7 +121,7 @@ const windowLight = [
 
 export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
-		hdr: base + 'hall.loghdr.webp',
+		hdr: industrialHdr,
 		// The HDR supplies ambient light and reflections. The camera moves through a real
 		// hall with an independently shaded concrete floor at y = 0.
 		rotation: -0.625,
@@ -141,8 +142,9 @@ export const environments: Record<string, SpatialEnvironment> = {
 			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
-			color: '#c4c0bb',
-			roughness: 0.67
+			// Light, sealed concrete with broad reflections from the hall windows.
+			color: '#e8ecf1',
+			roughness: 0.43
 		},
 		objects: [
 			{

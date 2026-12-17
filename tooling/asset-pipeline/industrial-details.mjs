@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import * as T from 'three';
 import sharp from 'sharp';
+import { bakeOcclusion } from './workstation-occlusion.mjs';
 import { compactPrimitive } from '@gltf-transform/functions';
 import { aluminium, anodise } from './industrial-finishes.mjs';
 
@@ -73,9 +74,89 @@ async function printBadge(doc, node, body, badge) {
 		.setMimeType('image/png');
 }
 
+// The CAD has actual slots and cut faces. Give the saw cut a fine, shallow
+// directional relief in millimetre space. A greyscale height map cannot be
+// sampled as a tangent-space normal (it tips both axes in the same direction).
+async function finishExtrusion(doc) {
+	const node = doc
+		.getRoot()
+		.listNodes()
+		.find((n) => n.getMesh());
+	const world = new T.Matrix4().fromArray(node.getWorldMatrix());
+	for (const primitive of node.getMesh().listPrimitives()) {
+		const mat = anodise(primitive.getMaterial());
+		const cut = mat.getName() === 'Profil_Kante.002';
+		const positions = primitive.getAttribute('POSITION');
+		const uv = [],
+			color = [];
+		for (let i = 0; i < positions.getCount(); i++) {
+			const v = new T.Vector3(...positions.getElement(i, []))
+				.applyMatrix4(world)
+				.multiplyScalar(1000);
+			const x = v.x,
+				y = v.y - 20.2;
+			if (cut) {
+				uv.push(0.5 + x / 41, 0.5 + y / 41);
+			} else {
+				// Bake the reduced skylight inside the extrusion, also used by
+				// the rack and table. Keep the outer radii fully reflective.
+				const open = T.MathUtils.smoothstep(Math.max(Math.abs(x), Math.abs(y)), 7, 19.5);
+				const k = 0.24 + 0.76 * open;
+				color.push(k, k, k);
+				uv.push(0.5 + (x + y) / 82, 0.5 + v.z / 101);
+			}
+		}
+		primitive.setAttribute('TEXCOORD_0', attribute(doc, 'VEC2', new Float32Array(uv)));
+		if (cut) {
+			mat
+				.setBaseColorTexture(null)
+				.setBaseColorFactor([0.63, 0.64, 0.65, 1])
+				.setMetallicFactor(0.88)
+				.setRoughnessFactor(0.37);
+		} else {
+			primitive.setAttribute('COLOR_0', attribute(doc, 'VEC3', new Float32Array(color)));
+		}
+		const width = cut ? 384 : 512,
+			height = cut ? 384 : 32;
+		const pixels = Buffer.alloc(width * height * 3);
+		let seed = 8723;
+		const grain = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296 - 0.5;
+		const marks = Float32Array.from({ length: 1024 }, grain);
+		for (let j = 0; j < height; j++)
+			for (let i = 0; i < width; i++) {
+				const u = cut ? i + 0.62 * j + j * j * 0.00015 : i;
+				const row = Math.floor(u);
+				const slope = T.MathUtils.lerp(marks[row], marks[row + 1], u - row) + 0.075 * grain();
+				const dx = 0.4 * slope,
+					dy = cut ? dx * (0.62 + 0.0003 * j) : 0;
+				const scale = 127.5 / Math.hypot(dx, dy, 1);
+				const k = 3 * (j * width + i);
+				pixels[k] = Math.round(127.5 + dx * scale);
+				pixels[k + 1] = Math.round(127.5 + dy * scale);
+				pixels[k + 2] = Math.round(127.5 + scale);
+			}
+		const map = await sharp(pixels, { raw: { width, height, channels: 3 } })
+			.png()
+			.toBuffer();
+		mat
+			.setNormalTexture(
+				doc
+					.createTexture(cut ? 'Sawn' : 'Satin')
+					.setImage(map)
+					.setMimeType('image/png')
+			)
+			.setNormalScale(cut ? 0.28 : 0.08);
+	}
+}
+
 export async function finishProfiles(doc, id) {
-	if (id === 'item-profile') {
-		for (const mat of doc.getRoot().listMaterials()) anodise(mat, !!mat.getBaseColorTexture());
+	if (id === 'item-profile') return finishExtrusion(doc);
+	if (id === 'item-end-cap' || id === 'item-impact-protector') {
+		for (const mat of doc.getRoot().listMaterials()) {
+			// Moulded plastic and safety paint over steel are dielectric surfaces.
+			mat.setMetallicFactor(0.03).setRoughnessFactor(id === 'item-end-cap' ? 0.48 : 0.36);
+			if (mat.getName() === 'surface.002') mat.setBaseColorFactor([0.026, 0.027, 0.029, 1]);
+		}
 	}
 	if (id !== 'item-robot') return;
 	const node = doc
@@ -94,12 +175,50 @@ export async function finishProfiles(doc, id) {
 		.setMetallicFactor(0.08)
 		.setRoughnessFactor(0.49);
 	for (const key of ['Aluminium-Towalisiert', 'Stanz']) parts[key].setMaterial(silver);
+	// Keep both finishes in one draw. The eye inserts are turned bright
+	// aluminium, the recessed screw heads a darker steel.
 	const steel = parts.Schrauben.getMaterial()
-		.setMetallicFactor(0.68)
-		.setRoughnessFactor(0.32)
-		.setBaseColorFactor([0.36, 0.38, 0.4, 1]);
+		.setMetallicFactor(0.61)
+		.setRoughnessFactor(0.35)
+		.setBaseColorFactor([1, 1, 1, 1]);
 	parts['Metall-Augen-Inner'].setMaterial(steel);
 	await printBadge(doc, node, parts.Aluminium, parts.Aufkleber);
+	// The blind bores should shade the inside of the eyes, without
+	// darkening the front rings. Reuse the workstation's offline AO bake.
+	const world = new T.Matrix4().fromArray(node.getWorldMatrix());
+	const groups = Object.values(parts).map((part) => {
+		const geometry = new T.BufferGeometry();
+		for (const attr of ['POSITION', 'NORMAL']) {
+			geometry.setAttribute(
+				attr.toLowerCase(),
+				new T.Float32BufferAttribute(part.getAttribute(attr).getArray(), 3)
+			);
+		}
+		geometry.applyMatrix4(world).scale(1000, 1000, 1000);
+		return {
+			part,
+			indices: part.getIndices().getArray(),
+			p: geometry.attributes.position.array,
+			n: geometry.attributes.normal.array
+		};
+	});
+	bakeOcclusion([{ groups }], 14);
+	for (const { part, p, n, shade } of groups) {
+		if (part === parts.Aufkleber) continue;
+		const eyes = part === parts['Metall-Augen-Inner'];
+		const tint = new T.Color(eyes ? 0xd8d9da : part === parts.Schrauben ? 0x929598 : 0xffffff);
+		const data = new Float32Array(p.length);
+		for (let j = 0; j < p.length; j += 3) {
+			const socket = eyes && n[j + 2] < 0.8;
+			const rim = part === parts['Aluminium-Towalisiert'] && p[j + 1] > 154 && p[j + 2] > 46;
+			const strength = socket ? 0.52 : rim ? 1.42 : 1;
+			const value = strength * (0.18 + 0.82 * shade[j / 3]);
+			data[j] = tint.r * value;
+			data[j + 1] = tint.g * value;
+			data[j + 2] = tint.b * value;
+		}
+		part.setAttribute('COLOR_0', attribute(doc, 'VEC3', data));
+	}
 }
 
 // Sweep an M8 x 1.25 profile around Y. Both ends run out to the 26-sided
@@ -121,25 +240,20 @@ export async function threadBolt(io, input, output, low) {
 	const pos = [],
 		normal = [],
 		index = [];
-	const profile = low
-		? [
-				[0, 4, 0.65],
-				[0.14, 4, -0.65],
-				[0.5, 3.28, -0.65],
-				[0.64, 3.28, 0.65]
-			]
-		: [
-				[0, 3.98, 0.65],
-				[0.025, 4, 0],
-				[0.115, 4, 0],
-				[0.14, 3.98, -0.65],
-				[0.17, 3.92, -1.7],
-				[0.46, 3.34, -1.7],
-				[0.5, 3.28, -0.6],
-				[0.64, 3.28, 0.6],
-				[0.68, 3.34, 1.7],
-				[0.97, 3.92, 1.7]
-			];
+	// Round the crest and root into the straight flanks. Sample the same
+	// radius and derivative on both LODs, with fewer flank rings on cards.
+	const profile = [];
+	const fillet = 0.145,
+		slope = 0.65 / ((0.5 - fillet) * pitch);
+	for (const phase of low
+		? [0, 0.125, 0.375, 0.5, 0.625, 0.875]
+		: [0, 0.07, fillet, 0.5 - fillet, 0.43, 0.5, 0.57, 0.5 + fillet, 1 - fillet, 0.93]) {
+		const u = Math.min(phase, 1 - phase);
+		const t = Math.min(u, 0.5 - u);
+		const d = t < fillet ? (t * t) / (2 * fillet) : t - fillet / 2;
+		const r = u < 0.25 ? 4 - slope * d * pitch : 3.35 + slope * d * pitch;
+		profile.push([phase, r, (phase < 0.5 ? -1 : 1) * slope * Math.min(1, t / fillet)]);
+	}
 	for (let turn = -2; turn <= 16; turn++)
 		for (const [offset, radius, slope] of profile) {
 			for (let i = 0; i <= count; i++) {
@@ -167,7 +281,10 @@ export async function threadBolt(io, input, output, low) {
 	g.applyMatrix4(new T.Matrix4().fromArray(node.getWorldMatrix()).invert());
 	surface(doc, shaft, g.attributes.position.array, g.attributes.normal.array, index);
 	compactPrimitive(shaft);
-	shaft.getMaterial().setNormalTexture(null).setRoughnessFactor(0.32).setMetallicFactor(0.66);
+	shaft.getMaterial().setNormalTexture(null).setRoughnessFactor(0.38).setMetallicFactor(0.76);
+	for (const mat of doc.getRoot().listMaterials()) {
+		if (mat.getName() !== 'Gewinde') mat.setMetallicFactor(0.81).setRoughnessFactor(0.34);
+	}
 	await mkdir(path.dirname(output), { recursive: true });
 	await io.write(output, doc);
 }
