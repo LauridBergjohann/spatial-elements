@@ -14,6 +14,7 @@ const b = await chromium.launch({
 
 try {
 	for (const [scene, theme, mobile] of [
+		['door', 'light', false],
 		['inspection', 'light', false],
 		['assembly', 'light', false],
 		['maxi', 'light', false],
@@ -21,9 +22,15 @@ try {
 		['maxi', 'dark', true]
 	]) {
 		if (filter && !scene.includes(filter)) continue;
-		const id = scene === 'maxi' ? 'playground/brick-police-maxi' : 'industrial/item-workstation';
+		const door = scene === 'door';
+		const id =
+			door || scene === 'maxi' ? 'playground/brick-police-maxi' : 'industrial/item-workstation';
 		const base = '.artifacts/' + tag + '-' + scene + '-' + theme;
-		const viewport = mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+		const viewport = door
+			? { width: 1640, height: 980 }
+			: mobile
+				? { width: 390, height: 844 }
+				: { width: 1440, height: 900 };
 		console.log(base);
 		const p = await b.newPage({
 			viewport,
@@ -104,8 +111,8 @@ try {
 			(process.env.HERO_URL || 'http://127.0.0.1:4175') + '/showcase/' + id + '/?stage-test=1'
 		);
 		await p.waitForSelector('.stage[data-stage-state=enhanced]', { timeout: 60000 });
-		const inspection = scene === 'inspection';
-		const anchor = inspection ? 'components' : 'assembly-instructions';
+		const inspection = door || scene === 'inspection';
+		const anchor = door ? 'parts-list' : inspection ? 'components' : 'assembly-instructions';
 		await p
 			.locator('a[href="#' + anchor + '"]')
 			.last()
@@ -144,66 +151,116 @@ try {
 				};
 			});
 		const row = (id) => p.locator('[data-inspection-item="' + id + '"] button').first();
-		if (inspection) await row('panel').evaluate((n) => n.scrollIntoView({ block: 'center' }));
+		const aim = () =>
+			api(() => __stageVisualTest.setView({ azimuth: 26, polar: 10, zoom: 0.13 }, 4));
+		if (door) {
+			await row('3009.dat:272').evaluate((n) => {
+				const scroller = n.closest('.table-space');
+				scroller.scrollTop +=
+					n.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 135;
+			});
+			await p.mouse.move(2, 2);
+			await aim();
+		} else if (inspection)
+			await row('panel').evaluate((n) => n.scrollIntoView({ block: 'center' }));
 		await shot('neutral');
 		data.initial = await stats();
 		if (inspection) {
 			const measure = async (name, mode = 'orbit') => {
-				data[name] = await p.evaluate(async (mode) => {
-					const stage = __stageVisualTest,
-						frame = () => new Promise(requestAnimationFrame);
-					let a = document.querySelector('[data-inspection-item="rails"]'),
-						b = document.querySelector('[data-inspection-item="panel"]');
-					let slider = document.querySelector('#assembly-instructions-step');
-					const count = () => stage.getVisibilityStats().stageModelRenderPasses;
-					const times = [];
-					let start, frames, prev;
-					for (let i = -22; i < 90; i++) {
-						let now = await frame();
-						if (i === 0) {
-							start = { ...m };
-							frames = count();
+				data[name] = await p.evaluate(
+					async ({ mode, door }) => {
+						const stage = __stageVisualTest,
+							frame = () => new Promise(requestAnimationFrame);
+						const leftDoor = document.querySelector('[data-inspection-item="92262.dat:272"]');
+						let a = document.querySelector('[data-inspection-item="rails"]'),
+							b = document.querySelector('[data-inspection-item="panel"]');
+						let slider = document.querySelector('#assembly-instructions-step');
+						const count = () => stage.getVisibilityStats().stageModelRenderPasses;
+						const times = [];
+						let start, frames, prev;
+						for (let i = -22; i < 90; i++) {
+							let now = await frame();
+							if (i === 0) {
+								start = { ...m };
+								frames = count();
+							}
+							if (i > 0) times.push(now - prev);
+							prev = now;
+							if (mode === 'orbit')
+								await stage.setView(
+									door
+										? { azimuth: 26 + 12 * Math.sin((i * Math.PI) / 45), polar: 10, zoom: 0.13 }
+										: {
+												azimuth: 22 * Math.sin((i * Math.PI) / 45),
+												polar: 5 * Math.sin((i * Math.PI) / 22.5)
+											},
+									1
+								);
+							if (mode === 'hover' && i % 9 === 0) {
+								if (door) {
+									leftDoor.dispatchEvent(
+										new PointerEvent(i % 18 === 0 ? 'pointerenter' : 'pointerleave', {
+											pointerType: 'mouse'
+										})
+									);
+									continue;
+								}
+								for (let node of [a, b])
+									node.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+								(i % 18 === 0 ? a : b).dispatchEvent(
+									new PointerEvent('pointerenter', { pointerType: 'mouse' })
+								);
+							}
+							if (mode === 'scrub') {
+								slider.value = 1 + (Math.abs(i) % 12);
+								slider.dispatchEvent(new Event('input', { bubbles: true }));
+							}
 						}
-						if (i > 0) times.push(now - prev);
-						prev = now;
-						if (mode === 'orbit')
-							await stage.setView(
-								{
-									azimuth: 22 * Math.sin((i * Math.PI) / 45),
-									polar: 5 * Math.sin((i * Math.PI) / 22.5)
-								},
-								1
-							);
-						if (mode === 'hover' && i % 9 === 0) {
-							for (let node of [a, b])
-								node.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
-							(i % 18 === 0 ? a : b).dispatchEvent(
-								new PointerEvent('pointerenter', { pointerType: 'mouse' })
-							);
-						}
-						if (mode === 'scrub') {
-							slider.value = 1 + (Math.abs(i) % 12);
-							slider.dispatchEvent(new Event('input', { bubbles: true }));
-						}
-					}
-					await frame();
-					times.sort((a, b) => a - b);
-					let n = count() - frames;
-					return {
-						median: times[44],
-						p95: times[84],
-						frames: n,
-						draws: (m.draws - start.draws) / n,
-						passes: (m.passes - start.passes) / n,
-						compiles: m.compiles - start.compiles,
-						tex: m.tex,
-						rt: m.rt
-					};
-				}, mode);
+						await frame();
+						times.sort((a, b) => a - b);
+						let n = count() - frames;
+						return {
+							median: times[44],
+							p95: times[84],
+							frames: n,
+							draws: (m.draws - start.draws) / n,
+							passes: (m.passes - start.passes) / n,
+							compiles: m.compiles - start.compiles,
+							depthOnly: m.depthOnly - start.depthOnly,
+							allocations: m.created - start.created,
+							tex: m.tex,
+							rt: m.rt
+						};
+					},
+					{ mode, door }
+				);
 				console.log(name, data[name]);
 				save();
 			};
 			await measure('idleOrbit');
+			if (door) {
+				await row('3009.dat:272').evaluate((n) => n.click());
+				await wait(350);
+				await measure('selectionOrbit');
+				await row('92262.dat:272').evaluate((n) =>
+					n
+						.closest('[data-inspection-item]')
+						.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))
+				);
+				await wait(300);
+				await measure('bothOrbit');
+				await aim();
+				await wait(300);
+				await shot('both');
+				await measure('hover', 'hover');
+				await wait(1150);
+				const from = await stats();
+				await wait(1000);
+				data.idle = { from, to: await stats() };
+				save();
+				await p.close();
+				continue;
+			}
 			await api(() => __stageVisualTest.reset());
 			await wait(800);
 			data.first = await api(async () => {

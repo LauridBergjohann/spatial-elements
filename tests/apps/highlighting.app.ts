@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { test, expect, type Page } from '@playwright/test';
 import type { StageVisualTestController } from '../../packages/core/src/stage/stageVisualTest.js';
 
@@ -36,7 +37,7 @@ test('step focus preserves the current pair, keyboard activation and replacement
 	await page.keyboard.press('Tab');
 	await pair.focus();
 	await expect
-		.poll(async () => (await view(page)).targets.filter((t) => t.outline === 1.5).length)
+		.poll(async () => (await view(page)).targets.filter((t) => t.outline === 2.5).length)
 		.toBe(2);
 	await pair.press('Enter');
 	await expect(pair).toHaveAttribute('aria-pressed', 'true');
@@ -57,8 +58,15 @@ test('step focus preserves the current pair, keyboard activation and replacement
 	await slider(page).fill('6');
 	await expect.poll(async () => (await view(page)).targets.some((t) => t.outline)).toBe(false);
 	await expect(mode).toHaveAttribute('aria-pressed', 'false');
+	// The panel can switch before the incoming geometry has finished moving.
+	await expect
+		.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()?.effective?.step))
+		.toBe(6);
+	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 	const t = (await view(page)).targets.find((t) => t.pickable)!;
 	expect(t).toBeDefined();
+	await page.mouse.move(t.x, t.y);
+	await expect.poll(async () => (await view(page)).hoveredItemId).toBe(t.itemId);
 	await page.mouse.click(t.x, t.y);
 	await expect(page.locator('[data-build-part][aria-pressed=true]')).toHaveAttribute(
 		'data-build-part',
@@ -75,6 +83,69 @@ test.describe('assembly on touch', () => {
 		deviceScaleFactor: 2,
 		isMobile: true,
 		hasTouch: true
+	});
+	test('Layers works in step and fullscreen views and remains absent in the overview', async ({
+		page
+	}) => {
+		test.skip(!process.env.SPATIAL_GPU);
+		const pair = await open(page);
+		const mode = page.getByRole('button', { name: 'Step Focus', exact: true });
+		const pose = () =>
+			page.evaluate(() => {
+				const { position, target, fov } = window.__stageVisualTest!.getDetailPose()!;
+				return { position, target, fov };
+			});
+		await expect(mode).toHaveCount(1);
+		await expect(mode).toHaveAttribute('aria-pressed', 'true');
+		await expect.poll(async () => (await view(page)).targets.some((t) => t.tinted)).toBe(false);
+		await pair.tap();
+		await expect
+			.poll(async () => (await view(page)).targets.filter((t) => t.tinted).length)
+			.toBe(2);
+		// Use a user-adjusted viewpoint, independent of the scroll-driven arrival.
+		await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 12, polar: 5 }, 16));
+		const camera = await pose();
+		// The button can change state even if the cached GPU uniforms do not.
+		// Compare bodywork below the toolbar and above the step controls.
+		const body = async () =>
+			sharp(await page.screenshot({ scale: 'css' }))
+				.extract({ left: 35, top: 243, width: 320, height: 185 })
+				.removeAlpha()
+				.raw()
+				.toBuffer();
+		const focus = await body();
+		await mode.tap();
+		await expect(mode).toHaveAttribute('aria-pressed', 'false');
+		await expect(slider(page)).toHaveValue('22');
+		await expect(pair).toHaveAttribute('aria-pressed', 'true');
+		await page.evaluate(() => window.__stageVisualTest!.settle(10));
+		const after = await pose();
+		expect(after.target).toEqual(camera.target);
+		expect(after.fov).toBe(camera.fov);
+		for (const [i, coordinate] of after.position.entries()) {
+			expect(coordinate).toBeCloseTo(camera.position[i], 6);
+		}
+		const original = await body();
+		let restored = 0;
+		for (let i = 0; i < original.length; i += 3) {
+			const blue = original[i + 2] - original[i];
+			if (blue > 35 && blue - (focus[i + 2] - focus[i]) > 18) restored++;
+		}
+		expect(restored).toBeGreaterThan(250);
+		await page.getByRole('button', { name: 'Fullscreen', exact: true }).last().tap();
+		await expect(page.locator('[data-assembly-fullscreen-panel]')).toBeVisible();
+		await mode.tap();
+		await expect(mode).toHaveAttribute('aria-pressed', 'true');
+		await expect
+			.poll(async () => (await view(page)).targets.filter((t) => t.tinted).length)
+			.toBe(2);
+		await mode.tap();
+		await page.getByRole('button', { name: 'Next building step' }).tap();
+		await expect(slider(page)).toHaveValue('23');
+		await expect(mode).toHaveAttribute('aria-pressed', 'false');
+		await expect.poll(async () => (await view(page)).selectedItemId).toBeFalsy();
+		await slider(page).fill('45');
+		await expect(mode).toHaveCount(0);
 	});
 	test('tap toggles current group, drag and pinch do not', async ({ page }) => {
 		test.skip(!process.env.SPATIAL_GPU);
@@ -149,4 +220,124 @@ test('part selection follows appearance and viewport changes, but ends on page r
 	});
 	await expect.poll(async () => (await view(page))?.ready).toBe(true);
 	expect((await view(page)).selectedItemId).toBeUndefined();
+});
+
+test('Maxi keeps both 3009 silhouettes fixed while the visible left door is hovered', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 1640, height: 980 });
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
+	await page
+		.locator('a[href="#parts-list"]')
+		.last()
+		.evaluate((n) => (n as HTMLElement).click());
+	await expect.poll(async () => (await view(page))?.ready).toBe(true);
+	await page.getByRole('button', { name: 'Show all' }).first().click();
+	await page.mouse.move(2, 2);
+	await page.evaluate(() =>
+		window.__stageVisualTest!.setView({ azimuth: 26, polar: 10, zoom: 0.13 }, 6)
+	);
+	const pose = () =>
+		page.evaluate(() => {
+			const { position, target, fov } = window.__stageVisualTest!.getDetailPose()!;
+			return { position, target, fov };
+		});
+	const settled = async () => {
+		await page.waitForTimeout(330);
+		return sharp(await page.screenshot({ scale: 'css' }))
+			.removeAlpha()
+			.raw()
+			.toBuffer();
+	};
+	const idle = await settled();
+	const { x, y, pickable } = (await view(page)).targets.find((t) => t.itemId === '92262.dat:272')!;
+	expect(pickable).toBe(true);
+	await page
+		.locator('[data-inspection-item="3009.dat:272"] button')
+		.first()
+		.evaluate((n) => (n as HTMLElement).click());
+	const selected = await settled(),
+		camera = await pose();
+	expect(
+		(await view(page)).targets
+			.filter((t) => t.tinted)
+			.map((t) => t.id)
+			.sort()
+	).toEqual(['brick-police-maxi:111', 'brick-police-maxi:112']);
+	// Check final composited pixels, including the occluded second placement.
+	// Use a tolerance for different GPU antialiasing implementations.
+	const changes = (
+		before: Buffer,
+		after: Buffer,
+		left: number,
+		top: number,
+		w: number,
+		h: number
+	) => {
+		let count = 0;
+		for (let row = Math.round(y) + top; row < Math.round(y) + top + h; row++) {
+			let k = (row * 1640 + Math.round(x) + left) * 3;
+			for (let col = 0; col < w; col++, k += 3) {
+				if (
+					Math.max(
+						Math.abs(before[k] - after[k]),
+						Math.abs(before[k + 1] - after[k + 1]),
+						Math.abs(before[k + 2] - after[k + 2])
+					) > 16
+				)
+					count++;
+			}
+		}
+		return count;
+	};
+	expect(changes(idle, selected, 66, -142, 115, 40)).toBeGreaterThan(70);
+	expect(changes(idle, selected, 160, -64, 155, 47)).toBeGreaterThan(100);
+	for (const dx of [0, 9, -9, null]) {
+		await page.mouse.move(dx === null ? 4 : x + dx, y);
+		const frame = await settled();
+		expect(await pose()).toEqual(camera);
+		expect(changes(selected, frame, 68, -147, 268, 155)).toBeLessThan(9);
+		if (dx === null) expect((await view(page)).hoveredItemId).toBeFalsy();
+		else {
+			expect((await view(page)).hoveredItemId).toBe('92262.dat:272');
+			// Front contact below mirror, top edge and sill.
+			for (const [left, top, w, h] of [
+				[-51, -2, 18, 39],
+				[-17, -47, 48, 20],
+				[-23, 38, 53, 22]
+			])
+				expect(changes(selected, frame, left, top, w, h)).toBeGreaterThan(32);
+		}
+	}
+});
+
+test('3XL Layers leaves the persistent view toggle reachable with either material label', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 2754, height: 1040 });
+	await open(page);
+	const mode = page.locator('.focus-mode');
+	const tools = page.locator('[data-spatial-element-tools]').first();
+	// ButtonGroup is portalled to the stage's fixed control layer.
+	const fullscreen = page.getByRole('button', { name: 'Fullscreen', exact: true }).last();
+	for (const active of ['true', 'false']) {
+		await expect(mode).toHaveAttribute('aria-pressed', active);
+		const layers = (await mode.boundingBox())!,
+			bar = (await tools.boundingBox())!;
+		expect(layers.x + layers.width).toBeLessThanOrEqual(bar.x);
+		expect(Math.abs(layers.y - bar.y)).toBeLessThan(2);
+		await fullscreen.click({ trial: true });
+		if (active === 'true') await mode.click();
+	}
+	await fullscreen.click();
+	await expect(page.locator('[data-assembly-fullscreen-panel]')).toBeVisible();
+	await mode.click();
+	await expect(mode).toHaveAttribute('aria-pressed', 'true');
+	await expect(slider(page)).toHaveValue('22');
 });
