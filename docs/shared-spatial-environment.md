@@ -69,7 +69,7 @@ const hall: SpatialEnvironment = {
     dark: {
       intensity: 0.56, surface: { color: '#50585d' },
       roomMaterials: { Clerestory: { color: '#52585c' } },
-      taskLights: true, outlineKeyline: true
+      taskLights: true
     }
   }
 }

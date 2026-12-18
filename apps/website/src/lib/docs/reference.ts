@@ -21,7 +21,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\t/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -3831,7 +3831,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		declaration:
-			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\t/** Selected group in this step only. Pass no id to clear the selection. */\n\tselectedItemId?: string;\n\tselectItem?(id?: string): void;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3864,6 +3864,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'selectedItemId',
+						id: 'spatial-assembly-content-state-selected-item-id',
+						type: 'string',
+						optional: true,
+						description: 'Selected group in this step only. Pass no id to clear the selection.'
 					},
 					{
 						name: 'active',
@@ -5862,7 +5869,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'controls',
 						id: 'spatial-messages-input-controls',
-						type: '{ help: string; overview?: string; closeHelp: string; detailView: string; fullscreen: string; }',
+						type: '{ help: string; overview?: string; closeHelp: string; detailView: string; fullscreen: string; stepFocus?: string; fullMaterial?: string; }',
 						optional: true,
 						description: ''
 					},
@@ -5899,6 +5906,20 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-messages-input-controls-fullscreen',
 						type: 'string',
 						optional: false,
+						description: ''
+					},
+					{
+						name: 'controls.stepFocus',
+						id: 'spatial-messages-input-controls-step-focus',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'controls.fullMaterial',
+						id: 'spatial-messages-input-controls-full-material',
+						type: 'string',
+						optional: true,
 						description: ''
 					},
 					{
