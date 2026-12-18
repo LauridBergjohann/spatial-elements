@@ -15,7 +15,7 @@ export interface SpatialSplitRegistration {
 	modelArea: HTMLElement;
 	callout?: SpatialSectionCallout;
 	/** Selected locally; only the page's bounded active section may apply it. */
-	assembly?: { selectedStep: number; parts?: SpatialInspectionSession };
+	assembly?: { selectedStep: number; stepFocus?: boolean; parts?: SpatialInspectionSession };
 	inspection?: SpatialInspectionSession;
 }
 /** Values supplied to SpatialAssemblySection's unrestricted content snippet. */
@@ -25,6 +25,9 @@ export interface SpatialAssemblyContentState {
 	/** True after an explicit step change, including the final step of a guided build. */
 	started: boolean;
 	hoveredItemId?: string;
+	/** Selected group in this step only. Pass no id to clear the selection. */
+	selectedItemId?: string;
+	selectItem?(id?: string): void;
 	setHoveredItem(id?: string): void;
 	active: boolean;
 	ready: boolean;

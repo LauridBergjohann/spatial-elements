@@ -1,3 +1,4 @@
+import { HighlightMotion } from './highlightMotion.js';
 import {
 	BoxGeometry,
 	BufferGeometry,
@@ -22,13 +23,15 @@ import { InspectionOutlinePass } from './InspectionOutlinePass.js';
 import { loadInspectionSurfaces } from './inspectionGeometry.js';
 import type { InspectionRaycast } from './InspectionRaycast.js';
 
+function writesDepth(material: import('three/webgpu').Material) {
+	return material.visible && material.opacity > 0 && material.depthWrite;
+}
 function visible(object: Object3D) {
 	for (let node: Object3D | null = object; node; node = node.parent)
 		if (!node.visible) return false;
 	const materials = (object as Mesh).material;
 	return (
-		!materials ||
-		(Array.isArray(materials) ? materials : [materials]).some((m) => m.visible && m.opacity > 0)
+		!materials || (Array.isArray(materials) ? materials.some(writesDepth) : writesDepth(materials))
 	);
 }
 /** Independent main-scene helpers: never descendants of the asset/fit/sequence roots. */
@@ -38,10 +41,27 @@ export class DetailInspection {
 	private outline?: InspectionOutlinePass;
 	private accent = '#007d67';
 	private session?: SpatialInspectionSession;
+	private cachedDefinition?: SpatialInspectionSession['definition'];
+	// Only the sidedness is needed for raycasts. The mask pass supplies its own shader.
+	private readonly hitMaterial = new MeshBasicMaterial({ side: DoubleSide });
 	private readonly regions = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
 	private additions?: ReadonlySet<string>;
 	private stepIds?: readonly string[];
-	get selectable() { return this.group.visible && !this.additions; }
+	get selectable() {
+		return this.group.visible;
+	}
+	private readonly selection = new HighlightMotion<string>();
+	private readonly preview = new HighlightMotion<string>();
+	private readonly active = new Set<Mesh>();
+	private maskSelected?: string;
+	private maskPreview?: string;
+	private resetMask() {
+		this.selection.reset();
+		this.preview.reset();
+		this.maskSelected = this.maskPreview = undefined;
+		for (const mesh of this.active) mesh.visible = false;
+		this.active.clear();
+	}
 	private loading?: AbortController;
 	private surfacesReady = false;
 	private surfaceTolerance = 0;
@@ -65,33 +85,36 @@ export class DetailInspection {
 		stepIds?: readonly string[]
 	) {
 		if (this.session !== session) {
+			this.resetMask();
 			// Both sections can share the same verified surfaces and acceleration
 			// structures. Only the current section receives hover and selection events.
-			if (session && this.session?.definition === session.definition) this.session.setAvailability(false, false);
-			else this.clear();
+			// Park one completed surface set while the guide returns to its overview.
+			// A pending load must still be aborted when its last owner leaves.
+			const reuse = session
+				? this.cachedDefinition === session.definition
+				: this.surfacesReady && !!this.stepIds;
+			if (reuse) this.session?.setAvailability(false, false);
+			else this.clear(false);
 			this.session = session;
 			if (session && !this.loading && !this.regions.size) {
+				this.cachedDefinition = session.definition;
 				this.surfacesReady = !session.definition.geometry;
 				if (session.definition.geometry) this.loadSurfaces(session);
 				for (const [id, target] of session.index.targets) {
 					if (!target.region) continue;
 					const geometry = new BoxGeometry(...target.region.size);
-					const material = new MeshBasicMaterial({
-						color: '#00866a',
-						transparent: true,
-						opacity: 0.1,
-						depthWrite: false,
-						toneMapped: false
-					});
-					const mesh = new Mesh(geometry, material);
+					const mesh = new Mesh(geometry, this.hitMaterial);
 					mesh.position.fromArray(target.region.center);
 
+					mesh.visible = false;
 					this.group.add(mesh);
 					this.regions.set(id, mesh);
 				}
 			}
 		}
 		if (this.stepIds !== stepIds) {
+			this.resetMask();
+			if (this.stepIds && stepIds) session?.resetInteraction();
 			this.stepIds = stepIds;
 			this.additions = stepIds && new Set(stepIds);
 			session?.hoverTarget();
@@ -128,21 +151,45 @@ export class DetailInspection {
 					if ((node as Mesh).isMesh) this.products.push(node);
 				});
 		}
-		model.updateWorldMatrix(true, true);
+		model.updateWorldMatrix(true, false);
 		this.group.matrix.copy(model.matrixWorld).multiply(rotation);
 		this.group.matrixWorldNeedsUpdate = true;
-		this.group.updateWorldMatrix(false, true);
-		const state = session!.state;
-		for (const [id, mesh] of this.regions) {
-			const owner = session!.index.owners.get(id);
-			const selected = this.additions ? this.additions.has(id) : owner === state.selectedItemId;
-			const hovered = (!this.additions || selected) && owner === state.hoveredItemId;
-			mesh.userData.inspectionHovered = hovered;
-			mesh.visible = selected || hovered;
-			mesh.userData.inspectionSelected = selected;
-			mesh.material.opacity = 0; // Picking geometry is rendered only into the outline mask.
-
+		this.group.updateWorldMatrix(false, false);
+	}
+	animate(now: number, reduced: boolean) {
+		if (!this.group.visible || !this.session) return false;
+		const state = this.session.state;
+		const selecting = this.selection.update(state.selectedItemId, now, reduced, true);
+		const previewing = this.preview.update(state.hoveredItemId, now, reduced);
+		const selected = this.selection.id;
+		const preview = this.preview.id;
+		if (selected !== this.maskSelected || preview !== this.maskPreview) {
+			this.maskSelected = selected;
+			this.maskPreview = preview;
+			for (const mesh of this.active) mesh.visible = false;
+			this.active.clear();
+			const mark = (item: string | undefined, selection: boolean) => {
+				if (!item) return;
+				let position = 0;
+				for (const id of this.session!.index.items.get(item)!.targetIds) {
+					if (this.additions && !this.additions.has(id)) continue;
+					const mesh = this.regions.get(id);
+					if (!mesh) continue;
+					mesh.userData.inspectionSelected = selection;
+					mesh.userData.inspectionIndex = ++position;
+					mesh.visible = true;
+					this.active.add(mesh);
+				}
+			};
+			mark(preview, false);
+			mark(selected, true);
 		}
+		return selecting || previewing;
+	}
+	emptyHit(): SpatialInspectionHit | undefined {
+		return this.group.visible && this.session?.state.selectedItemId
+			? { session: this.session, targetId: '' }
+			: undefined;
 	}
 	pick(
 		x: number,
@@ -161,38 +208,50 @@ export class DetailInspection {
 		)
 			return;
 		camera.updateMatrixWorld();
-		this.group.updateWorldMatrix(true, true);
+		this.group.updateWorldMatrix(true, false);
 		this.ndc.set((x / width) * 2 - 1, 1 - (y / height) * 2);
 		this.ray.setFromCamera(this.ndc, camera);
 		const distanceTo = (mesh: Object3D) =>
 			this.accelerated
 				? this.accelerated.distance(mesh, this.ray)
 				: this.ray.intersectObject(mesh, false)[0]?.distance;
-		const hits: { id: string; distance: number }[] = [];
+		let closest = Infinity,
+			target: string | undefined;
 		for (const id of this.additions ?? this.regions.keys()) {
 			const mesh = this.regions.get(id);
 			if (!mesh) continue;
+			mesh.updateWorldMatrix(false, false);
 			const distance = distanceTo(mesh);
-			if (distance !== undefined) hits.push({ id, distance });
+			if (
+				distance !== undefined &&
+				(distance < closest || (distance === closest && target && id.localeCompare(target) < 0))
+			) {
+				closest = distance;
+				target = id;
+			}
 		}
-		hits.sort((a, b) => a.distance - b.distance || a.id.localeCompare(b.id));
-		const nearest = hits[0];
-		if (!nearest) return;
-		const occluder = Math.min(
-			...this.products.filter(visible).map((mesh) => distanceTo(mesh) ?? Infinity)
-		);
+		if (!target) return;
 		// Regions are shallow visible slabs above actual terminals. No through-case picking.
-		const tolerance = this.session.index.targets.get(nearest.id)?.surface
+		const tolerance = this.session.index.targets.get(target)?.surface
 			? this.surfaceTolerance * this.group.matrixWorld.getMaxScaleOnAxis()
 			: 1e-7;
-		if (occluder + tolerance < nearest.distance) return;
-		return { session: this.session, targetId: nearest.id };
+		for (const mesh of this.products) {
+			if (visible(mesh) && (distanceTo(mesh) ?? Infinity) + tolerance < closest) return;
+		}
+		return { session: this.session, targetId: target };
 	}
 	hover(hit?: SpatialInspectionHit) {
 		this.session?.hoverTarget(hit?.session === this.session ? hit.targetId : undefined);
 	}
 	select(hit: SpatialInspectionHit) {
-		if (this.additions || hit.session !== this.session || !this.group.visible || !this.session.available) return false;
+		if (hit.session !== this.session || !this.group.visible || !this.session.available)
+			return false;
+		if (!hit.targetId) {
+			this.session.selectItem();
+			this.requestRender();
+			return true;
+		}
+		if (this.additions && !this.additions.has(hit.targetId)) return false;
 		const item = this.session.index.owners.get(hit.targetId);
 		if (item && item === this.session.state.selectedItemId) {
 			this.session.selectItem(undefined);
@@ -203,19 +262,36 @@ export class DetailInspection {
 		if (handled) this.requestRender();
 		return handled;
 	}
-	render(renderer: WebGPURenderer, scene: Scene, camera: PerspectiveCamera) {
-		if (!this.group.visible || ![...this.regions.values()].some(mesh => mesh.visible)) return;
+	render(renderer: WebGPURenderer, camera: PerspectiveCamera) {
+		if (!this.group.visible || !this.active.size || (!this.selection.value && !this.preview.value))
+			return;
 		this.outline ??= new InspectionOutlinePass();
-		this.outline.render(renderer, scene, this.maskScene, camera, this.accent);
+		const same = this.maskSelected && this.maskSelected === this.maskPreview;
+		this.outline.render(
+			renderer,
+			this.maskScene,
+			camera,
+			this.active,
+			this.accent,
+			this.selection.value,
+			this.preview.value,
+			!!same,
+			!this.session?.state.hoveredTargetId
+		);
 	}
-	setAccent(accent: string) { this.accent = accent; }
-	getRenderTargets() { return this.outline?.targets ?? []; }
+	setAccent(accent: string) {
+		this.accent = accent;
+	}
+	getRenderTargets() {
+		return this.outline?.targets ?? [];
+	}
 	/** Only for existing visual-test diagnostics; no production DOM picking. */
 	snapshot(camera: PerspectiveCamera, width: number, height: number) {
 		return {
 			...this.session?.state,
 			outlinePass: this.outline?.stats,
 			targets: [...this.regions].map(([id, mesh]) => {
+				mesh.updateWorldMatrix(true, false);
 				const point =
 					mesh.geometry.boundingBox && this.session?.index.targets.get(id)?.surface
 						? mesh.geometry.boundingBox
@@ -230,9 +306,9 @@ export class DetailInspection {
 					itemId: this.session?.index.owners.get(id),
 					x,
 					y,
-					opacity: mesh.material.opacity,
-					outline: mesh.visible && mesh.userData.inspectionSelected ? 3 : 0,
-					tinted: Boolean(mesh.visible && mesh.userData.inspectionHovered),
+					opacity: 0,
+					outline: !mesh.visible ? 0 : mesh.userData.inspectionSelected ? 2.5 : 1.5,
+					tinted: Boolean(mesh.visible && mesh.userData.inspectionSelected),
 					pickable: this.pick(x, y, camera, width, height)?.targetId === id
 				};
 			}),
@@ -265,20 +341,7 @@ export class DetailInspection {
 					throw new Error('Inspection surface IDs do not match the definition.');
 				}
 				for (const [id, geometry] of geometries) {
-					const mesh = new Mesh(
-						geometry,
-						new MeshBasicMaterial({
-							color: '#00866a',
-							transparent: true,
-							opacity: 0.38,
-							depthWrite: false,
-							toneMapped: false,
-							side: DoubleSide,
-							polygonOffset: true,
-							polygonOffsetFactor: -2,
-							polygonOffsetUnits: -2
-						})
-					);
+					const mesh = new Mesh(geometry, this.hitMaterial);
 					mesh.visible = false;
 					this.regions.set(id, mesh);
 					this.group.add(mesh);
@@ -295,7 +358,12 @@ export class DetailInspection {
 					console.warn('SpatialInspectionSection: surface geometry unavailable.', error);
 			});
 	}
-	clear() {
+	clear(release = true) {
+		if (release) {
+			this.outline?.dispose();
+			this.outline = undefined;
+		}
+		this.resetMask();
 		this.accelerated?.clear();
 		this.accelerated = undefined;
 		this.loading?.abort();
@@ -304,13 +372,9 @@ export class DetailInspection {
 		this.surfaceTolerance = 0;
 		this.session?.setAvailability(false, false);
 		this.session = undefined;
+		this.cachedDefinition = undefined;
 		this.additions = this.stepIds = undefined;
-		for (const mesh of this.regions.values()) {
-
-			mesh.geometry.dispose();
-			mesh.material.dispose();
-		}
-		this.outline?.dispose(); this.outline = undefined;
+		for (const mesh of this.regions.values()) mesh.geometry.dispose();
 		this.group.clear();
 		this.regions.clear();
 		this.group.visible = false;
@@ -319,6 +383,7 @@ export class DetailInspection {
 	}
 	dispose() {
 		this.clear();
+		this.hitMaterial.dispose();
 		this.group.removeFromParent();
 	}
 }

@@ -1,3 +1,4 @@
+import { HighlightMotion } from './highlightMotion.js';
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
@@ -99,6 +100,7 @@ export class SpatialHeroScene {
 	private focused?: number;
 	private highlight?: HeroHighlight;
 	private highlighted = 0;
+	private readonly interactionInk = new HighlightMotion<number>();
 	private motion = new THREE.Vector2();
 	private aim = new THREE.Vector2();
 	private lastMotion = 0;
@@ -990,6 +992,11 @@ export class SpatialHeroScene {
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 				this.drawScene(renderer, look, preview, anchored ? this.roomCamera : undefined);
 				this.highlighted = 0;
+				if (frame.flight || this.held || frame.progress >= .4) this.interactionInk.reset();
+				else if (this.interactionInk.update(this.hovered ?? this.focused, time, frame.reducedMotion)) {
+					this.dirty = true;
+					this.invalidate();
+				}
 				if (
 					!frame.flight &&
 					!this.registration.preview &&
@@ -998,8 +1005,14 @@ export class SpatialHeroScene {
 					frame.progress < 0.4
 				) {
 					const clip = { left: 0, top: 0, width, height };
-					for (const model of this.models) {
-						const selected = model.index === this.hovered || model.index === this.focused;
+					// Keep the scan on the remaining products. Draw the direct
+					// interaction last, even if projected bounds overlap.
+					const active = this.interactionInk.id === undefined ? undefined
+						: this.models.find(model => model.index === this.interactionInk.id);
+					for (let i = 0; i <= this.models.length; i++) {
+						const selected = i === this.models.length;
+						const model = selected ? active : this.models[i];
+						if (!model || (!selected && model === active)) continue;
 						const light = selected
 							? undefined
 							: this.highlight?.sample(model.index, time, frame.progress);
@@ -1028,19 +1041,7 @@ export class SpatialHeroScene {
 							)
 								occluders.push(other.root);
 						}
-						const theme = light
-							? {
-									...this.theme,
-									outlineColor: new THREE.Color(this.theme.outlineColor).lerp(
-										new THREE.Color(0xffffff),
-										0.84
-									),
-									outlineOpacity: 1,
-									outlineThickness: 1.5,
-									outlineGlow: 0.48,
-									outlineGlowThickness: 3.5
-								}
-							: this.theme;
+						const theme = this.theme;
 						renderer.autoClear = false;
 						outline.render(
 							renderer,
@@ -1048,12 +1049,10 @@ export class SpatialHeroScene {
 							model.root,
 							bounds,
 							clip,
-							light?.opacity ?? 1,
+							light?.opacity ?? this.interactionInk.value,
 							theme,
 							undefined,
-							{ width, height, occluders, phase: light?.phase,
-								keyline: config.environment.themes || config.environment.outlineKeyline
-									? this.world!.value.lighting.outlineKeyline : undefined }
+							{ width, height, occluders, phase: light?.phase }
 						);
 						if (light) this.highlighted++;
 					}
@@ -1269,6 +1268,7 @@ export class SpatialHeroScene {
 		if (!this.binding) return;
 		this.highlight?.cancel();
 		this.focused = undefined;
+		this.interactionInk.reset();
 		this.registration.onHighlightControls?.(undefined);
 		this.leave();
 		this.cancel();

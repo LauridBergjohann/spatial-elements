@@ -1,3 +1,4 @@
+import { AssemblyFocus } from './AssemblyFocus.js';
 import { DetailInspection } from './DetailInspection.js';
 import { ScenePreviews } from './ScenePreviews.js';
 import { SpatialHeroScene } from './SpatialHeroScene.js';
@@ -525,8 +526,12 @@ export class StageExperience {
 	private readonly flatPanelLayer = document.createElement('div');
 	private readonly nativePanelLayer = document.createElement('div');
 	private readonly sectionCallouts = new DetailSectionCallouts();
+	private readonly assemblyFocus = new AssemblyFocus();
 	private readonly inspection = new DetailInspection(() => this.requestRender());
 	private readonly inspectionRotation = new THREE.Matrix4();
+	private readonly inspectionAngles = new THREE.Euler();
+	private inkOwner?: HTMLElement;
+	private inkDark = false;
 
 	private get panelRuntimes() {
 		return this.panels.runtimes;
@@ -815,6 +820,7 @@ export class StageExperience {
 			onSpaceMouseStateChange: options.onSpaceMouseStateChange,
 			inspection: {
 				active: () => this.inspection.selectable,
+				empty: () => this.inspection.emptyHit(),
 				pick: (x, y) => this.inspection.pick(x, y, this.camera, window.innerWidth, window.innerHeight),
 				hover: hit => this.inspection.hover(hit),
 				select: hit => this.inspection.select(hit)
@@ -935,7 +941,7 @@ export class StageExperience {
 
 		this.pipeline = new StageRenderPipeline({
 			hasModelSequence: () => Boolean(this.modelSequence.state),
-			renderInspection: () => this.inspection.render(this.renderer, this.scene, this.camera),
+			renderInspection: () => { if (!this.completeSequenceEndpoint) this.inspection.render(this.renderer, this.camera); },
 			sequenceTransition: () => {
 				const transition = this.modelSequence.transition(this.assetInstance?.scene);
 				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
@@ -1227,6 +1233,7 @@ export class StageExperience {
 		this.presentation.cancelRequests();
 		this.minimapController.dispose();
 		this.panels.release();
+		this.inkOwner = undefined;
 		this.pageBinding.release();
 		this.fallbackPanelOptions = [];
 		this.interaction.releasePage();
@@ -3905,23 +3912,31 @@ export class StageExperience {
 		const panelDomModeAnimating = this.updatePanelDomRenderModes();
 
 		this.renderPanelContents();
-		this.inspectionRotation.makeRotationFromEuler(new THREE.Euler(this.modelSettings.rotation?.x ?? 0, this.modelSettings.rotation?.y ?? 0, this.modelSettings.rotation?.z ?? 0));
+		this.inspectionRotation.makeRotationFromEuler(this.inspectionAngles.set(this.modelSettings.rotation?.x ?? 0, this.modelSettings.rotation?.y ?? 0, this.modelSettings.rotation?.z ?? 0));
 		const detail = this.readDetailSections?.();
 		const build = detail?.assembly;
 		const inspectionOwner = detail?.callouts?.find(section => build ? section.id === build.id :
 			Boolean(detail.inspection) && section.inspection === detail.inspection);
 		const parts = inspectionOwner?.assembly?.parts;
 		const additions = build && parts?.definition.assemblySteps?.[build.selectedStep - 1];
-		if (inspectionOwner) this.inspection.setAccent(getComputedStyle(inspectionOwner.element).getPropertyValue('--spatial-element-accent').trim() || '#007d67');
+		const dark = Boolean(inspectionOwner && this.isDarkRoom());
+		if (this.inkOwner !== inspectionOwner?.element || this.inkDark !== dark) {
+			this.inkOwner = inspectionOwner?.element;
+			this.inkDark = dark;
+			if (this.inkOwner) this.inspection.setAccent(getComputedStyle(this.inkOwner).getPropertyValue('--spatial-element-accent').trim() || '#007d67');
+		}
 		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? additions ? parts : detail?.inspection : undefined,
 			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation, additions);
+		const reduced = this.detailReducedMotion?.matches === true;
+		const fadingContext = this.assemblyFocus.update(inspectionOwner?.assembly?.stepFocus && build && !this.catalogHandoff && !this.spatialCapture ? build.selectedStep : 0, now, dark, reduced);
 		this.interaction.updateInspectionHover();
+		const fadingHighlight = this.inspection.animate(now, reduced);
 		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,
 			this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture && !this.fullscreen ? getPanelFocusOpacity(this.panelUiFocus) : 0);
 		this.pipeline.renderFrame(false, !this.scrollActive && !this.catalogHandoff);
 		this.scheduleStagedPreparation();
 
-		this.animationActive =
+		this.animationActive = fadingContext || fadingHighlight ||
 			(!this.fullscreenSection && this.detailStory.animating) ||
 			deviceAnimating ||
 			(this.detailMediaActive && this.presentation.readiness.animating) ||
@@ -3946,6 +3961,10 @@ export class StageExperience {
 	/** Renders every glass surface below the DOM while preserving minimap screen projection. */
 
 	private renderStage() {
+		if (this.modelSequence.state) this.assemblyFocus.render(this.renderer, () => this.renderProduct());
+		else this.renderProduct();
+	}
+	private renderProduct() {
 		if (
 			this.detailMediaActive && this.stageViewportVisible &&
 			(!this.catalogHandoff || this.catalogMotionComplete) &&

@@ -10,6 +10,7 @@ function fixture() {
 	let target: THREE.RenderTarget | null = null, scissorTest = true, alpha = 1;
 	const scissor = new THREE.Vector4(0, 0, 0, 0), viewport = new THREE.Vector4(0, 0, 1440, 900), color = new THREE.Color(0xffffff);
 	const renderer = {
+		copyFramebufferToTexture:vi.fn(), getPixelRatio:()=>1, getDrawingBufferSize:(out: THREE.Vector2)=>out.set(1440,900),toneMappingExposure:1,
 		getRenderTarget: () => target, setRenderTarget: (value: THREE.RenderTarget | null) => { target = value; },
 		getViewport: (out: THREE.Vector4) => out.copy(viewport), setViewport: (value: THREE.Vector4) => viewport.copy(value),
 		getScissor: (out: THREE.Vector4) => out.copy(scissor), setScissor: (value: THREE.Vector4) => scissor.copy(value),
@@ -96,7 +97,7 @@ test('a hero mask combines the product, depth-tests blockers and survives band c
 		expect(mask.children).toHaveLength(2);
 		const color = (node: THREE.Object3D) => (node as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>).material.color.getHex();
 		expect(mask.children.map(color)).toEqual([0xffffff, 0xffffff]);
-		expect(color(depth)).toBe(0);
+		expect(color(depth)).toBe(0xff0000); // Preserve silhouette, erase visible coverage.
 		expect(depth).not.toBe(blocker);
 	});
 	const clip = { left: 0, top: 0, width: 1440, height: 600 };

@@ -17,8 +17,9 @@ const definition: SpatialInspectionDefinition = {
 	items: [{ id: 'pair', targetIds: ['b', 'a'] }],
 	targets: ['b', 'a'].map((id) => ({ id, region: { center: [0, 0, 0.7], size: [0.3, 0.3, 0.1] } }))
 };
-test('a build only tints and outlines new instances, and never selects them', () => {
-	const inspector = new DetailInspection(() => {}), model = new Group();
+test('a build selects only current placements, gives selection priority and clears on step change', () => {
+	const inspector = new DetailInspection(() => {}),
+		model = new Group();
 	const camera = new PerspectiveCamera(40, 1, 0.1, 20);
 	camera.position.z = 3;
 	camera.updateMatrixWorld();
@@ -29,23 +30,35 @@ test('a build only tints and outlines new instances, and never selects them', ()
 	expect(hit.targetId).toBe('b');
 	inspector.hover(hit);
 	expect(build.state.hoveredItemId).toBe('pair');
-	expect(inspector.select(hit)).toBe(false);
+	inspector.animate(0, true);
+	expect(inspector.snapshot(camera, 100, 100).targets.find((t) => t.id === 'b')).toMatchObject({
+		tinted: false,
+		outline: 1.5
+	});
+	expect(inspector.select({ ...hit, targetId: 'a' })).toBe(false);
+	expect(inspector.select(hit)).toBe(true);
+	inspector.animate(1, true);
 	inspector.update(build, model, [model], 'one', new Matrix4(), additions);
 	const targets = inspector.snapshot(camera, 100, 100).targets;
-	expect(targets.find(t => t.id === 'b')).toMatchObject({ tinted: true, outline: 3 });
-	expect(targets.find(t => t.id === 'a')).toMatchObject({ tinted: false, outline: 0 });
+	expect(targets.find((t) => t.id === 'b')).toMatchObject({ tinted: true, outline: 2.5 });
+	expect(targets.find((t) => t.id === 'a')).toMatchObject({ tinted: false, outline: 0 });
 	inspector.update(build, model, [model], 'one', new Matrix4(), ['a']);
 	expect(build.state.hoveredItemId).toBeUndefined();
+	expect(build.state.selectedItemId).toBeUndefined();
 	const inspection = new SpatialInspectionSession(definition);
 	inspector.update(inspection, model, [model], 'one', new Matrix4());
 	expect(build.available).toBe(false);
 	expect(inspector.selectable).toBe(true);
-	expect(inspector.snapshot(camera, 100, 100).targets.every(t => !t.outline && !t.tinted)).toBe(true);
+	expect(inspector.snapshot(camera, 100, 100).targets.every((t) => !t.outline && !t.tinted)).toBe(
+		true
+	);
 	inspector.dispose();
 });
 test('selecting another surface of the same selected part deselects it without another list reveal', () => {
 	const session = new SpatialInspectionSession(definition);
-	const requestRender = vi.fn(), inspector = new DetailInspection(requestRender), model = new Group();
+	const requestRender = vi.fn(),
+		inspector = new DetailInspection(requestRender),
+		model = new Group();
 	inspector.update(session, model, [model], 'one', new Matrix4());
 	expect(inspector.select({ session, targetId: 'a' })).toBe(true);
 	expect(session.state.selectedItemId).toBe('pair');
@@ -86,7 +99,11 @@ test('nearest visible regions are deterministic, product-occluded from behind, a
 	product.visible = false;
 	inspector.update(s, model, [next], 'one', new Matrix4());
 	expect(s.state.selectedItemId).toBe('pair');
-	expect(inspector.snapshot(camera, 100, 100).targets.map((t) => [t.opacity, t.outline])).toEqual([[0, 3], [0, 3]]);
+	inspector.animate(0, true);
+	expect(inspector.snapshot(camera, 100, 100).targets.map((t) => [t.opacity, t.outline])).toEqual([
+		[0, 2.5],
+		[0, 2.5]
+	]);
 	const old = inspector.pick(50, 50, camera, 100, 100)!;
 	inspector.clear();
 	expect(inspector.select(old)).toBe(false);
@@ -123,4 +140,28 @@ test('frame mismatch disables picking and an obsolete owner cannot change the ne
 		inspector.dispose();
 		warn.mockRestore();
 	}
+});
+test('preview is independent of selection, with one outline per group', () => {
+	const camera = new PerspectiveCamera(40, 1, 0.1, 20);
+	const inspector = new DetailInspection(() => {}),
+		model = new Group();
+	const session = new SpatialInspectionSession({
+		...definition,
+		items: ['a', 'b'].map((id) => ({ id, targetIds: [id] }))
+	});
+	inspector.update(session, model, [model], 'one', new Matrix4());
+	inspector.select({ session, targetId: 'a' });
+	inspector.hover({ session, targetId: 'b' });
+	const outlines = () => {
+		inspector.animate(0, true);
+		return Object.fromEntries(
+			inspector.snapshot(camera, 100, 100).targets.map((t) => [t.id, [t.outline, t.tinted]])
+		);
+	};
+	expect(outlines()).toEqual({ a: [2.5, true], b: [1.5, false] });
+	inspector.hover({ session, targetId: 'a' });
+	expect(outlines()).toEqual({ a: [2.5, true], b: [0, false] });
+	inspector.select({ session, targetId: 'a' });
+	expect(outlines()).toEqual({ a: [1.5, false], b: [0, false] });
+	inspector.dispose();
 });

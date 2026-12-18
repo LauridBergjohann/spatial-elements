@@ -598,6 +598,8 @@ export class StageRenderPipeline {
 	): StageRenderTargetSet {
 		this._renderTargetSetCreations += 1;
 		const sceneCapture = new THREE.RenderTarget(1, 1, {
+			// Name the existing MSAA attachment so picking masks can sample it.
+			depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType),
 			depthBuffer: true,
 			stencilBuffer: false,
 			samples: 4,

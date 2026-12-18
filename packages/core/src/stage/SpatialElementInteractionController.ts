@@ -28,7 +28,7 @@ import { TrackpadGesture } from './TrackpadGesture.js';
 import { WheelZoomInput } from './WheelZoomInput.js';
 import { getPanelFocusOpacity, getPanelFocusProgress, getPanelFocusFromProgress } from './panelFocusMath.js';
 export interface SpatialElementInteractionPorts {
-	inspection?: { active?(): boolean; pick(x: number, y: number): SpatialInspectionHit | undefined; hover(hit?: SpatialInspectionHit): void; select(hit: SpatialInspectionHit): boolean };
+	inspection?: { empty?(): SpatialInspectionHit | undefined; active?(): boolean; pick(x: number, y: number): SpatialInspectionHit | undefined; hover(hit?: SpatialInspectionHit): void; select(hit: SpatialInspectionHit): boolean };
 	onManualMovement?(): void;
 	onSpaceMouseStateChange?: (state: import("./spaceMousePlatform.js").SpaceMouseState) => void;
 	camera: THREE.PerspectiveCamera;
@@ -577,7 +577,7 @@ export class SpatialElementInteractionController {
 	handlePointerDown(event: PointerEvent) {
 		if (event.pointerType === 'touch' && this.ports.readGeometry().detail) return;
 		this.pendingZoomClick = undefined;
-		if (this.ports.inspection) this.inspectionGesture.start(event.button === 0 && !this._interactionPointers.size ? this.pickInspection(event.clientX, event.clientY) : undefined,
+		if (this.ports.inspection) this.inspectionGesture.start(event.button === 0 && !this._interactionPointers.size ? this.pickInspection(event.clientX, event.clientY, true) : undefined,
 			event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY);
 		this.ports.inspection?.hover();
 		this.tap = undefined;
@@ -615,7 +615,7 @@ export class SpatialElementInteractionController {
 		const inspectionHit = this.ports.inspection && event.pointerType !== 'touch' && event.type === 'pointerup'
 			? this.inspectionGesture.finish(event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY) : undefined;
 		if (event.type === 'pointercancel') this.inspectionGesture.cancel();
-		if (inspectionHit && this.pickInspection(event.clientX, event.clientY)?.targetId === inspectionHit.targetId) this.ports.inspection?.select(inspectionHit);
+		if (inspectionHit && this.pickInspection(event.clientX, event.clientY, true)?.targetId === inspectionHit.targetId && this.ports.inspection?.select(inspectionHit)) this.tap = undefined;
 		const tap = this.tap;
 		this.tap = undefined;
 		this._interactionPointers.delete(event.pointerId);
@@ -641,7 +641,7 @@ export class SpatialElementInteractionController {
 	handleTouchStart(event: TouchEvent) {
 		if (this.ports.readGeometry().detail) {
 			const touch = event.touches[0];
-			if (!this.detailTouch && event.touches.length === 1) this.inspectionGesture.start(this.pickInspection(touch.clientX, touch.clientY), touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
+			if (!this.detailTouch && event.touches.length === 1) this.inspectionGesture.start(this.pickInspection(touch.clientX, touch.clientY, true), touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
 			else this.inspectionGesture.cancel();
 			this.ports.inspection?.hover();
 			// Suppress the old gesture's compatibility click, not a deliberate new
@@ -709,14 +709,15 @@ export class SpatialElementInteractionController {
 			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model' && !this.reducedMotion?.matches) {
 				if (this.touchInertia.release(event.timeStamp || performance.now())) this.requestRender();
 			} else if (event.type === 'touchcancel' || !event.touches.length) this.touchInertia.stop();
-			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner === 'model') {
+			if (event.type === 'touchend' && !event.touches.length && this.detailTouch?.owner !== 'ui') {
 				const touch = event.changedTouches?.[0];
 				const hit = touch && this.inspectionGesture.finish(touch.identifier, touch.clientX, touch.clientY, performance.now(), window.scrollY);
-				if (hit && this.pickInspection(touch.clientX, touch.clientY)?.targetId === hit.targetId && this.ports.inspection?.select(hit)) {
+				if (hit && this.pickInspection(touch.clientX, touch.clientY, true)?.targetId === hit.targetId && this.ports.inspection?.select(hit)) {
+					this.touchTap = this.previousTouchTap = undefined;
 					this.suppressTouchClickUntil = performance.now() + 800;
 					if (event.cancelable) event.preventDefault();
 				}
-				const tap = this.touchTap;
+				const tap = this.detailTouch?.owner === 'model' ? this.touchTap : undefined;
 				if (touch && tap && touch.identifier === tap.id && performance.now() - tap.time < 500 &&
 					Math.abs(window.scrollY - tap.scrollY) < 1 && Math.hypot(touch.clientX - tap.x, touch.clientY - tap.y) < 6) {
 					const previous = this.previousTouchTap, now = performance.now();
@@ -1290,9 +1291,9 @@ export class SpatialElementInteractionController {
 		this.updateControlsAvailability();
 		this.requestRender();
 	}
-	private pickInspection(x: number, y: number) {
+	private pickInspection(x: number, y: number, tap = false) {
 		if (!this.ports.inspection || !this.canInteract || !this.stageViewportVisible || !this.ports.readGeometry().detail || this.isPointerOccludedByHtml(x, y)) return;
-		return this.ports.inspection?.pick(x, y);
+		return this.ports.inspection.pick(x, y) ?? (tap ? this.ports.inspection.empty?.() : undefined);
 	}
 	updateInspectionHover() {
 		if (!this.ports.inspection) { this.setInspectionHover(false); return; }

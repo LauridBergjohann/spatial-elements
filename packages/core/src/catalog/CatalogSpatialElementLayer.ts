@@ -254,7 +254,7 @@ export class CatalogSpatialElementLayer {
 		};
 	}
 	private readonly depthBlur = new CatalogDepthBlur();
-	private readonly outline = new CatalogModelOutline();
+	private readonly outline = new CatalogModelOutline(() => this.scene.fog?.color ?? '#ffffff');
 	private readonly sectionSurfaces = new CarouselSectionSurfaces();
 	private readonly glass = new CarouselGlassCompositor(this.depthBlur);
 	refreshPanelAppearance() { this.glass.refreshAppearance(); }
@@ -696,7 +696,7 @@ export class CatalogSpatialElementLayer {
 				const hoverTarget = !this.transitionActive && !this.pointer.pressed &&
 					((this.pointer.active && actor.hitTarget?.hasAttribute('data-mouse-hover')) ||
 						this.readFocusVisible(actor.hitTarget)) ? 1 : 0;
-				actor.hover = this.motion.matches ? hoverTarget : THREE.MathUtils.damp(actor.hover, hoverTarget, 18, delta);
+				actor.hover = this.motion.matches ? hoverTarget : THREE.MathUtils.damp(actor.hover, hoverTarget, hoverTarget ? 38 : 46, delta);
 				if (Math.abs(actor.hover - hoverTarget) < 0.01) actor.hover = hoverTarget;
 				animating ||= actor.hover !== hoverTarget;
 				// Reuse the outline's settled hover state: inspecting a neighbour brings it

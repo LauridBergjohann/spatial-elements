@@ -14,6 +14,7 @@ function fixture() {
 	let target: THREE.RenderTarget | null = null, alpha = 1;
 	const color = new THREE.Color(0xffffff);
 	const renderer = {
+		copyFramebufferToTexture:vi.fn(),
 		backend: { isWebGPUBackend: true }, coordinateSystem: THREE.WebGPUCoordinateSystem,
 		getCanvasTarget: () => canvas, getOutputBufferType: () => THREE.HalfFloatType,
 		samples: 4, depth: true, stencil: false, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2,

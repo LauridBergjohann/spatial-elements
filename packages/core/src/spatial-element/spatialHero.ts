@@ -61,7 +61,7 @@ export interface SpatialEnvironmentVariant {
 	roomMaterials?: Readonly<Record<string, { color: string; intensity?: number }>>;
 	/** Enable local lamps defined on product placements. */
 	taskLights?: boolean;
-	/** Add a one CSS pixel neutral edge outside the hero selection. */
+	/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */
 	outlineKeyline?: boolean;
 	surface?: {
 		color?: string;
@@ -88,6 +88,7 @@ export interface SpatialEnvironment {
 	themes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;
 	roomMaterials?: SpatialEnvironmentVariant['roomMaterials'];
 	taskLights?: boolean;
+	/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */
 	outlineKeyline?: boolean;
 	hdr?: string;
 	intensity?: number;

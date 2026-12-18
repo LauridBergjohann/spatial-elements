@@ -130,6 +130,12 @@ export class SpatialInspectionSession {
 		this.htmlHover = this.modelHover = this.target = undefined;
 		this.changed();
 	}
+	/** Clear both input sources even if a section has temporarily lost its lease. */
+	resetInteraction() {
+		if (!this.selected && !this.htmlHover && !this.modelHover) return;
+		this.selected = this.htmlHover = this.modelHover = this.target = undefined;
+		this.changed();
+	}
 	private valid(id?: string) {
 		if (id !== undefined && !this.index.items.has(id))
 			throw new Error('SpatialInspectionSection: unknown item: ' + id);
