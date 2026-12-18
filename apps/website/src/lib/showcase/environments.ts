@@ -137,23 +137,23 @@ export const environments: Record<string, SpatialEnvironment> = {
 				}
 			},
 			dark: {
-				intensity: 0.56,
+				intensity: 0.45,
 				taskLights: true,
 				roomMaterials: {
-					'Painted steel and daylight': { color: '#35393d' },
-					Clerestory: { color: '#52585c' },
-					'Daylight glazing': { color: '#969b9e' },
-					'High bay LEDs': { color: '#ffead5', intensity: 1.85 }
+					'Painted steel and daylight': { color: '#636566' },
+					Clerestory: { color: '#5a6064' },
+					'Daylight glazing': { color: '#809098' },
+					'High bay LEDs': { color: '#ffd1a0', intensity: 8.5 }
 				},
 				surface: {
-					color: '#505c66',
-					roughness: 0.66,
-					reflectionIntensity: 0.008,
-					bakedLight: { lightColor: '#8e847c', wallReflection: '#1f2831' }
+					color: '#48535e',
+					roughness: 0.55,
+					reflectionIntensity: 0.025,
+					bakedLight: { lightColor: '#665b51', wallReflection: '#131b20' }
 				},
 				lights: [
-					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 1.22 },
-					{ position: [3, 5, 4], color: '#e4eeff', intensity: 0.78 }
+					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 0.92 },
+					{ position: [4, 2.8, 3], color: '#daeaff', intensity: 0.62 }
 				]
 			}
 		},
@@ -182,7 +182,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-7' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-8' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -306,11 +306,11 @@ export const placements: Record<string, SpatialPlacement> = {
 		// Diffuser beneath the front cross rail, clear of the sliding carriage.
 		taskLight: {
 			position: [-0.22, 0.469, 0.177],
-			direction: [0.32, -1, -0.46],
+			direction: [0.30, -1, -0.22],
 			size: [0.26, 0.012, 0.028],
-			color: '#ffab60',
+			color: '#ffb976',
 			intensity: 12,
-			range: 1.96
+			range: 4.1
 		},
 		...cast('item-workstation'),
 		restOnSurface: true,

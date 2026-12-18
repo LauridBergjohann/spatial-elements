@@ -581,7 +581,9 @@ export class SpatialEnvironmentWorld {
 						const lobe = smoothstep(0, 0.68, h).mul(smoothstep(0.95, 2.85, h).oneMinus());
 						const band = source.sample(wall).b.mul(lobe).mul(amount).mul(sheen);
 						reflection = wallTint.mul(band).mul(coverage.oneMinus());
-						light = source.g.mul(0.16).add(lamps);
+						// Spread light beneath the fixtures. Only a fraction of
+						// each emitter survives the rough specular reflection.
+						light = source.g.mul(0.38).add(lamps.mul(0.45));
 					} else light = light.add(lamps);
 				}
 				illumination = pool.mul(light);

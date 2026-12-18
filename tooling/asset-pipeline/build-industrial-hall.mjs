@@ -72,6 +72,11 @@ const wallPositions = [],
 	windowIndices = [],
 	tint = [];
 const sideDoors = [], endDoors = [];
+const lighting = { xPitch: 6, zPitch: 12, firstZ: -29, lastZ: 7 };
+const seam = (x, pitch) => Math.abs(x - pitch * Math.round(x / pitch));
+function lampDistance(z) {
+	return z > lighting.lastZ ? z - lighting.lastZ : seam(z - lighting.firstZ, lighting.zPitch);
+}
 function elevation(x, z, yaw, bays, reverse) {
 	wall.makeRotationY(yaw).setPosition(x, 0, z);
 	// Perspective-correct six-metre modules, all on the actual room walls.
@@ -83,16 +88,32 @@ function elevation(x, z, yaw, bays, reverse) {
 		const segment = reverse ? [index + 1, index] : [index, index + 1];
 		function panel(left, right, bottom, top, finish = 1, target = wallIndices) {
 			const start = wallPositions.length / 3;
-			for (const v of [bottom, top])
-				for (const side of [left, right]) {
+			// Bake the light gradient into a sparse grid on the same wall plane.
+			// Position and projection of the original atlas remain unchanged.
+			const columns = Math.ceil(6 * (right - left)), rows = Math.ceil(8 * (top - bottom));
+			for (let row = 0; row <= rows; row++)
+				for (let col = 0; col <= columns; col++) {
+					const v = bottom + (top - bottom) * row / rows;
+					const side = left + (right - left) * col / columns;
 					point.set(u + 6 * side, v * 7.48 - 0.06, 0).applyMatrix4(wall);
 					wallPositions.push(...point.toArray());
 					wallUV.push((segment[0] + side * (segment[1] - segment[0])) / 5, 1 - v);
-					const brightness = (0.62 + 0.31 * v) * (x > 0 ? 0.8 : 1)
-						* (i === 0 || i === bays - 1 ? 0.89 : 1) * finish;
+					const dx = seam(point.x, lighting.xPitch), dz = lampDistance(point.z);
+					const spill = Math.exp(-0.094 * (dx * dx + dz * dz));
+					const glass = target === windowIndices;
+					const edge = smooth(0, 0.34, Math.min(side, 1 - side));
+					const wash = glass
+						? (0.50 + 0.25 * edge + 0.34 * Math.sin(v * Math.PI)) * (0.91 + 0.57 * spill)
+						: (0.54 + 0.28 * edge + 0.93 * spill) * (0.57 + 0.43 * smooth(0, 0.13, v));
+					const brightness = (0.68 + 0.27 * v) * (x > 0 ? 0.86 : 1)
+						* (i === 0 || i === bays - 1 ? 0.86 : 1) * wash * finish;
 					tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * clamp(brightness * f))));
 				}
-			target.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
+			for (let row = 0; row < rows; row++)
+				for (let col = 0; col < columns; col++) {
+					const a = start + row * (columns + 1) + col, b = a + columns + 1;
+					target.push(a, a + 1, b, b, a + 1, b + 1);
+				}
 		}
 		// Split at the transom in the existing elevation atlas. Glass can
 		// transmit cool skylight independently of the opaque panels below.
@@ -141,7 +162,6 @@ for (let z = -32; z <= 16; z += 6) {
 		box(i * 1.5 - 14.25, 6.7, z, 1.78, 0.086, 0.084, steel, i % 2 ? -0.565 : 0.565);
 }
 for (let x = -14; x <= 14; x += 2) box(x, 7.28, -8, 0.112, 0.14, 48, steel);
-const lighting = { xPitch: 6, zPitch: 12, firstZ: -29, lastZ: 7 };
 for (let x = -12; x <= 12; x += lighting.xPitch) {
 	box(x, 6.035, -8, 0.132, 0.084, 48, iron);
 	for (let z = lighting.firstZ; z <= lighting.lastZ; z += lighting.zPitch) {
@@ -232,7 +252,6 @@ function aisle(doors) {
 const crossZ = aisle(sideDoors);
 const lengthX = aisle(endDoors);
 const halfPath = 0.85;
-const seam = (x, pitch) => Math.abs(x - pitch * Math.round(x / pitch));
 for (let j = 0; j < height; j++)
 	for (let i = 0; i < width; i++) {
 		const x = ((i + 0.5) * 30) / width - 15,
@@ -259,10 +278,10 @@ for (let j = 0; j < height; j++)
 
 		// Each row of ceiling lights leaves a diffuse, elliptical footprint.
 		const lx = seam(x, lighting.xPitch);
-		const lz = z > lighting.lastZ ? z - lighting.lastZ : seam(z - lighting.firstZ, lighting.zPitch);
-		const pool = Math.exp(-0.29 * lx * lx - 0.20 * lz * lz);
-		const centre = Math.exp(-1.6 * lx * lx - 0.86 * lz * lz);
-		const bulbs = (0.18 * pool + 0.18 * centre) * ao * (1 + 8 * fleck);
+		const lz = lampDistance(z);
+		const pool = Math.exp(-0.23 * lx * lx - 0.10 * lz * lz);
+		const centre = Math.exp(-0.93 * lx * lx - 0.37 * lz * lz);
+		const bulbs = (0.31 * pool + 0.16 * centre) * ao * (1 + 4 * fleck);
 		const at = (j * width + i) * 4;
 		pixels[at] = Math.round(255 * clamp(ambient));
 		pixels[at + 1] = Math.round(255 * clamp(bulbs));
