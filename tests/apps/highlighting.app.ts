@@ -112,3 +112,41 @@ test.describe('assembly on touch', () => {
 		expect((await view(page)).selectedItemId).toBe(itemId);
 	});
 });
+
+test('part selection follows appearance and viewport changes, but ends on page release', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 1440, height: 940 });
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.goto('/showcase/industrial/item-workstation/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
+	await page
+		.locator('a[href="#components"]')
+		.last()
+		.evaluate((n) => (n as HTMLElement).click());
+	await expect.poll(async () => (await view(page))?.ready).toBe(true);
+	await page.getByRole('button', { name: 'Show all' }).first().click();
+	const button = page.locator('[data-inspection-item="rails"] button').first();
+	await button.click();
+	await expect(button).toHaveAttribute('aria-pressed', 'true');
+	// The scrolling product header covers the site controls at this width.
+	// Change appearance through the actual site switch without leaving the section.
+	await page
+		.getByRole('button', { name: 'Dark', exact: true, includeHidden: true })
+		.first()
+		.evaluate((node) => (node as HTMLButtonElement).click());
+	await expect(page.locator('[data-ps-theme]').first()).toHaveAttribute('data-ps-theme', 'dark');
+	await page.setViewportSize({ width: 1550, height: 955 });
+	await page.evaluate(() => window.__stageVisualTest!.settle(16));
+	await expect(button).toHaveAttribute('aria-pressed', 'true');
+	await expect.poll(async () => (await view(page))?.selectedItemId).toBe('rails');
+	await page.reload();
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
+	await expect.poll(async () => (await view(page))?.ready).toBe(true);
+	expect((await view(page)).selectedItemId).toBeUndefined();
+});

@@ -97,6 +97,9 @@
 		? `#${brand.panelTheme.tint.toString(16).padStart(6, '0')}`
 		: typeof brand.panelTheme.tint === 'object' ? brand.panelTheme.tint.getStyle()
 			: brand.panelTheme.tint ?? '#ffffff');
+	// Theme changes replace the brand object. Depend on its stable identity
+	// so the assembly and inspection sessions survive an appearance change.
+	const elementIdentity = $derived(`${brand.id}:${spatialElement.id}`);
 	const spatialSections = new Set<() => SpatialSplitRegistration>();
 	let detailFrame: DetailSectionFrame | undefined;
 	let contentPresentation = $state<DetailSectionFrame['contentPresentation']>();
@@ -123,11 +126,11 @@
 			const y = getStageVisualScrollPosition().scrollY;
 			return bound ? { top: bound.top - y, bottom: bound.bottom - y } : undefined;
 		},
-		elementKey: () => `${brand.id}:${spatialElement.id}`,
+		elementKey: () => elementIdentity,
 		sequence: () => {
 			const definition = spatialElement.modelSequence;
 			if (!definition) return undefined;
-			const key = `${brand.id}:${spatialElement.id}`;
+			const key = elementIdentity;
 			return { key, steps: definition.steps, ready: stageContext?.getModelSequence?.(key)?.ready ?? false };
 		},
 		refresh: scheduleScrollSpy,
