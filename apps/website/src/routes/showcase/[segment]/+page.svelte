@@ -126,6 +126,16 @@
 					cardTone="standard"
 					mediaAspect="3/2"
 				/>
+				<SpatialCarouselSection
+					section={{
+						id: brand.id === 'item' ? 'example-products' : 'top-wurm-products',
+						title: brand.heading,
+						headline: brand.heading,
+						background: { color: 'transparent', size: 'full' }
+					}}
+					list={brand.solutions}
+					initialIndex={1}
+				/>
 			{/each}
 		{:else}
 			<SpatialCardGridSection
@@ -136,12 +146,12 @@
 				mediaAspect="3/2"
 			/>
 		{/if}
-		{#if data.segment.id !== 'exclusive'}
+		{#if data.segment.id !== 'exclusive' && data.segment.id !== 'industrial'}
 			<SpatialCarouselSection
 				section={{
-					id: data.segment.id === 'industrial' ? 'example-products' : 'new-products',
-					title: data.segment.id === 'industrial' ? 'Example Products' : 'New products',
-					headline: data.segment.id === 'industrial' ? 'Example Products' : 'New products',
+					id: 'new-products',
+					title: 'New products',
+					headline: 'New products',
 					background: { color: 'transparent', size: 'full' }
 				}}
 				list={data.highlights}

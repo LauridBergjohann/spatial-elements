@@ -16,18 +16,21 @@ export function load({ params }: { params: { segment: string } }) {
 	return {
 		segment,
 		items,
-		highlights:
-			segment.id === 'industrial'
-				? industrialHighlights.map((id) => items.find((item) => item.id === id)!)
-				: items.slice(0, 3),
+		highlights: items.slice(0, 3),
 		brands:
 			segment.id === 'industrial'
 				? industrialBrands.map((brand) => ({
 						...brand,
-						items: items.filter((item) =>
-							showcaseProducts.some(
-								(product) => product.id === item.id && product.manufacturerId === brand.id
-							)
+						solutions: industrialHighlights[brand.id].map((id) =>
+							items.find((item) => item.id === id)!
+						),
+						heading: brand.id === 'item' ? 'Sample Solutions' : 'Top Wurm Products',
+						items: items.filter(
+							(item) =>
+								(brand.id !== 'item' || !industrialHighlights.item.includes(item.id)) &&
+								showcaseProducts.some(
+									(product) => product.id === item.id && product.manufacturerId === brand.id
+								)
 						)
 					}))
 				: []

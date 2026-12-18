@@ -1268,7 +1268,7 @@
       "low": {
         "url": "/assets/showcase/item-robot/item-robot-low.glb",
         "format": "glb",
-        "revision": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
+        "revision": "f2ea7a9e46adb384332e7e3a1b149909b9f765d9bf0ead239bb2f6f20fb64999",
         "requirements": {
           "decoders": [
             "draco"
@@ -1283,7 +1283,7 @@
       "high": {
         "url": "/assets/showcase/item-robot/item-robot-high.glb",
         "format": "glb",
-        "revision": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
+        "revision": "e5d208cfa9149cbbdd0fb77ed43e7d5a0d0e64173571a3d1927a7c586984437a",
         "requirements": {
           "decoders": [
             "draco"

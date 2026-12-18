@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { texture, uniform, uv, vec4 } from 'three/tsl';
-import { inverseAcesToneMapping } from '../stage/LiquidGlassPanel.js';
-import { createOutlineOpacity, createOutlineUniforms, isOutlineMesh } from '../stage/interactionOutline.js';
+import { float, Fn, texture, uniform, uv } from 'three/tsl';
+import { hoverStroke, partStroke } from '../stage/outlineStroke.js';
+import { OutlineInk } from '../stage/OutlineInk.js';
+import { isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
 import type { StageInteractionTheme } from '../stage/stageTypes.js';
 import type { BlurRect } from './CatalogDepthBlur.js';
@@ -27,8 +28,14 @@ function maskExtent(size: number, current: number) {
 /** A shared, cropped silhouette target. Idle hover fades reuse its last mask. */
 export class CatalogModelOutline {
 	private readonly scene = new THREE.Scene();
+	private readonly clear = new THREE.Color();
+	private readonly previousView = new THREE.Vector4();
+	private readonly previousClip = new THREE.Vector4();
+	private readonly output = new THREE.Vector4();
 	private readonly camera = new THREE.PerspectiveCamera();
-	private readonly controls = createOutlineUniforms();
+	private readonly ink = new OutlineInk();
+	private readonly strength = uniform(0);
+	private readonly texel = uniform(new THREE.Vector2());
 	private readonly modelMatrix = new THREE.Matrix4();
 	private readonly cameraMatrix = new THREE.Matrix4();
 	private readonly projection = new THREE.Matrix4();
@@ -52,7 +59,7 @@ export class CatalogModelOutline {
 		opacity: number, theme: StageInteractionTheme, warmOutput?: CatalogWarmOutputContext, hero?: HeroMask) {
 		if (opacity <= 0.001) return;
 		const viewWidth = hero?.width ?? innerWidth, viewHeight = hero?.height ?? innerHeight;
-		const padding = Math.ceil(theme.outlineThickness * (theme.outlineGlow > 0 ? Math.max(1, theme.outlineGlowThickness) : 1) + 2);
+		const padding = 6;
 		const left = Math.max(0, clip.left, Math.floor(bounds.left - padding));
 		const top = Math.max(0, clip.top, Math.floor(bounds.top - padding));
 		const right = Math.min(viewWidth, clip.left + clip.width, Math.ceil(bounds.left + bounds.width + padding));
@@ -64,16 +71,21 @@ export class CatalogModelOutline {
 			this.capture.texture.generateMipmaps = false;
 			this.maskMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false });
 			this.material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-			// colorNode's lighting path clamps negative channels before ACES. UI
-			// colors need the full inverse transform, including those channels.
-			const coverage = createOutlineOpacity(texture(this.capture.texture), this.controls);
-			const color = inverseAcesToneMapping(this.controls.color.rgb);
+			// Green is the visible part after depth-tested blockers.
+			const mask = texture(this.capture.texture);
+			const centre = mask.sample(uv()).g.toVar();
+			const sample = (dir: THREE.Node<'vec2'>) => mask.sample(uv().add(this.texel.mul(dir))).g;
+			let weight: THREE.Node<'float'> = this.strength;
 			if (hero) {
 				const band = this.band = createBand();
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
-				// Full intensity across the small core, then a soft falloff to zero.
-				this.material.fragmentNode = vec4(color, coverage.mul(distance.smoothstep(0.06, 0.265).oneMinus()));
-			} else this.material.fragmentNode = vec4(color, coverage);
+				weight = weight.mul(distance.smoothstep(0.06, 0.265).oneMinus());
+			}
+			this.material.fragmentNode = hero ? Fn(() => {
+				const edge = partStroke(dir => mask.sample(uv().add(this.texel.mul(dir))).level(float(0)).rg);
+				const { line, ink } = this.ink.edges(edge.solid, edge.hidden);
+				return this.ink.stroke(line.mul(weight), ink);
+			})() : this.ink.stroke(hoverStroke(centre, sample).mul(weight));
 			this.quad = new THREE.QuadMesh(this.material);
 			this.offscreenQuad = new THREE.QuadMesh(this.material);
 		}
@@ -123,24 +135,19 @@ export class CatalogModelOutline {
 			this.scene.add(mask);
 			this.source = model;
 		}
-		this.controls.color.value.set(theme.outlineColor);
-		this.controls.strength.value = theme.outlineOpacity;
-		this.controls.glow.value = theme.outlineGlow;
-		this.controls.opacityScale.value = opacity;
-		this.controls.texel.value.set(theme.outlineThickness / width, theme.outlineThickness / height);
-		this.controls.glowTexel.value.copy(this.controls.texel.value).multiplyScalar(theme.outlineGlowThickness);
+		this.strength.value = opacity;
+		this.texel.value.set(1 / width, 1 / height);
 		const destination = renderer.getRenderTarget();
-		const viewport = destination ? destination.viewport.clone() : renderer.getViewport(new THREE.Vector4());
-		const clearColor = renderer.getClearColor(new THREE.Color()), clearAlpha = renderer.getClearAlpha();
-		const scissor = renderer.getScissor(new THREE.Vector4());
+		const viewport = destination ? this.previousView.copy(destination.viewport) : renderer.getViewport(this.previousView);
+		const clearColor = renderer.getClearColor(this.clear), clearAlpha = renderer.getClearAlpha();
+		const scissor = renderer.getScissor(this.previousClip);
 		const scissorTest = renderer.getScissorTest();
 		try {
 			renderer.setScissorTest(false);
 			if (changed) {
 				if (hero && (hero.occluders.length || this.depthMaterial)) {
-					// Keep the nearest surface in the depth buffer. Black objects occlude
-					// the product without contributing any silhouette of their own.
-					this.depthMaterial ??= new THREE.MeshBasicMaterial({ color: 0, side: THREE.DoubleSide, toneMapped: false });
+					this.depthMaterial ??= new THREE.MeshBasicMaterial({ color: 0xff0000, side: THREE.DoubleSide, toneMapped: false,
+						transparent: true, forceSinglePass:true, blending:THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst:THREE.SrcColorFactor });
 					this.scene.clear();
 					this.scene.add(mask);
 					for (const other of hero.occluders) {
@@ -172,7 +179,8 @@ export class CatalogModelOutline {
 			renderer.setScissor(scissor);
 			renderer.setScissorTest(scissorTest);
 			const scaleX = viewport.z / viewWidth, scaleY = viewport.w / viewHeight;
-			const output = new THREE.Vector4(viewport.x + left * scaleX, viewport.y + top * scaleY, width * scaleX, height * scaleY);
+			const output = this.output.set(viewport.x + left * scaleX, viewport.y + top * scaleY, width * scaleX, height * scaleY);
+			this.ink.setColor(renderer, theme.outlineColor);
 			if (destination) destination.viewport.copy(output);
 			else renderer.setViewport(output);
 			// Keep Canvas and offscreen color-space variants owned independently.

@@ -606,6 +606,25 @@ test('fullscreen detail accepts a background drag and restores page gestures on 
 	owner.dispose();
 });
 
+test('detail pinch holds a world point under the moving, off-centre finger midpoint', () => {
+	const { owner, camera } = detailFixture();
+	camera.updateMatrixWorld(true);
+	const ray = new THREE.Raycaster();
+	ray.setFromCamera(new THREE.Vector2(-0.4, 0.2), camera);
+	const point = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1)), new THREE.Vector3())!;
+	owner.handleTouchStart(touches([[1, 20, 40], [2, 40, 40]], 'touchstart'));
+	for (const [x, y, radius] of [[30, 40, 15], [40, 45, 20]]) {
+		owner.handleTouchMove(touches([[1, x - radius, y], [2, x + radius, y]]));
+		camera.updateMatrixWorld(true);
+		const ndc = point.clone().project(camera);
+		expect(50 * (1 + ndc.x)).toBeCloseTo(x);
+		expect(50 * (1 - ndc.y)).toBeCloseTo(y);
+	}
+	expect(camera.position.z).toBeLessThan(10);
+	owner.handleTouchEnd(touches([], 'touchend'));
+	owner.dispose();
+});
+
 test('background swipe belongs to native scrolling through release, including a later second finger', () => {
 	const { owner, camera, ports } = detailFixture();
 	owner.updateControlsAvailability();
@@ -722,6 +741,20 @@ test.each([false, true])('geometry clicks toggle once outside inspection, and on
 	detailClick(f);
 	if (inspection) f.owner.handleDoubleClick({ ...detailClick(f, 2), type: 'dblclick' } as MouseEvent);
 	expect(toggle).toHaveBeenCalledTimes(2);
+	f.owner.dispose();
+});
+
+test('an actual inspection pick consumes single-click zoom but still permits double-click zoom', () => {
+	const f = detailFixture();
+	const hit = { targetId: 'door', session: {} } as import('../spatial-element/spatialInspection.js').SpatialInspectionHit;
+	f.ports.inspection = { active: () => true, pick: () => hit, hover: vi.fn(), select: vi.fn(() => true) };
+	const toggle = vi.spyOn(f.owner, 'toggleEnlargedView').mockImplementation(() => {});
+	detailClick(f);
+	expect(f.ports.inspection.select).toHaveBeenCalledOnce();
+	expect(toggle).not.toHaveBeenCalled();
+	const second = detailClick(f, 2);
+	f.owner.handleDoubleClick({ ...second, type: 'dblclick' } as MouseEvent);
+	expect(toggle).toHaveBeenCalledOnce();
 	f.owner.dispose();
 });
 

@@ -49,7 +49,7 @@ export class ScenePreviews {
 		}
 	}
 	private returning?: {
-		occurrence: string;
+		occurrence?: string;
 		source: SpatialHeroRegistration;
 		scene: SpatialHeroScene;
 		entrance: SceneEntrance;
@@ -80,7 +80,7 @@ export class ScenePreviews {
 				// Reuse a warm view when reversing a short scroll. Unmount still
 				// releases everything immediately on navigation.
 				view.release = setTimeout(release, 4000);
-				if (this.returning && registration.preview?.occurrence === this.returning.occurrence) {
+				if (this.returning?.occurrence && registration.preview?.occurrence === this.returning.occurrence) {
 					// Allow history scroll restoration to land before declining an
 					// off-screen target (for example after a viewport change).
 					const pending = this.returning;
@@ -111,7 +111,7 @@ export class ScenePreviews {
 		};
 	}
 
-	captureReturn(scene: SpatialHeroScene, occurrence: string) {
+	captureReturn(scene: SpatialHeroScene, occurrence?: string) {
 		const source = scene.activeRegistration;
 		if (
 			!source ||
@@ -222,6 +222,8 @@ export class ScenePreviews {
 		return false;
 	}
 	adopt(target: SpatialHeroRegistration) {
+		// A new hero (e.g. another menu destination) cannot be a return to a preview.
+		if (this.returning) this.cancel();
 		const pending = this.held;
 		if (!pending) return;
 		if (!compatibleScene(pending.source.read(), target.read())) {
@@ -236,6 +238,22 @@ export class ScenePreviews {
 		return pending.scene;
 	}
 	cancel(keepReturn = false) {
+		// Links to an overview may have no previous card (direct hero visit).
+		// Resolve only after the destination has mounted and restored its scroll.
+		if (keepReturn && this.returning) {
+			const back = this.returning;
+			const target = [...this.views.keys()].find(r => {
+				if (!r.preview || !r.canvas.isConnected) return false;
+				if (back.occurrence && back.occurrence !== r.preview.occurrence) return false;
+				const box = r.canvas.getBoundingClientRect();
+				return box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth &&
+					compatibleScene(back.source.read(), r.read());
+			});
+			if (target) {
+				back.occurrence = target.preview!.occurrence;
+				this.views.get(target)!.visible = true;
+			} else keepReturn = false;
+		}
 		if (!keepReturn && this.returning) {
 			const back = this.returning;
 			this.returning = undefined;

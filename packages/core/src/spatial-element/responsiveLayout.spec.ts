@@ -7,6 +7,10 @@ import {
 } from './responsiveLayout.js';
 
 describe('responsive layout contract', () => {
+	it.each([[1024, 1366], [1600, 2100], [2754, 3000]])('stacks portrait split sections at %d x %d', (width, height) => {
+		const layout = resolveDetailLayout({ width, height });
+		expect(resolveDetailSectionLayout(layout, 120, height - 24).compact).toBe(true);
+	});
 	it('reclaims the rail up to the pane edge only for the split layout', () => {
 		const overview = resolveDetailLayout({ width: 2754, height: 1000 });
 		const fit = interactiveSectionFit(overview);
@@ -16,11 +20,11 @@ describe('responsive layout contract', () => {
 		const flow = resolveDetailLayout({ width: 1440, height: 1000 });
 		expect(interactiveSectionFit(flow)).toEqual(flow.mediaFit);
 	});
-	it.each([[390, 844], [820, 390], [840, 620], [1440, 900], [2754, 1000]])(
+	it.each([[390, 844], [820, 390], [1024, 1366], [840, 620], [1440, 900], [2754, 1000]])(
 		'keeps the fullscreen model and controls clear of the instructions at %ix%i', (width, height) => {
 			for (const side of ['left', 'right'] as const) {
 				const { panel, model, controls, stacked } = sectionFullscreenLayout(width, height, side);
-				expect(stacked).toBe(width < 840);
+				expect(stacked).toBe(width < 840 || height > width);
 				expect(model.y).toBeGreaterThan(controls.y);
 				expect(model.y + model.height).toBeLessThan(controls.y + controls.height);
 				if (stacked) expect(controls.y + controls.height).toBeLessThan(panel.y);

@@ -20,6 +20,8 @@ export interface SpatialModelSequenceControls extends SpatialModelSequenceState 
 	setStep(step: number): boolean;
 }
 
+type SequenceInput = Object3D | { root: Object3D; step: number; blend?: number };
+
 interface Binding {
 	nodes: { node: Object3D; step: number; visible: boolean }[];
 	applied: number;
@@ -44,6 +46,8 @@ export class ModelSequenceController {
 	readonly changedRoots = new Set<Object3D>();
 	/** Visibility/picking changes only, excluding intermediate transition revisions. */
 	readonly visibilityChangedRoots = new Set<Object3D>();
+	// Reuse the index for Low, High and preview. Duplicate roots keep the last input.
+	private readonly inputs = new Map<Object3D, SequenceInput>();
 	private bindings = new Map<Object3D, Binding>();
 	private endpointDepth = 0;
 	private readonly endpointFrames: { nodes: Object3D[]; visible: boolean[] }[] = [];
@@ -68,14 +72,14 @@ export class ModelSequenceController {
 		this.changed(this.key, this.value);
 	}
 	/** Refresh after model replacement, LOD refinement, or minimap creation. */
-	sync(roots: readonly (Object3D | { root: Object3D; step: number; blend?: number })[], available = true): boolean {
+	sync(roots: readonly SequenceInput[], available = true): boolean {
 		this.changedRoots.clear();
 		this.visibilityChangedRoots.clear();
 		if (!this.value) return false;
 		let changed = false;
-		const current = new Map(roots.map(entry => 'root' in entry
-			? [entry.root, { step: Math.max(1, Math.min(this.value!.steps, Math.round(entry.step))), blend: Math.max(0, Math.min(1, entry.blend ?? 1)) }] as const
-			: [entry, { step: this.value!.step, blend: 1 }] as const));
+		const current = this.inputs;
+		for (const entry of roots) current.set('root' in entry ? entry.root : entry, entry);
+		let ready = available && current.size > 0;
 		for (const [root, binding] of this.bindings)
 			if (!current.has(root)) {
 				if (binding.blend > 0) { changed = true; this.changedRoots.add(root); }
@@ -86,7 +90,9 @@ export class ModelSequenceController {
 				}
 				this.bindings.delete(root);
 			}
-		for (const [root, { step, blend }] of current) {
+		for (const [root, input] of current) {
+			const step = 'root' in input ? Math.max(1, Math.min(this.value.steps, Math.round(input.step))) : this.value.step;
+			const blend = 'root' in input ? Math.max(0, Math.min(1, input.blend ?? 1)) : 1;
 			let binding = this.bindings.get(root);
 			if (!binding) {
 				const nodes: Binding['nodes'] = [],
@@ -110,7 +116,8 @@ export class ModelSequenceController {
 				binding = { nodes, applied: -1, blend: -1, valid: valid && steps.size === this.value.steps };
 				this.bindings.set(root, binding);
 			}
-			if (!binding.valid || (binding.applied === step && binding.blend === blend)) continue;
+			if (!binding.valid) { ready = false; continue; }
+			if (binding.applied === step && binding.blend === blend) continue;
 			// Intermediate wipe frames only update a uniform. Visibility changes at
 			// an endpoint or a new step, never once per part per animation frame.
 			if (binding.applied !== step || (binding.blend === 1) !== (blend === 1)) for (const entry of binding.nodes) {
@@ -123,17 +130,16 @@ export class ModelSequenceController {
 			this.changedRoots.add(root);
 			changed = true;
 		}
-		const ready =
-			available && current.size > 0 && [...current.keys()].every((root) => this.bindings.get(root)!.valid);
+		current.clear();
 		if (ready !== this.value.ready) {
 			this.value = { ...this.value, ready };
 			this.changed(this.key, this.value);
 		}
 		return changed;
 	}
-	transition(root?: Object3D): SequenceTransition | undefined {
+	transition(root?: Object3D, finishChanges = false): SequenceTransition | undefined {
 		const binding = root && this.bindings.get(root);
-		return binding?.valid && binding.applied < (this.value?.steps ?? 0) && binding.blend > 0 && binding.blend < 1
+		return binding?.valid && (finishChanges || binding.applied < (this.value?.steps ?? 0)) && binding.blend > 0 && binding.blend < 1
 			? { progress: binding.blend } : undefined;
 	}
 	/** Borrow endpoint visibility for a draw, restoring it even after renderer failure. */

@@ -436,8 +436,8 @@
     "id": "item-robot",
     "browser": "159.0.8154.59",
     "source": "6adc0a3e4be5cc9477efc8612fc45b2acf03ca5b1ff00034cfbb3a511e411f2f",
-    "low": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
-    "high": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
+    "low": "f2ea7a9e46adb384332e7e3a1b149909b9f765d9bf0ead239bb2f6f20fb64999",
+    "high": "e5d208cfa9149cbbdd0fb77ed43e7d5a0d0e64173571a3d1927a7c586984437a",
     "frame": {
       "assetToFrame": [
         4.830916129505293,
@@ -499,8 +499,8 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 24412,
-    "sha256": "76a7919453ead9c80ae9cd3c47280072f86dd31f68687de95258e3e4287d3f61",
+    "posterBytes": 25512,
+    "sha256": "68d43deaf7fc27a86ffabc94a7cc0a987baf252146e61909114f4647da4fc06f",
     "comparisons": []
   },
   {

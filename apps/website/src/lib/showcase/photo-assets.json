@@ -24,7 +24,7 @@
         "alt": "Joker wrench being used on a threaded assembly",
         "label": "Working on an assembly",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/joker/joker-image-02.webp",
         "width": 1013,
         "height": 570,
@@ -41,7 +41,7 @@
         "alt": "Close view of the Joker wrench around a nut",
         "label": "Wrench head in use",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/joker/joker-image-03.webp",
         "width": 1013,
         "height": 571,
@@ -58,7 +58,7 @@
         "alt": "Joker wrench in a confined metal assembly",
         "label": "Access in tight spaces",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/joker/joker-image-04.webp",
         "width": 1013,
         "height": 570,
@@ -97,7 +97,7 @@
         "alt": "Technician working with a screwdriver inside a machine",
         "label": "Screwdriver in use",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/ph-kreuzschlitz/ph-kreuzschlitz-image-02.webp",
         "width": 1013,
         "height": 570,
@@ -192,7 +192,7 @@
         "alt": "Technician using a Kraftform Kompakt tool overhead",
         "label": "Tool in use",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/kraftform-kompakt-20/kraftform-kompakt-20-image-04.webp",
         "width": 1013,
         "height": 570,
@@ -275,7 +275,7 @@
         "alt": "Technician working with a ratchet inside a metal structure",
         "label": "Ratchet in use",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/zyklop-speed/zyklop-speed-image-02.webp",
         "width": 1013,
         "height": 570,
@@ -720,7 +720,7 @@
         "alt": "Z407 speakers and a subwoofer arranged around a desktop computer",
         "label": "Speakers in a desktop setup",
         "role": "gallery",
-        "fit": "contain",
+        "fit": "cover",
         "src": "/assets/showcase/logitech-z407/logitech-z407-image-07.webp",
         "width": 1600,
         "height": 900,
@@ -786,6 +786,230 @@
           "width": 620,
           "height": 620,
           "bytes": 44046
+        }
+      }
+    ]
+  },
+  {
+    "productId": "item-assembly-table",
+    "images": [
+      {
+        "id": "item-assembly-table-image-01",
+        "label": "Front elevation",
+        "alt": "Open front of the 1,600 mm wide assembly table",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-assembly-table/item-assembly-table-image-01.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 17888,
+        "small": {
+          "src": "/assets/showcase/item-assembly-table/item-assembly-table-image-01-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 5776
+        }
+      },
+      {
+        "id": "item-assembly-table-image-02",
+        "label": "Plan view",
+        "alt": "The 1,600 by 800 mm beech worktop seen from above",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-assembly-table/item-assembly-table-image-02.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 14634,
+        "small": {
+          "src": "/assets/showcase/item-assembly-table/item-assembly-table-image-02-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 4176
+        }
+      },
+      {
+        "id": "item-assembly-table-image-03",
+        "label": "Assembly overview",
+        "alt": "Axonometric view of the braced aluminium frame and worktop",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-assembly-table/item-assembly-table-image-03.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 69552,
+        "small": {
+          "src": "/assets/showcase/item-assembly-table/item-assembly-table-image-03-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 25040
+        }
+      }
+    ]
+  },
+  {
+    "productId": "item-shelving",
+    "images": [
+      {
+        "id": "item-shelving-image-01",
+        "label": "Front elevation",
+        "alt": "Four shelf levels and the 1,800 mm uprights",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-shelving/item-shelving-image-01.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 19460,
+        "small": {
+          "src": "/assets/showcase/item-shelving/item-shelving-image-01-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 6254
+        }
+      },
+      {
+        "id": "item-shelving-image-02",
+        "label": "Plan view",
+        "alt": "Frame footprint of 1,200 by 500 mm",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-shelving/item-shelving-image-02.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 14936,
+        "small": {
+          "src": "/assets/showcase/item-shelving/item-shelving-image-02-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 4712
+        }
+      },
+      {
+        "id": "item-shelving-image-03",
+        "label": "Assembly overview",
+        "alt": "Axonometric view of the four shelves, rails and adjustable feet",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/item-shelving/item-shelving-image-03.webp",
+        "width": 1600,
+        "height": 1600,
+        "bytes": 81910,
+        "small": {
+          "src": "/assets/showcase/item-shelving/item-shelving-image-03-small.webp",
+          "width": 620,
+          "height": 620,
+          "bytes": 27324
+        }
+      }
+    ]
+  },
+  {
+    "productId": "chronograph",
+    "images": [
+      {
+        "id": "chronograph-image-01",
+        "label": "Case and bracelet",
+        "alt": "The chronograph and its two-tone bracelet against deep green",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/chronograph/chronograph-image-01.webp",
+        "width": 1500,
+        "height": 960,
+        "bytes": 89510,
+        "small": {
+          "src": "/assets/showcase/chronograph/chronograph-image-01-small.webp",
+          "width": 600,
+          "height": 384,
+          "bytes": 13136
+        }
+      },
+      {
+        "id": "chronograph-image-02",
+        "label": "The tachymeter",
+        "alt": "Engraved gold bezel framing the dark dial and three counters",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/chronograph/chronograph-image-02.webp",
+        "width": 1500,
+        "height": 960,
+        "bytes": 235298,
+        "small": {
+          "src": "/assets/showcase/chronograph/chronograph-image-02-small.webp",
+          "width": 600,
+          "height": 384,
+          "bytes": 41232
+        }
+      },
+      {
+        "id": "chronograph-image-03",
+        "label": "The crown side",
+        "alt": "Side view of the case, crown and pushers",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/chronograph/chronograph-image-03.webp",
+        "width": 1500,
+        "height": 960,
+        "bytes": 167698,
+        "small": {
+          "src": "/assets/showcase/chronograph/chronograph-image-03-small.webp",
+          "width": 600,
+          "height": 384,
+          "bytes": 28618
+        }
+      }
+    ]
+  },
+  {
+    "productId": "nocturne",
+    "images": [
+      {
+        "id": "nocturne-image-01",
+        "label": "The silhouette",
+        "alt": "Nocturne Reserve in amber glass with an onyx stopper",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/nocturne/nocturne-image-01.webp",
+        "width": 1500,
+        "height": 960,
+        "bytes": 62562,
+        "small": {
+          "src": "/assets/showcase/nocturne/nocturne-image-01-small.webp",
+          "width": 600,
+          "height": 384,
+          "bytes": 11970
+        }
+      },
+      {
+        "id": "nocturne-image-02",
+        "label": "Shoulder and label",
+        "alt": "Close detail of the amber fluting and gold lettering",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/nocturne/nocturne-image-02.webp",
+        "width": 1500,
+        "height": 960,
+        "bytes": 110052,
+        "small": {
+          "src": "/assets/showcase/nocturne/nocturne-image-02-small.webp",
+          "width": 600,
+          "height": 384,
+          "bytes": 23124
+        }
+      },
+      {
+        "id": "nocturne-image-03",
+        "label": "The stopper",
+        "alt": "Polished black stopper and the fine ribs of the gold collar",
+        "role": "gallery",
+        "fit": "contain",
+        "src": "/assets/showcase/nocturne/nocturne-image-03.webp",
+        "width": 1500,
+        "height": 960,
+        "bytes": 75218,
+        "small": {
+          "src": "/assets/showcase/nocturne/nocturne-image-03-small.webp",
+          "width": 600,
+          "height": 384,
+          "bytes": 14298
         }
       }
     ]

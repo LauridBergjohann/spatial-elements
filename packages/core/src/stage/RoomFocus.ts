@@ -15,6 +15,7 @@ import {
 	vec4
 } from 'three/tsl';
 import type { SpatialEnvironment } from '../spatial-element/spatialHero.js';
+import type { EnvironmentLighting } from './environmentTheme.js';
 
 const pairs = 4;
 const border = pairs * 2 + 1;
@@ -61,12 +62,46 @@ export class RoomFocus {
 	private readonly lens = new THREE.Matrix3();
 	private anchored = false;
 	private readonly viewport = new THREE.Vector4();
+	private readonly display = new THREE.Vector2();
 	private readonly projection = new THREE.Matrix4();
 	private readonly eye = new THREE.Matrix4();
 	private readonly background = new THREE.MeshBasicNodeMaterial();
 	private readonly screen = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.background);
 	private ready = false;
-	private floor?: THREE.Material;
+	private floor?: THREE.MeshStandardNodeMaterial;
+	private readonly fillLights: THREE.DirectionalLight[] = [];
+
+	syncMaps(material: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial) {
+		if (!this.floor) return;
+		for (const key of ['map', 'roughnessMap', 'normalMap'] as const) this.floor[key] = material[key];
+		this.ready = false;
+	}
+
+	/** A stationary eye may reuse its capture only while the baked lighting also matches. */
+	syncLighting(lighting: EnvironmentLighting) {
+		this.ready = false;
+		if (!this.floor) return;
+		this.floor.color.set(lighting.color);
+		this.floor.roughness = lighting.roughness;
+		if (this.floor.envMap) this.floor.envMapIntensity = lighting.reflectionIntensity ?? lighting.roomIntensity;
+		this.scene.environmentIntensity = lighting.roomIntensity;
+		this.syncLights(lighting.roomLights);
+	}
+
+	private syncLights(lights: EnvironmentLighting['roomLights']) {
+		while (this.fillLights.length > lights.length) {
+			const light = this.fillLights.pop()!;
+			light.removeFromParent();
+			light.dispose();
+		}
+		for (const [i, source] of lights.entries()) {
+			const light = this.fillLights[i] ??= new THREE.DirectionalLight();
+			light.position.fromArray(source.position);
+			light.color.set(source.color ?? '#ffffff');
+			light.intensity = source.intensity ?? 2;
+			if (!light.parent) this.scene.add(light);
+		}
+	}
 
 	constructor(
 		private readonly options: Focus,
@@ -174,7 +209,7 @@ export class RoomFocus {
 		floor: THREE.Mesh,
 		material: THREE.MeshStandardNodeMaterial,
 		scene: THREE.Scene,
-		lights: THREE.DirectionalLight[]
+		lights: EnvironmentLighting['roomLights']
 	) {
 		const distant = new THREE.Mesh(floor.geometry, material.clone());
 		distant.position.copy(floor.position);
@@ -187,11 +222,7 @@ export class RoomFocus {
 		this.scene.environment = scene.environment;
 		this.scene.environmentIntensity = scene.environmentIntensity;
 		this.scene.environmentRotation.copy(scene.environmentRotation);
-		for (const light of lights) {
-			const copy = light.clone();
-			copy.castShadow = false;
-			this.scene.add(copy);
-		}
+		this.syncLights(lights);
 		const amount = smoothstep(this.options.near, this.options.far, positionView.z.negate());
 		material.outputNode = mix(
 			output,
@@ -202,10 +233,20 @@ export class RoomFocus {
 		this.floor.transparent = true;
 	}
 
+	/** Detail, scroll warm-up and the live flight fill the same display. The
+	 * temporary scene attachment can change size even with a stationary eye.
+	 * Keep the room's guard band, filter footprint and cached pixels invariant. */
+	renderDetail(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness: number, floorOpacity: number) {
+		return this.render(renderer, eye, softness, floorOpacity, false, undefined,
+			renderer.getDrawingBufferSize(this.display));
+	}
+
 	/** Number of additional draws for the stage diagnostics. */
-	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false, anchor?: THREE.PerspectiveCamera) {
+	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false, anchor?: THREE.PerspectiveCamera, display?: THREE.Vector2) {
 		const current = renderer.getRenderTarget();
-		const view = current?.viewport ?? renderer.getViewport(this.viewport);
+		const view = display
+			? this.viewport.set(0, 0, display.x, display.y)
+			: current?.viewport ?? renderer.getViewport(this.viewport);
 		const reference = anchor ?? eye;
 		const anchored = !!anchor;
 		// Sampling a card at one fifth resolution loses whole strips of ceiling
@@ -289,6 +330,7 @@ export class RoomFocus {
 	}
 
 	dispose() {
+		this.syncLights([]);
 		this.backdrop.clear();
 		this.scene.clear();
 		this.capture.dispose();

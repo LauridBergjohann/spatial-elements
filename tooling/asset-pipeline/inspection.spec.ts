@@ -79,10 +79,12 @@ test('workstation frame, both assembly models and all inspection instances agree
 	}
 });
 
-test('every inspection entry has a thumbnail and matching brick colours share one file', async () => {
+test('photo-based inspection entries have thumbnails and matching brick colours share one file', async () => {
 	const paths = new Set<string>();
 	const bricks = new Map<string, string>();
 	for (const product of inspectionIds) {
+		// Wurm terminal rows use connection icons rather than part photographs.
+		if (product.startsWith('wurm-')) continue;
 		const { rows } = await read(`apps/website/static/assets/inspection/${product}.json`);
 		for (const row of rows) {
 			const src = inspectionThumbnail(product, row.id);
@@ -93,9 +95,12 @@ test('every inspection entry has a thumbnail and matching brick colours share on
 			}
 		}
 	}
-	for (const src of paths) {
-		const bytes = await fs.readFile(new URL('apps/website/static' + src, root));
-		expect(bytes.toString('ascii', 8, 12), src).toBe('WEBP');
+	const files = [...paths];
+	for (let i = 0; i < files.length; i += 8) {
+		await Promise.all(files.slice(i, i + 8).map(async (src) => {
+			const bytes = await fs.readFile(new URL('apps/website/static' + src, root));
+			expect(bytes.toString('ascii', 8, 12), src).toBe('WEBP');
+		}));
 	}
 });
 

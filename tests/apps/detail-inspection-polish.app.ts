@@ -68,7 +68,7 @@ test('zoom resolves both sides of an assembly wipe to one endpoint', async ({ pa
 	}
 });
 
-test('inspection expands on a 3D selection, toggles repeated picks and releases outline resources', async ({ page }, info) => {
+test('inspection expands on a 3D selection, toggles repeated picks and reuses a bounded mask between sections', async ({ page }, info) => {
 	test.skip(!process.env.SPATIAL_GPU); test.slow();
 	await page.setViewportSize({ width: 1440, height: 1000 }); await open(page); await enter(page,'parts-list');
 	const inspection = () => page.evaluate(() => window.__stageVisualTest!.getInspection()!);
@@ -94,10 +94,11 @@ test('inspection expands on a 3D selection, toggles repeated picks and releases 
 	await page.mouse.click(target.x,target.y); await expect.poll(visible).toBe(true);
 	await page.screenshot({ path: info.outputPath('inspection-outlines.png') });
 	await row.getByRole('button').click(); await page.mouse.move(10,200);
-	await page.evaluate(() => window.__stageVisualTest!.settle(10));
+	await expect.poll(async () => (await inspection()).targets.some(t => t.outline)).toBe(false);
 	const idle = (await inspection()).outlinePass!.captures;
 	await page.evaluate(() => window.__stageVisualTest!.settle(10));
 	expect((await inspection()).outlinePass!.captures).toBe(idle);
 	await enter(page,'assembly-instructions');
-	expect(await page.evaluate(() => window.__stageVisualTest!.getRenderTargetStats().targets.filter(t => t.owner === 'inspection'))).toEqual([]);
+	expect(await page.evaluate(() => window.__stageVisualTest!.getRenderTargetStats().targets.filter(t => t.owner === 'inspection').length)).toBeLessThanOrEqual(1);
+	expect((await inspection()).visible).toBe(false);
 });

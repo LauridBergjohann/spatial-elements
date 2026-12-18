@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { partHighlight } from './partHighlight';
 	import { getContext, onMount } from 'svelte';
 	import { Download, Play, ArrowLeft } from '@lucide/svelte';
-	import { tooltip } from '@page-sections/svelte';
+	import { modelPartTip, mousePartTip, shortPartName } from './partTooltip';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		STAGE_ANCHOR_NAVIGATION_END_EVENT,
@@ -27,6 +28,17 @@
 		'/assets/assembly/' + inventory.id.replace('brick-police-', 'police-car-') + '.pdf'
 	);
 	const steps = $derived(inventory.definition.assemblySteps);
+	const modelTip = $derived.by(() => {
+		const target = build.hoveredTargetId;
+		if (!target) return;
+		const row = inventory.rows.find((row) => row.id === build.hoveredItemId);
+		if (!row) return;
+		const step = (steps?.findIndex((ids) => ids.includes(target)) ?? -1) + 1;
+		const label = shortPartName(row.label);
+		return step && (!build.started || step < build.selectedStep)
+			? label + ' · Step ' + step
+			: label;
+	});
 	const groups = $derived.by(() => {
 		const targets = new Set(steps?.[build.selectedStep - 1]);
 		return inventory.rows.flatMap((row) => {
@@ -35,19 +47,33 @@
 		});
 	});
 	let pending = $state<number>();
+	let pendingItem = $state<string>();
+	function select(id: string) {
+		if (build.active && build.partsReady)
+			build.selectItem?.(build.selectedItemId === id ? undefined : id);
+		else if (build.active || stage.navigateToSection?.('assembly-instructions')) pendingItem = id;
+	}
 	function goTo(step: number) {
+		pendingItem = undefined;
 		if (build.active) build.setStep(step);
 		else if (stage.navigateToSection?.('assembly-instructions')) pending = step;
 	}
 	onMount(() => {
 		const cancel = (event: Event) => {
 			const { cancelled, targetId } = (event as CustomEvent<StageAnchorNavigationDetail>).detail;
-			if (cancelled || targetId !== 'assembly-instructions') pending = undefined;
+			if (cancelled || targetId !== 'assembly-instructions') {
+				pending = undefined;
+				pendingItem = undefined;
+			}
 		};
 		window.addEventListener(STAGE_ANCHOR_NAVIGATION_END_EVENT, cancel);
 		return () => window.removeEventListener(STAGE_ANCHOR_NAVIGATION_END_EVENT, cancel);
 	});
 	$effect(() => {
+		if (pendingItem && build.active && build.partsReady) {
+			build.selectItem?.(pendingItem);
+			pendingItem = undefined;
+		}
 		if (pending && build.active && build.ready) {
 			build.setStep(pending);
 			pending = undefined;
@@ -55,7 +81,7 @@
 	});
 </script>
 
-<div class="guide">
+<div class="guide" data-part-panel use:partHighlight use:modelPartTip={modelTip}>
 	<h2>Assembly instructions</h2>
 	{#if !build.started}
 		<p>
@@ -74,23 +100,36 @@
 		<ul aria-label="Parts for this step">
 			{#each groups as { row, count } (row.id)}
 				{@const label = count + ' × ' + row.label + (row.color ? ' · ' + row.color.name : '')}
-				<li
-					data-build-part={row.id}
-					class:highlight={row.id === build.hoveredItemId}
-					use:tooltip={label}
-					aria-label={label}
-					onpointerenter={(event) => {
-						if (event.pointerType === 'mouse') build.setHoveredItem(row.id);
-					}}
-					onpointerleave={() => build.setHoveredItem()}
-				>
-					<img
-						src={inspectionThumbnail(inventory.id, row.id)}
-						alt={row.label}
-						width="60"
-						height="60"
-					/>
-					<span>{count}×</span>
+				<li>
+					<button
+						type="button"
+						data-build-part={row.id}
+						class:preview={row.id === build.hoveredItemId &&
+							(!build.hoveredTargetId ||
+								steps?.[build.selectedStep - 1]?.includes(build.hoveredTargetId))}
+						class:selected={row.id === build.selectedItemId}
+						aria-pressed={row.id === build.selectedItemId}
+						disabled={!build.ready}
+						onclick={() => select(row.id)}
+						onfocus={(event) => {
+							if (event.currentTarget.matches(':focus-visible')) build.setHoveredItem(row.id);
+						}}
+						onblur={() => build.setHoveredItem()}
+						use:mousePartTip={shortPartName(row.label)}
+						aria-label={label}
+						onpointerenter={(event) => {
+							if (event.pointerType === 'mouse') build.setHoveredItem(row.id);
+						}}
+						onpointerleave={() => build.setHoveredItem()}
+					>
+						<img
+							src={inspectionThumbnail(inventory.id, row.id)}
+							alt={row.label}
+							width="60"
+							height="60"
+						/>
+						<span>{count}×</span>
+					</button>
 				</li>
 			{/each}
 		</ul>
@@ -122,7 +161,7 @@
 		line-height: 1.55;
 	}
 	h3 {
-		color: var(--accent);
+		color: var(--part-label);
 		margin: 10px 0;
 		font-size: 1rem;
 		font-variant-numeric: tabular-nums;
@@ -156,7 +195,7 @@
 		border-color: transparent;
 	}
 	.overview {
-		color: var(--accent);
+		color: var(--part-label);
 		background: transparent;
 		padding-inline: 0;
 		margin-top: 12px;
@@ -168,7 +207,7 @@
 		opacity: 0.55;
 		cursor: default;
 	}
-	button:enabled:hover {
+	.actions button:enabled:hover {
 		filter: brightness(1.1);
 	}
 	a:hover {
@@ -183,14 +222,19 @@
 		gap: 6px;
 	}
 	li {
+		width: min(80px, calc((100% - 18px) / 4));
+	}
+	li button {
 		display: grid;
+		color: inherit;
+		border: 0;
+		width: 100%;
 		justify-items: center;
 		gap: 2px;
 		padding: 4px;
 		box-sizing: border-box;
-		width: min(80px, calc((100% - 18px) / 4));
 		border-radius: 8px;
-		background: color-mix(in srgb, var(--accent) 7%, transparent);
+		background: color-mix(in srgb, currentColor 5%, transparent);
 		font-size: 0.83rem;
 		font-weight: 600;
 		line-height: 1.2;
@@ -201,9 +245,9 @@
 		aspect-ratio: 1;
 		object-fit: contain;
 	}
-	.highlight {
-		box-shadow: inset 0 0 0 2px var(--accent);
-		background: color-mix(in srgb, var(--accent) 18%, transparent);
+	li button:focus-visible {
+		outline: 2px solid var(--part-marker);
+		outline-offset: 2px;
 	}
 	@container (width < 380px) {
 		button,

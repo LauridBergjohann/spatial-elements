@@ -15,6 +15,10 @@ export class InspectionRaycast {
 			mesh.morphTargetInfluences?.length
 		)
 			return raycaster.intersectObject(object, false)[0]?.distance;
+		this.inverse.copy(mesh.matrixWorld).invert();
+		this.localRay.copy(raycaster.ray).applyMatrix4(this.inverse);
+		const bounds = mesh.geometry.boundingBox;
+		if (bounds && !this.localRay.intersectsBox(bounds)) return;
 		let entry = this.trees.get(mesh.geometry);
 		if (!entry) {
 			// Sharing read-only attributes avoids copying positions. The wrapper owns bounds,
@@ -28,8 +32,6 @@ export class InspectionRaycast {
 			entry = { geometry, tree: new MeshBVH(geometry, { indirect: true }) };
 			this.trees.set(mesh.geometry, entry);
 		}
-		this.inverse.copy(mesh.matrixWorld).invert();
-		this.localRay.copy(raycaster.ray).applyMatrix4(this.inverse);
 		const hit = entry.tree.raycastFirst(this.localRay, mesh.material);
 		if (!hit) return;
 		const distance = hit.point.applyMatrix4(mesh.matrixWorld).distanceTo(raycaster.ray.origin);

@@ -110,6 +110,7 @@ export interface StageVisualTestController {
 	/** Returns current culling state and submitted render-pass counters. */
 	previewEnvironmentMode?(mode: 'keep'|'background'|'isolate'): void;
 	getVisibilityStats(): StageVisualTestVisibilityStats;
+	setHeroOrbit(yaw: number, pitch: number, distance: number, x: number, y: number): void;
 	/** Restores the exact fitted camera pose without running the user-facing reset animation. */
 	reset(): Promise<void>;
 	/** Advances the renderer by a fixed number of synthetic frames. */

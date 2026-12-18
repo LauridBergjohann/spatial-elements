@@ -1,12 +1,28 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const scenes = [
-	['industrial', 'Built for Industry', 'item-introduction', 3],
+	['industrial', 'Built for Industry', 'item-introduction', 4],
 	['workbench', 'Precision in Hand', 'collection', 4],
 	['consumer', 'Everyday Tech', 'collection', 4],
 	['exclusive', 'Beyond the Ordinary', 'chronograph-story', 2]
 ] as const;
+
+async function expectPoster(hero: Locator) {
+	const poster = hero.locator('picture img, .poster');
+	await expect(poster).toBeVisible();
+	const width = await poster.evaluate(async (node) => {
+		const image = node instanceof HTMLImageElement ? node : new Image();
+		if (image !== node) {
+			const url = getComputedStyle(node).backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+			if (!url) throw new Error('Missing themed hero poster');
+			image.src = url;
+		}
+		await image.decode();
+		return image.naturalWidth;
+	});
+	expect(width).toBeGreaterThan(0);
+}
 
 for (const [segment, title, next, count] of scenes) {
 	test(`segment hero layout and reversal on ${segment}`, async ({ page }) => {
@@ -40,15 +56,16 @@ for (const [segment, title, next, count] of scenes) {
 				? [
 						'item-introduction',
 						'item-products',
+						'example-products',
 						'wurm-introduction',
 						'wurm-products',
-						'example-products'
+						'top-wurm-products'
 					]
 				: segment === 'exclusive'
 					? ['chronograph-story', 'nocturne-story', 'collection']
 					: ['collection', 'new-products'];
 		await expect(page.locator('[data-carousel-section]')).toHaveCount(
-			segment === 'exclusive' ? 0 : 1
+			segment === 'exclusive' ? 0 : segment === 'industrial' ? 2 : 1
 		);
 		expect(
 			await page
@@ -67,9 +84,7 @@ for (const [segment, title, next, count] of scenes) {
 		}
 		await expect(hero.locator('.scan')).toHaveCount(process.env.SPATIAL_GPU ? 1 : 0);
 		if (!process.env.SPATIAL_GPU) {
-			await expect
-				.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
-				.toBeGreaterThan(0);
+			await expectPoster(hero);
 			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
 		const open = segment === 'exclusive' ? 900 : 600;
@@ -167,27 +182,24 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	await failed;
 	const hero = page.locator('[data-spatial-hero]');
 	await expect(hero).toHaveAttribute('data-ready', 'false');
-	await expect(hero.locator('img')).toBeVisible();
+	await expectPoster(hero);
 	await expect(hero.locator('.scan')).toHaveCount(0);
-	await expect
-		.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
-		.toBeGreaterThan(0);
 	expect((await hero.boundingBox())!.height).toBeCloseTo(600, 0);
-	// The carousel now follows both product groups. Its models load on approach.
+	// The first carousel follows the four components. Its models load on approach.
 	const selected = page.locator('[data-carousel-section] .selected').first();
-	await page.locator('[data-carousel-section]').evaluate((section) => {
+	await page.locator('[data-carousel-section]').first().evaluate((section) => {
 		window.scrollBy(0, section.getBoundingClientRect().top - 80);
 	});
 	await expect(selected).toBeInViewport();
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
 	await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 	const card = page.locator(
-		'#item-products [data-catalog-card][data-spatial-element-id="item-shelving"]'
+		'#item-products [data-catalog-card][data-spatial-element-id="item-profile"]'
 	);
 	await page.mouse.wheel(0, (await card.boundingBox())!.y - 160);
 	await expect(card).toBeInViewport({ ratio: 0.99 });
 	await card.locator('a.primary-link').click();
-	await expect(page).toHaveURL(/\/industrial\/item-shelving\//);
+	await expect(page).toHaveURL(/\/industrial\/item-profile\//);
 });
 
 // Sample the centre of the model frame in viewport pixels before it flies to the detail.
@@ -273,7 +285,7 @@ for (const [segment, id, index] of [
 		expect(await motion()).toEqual(before);
 		await carousel
 			.locator('.controls button')
-			.nth(segment === 'industrial' ? 4 : 1)
+			.nth(segment === 'industrial' ? 2 : 1)
 			.evaluate((n) => (n as HTMLButtonElement).click());
 		const summary = selected.locator('.panel-copy');
 		await expect(summary).toHaveAttribute('href', new RegExp('/' + id + '/'));
@@ -314,4 +326,58 @@ test('open shelving gaps accept touch and the detail controls use Page Sections 
 	} finally {
 		await page.close();
 	}
+});
+
+test('direct industrial detail returns through the breadcrumb and menu without moving the trail', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	test.setTimeout(120000);
+	await page.setViewportSize({ width: 1700, height: 1024 });
+	await page.goto('/showcase/industrial/item-workstation/?stage-test=1');
+	const stage = page.locator('.stage');
+	await expect(stage).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	await page.evaluate(() => window.__stageVisualTest!.settle(16));
+	const origin = () => page.locator('.breadcrumbs a').first().evaluate(el => {
+		const { x, y } = el.getBoundingClientRect();
+		return [x, y];
+	});
+	const home = await origin();
+	await page.locator('.breadcrumbs a[href="/showcase/industrial/"]').click();
+	await expect(stage).toHaveAttribute('data-catalog-transition-decision', 'animating');
+	await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
+	await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true');
+	expect(await origin()).toEqual(home);
+	// A direct visit has no card occurrence in its history. The visible
+	// destination must be resolved from the mounted collection.
+	await page.evaluate(() => {
+		const observer = new MutationObserver(() => {
+			if (!document.querySelector('[data-scene-layer="flight"]')) return;
+			observer.disconnect();
+			document.documentElement.dataset.observedFlight = 'true';
+		});
+		observer.observe(document.body, { childList: true, subtree: true });
+	});
+	await page.locator('[data-spatial-shell-menu] a[href="/showcase/"]:visible').first().click();
+	await expect(page.locator('html')).toHaveAttribute('data-observed-flight', 'true');
+	await expect(page.locator('[data-scene-layer="flight"]')).toHaveCount(0);
+	await expect(page.locator('.stage-webgpu-background')).toHaveCSS('visibility', 'hidden');
+	expect(await origin()).toEqual(home);
+});
+
+test('portrait assembly uses stacked regions and reuses the current history entry', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.setViewportSize({ width: 1024, height: 1366 });
+	await page.goto('/showcase/industrial/item-workstation/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const count = await page.evaluate(() => history.length);
+	await page.locator('[data-spatial-element-tab-id="assembly-instructions"]:visible').first()
+		.evaluate(el => (el as HTMLElement).click());
+	await expect(page).toHaveURL(/#assembly-instructions$/);
+	expect(await page.evaluate(() => history.length)).toBe(count);
+	const section = page.locator('[data-spatial-split-compact] [data-spatial-assembly-section]');
+	await expect(section).toBeInViewport();
+	expect(await section.evaluate(el => {
+		const model = el.querySelector('.spatial-split-model-region')!.getBoundingClientRect();
+		const content = el.querySelector('.spatial-split-content')!.getBoundingClientRect();
+		return model.height > 0 && model.bottom <= content.top;
+	})).toBe(true);
 });

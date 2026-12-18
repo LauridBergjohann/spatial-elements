@@ -87,9 +87,9 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 			rotation: [0, [-0.65, -0.45, -0.65][index], 0],
 			portrait: {
 				position: [
-					[-0.078, 0, 0.23],
+					[-0.066, 0, 0.23],
 					[0.105, 0, 0.02],
-					[-0.11, 0, -0.18]
+					[-0.094, 0, -0.18]
 				][index] as [number, number, number]
 			}
 		}
@@ -100,7 +100,12 @@ function cast(id: keyof typeof shadows.tiles): SpatialPlacement {
 	const { index, yaw } = shadows.tiles[id];
 	return {
 		rotation: [0, yaw, 0],
-		shadowTile: { index, size: shadows.size, offset: [shadows.offsetX, shadows.offsetZ] }
+		shadowTile: {
+			index,
+			bakedYaw: yaw,
+			size: shadows.size,
+			offset: [shadows.offsetX, shadows.offsetZ]
+		}
 	};
 }
 function wood(name: string) {
@@ -123,13 +128,41 @@ export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
 		hdr: industrialHdr,
 		// The HDR supplies ambient light and reflections. The camera moves through a real
-		// hall with an independently shaded concrete floor at y = 0.
-		rotation: -0.625,
+		// hall with an independently shaded epoxy floor at y = 0.
+		rotation: -0.47,
 		intensity: 0.53,
 		exposure: 0.93,
-		darkLightIntensity: 0.81,
-		darkBackgroundIntensity: 0.33,
-		depthOfField: { near: 5.7, far: 12, radius: 0.0115 },
+		themes: {
+			light: {
+				intensity: 0.62,
+				roomMaterials: {
+					'Painted steel and daylight': { color: '#edf3ff', intensity: 1.92 },
+					Clerestory: { color: '#d8eaff', intensity: 2 },
+					'Daylight glazing': { color: '#e1efff', intensity: 1.56 }
+				}
+			},
+			dark: {
+				intensity: 0.45,
+				taskLights: true,
+				roomMaterials: {
+					'Painted steel and daylight': { color: '#636566' },
+					Clerestory: { color: '#5a6064' },
+					'Daylight glazing': { color: '#809098' },
+					'High bay LEDs': { color: '#ffd1a0', intensity: 8.5 }
+				},
+				surface: {
+					color: '#48535e',
+					roughness: 0.55,
+					reflectionIntensity: 0.025,
+					bakedLight: { lightColor: '#665b51', wallReflection: '#131b20' }
+				},
+				lights: [
+					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 0.92 },
+					{ position: [4, 2.8, 3], color: '#daeaff', intensity: 0.62 }
+				]
+			}
+		},
+		depthOfField: { near: 10, far: 15, radius: 0.0075 },
 		surface: {
 			kind: 'floor',
 			shadowAtlas: {
@@ -142,13 +175,19 @@ export const environments: Record<string, SpatialEnvironment> = {
 			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
-			// Light, sealed concrete with broad reflections from the hall windows.
-			color: '#e8ecf1',
-			roughness: 0.43
+			color: '#c6dffa',
+			roughness: 0.55,
+			reflectionIntensity: 0.35,
+			bakedLight: {
+				lightColor: '#566372',
+				overlayColor: '#ffca00',
+				reflectionHeight: 5.865,
+				wallReflection: '#67788a'
+			}
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-6' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-8' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -156,8 +195,8 @@ export const environments: Record<string, SpatialEnvironment> = {
 			}
 		],
 		lights: [
-			{ position: [-2.45, 10, 1.275], color: '#fff5e6', intensity: 1.55 },
-			{ position: [4, 3.5, -5], color: '#d3eaff', intensity: 0.53 }
+			{ position: [-2.45, 10, 1.275], color: '#fff5e6', intensity: 1.84 },
+			{ position: [-1.9, 2.45, -5], color: '#e1efff', intensity: 0.51 }
 		]
 	},
 	workbench: {
@@ -250,43 +289,48 @@ export const environments: Record<string, SpatialEnvironment> = {
 };
 export const placements: Record<string, SpatialPlacement> = {
 	...brickPlacements,
-	// Tools outside the collection hero get the centre of the same worktop.
-	// The rear rack sits 47 mm higher in this asset. Bring the two
-	// longest tips in the front and back rows down to the same plane.
-	'kraftform-xxl': { restOnSurface: true, position: [0, 0, -0.11], rotation: [-0.397, -0.2, 0] },
 	'ph-kreuzschlitz': { restOnSurface: true, position: [0, 0, -0.06], rotation: [0, 0.16, 0] },
-	winkelschluessel: {
-		restOnSurface: true,
-		position: [0, 0, -0.08],
-		rotation: [-Math.PI / 2, 0, Math.PI / 2]
-	},
 	'item-shelving': {
 		scale: 1.8,
 		restOnSurface: true,
 		...cast('item-shelving'),
 		position: [-2.1, 0, -4.65],
-		portrait: { position: [-1.04, 0, -5.32] }
+		portrait: { position: [-1.36, 0, -6.1] }
 	},
 	'item-workstation': {
 		scale: 2.26223,
+		// Diffuser beneath the front cross rail, clear of the sliding carriage.
+		taskLight: {
+			position: [-0.22, 0.469, 0.177],
+			direction: [0.3, -1, -0.22],
+			size: [0.26, 0.012, 0.028],
+			color: '#ffb976',
+			intensity: 12,
+			range: 4.1
+		},
 		...cast('item-workstation'),
+		rotation: [0, -0.36, 0],
 		restOnSurface: true,
 		position: [2.29, 0, -4.95],
-		portrait: { position: [0.78, 0, -5.8] }
+		portrait: { position: [1.04, 0, -6.58], rotation: [0, 0, 0] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
 		...cast('item-assembly-table'),
-		position: [1.62, 0, -4.38],
-		portrait: { position: [0.8, 0, -4.33] }
+		rotation: [0, 0, 0],
+		position: [-0.25, 0, -4.78],
+		portrait: {
+			position: [0.09, 0, -3.72],
+			rotation: [0, shadows.tiles['item-assembly-table'].yaw, 0]
+		}
 	},
 	'item-impact-protector': {
 		scale: 0.405,
 		...cast('item-impact-protector'),
 		restOnSurface: true,
 		position: [-2.95, 0, -4.33],
-		portrait: { position: [-1.13, 0, -3.74] }
+		portrait: { position: [-1.19, 0, -3.79] }
 	},
 	'tool-check-plus': {
 		restOnSurface: true,
@@ -324,6 +368,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	'logitech-z407': {
 		restOnSurface: true,
 		position: [-0.521, 0, -0.094],
+		portrait: { position: [-0.46, 0, -0.094] },
 		scale: 0.39,
 		rotation: [0, 0.19, 0]
 	},
@@ -350,7 +395,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	nocturne: {
 		position: [0.07, 0.0017, -0.012],
-		portrait: { position: [0.078, 0.0017, -0.012] },
+		portrait: { position: [0.063, 0.0017, -0.012] },
 		rotation: [0, 0.12, 0],
 		scale: 0.194,
 		restOnSurface: true
@@ -358,7 +403,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	chronograph: {
 		restOnSurface: true,
 		position: [-0.072, 0.0017, 0.013],
-		portrait: { position: [-0.078, 0.0017, 0.013] },
+		portrait: { position: [-0.063, 0.0017, 0.013] },
 		scale: 0.145,
 		// Match the detail's baked presentation so the studio keeps its original axes.
 		rotation: [Math.PI / 4, 0, 0]

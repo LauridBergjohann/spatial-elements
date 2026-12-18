@@ -63,6 +63,16 @@ FileLoader.prototype.load = function (url, onLoad, _progress, onError) {
 	});
 };
 const results = [];
+async function partName(file, seen = new Set()) {
+	assert.ok(!seen.has(file), 'Cyclic LDraw title redirect: ' + file);
+	seen.add(file);
+	const text = await fs.readFile(path.join(library, 'parts', file), 'utf8');
+	const title = text.split(/\r?\n/, 1)[0].replace(/^0\s+/, '');
+	const destination = /^~Moved to ([\w-]+)$/i.exec(title);
+	if (destination) return partName(destination[1] + '.dat', seen);
+	return title.replace(/^~/, '').replace(/ \(Obsolete\)$/i, '');
+}
+
 const colors = ldrawColors(await fs.readFile(path.join(library, 'LDConfig.ldr'), 'utf8'));
 for (const size of ['Micro', 'Medi', 'Maxi']) {
 	const id = 'brick-police-' + size.toLowerCase();
@@ -411,9 +421,9 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 	const rows = new Map();
 	for (const instance of inventory.instances) {
 		if (!rows.has(instance.itemId)) {
-			const header = (await fs.readFile(path.join(library, 'parts', instance.rendered), 'utf8'))
-				.split(/\r?\n/)[0]
-				.replace(/^0\s+/, '');
+			// Old LDraw references can contain a relocation notice as their title.
+			// Resolve the display name only. The inventory retains the original ID.
+			const header = await partName(instance.rendered);
 			const special = {
 				'bl_98138pb182.dat': 'Tile round 1 x 1 with original print',
 				'3068bptd.dat': 'Tile 2 x 2 with original print',

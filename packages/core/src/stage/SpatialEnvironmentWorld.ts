@@ -8,6 +8,11 @@ import {
 	screenUV,
 	vec4,
 	materialColor,
+	modelWorldMatrixInverse,
+	mix,
+	smoothstep,
+	varying,
+	uniform,
 	texture as sample,
 	uv,
 	vec2,
@@ -30,6 +35,7 @@ import type {
 } from '../catalog/assets/SpatialElementAssetManager.js';
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
 import { RoomFocus } from './RoomFocus.js';
+import { resolveEnvironmentTheme, type EnvironmentLighting } from './environmentTheme.js';
 import { isMesh } from './stageSceneUtils.js';
 
 /** One shared feathered footprint, independent of the model's pick and silhouette meshes. */
@@ -90,7 +96,8 @@ export function createContact(
 		const coords = plane.attributes.uv;
 		for (let i = 0; i < coords.count; i++)
 			coords.setX(i, (coords.getX(i) + tile.index) / atlas.columns);
-		const yaw = placement.rotation?.[1] ?? 0;
+		// The offset is measured in the baked pose. The contact group follows live rotation.
+		const yaw = tile.bakedYaw ?? placement.rotation?.[1] ?? 0;
 		const [x, z] = tile.offset;
 		pad(
 			x * Math.cos(yaw) - z * Math.sin(yaw),
@@ -207,36 +214,55 @@ export class SpatialEnvironmentWorld {
 		private environments: EnvironmentCache,
 		private preview = false
 	) {
+		this.variants = [resolveEnvironmentTheme(env, false), resolveEnvironmentTheme(env, true)];
 		this.wideShadows = !!env.groundProjection || env.surface?.kind === 'floor';
 		this.loaded = this.load();
 	}
 	private surfaceMaterial?: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial;
-	private baseColor = new THREE.Color();
+	private readonly variants: [EnvironmentLighting, EnvironmentLighting];
+	private active?: EnvironmentLighting;
+	private readonly finishes = new Map<THREE.MeshBasicMaterial, THREE.Color>();
+	private applyBake?: (lighting: EnvironmentLighting) => void;
+	get lighting() {
+		return this.active ?? this.variants[0];
+	}
+	private setLighting(next: EnvironmentLighting) {
+		if (next === this.active) return;
+		this.active = next;
+		this.setLights(next.lights);
+		for (const [material, base] of this.finishes) {
+			const tint = next.roomMaterials[material.name];
+			material.color.copy(base);
+			if (tint) material.color.multiply(new THREE.Color(tint.color)).multiplyScalar(tint.intensity ?? 1);
+		}
+		const floor = this.surfaceMaterial;
+		if (floor) {
+			floor.color.set(next.color).multiplyScalar(next.support);
+			floor.roughness = next.roughness;
+			if (floor.envMap && this.env.surface?.panoramaIntensity === undefined)
+				floor.envMapIntensity = next.reflectionIntensity ?? next.intensity;
+			this.applyBake?.(next);
+		}
+		this.focus?.setIntensity(next.support);
+		if (this.env.themes) this.focus?.syncLighting(next);
+	}
 	underView?: THREE.Texture;
 	mount(scene: THREE.Scene, dark = false) {
-		const intensity = dark ? (this.env.darkBackgroundIntensity ?? 1) : 1;
-		const lightScale = dark ? (this.env.darkLightIntensity ?? 1) : 1;
-		for (let i = 0; i < this.lights.length; i++) {
-			this.lights[i].intensity = (this.env.lights?.[i].intensity ?? 2) * lightScale;
-		}
-		scene.backgroundIntensity = (this.env.backgroundIntensity ?? 1) * intensity;
+		const lighting = this.variants[dark ? 1 : 0];
+		this.setLighting(lighting);
+		scene.backgroundIntensity = lighting.backgroundIntensity;
 		scene.backgroundNode = this.scene.backgroundNode;
-		this.surfaceMaterial?.color.copy(this.baseColor).multiplyScalar(intensity);
-		this.focus?.setIntensity(intensity);
 		if (this.support.parent !== scene) {
-			scene.add(this.support, ...this.lights);
+			scene.add(this.support);
 			// Layer 30 isolates the support pass during a fade. Keep the product
 			// on layer 0 for the shared directional shadow map.
 			this.support.traverse((node) => node.layers.enable(30));
-			for (const light of this.lights) {
-				light.layers.enable(30);
-				light.shadow.camera.layers.enable(30);
-			}
 			this.invalidateShadows();
 		}
+		for (const light of this.lights) if (light.parent !== scene) scene.add(light);
 		scene.environment = this.scene.environment;
 		scene.environmentRotation.copy(this.scene.environmentRotation);
-		scene.environmentIntensity = this.scene.environmentIntensity * lightScale;
+		scene.environmentIntensity = lighting.intensity;
 		scene.background = this.scene.background;
 		scene.backgroundRotation.copy(this.scene.backgroundRotation);
 		scene.backgroundBlurriness = this.scene.backgroundBlurriness;
@@ -250,7 +276,7 @@ export class SpatialEnvironmentWorld {
 		this.support.removeFromParent();
 		this.support.clear();
 		this.groundRoom?.clear();
-		this.lights.forEach((l) => l.removeFromParent());
+		this.setLights([]);
 		this.instances.splice(0).forEach((i) => i.dispose());
 		this.releases.splice(0).forEach((r) => r());
 		this.owned.splice(0).forEach((v) => v.dispose());
@@ -265,6 +291,35 @@ export class SpatialEnvironmentWorld {
 			this.preview = false;
 		});
 		await this.upgrade;
+	}
+
+	private setLights(list: EnvironmentLighting['lights']) {
+		while (this.lights.length > list.length) {
+			const node = this.lights.pop()!;
+			node.removeFromParent();
+			node.dispose();
+		}
+		for (const [i, light] of list.entries()) {
+			const node = this.lights[i] ??= new THREE.DirectionalLight();
+			node.color.set(light.color ?? '#ffffff');
+			node.intensity = light.intensity;
+			node.position.fromArray(light.position);
+			node.castShadow = light.castShadow ?? false;
+			node.layers.enable(30);
+			node.shadow.camera.layers.enable(30);
+			const span = this.wideShadows ? 6 : 1;
+			node.shadow.mapSize.setScalar(this.wideShadows ? 2048 : 1024);
+			Object.assign(node.shadow.camera, {
+				left: -span, right: span, top: span, bottom: -span,
+				near: 0.01, far: this.wideShadows ? 24 : 10
+			});
+			node.shadow.camera.updateProjectionMatrix();
+			node.shadow.bias = -0.00005;
+			node.shadow.normalBias = 0.0005;
+			node.shadow.radius = this.wideShadows ? 5 : 2;
+			node.shadow.autoUpdate = false;
+			node.shadow.needsUpdate = node.castShadow;
+		}
 	}
 
 	private async load() {
@@ -389,29 +444,8 @@ export class SpatialEnvironmentWorld {
 		const shadowTexture = (this.shadowTexture =
 			env.surface || ground ? contactTexture() : undefined);
 		if (shadowTexture) this.owned.push(shadowTexture);
-		for (const light of env.lights ?? []) {
-			const node = new THREE.DirectionalLight(light.color ?? '#ffffff', light.intensity ?? 2);
-			node.position.fromArray(light.position);
-			node.castShadow = light.castShadow ?? false;
-			const span = this.wideShadows ? 6 : 1;
-			node.shadow.mapSize.setScalar(this.wideShadows ? 2048 : 1024);
-			Object.assign(node.shadow.camera, {
-				left: -span,
-				right: span,
-				top: span,
-				bottom: -span,
-				near: 0.01,
-				far: this.wideShadows ? 24 : 10
-			});
-			node.shadow.camera.updateProjectionMatrix();
-			node.shadow.bias = -0.00005;
-			node.shadow.normalBias = 0.0005;
-			node.shadow.radius = this.wideShadows ? 5 : 2;
-			node.shadow.autoUpdate = false;
-			this.lights.push(node);
-
-			this.owned.push(node.shadow);
-		}
+		// Legacy captures keep the unscaled rig. Dimming happens after their blur.
+		if (!env.themes) this.setLights(this.variants[0].lights);
 		let tabletop: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial | undefined;
 		let slab: THREE.Mesh | undefined;
 		if (env.surface && !ground) {
@@ -438,7 +472,7 @@ export class SpatialEnvironmentWorld {
 				this.owned.push(this.focus);
 			}
 			const Material =
-				(this.focus && surface.kind === 'floor') || surface.detailMap
+				(this.focus && surface.kind === 'floor') || surface.detailMap || surface.bakedLight
 					? THREE.MeshStandardNodeMaterial
 					: THREE.MeshStandardMaterial;
 			const material = new Material({
@@ -446,7 +480,6 @@ export class SpatialEnvironmentWorld {
 				roughness: surface.roughness ?? 0.65
 			});
 			tabletop = this.surfaceMaterial = material;
-			this.baseColor.copy(material.color);
 			material.normalScale.setScalar(surface.normalScale ?? 1);
 			const [width, depth] = surface.size;
 			const thickness = surface.thickness ?? 0;
@@ -502,6 +535,73 @@ export class SpatialEnvironmentWorld {
 			this.solids.push(mesh);
 			this.owned.push(material, geometry);
 			const detail = surface.detailMap;
+			let bake: THREE.TextureNode | undefined;
+			let illumination: THREE.Node<'vec3'> | undefined;
+			if (surface.bakedLight && surface.texture && material instanceof THREE.MeshStandardNodeMaterial) {
+				// One linear mask feeds both the foreground and the distant slab.
+				// Swapping weights never replaces a texture or shader on theme changes.
+				const source = bake = sample(new THREE.Texture());
+				const pool = uniform(new THREE.Color()), paint = uniform(new THREE.Color()), gaps = uniform(0);
+				const coverage = this.variants.some(v => v.bakedLight?.segmented)
+					? source.a.oneMinus().mul(mix(float(1), source.b, gaps))
+					: source.a.oneMinus();
+				// Paint shares the slab's diffuse irradiance and local lighting.
+				// Its albedo stays yellow even when the floor tint is cool.
+				const reflectWalls = surface.kind === 'floor' && !thickness &&
+					this.variants.some(v => v.bakedLight?.wallReflection && (v.bakedLight.reflectionHeight ?? 0) > 0);
+				material.colorNode = reflectWalls
+					? mix(materialColor.rgb, paint.mul(materialColor.g.sqrt().mul(1.7)), coverage).mul(source.r)
+					: mix(materialColor.rgb.mul(source.r), paint, coverage);
+				const lightHeight = uniform(0), wallTint = uniform(new THREE.Color());
+				let light = source.g;
+				let reflection: THREE.Node<'vec3'> | undefined;
+				if (surface.kind === 'floor' && !thickness && this.variants.some(v => (v.bakedLight?.reflectionHeight ?? 0) > 0)) {
+					// Intersect the reflected view ray with the ceiling in slab space.
+					// The lamp footprint already lives in G. One extra filtered lookup
+					// lets the highlight follow the eye without another render target.
+					const eye = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1));
+					const origin = eye.xy.div(vec2(width, depth)).add(0.5);
+					const hit = varying(uv().add(uv().sub(origin).mul(lightHeight.div(eye.z.max(0.05)))));
+					const offset = hit.sub(0.5).abs();
+					const fade = smoothstep(0.45, 0.5, offset.x.max(offset.y)).oneMinus();
+					const amount = varying(smoothstep(0, 0.15, eye.z).mul(lightHeight.sign()));
+					// Satin floors reflect most strongly at grazing angles. From
+					// overhead leave just the diffuse pools beneath the fixtures.
+					const incidence = cameraPosition.sub(positionWorld).normalize().y;
+					const sheen = smoothstep(0.15, 0.8, incidence).oneMinus().mul(1.75);
+					const lamps = source.sample(hit).g.mul(fade).mul(amount).mul(sheen);
+					if (reflectWalls) {
+						// Intersect the reflected ray with the first wall of the rectangular
+						// room. Sample its perimeter profile in the same UV space as the bake.
+						// A broad vertical lobe represents frosted windows on satin flooring.
+						const ray = varying(uv().sub(origin));
+						const edge = vec2(0.5).sub(uv().sub(0.5).mul(ray.sign()));
+						const travel = edge.div(ray.abs().max(0.00001));
+						const t = travel.x.min(travel.y);
+						const wall = uv().add(ray.mul(t)).clamp(0.005, 0.995);
+						const h = varying(eye.z.div(lightHeight.max(0.01))).mul(t);
+						const lobe = smoothstep(0, 0.68, h).mul(smoothstep(0.95, 2.85, h).oneMinus());
+						// Only broad gradients are stored at the rim. A fixed mip
+						// avoids anisotropic taps and unstable derivatives at corners.
+						const band = source.sample(wall).level(float(2)).b.mul(lobe).mul(amount).mul(sheen);
+						reflection = wallTint.mul(band).mul(coverage.oneMinus());
+						// Spread light beneath the fixtures. Only a fraction of
+						// each emitter survives the rough specular reflection.
+						light = source.g.mul(0.38).add(lamps.mul(0.45));
+					} else light = light.add(lamps);
+				}
+				illumination = pool.mul(light);
+				if (reflection) illumination = illumination.add(reflection);
+				material.emissiveNode = illumination;
+				this.applyBake = ({ bakedLight }) => {
+					if (!bakedLight) return;
+					pool.value.set(bakedLight.lightColor);
+					paint.value.set(bakedLight.overlayColor);
+					lightHeight.value = Math.max(0, bakedLight.reflectionHeight ?? 0);
+					wallTint.value.set(bakedLight.wallReflection ?? 0);
+					gaps.value = bakedLight.segmented ? 1 : 0;
+				};
+			}
 			if (detail && detail.size > 0 && material instanceof THREE.MeshStandardNodeMaterial) {
 				jobs.push(
 					this.texture(detail.texture, false).then((map) => {
@@ -513,7 +613,8 @@ export class SpatialEnvironmentWorld {
 							uv().mul(vec2(width / detail.size, depth / detail.size))
 						).r.mul(2);
 						// Apply in linear colour space, leaving the slab and its shadows continuous.
-						material.colorNode = materialColor.mul(grain);
+						material.colorNode = (material.colorNode ?? materialColor).mul(grain);
+						if (illumination) material.emissiveNode = illumination.mul(grain);
 					})
 				);
 			}
@@ -523,13 +624,16 @@ export class SpatialEnvironmentWorld {
 				const key = name === 'texture' ? 'map' : name;
 				const small = this.preview && surface.previewMaps?.[name];
 				const install = async (path: string) => {
-					const texture = await this.texture(path, key === 'map');
+					const mask = key === 'map' ? bake : undefined;
+					const texture = await this.texture(path, key === 'map' && !mask);
 					if (this.cancelled) return;
 					texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
 					texture.repeat.fromArray(surface.textureRepeat ?? [1, 1]);
 					texture.anisotropy = 8;
-					const previous = material[key];
-					material[key] = texture;
+					const previous = mask ? mask.value : material[key];
+					if (mask) mask.value = texture;
+					else material[key] = texture;
+					if (this.ready) this.focus?.syncMaps(material);
 					if (previous) {
 						const index = this.owned.indexOf(previous);
 						if (index >= 0) this.owned.splice(index, 1);
@@ -559,6 +663,14 @@ export class SpatialEnvironmentWorld {
 					instance.scene.traverse((node) => {
 						if (isMesh(node)) {
 							node.castShadow = object.castShadow ?? true;
+							const finish = node.material;
+							if (finish instanceof THREE.MeshBasicMaterial &&
+								this.variants.some(v => Object.hasOwn(v.roomMaterials, finish.name))) {
+								const copy = finish.clone();
+								this.finishes.set(copy, finish.color);
+								this.owned.push(copy);
+								node.material = copy;
+							}
 							node.receiveShadow = object.receiveShadow ?? true;
 						}
 					});
@@ -601,8 +713,12 @@ export class SpatialEnvironmentWorld {
 				tabletop.envMapIntensity = env.surface.panoramaIntensity;
 				tabletop.envMapRotation.copy(this.scene.backgroundRotation);
 			}
+			else if (tabletop && this.scene.environment && this.variants.some(v => v.reflectionIntensity !== undefined)) {
+				tabletop.envMap = this.scene.environment;
+				tabletop.envMapRotation.copy(this.scene.environmentRotation);
+			}
 			if (this.focus && env.surface?.kind === 'floor' && slab && tabletop instanceof THREE.MeshStandardNodeMaterial)
-				this.focus.addFloor(slab, tabletop, this.scene, this.lights);
+				this.focus.addFloor(slab, tabletop, this.scene, env.lights ?? []);
 			this.ready = true;
 		}
 	}

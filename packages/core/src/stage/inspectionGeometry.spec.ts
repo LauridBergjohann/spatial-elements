@@ -59,6 +59,7 @@ test('active-only exact geometry is idle-invisible, grouped on selection, occlud
 	expect(inspector.pick(50, 50, camera, 100, 100)?.targetId).toBe('a');
 	s.selectItem('tool');
 	inspector.update(s, model, [product], 'one', new Matrix4());
+	inspector.animate(0, true);
 	expect(inspector.group.children.every((m) => m.visible)).toBe(true);
 	camera.position.z = -3;
 	camera.lookAt(0, 0, 0);
@@ -83,4 +84,28 @@ test('late resource arrival after deactivation cannot reattach helpers', async (
 	resolve(new Map([['a', geometry]]));
 	await vi.waitFor(() => expect(dispose).toHaveBeenCalledOnce());
 	expect(inspector.group.children).toHaveLength(0);
+});
+
+test('only one verified build surface set is retained between steps and overview', async () => {
+	const a = new BoxGeometry(), b = new BoxGeometry();
+	a.computeBoundingSphere();
+	b.computeBoundingSphere();
+	vi.mocked(loadInspectionSurfaces).mockResolvedValue(new Map([['a', a], ['b', b]]));
+	const dispose = vi.spyOn(a, 'dispose');
+	const inspector = new DetailInspection(() => {});
+	const s = session(), { model, product } = setup();
+	const step = ['a'], roots = [product], rotation = new Matrix4();
+	inspector.update(s, model, roots, 'one', rotation, step);
+	await vi.waitFor(() => expect(inspector.group.children.length).toBe(2));
+	for (let i = 0; i < 12; i++) {
+		inspector.update(undefined, model, roots, 'one', rotation);
+		expect(s.available).toBe(false);
+		expect(inspector.group.visible).toBe(false);
+		inspector.update(s, model, roots, 'one', rotation, step);
+		expect(s.available).toBe(true);
+	}
+	expect(loadInspectionSurfaces).toHaveBeenCalledOnce();
+	expect(dispose).not.toHaveBeenCalled();
+	inspector.dispose();
+	expect(dispose).toHaveBeenCalledOnce();
 });

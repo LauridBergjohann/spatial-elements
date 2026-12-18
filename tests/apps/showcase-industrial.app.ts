@@ -10,17 +10,23 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 		await page.goto('/showcase/industrial/');
 		if (enhanced) await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 		await expect(page.getByRole('heading', { name: 'Built for Industry', exact: true })).toBeVisible();
-		await expect(page.locator('#example-products h2')).toHaveText('Example Products');
+		await expect(page.locator('#example-products h2')).toHaveText('Sample Solutions');
 		await expect(page.locator('#example-products h2')).toBeVisible();
 		await expect(page.locator('#item-products h2, #wurm-products h2')).toHaveCount(0);
 		await expect(page.getByRole('heading', { name: 'item - Industrial Modular System', exact: true })).toBeAttached();
 		await expect(page.getByRole('heading', { name: 'wurm - refrigeration control systems', exact: true })).toBeAttached();
-		await expect(page.locator('#example-products [data-carousel-spatial-element]')).toHaveCount(5);
-		await expect(page.locator('#example-products a[href="/showcase/industrial/wurm-fkl003/"]').first()).toBeAttached();
-		await expect(page.locator('#item-products [data-catalog-card]')).toHaveCount(8);
-		for (const example of ['item-shelving', 'item-assembly-table', 'item-workstation']) {
-			await expect(page.locator(`#example-products a[href="/showcase/industrial/${example}/"]`).first()).toBeAttached();
-			await expect(page.locator(`#item-products a[href="/showcase/industrial/${example}/"]`).first()).toBeAttached();
+		await expect(page.locator('#top-wurm-products h2')).toHaveText('Top Wurm Products');
+		await expect(page.locator('#item-products [data-catalog-card]')).toHaveCount(4);
+		for (const [section, ids] of [
+			['example-products', ['item-robot', 'item-shelving', 'item-workstation', 'item-assembly-table']],
+			['top-wurm-products', ['wurm-fkl003', 'wurm-fkp003', 'wurm-multigate3', 'wurm-asv101']]
+		] as const) {
+			const slides = page.locator(`#${section} [data-carousel-spatial-element]`);
+			await expect(slides).toHaveCount(ids.length);
+			for (const [index,id] of ids.entries()) {
+				await expect(slides.nth(enhanced ? index : (index + ids.length - 1) % ids.length).locator(`a[href="/showcase/industrial/${id}/"]`).first()).toBeAttached();
+			}
+			await expect(slides.nth(enhanced ? 1 : 0)).toHaveClass(/selected/);
 		}
 		await expect(page.locator('#wurm-products [data-catalog-card]')).toHaveCount(8);
 		await expect(page.locator('#item-products')).toContainText('0.0.026.33');
@@ -84,7 +90,7 @@ if (process.env.SPATIAL_GPU) for (const mode of ['light', 'dark']) test(`Industr
 	await page.addInitScript(mode => localStorage.setItem('spatial-elements-theme', mode), mode);
 	await page.goto('/showcase/industrial/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
-	const card = page.locator('#example-products .carousel-spatial-element.selected');
+	const card = page.locator('#top-wurm-products .carousel-spatial-element.selected');
 	const bounds = (await card.boundingBox())!;
 	await page.mouse.move(1650, 500);
 	await page.mouse.wheel(0, bounds.y + bounds.height / 2 - 500);
@@ -118,10 +124,10 @@ if (process.env.SPATIAL_GPU) for (const mode of ['light', 'dark']) test(`Industr
 	});
 	await page.screenshot({ path: info.outputPath('industrial-carousel.png') });
 	await card.locator('.spatial-element-target').click();
-	await expect(page).toHaveURL(/\/industrial\/wurm-asv101\/$/);
+	await expect(page).toHaveURL(/\/industrial\/wurm-fkp003\/$/);
 	await expect(page.locator('[data-catalog-transition]')).toHaveCount(0, { timeout: 30000 });
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-page-ready', '', { timeout: 60000 });
-	expect(await liveSummary!.evaluate(el => el.isConnected && el.querySelector('h1')?.textContent?.trim() === 'Compressor Control Module')).toBe(true);
+	expect(await liveSummary!.evaluate(el => el.isConnected && el.querySelector('h1')?.textContent?.trim() === 'Refrigeration Field Module')).toBe(true);
 	const frames = await page.evaluate(() => {
 		const state = window as unknown as { logoFrames: unknown[]; stopLogoFrames: boolean };
 		state.stopLogoFrames = true; return state.logoFrames;
@@ -258,5 +264,20 @@ if (process.env.SPATIAL_GPU) test('ASV101 immediately flies back to its card, in
 		}))).toEqual({ decision: 'animating', moved: true });
 		await expect(stage).not.toHaveAttribute('data-catalog-transition');
 		await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before, 0);
+	}
+});
+
+test('The three furniture rails contain the drawings shown in their technical section', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	for (const product of ['item-workstation', 'item-shelving', 'item-assembly-table']) {
+		await page.goto('/showcase/industrial/' + product + '/');
+		await expect(page.locator('#photographs h2')).toHaveText('Technical Drawings');
+		const pictures = page.locator('#photographs figure img');
+		await expect(pictures).toHaveCount(3);
+		await expect(page.locator('.thumb-image')).toHaveCount(3);
+		for (const image of await pictures.all()) {
+			const name = (await image.getAttribute('src'))!.replace('.webp', '');
+			await expect(page.locator(`.thumb-image[data-media-fit="contain"] img[src^="${name}"]`)).toHaveCount(1);
+		}
 	}
 });

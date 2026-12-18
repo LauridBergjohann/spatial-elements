@@ -146,8 +146,15 @@
 				For per-step highlights, pass an inspection definition as <code>parts</code>. Each entry of
 				<code>assemblySteps</code>
 				lists the individual target IDs introduced at that step. The first entry corresponds to step 1.
-				Use <code>hoveredItemId</code> and
-				<code>setHoveredItem(id)</code> to link a parts tray to the model.
+				Link a parts tray with <code>hoveredItemId</code>, <code>setHoveredItem(id)</code>,
+				<code>selectedItemId</code> and <code>selectItem?.(id)</code>. Selecting a repeated part
+				marks just its new placements. Changing the step clears the selection.
+			</p>
+			<p>
+				Fokus on new parts softens previous steps while keeping new parts in their original
+				materials. Choose Full Material to see the assembled colours without changing the camera.
+				The overview follows the last step. Localize the switch with
+				<code>controls.stepFocus</code> and <code>controls.fullMaterial</code>.
 			</p>
 			<p>
 				Entering blends the complete product into the selected build; leaving for another spatial
@@ -214,9 +221,10 @@
 				unavailable.
 			</p>
 			<p>
-				Hovering tints the part in the accent colour, even behind other parts. A contrast edge keeps
-				the selection outline visible. A selectable target uses the pointer cursor. Single clicks
-				select parts instead of toggling zoom; double-click zoom remains available.
+				Hover or keyboard focus previews a part with a thin outline. Select a part for a stronger
+				outline and a tint on its visible surfaces. Dashes locate hidden sections of the selection
+				and fully hidden panel previews. The outline adapts to local contrast using the existing
+				accent. Select again, tap empty space or press Escape to clear.
 			</p>
 			<p>
 				The table in the showcase is application content, not a required built-in table. It

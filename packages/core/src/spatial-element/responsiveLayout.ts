@@ -109,7 +109,7 @@ function stageControls(right: number, top: number) {
 export function resolveDetailLayout(input: ResponsiveLayoutInput) {
 	const base = resolveResponsiveLayout(input);
 	const { available, content } = base;
-	const split = base.layout === '3xl' && available.height >= tokens.pane.minUsableHeight;
+	const split = base.layout === '3xl' && input.width >= input.height && available.height >= tokens.pane.minUsableHeight;
 	const layout = base.layout === '3xl' && !split ? '2xl' : base.layout;
 	const hero = tokens.hero[layout];
 	const horizontal = layout === 'xs' || layout === 's';
@@ -191,14 +191,14 @@ export function interactiveSectionFit(layout: ReturnType<typeof resolveDetailLay
 
 /** One geometry contract for the camera, controls and detached reading panel. */
 export function sectionFullscreenLayout(width: number, height: number, side: 'left' | 'right') {
-	const stacked = width < 840;
+	const stacked = width < 840 || height > width;
 	const pad = stacked ? 12 : 24;
 	const gap = stacked ? 12 : 24;
 	const w = Math.max(1, width - pad * 2), h = Math.max(1, height - pad * 2);
 	const panelWidth = stacked ? w : Math.min(480, Math.round(w * 0.38));
 	// Leave space for the 40px view switch and its gutter above a right-hand panel.
 	const clearance = !stacked && side === 'right' ? 56 : 0;
-	const panelHeight = stacked ? Math.min(290, Math.round(h * 0.39)) : Math.max(1, h - clearance);
+	const panelHeight = stacked ? Math.min(width < 840 ? 290 : 520, Math.round(h * 0.39)) : Math.max(1, h - clearance);
 	const panelLeft = !stacked && side === 'left';
 	const panel = { x: panelLeft ? pad : width - pad - panelWidth,
 		y: stacked ? height - pad - panelHeight : pad + clearance, width: panelWidth, height: panelHeight };
@@ -213,9 +213,10 @@ export function sectionFullscreenLayout(width: number, height: number, side: 'le
 /** A compact split shares one reading viewport between model and bounded panel. */
 export function resolveDetailSectionLayout(layout: ReturnType<typeof resolveDetailLayout>, readingTop: number, readingBottom: number) {
 	const readingHeight = Math.max(1, readingBottom - readingTop);
-	const compact = layout.layout === 'xs' || layout.layout === 's';
+	const {width, height} = layout.base.viewport;
+	const compact = height > width || layout.layout === 'xs' || layout.layout === 's';
 	const availableHeight = Math.max(1, readingHeight - 24);
-	const modelHeight = compact ? Math.min(300, availableHeight * 0.4) : layout.mediaFit.height;
+	const modelHeight = compact ? Math.min(width < 840 ? 300 : 640, availableHeight * (width < 840 ? 0.4 : 0.51)) : layout.mediaFit.height;
 	const summaryMax = layout.summary.height.kind === 'natural' ? layout.summary.height.maxHeight : layout.summary.height.value;
 	return {
 		compact, modelHeight,

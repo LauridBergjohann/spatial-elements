@@ -151,6 +151,8 @@ export interface SpatialElementFeature {
 	href?: string;
 	/** Optional short marker displayed before the feature text. */
 	marker?: string;
+	/** Optional decorative SVG path in a 24 by 24 view box. */
+	iconPath?: string;
 }
 
 /** Primary conversion action displayed in the element summary panel. */

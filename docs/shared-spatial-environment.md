@@ -51,15 +51,50 @@ The first story segment drives the fade. All subsequent stations hold the final 
 | Workbench | Eight tools and sets including Zyklop Speed and Kraftform Kompakt | isolate |
 | Consumer | Four Logitech products, with the stand exclusive to Brio | background |
 | Exclusive | Chronograph with studio lighting. The lined tray fades out on the way to detail. | background |
-| Industrial | Shelving, assembly table and impact protector | isolate |
+| Industrial | Shelving, workstation, assembly table and impact protector | isolate |
 
 Playground, Workbench and Industrial turn on `fadeBackgroundWithSurface`. Exclusive uses `surfaceVisibility: 'hidden'` with its original studio HDR, intensity 0.5 and exposure 1.15.
 
-The Industrial showcase uses a 30 × 48 m hall with a separate concrete floor and the HDR for lighting. Run `node tooling/asset-pipeline/build-industrial-hall.mjs` to rebuild the slab and the two GLB primitives for painted steel and window walls. The AI-generated, perspective-free elevation in `tooling/asset-pipeline/assembly-window-wall.webp` is split into six-metre bays and mapped onto all four walls. The optional `groundProjection.wallRadius` remains available for panoramic environments.
+## Theme variants
 
-On a modelled floor, `depthOfField` renders objects without a product owner and a copy of the floor at a fifth of the viewport dimensions, capped at 384 pixels on the longest side. A circular 16-sample filter softens this image. The full-resolution floor blends into it from `near` to `far` in view space. The blur radius is a fraction of the shorter viewport side. Products and their attached accessories stay sharp. The room is static, so an unchanged camera, projection and target size can reuse the previous result. Both targets belong to the shared world.
+The shell supplies the resolved light or dark mode through `data-ps-theme`. When the website preference is `system`, the shell follows the OS. The renderer never infers a theme from device settings. Store the variants on the shared environment so that cards, the hero, flights and direct detail visits agree.
 
-Run `node tooling/asset-pipeline/bake-hall-shadows.mjs` to rebuild the three floor shadows from the high-resolution product meshes. For each tile, the script integrates an area light and distance-weighted ambient occlusion over 196 samples each. Keep the yaw angles, key light, tile order and bounds in sync with `environments.ts`. Translation and uniform scaling follow the placement automatically. Changes to geometry, rotation or lighting require a new bake. For animated products omit `shadowTile` and use dynamic shadows instead.
+```ts
+const hall: SpatialEnvironment = {
+  intensity: 0.53,
+  surface: { kind: 'floor', size: [30, 48], color: '#c6dffa', roughness: 0.55 },
+  lights: [{ position: [-2.45, 10, 1.275], intensity: 1.22 }],
+  themes: {
+    light: { intensity: 0.62 },
+    dark: {
+      intensity: 0.45, surface: { color: '#48535e' },
+      roomMaterials: { Clerestory: { color: '#5a6064' } },
+      taskLights: true
+    }
+  }
+}
+```
+
+Each variant inherits directly from the base. Missing light uses the base unchanged. Missing dark retains the legacy `darkLightIntensity` and `darkBackgroundIntensity` multipliers once. An explicit dark variant, including `{}`, bypasses both multipliers. Zero and false are valid settings. A supplied `lights` list replaces the entire list, including `[]` to remove it. Surface and baked-light values merge by field. A room finish replaces the entry for that named unlit GLB material. Its colour and intensity multiply the original colour on a world-owned material clone. Texture ownership stays with the asset cache. A mode change updates the live rig, reuses all geometry and maps and invalidates the static room capture once. Set `darkFallbackImage` and optionally `darkPortraitFallbackImage` on the hero for matching initial posters.
+
+## Industrial assets
+
+A 30 × 48 m hall encloses the same lens in both modes. The HDR supplies ambient light and reflections. A perspective-free elevation in `tooling/asset-pipeline/assembly-window-wall.webp` covers the six-metre bays. Four unlit material groups separate the structure, glazing, lower walls and LED rails. The optional `groundProjection.wallRadius` remains available for panoramic environments.
+
+The distant room uses the existing multisampled depth capture and separable blur. A copy of the floor shares geometry and texture nodes with the sharp slab. View-space distance blends the two between `near` and `far`. Products and attached accessories stay sharp. The room reuses the filtered capture while lighting, camera, projection, target size and floor visibility stay fixed.
+
+The linear floor map packs diffuse daylight and fine surface variation in red, light pools in green, a soft window profile around the perimeter in blue and inverse stripe coverage in alpha. Opposite pedestrian doors define the axes of two 1.7 m wide paths. The paint stops at the crossing. The loading gates stay clear. Both palettes share the same masks and grain. The pigment receives local light through the slab's diffuse term. The yellow lines never contribute emission.
+
+For this floor, set `surface.bakedLight.wallReflection` to a linear-light tint expressed as an sRGB colour string in each theme. The reflected ray meets the nearest side of the slab in its own coordinates. A filtered read of the blue channel there gives the intensity of the corresponding window bay. A broad vertical falloff and grazing-angle weight soften the result. Leave `segmented` unset because that option reserves blue for a different mask. The wall profile uses the same lamp height as the ceiling reflections.
+
+The light pools sit directly beneath the ceiling fixtures. On a flat floor, `surface.bakedLight.reflectionHeight` places a virtual plane at the height of the diffusers above the slab (5.865 m here). A second filtered read of the same green channel approximates their reflections as the eye moves. The reflections fade near the walls and when looking down. Omit the height or set it to zero to keep only the diffuse lighting. No additional render target is needed. A placement's `taskLight` supplies an emitter and a single bounded, shadowless spot in normalized product coordinates. The soft edge around the diffuser costs one small depth-tested quad when visible. The fixture follows the owner through the sibling dissolve and stays out of picking and fitting.
+
+Regenerate from the repository root in this order.
+
+1. Run `node tooling/asset-pipeline/industrial-studio.mjs` after editing the lighting HDR shared by the item products. Run `node tooling/asset-pipeline/build-industrial-hall.mjs` and `node tooling/asset-pipeline/build-preview-maps.mjs assembly-floor` after architectural or floor changes. Update the hall resource revision when replacing the GLB.
+2. Run `node tooling/asset-pipeline/bake-hall-shadows.mjs` after product geometry, yaw or key direction changes. The script integrates an area light and distance-weighted ambient occlusion over 196 samples each, using the high-resolution meshes and their asset transforms. Only the fixed frame contributes during staged assembly. Each product owns one of four 896 px atlas tiles. Both themes share the same key direction and masks. Translation, uniform scale and visibility follow the owner. Keep yaw, tile order and bounds aligned with `environments.ts`. Animated products without a fixed base can omit `shadowTile`.
+3. Run `npm run build:website` and serve the production website on port 4175. Run `node tooling/asset-pipeline/render-showcase-heroes.mjs industrial` and `node tooling/asset-pipeline/render-scene-previews.mjs industrial`, then rebuild to include the new posters.
+4. Run `node scripts/profile-industrial.mjs before` and repeat with `after` against the respective production builds. Set `HERO_URL` to change the origin. The script records screenshots and JSON in `.artifacts` using Chrome WebGPU, a 1895 × 900 viewport (600 px hero) and 390 × 844 mobile emulation at DPR 1. Desktop frame times use 35 warm-up frames and 120 pointer samples. GPU counters track texture creations minus explicit destroys and render attachments including mipmap generation. Asset bytes use Resource Timing for `/assets/` before hover. For a repeatable camera path without pointer hover, use `node scripts/profile-industrial.mjs after orbit`. This records a 1920 × 600 hero at DPR 1, warms up 35 frames, then measures a closed 120-frame yaw and pitch orbit. Repeat on each build and compare the medians of the runs. Use `node scripts/profile-industrial.mjs control quick workbench` to capture a scene without overrides.
 
 The Workbench composition uses display scales for the open case (0.94), Zyklop Speed (1.38) and Joker (1.29). The extended Kraftform Kompakt 20 keeps its native scale. Both portrait and landscape share these proportions and use separate positions for readability.
 
@@ -97,6 +132,51 @@ $env:ROUNDS = '3'
 $env:PROFILE_ORBIT = '1'
 node scripts/profile-shared-environment.mjs industrial-focus
 ```
+
+### Industrial lighting and floor acceptance
+
+The baseline was `f99266c`. Production captures at `6075afe` use the same camera, products, UI and outline variant B. The hall is geometry. The camera sees neither a panorama nor a ground projection. The HDR supplies product reflections and ambient light. The explicit dark palette bypasses the fallback dimming used in other rooms. Both modes use exposure 0.93, one tone mapping stage and one output colour conversion.
+
+The original diffuse floor bake varied little in daylight and lacked a view-dependent response to the windows. The strongest reflected pools at night distracted from the fixtures. Comparing illumination first, then material response at the same pose, led to softer pools and a separate window reflection. Reducing the architectural blur radius from 0.0115 to 0.0075 retained the window frames without changing the product reflection filter. Narrower light strips in the HDR give the extrusions clearer edges. The contact shadows still use the shared atlas. The warm lamp, its spill and the workstation shadow disappear with the workstation in the flight to the shelving.
+
+Desktop captures cover the idle hero, hover on all three products, scan, compact header, carousel entry, both detail flights and orbits including views from below in both themes. The two yellow bands remained continuous in all 160 sampled columns to the right of the desk. Their centres moved by at most 0.5 CSS px between themes both at rest and at yaw −0.36, pitch 0.24. The regression test in `tests/apps/showcase-environment.app.ts` allows 1 px for rasterisation. Mobile screenshots used Chrome touch emulation at 390 × 844 and DPR 1. Physical mobile hardware was not tested.
+
+These are mean / standard deviation of weighted sRGB values (0–255, weights 0.2126, 0.7152, 0.0722) in the settled 1920 × 600 hero without hover or scan. The crop bounds are percentages of hero width and height.
+
+| Area (x, y) | Day before | Day after | Night before | Night after |
+| --- | ---: | ---: | ---: | ---: |
+| Clear floor (4.5–20%, 72–97%) | 197.2 / 2.5 | 199.3 / 5.2 | 54.6 / 11.6 | 34.6 / 4.7 |
+| Window (3.1–17.8%, 21.5–35.4%) | 223.0 / 7.0 | 224.8 / 8.2 | 108.0 / 26.0 | 107.8 / 23.1 |
+| Grooved panel (65.4–70.4%, 41.4–59%) | 162.8 / 28.4 | 156.2 / 27.6 | 175.1 / 27.7 | 149.6 / 26.8 |
+| Workstation feet (61.3–74.5%, 86.7–91%) | 158.7 / 17.8 | 160.6 / 20.7 | 48.0 / 43.5 | 45.3 / 43.2 |
+
+The two local production builds ran in Chrome 159.0.8154.59 on Windows using Intel Gen11 WebGPU, a 1920 × 900 viewport and DPR 1. Four runs per build and theme alternated in ABBA order twice. Each run warmed up for 35 frames and rendered 120 orbit frames. The table gives the median of each run metric. Frame intervals include browser scheduling. Transfer sums Resource Timing `transferSize` for initial `/assets/` responses before hover.
+
+| Mode | Frame median (ms) | Frame p95 (ms) | Draws / frame | Passes / frame | Initial asset bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Day before | 16.70 | 21.35 | 22 | 5 | 2,260,781 |
+| Day after | 16.70 | 18.60 | 22 | 5 | 2,257,539 |
+| Night before | 16.70 | 20.30 | 23 | 5 | 2,262,804 |
+| Night after | 16.95 | 21.05 | 24 | 5 | 2,258,330 |
+
+The night diffuser adds one draw. Night p95 varied from 19.3 to 31.9 ms before and 19.1 to 30.6 ms after. No orbit allocated textures or issued depth-only passes. Both builds started with 38 tracked textures. After prefetch the new build held 49 textures and four stage render targets through ten switches. Ten rapid switches two animation frames apart also returned a pixel-identical image. No draws occurred over 500 ms at rest. Texture counts track creation and explicit destruction. GPU-only timings and total VRAM were unavailable.
+
+Under heavy concurrent build load the first workstation flight occasionally showed just one camera pose in both builds. With the machine idle, two isolated cold starts and all seven Industrial browser checks passed. The transition logic was left unchanged.
+
+### Industrial hero lighting before the walkway revision
+
+Local production builds on Windows, Chrome 159.0.8154.59 with WebGPU on Intel Gen11. The baseline was `f6ffed4`. The hero measured 1895 × 600 at DPR 1. Each row reports the median of three alternating runs with the pointer path in `scripts/profile-industrial.mjs`. Frame intervals include browser scheduling. Transfer covers the initial `/assets/` responses before any hover.
+
+| Mode | Frame median (ms) | Frame p95 (ms) | Draws / frame | Textures before / after hover | Asset bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Light, baseline | 16.4 | 22.7 | 23.28 | 38 / 49 | 2,650,699 |
+| Light, themed | 16.6 | 20.3 | 25.28 | 38 / 49 | 2,293,015 |
+| Dark, baseline | 16.6 | 24.7 | 23.28 | 38 / 49 | 2,653,156 |
+| Dark, themed | 16.7 | 22.6 | 26.28 | 38 / 49 | 2,294,606 |
+
+Two extra material groups and the night emitter increase draw count. Both builds averaged 6.46 render passes per frame including hover. The new build issued zero depth-only passes during the pointer movement and zero draws in the settled 500 ms interval. All ten theme changes held at 49 WebGPU textures and four stage render targets after prefetch. Individual night p95 measurements varied from 20.6 to 34.3 ms on the baseline and 20.9 to 26.7 ms on the new build.
+
+Desktop and 390 × 844 emulation screenshots cover idle and shelving hover in both modes. Desktop also covers the guard and workstation. Solid contour pixels match `#135a77`. The unthemed Workbench hero matched its baseline pixel for pixel in both modes. These results do not measure performance on physical mobile devices.
 
 ### Industrial hall
 

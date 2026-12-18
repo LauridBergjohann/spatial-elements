@@ -6,9 +6,21 @@
 			"directory": "C0101-441DCJ147",
 			"generator": "workstation-drawings.mjs",
 			"images": [
-				{ "source": "front", "label": "Front elevation", "alt": "Workstation with monitor, overall width and height, and worktop height in the model" },
-				{ "source": "plan", "label": "Plan view", "alt": "Overhead view of the 1,500 by 750 mm worktop and the space taken by the fittings" },
-				{ "source": "axonometric", "label": "Assembly overview", "alt": "Axonometric view of the display, tool panel, lifting column and beech top" }
+				{
+					"source": "front",
+					"label": "Front elevation",
+					"alt": "Workstation with monitor, overall width and height, and worktop height in the model"
+				},
+				{
+					"source": "plan",
+					"label": "Plan view",
+					"alt": "Overhead view of the 1,500 by 750 mm worktop and the space taken by the fittings"
+				},
+				{
+					"source": "axonometric",
+					"label": "Assembly overview",
+					"alt": "Axonometric view of the display, tool panel, lifting column and beech top"
+				}
 			]
 		},
 		{
@@ -23,17 +35,20 @@
 				{
 					"source": "csm_Application-image-wrench-019_f75dbc598c.webp",
 					"alt": "Joker wrench being used on a threaded assembly",
-					"label": "Working on an assembly"
+					"label": "Working on an assembly",
+					"fit": "cover"
 				},
 				{
 					"source": "csm_Application-image-wrench-052_9c0356c8e6.webp",
 					"alt": "Close view of the Joker wrench around a nut",
-					"label": "Wrench head in use"
+					"label": "Wrench head in use",
+					"fit": "cover"
 				},
 				{
 					"source": "csm_Application-image-wrench-053_9965259097.webp",
 					"alt": "Joker wrench in a confined metal assembly",
-					"label": "Access in tight spaces"
+					"label": "Access in tight spaces",
+					"fit": "cover"
 				}
 			]
 		},
@@ -49,7 +64,8 @@
 				{
 					"source": "_10144.webp",
 					"alt": "Technician working with a screwdriver inside a machine",
-					"label": "Screwdriver in use"
+					"label": "Screwdriver in use",
+					"fit": "cover"
 				}
 			]
 		},
@@ -86,7 +102,8 @@
 				{
 					"source": "ANW_KK20_Multicolour_3226_CB.webp",
 					"alt": "Technician using a Kraftform Kompakt tool overhead",
-					"label": "Tool in use"
+					"label": "Tool in use",
+					"fit": "cover"
 				}
 			]
 		},
@@ -124,7 +141,8 @@
 				{
 					"source": "_10334.webp",
 					"alt": "Technician working with a ratchet inside a metal structure",
-					"label": "Ratchet in use"
+					"label": "Ratchet in use",
+					"fit": "cover"
 				}
 			]
 		},
@@ -278,7 +296,92 @@
 				{
 					"source": "z407-video-thumbnail.webp",
 					"alt": "Z407 speakers and a subwoofer arranged around a desktop computer",
-					"label": "Speakers in a desktop setup"
+					"label": "Speakers in a desktop setup",
+					"fit": "cover"
+				}
+			]
+		},
+		{
+			"id": "item-shelving",
+			"generator": "workstation-drawings.mjs",
+			"images": [
+				{
+					"source": "front",
+					"label": "Front elevation",
+					"alt": "Four shelf levels and the 1,800 mm uprights"
+				},
+				{
+					"source": "plan",
+					"label": "Plan view",
+					"alt": "Frame footprint of 1,200 by 500 mm"
+				},
+				{
+					"source": "axonometric",
+					"label": "Assembly overview",
+					"alt": "Axonometric view of the four shelves, rails and adjustable feet"
+				}
+			]
+		},
+		{
+			"id": "item-assembly-table",
+			"generator": "workstation-drawings.mjs",
+			"images": [
+				{
+					"source": "front",
+					"label": "Front elevation",
+					"alt": "Open front of the 1,600 mm wide assembly table"
+				},
+				{
+					"source": "plan",
+					"label": "Plan view",
+					"alt": "The 1,600 by 800 mm beech worktop seen from above"
+				},
+				{
+					"source": "axonometric",
+					"label": "Assembly overview",
+					"alt": "Axonometric view of the braced aluminium frame and worktop"
+				}
+			]
+		},
+		{
+			"id": "chronograph",
+			"generator": "render-showcase.mjs --gallery",
+			"images": [
+				{
+					"source": "case-and-bracelet",
+					"label": "Case and bracelet",
+					"alt": "The chronograph and its two-tone bracelet against deep green"
+				},
+				{
+					"source": "the-tachymeter",
+					"label": "The tachymeter",
+					"alt": "Engraved gold bezel framing the dark dial and three counters"
+				},
+				{
+					"source": "the-crown-side",
+					"label": "The crown side",
+					"alt": "Side view of the case, crown and pushers"
+				}
+			]
+		},
+		{
+			"id": "nocturne",
+			"generator": "render-showcase.mjs --gallery",
+			"images": [
+				{
+					"source": "the-silhouette",
+					"label": "The silhouette",
+					"alt": "Nocturne Reserve in amber glass with an onyx stopper"
+				},
+				{
+					"source": "shoulder-and-label",
+					"label": "Shoulder and label",
+					"alt": "Close detail of the amber fluting and gold lettering"
+				},
+				{
+					"source": "the-stopper",
+					"label": "The stopper",
+					"alt": "Polished black stopper and the fine ribs of the gold collar"
 				}
 			]
 		}

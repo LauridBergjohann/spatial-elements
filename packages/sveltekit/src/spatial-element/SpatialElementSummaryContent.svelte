@@ -61,7 +61,9 @@
 					<li>
 						<svelte:element this={feature.href ? 'a' : 'span'} class="feature-content" data-catalog-secondary
 							href={feature.href?.startsWith('#') && carousel && detailHref ? detailHref.split('#')[0] + feature.href : feature.href}>
-							<span class="feature-marker" aria-hidden="true">{feature.marker ?? 'Link'}</span>
+							<span class="feature-marker" aria-hidden="true">{#if feature.iconPath}
+								<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d={feature.iconPath}/></svg>
+							{:else}{feature.marker ?? 'Link'}{/if}</span>
 							<span>{feature.label}</span>
 						</svelte:element>
 					</li>
@@ -161,11 +163,33 @@
 
 	.feature-content {
 		display: flex;
-		align-items: baseline;
-		gap: 14px;
+		align-items: center;
+		gap: 10px;
+		line-height: 1.35;
 	}
-
+	a.feature-content {
+		padding-inline-end: 4px;
+		font-weight: 550;
+		text-decoration: none;
+	}
+	a.feature-content:hover span:last-child { text-decoration: underline; text-underline-offset: 3px; }
+	a.feature-content::after {
+		content: '';
+		margin-left: auto;
+		width: 6px;
+		height: 6px;
+		border: solid currentColor;
+		border-width: 1.5px 1.5px 0 0;
+		transform: rotate(45deg);
+		flex: none;
+	}
 	.feature-marker {
+		display: grid;
+		place-items: center;
+		flex: 0 0 1.6em;
+		height: 1.6em;
+		border-radius: 6px;
+		background: color-mix(in srgb, var(--spatial-element-accent) 10%, transparent);
 		color: var(--spatial-element-accent);
 		font-weight: 800;
 	}

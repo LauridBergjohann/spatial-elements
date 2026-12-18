@@ -10,6 +10,7 @@ function fixture() {
 	let target: THREE.RenderTarget | null = null, scissorTest = true, alpha = 1;
 	const scissor = new THREE.Vector4(0, 0, 0, 0), viewport = new THREE.Vector4(0, 0, 1440, 900), color = new THREE.Color(0xffffff);
 	const renderer = {
+		copyFramebufferToTexture:vi.fn(), getPixelRatio:()=>1, getDrawingBufferSize:(out: THREE.Vector2)=>out.set(1440,900),toneMappingExposure:1,
 		getRenderTarget: () => target, setRenderTarget: (value: THREE.RenderTarget | null) => { target = value; },
 		getViewport: (out: THREE.Vector4) => out.copy(viewport), setViewport: (value: THREE.Vector4) => viewport.copy(value),
 		getScissor: (out: THREE.Vector4) => out.copy(scissor), setScissor: (value: THREE.Vector4) => scissor.copy(value),
@@ -36,6 +37,7 @@ test('idle preparation renders its mask but preserves the zero-area Canvas outpu
 	try {
 		f.draw();
 		expect(f.renderer.render).toHaveBeenCalledOnce(); expect(quad).toHaveBeenCalledOnce();
+		expect(f.renderer.copyFramebufferToTexture).not.toHaveBeenCalled();
 		expect(f.viewport.toArray()).toEqual([0, 0, 1440, 900]);
 		expect(f.scissorTest).toBe(true); expect(f.color.getHex()).toBe(0xffffff); expect(f.alpha).toBe(1);
 	} finally { f.outline.dispose(); }
@@ -96,7 +98,7 @@ test('a hero mask combines the product, depth-tests blockers and survives band c
 		expect(mask.children).toHaveLength(2);
 		const color = (node: THREE.Object3D) => (node as THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>).material.color.getHex();
 		expect(mask.children.map(color)).toEqual([0xffffff, 0xffffff]);
-		expect(color(depth)).toBe(0);
+		expect(color(depth)).toBe(0xff0000); // Preserve silhouette, erase visible coverage.
 		expect(depth).not.toBe(blocker);
 	});
 	const clip = { left: 0, top: 0, width: 1440, height: 600 };
@@ -111,6 +113,7 @@ test('a hero mask combines the product, depth-tests blockers and survives band c
 		camera.updateMatrixWorld();
 		draw(0.8);
 		expect(f.outline.getStats()).toMatchObject({ captures: 2, passes: 3, targets: 1 });
+		expect(f.renderer.copyFramebufferToTexture).not.toHaveBeenCalled();
 	} finally { f.outline.dispose(); }
 });
 

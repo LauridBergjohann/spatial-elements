@@ -25,7 +25,7 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'basics', testMatch: 'basics.app.ts', use: { baseURL: 'http://127.0.0.1:4174' } },
-		{ name: 'showcase', testMatch: 'showcase*.app.ts', use: { baseURL: 'http://127.0.0.1:4175' } }
+		{ name: 'showcase', testMatch: '**/*.app.ts', testIgnore: '**/basics.app.ts', use: { baseURL: 'http://127.0.0.1:4175' } }
 	],
 	webServer: [server('tests', 4174), server('website', 4175), server('demo', 4173)]
 });

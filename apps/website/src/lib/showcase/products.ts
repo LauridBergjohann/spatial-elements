@@ -15,6 +15,9 @@ export const manufacturers = {
 export const showcaseProducts = documents.map((document) => {
 	const manufacturer = manufacturers[document.manufacturer as keyof typeof manufacturers];
 	const images = photoAssets.find((asset) => asset.productId === document.id)?.images ?? [];
+	const drawings = ['item-assembly-table', 'item-shelving', 'item-workstation'].includes(
+		document.id
+	);
 	const photos = images.filter((image) => image.role === 'gallery');
 	return {
 		...document,
@@ -26,6 +29,7 @@ export const showcaseProducts = documents.map((document) => {
 		href: productHref({ id: document.id, manufacturerId: document.manufacturer }),
 		manufacturer,
 		manufacturerId: document.manufacturer as keyof typeof manufacturers,
+		drawings,
 		photos,
 		video: document.video
 			? {

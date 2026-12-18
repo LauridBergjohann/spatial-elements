@@ -11,6 +11,19 @@
 	const orders = useShowcaseOrders();
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
+	const details: Record<string, string[]> = {
+		chronograph: [
+			'A line of gold runs through the centre of the bracelet, framed by silver links that lead the eye to the case.',
+			'The engraved scale on the bezel frames three smaller dials. Their bright rings stand out against the black face.',
+			'From the side, the two pushers sit on either side of the crown. Notice how the fine grooves catch the light.'
+		],
+		nocturne: [
+			'Broad shoulders taper into a short neck. At the base, amber light gathers in the deep flutes of the glass.',
+			'A forest-green label interrupts the vertical rhythm of the glass. A fine gold border follows the curve of the bottle.',
+			'Eighty narrow ribs circle the gold collar. Above them, a single gold line runs around the polished onyx stopper.'
+		]
+	};
+	const design = $derived(details[data.product.id]);
 </script>
 
 {#snippet gallery()}
@@ -18,18 +31,26 @@
 		<Section
 			section={{
 				id: 'photographs',
-				title: data.element.id === 'item-workstation' ? 'Drawings' : 'Product photographs',
-				headline:
-					data.element.id === 'item-workstation' ? 'Technical drawings' : 'From every angle',
+				title: design
+					? 'Design details'
+					: data.product.drawings
+						? 'Drawings'
+						: 'Product photographs',
+				headline: design
+					? 'A closer look'
+					: data.product.drawings
+						? 'Technical Drawings'
+						: 'From every angle',
 				background: { color: 'standard', size: 'standard' }
 			}}
 		>
-			<div class="product-gallery" class:drawings={data.element.id === 'item-workstation'}>
-				{#each data.product.photos as photo (photo.id)}
+			<div class="product-gallery" class:design={!!design} class:drawings={data.product.drawings}>
+				{#each data.product.photos as photo, index (photo.id)}
 					<figure>
 						<a href={photo.src} aria-label={`Open image: ${photo.label}`}>
 							<img
 								src={photo.src}
+								style:object-fit={photo.fit}
 								srcset={photo.small.src !== photo.src
 									? `${photo.small.src} ${photo.small.width}w, ${photo.src} ${photo.width}w`
 									: undefined}
@@ -41,7 +62,9 @@
 								decoding="async"
 							/>
 						</a>
-						<figcaption>{photo.label}</figcaption>
+						<figcaption>
+							{#if design}<strong>{photo.label}</strong>{design[index]}{:else}{photo.label}{/if}
+						</figcaption>
 					</figure>
 				{/each}
 			</div>
@@ -120,6 +143,8 @@
 		{/each}
 	{:else if data.element.id === 'item-workstation' && data.inspection}
 		<WorkstationSections inventory={data.inspection} drawings={gallery} />
+	{:else if data.product.drawings || data.product.segment.id === 'exclusive'}
+		{@render gallery()}
 	{:else if data.inspection}
 		<ShowcaseInspection data={data.inspection} />
 	{:else}
@@ -147,7 +172,7 @@
 		</Section>
 	{/if}
 
-	{#if data.element.id !== 'item-workstation'}{@render gallery()}{/if}
+	{#if !data.product.drawings && data.product.segment.id !== 'exclusive'}{@render gallery()}{/if}
 
 	{#if data.product.video}
 		<Section
@@ -271,6 +296,19 @@
 		border-radius: var(--ps-radius, 12px);
 		background: var(--ps-section-muted);
 		overflow: hidden;
+	}
+	.design figure a {
+		aspect-ratio: 25 / 16;
+		background: #00160e;
+	}
+	.design figcaption {
+		font-size: 1rem;
+		line-height: 1.55;
+	}
+	.design strong {
+		display: block;
+		font-size: 1.2rem;
+		margin-bottom: 0.35rem;
 	}
 	.drawings figure a {
 		background: transparent;

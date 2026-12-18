@@ -55,7 +55,7 @@ for (const width of [390, 1440, 2754])
 					.filter((t) => t.itemId === 'control-outputs')
 					.map((t) => [t.outline, t.tinted])
 			)
-			.toEqual([[0, true], [0, true]]);
+			.toEqual([[2.5, false], [2.5, false]]);
 		await row(page, 'control-outputs').getByRole('button').click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe('control-outputs');
 		await expect
@@ -92,7 +92,10 @@ for (const width of [390, 1440, 2754])
 		await page.screenshot({ path: info.outputPath('inspection-selected.png') });
 		// Keyboard focus previews; Space toggles the focused row.
 		const outputs = row(page, 'control-outputs').getByRole('button');
-		await outputs.focus();
+		await page.locator('[data-inspection-item] button').first()
+			.evaluate(node => (node as HTMLButtonElement).focus({preventScroll:true}));
+		await page.keyboard.press('Tab');
+		await expect(outputs).toBeFocused();
 		await expect.poll(async () => (await read(page)).hoveredItemId).toBe('control-outputs');
 		await page.keyboard.press('Space');
 		await expect(outputs).toHaveAttribute('aria-pressed', 'true');
@@ -214,10 +217,14 @@ test('inspection detail touch taps select while drags, multitouch and cancellati
 	await send('touchCancel', []);
 	expect((await read(page)).selectedItemId).toBe('control-outputs');
 	const y = await page.evaluate(() => scrollY);
-	await send('touchStart', [[1, 100, 500]]);
-	await send('touchMove', [[1, 100, 450]]);
+	// The pinch above enlarges the model's rotation sphere. Scroll over
+	// the table side, outside the enlarged model, without changing selection.
+	await send('touchStart', [[1, 1410, 290]]);
+	await send('touchMove', [[1, 1410, 250]]);
+	await send('touchMove', [[1, 1410, 208]]);
 	await send('touchEnd', []);
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
+	expect((await read(page)).selectedItemId).toBe('control-outputs');
 });
 test('inspection fallback keeps descriptions accessible without pretending to offer 3D selection', async ({
 	page

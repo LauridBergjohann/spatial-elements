@@ -183,6 +183,24 @@ export async function finishProfiles(doc, id) {
 		.setBaseColorFactor([1, 1, 1, 1]);
 	parts['Metall-Augen-Inner'].setMaterial(steel);
 	await printBadge(doc, node, parts.Aluminium, parts.Aufkleber);
+	// Tighten the four R4 corners of the 40 mm chest extrusion to R2.
+	// Keep the tangent points shared with the printed front and lower cap.
+	const chestWorld = new T.Matrix4().fromArray(node.getWorldMatrix());
+	const local = chestWorld.clone().invert();
+	const point = new T.Vector3();
+	for (const part of [parts.Aluminium, parts.Aufkleber, parts.Kunststoff]) {
+		const positions = part.getAttribute('POSITION');
+		for (let i = 0; i < positions.getCount(); i++) {
+			point.fromArray(positions.getElement(i, [])).applyMatrix4(chestWorld).multiplyScalar(1000);
+			const x = point.x + 11.188, z = point.z + 23.5;
+			if (point.y < 51.99 || point.y > 155.001 ||
+				Math.max(Math.abs(x), Math.abs(z)) > 20.001 ||
+				Math.min(Math.abs(x), Math.abs(z)) < 15.999) continue;
+			point.x = Math.sign(x) * (10 + 0.5 * Math.abs(x)) - 11.188;
+			point.z = Math.sign(z) * (10 + 0.5 * Math.abs(z)) - 23.5;
+			positions.setElement(i, point.multiplyScalar(0.001).applyMatrix4(local).toArray());
+		}
+	}
 	// The blind bores should shade the inside of the eyes, without
 	// darkening the front rings. Reuse the workstation's offline AO bake.
 	const world = new T.Matrix4().fromArray(node.getWorldMatrix());

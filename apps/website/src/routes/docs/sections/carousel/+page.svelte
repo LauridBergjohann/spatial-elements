@@ -64,6 +64,14 @@
 	>
 		<div class="prose">
 			<p>
+				Use
+				<a href="/docs/reference/components/#spatial-carousel-section-initial-index">
+					<code>initialIndex</code>
+				</a>
+				to start at a zero-based list position. The default is 0. For example,
+				<code>initialIndex=&#123;1&#125;</code> opens the second product. An explicit key takes precedence.
+			</p>
+			<p>
 				<a href="/docs/reference/components/#spatial-carousel-section-initial-item-key">
 					<code>initialItemKey</code>
 				</a>

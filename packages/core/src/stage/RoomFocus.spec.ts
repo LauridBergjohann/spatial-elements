@@ -56,6 +56,44 @@ it('filters once per camera pose at reduced resolution and releases all three ta
 	parent.dispose();
 });
 
+it('holds the detail room crop across flight, scroll and warm-up targets until the display resizes', () => {
+	const focus = new RoomFocus({ near: 5, far: 12, radius: 0.013 }, new THREE.Group());
+	const output = new THREE.RenderTarget(1916, 908);
+	const eye = new THREE.PerspectiveCamera();
+	eye.setViewOffset(1916, 908, 173, 25, 1916, 908);
+	const size = new THREE.Vector2(1916, 908);
+	let target: THREE.RenderTarget | null = null;
+	const renderer = {
+		getDrawingBufferSize: (out: THREE.Vector2) => out.copy(size),
+		getRenderTarget: () => target,
+		setRenderTarget: (next: THREE.RenderTarget | null) => { target = next; },
+		render: vi.fn()
+	} as unknown as THREE.WebGPURenderer;
+	const draw = () => focus.renderDetail(renderer, eye, 0, 1);
+	try {
+		expect(draw()).toBe(3);
+		const crop = focus['crop'].value.clone();
+		const projection = focus['camera'].projectionMatrix.clone();
+		target = output;
+		for (const [w, h] of [[1916, 908], [1571, 745], [1051, 498], [1916, 908]]) {
+			output.setSize(w, h);
+			expect(draw()).toBe(0);
+			expect(focus['crop'].value).toEqual(crop);
+			expect(focus['camera'].projectionMatrix).toEqual(projection);
+		}
+		eye.position.y -= 0.2;
+		eye.updateMatrixWorld();
+		expect(draw()).toBe(3);
+		expect(focus['crop'].value).toEqual(crop);
+		size.set(908, 1916);
+		expect(draw()).toBe(3);
+		expect(focus['crop'].value).not.toEqual(crop);
+	} finally {
+		focus.dispose();
+		output.dispose();
+	}
+});
+
 it('allows fine room details to use a denser card buffer without resizing the full view', () => {
 	const focus = new RoomFocus({ near: 1, far: 3, radius: 0.012, previewResolution: 320 }, new THREE.Group());
 	const output = new THREE.RenderTarget(480, 360);

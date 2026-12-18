@@ -7068,7 +7068,7 @@
       "low": {
         "url": "/assets/showcase/item-robot/item-robot-low.glb",
         "format": "glb",
-        "revision": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
+        "revision": "f2ea7a9e46adb384332e7e3a1b149909b9f765d9bf0ead239bb2f6f20fb64999",
         "requirements": {
           "decoders": [
             "draco"
@@ -7083,7 +7083,7 @@
       "high": {
         "url": "/assets/showcase/item-robot/item-robot-high.glb",
         "format": "glb",
-        "revision": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
+        "revision": "e5d208cfa9149cbbdd0fb77ed43e7d5a0d0e64173571a3d1927a7c586984437a",
         "requirements": {
           "decoders": [
             "draco"
@@ -7137,7 +7137,7 @@
         "resource": {
           "url": "/assets/showcase/item-robot/item-robot-low.glb",
           "format": "glb",
-          "revision": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
+          "revision": "f2ea7a9e46adb384332e7e3a1b149909b9f765d9bf0ead239bb2f6f20fb64999",
           "requirements": {
             "decoders": [
               "draco"
@@ -7150,13 +7150,13 @@
           }
         },
         "costs": {
-          "sha256": "3c2e4efba938d4c1d80abbc4d24124f588ceee944764c7dd3f0c218e292e17d9",
-          "transferBytes": 62416,
-          "triangleCount": 6242,
-          "vertexCount": 6909,
+          "sha256": "f2ea7a9e46adb384332e7e3a1b149909b9f765d9bf0ead239bb2f6f20fb64999",
+          "transferBytes": 62080,
+          "triangleCount": 6216,
+          "vertexCount": 6873,
           "drawCalls": 4,
           "materialCount": 4,
-          "decodedGeometryBytes": 286160,
+          "decodedGeometryBytes": 284708,
           "estimatedTextureBytes": 445099,
           "textures": [
             {
@@ -7173,13 +7173,13 @@
           "bounds": {
             "min": [
               -0.09018805302259203,
-              -1.2368203895783783e-9,
-              -0.046499990317655934
+              -1.2368191082325008e-9,
+              -0.04649999051067147
             ],
             "max": [
-              0.09001107968365218,
+              0.09001124180828235,
               0.2070000735300488,
-              0.04650000362112845
+              0.04649999408438422
             ]
           },
           "extensions": [
@@ -7193,19 +7193,19 @@
           "sourceFile": "item/Robby_V01.glb",
           "targetTriangles": 5500,
           "errorLimit": 0.012,
-          "maximumMeasuredError": 0.011809548363089561,
+          "maximumMeasuredError": 0.011923800222575665,
           "atlasedMaterials": 0,
           "preservedMaterials": [
             "Aufkleber"
           ],
-          "boundsRelativeDeviation": 0.0008549433575769061
+          "boundsRelativeDeviation": 0.0008541601470860504
         }
       },
       "high": {
         "resource": {
           "url": "/assets/showcase/item-robot/item-robot-high.glb",
           "format": "glb",
-          "revision": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
+          "revision": "e5d208cfa9149cbbdd0fb77ed43e7d5a0d0e64173571a3d1927a7c586984437a",
           "requirements": {
             "decoders": [
               "draco"
@@ -7218,13 +7218,13 @@
           }
         },
         "costs": {
-          "sha256": "0b750817213fbeddbdf8ef0d894cc5ec0bed3ad6d563cc8ce5dfe82517db8e84",
-          "transferBytes": 198848,
-          "triangleCount": 25036,
-          "vertexCount": 25269,
+          "sha256": "e5d208cfa9149cbbdd0fb77ed43e7d5a0d0e64173571a3d1927a7c586984437a",
+          "transferBytes": 198672,
+          "triangleCount": 25025,
+          "vertexCount": 25258,
           "drawCalls": 4,
           "materialCount": 4,
-          "decodedGeometryBytes": 1059884,
+          "decodedGeometryBytes": 1059422,
           "estimatedTextureBytes": 1092267,
           "textures": [
             {
@@ -7241,13 +7241,13 @@
           "bounds": {
             "min": [
               -0.09018805302259203,
-              -1.2368203895783783e-9,
+              -1.2368191082325008e-9,
               -0.04649999057463625
             ],
             "max": [
               0.09018828190442285,
               0.2070000735300488,
-              0.046500003751756544
+              0.04649999421501231
             ]
           },
           "extensions": [

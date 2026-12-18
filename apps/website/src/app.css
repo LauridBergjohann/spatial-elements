@@ -19,7 +19,12 @@ body {
 	color: var(--ps-accent);
 }
 /* Light drafting ink on dark surfaces. Rotate the hue back to keep the beech warm. */
-.ps-shell[data-ps-theme='dark'] img[src*='/item-workstation/item-workstation-image-'] {
+.ps-shell[data-ps-theme='dark']
+	:is(
+		img[src*='/item-workstation/item-workstation-image-'],
+		img[src*='/item-assembly-table/item-assembly-table-image-'],
+		img[src*='/item-shelving/item-shelving-image-']
+	) {
 	filter: invert(1) hue-rotate(180deg) brightness(1.2);
 }
 /* Appearance is defined once in lib/theme.ts for Page Sections and spatial surfaces. */
@@ -263,4 +268,7 @@ body:has(.stage[data-stage-state='fallback']) .webgpu-notice {
 		visibility: visible;
 		opacity: 1;
 	}
+}
+html[data-initial-dark] [data-spatial-hero] .poster {
+	--spatial-hero-poster: var(--poster-dark);
 }

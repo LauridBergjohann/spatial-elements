@@ -24,7 +24,7 @@ function compile(body: string) {
 	}).outputText);
 }
 const captureFactory = compile(`
- const { fullscreenController, navigationFeedback, transition, experience, pageSignature,
+ const { heroRegistration, fullscreenController, navigationFeedback, transition, experience, pageSignature,
    setZoomFocusState, restingZoomFocus, earlyTransition, destroyed = false,
    presentationHost, catalogEndpoints, recordNavigationPage = () => {}, prepareCatalogSummaryTransfer = () => undefined } = ports;
  let navigationTimings, navigationGeneration = 0, reuseCatalogPage = false, retainedPageSignature, isPageReady = true,
@@ -244,6 +244,19 @@ test('a superseded completion cannot restore stale route scroll or focus', async
 	expect(router.ports.onRestored).not.toHaveBeenCalled();
 	expect(router.ports.focusDestination).not.toHaveBeenCalled();
 	expect(router.ports.controller.endNavigation).toHaveBeenCalledOnce();
+});
+
+test('a shell link from a registered hero resolves a visible scene without a history occurrence', () => {
+	const source = sourceFixture(), nav = navigation(), captureSceneReturn = vi.fn(() => true);
+	const capture = captureFactory({
+		...source.ports,
+		heroRegistration: { read: () => ({ sceneId: 'industrial' }) },
+		transition: { ...source.ports.transition, cancel: vi.fn() },
+		experience: { captureSceneReturn, releasePage: vi.fn() }
+	});
+	capture.captureNavigation(nav.value, { closest: (selector: string) => selector.includes('.breadcrumbs') });
+	expect(captureSceneReturn).toHaveBeenCalledExactlyOnceWith(undefined);
+	expect(source.snapshot).not.toHaveBeenCalled();
 });
 
 test('native scene navigation captures one occurrence without claiming product endpoints or holding the router', () => {

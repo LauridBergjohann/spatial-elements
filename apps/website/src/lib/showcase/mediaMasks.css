@@ -1,0 +1,70 @@
+/* Silhouettes share the image aspect ratio, so object-fit and the rail inset scale together. */
+img[src*='/item-connector-item24-1'] {
+	mask: url('/assets/silhouettes/item-connector-item24-1.svg') center / contain no-repeat;
+}
+img[src*='/item-connector-item24-3'] {
+	mask: url('/assets/silhouettes/item-connector-item24-3.svg') center / contain no-repeat;
+}
+img[src*='/item-end-cap-item24-1'] {
+	mask: url('/assets/silhouettes/item-end-cap-item24-1.svg') center / contain no-repeat;
+}
+img[src*='/item-end-cap-item24-3'] {
+	mask: url('/assets/silhouettes/item-end-cap-item24-3.svg') center / contain no-repeat;
+}
+img[src*='/item-profile-item24-1'] {
+	mask: url('/assets/silhouettes/item-profile-item24-1.svg') center / contain no-repeat;
+}
+img[src*='/item-profile-item24-3'] {
+	mask: url('/assets/silhouettes/item-profile-item24-3.svg') center / contain no-repeat;
+}
+img[src*='/item-profile-item24-4'] {
+	mask: url('/assets/silhouettes/item-profile-item24-4.svg') center / contain no-repeat;
+}
+img[src*='/kraftform-kompakt-20-image-02'] {
+	mask: url('/assets/silhouettes/kraftform-kompakt-20-image-02.svg') center / contain no-repeat;
+}
+img[src*='/kraftform-kompakt-20-image-03'] {
+	mask: url('/assets/silhouettes/kraftform-kompakt-20-image-03.svg') center / contain no-repeat;
+}
+img[src*='/brick-police-maxi-photo-accessories'] {
+	mask: url('/assets/silhouettes/brick-police-maxi-photo-accessories.svg') center / contain
+		no-repeat;
+}
+img[src*='/brick-police-maxi-photo-cabin'] {
+	mask: url('/assets/silhouettes/brick-police-maxi-photo-cabin.svg') center / contain no-repeat;
+}
+img[src*='/brick-police-maxi-photo-studio'] {
+	mask: url('/assets/silhouettes/brick-police-maxi-photo-studio.svg') center / contain no-repeat;
+}
+img[src*='/brick-police-medi-photo-accessories'] {
+	mask: url('/assets/silhouettes/brick-police-medi-photo-accessories.svg') center / contain
+		no-repeat;
+}
+img[src*='/brick-police-micro-photo-accessories'] {
+	mask: url('/assets/silhouettes/brick-police-micro-photo-accessories.svg') center / contain
+		no-repeat;
+}
+img[src*='/brick-police-micro-photo-cabin'] {
+	mask: url('/assets/silhouettes/brick-police-micro-photo-cabin.svg') center / contain no-repeat;
+}
+img[src*='/brick-police-micro-photo-front'] {
+	mask: url('/assets/silhouettes/brick-police-micro-photo-front.svg') center / contain no-repeat;
+}
+img[src*='/brick-police-micro-photo-rear'] {
+	mask: url('/assets/silhouettes/brick-police-micro-photo-rear.svg') center / contain no-repeat;
+}
+img[src*='/brick-police-micro-photo-studio'] {
+	mask: url('/assets/silhouettes/brick-police-micro-photo-studio.svg') center / contain no-repeat;
+}
+img[src*='-photo-diorama'] {
+	filter: url(#patrol-sky);
+}
+img[src*='/item-connector-item24-2'],
+img[src*='/item-end-cap-item24-2'],
+img[src*='/item-impact-protector-item24-2'],
+img[src*='/item-profile-item24-2'] {
+	filter: url(#drawing-ink) var(--drawing-tone, brightness(1));
+}
+.ps-shell[data-ps-theme='dark'] {
+	--drawing-tone: invert(1);
+}

@@ -6,6 +6,8 @@ export interface SpatialMessages {
 		closeHelp: string;
 		detailView: string;
 		fullscreen: string;
+		stepFocus?: string;
+		fullMaterial?: string;
 	};
 	interactionHelp: {
 		title: string;
@@ -44,7 +46,7 @@ export type SpatialMessagesInput = { [K in keyof SpatialMessages]?: Partial<Spat
 export const defaultSpatialMessages: Readonly<{
 	[K in keyof SpatialMessages]: Readonly<SpatialMessages[K]>;
 }> = Object.freeze({
-	controls: Object.freeze({ help: '3D controls', overview: 'To overview', closeHelp: 'Close help', detailView: 'Detail view', fullscreen: 'Fullscreen' }),
+	controls: Object.freeze({ help: '3D controls', overview: 'To overview', closeHelp: 'Close help', detailView: 'Detail view', fullscreen: 'Fullscreen', stepFocus: 'Fokus on new parts', fullMaterial: 'Full Material' }),
 	interactionHelp: Object.freeze({
 		title: 'Explore in 3D',
 		rotate: 'Rotate',

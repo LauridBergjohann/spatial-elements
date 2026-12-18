@@ -54,6 +54,8 @@
 		compactCamera,
 		fallbackImage,
 		portraitFallbackImage,
+		darkFallbackImage,
+		darkPortraitFallbackImage,
 		overlayTone = 'dark',
 		scrollHeader = true,
 		scrollIndicatorLabel = 'Explore the examples',
@@ -309,13 +311,24 @@
 		style:--spatial-docked-default-shadow={shadow}
 	>
 		<div class="scene" style:filter={`blur(${progress * 5}px)`}>
-			<picture class:loaded={ready}>
-				{#if portraitFallbackImage}<source
-						media="(orientation: portrait)"
-						srcset={portraitFallbackImage}
-					/>{/if}
-				<img src={fallbackImage} alt="" fetchpriority="high" />
-			</picture>
+			{#if darkFallbackImage}
+				<!-- CSS selects just one resource, including during server-rendered startup. -->
+				<div
+					class="poster"
+					class:loaded={ready}
+					style:--poster-day={`url(${JSON.stringify(fallbackImage)})`}
+					style:--poster-night={`url(${JSON.stringify(darkFallbackImage)})`}
+					style:--poster-day-tall={`url(${JSON.stringify(portraitFallbackImage ?? fallbackImage)})`}
+					style:--poster-night-tall={`url(${JSON.stringify(darkPortraitFallbackImage ?? darkFallbackImage)})`}
+				></div>
+			{:else}
+				<picture class:loaded={ready}>
+					{#if portraitFallbackImage}
+						<source media="(orientation: portrait)" srcset={portraitFallbackImage} />
+					{/if}
+					<img src={fallbackImage} alt="" fetchpriority="high" />
+				</picture>
+			{/if}
 			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
 			<nav
 				aria-label="Models in the scene"
@@ -464,6 +477,25 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
+	}
+	.poster {
+		position: absolute;
+		inset: 0;
+		--poster-light: var(--poster-day);
+		--poster-dark: var(--poster-night);
+		background: center / cover no-repeat var(--spatial-hero-poster, var(--poster-light));
+	}
+	:global([data-ps-theme='dark']) .poster {
+		--spatial-hero-poster: var(--poster-dark);
+	}
+	@media (orientation: portrait) {
+		.poster {
+			--poster-light: var(--poster-day-tall);
+			--poster-dark: var(--poster-night-tall);
+		}
+	}
+	.poster.loaded {
+		display: none;
 	}
 	picture.loaded {
 		visibility: hidden;
@@ -713,11 +745,11 @@
 	}
 	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs) {
 		margin-top: 0;
-		inset-inline: 0;
+		inset-inline: var(--ps-frame-left, 0px) var(--ps-frame-right, 0px);
 		max-width: var(--ps-content-max, 1536px);
 		margin-inline: auto;
 		position: absolute;
-		width: 100%;
+		width: auto;
 		z-index: 21;
 	}
 	/* The fixed hero moves outside the page frame. Its placeholder retains the tone. */

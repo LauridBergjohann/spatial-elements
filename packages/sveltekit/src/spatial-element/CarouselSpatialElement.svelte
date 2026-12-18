@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip as pageTooltip } from '@page-sections/svelte';
 	import { catalogViewLink } from '@spatial-elements/core/catalog/catalogViewLink';
 	import { focusCatalogLink } from '@spatial-elements/core/catalog/catalogActivationFocus';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
@@ -153,7 +154,7 @@
 			style:opacity={interactive && spatialElement.scene ? pose.opacity : undefined}
 			style:filter={interactive && spatialElement.scene && pose.blur ? 'blur(' + pose.blur + 'px)' : undefined}
 			data-scene-source={spatialElement.scene ? occurrence : undefined}
-			title={tooltip}
+			use:pageTooltip={tooltip}
 			hidden={interactive && !pose.visible}
 			href={spatialElement.href ? href(spatialElement.href) : undefined}
 			role={interactive && !selected ? 'button' : undefined}

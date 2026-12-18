@@ -1,3 +1,4 @@
+import { HighlightMotion } from './highlightMotion.js';
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
 import { insideHeroHull } from './heroHull.js';
@@ -6,6 +7,7 @@ import { SceneOrbit } from './SceneOrbit.js';
 import { heroControls } from './heroControls.js';
 import { cardRotation } from './spatialDrag.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
+import { TaskLight } from './TaskLight.js';
 import { drawSupport, EnvironmentBlend } from './EnvironmentBlend.js';
 import { environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import { compatibleWorld, type FlightSource } from './LiveEnvironmentFlight.js';
@@ -62,6 +64,7 @@ interface HeroModel {
 	previewRelease?: () => void;
 	bounds: THREE.Box3;
 	projected: THREE.Box3;
+	fixture?: TaskLight;
 	contact?: THREE.Group;
 	anchor?: HTMLAnchorElement;
 }
@@ -97,6 +100,7 @@ export class SpatialHeroScene {
 	private focused?: number;
 	private highlight?: HeroHighlight;
 	private highlighted = 0;
+	private readonly interactionInk = new HighlightMotion<number>();
 	private motion = new THREE.Vector2();
 	private aim = new THREE.Vector2();
 	private lastMotion = 0;
@@ -228,6 +232,13 @@ export class SpatialHeroScene {
 	private pointer?: { x: number; y: number; scroll: number; id: number };
 	private moved = false;
 	private renderPasses = 0;
+	/** Deterministic poses for the stage-test camera sweep. */
+	setVisualTestOrbit(yaw: number, pitch: number, distance: number, x: number, y: number) {
+		this.orbit.reset();
+		Object.assign(this.orbit.pose, { yaw, pitch, distance, x, y });
+		this.dirty = true;
+		this.invalidate();
+	}
 	getStats() {
 		return {
 			renderPasses: this.renderPasses,
@@ -534,6 +545,11 @@ export class SpatialHeroScene {
 						model.contact.traverse((node) => node.layers.enable(30));
 						this.scene.add(model.contact);
 					}
+					if (placement.taskLight) {
+						model.fixture = new TaskLight(placement.taskLight);
+						this.owned.push(model.fixture);
+						this.scene.add(model.fixture);
+					}
 					this.models.push(model);
 					this.scene.add(root);
 				})
@@ -541,7 +557,7 @@ export class SpatialHeroScene {
 		}
 		await Promise.all(jobs);
 		if (!this.cancelled) {
-			world.mount(this.scene);
+			world.mount(this.scene, this.isDark());
 			this.ready = true;
 			this.dirty = true;
 			this.invalidate();
@@ -598,6 +614,7 @@ export class SpatialHeroScene {
 			if (m !== model) {
 				siblings.push(m.root);
 				if (m.contact) siblings.push(m.contact);
+				if (m.fixture) siblings.push(m.fixture);
 			}
 		// Borrow the already uploaded static geometry on the trip back. The
 		// destination must be able to hide its own root while measuring it.
@@ -665,6 +682,7 @@ export class SpatialHeroScene {
 		this.held = model;
 		for (const light of this.lights) light.shadow.needsUpdate = true;
 		if (model.contact) model.contact.visible = false;
+		if (model.fixture) model.fixture.visible = false;
 		this.leave();
 		this.dirty = true;
 	}
@@ -936,6 +954,8 @@ export class SpatialHeroScene {
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
 		this.world?.value.mount(this.scene, dark);
+		for (const model of this.models)
+			model.fixture?.follow(model.root.matrix, model !== this.held && this.world!.value.lighting.taskLights);
 		// Cards use the entire link for hit testing. The renderer already updates scene matrices.
 		if (!this.registration.preview) this.updateModelAnchors(changed, frame.progress);
 		// A live return only needs the measured lens. Reveal will draw the complete scene.
@@ -974,11 +994,16 @@ export class SpatialHeroScene {
 				renderer.setScissorTest(false);
 				renderer.autoClear = true;
 				renderer.setClearColor(0x302a22, 1);
-				renderer.toneMappingExposure = config.environment.exposure ?? 1;
+				renderer.toneMappingExposure = this.world!.value.lighting.exposure;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 				this.drawScene(renderer, look, preview, anchored ? this.roomCamera : undefined);
 				this.highlighted = 0;
+				if (frame.flight || this.held || frame.progress >= .4) this.interactionInk.reset();
+				else if (this.interactionInk.update(this.hovered ?? this.focused, time, frame.reducedMotion)) {
+					this.dirty = true;
+					this.invalidate();
+				}
 				if (
 					!frame.flight &&
 					!this.registration.preview &&
@@ -987,8 +1012,14 @@ export class SpatialHeroScene {
 					frame.progress < 0.4
 				) {
 					const clip = { left: 0, top: 0, width, height };
-					for (const model of this.models) {
-						const selected = model.index === this.hovered || model.index === this.focused;
+					// Keep the scan on the remaining products. Draw the direct
+					// interaction last, even if projected bounds overlap.
+					const active = this.interactionInk.id === undefined ? undefined
+						: this.models.find(model => model.index === this.interactionInk.id);
+					for (let i = 0; i <= this.models.length; i++) {
+						const selected = i === this.models.length;
+						const model = selected ? active : this.models[i];
+						if (!model || (!selected && model === active)) continue;
 						const light = selected
 							? undefined
 							: this.highlight?.sample(model.index, time, frame.progress);
@@ -1005,10 +1036,9 @@ export class SpatialHeroScene {
 						// GPU allocations even for larger, author-defined collections.
 						const slot = config.highlight ? model.index % 4 : 0;
 						const outline = (this.outlines[slot] ??= new CatalogModelOutline());
-						const occluders = this.highlight && this.support === 1 ? [...this.solids] : [];
+						const occluders = this.support === 1 ? [...this.solids] : [];
 						for (const other of this.models) {
 							if (
-								this.highlight &&
 								other !== model &&
 								other.projected.min.x <= max.x &&
 								other.projected.max.x >= min.x &&
@@ -1017,19 +1047,7 @@ export class SpatialHeroScene {
 							)
 								occluders.push(other.root);
 						}
-						const theme = light
-							? {
-									...this.theme,
-									outlineColor: new THREE.Color(this.theme.outlineColor).lerp(
-										new THREE.Color(0xffffff),
-										0.84
-									),
-									outlineOpacity: 1,
-									outlineThickness: 1.5,
-									outlineGlow: 0.48,
-									outlineGlowThickness: 3.5
-								}
-							: this.theme;
+						const theme = this.theme;
 						renderer.autoClear = false;
 						outline.render(
 							renderer,
@@ -1037,7 +1055,7 @@ export class SpatialHeroScene {
 							model.root,
 							bounds,
 							clip,
-							light?.opacity ?? 1,
+							light?.opacity ?? this.interactionInk.value,
 							theme,
 							undefined,
 							{ width, height, occluders, phase: light?.phase }
@@ -1256,6 +1274,7 @@ export class SpatialHeroScene {
 		if (!this.binding) return;
 		this.highlight?.cancel();
 		this.focused = undefined;
+		this.interactionInk.reset();
 		this.registration.onHighlightControls?.(undefined);
 		this.leave();
 		this.cancel();

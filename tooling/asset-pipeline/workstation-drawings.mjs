@@ -8,9 +8,11 @@ import { createIO } from './showcase-io.mjs';
 
 const root = new URL('../../apps/website/', import.meta.url);
 const file = new URL('src/lib/showcase/photo-assets.json', root);
-const id = 'item-workstation';
+const id = process.argv[2] ?? 'item-workstation';
 const catalog = JSON.parse(await readFile(file));
-const entry = catalog.find((p) => p.productId === id);
+const entry = catalog.find((p) => p.productId === id) ?? { productId: id };
+if (!catalog.includes(entry)) catalog.push(entry);
+const dimensions = { 'item-assembly-table': [1600, 900, 800], 'item-shelving': [1200, 1800, 500] }[id];
 const recipe = JSON.parse(
 	await readFile(new URL('showcase-media.json', import.meta.url))
 ).products.find((p) => p.id === id);
@@ -50,11 +52,14 @@ function view(direction, zoom) {
 		const pos = primitive.getAttribute('POSITION'),
 			index = primitive.getIndices().getArray(),
 			mat = primitive.getMaterial().getName();
-		const color = ['Anodised aluminium', 'Grooves', 'Polymer', 'Beech', 'Display'].indexOf(mat);
+		const color = mat === 'Panels and pads' ? 2 : ['Anodised aluminium', 'Grooves', 'Polymer', 'Beech', 'Display'].indexOf(mat);
 		const pts = new Float32Array(pos.getCount() * 3);
 		const box = (bounds[mat] ??= { x: Infinity, X: -Infinity, y: Infinity, Y: -Infinity });
 		for (let i = 0; i < pos.getCount(); i++) {
-			const [u, v, d] = project(a.fromArray(pos.getElement(i, [])));
+			a.fromArray(pos.getElement(i, []));
+			// Furniture meshes are in metres, with their feet on y=0.
+			if (dimensions) a.y -= dimensions[1] / 2000;
+			const [u, v, d] = project(a);
 			box.x = Math.min(box.x, u);
 			box.X = Math.max(box.X, u);
 			box.y = Math.min(box.y, v);
@@ -139,11 +144,21 @@ for (const [i, config] of recipe.images.entries()) {
 			[0, 1, 0],
 			[0.57, 0.46, 1]
 		][i],
-		[1050, 1210, 953][i]
+		dimensions
+			? [1000 / Math.max(dimensions[0], dimensions[1]), 1120 / dimensions[0], id === 'item-shelving' ? 0.53 : 0.62][i] * 1000
+			: [1050, 1210, 953][i]
 	);
 	const board = bounds.Beech;
 	let notes = '';
-	if (!i) {
+	if (dimensions) {
+		const boxes = Object.values(bounds);
+		const l = Math.min(...boxes.map(b => b.x)), r = Math.max(...boxes.map(b => b.X));
+		const t = Math.min(...boxes.map(b => b.y)), b = Math.max(...boxes.map(b => b.Y));
+		if (i < 2) {
+			notes = dim(l, r, t - 110, t - 10, dimensions[0].toLocaleString('en-US')) +
+				dim(size - b, size - t, r + 110, r + 10, dimensions[i + 1].toLocaleString('en-US'), true);
+		}
+	} else if (!i) {
 		notes =
 			dim(275, 1325, 254, 375, '2,262') +
 			dim(1600 - 1366, 1600 - 324, 1420, 1336, '2,245', true) +

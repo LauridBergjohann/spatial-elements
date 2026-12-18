@@ -135,7 +135,9 @@
 		-webkit-user-select: none;
 	}
 	.scene-placement {
-		/* Keep grid tracks in normal layout. Only the media needs a GPU layer. */
+		/* Give the border and the canvas a common, stable compositing origin.
+		 * WebKit otherwise rounds fractional grid rows again on hover. */
+		transform: translateZ(0);
 		isolation: isolate;
 		min-height: 0;
 		grid-column: span var(--ps-card-span, 1);
@@ -187,7 +189,7 @@
 		inset: -1px;
 		border-radius: inherit;
 		box-shadow:
-			0 0 0 1px color-mix(in srgb, var(--ps-accent) 25%, transparent),
+			inset 0 0 0 1px color-mix(in srgb, var(--ps-accent) 25%, transparent),
 			0 0 18px color-mix(in srgb, var(--ps-accent) 18%, transparent);
 		opacity: var(--spatial-emphasis);
 		transition: opacity 120ms ease-out;

@@ -70,6 +70,16 @@ describe('catalog transition eligibility and identity', () => {
 		return captureGeometry;
 	}
 
+	it('uses the parent hero even for a direct detail visit and leaves hash targets to the list', () => {
+		const list = url('/demo/categories/mixed'), detail = url('/demo/elements/column');
+		const transition = new CatalogTransition({} as HTMLElement,
+			{ navigation } as ConstructorParameters<typeof CatalogTransition>[1],
+			{ isHeroDestination: (id: string, to: URL) => id === 'column' && to.pathname === list.pathname } as unknown as ConstructorParameters<typeof CatalogTransition>[2]);
+		expect(transition.isHeroJourney(detail, list, 'link')).toBe(true);
+		expect(transition.isHeroJourney(detail, new URL('#other', list), 'link')).toBe(false);
+		expect(transition.isHeroJourney(detail, list, 'popstate')).toBe(false);
+	});
+
 	it('keeps hero ownership across a cold endpoint miss, commit retry and history return', () => {
 		const list = url('/demo/categories/mixed'), detail = url('/demo/elements/column');
 		const getContentSlot = vi.fn(() => 'catalog.card');

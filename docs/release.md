@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared interaction and transition release
+## Prepared beta.27 release
 
-Both public packages are prepared as `1.0.0-beta.26`. The update reduces redundant rendering on the overview, adds native WebKit pinch zoom and stabilizes carousel framing. Cards and heroes support inertial orbit controls and share a continuous camera flight with the detail page. The workstation showcase demonstrates the illustrated assembly guide, sortable component list and fullscreen views.
+Both public packages are prepared as `1.0.0-beta.27`. This release aligns the camera and exposure between hero and detail views, improves assembly and inspection highlights, and updates touch zoom, portrait layouts and carousel controls. The website includes the revised industrial hall and expanded product galleries.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 

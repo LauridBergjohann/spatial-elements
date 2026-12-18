@@ -92,11 +92,33 @@
 	let tabList = $state<HTMLElement>();
 	let splitPane = $state(false);
 	const contentFocus = $derived(splitPane ? 0 : getPanelFocusProgress(stageContext?.getZoomUiFocus?.() ?? 0));
+	// Once the submenu has docked it no longer describes the position of
+	// the reading panels. Pick their exit edges before applying zoom travel.
+	const zoomingContent = $derived(contentFocus > 0);
+	$effect.pre(() => {
+		if (!zoomingContent || !mainElement || getStageVisualScrollPosition().scrollY < 1) return;
+		const root = mainElement;
+		const panels = [...root.querySelectorAll<HTMLElement>('.spatial-element-section-list .content-section')]
+			.filter(el => !el.parentElement?.closest('.content-section, [data-spatial-split-section]'));
+		const directions = panels.map(el => {
+			const box = el.getBoundingClientRect();
+			return box.top + box.bottom < innerHeight ? '-1' : '1';
+		});
+		root.toggleAttribute('data-spatial-independent-panels', true);
+		panels.forEach((el, i) => el.dataset.spatialPanelDirection = directions[i]);
+		return () => {
+			root.removeAttribute('data-spatial-independent-panels');
+			panels.forEach(el => delete el.dataset.spatialPanelDirection);
+		};
+	});
 	let paneController = $state.raw<SpatialElementPaneController>();
 	const paneTint = $derived(typeof brand.panelTheme.tint === 'number'
 		? `#${brand.panelTheme.tint.toString(16).padStart(6, '0')}`
 		: typeof brand.panelTheme.tint === 'object' ? brand.panelTheme.tint.getStyle()
 			: brand.panelTheme.tint ?? '#ffffff');
+	// Theme changes replace the brand object. Depend on its stable identity
+	// so the assembly and inspection sessions survive an appearance change.
+	const elementIdentity = $derived(`${brand.id}:${spatialElement.id}`);
 	const spatialSections = new Set<() => SpatialSplitRegistration>();
 	let detailFrame: DetailSectionFrame | undefined;
 	let contentPresentation = $state<DetailSectionFrame['contentPresentation']>();
@@ -123,11 +145,11 @@
 			const y = getStageVisualScrollPosition().scrollY;
 			return bound ? { top: bound.top - y, bottom: bound.bottom - y } : undefined;
 		},
-		elementKey: () => `${brand.id}:${spatialElement.id}`,
+		elementKey: () => elementIdentity,
 		sequence: () => {
 			const definition = spatialElement.modelSequence;
 			if (!definition) return undefined;
-			const key = `${brand.id}:${spatialElement.id}`;
+			const key = elementIdentity;
 			return { key, steps: definition.steps, ready: stageContext?.getModelSequence?.(key)?.ready ?? false };
 		},
 		refresh: scheduleScrollSpy,
@@ -195,7 +217,7 @@
 		// Android commits browser-bar height changes at the end of a drag.
 		// Keep stacked slots, camera anchors and their reading line on the same
 		// small viewport throughout. The canvas can resize independently.
-		const stacked = layout?.layout === 'xs' || layout?.layout === 's';
+		const stacked = window.innerHeight > window.innerWidth || layout?.layout === 'xs' || layout?.layout === 's';
 		const readingBottom = pane ? pane.body.y + pane.body.height
 			: stacked && metrics ? metrics.height : window.innerHeight;
 		const readingHeight = Math.max(1, readingBottom - offset);
@@ -442,6 +464,7 @@
 	style:--spatial-pane-tint-opacity={`${Math.min(1, Math.max(0.8, brand.panelTheme.tintOpacity ?? 0.28)) * 100}%`}
 	style:--spatial-pane-blur={`${Math.min(100, Math.max(0, brand.panelTheme.backdropBlur ?? 5))}px`}
 	style:--spatial-detail-content-fallback-travel={`${contentFocus * 60}svh`}
+	style:--spatial-panel-travel={`${contentFocus * 60}svh`}
 	style:--spatial-detail-content-blur={contentFocus > 0 ? `blur(${contentFocus * 4}px)` : 'none'}
 >
 	<div class="spatial-element-pane-heading" data-spatial-detail-pane-header data-spatial-detail-fixed data-spatial-element-handoff-header>
@@ -554,6 +577,13 @@
 		translate: 0 var(--spatial-detail-content-travel, var(--spatial-detail-content-fallback-travel, 0px));
 	}
 	.spatial-element-section-viewport { order: 2; display: flow-root; }
+	:global([data-spatial-independent-panels]) .spatial-element-section-list { translate: none; }
+	:global([data-spatial-independent-panels]) .spatial-element-section-list :global(.content-section[data-spatial-panel-direction]) {
+		translate: 0 var(--spatial-panel-travel);
+	}
+	:global([data-spatial-independent-panels]) .spatial-element-section-list :global(.content-section[data-spatial-panel-direction="-1"]) {
+		translate: 0 calc(-1 * var(--spatial-panel-travel));
+	}
 	/* Keep translated sections from extending the document's scroll range. */
 	[data-spatial-content-zooming] .spatial-element-section-viewport { overflow: clip; }
 	/* Filter only nearby sections, not the full document-sized layer. Offscreen

@@ -21,11 +21,40 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\t/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'themes',
+						id: 'spatial-environment-themes',
+						type: "Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>",
+						optional: true,
+						description:
+							'Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming.'
+					},
+					{
+						name: 'roomMaterials',
+						id: 'spatial-environment-room-materials',
+						type: "SpatialEnvironmentVariant['roomMaterials']",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'taskLights',
+						id: 'spatial-environment-task-lights',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'outlineKeyline',
+						id: 'spatial-environment-outline-keyline',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
 					{
 						name: 'hdr',
 						id: 'spatial-environment-hdr',
@@ -173,7 +202,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface',
 						id: 'spatial-environment-surface',
-						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string }; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
+						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; bakedLight?: SpatialSurfaceLight; reflectionIntensity?: number; previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string }; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
 						optional: true,
 						description: 'Lightweight real geometry for a tabletop or ground plane.'
 					},
@@ -280,6 +309,20 @@ export const reference: ReferenceEntry[] = [
 						name: 'surface.texture',
 						id: 'spatial-environment-surface-texture',
 						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surface.bakedLight',
+						id: 'spatial-environment-surface-baked-light',
+						type: 'SpatialSurfaceLight',
+						optional: true,
+						description: 'Interpret texture as a shared light and overlay mask instead of sRGB.'
+					},
+					{
+						name: 'surface.reflectionIntensity',
+						id: 'spatial-environment-surface-reflection-intensity',
+						type: 'number',
 						optional: true,
 						description: ''
 					},
@@ -436,11 +479,61 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** A small emissive fixture in normalized model space. Range is in world units. */\n\ttaskLight?: {\n\t\tposition: SpatialHeroVector;\n\t\tsize: SpatialHeroVector;\n\t\t/** Local direction of the centre of the beam. Defaults to straight down. */\n\t\tdirection?: SpatialHeroVector;\n\t\tcolor: string;\n\t\tintensity: number;\n\t\trange: number;\n\t};\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { /** Model yaw at bake time, in radians. */ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'taskLight',
+						id: 'spatial-placement-task-light',
+						type: '{ position: SpatialHeroVector; size: SpatialHeroVector; direction?: SpatialHeroVector; color: string; intensity: number; range: number; }',
+						optional: true,
+						description:
+							'A small emissive fixture in normalized model space. Range is in world units.'
+					},
+					{
+						name: 'taskLight.position',
+						id: 'spatial-placement-task-light-position',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.size',
+						id: 'spatial-placement-task-light-size',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.direction',
+						id: 'spatial-placement-task-light-direction',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local direction of the centre of the beam. Defaults to straight down.'
+					},
+					{
+						name: 'taskLight.color',
+						id: 'spatial-placement-task-light-color',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.intensity',
+						id: 'spatial-placement-task-light-intensity',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.range',
+						id: 'spatial-placement-task-light-range',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
 					{
 						name: 'restOnSurface',
 						id: 'spatial-placement-rest-on-surface',
@@ -458,10 +551,17 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'shadowTile',
 						id: 'spatial-placement-shadow-tile',
-						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						type: '{ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] }',
 						optional: true,
 						description:
 							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.bakedYaw',
+						id: 'spatial-placement-shadow-tile-baked-yaw',
+						type: 'number',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'shadowTile.index',
@@ -615,7 +715,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
+			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -690,6 +790,21 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: 'Alternative composition for the static portrait fallback.'
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-hero-section-options-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description:
+							'Optional dark posters for the same hero shot, before the first live frame.'
+					},
+					{
+						name: 'darkPortraitFallbackImage',
+						id: 'spatial-hero-section-options-dark-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'scrollIndicatorLabel',
@@ -791,6 +906,56 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'taskLight',
+						id: 'spatial-hero-element-task-light',
+						type: '{ position: SpatialHeroVector; size: SpatialHeroVector; direction?: SpatialHeroVector; color: string; intensity: number; range: number; }',
+						optional: true,
+						description:
+							'A small emissive fixture in normalized model space. Range is in world units.'
+					},
+					{
+						name: 'taskLight.position',
+						id: 'spatial-hero-element-task-light-position',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.size',
+						id: 'spatial-hero-element-task-light-size',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.direction',
+						id: 'spatial-hero-element-task-light-direction',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local direction of the centre of the beam. Defaults to straight down.'
+					},
+					{
+						name: 'taskLight.color',
+						id: 'spatial-hero-element-task-light-color',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.intensity',
+						id: 'spatial-hero-element-task-light-intensity',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.range',
+						id: 'spatial-hero-element-task-light-range',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
 						name: 'restOnSurface',
 						id: 'spatial-hero-element-rest-on-surface',
 						type: 'boolean',
@@ -807,10 +972,17 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'shadowTile',
 						id: 'spatial-hero-element-shadow-tile',
-						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						type: '{ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] }',
 						optional: true,
 						description:
 							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.bakedYaw',
+						id: 'spatial-hero-element-shadow-tile-baked-yaw',
+						type: 'number',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'shadowTile.index',
@@ -1793,6 +1965,56 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'taskLight',
+						id: 'spatial-scene-placement-task-light',
+						type: '{ position: SpatialHeroVector; size: SpatialHeroVector; direction?: SpatialHeroVector; color: string; intensity: number; range: number; }',
+						optional: true,
+						description:
+							'A small emissive fixture in normalized model space. Range is in world units.'
+					},
+					{
+						name: 'taskLight.position',
+						id: 'spatial-scene-placement-task-light-position',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.size',
+						id: 'spatial-scene-placement-task-light-size',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.direction',
+						id: 'spatial-scene-placement-task-light-direction',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local direction of the centre of the beam. Defaults to straight down.'
+					},
+					{
+						name: 'taskLight.color',
+						id: 'spatial-scene-placement-task-light-color',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.intensity',
+						id: 'spatial-scene-placement-task-light-intensity',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'taskLight.range',
+						id: 'spatial-scene-placement-task-light-range',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
 						name: 'restOnSurface',
 						id: 'spatial-scene-placement-rest-on-surface',
 						type: 'boolean',
@@ -1809,10 +2031,17 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'shadowTile',
 						id: 'spatial-scene-placement-shadow-tile',
-						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						type: '{ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] }',
 						optional: true,
 						description:
 							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.bakedYaw',
+						id: 'spatial-scene-placement-shadow-tile-baked-yaw',
+						type: 'number',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'shadowTile.index',
@@ -3104,7 +3333,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A single line in the spatial-element-summary feature list.',
 		declaration:
-			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional detail anchor or link explaining this feature. */\n\thref?: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n}',
+			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional detail anchor or link explaining this feature. */\n\thref?: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n\t/** Optional decorative SVG path in a 24 by 24 view box. */\n\ticonPath?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3129,6 +3358,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: 'Optional short marker displayed before the feature text.'
+					},
+					{
+						name: 'iconPath',
+						id: 'spatial-element-feature-icon-path',
+						type: 'string',
+						optional: true,
+						description: 'Optional decorative SVG path in a 24 by 24 view box.'
 					}
 				]
 			}
@@ -3623,7 +3859,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		declaration:
-			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\t/** Physical placement under the mouse, including earlier steps. */\n\thoveredTargetId?: string;\n\t/** Whether the current step has a live selection session. */\n\tpartsReady?: boolean;\n\t/** Selected group in this step only. Pass no id to clear the selection. */\n\tselectedItemId?: string;\n\tselectItem?(id?: string): void;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3656,6 +3892,27 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'hoveredTargetId',
+						id: 'spatial-assembly-content-state-hovered-target-id',
+						type: 'string',
+						optional: true,
+						description: 'Physical placement under the mouse, including earlier steps.'
+					},
+					{
+						name: 'partsReady',
+						id: 'spatial-assembly-content-state-parts-ready',
+						type: 'boolean',
+						optional: true,
+						description: 'Whether the current step has a live selection session.'
+					},
+					{
+						name: 'selectedItemId',
+						id: 'spatial-assembly-content-state-selected-item-id',
+						type: 'string',
+						optional: true,
+						description: 'Selected group in this step only. Pass no id to clear the selection.'
 					},
 					{
 						name: 'active',
@@ -5654,7 +5911,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'controls',
 						id: 'spatial-messages-input-controls',
-						type: '{ help: string; overview?: string; closeHelp: string; detailView: string; fullscreen: string; }',
+						type: '{ help: string; overview?: string; closeHelp: string; detailView: string; fullscreen: string; stepFocus?: string; fullMaterial?: string; }',
 						optional: true,
 						description: ''
 					},
@@ -5691,6 +5948,20 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-messages-input-controls-fullscreen',
 						type: 'string',
 						optional: false,
+						description: ''
+					},
+					{
+						name: 'controls.stepFocus',
+						id: 'spatial-messages-input-controls-step-focus',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'controls.fullMaterial',
+						id: 'spatial-messages-input-controls-full-material',
+						type: 'string',
+						optional: true,
 						description: ''
 					},
 					{
@@ -6785,6 +7056,13 @@ export const reference: ReferenceEntry[] = [
 							'Initial selection: itemKey when supplied, otherwise the element id. Not a controlled selected-value prop.'
 					},
 					{
+						name: 'initialIndex',
+						id: 'spatial-carousel-section-initial-index',
+						type: 'number',
+						optional: true,
+						description: 'Zero-based starting seat. An explicit item key takes precedence.'
+					},
+					{
 						name: 'onselectionchange',
 						id: 'spatial-carousel-section-onselectionchange',
 						type: '(selection: { itemKey: string; spatialElementId: string }) => void',
@@ -6890,6 +7168,21 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: 'Alternative composition for the static portrait fallback.'
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-hero-section-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description:
+							'Optional dark posters for the same hero shot, before the first live frame.'
+					},
+					{
+						name: 'darkPortraitFallbackImage',
+						id: 'spatial-hero-section-dark-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'scrollIndicatorLabel',

@@ -22,6 +22,159 @@ const settled = async (page: Page) => {
 	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 };
 
+test('industrial resolves the current shell while loading and relights without resetting the hero', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1895, height: 900 });
+	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'system'));
+	const requests: string[] = [];
+	page.on('request', (request) => {
+		if (request.url().includes('/assets/showcase/hero/')) requests.push(request.url());
+	});
+	let resume!: () => void;
+	const paused = new Promise<void>((resolve) => {
+		resume = resolve;
+	});
+	await page.route('**/assembly-hall.glb', async (route) => {
+		await paused;
+		await route.continue();
+	});
+	const loading = page.waitForRequest('**/assembly-hall.glb');
+	await page.goto('/showcase/industrial/?stage-test=1', { waitUntil: 'domcontentloaded' });
+	const hero = page.locator('[data-spatial-hero]');
+	await loading;
+	try {
+		await expect(hero.locator('.poster')).toHaveCSS('background-image', /industrial-dark.webp/);
+		expect(requests.some((r) => r.endsWith('/industrial.webp'))).toBe(false);
+		await page.emulateMedia({ colorScheme: 'light' });
+		await expect(hero.locator('.poster')).toHaveCSS('background-image', /industrial.webp/);
+	} finally {
+		resume();
+	}
+	await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
+	const snapshot = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	const original = await snapshot();
+	const change = async (colorScheme: 'dark' | 'light') => {
+		await page.emulateMedia({ colorScheme });
+		await expect(
+			page.locator('[data-ps-theme="' + colorScheme + '"] [data-spatial-hero]')
+		).toBeAttached();
+		await page.evaluate(() => window.__stageVisualTest!.settle(8));
+	};
+	// Hover the open space, then keep the pointer stationary through the mode switch.
+	await page.mouse.move(601, 303);
+	await expect.poll(async () => (await snapshot()).hovered).toBe(0);
+	for (const name of ['dark', 'light'] as const) {
+		await change(name);
+		const state = await snapshot();
+		expect(state.hovered).toBe(0);
+		expect(state.orbit).toEqual(original.orbit);
+		const image = await page.screenshot({ clip: { x: 445, y: 242, width: 313, height: 343 } });
+		const rgb = await sharp(image).removeAlpha().raw().toBuffer();
+		let accent = 0;
+		for (let i = 0; i < rgb.length; i += 3)
+			if (rgb[i] === 19 && rgb[i + 1] === 90 && rgb[i + 2] === 119) accent++;
+		expect(accent).toBeGreaterThan(3000);
+		const wall = await page.screenshot({ clip: { x: 40, y: 272, width: 90, height: 45 } });
+		const mean = (await sharp(wall).stats()).channels[0].mean;
+		if (name === 'dark') expect(mean).toBeLessThan(95);
+		else expect(mean).toBeGreaterThan(160);
+	}
+	await page.evaluate(() => scrollTo(0, 568));
+	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	const y = await page.evaluate(() => scrollY);
+	await change('dark');
+	expect(await page.evaluate(() => scrollY)).toBe(y);
+	expect((await hero.boundingBox())!.height).toBeCloseTo(66, 0);
+	for (const file of ['assembly-floor.webp', 'assembly-hall.glb', 'assembly-shadows.webp'])
+		expect(requests.filter((r) => r.includes(file))).toHaveLength(1);
+});
+
+test('industrial keeps both yellow aisle edges in place through a theme change and orbit', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1920, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'system'));
+	await page.goto('/showcase/industrial/?stage-test=1');
+	await page.locator('[data-spatial-hero][data-ready=true]').waitFor({ timeout: 60000 });
+
+	// Clear of the workstation and the junction at both poses. Check the two
+	// centre lines rather than matching brightness or anti-aliased edges.
+	const read = async (colorScheme: 'light' | 'dark', y: number) => {
+		await page.emulateMedia({ colorScheme });
+		await expect(
+			page.locator('[data-ps-theme="' + colorScheme + '"] [data-spatial-hero]')
+		).toBeAttached();
+		await page.evaluate(() => window.__stageVisualTest!.settle(10));
+		const clip = { x: 1510, y, width: 160, height: 110 };
+		const pixels = await sharp(await page.screenshot({ clip, scale: 'css' }))
+			.removeAlpha()
+			.raw()
+			.toBuffer();
+		const centres: number[] = [];
+		for (let x = 0; x < clip.width; x++) {
+			const stripes: number[][] = [];
+			for (let row = 0; row < clip.height; row++) {
+				const i = 3 * (row * clip.width + x);
+				const r = pixels[i],
+					g = pixels[i + 1],
+					b = pixels[i + 2];
+				if (r <= g || g <= b || r + g - 2 * b <= 30) continue;
+				const last = stripes.at(-1);
+				if (last && last[1] === row - 1) last[1] = row;
+				else stripes.push([row, row]);
+			}
+			if (stripes.length !== 2)
+				throw Error(`Expected two yellow stripes at x=${x + clip.x} in ${colorScheme}`);
+			for (const [first, last] of stripes) centres.push(y + (first + last) / 2);
+		}
+		return centres;
+	};
+	const maxShift = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+	const initial = await read('light', 420);
+	expect(maxShift(initial, await read('dark', 420))).toBeLessThanOrEqual(1);
+	await page.evaluate(() => window.__stageVisualTest!.setHeroOrbit(-0.36, 0.24, 1, 0, 0));
+	const turned = await read('dark', 310);
+	expect(maxShift(initial, turned)).toBeGreaterThan(50);
+	expect(maxShift(turned, await read('light', 310))).toBeLessThanOrEqual(1);
+});
+
+// Compare the room itself. Matching camera poses cannot catch a projection
+// rebuilt by the GPU renderer or a different exposure during presentation.
+async function sampleReturnWall(page: Page) {
+	const clip = { x: 200, y: 130, width: 230, height: 190 };
+	const gray = (image: Buffer) => sharp(image).removeAlpha().greyscale().raw().toBuffer();
+	const stationary = await gray(await page.screenshot({ clip, scale: 'css' }));
+	await page.evaluate(({ x, y, width, height }) => {
+		// Copy the stationary first frame before the compositor releases the
+		// WebGPU drawing buffer. A later screenshot would race the camera arc.
+		const observer = new MutationObserver(() => {
+			const view = document.querySelector<HTMLCanvasElement>('[data-environment-flight]');
+			if (!view) return;
+			observer.disconnect();
+			const wall = document.createElement('canvas');
+			wall.width = width;
+			wall.height = height;
+			const sx = view.width / innerWidth;
+			const sy = view.height / innerHeight;
+			wall.getContext('2d')!.drawImage(
+				view, x * sx, y * sy, width * sx, height * sy, 0, 0, width, height
+			);
+			Object.assign(window, { firstFlightWall: wall.toDataURL() });
+		});
+		observer.observe(document.documentElement, { childList: true, subtree: true });
+	}, clip);
+	return async () => {
+		const png = await page.evaluate(() => (window as Window & { firstFlightWall?: string }).firstFlightWall);
+		expect(png).toBeTruthy();
+		const moving = await gray(Buffer.from(png!.split(',')[1], 'base64'));
+		const total = moving.reduce((sum, pixel, i) => sum + Math.abs(pixel - stationary[i]), 0);
+		expect(total / stationary.length).toBeLessThan(2);
+	};
+}
+
 for (const [product, index] of [
 	['shelving', 0],
 	['workstation', 1]
@@ -31,6 +184,8 @@ for (const [product, index] of [
 	}) => {
 		test.setTimeout(120000);
 		const root = '/showcase/industrial/';
+		if (product === 'workstation')
+			await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
 		const hero = page.locator('[data-spatial-hero][data-ready=true]');
 		await page.goto(root + '?stage-test=1');
 		await hero.waitFor({ timeout: 60000 });
@@ -38,11 +193,13 @@ for (const [product, index] of [
 		const link = hero.locator('[data-hero-link="' + index + '"]');
 		const destination = await link.getAttribute('href');
 		expect(destination).toBe(root + 'item-' + product + '/');
+		let checkWall = true;
 		for (const forward of [true, false, true, false]) {
 			await page.evaluate(() => {
 				const frames: number[] = [];
 				const camera = new Set<string>();
 				let maxScroll = 0;
+				let revealed = false;
 				const sample = () => {
 					const capture = window.__stageVisualTest?.getSpatialCapture();
 					maxScroll = Math.max(maxScroll, scrollY);
@@ -63,6 +220,17 @@ for (const [product, index] of [
 									Number(getComputedStyle(views[0]).zIndex)) ||
 								(list && !copy && list.style.clipPath === ''));
 						if (active && capture.eye) camera.add(capture.eye.map((v) => v.toFixed(3)).join(','));
+						if (active && !revealed) {
+							const summary = document.querySelector('[data-spatial-element-hero-panel-content]');
+							const surface = summary?.closest('[data-stage-panel-css-surface]');
+							const help = document.querySelector('.spatial-icon-button[aria-label="3D controls"]');
+							if (surface && summary && help) {
+								const opacity = Number(getComputedStyle(surface, '::before').opacity);
+								revealed = opacity > 0.1 && opacity < 0.99 &&
+									surface.clientHeight >= summary.scrollHeight &&
+									getComputedStyle(help).visibility === 'visible';
+							}
+						}
 						frames.push(active && !covered ? capture.progress : -1);
 					}
 					id = requestAnimationFrame(sample);
@@ -71,7 +239,7 @@ for (const [product, index] of [
 				Object.assign(window, {
 					endFlightSample: () => {
 						cancelAnimationFrame(id);
-						return { frames, poses: camera.size, maxScroll };
+						return { frames, poses: camera.size, maxScroll, revealed };
 					}
 				});
 			});
@@ -83,21 +251,25 @@ for (const [product, index] of [
 				await expect(heading).toBeFocused();
 				await expect(heading).toHaveCSS('outline-style', 'none');
 			} else {
+				const compare = checkWall ? await sampleReturnWall(page) : undefined;
+				checkWall = false;
 				await page.goBack();
 				await hero.waitFor();
 				await expect(
 					page.locator('[data-catalog-transition],[data-environment-flight]')
 				).toHaveCount(0);
+				await compare?.();
 				await page.evaluate(() => window.__stageVisualTest!.settle(12));
 				await expect(page.locator('[data-catalog-list]')).toHaveCSS('clip-path', 'none');
 			}
-			const { frames, poses, maxScroll } = await page.evaluate(() =>
+			const { frames, poses, maxScroll, revealed } = await page.evaluate(() =>
 				(
 					window as Window & {
-						endFlightSample?: () => { frames: number[]; poses: number; maxScroll: number };
+						endFlightSample?: () => { frames: number[]; poses: number; maxScroll: number; revealed: boolean };
 					}
 				).endFlightSample!()
 			);
+			if (forward) expect(revealed).toBe(true);
 			expect(maxScroll).toBeLessThan(2);
 			expect(poses).toBeGreaterThan(2);
 			expect(frames).not.toContain(-1);
@@ -254,6 +426,29 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 		false
 	);
 });
+test('industrial direct dark detail keeps an adjusted camera and the static shadow atlas', async ({
+	page
+}, info) => {
+	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
+	await page.goto('/showcase/industrial/item-workstation/?stage-test=1');
+	await settled(page);
+	await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 35 }));
+	const start = (await stats(page))!;
+	expect(start.shadows).toBe(0);
+	await expect(page.locator('[data-ps-theme="dark"]').first()).toBeAttached();
+	for (const theme of ['Light', 'Dark']) {
+		await page.getByRole('button', { name: theme, exact: true }).first().click();
+		await expect(
+			page.locator('[data-ps-theme="' + theme.toLowerCase() + '"]').first()
+		).toBeAttached();
+		await page.evaluate(() => window.__stageVisualTest!.settle(16));
+		const current = (await stats(page))!;
+		expect(current.shadows).toBe(0);
+		current.eye.forEach((value, i) => expect(value).toBeCloseTo(start.eye[i], 4));
+		await page.screenshot({ path: info.outputPath('desk-' + theme + '.png') });
+	}
+});
+
 test('shelf settles at rest and keeps the modelled hall throughout a full orbit', async ({
 	page
 }, info) => {

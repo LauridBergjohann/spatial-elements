@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve, asset } from '$app/paths';
 	import { BrandStageShell } from '@spatial-elements/sveltekit';
@@ -24,20 +24,34 @@
 	import { resolveNavigation } from '@page-sections/core';
 	import SiteFooter from '#lib/SiteFooter.svelte';
 	import '../app.css';
+	import '#lib/showcase/mediaMasks.css';
 	let { children }: { children: Snippet } = $props();
 	let mode = $state<'light' | 'dark'>('light');
 	let ready = $state(false);
+	let system = false;
 	onMount(() => {
 		ready = true;
+		const preference = matchMedia('(prefers-color-scheme: dark)');
+		const sync = () => {
+			if (system) mode = preference.matches ? 'dark' : 'light';
+		};
 		try {
 			const stored = localStorage.getItem('spatial-elements-theme');
+			system = stored === 'system';
 			if (stored === 'light' || stored === 'dark') mode = stored;
 		} catch {
 			/* Storage is optional. */
 		}
+		sync();
+		preference.addEventListener('change', sync);
+		void tick().then(() => {
+			delete document.documentElement.dataset.initialDark;
+		});
+		return () => preference.removeEventListener('change', sync);
 	});
 	function setMode(value: string) {
 		if (value !== 'light' && value !== 'dark') return;
+		system = false;
 		mode = value;
 		try {
 			localStorage.setItem('spatial-elements-theme', value);
@@ -151,6 +165,31 @@
 		</Header>
 	</div>
 {/snippet}
+<!-- Keep the source artwork (including fine dimension lines) intact at both rail sizes. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+	<defs>
+		<filter
+			id="drawing-ink"
+			color-interpolation-filters="sRGB"
+			x="0%"
+			y="0%"
+			width="100%"
+			height="100%"
+		>
+			<feColorMatrix values="0 0 0 0 .06  0 0 0 0 .07  0 0 0 0 .08  -1 -1 -1 3 0" />
+		</filter>
+		<filter
+			id="patrol-sky"
+			color-interpolation-filters="sRGB"
+			x="0%"
+			y="0%"
+			width="100%"
+			height="100%"
+		>
+			<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -3 -3 -3 7 0" />
+		</filter>
+	</defs>
+</svg>
 <aside class="capability-notice webgpu-notice" role="status">
 	WebGPU is unavailable on your machine. Some interactive features of Spatial Elements are therefore
 	not available.

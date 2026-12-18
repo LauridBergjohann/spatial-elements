@@ -50,15 +50,16 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 		},
 		portraitCamera: {
 			position: [0, 1.5, 0],
-			target: [0, 1.18, -4],
-			fov: 59,
-			minAspect: 0.645,
+			target: [0, 1.48, -4],
+			fov: 58,
+			minAspect: 0.64,
 			parallax: 0.3
 		},
 		placements: [
 			{ ...product('item-shelving', true), ...placements['item-shelving'] },
 			{ ...product('item-workstation'), ...placements['item-workstation'] },
-			{ ...product('item-impact-protector', true), ...placements['item-impact-protector'] }
+			{ ...product('item-impact-protector', true), ...placements['item-impact-protector'] },
+			{ ...product('item-assembly-table', true), ...placements['item-assembly-table'] }
 		]
 	},
 	workbench: {
@@ -76,8 +77,8 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 		portraitCamera: {
 			position: [0, 0.68, 0.65],
 			target: [0, 0.099, -0.094],
-			fov: 48,
-			minAspect: 0.69
+			fov: 45,
+			minAspect: 0.72
 		},
 		placements: [
 			{ ...product('kraftform-kompakt'), ...placements['kraftform-kompakt'] },
@@ -99,10 +100,10 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			previewShift: 0.105
 		},
 		portraitCamera: {
-			position: [0, 0.84, 1.48],
-			target: [0, 0.325, -0.035],
-			fov: 53,
-			minAspect: 0.925
+			position: [-0.068, 0.84, 1.48],
+			target: [-0.068, 0.325, -0.035],
+			fov: 49,
+			minAspect: 0.86
 		},
 		placements: [
 			{ ...product('logitech-z407'), ...placements['logitech-z407'] },
@@ -116,10 +117,10 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 		environment: environments.exclusive,
 		camera: { position: [0.076, 0.217, 0.458], target: [0, 0.145, 0], fov: 43, minAspect: 1.24 },
 		portraitCamera: {
-			position: [0.076, 0.247, 0.54],
+			position: [0.076, 0.247, 0.57],
 			target: [0, 0.136, 0],
-			fov: 43,
-			minAspect: 0.41
+			fov: 48,
+			minAspect: 0.5
 		},
 		placements: [
 			{ ...product('chronograph'), ...placements.chronograph },
@@ -132,6 +133,10 @@ export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
 		fallbackImage: base + segment + '.webp',
+		...(segment === 'industrial' && {
+			darkFallbackImage: base + 'industrial-dark.webp',
+			darkPortraitFallbackImage: base + 'industrial-portrait-dark.webp'
+		}),
 		height: segment === 'exclusive' ? { viewportFraction: 1 } : selection
 	};
 }

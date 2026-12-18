@@ -285,8 +285,25 @@ export class VirtualScrollController {
 			element.hasAttribute('data-spatial-split-section') ||
 			target.hasAttribute('data-spatial-element-tab-id') ||
 			target.hasAttribute('data-spatial-element-section-navigation');
-		this.navigate(element, url, animated);
+		this.navigate(element, url, animated, target.hasAttribute('data-spatial-element-tab-id') ||
+			target.hasAttribute('data-spatial-element-section-navigation'));
 	};
+
+	/** Use the same reading line as anchor navigation. A step change can
+	 * resize the panel. Measure it after layout, without a new history entry. */
+	revealSection(id: string, onlyIfClipped: boolean) {
+		if (!this.started || this.navigation || this.anchorNavigationTargetId) return;
+		const section = this.getHashTarget('#' + encodeURIComponent(id));
+		if (!section?.hasAttribute('data-spatial-split-section')) return;
+		const view = this.getScrollViewport(section);
+		const rect = section.getBoundingClientRect();
+		// In flow layouts the docked header reserves scroll margin on the
+		// section itself. The 3XL reading pane sets scroll padding instead.
+		const top = Math.max(view.top, Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0);
+		if (onlyIfClipped && rect.top >= top - 1 && rect.bottom <= view.bottom + 1) return;
+		if (Math.abs(this.getElementScrollTop(section) - this.scrollY) <= 1) return;
+		this.scrollElementIntoView(section, false, true);
+	}
 
 	/** Explicit section actions use the same reading line and history as the tab bar. */
 	navigateToSection(id: string) {
@@ -299,12 +316,11 @@ export class VirtualScrollController {
 		return true;
 	}
 
-	private navigate(element: HTMLElement, url: URL, animated: boolean) {
+	private navigate(element: HTMLElement, url: URL, animated: boolean, submenu = false) {
 		const navigationHash =
 			animated && element.hasAttribute('data-stage-scroll-top') ? '' : url.hash;
-		// Assembly visits are history destinations: back/forward must return to the
-		// remembered instructions rather than skip the entire detail-page visit.
-		const replaceHash = animated && !this.container.querySelector('[data-spatial-assembly-section]');
+		// Section tabs change the reading position within the current page entry.
+		const replaceHash = submenu || animated && !this.container.querySelector('[data-spatial-assembly-section]');
 		if (window.location.hash !== navigationHash) {
 			if (this.writeHash) {
 				url.hash = navigationHash;

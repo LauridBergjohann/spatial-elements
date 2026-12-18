@@ -14,7 +14,7 @@ export const playgroundScene: SpatialScene = {
 	portraitFallbackImage: '/assets/playground/hero/portrait.webp',
 	environment: playgroundEnvironment,
 	camera: { position: [0, 0.24, 0.64], target: [0, 0.085, 0], fov: 36, previewParallax: 0.56 },
-	portraitCamera: { position: [0, 0.52, 1.05], target: [0, 0.14, 0], fov: 36, minAspect: 0.465 },
+	portraitCamera: { position: [0, 0.52, 1.05], target: [0, 0.14, 0], fov: 34, minAspect: 0.475 },
 	compactCamera: { position: [0, 0.23, 0.66], target: [0, 0.09, 0], fov: 36 },
 
 	placements: brickElements.map((element, index) => ({

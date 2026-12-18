@@ -13,6 +13,7 @@ import { resolveSpatialElementGeometry } from '../spatial-element/spatialElement
 import { interpolatePose } from '../catalog/CatalogSpatialElementLayer.js';
 import { signature } from './SpatialEnvironmentWorld.js';
 import { environmentVisibility } from './environmentVisibility.js';
+import { TaskLight } from './TaskLight.js';
 import { DetailEnvironment, worldCamera } from './DetailEnvironment.js';
 import { EnvironmentBlend } from './EnvironmentBlend.js';
 import { withRendererState } from './rendererState.js';
@@ -151,6 +152,9 @@ export class LiveEnvironmentFlight {
 	private progress = 0;
 	private target?: SpatialElementProjection;
 	private from: SpatialElementProjection;
+	// Both projections are snapshots. Rebuild only on a rebind or change of room placement.
+	private path?: { target: SpatialElementProjection; canonical: THREE.Matrix4;
+		start: THREE.PerspectiveCamera; finish: THREE.PerspectiveCamera };
 	private end?: ReturnType<typeof sampleFlight>;
 	private detailVisibility = { support: 1, background: 1, validity: 1 };
 	private disposed = false;
@@ -208,7 +212,7 @@ export class LiveEnvironmentFlight {
 			environment: this.source.detail.stats
 		};
 	}
-	render(renderer: THREE.WebGPURenderer) {
+	render(renderer: THREE.WebGPURenderer, pixelRatio: number) {
 		if (this.disposed || !this.source.valid() || !this.target) return false;
 		const detail = this.source.detail;
 		if (this.lastFrame === this.version && this.width === innerWidth && this.height === innerHeight)
@@ -219,8 +223,11 @@ export class LiveEnvironmentFlight {
 		const canonical = detail.frame(innerWidth < innerHeight, this.capture.model);
 		const pa = this.forward ? origin.model : canonical;
 		const pb = this.forward ? canonical : destination.model;
-		const start = flightCamera(origin, pa);
-		const finish = flightCamera(destination, pb);
+		if (this.path?.target !== destination || !this.path.canonical.equals(canonical)) {
+			this.path = { target: destination, canonical: canonical.clone(),
+				start: flightCamera(origin, pa), finish: flightCamera(destination, pb) };
+		}
+		const { start, finish } = this.path;
 		const sample = sampleFlight(start, finish, pa, pb, t);
 		const placed = sample.placed;
 		const eye = this.camera.copy(sample.eye);
@@ -268,14 +275,17 @@ export class LiveEnvironmentFlight {
 			const objects = siblings ? this.source.siblings : [];
 			const parents = objects.map((o) => o.parent);
 			try {
-				for (const o of objects) detail.scene.add(o);
+				for (const o of objects) {
+					if (o instanceof TaskLight) o.visible = detail.lease.value.lighting.taskLights;
+					detail.scene.add(o);
+				}
 				detail.draw(
 					renderer,
 					model,
 					eye,
 					true,
 					String(siblings) + (relocating ? amount : ''),
-					eye.position,
+					focus,
 					0,
 					(opacity) => {
 						this.neutral.opacity = opacity;
@@ -291,6 +301,7 @@ export class LiveEnvironmentFlight {
 			}
 		};
 		const autoClear = renderer.autoClear,
+			exposure = renderer.toneMappingExposure,
 			output = renderer.getOutputRenderTarget();
 		try {
 			withRendererState(renderer, () => {
@@ -300,7 +311,7 @@ export class LiveEnvironmentFlight {
 				if (this.width !== innerWidth || this.height !== innerHeight) {
 					this.width = innerWidth;
 					this.height = innerHeight;
-					renderer.setPixelRatio(Math.min(1, Math.sqrt(2073600 / (innerWidth * innerHeight))));
+					renderer.setPixelRatio(pixelRatio);
 					// Match the destination renderer's CSS pixels exactly. A percentage
 					// width excludes classic scrollbar gutters from the flight canvas
 					// even though both projection matrices include them.
@@ -308,6 +319,13 @@ export class LiveEnvironmentFlight {
 				}
 				renderer.setViewport(0, 0, this.width, this.height);
 				renderer.setScissorTest(false);
+				// Hero draws directly with its environment exposure. Detail is
+				// tone-mapped when the stage presents the linear scene texture.
+				// Match both endpoints, including frames that blend siblings.
+				renderer.toneMappingExposure = THREE.MathUtils.lerp(
+					detail.lease.value.lighting.exposure, exposure,
+					THREE.MathUtils.smoothstep(amount, 0, 1)
+				);
 				renderer.autoClear = false;
 				renderer.setClearColor(0x302a22, 1);
 				renderer.clear();
@@ -320,6 +338,7 @@ export class LiveEnvironmentFlight {
 				} else draw(mix === 0 && this.source.siblings.length > 0);
 			});
 		} finally {
+			renderer.toneMappingExposure = exposure;
 			renderer.autoClear = autoClear;
 			renderer.setOutputRenderTarget(output);
 		}

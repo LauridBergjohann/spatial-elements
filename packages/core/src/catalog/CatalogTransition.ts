@@ -132,6 +132,7 @@ interface CatalogTransitionHooks {
 	geometryPoint?(): { x: number; y: number } | null;
 	beginMotion?(): TransitionMode;
 	createHeroReveal?(reverse: boolean): { setProgress(value: number): void; restore(): void };
+	isHeroDestination?(id: string, url: URL): boolean;
 	startHeroApproach?(id: string, history: boolean): boolean;
 	advanceHeroApproach?(progress: number): void;
 	splitModelVisible?(): boolean;
@@ -178,6 +179,8 @@ interface TransitionCapture {
 	backgroundPrepared?: boolean;
 	retarget?: boolean;
 	shellCopies?: Map<HTMLElement, HTMLElement>;
+	trailCopy?: HTMLElement;
+	trailSuffix?: HTMLElement[];
 	suspendedPose?: { surface: DOMRect; geometry: { x: number; y: number } | null };
 	lease?: PresentationLease<TransitionCapture>;
 	owner?: ReturnType<PresentationLease<TransitionCapture>['claim']>;
@@ -608,8 +611,11 @@ export class CatalogTransition {
 	/** Resolve ownership independently of endpoint readiness, both before and after route loading. */
 	isHeroJourney(from: URL, to: URL, type: string, clickedHero = false) {
 		if (clickedHero) return true;
-		if (!this.heroOrigin) return false;
 		const intent = resolveCatalogIntent(from, to, type, this.endpoints.navigation);
+		if (intent?.direction === 'detail-to-list' && !intent.history && !to.hash)
+			return this.hooks.isHeroDestination?.(intent.identity.spatialElementId, to) ??
+				(this.heroOrigin?.href === to.href && this.heroOrigin.id === intent.identity.spatialElementId);
+		if (!this.heroOrigin) return false;
 		if (!intent || intent.identity.spatialElementId !== this.heroOrigin.id) return false;
 		return intent.direction === 'detail-to-list'
 			? this.heroOrigin.href === to.href
@@ -805,8 +811,8 @@ export class CatalogTransition {
 				return;
 			}
 		}
-		const returningToHero = Boolean(reverse && this.heroOrigin?.href === toURL.href &&
-			this.heroOrigin.id === intent?.identity.spatialElementId);
+		const returningToHero = Boolean(reverse && (heroActivation || (intent?.history &&
+			this.heroOrigin?.href === toURL.href && this.heroOrigin.id === intent.identity.spatialElementId)));
 		const contentSlot = hero || returningToHero ? 'catalog.card' : intent
 			? reverse
 				? this.endpoints.getPreferredContentSlot(intent.identity)
@@ -926,9 +932,11 @@ export class CatalogTransition {
 				restore: [],
 				frame: 0,
 				inert: new Set(),
+				// A cold room flight prepares the retained hero and the destination
+				// shaders before playback. Its preparation deadline must allow both.
 				timeout: setTimeout(() => {
 					if (this.captureState === capture) { this.hooks.diagnose?.('capture-timeout'); this.cancel(); }
-				}, 5000)
+				}, hero || returningToHero ? 10_000 : 5000)
 			};
 			this.captureState = capture;
 			capture.lease = new PresentationLease(capture, () => this.cleanup());
@@ -1001,7 +1009,8 @@ export class CatalogTransition {
 		const selector = isReturnRecipe(capture.recipe)
 			? '[data-catalog-transition-dom="enter"], [data-catalog-transition-group="enter"], [data-catalog-secondary]' +
 				(capture.spatialHero ? ', [data-catalog-transition-group="shared"]' : '')
-			: '[data-catalog-transition-dom="exit"], [data-catalog-shell]';
+			: '[data-catalog-transition-dom="exit"], [data-catalog-shell]' +
+				(capture.spatialHero ? ', [data-spatial-content-page] .breadcrumbs' : '');
 		for (const source of this.root.querySelectorAll<HTMLElement>(selector)) {
 			if (source.parentElement?.closest(selector)) continue;
 			if (
@@ -1057,6 +1066,7 @@ export class CatalogTransition {
 					).dataset.catalogOccurrence;
 			}
 			copy.dataset.catalogExitCopy = '';
+			if (source.matches('.breadcrumbs')) capture.trailCopy = copy;
 			// Only the title and shell travel above the expanding world. The
 			// remaining list snapshots stay on the original page plane.
 			const underHero = capture.spatialHero && !isReturnRecipe(capture.recipe) &&
@@ -1077,7 +1087,7 @@ export class CatalogTransition {
 				margin: '0',
 				transform: 'none',
 				zIndex: source.hasAttribute('data-catalog-secondary') ||
-					(capture.spatialHero && source.hasAttribute('data-catalog-shell')) ? '22' : underHero ? '0' : '2',
+					(capture.spatialHero && (source.hasAttribute('data-catalog-shell') || copy === capture.trailCopy)) ? '22' : underHero ? '0' : '2',
 				pointerEvents: 'none',
 				transition: 'none',
 				animation: 'none',
@@ -1120,6 +1130,29 @@ export class CatalogTransition {
 		}
 	}
 
+	// Keep the real destination trail at full strength. Only the extra
+	// labels in the old snapshot and in the new page participate in the fade.
+	private matchTrail(capture: TransitionCapture) {
+		const copy = capture.trailCopy;
+		if (!copy) return;
+		const target = this.root.querySelector<HTMLElement>('[data-spatial-content-page] .breadcrumbs, [data-spatial-element-root] .breadcrumbs');
+		if (!target || !intersectsViewport(target)) return;
+		const previous = [...copy.querySelectorAll<HTMLElement>('ol > li')];
+		const next = [...target.querySelectorAll<HTMLElement>('ol > li')];
+		let common = 0;
+		while (common < Math.min(previous.length, next.length) &&
+			previous[common].textContent === next[common].textContent) common++;
+		if (!common) return;
+		target.setAttribute('data-catalog-shell-continuous', '');
+		capture.restore.push(() => target.removeAttribute('data-catalog-shell-continuous'));
+		for (const item of previous.slice(0, common)) item.style.opacity = '0';
+		capture.trailSuffix = next.slice(common);
+		for (const item of capture.trailSuffix) {
+			preserveStyle(item, 'opacity', capture.restore);
+			item.style.opacity = '0';
+		}
+	}
+
 	private lockParticipants(capture: TransitionCapture) {
 		if (!this.sequence.isCurrent(capture.token)) return;
 		for (const element of this.root.querySelectorAll<HTMLElement>(
@@ -1134,6 +1167,7 @@ export class CatalogTransition {
 	private setPresentation(presentation: CatalogTransitionPresentation) {
 		const reveal = this.captureState?.reveal;
 		reveal?.setProgress(presentation.enterOpacity);
+		for (const item of this.captureState?.trailSuffix ?? []) item.style.opacity = String(presentation.enterOpacity);
 		for (const channel of ['enter', 'exit', 'shared'] as const) {
 			const value = presentation[`${channel}Opacity`];
 			const property = `--catalog-${channel}-opacity`;
@@ -1189,6 +1223,7 @@ export class CatalogTransition {
 			if (continuous) copy.style.display = 'none';
 		}
 		try {
+			this.matchTrail(capture);
 			const reverse = Boolean(capture.view) || isReturnRecipe(capture.recipe);
 			const hero = reverse && capture.spatialHero && !capture.view && this.hooks.getHeroEndpoint?.(capture.identity.spatialElementId);
 			if (reverse && capture.spatialHero && !hero) {

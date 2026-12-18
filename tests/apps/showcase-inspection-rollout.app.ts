@@ -193,7 +193,9 @@ test('early assembly step survives complete inspection and return', async ({ pag
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.effective?.step))
 		.toBe(3);
-	expect((await read(page)).visible).toBe(false);
+	// Assembly leases the same surface registry for its own step.
+	await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
+	await expect.poll(async () => (await read(page)).targets.some(t => t.outline || t.tinted)).toBe(false);
 });
 
 for (const viewport of [

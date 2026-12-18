@@ -1,7 +1,7 @@
 // Run with node tooling/asset-pipeline/build-industrial-hall.mjs.
 // An original 30 x 48 m column-free production bay. World units are metres.
-// Use a single texture for the 26 wall bays and a separate primitive for
-// the steelwork. Run bake-hall-shadows.mjs after changing the product poses.
+// The same window texture and geometry are used at both times of day.
+// Run bake-hall-shadows.mjs after changing the product poses.
 import { readFile } from 'node:fs/promises';
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, KHRMaterialsUnlit, EXTTextureWebP } from '@gltf-transform/extensions';
@@ -15,7 +15,7 @@ const folder = new URL('../../apps/website/static/assets/showcase/hero/', import
 const file = (name) => fileURLToPath(new URL(name, folder));
 const positions = [],
 	colors = [],
-	indices = [];
+	indices = [], diffusers = [];
 const cube = new BoxGeometry();
 const point = new Vector3(),
 	normal = new Vector3();
@@ -61,7 +61,7 @@ function box(x, y, z, w, h, d, color, angle = 0, glow = false, fill = 0) {
 			: (0.58 + 0.4 * Math.max(0, normal.dot(sun)) + normal.y * 0.16 + 0.24 * side) * daylight;
 		colors.push(...base.toArray().map((c) => Math.round(clamp(c * (light + fill * (1 - light))) * 255)));
 	}
-	for (const i of cube.index.array) indices.push(offset + i);
+	for (const i of cube.index.array) (glow ? diffusers : indices).push(offset + i);
 }
 const steel = 0x5b6872,
 	edge = 0x828a8f,
@@ -69,7 +69,14 @@ const steel = 0x5b6872,
 const wallPositions = [],
 	wallUV = [],
 	wallIndices = [],
+	windowIndices = [],
 	tint = [];
+const sideDoors = [], endDoors = [];
+const lighting = { xPitch: 6, zPitch: 12, firstZ: -29, lastZ: 7 };
+const seam = (x, pitch) => Math.abs(x - pitch * Math.round(x / pitch));
+function lampDistance(z) {
+	return z > lighting.lastZ ? z - lighting.lastZ : seam(z - lighting.firstZ, lighting.zPitch);
+}
 function elevation(x, z, yaw, bays, reverse) {
 	wall.makeRotationY(yaw).setPosition(x, 0, z);
 	// Perspective-correct six-metre modules, all on the actual room walls.
@@ -79,30 +86,61 @@ function elevation(x, z, yaw, bays, reverse) {
 		const u = (i - bays / 2) * 6,
 			index = layout[i];
 		const segment = reverse ? [index + 1, index] : [index, index + 1];
-		function panel(left, right, bottom, top, finish = 1) {
+		function panel(left, right, bottom, top, finish = 1, target = wallIndices) {
 			const start = wallPositions.length / 3;
-			for (const v of [bottom, top])
-				for (const side of [left, right]) {
+			// Bake the light gradient into a sparse grid on the same wall plane.
+			// Position and projection of the original atlas remain unchanged.
+			const columns = Math.ceil(4 * (right - left)), rows = Math.ceil(5 * (top - bottom));
+			for (let row = 0; row <= rows; row++)
+				for (let col = 0; col <= columns; col++) {
+					const v = bottom + (top - bottom) * row / rows;
+					const side = left + (right - left) * col / columns;
 					point.set(u + 6 * side, v * 7.48 - 0.06, 0).applyMatrix4(wall);
 					wallPositions.push(...point.toArray());
 					wallUV.push((segment[0] + side * (segment[1] - segment[0])) / 5, 1 - v);
-					const brightness = (0.62 + 0.31 * v) * (x > 0 ? 0.8 : 1)
-						* (i === 0 || i === bays - 1 ? 0.89 : 1) * finish;
-					tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * brightness * f)));
+					const dx = seam(point.x, lighting.xPitch), dz = lampDistance(point.z);
+					const spill = Math.exp(-0.094 * (dx * dx + dz * dz));
+					const glass = target === windowIndices;
+					const edge = smooth(0, 0.34, Math.min(side, 1 - side));
+					const wash = glass
+						? (0.50 + 0.25 * edge + 0.34 * Math.sin(v * Math.PI)) * (0.91 + 0.57 * spill)
+						: (0.54 + 0.28 * edge + 0.93 * spill) * (0.57 + 0.43 * smooth(0, 0.13, v));
+					const brightness = (0.68 + 0.27 * v) * (x > 0 ? 0.86 : 1)
+						* (i === 0 || i === bays - 1 ? 0.86 : 1) * wash * finish;
+					tint.push(...[0.94, 0.97, 1].map((f) => Math.round(255 * clamp(brightness * f))));
 				}
-			wallIndices.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
+			for (let row = 0; row < rows; row++)
+				for (let col = 0; col < columns; col++) {
+					const a = start + row * (columns + 1) + col, b = a + columns + 1;
+					target.push(a, a + 1, b, b, a + 1, b + 1);
+				}
 		}
+		// Split at the transom in the existing elevation atlas. Glass can
+		// transmit cool skylight independently of the opaque panels below.
+		const transom = 0.374;
+		panel(0, 1, transom, 1, 1, windowIndices);
 		if (index === 4) {
 			// Anthracite roller shutter with a clear vision strip. Keep the
 			// original cladding, tracks and glazing on the same material.
 			const left = reverse ? 0.09 : 0.065, right = reverse ? 0.935 : 0.91;
-			panel(0, 1, 0.335, 1);
+			panel(0, 1, 0.335, transom);
 			panel(0, left, 0, 0.335);
 			panel(right, 1, 0, 0.335);
 			panel(left, right, 0, 0.15, 0.23);
 			panel(left, right, 0.15, 0.205);
 			panel(left, right, 0.205, 0.335, 0.23);
-		} else panel(0, 1, 0, 1);
+		} else if (index === 0) {
+			// The emergency sign is backlit, even when the wall is in shade.
+			const left = reverse ? 0.673 : 0.25, right = left + 0.077;
+			const door = new Vector3(u + 6 * (left + right) / 2, 0, 0).applyMatrix4(wall);
+			if (x === 0) endDoors.push(door.x);
+			else sideDoors.push(door.z);
+			panel(0, 1, 0, 0.274);
+			panel(0, 1, 0.303, transom);
+			panel(0, left, 0.274, 0.303);
+			panel(right, 1, 0.274, 0.303);
+			panel(left, right, 0.274, 0.303, 1.5, windowIndices);
+		} else panel(0, 1, 0, transom);
 		// Flanges catch skylight independently from the cladding.
 		box(u, 3.69, 0.13, 0.23, 7.38, 0.29, 0xb6c1ca, 0, false, 0.42);
 		box(u, 3.69, 0.29, 0.29, 7.38, 0.05, 0xd3d9de, 0, false, 0.48);
@@ -124,11 +162,11 @@ for (let z = -32; z <= 16; z += 6) {
 		box(i * 1.5 - 14.25, 6.7, z, 1.78, 0.086, 0.084, steel, i % 2 ? -0.565 : 0.565);
 }
 for (let x = -14; x <= 14; x += 2) box(x, 7.28, -8, 0.112, 0.14, 48, steel);
-for (let x = -12; x <= 12; x += 6) {
+for (let x = -12; x <= 12; x += lighting.xPitch) {
 	box(x, 6.035, -8, 0.132, 0.084, 48, iron);
-	for (let z = -29; z < 16; z += 6) {
+	for (let z = lighting.firstZ; z <= lighting.lastZ; z += lighting.zPitch) {
 		box(x, 5.945, z, 0.27, 0.12, 3, steel);
-		box(x, 5.877, z, 0.235, 0.035, 2.91, 0xf5fbff, 0, true);
+		box(x, 5.865, z, 0.36, 0.075, 1.72, 0xfffcfa, 0, true);
 	}
 }
 
@@ -146,6 +184,13 @@ const primitive = doc
 	.setAttribute('COLOR_0', attr('VEC3', new Uint8Array(colors)).setNormalized(true))
 	.setIndices(attr('SCALAR', new Uint32Array(indices)));
 const shell = doc.createMesh('Factory shell').addPrimitive(primitive);
+function separate(source, name, triangles) {
+	const finish = source.getMaterial().clone().setName(name);
+	shell.addPrimitive(
+		source.clone().setMaterial(finish).setIndices(attr('SCALAR', new Uint16Array(triangles)))
+	);
+}
+separate(primitive, 'High bay LEDs', diffusers);
 doc.createExtension(EXTTextureWebP).setRequired(true);
 const glazing = doc
 	.createTexture('Window wall')
@@ -164,6 +209,7 @@ shell.addPrimitive(
 		.setAttribute('COLOR_0', attr('VEC3', new Uint8Array(tint)).setNormalized(true))
 		.setIndices(attr('SCALAR', new Uint16Array(wallIndices)))
 );
+separate(shell.listPrimitives()[2], 'Daylight glazing', windowIndices);
 doc.createScene('Assembly hall').addChild(doc.createNode('Steel frame').setMesh(shell));
 await MeshoptEncoder.ready;
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 15 }));
@@ -171,13 +217,14 @@ await new NodeIO()
 	.registerExtensions(ALL_EXTENSIONS)
 	.registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 	.write(file('assembly-hall.glb'), doc);
-console.log('Assembly hall triangles', (indices.length + wallIndices.length) / 3);
+console.log('Assembly hall triangles', (indices.length + wallIndices.length + diffusers.length + windowIndices.length) / 3);
 
-// Trowelled concrete, expansion joints and the soft footprints of the
-// clerestory bays. Bake once for a single texture lookup per floor pixel.
+// Reusable irradiance, independent of all products. Red stores window
+// illumination, green the electric pools, blue the window light along the walls.
+// Inverse alpha gives accurate paint coverage even at reduced resolution.
 const width = 1536,
 	height = 2458;
-const pixels = Buffer.alloc(width * height * 3);
+const pixels = Buffer.alloc(width * height * 4);
 const noise = new Float32Array(512 * 512).map(() => random() - 0.5);
 function value(x, z, frequency) {
 	const a = x * frequency,
@@ -195,43 +242,59 @@ function value(x, z, frequency) {
 		(noise[bottom + left] * (1 - u) + noise[bottom + right] * u) * v
 	);
 }
-const seam = (x, pitch) => Math.abs(x - pitch * Math.round(x / pitch));
+// Use the centres of the signed doors on opposite walls. Both straight
+// pedestrian routes share one open crossing, away from the loading gates.
+function aisle(doors) {
+	if (doors.length !== 2 || Math.abs(doors[0] - doors[1]) > 0.01)
+		throw new Error('Expected aligned doors on opposite walls');
+	return (doors[0] + doors[1]) / 2;
+}
+const crossZ = aisle(sideDoors);
+const lengthX = aisle(endDoors);
+const halfPath = 0.85;
 for (let j = 0; j < height; j++)
 	for (let i = 0; i < width; i++) {
 		const x = ((i + 0.5) * 30) / width - 15,
 			z = ((j + 0.5) * 48) / height - 32;
 		const wallDistance = Math.min(15 - Math.abs(x), z + 32, 16 - z);
-		const diffuse =
-			13 * value(x, z, 0.63) +
-			10 * value(x, z, 1.9) +
-			8 * value(x, z, 6) +
-			7 * value(x, z, 19) +
-			13 * (random() - 0.5);
-		const joint = Math.min(seam(x - 1, 5), seam(z + 1, 6));
-		const grout = 1 - 0.105 * smooth(0.024, 0.002, joint) - 0.038 * smooth(0.13, 0, joint);
-		const columnOffset =
-			15 - Math.abs(x) < Math.min(z + 32, 16 - z) ? seam(z + 2, 6) : seam(x + 3, 6);
-		const foot = 1 - 0.56 * smooth(1.42, 0.15, Math.hypot(wallDistance, columnOffset));
-		const falloff =
-			foot * (0.5 + 0.35 * smooth(0, 1.1, wallDistance) + 0.15 * smooth(1.1, 5, wallDistance));
-		// Along a projected window mullion, the coordinate on its wall is constant.
-		const u = x,
-			v = z - (x + 15) * (sun.z / sun.x);
-		// Restrict direct window light to a strip near the wall. The higher
-		// sun reaches the slab sooner, leaving diffuse skylight around the products.
-		const sideLight = smooth(-14.6, -13.9, u) * smooth(-9, -13, u);
-		const pane = smooth(0.31, 0.09, seam(v, 1.2));
-		const bar = smooth(3, 2.25, seam(v, 6)) * (1 - 0.24 * pane);
-		const skylight = smooth(2.2, 0.25, seam(x, 6)) * smooth(3, 0.6, seam(z + 2, 6));
-		const intensity = falloff * grout * (0.85 + 0.49 * sideLight * bar + 0.11 * skylight);
-		const tone = (155 + diffuse) * intensity;
-		const at = (j * width + i) * 3;
-		pixels[at] = Math.min(255, tone * 0.98);
-		pixels[at + 1] = Math.min(255, tone);
-		pixels[at + 2] = Math.min(255, tone * 1.012);
+		const fleck = 0.035 * value(x, z, 0.63) + 0.029 * value(x, z, 2.7) +
+			0.019 * value(x, z, 14) + 0.012 * (random() - 0.5);
+		const grout = 1 - 0.066 * smooth(0.048, 0, Math.min(seam(x - 1, 5), seam(z + 1, 6)));
+		const columnOffset = 15 - Math.abs(x) < Math.min(z + 32, 16 - z) ? seam(z + 2, 6) : seam(x + 3, 6);
+		const foot = 1 - 0.52 * smooth(1.42, 0.15, Math.hypot(wallDistance, columnOffset));
+		const ao = foot * (0.45 + 0.39 * smooth(0, 0.9, wallDistance) + 0.16 * smooth(0.9, 4, wallDistance));
+
+		// Distance to the boundary of the union keeps the junction open.
+		const across = Math.abs(z - crossZ), along = Math.abs(x - lengthX);
+		const road = Math.abs(Math.min(across, along) - halfPath);
+		const paint = smooth(0.097, 0.059, road) * smooth(0.05, 0.4, wallDistance);
+
+		// Diffuse light falls away from each real window wall, in hall
+		// coordinates. There is no preferred eye position on the floor.
+		const side = Math.exp(-0.027 * (15 - Math.abs(x)) ** 2);
+		const end = Math.exp(-0.027 * (24 - Math.abs(z + 8)) ** 2);
+		const skylight = 0.61 + 0.19 * (side + end) + 0.055 * value(x, z, 0.38);
+		const ambient = (skylight + 1.65 * fleck) * grout * ao;
+
+		// Each row of ceiling lights leaves a diffuse, elliptical footprint.
+		const lx = seam(x, lighting.xPitch);
+		const lz = lampDistance(z);
+		const pool = Math.exp(-0.23 * lx * lx - 0.10 * lz * lz);
+		const centre = Math.exp(-0.93 * lx * lx - 0.37 * lz * lz);
+		const bulbs = (0.31 * pool + 0.16 * centre) * ao;
+		const at = (j * width + i) * 4;
+		pixels[at] = Math.round(255 * clamp(ambient));
+		pixels[at + 1] = Math.round(255 * clamp(bulbs));
+		// Lower and upper walls meet at a column. Fade the profile into R
+		// away from the border to keep the centre of the WebP inexpensive.
+		const window = smooth(0, 2.86, columnOffset) ** 2 * (0.9 + 0.2 * value(x, z, 0.2));
+		const rim = smooth(1.6, 0.65, wallDistance);
+		pixels[at + 2] = Math.round(255 * clamp(ambient * (1 - rim) + window * rim));
+		// Keep RGB data through browser alpha premultiplication.
+		pixels[at + 3] = 255 - Math.round(246 * paint);
 	}
-await sharp(pixels, { raw: { width, height, channels: 3 } })
-	.webp({ quality: 89 })
+await sharp(pixels, { raw: { width, height, channels: 4 } })
+	.webp({ quality: 89, effort: 6 })
 	.toFile(file('assembly-floor.webp'));
 
 // Small, seamless close-up detail. Integer periods wrap exactly over the tile.
