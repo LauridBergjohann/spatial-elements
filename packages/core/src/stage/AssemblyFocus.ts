@@ -1,18 +1,21 @@
 import type { Node, Object3D, WebGPURenderer } from 'three/webgpu';
-import { Fn, If, context, dot, mix, uniform, vec3, vec4 } from 'three/tsl';
+import { Fn, If, renderGroup, context, dot, mix, uniform, vec3, vec4 } from 'three/tsl';
 
 /** Scope the finish to the main product draw. Authored sequence nodes can
  * contain multiple meshes, and the same material can occur in every step. */
 export class AssemblyFocus {
 	private readonly steps = new WeakMap<Object3D, number>();
-	private previous = 0;
+	private readonly previous = uniform(0).setGroup(renderGroup);
 	private since = 0;
-	private current = 0;
-	private progress = 1;
-	private readonly floor = uniform(0);
-	private readonly gain = uniform(0);
-	private readonly weight = uniform(0).onObjectUpdate(({ object }) =>
-		object ? this.amount(object) : 0
+	private readonly current = uniform(0).setGroup(renderGroup);
+	private readonly progress = uniform(1).setGroup(renderGroup);
+	private readonly floor = uniform(0).setGroup(renderGroup);
+	private readonly gain = uniform(0).setGroup(renderGroup);
+	// Three can keep an unchanged mesh's object bindings across frames.
+	// Only the authored step belongs there. The active step and fade are
+	// shared render uniforms so even stationary meshes change immediately.
+	private readonly placement = uniform(0).onObjectUpdate(({ object }) =>
+		object ? this.stepOf(object) : 0
 	);
 	private readonly finish = context({
 		getOutput: (rgba: Node<'vec4'>) =>
@@ -20,7 +23,8 @@ export class AssemblyFocus {
 				// A draw-uniform branch avoids processing unrelated surfaces and
 				// keeps the shader stable through overview / build transitions.
 				const output = rgba.toVar();
-				If(this.weight.greaterThan(0), () => {
+				If(this.placement.greaterThan(0).and(this.placement.lessThan(this.current)), () => {
+					const weight = this.placement.equal(this.previous).select(this.progress, 1);
 					// Lighting has already been evaluated. Compress the specular shoulder
 					// together with diffuse detail, retaining contact shading and alpha.
 					const rgb = rgba.rgb.toVar();
@@ -30,26 +34,25 @@ export class AssemblyFocus {
 					const muted = mix(vec3(value), rgb, 0.24)
 						.mul(contrast.div(value.add(0.025)))
 						.add(this.floor.mul(0.025).div(value.add(0.025)));
-					output.assign(vec4(mix(rgb, muted, this.weight), rgba.a));
+					output.assign(vec4(mix(rgb, muted, weight), rgba.a));
 				});
 				return output;
 			})()
 	});
 
 	update(step: number, now: number, dark: boolean, reduced: boolean) {
-		if (step !== this.current) {
-			this.previous = step > this.current ? this.current : 0;
-			this.current = step;
+		if (step !== this.current.value) {
+			this.previous.value = step > this.current.value ? this.current.value : 0;
+			this.current.value = step;
 			this.since = now;
 		}
 		this.floor.value = dark ? 0.009 : 0.105;
 		this.gain.value = dark ? 0.26 : 0.64;
-		this.progress =
-			this.previous && !reduced ? Math.min(1, Math.max(0, (now - this.since) / 250)) : 1;
-		return this.progress < 1;
+		this.progress.value =
+			this.previous.value && !reduced ? Math.min(1, Math.max(0, (now - this.since) / 250)) : 1;
+		return this.progress.value < 1;
 	}
-	amount(object: Object3D) {
-		if (!this.current) return 0;
+	private stepOf(object: Object3D) {
 		let step = this.steps.get(object);
 		if (step === undefined) {
 			step = 0;
@@ -60,8 +63,12 @@ export class AssemblyFocus {
 				}
 			this.steps.set(object, step!);
 		}
-		if (!step || step >= this.current) return 0;
-		return step === this.previous ? this.progress : 1;
+		return step!;
+	}
+	amount(object: Object3D) {
+		const step = this.stepOf(object);
+		if (!step || step >= this.current.value) return 0;
+		return step === this.previous.value ? this.progress.value : 1;
 	}
 	render(renderer: WebGPURenderer, draw: () => void) {
 		const regular = renderer.contextNode;

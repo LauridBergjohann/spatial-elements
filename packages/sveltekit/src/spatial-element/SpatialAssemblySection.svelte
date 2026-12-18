@@ -134,7 +134,11 @@
 <style>
 	.assembly-controls { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; container: assembly-controls / inline-size; color: var(--spatial-element-ink, var(--ps-body, #222)); font: 14px/1.5 var(--ps-font-family, system-ui, sans-serif); pointer-events: none; }
 	.view-space { height: 40px; flex: none; display: flex; justify-content: flex-end; padding-right: 88px; }
-	.view-space.split:not(.standalone) { padding-right: 0; }
+	/* In split view the persistent model toolbar owns the view toggle.
+	   Align with its top edge, above the controls' 8px vertical inset. */
+	.view-space.split:not(.standalone) { padding-right: 0; position: relative; top: -8px; }
+	:global(.stage:has([data-spatial-element-tools])) .view-space.split:not(.standalone) { padding-right: 136px; }
+	:global(.stage:has([data-spatial-element-tools].with-spacemouse)) .view-space.split:not(.standalone) { padding-right: 184px; }
 	.view-space.standalone { position: fixed; top: 24px; right: 24px; }
 	.view-space.standalone + .assembly-navigation { margin-top: auto; }
 	button.focus-mode { width: auto; min-width: 40px; height: 40px; backdrop-filter: blur(8px); background: color-mix(in srgb, var(--ps-surface, Canvas) 82%, transparent); }
