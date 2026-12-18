@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve, asset } from '$app/paths';
 	import { BrandStageShell } from '@spatial-elements/sveltekit';
@@ -27,17 +27,30 @@
 	let { children }: { children: Snippet } = $props();
 	let mode = $state<'light' | 'dark'>('light');
 	let ready = $state(false);
+	let system = false;
 	onMount(() => {
 		ready = true;
+		const preference = matchMedia('(prefers-color-scheme: dark)');
+		const sync = () => {
+			if (system) mode = preference.matches ? 'dark' : 'light';
+		};
 		try {
 			const stored = localStorage.getItem('spatial-elements-theme');
+			system = stored === 'system';
 			if (stored === 'light' || stored === 'dark') mode = stored;
 		} catch {
 			/* Storage is optional. */
 		}
+		sync();
+		preference.addEventListener('change', sync);
+		void tick().then(() => {
+			delete document.documentElement.dataset.initialDark;
+		});
+		return () => preference.removeEventListener('change', sync);
 	});
 	function setMode(value: string) {
 		if (value !== 'light' && value !== 'dark') return;
+		system = false;
 		mode = value;
 		try {
 			localStorage.setItem('spatial-elements-theme', value);

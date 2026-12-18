@@ -264,3 +264,6 @@ body:has(.stage[data-stage-state='fallback']) .webgpu-notice {
 		opacity: 1;
 	}
 }
+html[data-initial-dark] [data-spatial-hero] .poster {
+	--spatial-hero-poster: var(--poster-dark);
+}

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const scenes = [
@@ -7,6 +7,22 @@ const scenes = [
 	['consumer', 'Everyday Tech', 'collection', 4],
 	['exclusive', 'Beyond the Ordinary', 'chronograph-story', 2]
 ] as const;
+
+async function expectPoster(hero: Locator) {
+	const poster = hero.locator('picture img, .poster');
+	await expect(poster).toBeVisible();
+	const width = await poster.evaluate(async (node) => {
+		const image = node instanceof HTMLImageElement ? node : new Image();
+		if (image !== node) {
+			const url = getComputedStyle(node).backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+			if (!url) throw new Error('Missing themed hero poster');
+			image.src = url;
+		}
+		await image.decode();
+		return image.naturalWidth;
+	});
+	expect(width).toBeGreaterThan(0);
+}
 
 for (const [segment, title, next, count] of scenes) {
 	test(`segment hero layout and reversal on ${segment}`, async ({ page }) => {
@@ -67,9 +83,7 @@ for (const [segment, title, next, count] of scenes) {
 		}
 		await expect(hero.locator('.scan')).toHaveCount(process.env.SPATIAL_GPU ? 1 : 0);
 		if (!process.env.SPATIAL_GPU) {
-			await expect
-				.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
-				.toBeGreaterThan(0);
+			await expectPoster(hero);
 			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
 		}
 		const open = segment === 'exclusive' ? 900 : 600;
@@ -167,11 +181,8 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	await failed;
 	const hero = page.locator('[data-spatial-hero]');
 	await expect(hero).toHaveAttribute('data-ready', 'false');
-	await expect(hero.locator('img')).toBeVisible();
+	await expectPoster(hero);
 	await expect(hero.locator('.scan')).toHaveCount(0);
-	await expect
-		.poll(() => hero.locator('img').evaluate((n) => (n as HTMLImageElement).naturalWidth))
-		.toBeGreaterThan(0);
 	expect((await hero.boundingBox())!.height).toBeCloseTo(600, 0);
 	// The carousel now follows both product groups. Its models load on approach.
 	const selected = page.locator('[data-carousel-section] .selected').first();

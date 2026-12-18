@@ -132,6 +132,10 @@ export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
 		fallbackImage: base + segment + '.webp',
+		...(segment === 'industrial' && {
+			darkFallbackImage: base + 'industrial-dark.webp',
+			darkPortraitFallbackImage: base + 'industrial-portrait-dark.webp'
+		}),
 		height: segment === 'exclusive' ? { viewportFraction: 1 } : selection
 	};
 }

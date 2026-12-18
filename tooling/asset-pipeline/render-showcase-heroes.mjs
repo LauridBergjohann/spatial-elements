@@ -11,11 +11,13 @@ const browser = await chromium.launch({
 	args: ['--enable-unsafe-webgpu']
 });
 try {
-	for (const segment of selected.length
-		? selected
-		: ['industrial', 'workbench', 'consumer', 'exclusive']) {
+	const segments = selected.length ? selected : ['industrial', 'workbench', 'consumer', 'exclusive'];
+	for (const {segment, dark} of segments.flatMap(segment =>
+		(segment === 'industrial' ? [false, true] : [false]).map(dark => ({ segment, dark }))
+	)) {
 		if (!/^[a-z-]+$/.test(segment)) throw new Error('Invalid segment');
 		const page = await browser.newPage({ viewport: { width: 1920, height: 900 } });
+		await page.addInitScript(mode => localStorage.setItem('spatial-elements-theme', mode), dark ? 'dark' : 'light');
 		await page.goto(base + '/showcase/' + segment + '/?stage-test=1');
 		const hero = page.locator('[data-spatial-hero][data-ready=true]');
 		await hero.waitFor({ timeout: 60000 });
@@ -38,7 +40,7 @@ try {
 			const file =
 				segment === 'playground'
 					? '../../playground/hero/' + (portrait ? 'portrait' : 'desktop') + '.webp'
-					: segment + (portrait ? '-portrait' : '') + '.webp';
+					: segment + (portrait ? '-portrait' : '') + (dark ? '-dark' : '') + '.webp';
 			await sharp(frame)
 				.webp({ quality: 90 })
 				.toFile(fileURLToPath(new URL(file, output)));
