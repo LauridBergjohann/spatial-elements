@@ -247,6 +247,22 @@ const list = [tool, bench, { source: bench, itemKey: 'second', href: '/tour/' }]
 			unavailable.
 		</p>
 		<p>
+			Use <code>environment.themes</code> to light the same geometry for the resolved PageShell
+			mode. Both variants inherit the base independently. A light list replaces the entire list,
+			including <code>[]</code>. A missing dark variant keeps the legacy dimming multipliers.
+			Providing a dark variant, even <code>{'{}'}</code>, disables automatic dimming.
+		</p>
+		<pre><code
+				>{`const environment: SpatialEnvironment = {
+  intensity: 0.6,
+  surface: { size: [3, 2], color: '#dae0ea' },
+  themes: {
+    light: { exposure: 1.05 },
+    dark: { intensity: 0.5, surface: { color: '#383e44' }, lights: [] }
+  }
+};`}</code
+			></pre>
+		<p>
 			Share the same environment and placement data with the detail page. Keep
 			<code>hdr</code> on the element for cards and previews. Detail lighting uses
 			<code>environment.hdr</code> when supplied. A direct URL loads just the product and its room. Activating

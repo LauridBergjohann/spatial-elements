@@ -22,6 +22,75 @@ const settled = async (page: Page) => {
 	await page.evaluate(() => window.__stageVisualTest!.settle(16));
 };
 
+test('industrial resolves the current shell while loading and relights without resetting the hero', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1895, height: 900 });
+	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'system'));
+	const requests: string[] = [];
+	page.on('request', (request) => {
+		if (request.url().includes('/assets/showcase/hero/')) requests.push(request.url());
+	});
+	let resume!: () => void;
+	const paused = new Promise<void>((resolve) => {
+		resume = resolve;
+	});
+	await page.route('**/assembly-hall.glb', async (route) => {
+		await paused;
+		await route.continue();
+	});
+	const loading = page.waitForRequest('**/assembly-hall.glb');
+	await page.goto('/showcase/industrial/?stage-test=1', { waitUntil: 'domcontentloaded' });
+	const hero = page.locator('[data-spatial-hero]');
+	await loading;
+	try {
+		await expect(hero.locator('.poster')).toHaveCSS('background-image', /industrial-dark.webp/);
+		expect(requests.some((r) => r.endsWith('/industrial.webp'))).toBe(false);
+		await page.emulateMedia({ colorScheme: 'light' });
+		await expect(hero.locator('.poster')).toHaveCSS('background-image', /industrial.webp/);
+	} finally {
+		resume();
+	}
+	await expect(hero).toHaveAttribute('data-ready', 'true', { timeout: 60000 });
+	const snapshot = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	const original = await snapshot();
+	const change = async (colorScheme: 'dark' | 'light') => {
+		await page.emulateMedia({ colorScheme });
+		await expect(
+			page.locator('[data-ps-theme="' + colorScheme + '"] [data-spatial-hero]')
+		).toBeAttached();
+		await page.evaluate(() => window.__stageVisualTest!.settle(8));
+	};
+	// Hover the open space, then keep the pointer stationary through the mode switch.
+	await page.mouse.move(601, 303);
+	await expect.poll(async () => (await snapshot()).hovered).toBe(0);
+	for (const name of ['dark', 'light'] as const) {
+		await change(name);
+		const state = await snapshot();
+		expect(state.hovered).toBe(0);
+		expect(state.orbit).toEqual(original.orbit);
+		const image = await page.screenshot({ clip: { x: 445, y: 242, width: 313, height: 343 } });
+		const rgb = await sharp(image).removeAlpha().raw().toBuffer();
+		let accent = 0;
+		for (let i = 0; i < rgb.length; i += 3)
+			if (rgb[i] === 19 && rgb[i + 1] === 90 && rgb[i + 2] === 119) accent++;
+		expect(accent).toBeGreaterThan(3000);
+		const wall = await page.screenshot({ clip: { x: 40, y: 272, width: 90, height: 45 } });
+		const mean = (await sharp(wall).stats()).channels[0].mean;
+		if (name === 'dark') expect(mean).toBeLessThan(95);
+		else expect(mean).toBeGreaterThan(160);
+	}
+	await page.evaluate(() => scrollTo(0, 568));
+	await expect(hero).toHaveAttribute('data-progress', '1.000');
+	const y = await page.evaluate(() => scrollY);
+	await change('dark');
+	expect(await page.evaluate(() => scrollY)).toBe(y);
+	expect((await hero.boundingBox())!.height).toBeCloseTo(66, 0);
+	for (const file of ['assembly-floor.webp', 'assembly-hall.glb', 'assembly-shadows.webp'])
+		expect(requests.filter((r) => r.includes(file))).toHaveLength(1);
+});
+
 for (const [product, index] of [
 	['shelving', 0],
 	['workstation', 1]
@@ -31,6 +100,8 @@ for (const [product, index] of [
 	}) => {
 		test.setTimeout(120000);
 		const root = '/showcase/industrial/';
+		if (product === 'workstation')
+			await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
 		const hero = page.locator('[data-spatial-hero][data-ready=true]');
 		await page.goto(root + '?stage-test=1');
 		await hero.waitFor({ timeout: 60000 });
@@ -254,6 +325,29 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 		false
 	);
 });
+test('industrial direct dark detail keeps an adjusted camera and the static shadow atlas', async ({
+	page
+}, info) => {
+	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
+	await page.goto('/showcase/industrial/item-workstation/?stage-test=1');
+	await settled(page);
+	await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 35 }));
+	const start = (await stats(page))!;
+	expect(start.shadows).toBe(0);
+	await expect(page.locator('[data-ps-theme="dark"]').first()).toBeAttached();
+	for (const theme of ['Light', 'Dark']) {
+		await page.getByRole('button', { name: theme, exact: true }).first().click();
+		await expect(
+			page.locator('[data-ps-theme="' + theme.toLowerCase() + '"]').first()
+		).toBeAttached();
+		await page.evaluate(() => window.__stageVisualTest!.settle(16));
+		const current = (await stats(page))!;
+		expect(current.shadows).toBe(0);
+		current.eye.forEach((value, i) => expect(value).toBeCloseTo(start.eye[i], 4));
+		await page.screenshot({ path: info.outputPath('desk-' + theme + '.png') });
+	}
+});
+
 test('shelf settles at rest and keeps the modelled hall throughout a full orbit', async ({
 	page
 }, info) => {
