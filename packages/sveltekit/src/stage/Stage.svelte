@@ -285,6 +285,13 @@
 		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
 		refreshDetailSections: () => experience?.refreshDetailSections(),
 		navigateToSection: (id) => virtualScroll?.navigateToSection(id) ?? false,
+		revealSection: (id, onlyIfClipped) => {
+			if (sectionFullscreenId) return;
+			const owner = virtualScroll;
+			void tick().then(() => requestAnimationFrame(() => {
+				if (owner === virtualScroll && !sectionFullscreenId) owner?.revealSection(id, onlyIfClipped);
+			}));
+		},
 		registerDetailSections(read) {
 			const release = () => { if (readDetailSections === read) readDetailSections = undefined; };
 			readDetailSections = read;

@@ -81,14 +81,14 @@ export function indexInspection(definition: SpatialInspectionDefinition) {
 		}
 	}
 	for (const id of targets.keys()) if (!owners.has(id)) fail('unassigned target: ' + id);
-	if (definition.assemblySteps) {
-		const seen = new Set<string>();
-		for (const step of definition.assemblySteps) for (const id of step) {
-			if (!targets.has(id) || seen.has(id)) fail('invalid or repeated assembly target: ' + id);
-			seen.add(id);
+	const steps = new Map<string, number>();
+	for (const [i, step] of (definition.assemblySteps ?? []).entries()) {
+		for (const id of step) {
+			if (!targets.has(id) || steps.has(id)) fail('invalid or repeated assembly target: ' + id);
+			steps.set(id, i + 1);
 		}
 	}
-	return { items, targets, owners };
+	return { items, targets, owners, steps };
 }
 /** One local page-visit selection. Retained by the section, leased by the stage. */
 export class SpatialInspectionSession {
@@ -98,12 +98,17 @@ export class SpatialInspectionSession {
 	private modelHover?: string;
 	private target?: string;
 	private selected?: string;
+	private pendingTarget?: string;
 	private modelSelectionRevision = 0;
 	private active = false;
 	private ready = false;
 	constructor(
 		readonly definition: SpatialInspectionDefinition,
-		private readonly changed: () => void = () => {}
+		private readonly changed: () => void = () => {},
+		private readonly actions?: {
+			reveal(): void;
+			goToStep?(step: number): boolean;
+		}
 	) {
 		this.index = indexInspection(definition);
 	}
@@ -125,6 +130,7 @@ export class SpatialInspectionSession {
 	setAvailability(active: boolean, ready: boolean) {
 		if (this.disposed) return;
 		if (this.active === active && this.ready === ready) return;
+		if (!active) this.pendingTarget = undefined;
 		this.active = active;
 		this.ready = ready;
 		this.htmlHover = this.modelHover = this.target = undefined;
@@ -132,6 +138,7 @@ export class SpatialInspectionSession {
 	}
 	/** Clear both input sources even if a section has temporarily lost its lease. */
 	resetInteraction() {
+		this.pendingTarget = undefined;
 		if (!this.selected && !this.htmlHover && !this.modelHover) return;
 		this.selected = this.htmlHover = this.modelHover = this.target = undefined;
 		this.changed();
@@ -153,6 +160,7 @@ export class SpatialInspectionSession {
 		if (this.selected === id) return;
 		this.selected = id;
 		this.changed();
+		if (id) this.actions?.reveal();
 	};
 	hoverTarget(id?: string) {
 		if (!this.available) return;
@@ -169,7 +177,21 @@ export class SpatialInspectionSession {
 		this.selected = item;
 		this.modelSelectionRevision++;
 		this.changed();
+		this.actions?.reveal();
 		return true;
+	}
+	/** The model and tray reconcile on the next stage frame. Delay selection
+	 * until both refer to the requested step, even for repeated part numbers. */
+	requestEarlierTarget(id: string) {
+		const step = this.index.steps.get(id);
+		if (!this.available || !step || !this.actions?.goToStep?.(step)) return false;
+		this.pendingTarget = id;
+		return true;
+	}
+	enterStep(ids: readonly string[]) {
+		const pending = this.pendingTarget;
+		this.resetInteraction();
+		if (pending && ids.includes(pending)) this.selectTarget(pending);
 	}
 	dispose() {
 		this.setAvailability(false, false);

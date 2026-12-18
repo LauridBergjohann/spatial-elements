@@ -33,7 +33,7 @@ test('a build selects only current placements, gives selection priority and clea
 	inspector.animate(0, true);
 	expect(inspector.snapshot(camera, 100, 100).targets.find((t) => t.id === 'b')).toMatchObject({
 		tinted: false,
-		outline: 2.5
+		outline: 3
 	});
 	expect(inspector.select({ ...hit, targetId: 'a' })).toBe(false);
 	expect(inspector.select(hit)).toBe(true);
@@ -52,6 +52,60 @@ test('a build selects only current placements, gives selection priority and clea
 	expect(inspector.snapshot(camera, 100, 100).targets.every((t) => !t.outline && !t.tinted)).toBe(
 		true
 	);
+	inspector.dispose();
+});
+
+test('a prior placement of the selected part jumps to its own step without including future copies', () => {
+	const steps = [['a'], ['b'], ['c']];
+	const reveal = vi.fn(),
+		goToStep = vi.fn(() => true);
+	const build = new SpatialInspectionSession(
+		{
+			...definition,
+			assemblySteps: steps,
+			items: [{ id: 'pair', targetIds: ['a', 'b', 'c'] }],
+			targets: ['a', 'b', 'c'].map((id, i) => ({
+				id,
+				region: { center: [i * 0.6, 0, 0], size: [0.3, 0.3, 0.1] }
+			}))
+		},
+		() => {},
+		{ reveal, goToStep }
+	);
+	const inspector = new DetailInspection(() => {}),
+		model = new Group();
+	const camera = new PerspectiveCamera(55, 1, 0.1, 20);
+	camera.position.z = 3;
+	const update = (index: number) =>
+		inspector.update(build, model, [model], 'one', new Matrix4(), steps[index]);
+	update(1);
+	const prior = inspector.pick(50, 50, camera, 100, 100)!;
+	expect(prior.targetId).toBe('a');
+	expect(inspector.select({ session: build, targetId: 'c' })).toBe(false);
+	build.selectItem('pair');
+	inspector.hover(prior);
+	inspector.animate(0, true);
+	const parts = () =>
+		inspector.snapshot(camera, 100, 100).targets.map((t) => [t.id, t.outline, t.tinted]);
+	expect(parts()).toEqual([
+		['a', 3, false],
+		['b', 3, true],
+		['c', 0, false]
+	]);
+	expect(goToStep).not.toHaveBeenCalled();
+	expect(inspector.select(prior)).toBe(true);
+	expect(goToStep).toHaveBeenCalledWith(1);
+	update(0);
+	inspector.animate(1, true);
+	expect(parts()).toEqual([
+		['a', 3, true],
+		['b', 0, false],
+		['c', 0, false]
+	]);
+	expect(build.state.selectedItemId).toBe('pair');
+	expect(reveal).toHaveBeenCalledTimes(2);
+	update(1);
+	expect(build.state.selectedItemId).toBeUndefined();
 	inspector.dispose();
 });
 test('selecting another surface of the same selected part deselects it without another list reveal', () => {
@@ -158,10 +212,10 @@ test('preview is independent of selection, with one outline per group', () => {
 			inspector.snapshot(camera, 100, 100).targets.map((t) => [t.id, [t.outline, t.tinted]])
 		);
 	};
-	expect(outlines()).toEqual({ a: [3, true], b: [2.5, false] });
+	expect(outlines()).toEqual({ a: [3, true], b: [3, false] });
 	inspector.hover({ session, targetId: 'a' });
 	expect(outlines()).toEqual({ a: [3, true], b: [0, false] });
 	inspector.select({ session, targetId: 'a' });
-	expect(outlines()).toEqual({ a: [2.5, false], b: [0, false] });
+	expect(outlines()).toEqual({ a: [3, false], b: [0, false] });
 	inspector.dispose();
 });

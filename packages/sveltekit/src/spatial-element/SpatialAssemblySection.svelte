@@ -32,6 +32,9 @@
 		return new SpatialInspectionSession(parts, () => {
 			revision++;
 			stage.refreshDetailSections?.();
+		}, {
+			reveal: () => stage.revealSection?.(frame.id, false),
+			goToStep: step => setStep(step, false)
 		});
 	});
 	$effect(() => {
@@ -52,17 +55,21 @@
 	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
 	const zoomOpacity = $derived(standalone ? 1 : getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0));
 	const progress = $derived((position - 1) / Math.max(1, overview - 1));
-	function setStep(step: number) {
-		if (!active || !sequence?.ready || !Number.isFinite(step)) return;
-		if (Math.max(1, Math.min(overview, Math.round(step))) === position) return;
+	function setStep(step: number, align = true) {
+		if (!active || !sequence?.ready || !Number.isFinite(step)) return false;
+		if (Math.max(1, Math.min(overview, Math.round(step))) === position) return false;
 		session?.resetInteraction();
 		selection = Math.round(step) >= overview ? undefined :
 			{ key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.round(step)) };
+		if (align) stage.revealSection?.(frame.id, false);
+		return true;
 	}
 	const contentState = $derived.by(() => {
 		revision;
 		return { selectedStep, steps: sequence?.steps ?? 0, started, active, ready, setStep,
 			hoveredItemId: session?.state.hoveredItemId,
+			hoveredTargetId: session?.state.hoveredTargetId,
+			partsReady: session?.available,
 			selectedItemId: session?.state.selectedItemId,
 			selectItem: (id?: string) => {
 				if (!session || !active || !started || !session.available) return;
@@ -114,7 +121,7 @@
 					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} opacity={presentationOpacity} /></div>
 					<input id={`${frame.id}-step`} type="range" min="1" max={overview} step="1" value={position}
 						disabled={!active || !ready} aria-label="Building step" aria-valuetext={started ? `Step ${selectedStep} of ${contentState.steps}` : 'Assembly overview'}
-						oninput={event => { setStep(event.currentTarget.valueAsNumber); event.currentTarget.value = String(position); }} />
+						oninput={event => { setStep(event.currentTarget.valueAsNumber, false); event.currentTarget.value = String(position); }} />
 				</div>
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>

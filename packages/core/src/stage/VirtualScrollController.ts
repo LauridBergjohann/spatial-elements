@@ -288,6 +288,22 @@ export class VirtualScrollController {
 		this.navigate(element, url, animated);
 	};
 
+	/** Use the same reading line as anchor navigation. A step change can
+	 * resize the panel. Measure it after layout, without a new history entry. */
+	revealSection(id: string, onlyIfClipped: boolean) {
+		if (!this.started || this.navigation || this.anchorNavigationTargetId) return;
+		const section = this.getHashTarget('#' + encodeURIComponent(id));
+		if (!section?.hasAttribute('data-spatial-split-section')) return;
+		const view = this.getScrollViewport(section);
+		const rect = section.getBoundingClientRect();
+		// In flow layouts the docked header reserves scroll margin on the
+		// section itself. The 3XL reading pane sets scroll padding instead.
+		const top = Math.max(view.top, Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0);
+		if (onlyIfClipped && rect.top >= top - 1 && rect.bottom <= view.bottom + 1) return;
+		if (Math.abs(this.getElementScrollTop(section) - this.scrollY) <= 1) return;
+		this.scrollElementIntoView(section, false, true);
+	}
+
 	/** Explicit section actions use the same reading line and history as the tab bar. */
 	navigateToSection(id: string) {
 		if (!this.started || this.navigation) return false;

@@ -3831,7 +3831,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: "Values supplied to SpatialAssemblySection's unrestricted content snippet.",
 		declaration:
-			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\t/** Selected group in this step only. Pass no id to clear the selection. */\n\tselectedItemId?: string;\n\tselectItem?(id?: string): void;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
+			'interface SpatialAssemblyContentState {\n\tselectedStep: number;\n\tsteps: number;\n\t/** True after an explicit step change, including the final step of a guided build. */\n\tstarted: boolean;\n\thoveredItemId?: string;\n\t/** Physical placement under the mouse, including earlier steps. */\n\thoveredTargetId?: string;\n\t/** Whether the current step has a live selection session. */\n\tpartsReady?: boolean;\n\t/** Selected group in this step only. Pass no id to clear the selection. */\n\tselectedItemId?: string;\n\tselectItem?(id?: string): void;\n\tsetHoveredItem(id?: string): void;\n\tactive: boolean;\n\tready: boolean;\n\t/** Positions 1…steps select physical steps. steps + 1 restores the complete overview.\n\t * Ignored while inactive or unavailable. Never changes the camera. */\n\tsetStep(step: number): void;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3864,6 +3864,20 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'hoveredTargetId',
+						id: 'spatial-assembly-content-state-hovered-target-id',
+						type: 'string',
+						optional: true,
+						description: 'Physical placement under the mouse, including earlier steps.'
+					},
+					{
+						name: 'partsReady',
+						id: 'spatial-assembly-content-state-parts-ready',
+						type: 'boolean',
+						optional: true,
+						description: 'Whether the current step has a live selection session.'
 					},
 					{
 						name: 'selectedItemId',

@@ -94,6 +94,8 @@ export interface StageContext {
 	refreshHero?(): void;
 	refreshDetailSections?(): void;
 	navigateToSection?(id: string): boolean;
+	/** Reframe an active section after an explicit action, without changing history. */
+	revealSection?(id: string, onlyIfClipped: boolean): void;
 	registerDetailSections?(read: () => import('../spatial-element/spatialSplitSection.js').DetailSectionFrame | undefined): () => void;
 	/** Reactive, detail-only model state. Unavailable during SSR or model preparation. */
 	getModelSequence?(key: string): import('./ModelSequenceController.js').SpatialModelSequenceState | undefined;

@@ -17,6 +17,7 @@ import {
 } from 'three/webgpu';
 import type {
 	SpatialInspectionHit,
+	SpatialInspectionTarget,
 	SpatialInspectionSession
 } from '../spatial-element/spatialInspection.js';
 import { hoverWidth, selectionWidth } from './outlineStroke.js';
@@ -47,15 +48,16 @@ export class DetailInspection {
 	private readonly hitMaterial = new MeshBasicMaterial({ side: DoubleSide });
 	private readonly regions = new Map<string, Mesh<BufferGeometry, MeshBasicMaterial>>();
 	private additions?: ReadonlySet<string>;
+	private built?: ReadonlySet<string>;
 	private stepIds?: readonly string[];
 	get selectable() {
 		return this.group.visible;
 	}
 	private readonly selection = new HighlightMotion<string>();
-	private readonly preview = new HighlightMotion<string>();
+	private readonly preview = new HighlightMotion<string | SpatialInspectionTarget>();
 	private readonly active = new Set<Mesh>();
 	private maskSelected?: string;
-	private maskPreview?: string;
+	private maskPreview?: string | SpatialInspectionTarget;
 	private resetMask() {
 		this.selection.reset();
 		this.preview.reset();
@@ -85,7 +87,8 @@ export class DetailInspection {
 		rotation: Matrix4,
 		stepIds?: readonly string[]
 	) {
-		if (this.session !== session) {
+		const changed = this.session !== session;
+		if (changed) {
 			this.resetMask();
 			// Both sections can share the same verified surfaces and acceleration
 			// structures. Only the current section receives hover and selection events.
@@ -113,11 +116,17 @@ export class DetailInspection {
 				}
 			}
 		}
-		if (this.stepIds !== stepIds) {
+		if (changed || this.stepIds !== stepIds) {
 			this.resetMask();
-			if (this.stepIds && stepIds) session?.resetInteraction();
+			if (!changed && this.stepIds && stepIds) session?.enterStep(stepIds);
 			this.stepIds = stepIds;
 			this.additions = stepIds && new Set(stepIds);
+			// Limit raycasts to physically installed placements. Only the current
+			// additions participate in tray grouping and group selection.
+			const steps = session?.definition.assemblySteps;
+			const current = stepIds && steps ? steps.indexOf(stepIds) : -1;
+			this.built =
+				steps && current >= 0 ? new Set(steps.slice(0, current + 1).flat()) : this.additions;
 			session?.hoverTarget();
 			session?.setHoveredItem();
 		}
@@ -161,7 +170,12 @@ export class DetailInspection {
 		if (!this.group.visible || !this.session) return false;
 		const state = this.session.state;
 		const selecting = this.selection.update(state.selectedItemId, now, reduced, true);
-		const previewing = this.preview.update(state.hoveredItemId, now, reduced);
+		const target = state.hoveredTargetId;
+		const prior =
+			target && this.additions && !this.additions.has(target)
+				? this.session.index.targets.get(target)
+				: undefined;
+		const previewing = this.preview.update(prior ?? state.hoveredItemId, now, reduced);
 		const selected = this.selection.id;
 		const preview = this.preview.id;
 		if (selected !== this.maskSelected || preview !== this.maskPreview) {
@@ -169,10 +183,12 @@ export class DetailInspection {
 			this.maskPreview = preview;
 			for (const mesh of this.active) mesh.visible = false;
 			this.active.clear();
-			const mark = (item: string | undefined, selection: boolean) => {
+			const mark = (item: string | SpatialInspectionTarget | undefined, selection: boolean) => {
 				if (!item) return;
-				for (const id of this.session!.index.items.get(item)!.targetIds) {
-					if (this.additions && !this.additions.has(id)) continue;
+				const group = typeof item === 'string';
+				const targets = group ? this.session!.index.items.get(item)!.targetIds : [item.id];
+				for (const id of targets) {
+					if (group && this.additions && !this.additions.has(id)) continue;
 					const mesh = this.regions.get(id);
 					if (!mesh) continue;
 					mesh.userData.inspectionSelected = selection;
@@ -217,7 +233,7 @@ export class DetailInspection {
 				: this.ray.intersectObject(mesh, false)[0]?.distance;
 		let closest = Infinity,
 			target: string | undefined;
-		for (const id of this.additions ?? this.regions.keys()) {
+		for (const id of this.built ?? this.regions.keys()) {
 			const mesh = this.regions.get(id);
 			if (!mesh) continue;
 			mesh.updateWorldMatrix(false, false);
@@ -251,7 +267,12 @@ export class DetailInspection {
 			this.requestRender();
 			return true;
 		}
-		if (this.additions && !this.additions.has(hit.targetId)) return false;
+		if (this.additions && !this.additions.has(hit.targetId)) {
+			if (!this.built?.has(hit.targetId) || !this.session.requestEarlierTarget(hit.targetId))
+				return false;
+			this.requestRender();
+			return true;
+		}
 		const item = this.session.index.owners.get(hit.targetId);
 		if (item && item === this.session.state.selectedItemId) {
 			this.session.selectItem(undefined);
@@ -384,7 +405,7 @@ export class DetailInspection {
 		this.session?.setAvailability(false, false);
 		this.session = undefined;
 		this.cachedDefinition = undefined;
-		this.additions = this.stepIds = undefined;
+		this.built = this.additions = this.stepIds = undefined;
 		for (const mesh of this.regions.values()) mesh.geometry.dispose();
 		this.group.clear();
 		this.regions.clear();

@@ -25,6 +25,10 @@ export interface SpatialAssemblyContentState {
 	/** True after an explicit step change, including the final step of a guided build. */
 	started: boolean;
 	hoveredItemId?: string;
+	/** Physical placement under the mouse, including earlier steps. */
+	hoveredTargetId?: string;
+	/** Whether the current step has a live selection session. */
+	partsReady?: boolean;
 	/** Selected group in this step only. Pass no id to clear the selection. */
 	selectedItemId?: string;
 	selectItem?(id?: string): void;
