@@ -2,6 +2,7 @@
 	--part-preview: 8%;
 	--part-selection: 16%;
 	--part-accent: var(--spatial-element-accent, #007d67);
+	--part-marker: var(--part-accent);
 	--part-label: color-mix(in srgb, var(--part-marker, var(--part-accent)) 75%, var(--ps-heading));
 }
 [data-ps-theme='dark'] [data-part-panel] {

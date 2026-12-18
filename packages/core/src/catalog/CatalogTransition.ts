@@ -932,9 +932,11 @@ export class CatalogTransition {
 				restore: [],
 				frame: 0,
 				inert: new Set(),
+				// A cold room flight prepares the retained hero and the destination
+				// shaders before playback. Its preparation deadline must allow both.
 				timeout: setTimeout(() => {
 					if (this.captureState === capture) { this.hooks.diagnose?.('capture-timeout'); this.cancel(); }
-				}, 5000)
+				}, hero || returningToHero ? 10_000 : 5000)
 			};
 			this.captureState = capture;
 			capture.lease = new PresentationLease(capture, () => this.cleanup());

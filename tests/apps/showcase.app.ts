@@ -13,7 +13,18 @@ test('showcase collections own their products, card sizes and breadcrumbs', asyn
 		await page.goto('/showcase/' + segment.id + '/');
 		const products = showcaseProducts.filter(product => product.segment.id === segment.id);
 		const collection = page.locator(segment.id === 'industrial' ? '#item-products, #wurm-products' : '#collection');
-		await expect(collection.locator('[data-catalog-card]')).toHaveCount(products.length);
+		// The industrial solutions moved out of the grid. Check the complete
+		// product set without double-counting the featured Wurm items.
+		const listings = segment.id === 'industrial'
+			? page.locator('#item-products [data-catalog-card], #wurm-products [data-catalog-card], #example-products [data-carousel-spatial-element]')
+			: collection.locator('[data-catalog-card]');
+		await expect(listings).toHaveCount(products.length);
+		if (segment.id === 'industrial') {
+			const urls = await listings.evaluateAll(nodes => nodes.map(node =>
+				(node instanceof HTMLAnchorElement ? node : node.querySelector('a'))?.pathname
+			));
+			expect(urls.sort()).toEqual(products.map(product => product.href).sort());
+		}
 		await expect(collection.locator('[data-card-size]').first()).toHaveAttribute('data-card-size', segment.cardSize);
 		await expect(page.locator('#new-products, #example-products')).toHaveCount(segment.id === 'exclusive' ? 0 : 1);
 		await expect(collection.first()).toContainText(products[0].title);
