@@ -149,7 +149,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 					color: '#505c66',
 					roughness: 0.66,
 					reflectionIntensity: 0.008,
-					bakedLight: { lightColor: '#8e847c', overlayColor: '#a3a7aa', segmented: true }
+					bakedLight: { lightColor: '#8e847c' }
 				},
 				lights: [
 					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 1.22 },

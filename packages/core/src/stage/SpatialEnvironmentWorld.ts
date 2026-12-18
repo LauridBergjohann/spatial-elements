@@ -541,8 +541,13 @@ export class SpatialEnvironmentWorld {
 				// Swapping weights never replaces a texture or shader on theme changes.
 				const source = bake = sample(new THREE.Texture());
 				const pool = uniform(new THREE.Color()), paint = uniform(new THREE.Color()), gaps = uniform(0);
-				const coverage = source.a.oneMinus().mul(mix(float(1), source.b, gaps));
-				material.colorNode = mix(materialColor.rgb.mul(source.r), paint, coverage);
+				const coverage = this.variants.some(v => v.bakedLight?.segmented)
+					? source.a.oneMinus().mul(mix(float(1), source.b, gaps))
+					: source.a.oneMinus();
+				// Paint shares the slab's diffuse irradiance and local lighting.
+				// Its albedo stays yellow even when the floor tint is cool.
+				const pigment = paint.mul(materialColor.g.sqrt().mul(1.7));
+				material.colorNode = mix(materialColor.rgb, pigment, coverage).mul(source.r);
 				const lightHeight = uniform(0);
 				let light = source.g;
 				if (surface.kind === 'floor' && !thickness && this.variants.some(v => (v.bakedLight?.reflectionHeight ?? 0) > 0)) {

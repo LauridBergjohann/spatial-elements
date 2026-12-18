@@ -200,7 +200,7 @@ await new NodeIO()
 console.log('Assembly hall triangles', (indices.length + wallIndices.length + diffusers.length + windowIndices.length) / 3);
 
 // Reusable irradiance, independent of all products. Red stores window
-// illumination, green the electric pools, blue the intervals in the paint.
+// illumination, green the electric pools. Both themes use the same pigment.
 // Inverse alpha gives accurate paint coverage even at reduced resolution.
 const width = 1536,
 	height = 2458;
@@ -248,7 +248,6 @@ for (let j = 0; j < height; j++)
 		// Distance to the boundary of the union keeps the junction open.
 		const across = Math.abs(z - crossZ), along = Math.abs(x - lengthX);
 		const road = Math.abs(Math.min(across, along) - halfPath);
-		const metres = Math.max(across, along) - halfPath;
 		const paint = smooth(0.097, 0.059, road) * smooth(0.05, 0.4, wallDistance);
 
 		// Diffuse light falls away from each real window wall, in hall
@@ -267,9 +266,9 @@ for (let j = 0; j < height; j++)
 		const at = (j * width + i) * 4;
 		pixels[at] = Math.round(255 * clamp(ambient));
 		pixels[at + 1] = Math.round(255 * clamp(bulbs));
-		pixels[at + 2] = Math.round(255 * smooth(0.65, 0.58, seam(metres, 2.2)) * smooth(0.3, 0.16, road));
+		pixels[at + 2] = pixels[at];
 		// Keep RGB data through browser alpha premultiplication.
-		pixels[at + 3] = 255 - Math.round(232 * paint);
+		pixels[at + 3] = 255 - Math.round(246 * paint);
 	}
 await sharp(pixels, { raw: { width, height, channels: 4 } })
 	.webp({ quality: 91, effort: 5 })

@@ -24,6 +24,7 @@ for (const [prefix, files] of [
 	]
 ]) {
 	for (const name of files) {
+		if (process.argv[2] && process.argv[2] !== name) continue;
 		const detail = /normal|rough|nor_gl/.test(name);
 		const path = name + '.webp';
 		const { size } = await sharp(fileURLToPath(new URL(prefix + path, root)))
