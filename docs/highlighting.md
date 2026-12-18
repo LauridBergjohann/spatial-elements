@@ -18,25 +18,13 @@ One composite covers the union of the active rectangles. For selection, the edge
 
 All visible contours use a 3 CSS pixel stroke. Hero and carousel centre the stroke on the model silhouette to preserve narrow rails. Parts use an inward stroke along the visible mask, including its boundary against flush neighbours. Two adjacent samples must agree to reject isolated depth holes. CSS distances account for the actual render scale. The depth test follows what wrote the stage depth, including authored cutouts. A pane that does not write depth permits interaction through it. Exact surfaces require a matching frame revision. Region-only inventories such as ASV101 highlight the defined contact patches.
 
-The opaque core always uses the configured accent in display sRGB. A sparse ring samples the same mask for a feathered support zone extending about 1.75 CSS pixels inside and 2.5 outside the stroke. The maximum zone weight across placements prevents additive overlaps. At each zone pixel the shader maps the original framebuffer sample through the stage exposure and ACES curve and accounts for selection tint. Display luminance determines the direction of a local adjustment of up to 14.5% in sRGB. It fades to zero by 3:1 contrast and also eases through zero at equal luminance to avoid abrupt polarity changes. A similar background can still have low contrast. Hidden contours get reduced support. The core is applied last and the shader reverses the output transformation. The panel marker retains its own contrast correction.
+The opaque core always uses the configured accent in display sRGB. We invert the stage output transform for that colour at the current exposure. There is no adaptive contrast band. The catalogue, hero, scanner and part preview need only the mask. Only an active selection needs a cropped colour copy to blend the 15% fill in display sRGB. Coverage is applied once, after the fill. The panel marker retains its own contrast correction.
 
 The WebGPU pass does no CPU pixel reads. It has no idle capture, per-part fullscreen pass, dedicated occluder redraw or continuously running animation. The atlas grows in reusable buckets. At extreme zoom it halves the resolution until the longest side fits 4096 pixels. The two uniform tables are sized for two simultaneous groups, with a combined limit of 4096 visible placements per frame.
 
-## Reproducing the final comparison
+## Why the fixed contour won
 
-On the experiment commit, use the local production preview on port 4175. Run the scripts sequentially with WebGPU Chrome. Use `HERO_URL` to override the local base URL. Output goes to `.artifacts/outline-e/`.
-
-```sh
-node scripts/measure-outline.mjs capture Wera,Wera2 all Light
-node scripts/measure-outline.mjs motion Wera,Wera2 e
-node scripts/measure-outline.mjs motion Wera,Wera2 b
-node scripts/measure-outline.mjs dpr Wera e Light
-node scripts/compare-outline.mjs
-node scripts/measure-outline.mjs profile
-node scripts/measure-outline.mjs gpu
-```
-
-Only capture and DPR runs request the measurement buffer. It records the actual coefficient after core coverage on a fixed 0–35% scale, silhouette, core and 1% threshold. For E, separate calibration words test the curve, equality and near equality across both polarities. The comparison measures post-output sRGB on the same segment of the lower edge using the B silhouette. Motion records 17 small yaw steps per viewpoint. Four warmed runs per variant use balanced order. A separate set requests WebGPU timestamps per render pass, resolved asynchronously after each sweep. No timestamp requests in the regular interval measurements.
+The local experiment at `21ecd76` contains the comparison scripts and the instrumented build. The final package accepts no outline experiment parameters. In a 1450 × 890 WebGPU capture of Wera Zyklop Speed, E raised the mean contrast on the sampled green contact from 1.22 to 1.45. At (1045, 502) it changed from 1.02 to 1.06. A narrow bright edge varied with the camera angle and did not give reliable separation at native size. B keeps the 3 CSS pixel stroke without an extra texture copy for hover. Four warmed sweeps per variant gave the same median and p95 browser frame intervals (16.7 and 16.8 ms) on Intel Gen 11. The interval measurement is refresh-limited.
 
 ## Reproducing the Police Car Maxi check
 

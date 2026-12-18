@@ -37,6 +37,7 @@ test('idle preparation renders its mask but preserves the zero-area Canvas outpu
 	try {
 		f.draw();
 		expect(f.renderer.render).toHaveBeenCalledOnce(); expect(quad).toHaveBeenCalledOnce();
+		expect(f.renderer.copyFramebufferToTexture).not.toHaveBeenCalled();
 		expect(f.viewport.toArray()).toEqual([0, 0, 1440, 900]);
 		expect(f.scissorTest).toBe(true); expect(f.color.getHex()).toBe(0xffffff); expect(f.alpha).toBe(1);
 	} finally { f.outline.dispose(); }
@@ -112,6 +113,7 @@ test('a hero mask combines the product, depth-tests blockers and survives band c
 		camera.updateMatrixWorld();
 		draw(0.8);
 		expect(f.outline.getStats()).toMatchObject({ captures: 2, passes: 3, targets: 1 });
+		expect(f.renderer.copyFramebufferToTexture).not.toHaveBeenCalled();
 	} finally { f.outline.dispose(); }
 });
 

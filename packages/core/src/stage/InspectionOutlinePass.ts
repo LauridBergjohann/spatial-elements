@@ -26,15 +26,9 @@ import {
 	vec4
 } from 'three/tsl';
 import { withRendererState } from './rendererState.js';
-import { AdaptiveInk } from './AdaptiveInk.js';
+import { SelectionInk } from './OutlineInk.js';
 import { InspectionAtlas } from './InspectionAtlas.js';
-import {
-	contrastZone,
-	directions,
-	hiddenWidth,
-	hoverStroke,
-	selectionWidth
-} from './outlineStroke.js';
+import { directions, hiddenWidth, hoverStroke, selectionWidth } from './outlineStroke.js';
 
 /** One atlas render and one composite regardless of the number of placements.
  * Red is the whole projection. Green stores only depth-tested coverage. */
@@ -47,7 +41,7 @@ export class InspectionOutlinePass {
 	private readonly surface = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
 	private readonly composite = new THREE.NodeMaterial();
 	private readonly quad = new THREE.QuadMesh(this.composite);
-	private readonly ink = new AdaptiveInk();
+	private readonly ink = new SelectionInk();
 	private readonly atlas: InspectionAtlas;
 	private readonly near = uniform(0.01);
 	private readonly far = uniform(1000);
@@ -136,7 +130,6 @@ export class InspectionOutlinePass {
 		const mask = texture(this.mask.texture);
 		this.composite.fragmentNode = Fn(() => {
 			const solid = float(0).toVar(),
-				zone = float(0).toVar(),
 				hidden = float(0).toVar(),
 				tint = float(0).toVar();
 			const point = screenCoordinate.xy;
@@ -197,8 +190,6 @@ export class InspectionOutlinePass {
 						}
 						hidden.assign(max(hidden, large.sub(small).mul(weight)));
 					});
-					const edge = contrastZone(centre.r, (dir) => sample(this.texel.mul(dir)).r);
-					zone.assign(max(zone, edge.mul(weight).mul(visible.mul(0.55).add(0.45))));
 					If(selected, () => {
 						tint.assign(max(tint, centre.g.mul(this.selection).mul(0.15)));
 					});
@@ -206,10 +197,9 @@ export class InspectionOutlinePass {
 					const maskAt = (dir: THREE.Node<'vec2'>) => sample(this.texel.mul(dir)).g;
 					const hover = hoverStroke(centre.g, maskAt, true);
 					solid.assign(max(solid, hover.mul(this.preview)));
-					zone.assign(max(zone, contrastZone(centre.g, maskAt, true).mul(this.preview)));
 				});
 			});
-			return this.ink.composite(solid, zone, hidden, tint);
+			return this.ink.composite(solid, hidden, tint);
 		})();
 	}
 	render(
@@ -246,7 +236,8 @@ export class InspectionOutlinePass {
 		this.panel.value = panel;
 		this.selection.value = same ? Math.max(selection, preview) : selection;
 		this.preview.value = same ? 0 : preview;
-		this.ink.capture(renderer, accent, atlas.area);
+		this.ink.setColor(renderer, accent);
+		if (this.selection.value > 0) this.ink.captureSelection(renderer, atlas.area);
 		this.viewport.copy(destination.viewport);
 		const auto = renderer.autoClear;
 		withRendererState(renderer, () => {

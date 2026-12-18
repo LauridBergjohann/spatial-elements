@@ -1,8 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, uniform, uv } from 'three/tsl';
-import { contrastZone, zoneE, hoverStroke } from '../stage/outlineStroke.js';
-import { AdaptiveInk } from '../stage/AdaptiveInk.js';
-import { OutlineProbe, outlineMeasurement } from '../stage/outlineMeasurement.js';
+import { hoverStroke } from '../stage/outlineStroke.js';
+import { OutlineInk } from '../stage/OutlineInk.js';
 import { isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
 import type { StageInteractionTheme } from '../stage/stageTypes.js';
@@ -28,16 +27,13 @@ function maskExtent(size: number, current: number) {
 
 /** A shared, cropped silhouette target. Idle hover fades reuse its last mask. */
 export class CatalogModelOutline {
-	constructor(private readonly paper: () => THREE.ColorRepresentation = () => '#ffffff') {}
 	private readonly scene = new THREE.Scene();
 	private readonly clear = new THREE.Color();
 	private readonly previousView = new THREE.Vector4();
 	private readonly previousClip = new THREE.Vector4();
 	private readonly output = new THREE.Vector4();
 	private readonly camera = new THREE.PerspectiveCamera();
-	private readonly ink = new AdaptiveInk();
-	private readonly measurement = typeof location === 'undefined' ? undefined : outlineMeasurement(location.search);
-	private probe?: OutlineProbe;
+	private readonly ink = new OutlineInk();
 	private readonly strength = uniform(0);
 	private readonly texel = uniform(new THREE.Vector2());
 	private readonly modelMatrix = new THREE.Matrix4();
@@ -85,12 +81,8 @@ export class CatalogModelOutline {
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
 				weight = weight.mul(distance.smoothstep(0.06, 0.265).oneMinus());
 			}
-			const variant = this.measurement?.variant;
-			const probe = this.probe = this.measurement?.probe && hero ? new OutlineProbe() : undefined;
 			const stroke = hoverStroke(centre, sample).mul(weight);
-			const zone = variant === 'b' ? undefined : (variant === 'e' ? zoneE : contrastZone)(centre, sample).mul(weight);
-			this.material.fragmentNode = this.ink.composite(stroke, zone, undefined, undefined,
-				variant === 'e', probe ? effective => probe.record(effective, centre, stroke, variant === 'e') : undefined);
+			this.material.fragmentNode = this.ink.stroke(stroke);
 			this.quad = new THREE.QuadMesh(this.material);
 			this.offscreenQuad = new THREE.QuadMesh(this.material);
 		}
@@ -185,8 +177,7 @@ export class CatalogModelOutline {
 			renderer.setScissorTest(scissorTest);
 			const scaleX = viewport.z / viewWidth, scaleY = viewport.w / viewHeight;
 			const output = this.output.set(viewport.x + left * scaleX, viewport.y + top * scaleY, width * scaleX, height * scaleY);
-			this.ink.capture(renderer, theme.outlineColor, output, hero ? undefined : this.paper(), this.measurement?.variant !== 'b');
-			this.probe?.bind(renderer, left, top, width, height);
+			this.ink.setColor(renderer, theme.outlineColor);
 			if (destination) destination.viewport.copy(output);
 			else renderer.setViewport(output);
 			// Keep Canvas and offscreen color-space variants owned independently.
@@ -212,8 +203,6 @@ export class CatalogModelOutline {
 		this.source = undefined;
 		this.masks = new WeakMap();
 		this.capture?.dispose();
-		this.ink.dispose();
-		this.probe?.dispose();
 		this.maskMaterial?.dispose();
 		this.depthMaterial?.dispose();
 		this.blockers = new WeakMap();

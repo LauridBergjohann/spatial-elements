@@ -254,7 +254,7 @@ export class CatalogSpatialElementLayer {
 		};
 	}
 	private readonly depthBlur = new CatalogDepthBlur();
-	private readonly outline = new CatalogModelOutline(() => this.scene.fog?.color ?? '#ffffff');
+	private readonly outline = new CatalogModelOutline();
 	private readonly sectionSurfaces = new CarouselSectionSurfaces();
 	private readonly glass = new CarouselGlassCompositor(this.depthBlur);
 	refreshPanelAppearance() { this.glass.refreshAppearance(); }
