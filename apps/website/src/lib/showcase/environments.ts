@@ -124,12 +124,12 @@ export const environments: Record<string, SpatialEnvironment> = {
 		hdr: industrialHdr,
 		// The HDR supplies ambient light and reflections. The camera moves through a real
 		// hall with an independently shaded epoxy floor at y = 0.
-		rotation: -0.625,
+		rotation: -0.47,
 		intensity: 0.53,
 		exposure: 0.93,
 		themes: {
 			light: {
-				intensity: 0.6,
+				intensity: 0.62,
 				roomMaterials: {
 					'Painted steel and daylight': { color: '#edf3ff', intensity: 1.92 },
 					Clerestory: { color: '#d8eaff', intensity: 2 },
@@ -149,7 +149,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 					color: '#505c66',
 					roughness: 0.66,
 					reflectionIntensity: 0.008,
-					bakedLight: { lightColor: '#8e847c' }
+					bakedLight: { lightColor: '#8e847c', wallReflection: '#1f2831' }
 				},
 				lights: [
 					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 1.22 },
@@ -157,7 +157,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 				]
 			}
 		},
-		depthOfField: { near: 10, far: 15, radius: 0.0115 },
+		depthOfField: { near: 10, far: 15, radius: 0.0075 },
 		surface: {
 			kind: 'floor',
 			shadowAtlas: {
@@ -170,10 +170,15 @@ export const environments: Record<string, SpatialEnvironment> = {
 			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
-			color: '#c4ddf8',
-			roughness: 0.52,
+			color: '#c6dffa',
+			roughness: 0.55,
 			reflectionIntensity: 0.35,
-			bakedLight: { lightColor: '#8496a7', overlayColor: '#ffca00', reflectionHeight: 5.865 }
+			bakedLight: {
+				lightColor: '#566372',
+				overlayColor: '#ffca00',
+				reflectionHeight: 5.865,
+				wallReflection: '#67788a'
+			}
 		},
 		objects: [
 			{
@@ -185,8 +190,8 @@ export const environments: Record<string, SpatialEnvironment> = {
 			}
 		],
 		lights: [
-			{ position: [-2.45, 10, 1.275], color: '#fff5e6', intensity: 1.55 },
-			{ position: [4, 3.5, -5], color: '#d3eaff', intensity: 0.53 }
+			{ position: [-2.45, 10, 1.275], color: '#fff5e6', intensity: 1.84 },
+			{ position: [-1.9, 2.45, -5], color: '#e1efff', intensity: 0.51 }
 		]
 	},
 	workbench: {

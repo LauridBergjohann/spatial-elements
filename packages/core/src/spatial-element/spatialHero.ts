@@ -80,6 +80,9 @@ export interface SpatialSurfaceLight {
 	segmented?: boolean;
 	/** Height of a parallel light plane reflected in a flat floor. Zero disables the reflection. */
 	reflectionHeight?: number;
+	/** Tint of reflected wall light. The perimeter of B stores a soft light profile
+	 * along each wall. Requires a flat floor and a positive reflection height. */
+	wallReflection?: string;
 }
 
 /** A reusable environment, independent of the interactive elements. */

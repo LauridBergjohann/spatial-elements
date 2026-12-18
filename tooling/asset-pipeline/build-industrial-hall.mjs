@@ -200,7 +200,7 @@ await new NodeIO()
 console.log('Assembly hall triangles', (indices.length + wallIndices.length + diffusers.length + windowIndices.length) / 3);
 
 // Reusable irradiance, independent of all products. Red stores window
-// illumination, green the electric pools. Both themes use the same pigment.
+// illumination, green the electric pools, blue the window light along the walls.
 // Inverse alpha gives accurate paint coverage even at reduced resolution.
 const width = 1536,
 	height = 2458;
@@ -254,7 +254,7 @@ for (let j = 0; j < height; j++)
 		// coordinates. There is no preferred eye position on the floor.
 		const side = Math.exp(-0.027 * (15 - Math.abs(x)) ** 2);
 		const end = Math.exp(-0.027 * (24 - Math.abs(z + 8)) ** 2);
-		const skylight = 0.7 + 0.24 * (side + end) + 0.055 * value(x, z, 0.38);
+		const skylight = 0.61 + 0.19 * (side + end) + 0.055 * value(x, z, 0.38);
 		const ambient = (skylight + 1.65 * fleck) * grout * ao;
 
 		// Each row of ceiling lights leaves a diffuse, elliptical footprint.
@@ -266,7 +266,11 @@ for (let j = 0; j < height; j++)
 		const at = (j * width + i) * 4;
 		pixels[at] = Math.round(255 * clamp(ambient));
 		pixels[at + 1] = Math.round(255 * clamp(bulbs));
-		pixels[at + 2] = pixels[at];
+		// Lower and upper walls meet at a column. Fade the profile into R
+		// away from the border to keep the centre of the WebP inexpensive.
+		const window = smooth(0, 2.86, columnOffset) ** 2 * (0.9 + 0.2 * value(x, z, 0.2));
+		const rim = smooth(1.6, 0.65, wallDistance);
+		pixels[at + 2] = Math.round(255 * clamp(ambient * (1 - rim) + window * rim));
 		// Keep RGB data through browser alpha premultiplication.
 		pixels[at + 3] = 255 - Math.round(246 * paint);
 	}

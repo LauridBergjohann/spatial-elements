@@ -16,24 +16,24 @@ for (let y = 0; y < height; y++) {
 	for (let x = 0; x < width; x++) {
 		const longitude = ((x + 0.5) / width - 0.5) * 360;
 		const wrap = (a) => ((longitude - a + 540) % 360) - 180;
-		const floor = 0.29 * panel(latitude + 70, 32);
+		const floor = 0.23 * panel(latitude + 70, 32);
 		const windows =
 			panel(latitude - 8, 24) *
-			(0.94 * panel(wrap(-123), 20) +
-				1.3 * panel(wrap(-5), 14) +
-				0.96 * panel(wrap(56), 29) +
-				1.22 * panel(wrap(164), 16));
+			(0.72 * panel(wrap(-123), 20) +
+				1.04 * panel(wrap(-5), 14) +
+				0.68 * panel(wrap(56), 29) +
+				1.02 * panel(wrap(164), 16));
 		const strips =
 			panel(latitude - 29, 42, 0.07) *
-			(4.8 * panel(wrap(-78), 4.5) +
-				3.8 * panel(wrap(105), 5) +
-				3.5 * panel(wrap(-174), 5) +
-				2.8 * panel(wrap(28), 4));
+			(9.4 * panel(wrap(-78), 3.2) +
+				7.5 * panel(wrap(105), 3.3) +
+				7.6 * panel(wrap(-174), 3.15) +
+				6.2 * panel(wrap(28), 2.8));
 		const skylight =
-			3.45 * panel(latitude - 44, 8) * (0.72 + 0.28 * Math.cos((longitude * Math.PI) / 45));
+			5.3 * panel(latitude - 44, 4.9) * (0.72 + 0.28 * Math.cos((longitude * Math.PI) / 45));
 		const light =
-			0.15 +
-			0.45 * panel(latitude - 15, 6) +
+			0.09 +
+			0.52 * panel(latitude - 15, 3.5) +
 			floor +
 			windows +
 			strips +

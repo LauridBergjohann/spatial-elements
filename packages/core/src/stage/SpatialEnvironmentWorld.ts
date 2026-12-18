@@ -546,10 +546,13 @@ export class SpatialEnvironmentWorld {
 					: source.a.oneMinus();
 				// Paint shares the slab's diffuse irradiance and local lighting.
 				// Its albedo stays yellow even when the floor tint is cool.
-				const pigment = paint.mul(materialColor.g.sqrt().mul(1.7));
-				material.colorNode = mix(materialColor.rgb, pigment, coverage).mul(source.r);
-				const lightHeight = uniform(0);
+				const reflectWalls = this.variants.some(v => v.bakedLight?.wallReflection);
+				material.colorNode = reflectWalls
+					? mix(materialColor.rgb, paint.mul(materialColor.g.sqrt().mul(1.7)), coverage).mul(source.r)
+					: mix(materialColor.rgb.mul(source.r), paint, coverage);
+				const lightHeight = uniform(0), wallTint = uniform(new THREE.Color());
 				let light = source.g;
+				let reflection: THREE.Node<'vec3'> | undefined;
 				if (surface.kind === 'floor' && !thickness && this.variants.some(v => (v.bakedLight?.reflectionHeight ?? 0) > 0)) {
 					// Intersect the reflected view ray with the ceiling in slab space.
 					// The lamp footprint already lives in G. One extra filtered lookup
@@ -564,14 +567,32 @@ export class SpatialEnvironmentWorld {
 					// overhead leave just the diffuse pools beneath the fixtures.
 					const incidence = cameraPosition.sub(positionWorld).normalize().y;
 					const sheen = smoothstep(0.15, 0.8, incidence).oneMinus().mul(1.75);
-					light = light.add(source.sample(hit).g.mul(fade).mul(amount).mul(sheen));
+					const lamps = source.sample(hit).g.mul(fade).mul(amount).mul(sheen);
+					if (reflectWalls) {
+						// Intersect the reflected ray with the first wall of the rectangular
+						// room. Sample its perimeter profile in the same UV space as the bake.
+						// A broad vertical lobe represents frosted windows on satin flooring.
+						const ray = varying(uv().sub(origin));
+						const edge = vec2(0.5).sub(uv().sub(0.5).mul(ray.sign()));
+						const travel = edge.div(ray.abs().max(0.00001));
+						const t = travel.x.min(travel.y);
+						const wall = uv().add(ray.mul(t)).clamp(0.005, 0.995);
+						const h = varying(eye.z.div(lightHeight.max(0.01))).mul(t);
+						const lobe = smoothstep(0, 0.68, h).mul(smoothstep(0.95, 2.85, h).oneMinus());
+						const band = source.sample(wall).b.mul(lobe).mul(amount).mul(sheen);
+						reflection = wallTint.mul(band).mul(coverage.oneMinus());
+						light = source.g.mul(0.16).add(lamps);
+					} else light = light.add(lamps);
 				}
-				material.emissiveNode = illumination = pool.mul(light);
+				illumination = pool.mul(light);
+				if (reflection) illumination = illumination.add(reflection);
+				material.emissiveNode = illumination;
 				this.applyBake = ({ bakedLight }) => {
 					if (!bakedLight) return;
 					pool.value.set(bakedLight.lightColor);
 					paint.value.set(bakedLight.overlayColor);
 					lightHeight.value = Math.max(0, bakedLight.reflectionHeight ?? 0);
+					wallTint.value.set(bakedLight.wallReflection ?? 0);
 					gaps.value = bakedLight.segmented ? 1 : 0;
 				};
 			}
