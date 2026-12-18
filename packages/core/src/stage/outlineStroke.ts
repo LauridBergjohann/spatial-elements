@@ -15,11 +15,11 @@ type Sample = (direction: Node<'vec2'>) => Node<'float'>;
 /** Sample a single sparse ring in CSS space. The fraction across the
  * boundary decreases continuously with distance, including at diagonal
  * edges. The pixel itself chooses the side, never a blurred scene colour. */
-export function contrastZone(centre: Node<'float'>, sample: Sample, inset = false) {
+export function contrastZone(centre: Node<'float'>, sample: Sample, inset = false, plus = false) {
 	const inside = centre.greaterThanEqual(0.5);
 	const radius = inside.select(
-		float((inset ? hoverWidth : selectionWidth / 2) + 1.75),
-		float((inset ? 0 : selectionWidth / 2) + 2.5)
+		float((inset ? hoverWidth : selectionWidth / 2) + (plus ? 2 : 1.75)),
+		float((inset ? 0 : selectionWidth / 2) + (plus ? 3 : 2.5))
 	);
 	// Materialise the ring once. Otherwise the two branches of select can
 	// each emit all eight samples into the generated fragment shader.

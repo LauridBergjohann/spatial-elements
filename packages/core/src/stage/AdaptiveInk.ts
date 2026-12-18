@@ -37,10 +37,12 @@ export class AdaptiveInk {
 		renderer: THREE.WebGPURenderer,
 		accent: THREE.ColorRepresentation,
 		area?: THREE.Vector4,
-		background?: THREE.ColorRepresentation
+		background?: THREE.ColorRepresentation,
+		copy = true
 	) {
 		this.accent.value.set(accent);
 		this.exposure.value = Math.max(0.001, renderer.toneMappingExposure);
+		if (!copy) return;
 		this.alphaBackground.value = background === undefined ? 0 : 1;
 		this.paper.value.set(background ?? '#ffffff');
 		const target = renderer.getRenderTarget();
@@ -74,9 +76,11 @@ export class AdaptiveInk {
 	 * composing the local background, selection wash and finally the fixed core. */
 	composite(
 		solid: THREE.Node<'float'>,
-		zone: THREE.Node<'float'>,
+		zone: THREE.Node<'float'> | undefined,
 		hidden: THREE.Node<'float'> = float(0),
-		tint: THREE.Node<'float'> = float(0)
+		tint: THREE.Node<'float'> = float(0),
+		maximum = 0.145,
+		record?: (weight: THREE.Node<'float'>) => void
 	) {
 		return Fn(() => {
 			const luma = vec3(0.2126, 0.7152, 0.0722);
@@ -86,32 +90,36 @@ export class AdaptiveInk {
 			const line = solid.max(hidden.mul(0.8)).toVar();
 			const ink = mix(muted, accent, solid.div(line.max(0.0001))).toVar();
 			const opacity = line.toVar();
-			If(line.lessThan(1).and(zone.greaterThan(0.001).or(tint.greaterThan(0))), () => {
-				const pixel = this.backdrop.sample(uv().mul(this.scale).add(this.offset)).level(float(0));
-				const alpha = mix(1, pixel.a, this.alphaBackground);
-				const display = acesFilmicToneMapping(
-					pixel.rgb.div(alpha.max(0.0001)),
-					this.exposure
-				) as THREE.Node<'vec3'>;
-				const scene = mix(this.paper, display, alpha);
-				const srgb = (v: THREE.Node<'vec3'>) => sRGBTransferOETF(v) as THREE.Node<'vec3'>;
-				const linear = (v: THREE.Node<'vec3'>) => sRGBTransferEOTF(v) as THREE.Node<'vec3'>;
-				const base = mix(srgb(scene), srgb(accent), tint).toVar();
-				const local = dot(linear(base), luma);
-				const ratio = local.max(y).add(0.05).div(local.min(y).add(0.05));
-				const support = ratio.smoothstep(1, 3).oneMinus().mul(zone).mul(0.145).toVar();
-				// Move away from the ink. Ease through zero near equal luminance
-				// so fine grain cannot alternate bright and dark rims.
-				const delta = local.sub(y).div(y.add(0.05));
-				const lift = delta.smoothstep(0, 0.28);
-				const shade = delta.negate().smoothstep(0, 0.28);
-				const weight = support.mul(lift.add(shade));
-				If(weight.greaterThan(0.0001).or(tint.greaterThan(0)), () => {
-					const adjusted = base.mul(weight.oneMinus()).add(support.mul(lift));
-					ink.assign(mix(linear(adjusted), ink, line));
-					opacity.assign(1);
+			const applied = record && float(0).toVar();
+			if (zone)
+				If(line.lessThan(1).and(zone.greaterThan(0.001).or(tint.greaterThan(0))), () => {
+					const pixel = this.backdrop.sample(uv().mul(this.scale).add(this.offset)).level(float(0));
+					const alpha = mix(1, pixel.a, this.alphaBackground);
+					const display = acesFilmicToneMapping(
+						pixel.rgb.div(alpha.max(0.0001)),
+						this.exposure
+					) as THREE.Node<'vec3'>;
+					const scene = mix(this.paper, display, alpha);
+					const srgb = (v: THREE.Node<'vec3'>) => sRGBTransferOETF(v) as THREE.Node<'vec3'>;
+					const linear = (v: THREE.Node<'vec3'>) => sRGBTransferEOTF(v) as THREE.Node<'vec3'>;
+					const base = mix(srgb(scene), srgb(accent), tint).toVar();
+					const local = dot(linear(base), luma);
+					const ratio = local.max(y).add(0.05).div(local.min(y).add(0.05));
+					const support = ratio.smoothstep(1, 3).oneMinus().mul(zone).mul(maximum).toVar();
+					// Move away from the ink. Ease through zero near equal luminance
+					// so fine grain cannot alternate bright and dark rims.
+					const delta = local.sub(y).div(y.add(0.05));
+					const lift = delta.smoothstep(0, 0.28);
+					const shade = delta.negate().smoothstep(0, 0.28);
+					const weight = support.mul(lift.add(shade));
+					If(weight.greaterThan(0.0001).or(tint.greaterThan(0)), () => {
+						applied?.assign(weight.mul(line.oneMinus()));
+						const adjusted = base.mul(weight.oneMinus()).add(support.mul(lift));
+						ink.assign(mix(linear(adjusted), ink, line));
+						opacity.assign(1);
+					});
 				});
-			});
+			if (applied) record?.(applied);
 			return vec4(
 				inverseAcesToneMapping(ink).mul(float(STAGE_TONE_MAPPING_EXPOSURE).div(this.exposure)),
 				opacity
