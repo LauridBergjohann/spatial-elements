@@ -37,7 +37,7 @@ test('step focus preserves the current pair, keyboard activation and replacement
 	await page.keyboard.press('Tab');
 	await pair.focus();
 	await expect
-		.poll(async () => (await view(page)).targets.filter((t) => t.outline === 2.5).length)
+		.poll(async () => (await view(page)).targets.filter((t) => t.outline === 3 && !t.tinted).length)
 		.toBe(2);
 	await pair.press('Enter');
 	await expect(pair).toHaveAttribute('aria-pressed', 'true');
@@ -102,6 +102,21 @@ test.describe('assembly on touch', () => {
 		await expect
 			.poll(async () => (await view(page)).targets.filter((t) => t.tinted).length)
 			.toBe(2);
+		// A second tray row makes step 22 taller than the overview on mobile.
+		// Wait for the selection's reframe before changing the camera.
+		await expect
+			.poll(() =>
+				page.locator('#assembly-instructions').evaluate((node) => {
+					const box = node.getBoundingClientRect();
+					const top = parseFloat(getComputedStyle(node).scrollMarginTop);
+					return Math.abs(box.top + box.height / 2 - (top + innerHeight) / 2);
+				})
+			)
+			.toBeLessThan(1);
+		await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute(
+			'data-spatial-element-tab-navigation-active',
+			''
+		);
 		// Use a user-adjusted viewpoint, independent of the scroll-driven arrival.
 		await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 12, polar: 5 }, 16));
 		const camera = await pose();
@@ -152,6 +167,7 @@ test.describe('assembly on touch', () => {
 		const pair = await open(page);
 		await pair.tap();
 		await expect(pair).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByRole('tooltip')).toHaveCount(0);
 		await expect.poll(async () => (await view(page)).hoveredItemId).toBeFalsy();
 		await pair.tap();
 		await expect(pair).toHaveAttribute('aria-pressed', 'false');
@@ -249,7 +265,12 @@ test('Maxi keeps both 3009 silhouettes fixed while the visible left door is hove
 		});
 	const settled = async () => {
 		await page.waitForTimeout(330);
-		return sharp(await page.screenshot({ scale: 'css' }))
+		// The HTML tooltip overlaps the door and the sample rectangle.
+		// Isolate the rendered model for this test. Tooltip text and trigger
+		// are asserted separately with the UI visible.
+		return sharp(
+			await page.screenshot({ scale: 'css', style: '.ps-tooltip { visibility:hidden !important }' })
+		)
 			.removeAlpha()
 			.raw()
 			.toBuffer();
@@ -340,4 +361,87 @@ test('3XL Layers leaves the persistent view toggle reachable with either materia
 	await mode.click();
 	await expect(mode).toHaveAttribute('aria-pressed', 'true');
 	await expect(slider(page)).toHaveValue('22');
+});
+
+test('a mouse pick on an installed door opens its own step and keeps the selected placement', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 1640, height: 980 });
+	const pair = await open(page);
+	await page.evaluate(() => window.__stageVisualTest!.settle(16));
+	const y = await page.evaluate(() => scrollY);
+	await page.evaluate(() => window.scrollBy(0, 110));
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y + 90);
+	await pair.hover();
+	await expect(page.getByRole('tooltip')).toHaveText('Plate 1 × 2');
+	await pair.click();
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+	await expect(pair).toHaveAttribute('aria-pressed', 'true');
+	await expect(pair).toHaveCSS('box-shadow', /inset.*1px|1px.*inset/);
+	const door = (await view(page)).targets.find((t) => t.itemId === '92262.dat:272' && t.pickable)!;
+	expect(door).toBeDefined();
+	await page.mouse.move(door.x, door.y);
+	await expect(page.getByRole('tooltip')).toHaveText('Door 1 × 3 × 2 Left · Step 19');
+	await expect(slider(page)).toHaveValue('22');
+	await expect(pair).toHaveAttribute('aria-pressed', 'true');
+	await page.mouse.click(door.x, door.y);
+	await expect(slider(page)).toHaveValue('19');
+	await expect(page.locator('[data-build-part="92262.dat:272"]')).toHaveAttribute(
+		'aria-pressed',
+		'true'
+	);
+	await expect
+		.poll(async () => (await view(page)).targets.filter((t) => t.tinted).map((t) => t.id))
+		.toEqual([door.id]);
+	await page.evaluate(() => window.scrollBy(0, 110));
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y + 90);
+	await page.getByRole('button', { name: 'Previous building step' }).click();
+	await expect(slider(page)).toHaveValue('18');
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+	await expect(page.locator('[data-build-part].selected')).toHaveCount(0);
+});
+
+test('inspection reveals clipped rows and 3D picks but leaves an entirely visible section in place', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 1640, height: 980 });
+	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
+	await page
+		.locator('a[href="#parts-list"]')
+		.last()
+		.evaluate((n) => (n as HTMLElement).click());
+	await expect.poll(async () => (await view(page))?.ready).toBe(true);
+	await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute(
+		'data-spatial-element-tab-navigation-active',
+		''
+	);
+	await page.evaluate(() => window.__stageVisualTest!.settle(10));
+	const y = await page.evaluate(() => scrollY);
+	const row = page.locator('[data-inspection-item] button');
+	await page.evaluate(() => window.scrollBy(0, 19));
+	await row.nth(1).click();
+	await expect(row.nth(1)).toHaveAttribute('aria-pressed', 'true');
+	await page.evaluate(() => window.__stageVisualTest!.settle(12));
+	expect(await page.evaluate(() => scrollY)).toBeCloseTo(y + 19, 0);
+	await page.evaluate(() => window.scrollTo(0, scrollY - 110));
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(y - 80);
+	await row.first().click();
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
+	await page.evaluate(() => window.scrollBy(0, 105));
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y + 95);
+	await page.evaluate(() => window.__stageVisualTest!.settle(10));
+	const state = await view(page);
+	const part = state.targets.find(
+		(t) => t.pickable && t.itemId !== state.selectedItemId && t.y > 210 && t.x > 35
+	)!;
+	await page.mouse.move(part.x, part.y);
+	await expect(page.getByRole('tooltip')).toBeVisible();
+	await page.mouse.click(part.x, part.y);
+	await expect.poll(async () => (await view(page)).selectedItemId).toBe(part.itemId);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
 });
