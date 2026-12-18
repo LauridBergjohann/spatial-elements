@@ -1,0 +1,29 @@
+[data-part-panel] {
+	--part-preview: 8%;
+	--part-selection: 16%;
+	--part-accent: var(--spatial-element-accent, #007d67);
+	--part-label: color-mix(in srgb, var(--part-marker, var(--part-accent)) 75%, var(--ps-heading));
+}
+[data-ps-theme='dark'] [data-part-panel] {
+	--part-preview: 10%;
+	--part-selection: 18%;
+}
+[data-part-panel] :is([data-build-part], [data-inspection-item]) {
+	transition:
+		background-color 100ms,
+		box-shadow 150ms;
+}
+[data-part-panel] :is([data-build-part], [data-inspection-item]).preview {
+	background-color: color-mix(in srgb, var(--part-accent) var(--part-preview), transparent);
+	transition-duration: 120ms;
+}
+[data-part-panel] :is([data-build-part], [data-inspection-item]).selected {
+	background-color: color-mix(in srgb, var(--part-accent) var(--part-selection), transparent);
+	box-shadow: inset 4px 0 var(--part-marker);
+	transition-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+	[data-part-panel] :is([data-build-part], [data-inspection-item]) {
+		transition: none !important;
+	}
+}

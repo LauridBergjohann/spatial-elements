@@ -138,7 +138,6 @@ export const environments: Record<string, SpatialEnvironment> = {
 			},
 			dark: {
 				intensity: 0.56,
-				outlineKeyline: true,
 				taskLights: true,
 				roomMaterials: {
 					'Painted steel and daylight': { color: '#35393d' },

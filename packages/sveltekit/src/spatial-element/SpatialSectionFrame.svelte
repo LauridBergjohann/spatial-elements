@@ -22,6 +22,18 @@
 	const surface = surfaces?.register({ color: 'transparent', size: 'standard' });
 	$effect(() => registration.update({ id, title, headingLevel }));
 	onDestroy(() => { registration.unregister(); surface?.unregister(); });
+	$effect(() => {
+		const session = inspection ?? assembly?.parts;
+		if (!active || !session) return;
+		const escape = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape' || event.defaultPrevented || !session.state.selectedItemId) return;
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			session.selectItem();
+		};
+		window.addEventListener('keydown', escape, true);
+		return () => window.removeEventListener('keydown', escape, true);
+	});
 	let element = $state<HTMLElement>();
 	let modelArea = $state<HTMLDivElement>();
 	let controlsElement = $state<HTMLDivElement>();
@@ -41,7 +53,7 @@
 		if (callout && (callout.anchor.length !== 3 || callout.anchor.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('SpatialSectionCallout.anchor must contain three finite bounding-box fractions from 0 to 1.');
 		if (element && modelArea) return context.register(() => ({ id, view, callout, assembly, inspection, element: element!, modelArea: modelArea! }));
 	});
-	$effect(() => { assembly?.selectedStep; assembly?.parts; context.refresh(); });
+	$effect(() => { assembly?.selectedStep; assembly?.parts; assembly?.stepFocus; context.refresh(); });
 	$effect(() => {
 		if (!standalone || !panelBody || !element) return;
 		// Move the existing content out of the inert document, keeping its

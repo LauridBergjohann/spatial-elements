@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext, tick } from 'svelte';
-	import { ArrowBigLeft, ArrowBigRight } from '@lucide/svelte';
+	import { useSpatialMessages } from './messagesContext.js';
+	import { ArrowBigLeft, ArrowBigRight, Layers, Layers2 } from '@lucide/svelte';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';
@@ -42,6 +43,10 @@
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
+	const readMessages = useSpatialMessages();
+	const labels = $derived(readMessages().controls);
+	let fullMaterialFor = $state<string>();
+	const stepFocus = $derived(fullMaterialFor !== sequence?.key);
 	const standalone = $derived(stage.sectionFullscreenId?.() === frame.id);
 	const presentationOpacity = $derived(standalone ? 1 : stage.isEnhanced?.() ? context.assemblyOpacity?.(frame.id) ?? (active ? 1 : 0) : 1);
 	const visible = $derived(presentationOpacity > 0.001 || !stage.isEnhanced?.());
@@ -49,7 +54,8 @@
 	const progress = $derived((position - 1) / Math.max(1, overview - 1));
 	function setStep(step: number) {
 		if (!active || !sequence?.ready || !Number.isFinite(step)) return;
-		session?.setHoveredItem();
+		if (Math.max(1, Math.min(overview, Math.round(step))) === position) return;
+		session?.resetInteraction();
 		selection = Math.round(step) >= overview ? undefined :
 			{ key: `${sequence.key}:${frame.id}`, step: Math.max(1, Math.round(step)) };
 	}
@@ -57,6 +63,12 @@
 		revision;
 		return { selectedStep, steps: sequence?.steps ?? 0, started, active, ready, setStep,
 			hoveredItemId: session?.state.hoveredItemId,
+			selectedItemId: session?.state.selectedItemId,
+			selectItem: (id?: string) => {
+				if (!session || !active || !started || !session.available) return;
+				if (id && !session.definition.assemblySteps?.[selectedStep - 1]?.some(target => session.index.owners.get(target) === id)) return;
+				session.selectItem(id);
+			},
 			setHoveredItem: (id?: string) => session?.setHoveredItem(id) };
 	});
 	$effect(() => {
@@ -69,12 +81,23 @@
 	});
 </script>
 
-<SpatialSectionFrame {...frame} assembly={{ selectedStep, parts: started ? session : undefined }}>
+<SpatialSectionFrame {...frame} assembly={{ selectedStep, stepFocus: started && stepFocus, parts: started ? session : undefined }}>
 	{#snippet controls()}
 		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={`${frame.title}: building steps`} inert={zoomOpacity * presentationOpacity < 0.12}
 			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
-			<div class="view-space" aria-hidden="true"></div>
+			<div class="view-space" class:standalone class:split={context.composition() === 'split'}>
+				{#if started && active}
+					{@const focusLabel = labels.stepFocus ?? 'Step Focus'}
+					{@const fullLabel = labels.fullMaterial ?? 'Full Material'}
+					<button class="focus-mode" type="button" aria-label={focusLabel} aria-pressed={stepFocus}
+						use:tooltip={stepFocus ? fullLabel : focusLabel}
+						onclick={() => fullMaterialFor = stepFocus ? sequence?.key : undefined}>
+						{#if stepFocus}<Layers size={19} />{:else}<Layers2 size={19} />{/if}
+						<span>{stepFocus ? focusLabel : fullLabel}</span>
+					</button>
+				{/if}
+			</div>
 			<div class="assembly-navigation">
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
@@ -110,7 +133,16 @@
 
 <style>
 	.assembly-controls { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; container: assembly-controls / inline-size; color: var(--spatial-element-ink, var(--ps-body, #222)); font: 14px/1.5 var(--ps-font-family, system-ui, sans-serif); pointer-events: none; }
-	.view-space { height: 40px; flex: none; }
+	.view-space { height: 40px; flex: none; display: flex; justify-content: flex-end; padding-right: 88px; }
+	.view-space.split:not(.standalone) { padding-right: 0; }
+	.view-space.standalone { position: fixed; top: 24px; right: 24px; }
+	.view-space.standalone + .assembly-navigation { margin-top: auto; }
+	button.focus-mode { width: auto; min-width: 40px; height: 40px; backdrop-filter: blur(8px); background: color-mix(in srgb, var(--ps-surface, Canvas) 82%, transparent); }
+	button.focus-mode[aria-pressed=true] { color: var(--spatial-element-accent); outline-color: currentColor; }
+	:global([data-ps-theme='dark']) button.focus-mode[aria-pressed=true] { color: color-mix(in srgb, var(--spatial-element-accent) 48%, var(--ps-heading, white)); }
+	button.focus-mode:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+	@media (width < 840px) { .view-space.standalone { top: 12px; right: 12px; } }
+	@container assembly-controls (max-width: 400px) { .focus-mode span { display: none; } }
 	.assembly-navigation { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
 	.assembly-button { height: 44px; }
 	button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px; outline: 1px solid var(--ps-border); outline-offset: -1px; border: 0; border-radius: var(--assembly-control-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }

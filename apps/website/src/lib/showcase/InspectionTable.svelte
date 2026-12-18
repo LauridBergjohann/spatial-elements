@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { partHighlight } from './partHighlight';
 	import { getContext, onMount, tick, untrack } from 'svelte';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
@@ -168,6 +169,8 @@
 <div
 	class="inspection-table"
 	bind:this={root}
+	data-part-panel
+	use:partHighlight
 	data-expanded={expanded}
 	data-preview-count={pageSize}
 	class:quantities
@@ -255,7 +258,10 @@
 								type="button"
 								aria-pressed={inspection.selectedItemId === row.id}
 								disabled={!row.targetIds.length || (!inspection.ready && !stage?.isEnhanced?.())}
-								onfocus={() => inspection.setHoveredItem(row.id)}
+								onfocus={(event) => {
+									if (event.currentTarget.matches(':focus-visible'))
+										inspection.setHoveredItem(row.id);
+								}}
 								onblur={() => inspection.setHoveredItem(undefined)}
 								onclick={() => select(row.id)}
 							>
@@ -447,15 +453,10 @@
 	tbody button:focus-visible {
 		outline: none;
 	}
-	tr.selected,
-	tr.preview,
 	.actions button:hover,
 	thead button:hover,
 	.heading button:hover {
 		background: color-mix(in srgb, var(--spatial-element-accent, #007d67) 12%, transparent);
-	}
-	tr.selected {
-		box-shadow: inset 3px 0 var(--spatial-element-accent, #007d67);
 	}
 	.swatch {
 		display: inline-block;
@@ -475,7 +476,7 @@
 		min-height: 2.75rem;
 	}
 	.actions button {
-		color: var(--spatial-element-accent, #007d67);
+		color: var(--part-label);
 		font-weight: 650;
 		padding: 0.65rem 1.5rem;
 		display: flex;
