@@ -123,13 +123,42 @@ export const environments: Record<string, SpatialEnvironment> = {
 	industrial: {
 		hdr: industrialHdr,
 		// The HDR supplies ambient light and reflections. The camera moves through a real
-		// hall with an independently shaded concrete floor at y = 0.
+		// hall with an independently shaded epoxy floor at y = 0.
 		rotation: -0.625,
 		intensity: 0.53,
 		exposure: 0.93,
-		darkLightIntensity: 0.81,
-		darkBackgroundIntensity: 0.33,
-		depthOfField: { near: 5.7, far: 12, radius: 0.0115 },
+		themes: {
+			light: {
+				intensity: 0.6,
+				roomMaterials: {
+					'Painted steel and daylight': { color: '#edf3ff', intensity: 1.92 },
+					Clerestory: { color: '#d8eaff', intensity: 2 },
+					'Daylight glazing': { color: '#e1efff', intensity: 1.56 }
+				}
+			},
+			dark: {
+				intensity: 0.56,
+				outlineKeyline: true,
+				taskLights: true,
+				roomMaterials: {
+					'Painted steel and daylight': { color: '#35393d' },
+					Clerestory: { color: '#52585c' },
+					'Daylight glazing': { color: '#969b9e' },
+					'High bay LEDs': { color: '#ffead5' }
+				},
+				surface: {
+					color: '#50585d',
+					roughness: 0.66,
+					reflectionIntensity: 0.008,
+					bakedLight: { lightColor: '#827a72', overlayColor: '#a5a39d', segmented: true }
+				},
+				lights: [
+					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 1.22 },
+					{ position: [3, 5, 4], color: '#e4eeff', intensity: 0.78 }
+				]
+			}
+		},
+		depthOfField: { near: 10, far: 15, radius: 0.0115 },
 		surface: {
 			kind: 'floor',
 			shadowAtlas: {
@@ -142,13 +171,14 @@ export const environments: Record<string, SpatialEnvironment> = {
 			previewMaps: previewMaps('assembly-floor'),
 			detailMap: { texture: base + 'concrete-detail.webp', size: 1.8 },
 			rotation: hallYaw,
-			// Light, sealed concrete with broad reflections from the hall windows.
-			color: '#e8ecf1',
-			roughness: 0.43
+			color: '#c4ddf8',
+			roughness: 0.52,
+			reflectionIntensity: 0.35,
+			bakedLight: { lightColor: '#8898b0', overlayColor: '#ffcb00' }
 		},
 		objects: [
 			{
-				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-6' },
+				resource: { url: base + 'assembly-hall.glb', format: 'glb', revision: 'hall-7' },
 				position: [8 * Math.sin(hallYaw), 0, 8 * Math.cos(hallYaw) - 8],
 				rotation: [0, hallYaw, 0],
 				castShadow: false,
@@ -269,6 +299,15 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	'item-workstation': {
 		scale: 2.26223,
+		// Diffuser beneath the front cross rail, clear of the sliding carriage.
+		taskLight: {
+			position: [-0.22, 0.469, 0.177],
+			direction: [0.32, -1, -0.46],
+			size: [0.26, 0.012, 0.028],
+			color: '#ffab60',
+			intensity: 12,
+			range: 1.96
+		},
 		...cast('item-workstation'),
 		restOnSurface: true,
 		position: [2.29, 0, -4.95],
