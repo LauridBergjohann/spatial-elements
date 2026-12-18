@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import sharp from 'sharp';
 
 const base = process.env.HERO_URL || 'http://127.0.0.1:4175';
-const out = '.artifacts/outline-plus/';
+const out = '.artifacts/outline-e/';
 fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
 	channel: 'chrome',
@@ -15,8 +15,8 @@ const browser = await chromium.launch({
 	]
 });
 const viewport = { width: 1450, height: 890 };
-const states = ['b', 'd', 'plus'];
-const labels = { b: 'B', d: 'D', plus: 'D-Plus' };
+const states = ['b', 'd', 'e'];
+const labels = { b: 'B', d: 'D', e: 'E' };
 
 const scenes = {
 	Wera: { slug: 'workbench', target: 1, pose: [0.38, -0.24, 0.72, 0.05, 0.04], mouse: [955, 472] },
@@ -43,6 +43,18 @@ async function open(scene, theme, variant, probe, dpr = 1) {
 		'/?stage-test=1&outline=' +
 		variant +
 		(probe ? '&outline-probe=1' : '');
+	if (process.argv[2] === 'gpu')
+		await p.addInitScript(() => {
+			const request = GPUAdapter.prototype.requestDevice;
+			GPUAdapter.prototype.requestDevice = async function (opts = {}) {
+				const requiredFeatures = [
+					...new Set([...(opts.requiredFeatures || []), 'timestamp-query'])
+				];
+				const device = await request.call(this, { ...opts, requiredFeatures });
+				window.outlineClock = device;
+				return device;
+			};
+		});
 	await p.goto(url);
 	await p.waitForSelector('[data-spatial-hero][data-ready=true]', { timeout: 60000 });
 	await p.evaluate(() => document.fonts.ready);
@@ -88,7 +100,28 @@ async function capture(key, scene, theme, variant, dpr = 1) {
 		const cal = Array.from(new Uint32Array(data.buffer, data.byteOffset, 4));
 		assert.deepEqual(cal, [0, 55, 109, 255]);
 		const mask = Buffer.alloc(viewport.width * viewport.height);
-		const packed = data.subarray(16);
+		const checks = Array.from(new Uint32Array(data.buffer, data.byteOffset + 16, 16));
+		if (variant === 'e') {
+			console.log('curve + direction', checks);
+			const weights = checks.map((x) => x & 255);
+			for (const [i, value] of [
+				0.3,
+				0.25,
+				0.18,
+				0.1,
+				0.04,
+				0,
+				0,
+				0,
+				...Array(8).fill(0.3)
+			].entries())
+				assert(Math.abs(weights[i] - (value * 255) / 0.35) < 0.51);
+			assert.deepEqual(
+				checks.slice(8).map((x) => x >> 8),
+				[1, 1, 1, 1, 0, 0, 0, 0]
+			);
+		}
+		const packed = data.subarray(80);
 		assert.equal(packed.length, box.width * box.height * 4);
 		let max = 0,
 			core = 0;
@@ -103,7 +136,7 @@ async function capture(key, scene, theme, variant, dpr = 1) {
 			}
 		}
 		assert(core > 100);
-		assert(variant === 'b' ? max === 0 : max > 0 && max <= (variant === 'd' ? 106 : 255));
+		assert(variant === 'b' ? max === 0 : max > 0 && max <= (variant === 'd' ? 106 : 219));
 		console.log(name, box, 'core', core, 'max', max);
 		await p.screenshot({ path: name + '.png', scale: 'device' });
 		const check = await stats(p);
@@ -116,7 +149,7 @@ async function capture(key, scene, theme, variant, dpr = 1) {
 		fs.writeFileSync(
 			name + '.json',
 			JSON.stringify(
-				{ dpr, scene, viewport, box, cal, max, core, version: browser.version(), stats: s },
+				{ dpr, scene, viewport, box, cal, checks, max, core, version: browser.version(), stats: s },
 				null,
 				2
 			)
@@ -133,8 +166,30 @@ async function profile() {
 			async ({ pose, run }) => {
 				const ctrl = window.__stageVisualTest;
 				const state = () => ctrl.getVisibilityStats().hero;
-				const m = { draws: 0, passes: 0, compiles: 0 };
+				const m = { copies: 0, draws: 0, passes: 0, compiles: 0 };
 				const undo = [];
+				// Separate run. No readback until all measured frames have been submitted.
+				const device = window.outlineClock;
+				const clock = device?.createQuerySet({ type: 'timestamp', count: 2048 });
+				let cursor = 0;
+				const boundaries = [],
+					passNames = [],
+					copies = {};
+				const copy = GPUCommandEncoder.prototype.copyTextureToTexture;
+				GPUCommandEncoder.prototype.copyTextureToTexture = function (a, b, size) {
+					m.copies++;
+					if (start) {
+						const key = [
+							a.texture.format,
+							b.texture.format,
+							size.width ?? size[0],
+							size.height ?? size[1]
+						].join('/');
+						copies[key] = (copies[key] || 0) + 1;
+					}
+					return copy.call(this, a, b, size);
+				};
+				undo.push(() => (GPUCommandEncoder.prototype.copyTextureToTexture = copy));
 				for (const [proto, name, key] of [
 					[GPUCommandEncoder.prototype, 'beginRenderPass', 'passes'],
 					[GPURenderPassEncoder.prototype, 'draw', 'draws'],
@@ -145,6 +200,19 @@ async function profile() {
 					const f = proto[name];
 					proto[name] = function (...args) {
 						m[key]++;
+						if (clock && key === 'passes' && start) {
+							if (cursor >= 2048 || args[0].timestampWrites)
+								throw Error('unavailable timestamp pair');
+							passNames.push(args[0].label || args[0].colorAttachments[0]?.view?.label || '');
+							args[0] = {
+								...args[0],
+								timestampWrites: {
+									querySet: clock,
+									beginningOfPassWriteIndex: cursor++,
+									endOfPassWriteIndex: cursor++
+								}
+							};
+						}
 						return f.apply(this, args);
 					};
 					undo.push(() => (proto[name] = f));
@@ -159,6 +227,7 @@ async function profile() {
 						start = { ...m };
 						before = state();
 					}
+					if (clock && i >= 0) boundaries.push(cursor);
 					if (i > 0) frames.push(now - last);
 					last = now;
 					if (i < count)
@@ -169,6 +238,39 @@ async function profile() {
 				}
 				const after = state();
 				undo.forEach((f) => f());
+				let timing;
+				if (clock) {
+					const size = cursor * 8;
+					const query = device.createBuffer({
+						size,
+						usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC
+					});
+					const read = device.createBuffer({
+						size,
+						usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ
+					});
+					const cmd = device.createCommandEncoder();
+					cmd.resolveQuerySet(clock, 0, cursor, query, 0);
+					cmd.copyBufferToBuffer(query, 0, read, 0, size);
+					device.queue.submit([cmd.finish()]);
+					await read.mapAsync(GPUMapMode.READ);
+					const ticks = new BigUint64Array(read.getMappedRange());
+					timing = boundaries.slice(1).map((end, i) => {
+						const begin = boundaries[i];
+						const durations = [];
+						for (let j = begin; j < end; j += 2)
+							durations.push(Number(ticks[j + 1] - ticks[j]) / 1e6);
+						return {
+							passNames: passNames.slice(begin / 2, end / 2),
+							durations,
+							span: Number(ticks[end - 1] - ticks[begin]) / 1e6
+						};
+					});
+					read.unmap();
+					query.destroy();
+					read.destroy();
+					clock.destroy();
+				}
 				const n = after.renderPasses - before.renderPasses;
 				const sorted = [...frames].sort((a, b) => a - b);
 				return {
@@ -178,6 +280,9 @@ async function profile() {
 					p95: sorted[60],
 					draws: (m.draws - start.draws) / n,
 					passes: (m.passes - start.passes) / n,
+					copiesPerFrame: (m.copies - start.copies) / n,
+					copies,
+					timing,
 					compiles: m.compiles - start.compiles,
 					outlinePasses: (after.outline.passes - before.outline.passes) / n,
 					hover: after.hovered,
@@ -196,15 +301,18 @@ async function profile() {
 			result.p95.toFixed(1),
 			result.draws,
 			result.passes,
-			result.outlinePasses
+			result.outlinePasses,
+			result.copiesPerFrame,
+			result.timing?.[0]
 		);
 		return result;
 	};
 	// Same foreground tab and browser. Rotate order to avoid a fixed thermal bias.
 	for (const [i, order] of [
-		['b', 'd', 'plus'],
-		['d', 'plus', 'b'],
-		['plus', 'b', 'd']
+		['b', 'e'],
+		['e', 'b'],
+		['e', 'b'],
+		['b', 'e']
 	].entries()) {
 		for (const variant of order) {
 			const p = await open(scene, 'Light', variant, false);
@@ -230,20 +338,23 @@ async function profile() {
 					result,
 					idle
 				});
-				fs.writeFileSync(out + 'Laufzeit.json', JSON.stringify(records, null, 2));
+				fs.writeFileSync(
+					out + (process.argv[2] === 'gpu' ? 'GPU.json' : 'Laufzeit.json'),
+					JSON.stringify(records, null, 2)
+				);
 			} finally {
 				await p.close();
 			}
 		}
 	}
 }
-async function motion() {
+async function motion(filter, variant = 'e', theme = 'Light') {
 	for (const [key, scene] of Object.entries(scenes)) {
-		if (key === 'Wera2') continue;
-		const p = await open(scene, 'Light', 'plus', false, 2);
+		if (filter && !filter.split(',').includes(key)) continue;
+		const p = await open(scene, theme, variant, false);
 		try {
 			const poses = [];
-			for (const a of [-0.04, -0.02, 0, 0.02, 0.04]) {
+			for (const a of Array.from({ length: 17 }, (_, i) => (i - 8) * 0.005)) {
 				await p.evaluate(
 					([a, ...pose]) => window.__stageVisualTest.setHeroOrbit(a, ...pose),
 					[scene.pose[0] + a, ...scene.pose.slice(1)]
@@ -253,13 +364,12 @@ async function motion() {
 				assert.equal(s.hovered, scene.target);
 				poses.push(s.orbit);
 				await p.screenshot({
-					path: out + key + '-Orbit-' + poses.length + '.png',
-					clip:
-						key === 'Wera'
-							? { x: 698, y: 307, width: 512, height: 254 }
-							: key === 'Police'
-								? { x: 469, y: 264, width: 512, height: 472 }
-								: { x: 135, y: 148, width: 512, height: 422 }
+					path: out + key + '-' + theme + '-' + labels[variant] + '-Orbit-' + poses.length + '.png',
+					clip: key.startsWith('Wera')
+						? { x: 698, y: 307, width: 512, height: 254 }
+						: key === 'Police'
+							? { x: 469, y: 264, width: 512, height: 472 }
+							: { x: 135, y: 148, width: 512, height: 422 }
 				});
 			}
 			const targets = [];
@@ -281,15 +391,16 @@ async function motion() {
 }
 try {
 	const [mode, filter, selected] = process.argv.slice(2);
-	if (mode === 'motion') await motion();
-	else if (mode === 'profile') await profile();
+	if (mode === 'motion') await motion(filter, selected, process.argv[5]);
+	else if (mode === 'profile' || mode === 'gpu') await profile();
 	else
 		for (const [key, scene] of Object.entries(scenes)) {
 			if (filter && !filter.split(',').includes(key)) continue;
 			for (const theme of ['Light', 'Dark']) {
+				if (process.argv[5] && theme !== process.argv[5]) continue;
 				if (key === 'Wera2' && theme === 'Dark') continue;
 				for (const v of states) {
-					if (selected && v !== selected) continue;
+					if (selected && selected !== 'all' && v !== selected) continue;
 					const dpr = mode === 'dpr' ? 2 : 1;
 					if (
 						mode === 'resume' &&

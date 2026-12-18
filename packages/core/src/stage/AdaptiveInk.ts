@@ -14,6 +14,7 @@ import {
 	uv,
 	vec3
 } from 'three/tsl';
+import { correction } from './outlineE.js';
 import { inverseAcesToneMapping, STAGE_TONE_MAPPING_EXPOSURE } from './LiquidGlassPanel.js';
 
 /** Resolve only the area about to receive ink. The saved colour is never
@@ -79,7 +80,7 @@ export class AdaptiveInk {
 		zone: THREE.Node<'float'> | undefined,
 		hidden: THREE.Node<'float'> = float(0),
 		tint: THREE.Node<'float'> = float(0),
-		maximum = 0.145,
+		experiment = false,
 		record?: (weight: THREE.Node<'float'>) => void
 	) {
 		return Fn(() => {
@@ -103,9 +104,18 @@ export class AdaptiveInk {
 					const srgb = (v: THREE.Node<'vec3'>) => sRGBTransferOETF(v) as THREE.Node<'vec3'>;
 					const linear = (v: THREE.Node<'vec3'>) => sRGBTransferEOTF(v) as THREE.Node<'vec3'>;
 					const base = mix(srgb(scene), srgb(accent), tint).toVar();
+					if (experiment) {
+						const { weight, adjusted } = correction(base, y, zone);
+						If(weight.greaterThan(0), () => {
+							applied?.assign(weight.mul(line.oneMinus()));
+							ink.assign(mix(linear(adjusted), ink, line));
+							opacity.assign(1);
+						});
+						return;
+					}
 					const local = dot(linear(base), luma);
 					const ratio = local.max(y).add(0.05).div(local.min(y).add(0.05));
-					const support = ratio.smoothstep(1, 3).oneMinus().mul(zone).mul(maximum).toVar();
+					const support = ratio.smoothstep(1, 3).oneMinus().mul(zone).mul(0.145).toVar();
 					// Move away from the ink. Ease through zero near equal luminance
 					// so fine grain cannot alternate bright and dark rims.
 					const delta = local.sub(y).div(y.add(0.05));

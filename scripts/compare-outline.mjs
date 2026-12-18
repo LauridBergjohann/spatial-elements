@@ -2,9 +2,9 @@ import sharp from 'sharp';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const out = '.artifacts/outline-plus/';
-const variants = ['B', 'D', 'D-Plus'];
-const label = ['B', 'D', 'D+'];
+const out = '.artifacts/outline-e/';
+const variants = ['B', 'D', 'E'];
+const label = ['B', 'D', 'E'];
 const get = (name) => JSON.parse(fs.readFileSync(out + name + '.json', 'utf8'));
 const raw = (path) =>
 	sharp(out + path + '.png')
@@ -39,9 +39,7 @@ function band({ width: w, height: h }, packed) {
 				mark(x + t * dx, y + t * dy);
 			}
 		}
-	return distance.map((d, i) =>
-		Number(d >= 1.5 && d < (mask(i) >= 0.5 ? 3.5 : 4.5) && packed[i * 4 + 2] < 255)
-	);
+	return distance.map((d, i) => Number(d >= 1.5 && d < 3.5 && packed[i * 4 + 2] < 255));
 }
 
 async function analyse(name, detail) {
@@ -191,7 +189,12 @@ const save = async (name, { title, view, detail }, theme) => {
 		const x = pad + i * (view.width + gap);
 		labels +=
 			text(x, 92, label[i], 24, 'white', 700) +
-			text(x + 58, 91, ['Ohne Kontrastzone', 'Standard  ·  14,5 %', 'Versuch  ·  35 %'][i], 17) +
+			text(
+				x + 58,
+				91,
+				['Ohne Kontrastzone', 'Referenz  ·  14,5 %', 'Innen 30 %  ·  außen 15 %'][i],
+				17
+			) +
 			text(x + 418, 91, '1 : 1', 15, '#a4c0c8');
 		labels +=
 			text(x, y2 - 15, 'Detail   /   4×', 16) + text(x, y3 - 15, 'Mischgewicht   /   4×', 16);
@@ -237,10 +240,126 @@ const metrics = [];
 for (const [key, area] of Object.entries(areas)) {
 	for (const theme of ['Light', 'Dark']) {
 		const name = key + '-' + theme;
-		if (!fs.existsSync(out + name + '-D-Plus.json')) continue;
+		if (!fs.existsSync(out + name + '-E.json')) continue;
 		const r = await analyse(name, area.detail);
 		metrics.push({ ...r, ...area });
 		await save(name, area, theme);
 	}
 }
 fs.writeFileSync(out + 'Messwerte.json', JSON.stringify(metrics, null, 2));
+// Sample the contact on both sides of the same lower silhouette, using
+// only the B mask to choose samples. Measure actual post-composite PNGs.
+async function contact() {
+	const names = trio('Wera-Light');
+	const { box, viewport } = get(names[0]);
+	const rgb = await Promise.all(names.map(raw));
+	const data = names.map((n) => fs.readFileSync(out + n + '.bin'));
+	const index = (x, y) => 4 * ((y - box.y) * box.width + x - box.x);
+	const pixel = (i, x, y) =>
+		rgb[i].subarray((x + y * viewport.width) * 3, (x + y * viewport.width) * 3 + 3);
+	const yOf = (buf) =>
+		buf.reduce((a, v, i) => {
+			const c = v / 255;
+			return (
+				a + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+			);
+		}, 0);
+	const rows = [];
+	const core = Buffer.from('007b5e', 'hex');
+	const y0 = yOf(core);
+	const sample = (x, y) => {
+		const k = index(x, y);
+		const values = data.map((buf, i) => {
+			const color = pixel(i, x, y);
+			const v = yOf(color);
+			return {
+				variant: label[i],
+				rgb: '#' + color.toString('hex'),
+				weight: (35 * buf[k]) / 255,
+				ratio: (Math.max(y0, v) + 0.05) / (Math.min(y0, v) + 0.05)
+			};
+		});
+		return { x, y, inside: data[0][k + 1] >= 128, coverage: data[0][k + 2], values };
+	};
+	for (let x = 1020; x <= 1045; x++) {
+		let y = box.y + box.height - 1;
+		while (y > box.y && data[0][index(x, y) + 1] < 128) y--;
+		const a = data[0][index(x, y) + 1],
+			b = data[0][index(x, y + 1) + 1];
+		const boundary = y + (a - 127.5) / (a - b);
+		assert(
+			[y - 1, y, y + 1].some(
+				(row) => data[0][index(x, row) + 2] === 255 && pixel(0, x, row).equals(core)
+			)
+		);
+		for (let row = y - 4; row <= y + 4; row++) {
+			const d = Math.abs(row - boundary);
+			if (d < 1.5 || d >= 3.5) continue;
+			const r = sample(x, row);
+			const [red, green] = pixel(0, x, row);
+			if (r.inside && green <= red + 45) continue;
+			rows.push(r);
+		}
+	}
+	const stats = [true, false].map((inside) => {
+		const selected = rows.filter((r) => r.inside === inside);
+		return {
+			inside,
+			n: selected.length,
+			values: label.map((variant, i) => {
+				const mean = (k) => selected.reduce((a, r) => a + r.values[i][k], 0) / selected.length;
+				return {
+					variant,
+					weight: mean('weight'),
+					ratio: mean('ratio'),
+					improved: selected.filter((r) => r.values[i].ratio > r.values[0].ratio).length
+				};
+			})
+		};
+	});
+	const points = [
+		[1045, 502],
+		[1020, 496],
+		[1020, 497],
+		[1020, 501],
+		[1020, 502]
+	].map(([x, y]) => sample(x, y));
+	fs.writeFileSync(out + 'Griff.json', JSON.stringify({ stats, points, rows }, null, 2));
+	console.log(JSON.stringify(stats));
+}
+await contact();
+
+for (const name of ['Wera', 'Wera2']) {
+	if (
+		!fs.existsSync(out + name + '-Light-B-Orbit-17.png') ||
+		!fs.existsSync(out + name + '-Light-E-Orbit-17.png')
+	)
+		continue;
+	const frames = [];
+	for (const [j, key] of ['B', 'E'].entries())
+		for (let i = 1; i <= 17; i++) {
+			const path = out + name + '-Light-' + key + '-Orbit-' + i + '.png';
+			const part =
+				name === 'Wera'
+					? { left: 237, top: 136, width: 225, height: 86 }
+					: { left: 260, top: 102, width: 225, height: 86 };
+			const input = await sharp(path).extract(part).png().toBuffer();
+			frames.push({ input, top: 56 + (i - 1) * 90, left: j * 234 + 52 });
+		}
+	const lines = Array.from(
+		{ length: 17 },
+		(_, i) => '<text x="12" y="' + (108 + 90 * i) + '">' + (i + 1) + '</text>'
+	).join('');
+	const svg =
+		'<svg xmlns="http://www.w3.org/2000/svg" width="524" height="1590"><rect width="100%" height="100%" fill="#13252c"/><g fill="#e1f3f4" font-family="Segoe UI" font-size="16"><text x="52" y="34">B · ' +
+		name +
+		'</text><text x="286" y="34">E · ' +
+		name +
+		'</text>' +
+		lines +
+		'</g></svg>';
+	await sharp(Buffer.from(svg))
+		.composite(frames)
+		.png()
+		.toFile(out + name + '-Bewegung.png');
+}

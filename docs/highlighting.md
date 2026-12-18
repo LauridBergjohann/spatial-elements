@@ -22,21 +22,21 @@ The opaque core always uses the configured accent in display sRGB. A sparse ring
 
 The WebGPU pass does no CPU pixel reads. It has no idle capture, per-part fullscreen pass, dedicated occluder redraw or continuously running animation. The atlas grows in reusable buckets. At extreme zoom it halves the resolution until the longest side fits 4096 pixels. The two uniform tables are sized for two simultaneous groups, with a combined limit of 4096 visible placements per frame.
 
-## Comparing catalog hover contrast
+## Reproducing the final comparison
 
-The default D has 1.75 / 2.5 CSS pixels of support and a maximum weight of 14.5%. On a fresh load of `/showcase/workbench/?stage-test=1&outline=plus`, D+ uses 2 / 3 CSS pixels and 35%. Use `outline=b` for the core alone. Its compiled shader omits both the contrast samples and the corresponding framebuffer copy. The test parameters leave detail rendering unchanged.
-
-Run `npm run build:website` and `npm run preview:website`. In another terminal run the following against the static preview with WebGPU Chrome. Use `HERO_URL` to override the local base URL. Results go to `.artifacts/outline-plus/`.
+On the experiment commit, use the local production preview on port 4175. Run the scripts sequentially with WebGPU Chrome. Use `HERO_URL` to override the local base URL. Output goes to `.artifacts/outline-e/`.
 
 ```sh
-node scripts/measure-outline.mjs capture
+node scripts/measure-outline.mjs capture Wera,Wera2 all Light
+node scripts/measure-outline.mjs motion Wera,Wera2 e
+node scripts/measure-outline.mjs motion Wera,Wera2 b
+node scripts/measure-outline.mjs dpr Wera e Light
 node scripts/compare-outline.mjs
-node scripts/measure-outline.mjs dpr Wera,Industrial,Police plus
-node scripts/measure-outline.mjs motion
 node scripts/measure-outline.mjs profile
+node scripts/measure-outline.mjs gpu
 ```
 
-Only the capture and DPR runs request `outline-probe=1`. The real fragment stores the effective weight after core coverage, the silhouette, the core coverage and the 1% test in four bytes. The harness verifies a 0–35% linear scale against four calibration values and reads asynchronously after motion stops. The comparison measures both variants on the same D+ band, including inactive pixels. The motion run saves five poses and tests leaving and reentering each product. The timing run rotates variant order, warms each sweep and counts browser frames, draw calls and passes with no probe.
+Only capture and DPR runs request the measurement buffer. It records the actual coefficient after core coverage on a fixed 0–35% scale, silhouette, core and 1% threshold. For E, separate calibration words test the curve, equality and near equality across both polarities. The comparison measures post-output sRGB on the same segment of the lower edge using the B silhouette. Motion records 17 small yaw steps per viewpoint. Four warmed runs per variant use balanced order. A separate set requests WebGPU timestamps per render pass, resolved asynchronously after each sweep. No timestamp requests in the regular interval measurements.
 
 ## Reproducing the Police Car Maxi check
 

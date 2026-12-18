@@ -1,5 +1,17 @@
 import { StorageBufferAttribute, Vector2, type Node, type WebGPURenderer } from 'three/webgpu';
-import { atomicAnd, atomicOr, float, If, storage, uint, uniform, uv } from 'three/tsl';
+import { strength, correction } from './outlineE.js';
+import {
+	vec3,
+	sRGBTransferOETF,
+	atomicAnd,
+	atomicOr,
+	float,
+	If,
+	storage,
+	uint,
+	uniform,
+	uv
+} from 'three/tsl';
 
 // Resolved before material creation. Experiments only affect the cropped
 // catalog hover pass. Inspection/assembly and normal URLs always use D.
@@ -8,7 +20,7 @@ export function outlineMeasurement(search: string) {
 	if (params.get('stage-test') !== '1') return;
 	const choice = params.get('outline');
 	return {
-		variant: choice === 'b' || choice === 'plus' ? choice : 'd',
+		variant: choice === 'b' || choice === 'e' ? choice : 'd',
 		probe: params.get('outline-probe') === '1'
 	} as const;
 }
@@ -28,13 +40,13 @@ type ProbeWindow = Window & {
  * Write inside the actual fragment, before output conversion. The browser
  * harness alone requests an asynchronous read after the last settled frame. */
 export class OutlineProbe {
-	private readonly attribute = new StorageBufferAttribute(new Uint32Array(capacity + 4), 1);
+	private readonly attribute = new StorageBufferAttribute(new Uint32Array(capacity + 20), 1);
 	private readonly size = uniform(new Vector2());
 	private readonly owner = window as ProbeWindow;
 	private read?: ProbeWindow['__readOutlineProbe'];
 
-	record(effective: Node<'float'>, centre: Node<'float'>, coverage: Node<'float'>) {
-		const data = storage(this.attribute, 'uint', capacity + 4).toAtomic();
+	record(effective: Node<'float'>, centre: Node<'float'>, coverage: Node<'float'>, verify = false) {
+		const data = storage(this.attribute, 'uint', capacity + 20).toAtomic();
 		const pixel = uv().mul(this.size);
 		const offset = uint(pixel.y).mul(uint(this.size.x)).add(uint(pixel.x));
 		const byte = (value: Node<'float'>) => uint(value.clamp(0, 1).mul(255).round());
@@ -50,7 +62,7 @@ export class OutlineProbe {
 		// Each fragment owns one pixel. Reset before writing so a previous
 		// scan cannot contribute bits. TSL may materialise atomic operations
 		// as expressions here, which WGSL's void atomicStore cannot support.
-		const slot = data.element(offset.add(uint(4)));
+		const slot = data.element(offset.add(uint(20)));
 		atomicAnd(slot, uint(0));
 		atomicOr(slot, word);
 		If(offset.equal(uint(0)), () => {
@@ -58,6 +70,24 @@ export class OutlineProbe {
 				atomicOr(data.element(i), gray(float(value)));
 			});
 		});
+		if (verify)
+			If(offset.lessThan(uint(16)), () => {
+				// GPU checks on the actual curve and the candidate selector.
+				const i = float(offset);
+				const r = i.lessThanEqual(2).select(i.mul(0.25).add(1), i.mul(0.5).add(0.5));
+				const bright = i.greaterThanEqual(12);
+				const accent = bright.select(float(0.6), float(0.12));
+				const linear = accent.add(i.mod(4).sub(1).mul(0.0001));
+				const base = sRGBTransferOETF(vec3(linear)) as Node<'vec3'>;
+				const result = correction(base, accent, float(1));
+				const test = i.lessThan(8).select(strength(r), result.weight);
+				const signed = gray(test).add(
+					result.adjusted.r.greaterThan(base.r).select(uint(256), uint(0))
+				);
+				const index = data.element(offset.add(uint(4)));
+				atomicAnd(index, uint(0));
+				atomicOr(index, signed);
+			});
 	}
 
 	bind(renderer: WebGPURenderer, x: number, y: number, width: number, height: number) {
@@ -69,7 +99,7 @@ export class OutlineProbe {
 			y,
 			width,
 			height,
-			buffer: await renderer.getArrayBufferAsync(this.attribute, null, 0, (width * height + 4) * 4)
+			buffer: await renderer.getArrayBufferAsync(this.attribute, null, 0, (width * height + 20) * 4)
 		});
 	}
 	dispose() {

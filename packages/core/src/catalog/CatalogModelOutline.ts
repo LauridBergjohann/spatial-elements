@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { texture, uniform, uv } from 'three/tsl';
-import { contrastZone, hoverStroke } from '../stage/outlineStroke.js';
+import { contrastZone, zoneE, hoverStroke } from '../stage/outlineStroke.js';
 import { AdaptiveInk } from '../stage/AdaptiveInk.js';
 import { OutlineProbe, outlineMeasurement } from '../stage/outlineMeasurement.js';
 import { isOutlineMesh } from '../stage/interactionOutline.js';
@@ -85,12 +85,12 @@ export class CatalogModelOutline {
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
 				weight = weight.mul(distance.smoothstep(0.06, 0.265).oneMinus());
 			}
-			const plus = this.measurement?.variant === 'plus';
+			const variant = this.measurement?.variant;
 			const probe = this.probe = this.measurement?.probe && hero ? new OutlineProbe() : undefined;
 			const stroke = hoverStroke(centre, sample).mul(weight);
-			const zone = this.measurement?.variant === 'b' ? undefined : contrastZone(centre, sample, false, plus).mul(weight);
+			const zone = variant === 'b' ? undefined : (variant === 'e' ? zoneE : contrastZone)(centre, sample).mul(weight);
 			this.material.fragmentNode = this.ink.composite(stroke, zone, undefined, undefined,
-				plus ? 0.35 : undefined, probe ? effective => probe.record(effective, centre, stroke) : undefined);
+				variant === 'e', probe ? effective => probe.record(effective, centre, stroke, variant === 'e') : undefined);
 			this.quad = new THREE.QuadMesh(this.material);
 			this.offscreenQuad = new THREE.QuadMesh(this.material);
 		}
