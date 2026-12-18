@@ -2,7 +2,7 @@
 	import { partHighlight } from './partHighlight';
 	import { getContext, onMount } from 'svelte';
 	import { Download, Play, ArrowLeft } from '@lucide/svelte';
-	import { tooltip } from '@page-sections/svelte';
+	import { modelPartTip, mousePartTip, shortPartName } from './partTooltip';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		STAGE_ANCHOR_NAVIGATION_END_EVENT,
@@ -28,6 +28,15 @@
 		'/assets/assembly/' + inventory.id.replace('brick-police-', 'police-car-') + '.pdf'
 	);
 	const steps = $derived(inventory.definition.assemblySteps);
+	const modelTip = $derived.by(() => {
+		const target = build.hoveredTargetId;
+		if (!target) return;
+		const row = inventory.rows.find((row) => row.id === build.hoveredItemId);
+		if (!row) return;
+		const step = (steps?.findIndex((ids) => ids.includes(target)) ?? -1) + 1;
+		const label = shortPartName(row.label);
+		return step && step < build.selectedStep ? label + ' · Step ' + step : label;
+	});
 	const groups = $derived.by(() => {
 		const targets = new Set(steps?.[build.selectedStep - 1]);
 		return inventory.rows.flatMap((row) => {
@@ -36,19 +45,33 @@
 		});
 	});
 	let pending = $state<number>();
+	let pendingItem = $state<string>();
+	function select(id: string) {
+		if (build.active && build.partsReady)
+			build.selectItem?.(build.selectedItemId === id ? undefined : id);
+		else if (build.active || stage.navigateToSection?.('assembly-instructions')) pendingItem = id;
+	}
 	function goTo(step: number) {
+		pendingItem = undefined;
 		if (build.active) build.setStep(step);
 		else if (stage.navigateToSection?.('assembly-instructions')) pending = step;
 	}
 	onMount(() => {
 		const cancel = (event: Event) => {
 			const { cancelled, targetId } = (event as CustomEvent<StageAnchorNavigationDetail>).detail;
-			if (cancelled || targetId !== 'assembly-instructions') pending = undefined;
+			if (cancelled || targetId !== 'assembly-instructions') {
+				pending = undefined;
+				pendingItem = undefined;
+			}
 		};
 		window.addEventListener(STAGE_ANCHOR_NAVIGATION_END_EVENT, cancel);
 		return () => window.removeEventListener(STAGE_ANCHOR_NAVIGATION_END_EVENT, cancel);
 	});
 	$effect(() => {
+		if (pendingItem && build.active && build.partsReady) {
+			build.selectItem?.(pendingItem);
+			pendingItem = undefined;
+		}
 		if (pending && build.active && build.ready) {
 			build.setStep(pending);
 			pending = undefined;
@@ -56,7 +79,7 @@
 	});
 </script>
 
-<div class="guide" data-part-panel use:partHighlight>
+<div class="guide" data-part-panel use:partHighlight use:modelPartTip={modelTip}>
 	<h2>Assembly instructions</h2>
 	{#if !build.started}
 		<p>
@@ -79,16 +102,18 @@
 					<button
 						type="button"
 						data-build-part={row.id}
-						class:preview={row.id === build.hoveredItemId}
+						class:preview={row.id === build.hoveredItemId &&
+							(!build.hoveredTargetId ||
+								steps?.[build.selectedStep - 1]?.includes(build.hoveredTargetId))}
 						class:selected={row.id === build.selectedItemId}
 						aria-pressed={row.id === build.selectedItemId}
-						disabled={!build.active || !build.ready}
-						onclick={() => build.selectItem?.(row.id === build.selectedItemId ? undefined : row.id)}
+						disabled={!build.ready}
+						onclick={() => select(row.id)}
 						onfocus={(event) => {
 							if (event.currentTarget.matches(':focus-visible')) build.setHoveredItem(row.id);
 						}}
 						onblur={() => build.setHoveredItem()}
-						use:tooltip={label}
+						use:mousePartTip={shortPartName(row.label)}
 						aria-label={label}
 						onpointerenter={(event) => {
 							if (event.pointerType === 'mouse') build.setHoveredItem(row.id);

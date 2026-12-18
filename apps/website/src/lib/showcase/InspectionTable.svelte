@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { modelPartTip, mousePartTip, shortPartName } from './partTooltip';
 	import { partHighlight } from './partHighlight';
 	import { getContext, onMount, tick, untrack } from 'svelte';
 	import Search from '@lucide/svelte/icons/search';
@@ -54,6 +55,11 @@
 	let layout = $state.raw<InspectionListLayout>();
 	let sort = $state<InspectionSort>();
 	let pending = $state<string>();
+	const modelTip = $derived.by(() => {
+		if (!inspection.hoveredTargetId) return;
+		const row = rows.find((row) => row.id === inspection.hoveredItemId);
+		return row && shortPartName(row.label);
+	});
 	const quantities = $derived(parts || rows.some((row) => row.quantity !== undefined));
 	const ordered = $derived(sortInspectionRows(rows, sort));
 	const filtered = $derived.by(() => {
@@ -171,6 +177,7 @@
 	bind:this={root}
 	data-part-panel
 	use:partHighlight
+	use:modelPartTip={modelTip}
 	data-expanded={expanded}
 	data-preview-count={pageSize}
 	class:quantities
@@ -256,6 +263,7 @@
 						<th scope="row">
 							<button
 								type="button"
+								use:mousePartTip={shortPartName(row.label)}
 								aria-pressed={inspection.selectedItemId === row.id}
 								disabled={!row.targetIds.length || (!inspection.ready && !stage?.isEnhanced?.())}
 								onfocus={(event) => {

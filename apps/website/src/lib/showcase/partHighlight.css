@@ -19,8 +19,13 @@
 }
 [data-part-panel] :is([data-build-part], [data-inspection-item]).selected {
 	background-color: color-mix(in srgb, var(--part-accent) var(--part-selection), transparent);
-	box-shadow: inset 4px 0 var(--part-marker);
 	transition-duration: 180ms;
+}
+[data-part-panel] [data-inspection-item].selected {
+	box-shadow: inset 4px 0 var(--part-marker);
+}
+[data-part-panel] [data-build-part].selected {
+	box-shadow: inset 0 0 0 1px var(--part-marker);
 }
 @media (prefers-reduced-motion: reduce) {
 	[data-part-panel] :is([data-build-part], [data-inspection-item]) {
