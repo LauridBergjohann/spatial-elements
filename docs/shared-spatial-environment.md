@@ -62,13 +62,13 @@ The shell supplies the resolved light or dark mode through `data-ps-theme`. When
 ```ts
 const hall: SpatialEnvironment = {
   intensity: 0.53,
-  surface: { kind: 'floor', size: [30, 48], color: '#c4ddf8', roughness: 0.52 },
+  surface: { kind: 'floor', size: [30, 48], color: '#c6dffa', roughness: 0.55 },
   lights: [{ position: [-2.45, 10, 1.275], intensity: 1.22 }],
   themes: {
-    light: { intensity: 0.6 },
+    light: { intensity: 0.62 },
     dark: {
-      intensity: 0.56, surface: { color: '#50585d' },
-      roomMaterials: { Clerestory: { color: '#52585c' } },
+      intensity: 0.45, surface: { color: '#48535e' },
+      roomMaterials: { Clerestory: { color: '#5a6064' } },
       taskLights: true
     }
   }
@@ -83,16 +83,18 @@ A 30 × 48 m hall encloses the same lens in both modes. The HDR supplies ambient
 
 The distant room uses the existing multisampled depth capture and separable blur. A copy of the floor shares geometry and texture nodes with the sharp slab. View-space distance blends the two between `near` and `far`. Products and attached accessories stay sharp. The room reuses the filtered capture while lighting, camera, projection, target size and floor visibility stay fixed.
 
-The linear floor map packs diffuse daylight and fine surface variation in red, light pools in green, the dashed pattern in blue and inverse stripe coverage in alpha. Opposite pedestrian doors define the axes of two 1.7 m wide paths. The paint stops at the crossing. The loading gates stay clear. Both palettes share the same masks and grain.
+The linear floor map packs diffuse daylight and fine surface variation in red, light pools in green, a soft window profile around the perimeter in blue and inverse stripe coverage in alpha. Opposite pedestrian doors define the axes of two 1.7 m wide paths. The paint stops at the crossing. The loading gates stay clear. Both palettes share the same masks and grain. The pigment receives local light through the slab's diffuse term. The yellow lines never contribute emission.
 
-The light pools sit directly beneath the ceiling fixtures. On a flat floor, `surface.bakedLight.reflectionHeight` places a virtual plane at the height of the diffusers above the slab (5.865 m here). A second filtered read of the same green channel approximates their reflections as the eye moves. The reflections fade near the walls and when looking down. Omit the height or set it to zero to keep only the diffuse lighting. No additional render target is needed. A placement's `taskLight` supplies an emitter and a single bounded, shadowless spot in normalized product coordinates. The fixture follows the owner through the sibling dissolve and stays out of picking and fitting.
+For this floor, set `surface.bakedLight.wallReflection` to a linear-light tint expressed as an sRGB colour string in each theme. The reflected ray meets the nearest side of the slab in its own coordinates. A filtered read of the blue channel there gives the intensity of the corresponding window bay. A broad vertical falloff and grazing-angle weight soften the result. Leave `segmented` unset because that option reserves blue for a different mask. The wall profile uses the same lamp height as the ceiling reflections.
+
+The light pools sit directly beneath the ceiling fixtures. On a flat floor, `surface.bakedLight.reflectionHeight` places a virtual plane at the height of the diffusers above the slab (5.865 m here). A second filtered read of the same green channel approximates their reflections as the eye moves. The reflections fade near the walls and when looking down. Omit the height or set it to zero to keep only the diffuse lighting. No additional render target is needed. A placement's `taskLight` supplies an emitter and a single bounded, shadowless spot in normalized product coordinates. The soft edge around the diffuser costs one small depth-tested quad when visible. The fixture follows the owner through the sibling dissolve and stays out of picking and fitting.
 
 Regenerate from the repository root in this order.
 
-1. Run `node tooling/asset-pipeline/build-industrial-hall.mjs` and `node tooling/asset-pipeline/build-preview-maps.mjs` after architectural or floor changes. Update the hall resource revision when replacing the GLB.
+1. Run `node tooling/asset-pipeline/industrial-studio.mjs` after editing the lighting HDR shared by the item products. Run `node tooling/asset-pipeline/build-industrial-hall.mjs` and `node tooling/asset-pipeline/build-preview-maps.mjs assembly-floor` after architectural or floor changes. Update the hall resource revision when replacing the GLB.
 2. Run `node tooling/asset-pipeline/bake-hall-shadows.mjs` after product geometry, yaw or key direction changes. The script integrates an area light and distance-weighted ambient occlusion over 196 samples each, using the high-resolution meshes and their asset transforms. Only the fixed frame contributes during staged assembly. Each product owns one of four 896 px atlas tiles. Both themes share the same key direction and masks. Translation, uniform scale and visibility follow the owner. Keep yaw, tile order and bounds aligned with `environments.ts`. Animated products without a fixed base can omit `shadowTile`.
 3. Run `npm run build:website` and serve the production website on port 4175. Run `node tooling/asset-pipeline/render-showcase-heroes.mjs industrial` and `node tooling/asset-pipeline/render-scene-previews.mjs industrial`, then rebuild to include the new posters.
-4. Run `node scripts/profile-industrial.mjs before` and repeat with `after` against the respective production builds. Set `HERO_URL` to change the origin. The script records screenshots and JSON in `.artifacts` using Chrome WebGPU, a 1895 × 900 viewport (600 px hero) and 390 × 844 mobile emulation at DPR 1. Desktop frame times use 35 warm-up frames and 120 pointer samples. GPU counters track texture creations minus explicit destroys and render attachments including mipmap generation. Asset bytes use Resource Timing for `/assets/` before hover. Use `node scripts/profile-industrial.mjs control quick workbench` to capture a scene without overrides.
+4. Run `node scripts/profile-industrial.mjs before` and repeat with `after` against the respective production builds. Set `HERO_URL` to change the origin. The script records screenshots and JSON in `.artifacts` using Chrome WebGPU, a 1895 × 900 viewport (600 px hero) and 390 × 844 mobile emulation at DPR 1. Desktop frame times use 35 warm-up frames and 120 pointer samples. GPU counters track texture creations minus explicit destroys and render attachments including mipmap generation. Asset bytes use Resource Timing for `/assets/` before hover. For a repeatable camera path without pointer hover, use `node scripts/profile-industrial.mjs after orbit`. This records a 1920 × 600 hero at DPR 1, warms up 35 frames, then measures a closed 120-frame yaw and pitch orbit. Repeat on each build and compare the medians of the runs. Use `node scripts/profile-industrial.mjs control quick workbench` to capture a scene without overrides.
 
 The Workbench composition uses display scales for the open case (0.94), Zyklop Speed (1.38) and Joker (1.29). The extended Kraftform Kompakt 20 keeps its native scale. Both portrait and landscape share these proportions and use separate positions for readability.
 

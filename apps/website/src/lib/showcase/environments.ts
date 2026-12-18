@@ -306,7 +306,7 @@ export const placements: Record<string, SpatialPlacement> = {
 		// Diffuser beneath the front cross rail, clear of the sliding carriage.
 		taskLight: {
 			position: [-0.22, 0.469, 0.177],
-			direction: [0.30, -1, -0.22],
+			direction: [0.3, -1, -0.22],
 			size: [0.26, 0.012, 0.028],
 			color: '#ffb976',
 			intensity: 12,

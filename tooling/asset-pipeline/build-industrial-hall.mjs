@@ -90,7 +90,7 @@ function elevation(x, z, yaw, bays, reverse) {
 			const start = wallPositions.length / 3;
 			// Bake the light gradient into a sparse grid on the same wall plane.
 			// Position and projection of the original atlas remain unchanged.
-			const columns = Math.ceil(6 * (right - left)), rows = Math.ceil(8 * (top - bottom));
+			const columns = Math.ceil(4 * (right - left)), rows = Math.ceil(5 * (top - bottom));
 			for (let row = 0; row <= rows; row++)
 				for (let col = 0; col <= columns; col++) {
 					const v = bottom + (top - bottom) * row / rows;
@@ -281,7 +281,7 @@ for (let j = 0; j < height; j++)
 		const lz = lampDistance(z);
 		const pool = Math.exp(-0.23 * lx * lx - 0.10 * lz * lz);
 		const centre = Math.exp(-0.93 * lx * lx - 0.37 * lz * lz);
-		const bulbs = (0.31 * pool + 0.16 * centre) * ao * (1 + 4 * fleck);
+		const bulbs = (0.31 * pool + 0.16 * centre) * ao;
 		const at = (j * width + i) * 4;
 		pixels[at] = Math.round(255 * clamp(ambient));
 		pixels[at + 1] = Math.round(255 * clamp(bulbs));
@@ -294,7 +294,7 @@ for (let j = 0; j < height; j++)
 		pixels[at + 3] = 255 - Math.round(246 * paint);
 	}
 await sharp(pixels, { raw: { width, height, channels: 4 } })
-	.webp({ quality: 91, effort: 5 })
+	.webp({ quality: 89, effort: 6 })
 	.toFile(file('assembly-floor.webp'));
 
 // Small, seamless close-up detail. Integer periods wrap exactly over the tile.

@@ -5,6 +5,7 @@ import sharp from 'sharp';
 fs.mkdirSync('.artifacts', { recursive: true });
 
 const [tag = 'industrial', mode = 'full', segment = 'industrial'] = process.argv.slice(2);
+const orbit = mode === 'orbit';
 const b = await chromium.launch({
 	channel: 'chrome',
 	args: [
@@ -16,7 +17,7 @@ const b = await chromium.launch({
 try {
 	for (const mobile of mode === 'full' ? [false, true] : [mode === 'mobile']) {
 		for (const theme of ['light', 'dark']) {
-			const viewport = mobile ? { width: 390, height: 844 } : { width: 1895, height: 900 };
+			const viewport = mobile ? { width: 390, height: 844 } : { width: orbit ? 1920 : 1895, height: 900 };
 			const p = await b.newPage({
 				viewport,
 				deviceScaleFactor: 1,
@@ -133,12 +134,19 @@ try {
 			data.bytes = data.assets.reduce((n, r) => n + r[1], 0);
 			console.log(base, width, height, data.buffer, data.bytes, data.initial);
 			data.screens.push(['idle', await shot('idle')]);
-			if ((mode === 'full' || mode === 'bench') && !mobile) {
+			if ((mode === 'full' || mode === 'bench' || orbit) && !mobile) {
 				data.bench = await p.evaluate(
-					async ({ width, height }) => {
+					async ({ width, height, orbit }) => {
 						const frame = () => new Promise(requestAnimationFrame);
 						const hero = document.querySelector('[data-spatial-hero] canvas');
 						const move = (i) => {
+							if (orbit) {
+								const angle = (2 * Math.PI * i) / 120;
+								__stageVisualTest.setHeroOrbit(
+									0.08 * Math.sin(angle), 0.042 * Math.cos(2 * angle), 1, 0, 0
+								);
+								return;
+							}
 							const t = i * 0.063;
 							hero.dispatchEvent(
 								new PointerEvent('pointermove', {
@@ -176,9 +184,10 @@ try {
 							created: m.created - base.created
 						};
 					},
-					{ width, height }
+					{ width, height, orbit }
 				);
 				console.log(data.bench);
+				if (orbit) await p.evaluate(() => __stageVisualTest.setHeroOrbit(0, 0, 1, 0, 0));
 				await p.waitForTimeout(720);
 			}
 			for (let i of mode === 'quick' ? [] : mobile ? [0] : [0, 1, 2]) {
@@ -193,7 +202,7 @@ try {
 				data.screens.push([label, hovered, await shot(label)]);
 				console.log(data.screens.at(-1), r);
 			}
-			if (mode === 'full' && !mobile) {
+			if ((mode === 'full' || orbit) && !mobile) {
 				await p.mouse.move(7, 8);
 				await p.waitForTimeout(1300);
 				const sample = () =>
@@ -214,6 +223,7 @@ try {
 							.click({ timeout: 3000 });
 						await p.waitForTimeout(430);
 						data.switches.push(await sample());
+						if (orbit && i < 2) await shot(i ? 'switch-light' : 'switch-dark');
 					}
 					console.log(
 						'toggles',

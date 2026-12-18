@@ -546,7 +546,8 @@ export class SpatialEnvironmentWorld {
 					: source.a.oneMinus();
 				// Paint shares the slab's diffuse irradiance and local lighting.
 				// Its albedo stays yellow even when the floor tint is cool.
-				const reflectWalls = this.variants.some(v => v.bakedLight?.wallReflection);
+				const reflectWalls = surface.kind === 'floor' && !thickness &&
+					this.variants.some(v => v.bakedLight?.wallReflection && (v.bakedLight.reflectionHeight ?? 0) > 0);
 				material.colorNode = reflectWalls
 					? mix(materialColor.rgb, paint.mul(materialColor.g.sqrt().mul(1.7)), coverage).mul(source.r)
 					: mix(materialColor.rgb.mul(source.r), paint, coverage);
@@ -579,7 +580,9 @@ export class SpatialEnvironmentWorld {
 						const wall = uv().add(ray.mul(t)).clamp(0.005, 0.995);
 						const h = varying(eye.z.div(lightHeight.max(0.01))).mul(t);
 						const lobe = smoothstep(0, 0.68, h).mul(smoothstep(0.95, 2.85, h).oneMinus());
-						const band = source.sample(wall).b.mul(lobe).mul(amount).mul(sheen);
+						// Only broad gradients are stored at the rim. A fixed mip
+						// avoids anisotropic taps and unstable derivatives at corners.
+						const band = source.sample(wall).level(float(2)).b.mul(lobe).mul(amount).mul(sheen);
 						reflection = wallTint.mul(band).mul(coverage.oneMinus());
 						// Spread light beneath the fixtures. Only a fraction of
 						// each emitter survives the rough specular reflection.
