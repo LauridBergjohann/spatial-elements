@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { texture, uniform, uv, vec4 } from 'three/tsl';
-import { inverseAcesToneMapping } from '../stage/LiquidGlassPanel.js';
+import { max, mix, texture, uniform, uv, vec4 } from 'three/tsl';
+import { inverseAcesToneMapping, STAGE_TONE_MAPPING_EXPOSURE } from '../stage/LiquidGlassPanel.js';
 import { createOutlineOpacity, createOutlineUniforms, isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
 import type { StageInteractionTheme } from '../stage/stageTypes.js';
@@ -15,6 +15,8 @@ interface HeroMask {
 	height: number;
 	occluders: readonly THREE.Object3D[];
 	phase?: number;
+	/** Opt into exposure-matched UI colour with an optional contrasting edge. */
+	keyline?: boolean;
 }
 
 function maskExtent(size: number, current: number) {
@@ -40,6 +42,8 @@ export class CatalogModelOutline {
 	private quad?: THREE.QuadMesh;
 	private offscreenQuad?: THREE.QuadMesh;
 	private band?: ReturnType<typeof createBand>;
+	private edge?: ReturnType<typeof createOutlineUniforms>;
+	private readonly exposureScale = uniform(1);
 	private blockers = new WeakMap<THREE.Object3D, THREE.Object3D>();
 	private depthMaterial?: THREE.MeshBasicMaterial;
 	private captures = 0;
@@ -66,8 +70,21 @@ export class CatalogModelOutline {
 			this.material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
 			// colorNode's lighting path clamps negative channels before ACES. UI
 			// colors need the full inverse transform, including those channels.
-			const coverage = createOutlineOpacity(texture(this.capture.texture), this.controls);
-			const color = inverseAcesToneMapping(this.controls.color.rgb);
+			const mask = texture(this.capture.texture);
+			let coverage = createOutlineOpacity(mask, this.controls);
+			let color = inverseAcesToneMapping(this.controls.color.rgb);
+			if (hero?.keyline !== undefined) {
+				// Extend the same silhouette into a one-pixel outer band. Both
+				// rings are composited in the original cropped outline draw.
+				const edge = this.edge = createOutlineUniforms();
+				edge.color.value.set('#eeeeee');
+				edge.strength.value = 1;
+				const outer = createOutlineOpacity(mask, edge);
+				const alpha = max(coverage, outer);
+				color = mix(inverseAcesToneMapping(edge.color.rgb), color,
+					coverage.div(max(alpha, 0.0001))).mul(this.exposureScale);
+				coverage = alpha;
+			}
 			if (hero) {
 				const band = this.band = createBand();
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
@@ -128,6 +145,12 @@ export class CatalogModelOutline {
 		this.controls.glow.value = theme.outlineGlow;
 		this.controls.opacityScale.value = opacity;
 		this.controls.texel.value.set(theme.outlineThickness / width, theme.outlineThickness / height);
+		if (this.edge) {
+			const size = theme.outlineThickness + 1;
+			this.edge.texel.value.set(size / width, size / height);
+			this.edge.opacityScale.value = hero?.keyline && hero.phase === undefined ? opacity * 0.88 : 0;
+			this.exposureScale.value = STAGE_TONE_MAPPING_EXPOSURE / Math.max(0.001, renderer.toneMappingExposure);
+		}
 		this.controls.glowTexel.value.copy(this.controls.texel.value).multiplyScalar(theme.outlineGlowThickness);
 		const destination = renderer.getRenderTarget();
 		const viewport = destination ? destination.viewport.clone() : renderer.getViewport(new THREE.Vector4());

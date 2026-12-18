@@ -9,6 +9,7 @@ import type {
 import type { StageModelSettings } from './stageTypes.js';
 import { acquireWorld, createContact, placeContact, pose } from './SpatialEnvironmentWorld.js';
 import { isMesh } from './stageSceneUtils.js';
+import { TaskLight } from './TaskLight.js';
 
 export function resolvePlacement(placement: SpatialPlacement, portrait: boolean): SpatialHeroPose {
 	return portrait ? { ...placement, ...placement.portrait } : placement;
@@ -70,6 +71,7 @@ export class DetailEnvironment {
 	readonly scene = new THREE.Scene();
 	private readonly eye = new THREE.PerspectiveCamera();
 	private contact?: THREE.Group;
+	private fixture?: TaskLight;
 	private owned: { dispose(): void }[] = [];
 	private portrait?: boolean;
 	private placed = new THREE.Matrix4();
@@ -89,6 +91,15 @@ export class DetailEnvironment {
 	private lightsFor(group: boolean) {
 		const world = this.lease.value;
 		if (!group) return world.lights;
+		if (this.groupLights && this.groupLights.length !== world.lights.length) {
+			for (const light of this.groupLights) {
+				light.removeFromParent();
+				const index = this.owned.indexOf(light.shadow);
+				if (index >= 0) this.owned.splice(index, 1);
+				light.dispose();
+			}
+			this.groupLights = undefined;
+		}
 		if (!this.groupLights) {
 			this.groupEye = new THREE.PerspectiveCamera();
 			this.groupLights = world.lights.map((light) => {
@@ -99,7 +110,15 @@ export class DetailEnvironment {
 				return copy;
 			});
 		}
-		for (const [i, light] of this.groupLights.entries()) light.intensity = world.lights[i].intensity;
+		for (const [i, light] of this.groupLights.entries()) {
+			const source = world.lights[i];
+			light.intensity = source.intensity;
+			if (!light.position.equals(source.position) || light.castShadow !== source.castShadow)
+				light.shadow.needsUpdate = source.castShadow;
+			light.position.copy(source.position);
+			light.color.copy(source.color);
+			light.castShadow = source.castShadow;
+		}
 		return this.groupLights;
 	}
 	private dead = false;
@@ -128,6 +147,11 @@ export class DetailEnvironment {
 	) {
 		const attach = () => {
 			if (this.dead) return;
+			if (options.placement?.taskLight) {
+				this.fixture = new TaskLight(options.placement.taskLight);
+				this.owned.push(this.fixture);
+				this.scene.add(this.fixture);
+			}
 			if (!bounds.isEmpty())
 				this.contact = createContact(
 					lease.value.shadowTexture,
@@ -238,6 +262,7 @@ export class DetailEnvironment {
 		}
 		const base = this.frame(innerWidth < innerHeight, model);
 		const placed = flight?.placed ?? base;
+		this.fixture?.follow(placed, visible && world.lighting.taskLights);
 		if (this.contact && flight) {
 			const placement = this.options.placement ?? {};
 			placeContact(this.contact, placement, resolvePlacement(placement, innerWidth < innerHeight));
@@ -320,7 +345,7 @@ export class DetailEnvironment {
 			}
 			renderer.shadowMap.enabled = true;
 			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
-			renderer.toneMappingExposure = world.env.exposure ?? 1;
+			renderer.toneMappingExposure = world.lighting.exposure;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
 			if (background > 0 && world.focus)
 				this.passes += world.focus.render(

@@ -51,8 +51,42 @@ export interface SpatialHeroCamera {
 	target: SpatialHeroVector;
 	fov?: number;
 }
+/** Independent overrides of the same room. Light lists replace the whole list, including []. */
+export interface SpatialEnvironmentVariant {
+	intensity?: number;
+	exposure?: number;
+	backgroundIntensity?: number;
+	lights?: SpatialEnvironment['lights'];
+	/** Linear multipliers for named, baked room materials. RGB is specified in sRGB. */
+	roomMaterials?: Readonly<Record<string, { color: string; intensity?: number }>>;
+	/** Enable local lamps defined on product placements. */
+	taskLights?: boolean;
+	/** Add a one CSS pixel neutral edge outside the hero selection. */
+	outlineKeyline?: boolean;
+	surface?: {
+		color?: string;
+		roughness?: number;
+		/** Multiplier for the HDR reflected by this surface. */
+		reflectionIntensity?: number;
+		bakedLight?: Partial<SpatialSurfaceLight>;
+	};
+}
+
+/** Re-light one shared, linear RGBA surface texture. R is diffuse irradiance,
+ * G is local illumination, B segments the overlay, inverse alpha is its coverage. */
+export interface SpatialSurfaceLight {
+	lightColor: string;
+	overlayColor: string;
+	segmented?: boolean;
+}
+
 /** A reusable environment, independent of the interactive elements. */
 export interface SpatialEnvironment {
+	/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */
+	themes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;
+	roomMaterials?: SpatialEnvironmentVariant['roomMaterials'];
+	taskLights?: boolean;
+	outlineKeyline?: boolean;
 	hdr?: string;
 	intensity?: number;
 	rotation?: number;
@@ -112,6 +146,9 @@ export interface SpatialEnvironment {
 		rotation?: number;
 		color?: string;
 		texture?: string;
+		/** Interpret texture as a shared light and overlay mask instead of sRGB. */
+		bakedLight?: SpatialSurfaceLight;
+		reflectionIntensity?: number;
 		/** Lower-resolution equivalents only used while a scene is a card.
 		 * Missing previews fall back to the full map. */
 		previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };
@@ -129,6 +166,16 @@ export interface SpatialEnvironment {
 	};
 }
 export interface SpatialPlacement extends SpatialHeroPose {
+	/** A small emissive fixture in normalized model space. Range is in world units. */
+	taskLight?: {
+		position: SpatialHeroVector;
+		size: SpatialHeroVector;
+		/** Local direction of the centre of the beam. Defaults to straight down. */
+		direction?: SpatialHeroVector;
+		color: string;
+		intensity: number;
+		range: number;
+	};
 	/** Align the lowest vertex to the placement's Y coordinate after rotation. */
 	restOnSurface?: boolean;
 	/** Optional individual foot pads [x, z, diameter] in model-frame units. */
@@ -201,6 +248,9 @@ export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	fallbackImage: string;
 	/** Alternative composition for the static portrait fallback. */
 	portraitFallbackImage?: string;
+	/** Optional dark posters for the same hero shot, before the first live frame. */
+	darkFallbackImage?: string;
+	darkPortraitFallbackImage?: string;
 	scrollIndicatorLabel?: string;
 }
 

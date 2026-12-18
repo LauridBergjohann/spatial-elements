@@ -18,6 +18,6 @@ export * from './spatial-element/responsiveLayout.js';
 export type { SpatialSectionView, SpatialSectionCallout } from './spatial-element/spatialSplitSection.js';
 
 export type { SpatialInspectionDefinition, SpatialInspectionItem, SpatialInspectionTarget, SpatialInspectionContentState } from './spatial-element/spatialInspection.js';
-export type { SpatialHeroHeight, SpatialHeroHighlightOptions, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment, SpatialEnvironmentOptions, SpatialPlacement, SpatialDetailEnvironment } from './spatial-element/spatialHero.js';
+export type { SpatialHeroHeight, SpatialHeroHighlightOptions, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment, SpatialEnvironmentVariant, SpatialSurfaceLight, SpatialEnvironmentOptions, SpatialPlacement, SpatialDetailEnvironment } from './spatial-element/spatialHero.js';
 
 export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type SpatialObject, type SpatialScene, type SpatialScenePlacement, type SpatialListing, type SpatialCollectionEntry } from './spatial-element/spatialContent.js';

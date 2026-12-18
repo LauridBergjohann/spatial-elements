@@ -13,6 +13,7 @@ import { resolveSpatialElementGeometry } from '../spatial-element/spatialElement
 import { interpolatePose } from '../catalog/CatalogSpatialElementLayer.js';
 import { signature } from './SpatialEnvironmentWorld.js';
 import { environmentVisibility } from './environmentVisibility.js';
+import { TaskLight } from './TaskLight.js';
 import { DetailEnvironment, worldCamera } from './DetailEnvironment.js';
 import { EnvironmentBlend } from './EnvironmentBlend.js';
 import { withRendererState } from './rendererState.js';
@@ -268,7 +269,10 @@ export class LiveEnvironmentFlight {
 			const objects = siblings ? this.source.siblings : [];
 			const parents = objects.map((o) => o.parent);
 			try {
-				for (const o of objects) detail.scene.add(o);
+				for (const o of objects) {
+					if (o instanceof TaskLight) o.visible = detail.lease.value.lighting.taskLights;
+					detail.scene.add(o);
+				}
 				detail.draw(
 					renderer,
 					model,

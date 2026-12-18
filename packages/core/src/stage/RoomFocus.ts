@@ -15,6 +15,7 @@ import {
 	vec4
 } from 'three/tsl';
 import type { SpatialEnvironment } from '../spatial-element/spatialHero.js';
+import type { EnvironmentLighting } from './environmentTheme.js';
 
 const pairs = 4;
 const border = pairs * 2 + 1;
@@ -66,7 +67,40 @@ export class RoomFocus {
 	private readonly background = new THREE.MeshBasicNodeMaterial();
 	private readonly screen = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.background);
 	private ready = false;
-	private floor?: THREE.Material;
+	private floor?: THREE.MeshStandardNodeMaterial;
+	private readonly fillLights: THREE.DirectionalLight[] = [];
+
+	syncMaps(material: THREE.MeshStandardMaterial | THREE.MeshStandardNodeMaterial) {
+		if (!this.floor) return;
+		for (const key of ['map', 'roughnessMap', 'normalMap'] as const) this.floor[key] = material[key];
+		this.ready = false;
+	}
+
+	/** A stationary eye may reuse its capture only while the baked lighting also matches. */
+	syncLighting(lighting: EnvironmentLighting) {
+		this.ready = false;
+		if (!this.floor) return;
+		this.floor.color.set(lighting.color);
+		this.floor.roughness = lighting.roughness;
+		if (this.floor.envMap) this.floor.envMapIntensity = lighting.reflectionIntensity ?? lighting.roomIntensity;
+		this.scene.environmentIntensity = lighting.roomIntensity;
+		this.syncLights(lighting.roomLights);
+	}
+
+	private syncLights(lights: EnvironmentLighting['roomLights']) {
+		while (this.fillLights.length > lights.length) {
+			const light = this.fillLights.pop()!;
+			light.removeFromParent();
+			light.dispose();
+		}
+		for (const [i, source] of lights.entries()) {
+			const light = this.fillLights[i] ??= new THREE.DirectionalLight();
+			light.position.fromArray(source.position);
+			light.color.set(source.color ?? '#ffffff');
+			light.intensity = source.intensity ?? 2;
+			if (!light.parent) this.scene.add(light);
+		}
+	}
 
 	constructor(
 		private readonly options: Focus,
@@ -174,7 +208,7 @@ export class RoomFocus {
 		floor: THREE.Mesh,
 		material: THREE.MeshStandardNodeMaterial,
 		scene: THREE.Scene,
-		lights: THREE.DirectionalLight[]
+		lights: EnvironmentLighting['roomLights']
 	) {
 		const distant = new THREE.Mesh(floor.geometry, material.clone());
 		distant.position.copy(floor.position);
@@ -187,11 +221,7 @@ export class RoomFocus {
 		this.scene.environment = scene.environment;
 		this.scene.environmentIntensity = scene.environmentIntensity;
 		this.scene.environmentRotation.copy(scene.environmentRotation);
-		for (const light of lights) {
-			const copy = light.clone();
-			copy.castShadow = false;
-			this.scene.add(copy);
-		}
+		this.syncLights(lights);
 		const amount = smoothstep(this.options.near, this.options.far, positionView.z.negate());
 		material.outputNode = mix(
 			output,
@@ -289,6 +319,7 @@ export class RoomFocus {
 	}
 
 	dispose() {
+		this.syncLights([]);
 		this.backdrop.clear();
 		this.scene.clear();
 		this.capture.dispose();

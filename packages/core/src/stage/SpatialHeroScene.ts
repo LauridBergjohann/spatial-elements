@@ -6,6 +6,7 @@ import { SceneOrbit } from './SceneOrbit.js';
 import { heroControls } from './heroControls.js';
 import { cardRotation } from './spatialDrag.js';
 import { DetailEnvironment } from './DetailEnvironment.js';
+import { TaskLight } from './TaskLight.js';
 import { drawSupport, EnvironmentBlend } from './EnvironmentBlend.js';
 import { environmentVisibility, underViewSoftness } from './environmentVisibility.js';
 import { compatibleWorld, type FlightSource } from './LiveEnvironmentFlight.js';
@@ -62,6 +63,7 @@ interface HeroModel {
 	previewRelease?: () => void;
 	bounds: THREE.Box3;
 	projected: THREE.Box3;
+	fixture?: TaskLight;
 	contact?: THREE.Group;
 	anchor?: HTMLAnchorElement;
 }
@@ -534,6 +536,11 @@ export class SpatialHeroScene {
 						model.contact.traverse((node) => node.layers.enable(30));
 						this.scene.add(model.contact);
 					}
+					if (placement.taskLight) {
+						model.fixture = new TaskLight(placement.taskLight);
+						this.owned.push(model.fixture);
+						this.scene.add(model.fixture);
+					}
 					this.models.push(model);
 					this.scene.add(root);
 				})
@@ -541,7 +548,7 @@ export class SpatialHeroScene {
 		}
 		await Promise.all(jobs);
 		if (!this.cancelled) {
-			world.mount(this.scene);
+			world.mount(this.scene, this.isDark());
 			this.ready = true;
 			this.dirty = true;
 			this.invalidate();
@@ -598,6 +605,7 @@ export class SpatialHeroScene {
 			if (m !== model) {
 				siblings.push(m.root);
 				if (m.contact) siblings.push(m.contact);
+				if (m.fixture) siblings.push(m.fixture);
 			}
 		// Borrow the already uploaded static geometry on the trip back. The
 		// destination must be able to hide its own root while measuring it.
@@ -665,6 +673,7 @@ export class SpatialHeroScene {
 		this.held = model;
 		for (const light of this.lights) light.shadow.needsUpdate = true;
 		if (model.contact) model.contact.visible = false;
+		if (model.fixture) model.fixture.visible = false;
 		this.leave();
 		this.dirty = true;
 	}
@@ -936,6 +945,8 @@ export class SpatialHeroScene {
 			for (const light of this.lights) light.shadow.needsUpdate = true;
 		}
 		this.world?.value.mount(this.scene, dark);
+		for (const model of this.models)
+			model.fixture?.follow(model.root.matrix, model !== this.held && this.world!.value.lighting.taskLights);
 		// Cards use the entire link for hit testing. The renderer already updates scene matrices.
 		if (!this.registration.preview) this.updateModelAnchors(changed, frame.progress);
 		// A live return only needs the measured lens. Reveal will draw the complete scene.
@@ -974,7 +985,7 @@ export class SpatialHeroScene {
 				renderer.setScissorTest(false);
 				renderer.autoClear = true;
 				renderer.setClearColor(0x302a22, 1);
-				renderer.toneMappingExposure = config.environment.exposure ?? 1;
+				renderer.toneMappingExposure = this.world!.value.lighting.exposure;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
 				this.drawScene(renderer, look, preview, anchored ? this.roomCamera : undefined);
@@ -1040,7 +1051,9 @@ export class SpatialHeroScene {
 							light?.opacity ?? 1,
 							theme,
 							undefined,
-							{ width, height, occluders, phase: light?.phase }
+							{ width, height, occluders, phase: light?.phase,
+								keyline: config.environment.themes || config.environment.outlineKeyline
+									? this.world!.value.lighting.outlineKeyline : undefined }
 						);
 						if (light) this.highlighted++;
 					}
