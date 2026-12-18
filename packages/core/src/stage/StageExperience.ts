@@ -2728,6 +2728,9 @@ export class StageExperience {
 		};
 	}
 
+	setVisualTestHeroOrbit(yaw: number, pitch: number, distance: number, x: number, y: number) {
+		this.spatialHero?.setVisualTestOrbit(yaw, pitch, distance, x, y);
+	}
 	/** Returns live visibility and submitted-pass counters for culling regressions. */
 	getVisualTestVisibilityStats() {
 		return {

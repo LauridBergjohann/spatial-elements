@@ -232,6 +232,13 @@ export class SpatialHeroScene {
 	private pointer?: { x: number; y: number; scroll: number; id: number };
 	private moved = false;
 	private renderPasses = 0;
+	/** Deterministic poses for the stage-test camera sweep. */
+	setVisualTestOrbit(yaw: number, pitch: number, distance: number, x: number, y: number) {
+		this.orbit.reset();
+		Object.assign(this.orbit.pose, { yaw, pitch, distance, x, y });
+		this.dirty = true;
+		this.invalidate();
+	}
 	getStats() {
 		return {
 			renderPasses: this.renderPasses,

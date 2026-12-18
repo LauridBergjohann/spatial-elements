@@ -955,6 +955,7 @@
 					activeScale: 0
 				},
 			previewEnvironmentMode: (mode: 'keep' | 'background' | 'isolate') => experience?.previewEnvironmentMode(mode),
+			setHeroOrbit: (...pose) => experience?.setVisualTestHeroOrbit(...pose),
 			getVisibilityStats: () =>
 				experience?.getVisualTestVisibilityStats() ?? {
 					stageViewportVisible: false,

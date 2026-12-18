@@ -22,6 +22,22 @@ The opaque core always uses the configured accent in display sRGB. A sparse ring
 
 The WebGPU pass does no CPU pixel reads. It has no idle capture, per-part fullscreen pass, dedicated occluder redraw or continuously running animation. The atlas grows in reusable buckets. At extreme zoom it halves the resolution until the longest side fits 4096 pixels. The two uniform tables are sized for two simultaneous groups, with a combined limit of 4096 visible placements per frame.
 
+## Comparing catalog hover contrast
+
+The default D has 1.75 / 2.5 CSS pixels of support and a maximum weight of 14.5%. On a fresh load of `/showcase/workbench/?stage-test=1&outline=plus`, D+ uses 2 / 3 CSS pixels and 35%. Use `outline=b` for the core alone. Its compiled shader omits both the contrast samples and the corresponding framebuffer copy. The test parameters leave detail rendering unchanged.
+
+Run `npm run build:website` and `npm run preview:website`. In another terminal run the following against the static preview with WebGPU Chrome. Use `HERO_URL` to override the local base URL. Results go to `.artifacts/outline-plus/`.
+
+```sh
+node scripts/measure-outline.mjs capture
+node scripts/compare-outline.mjs
+node scripts/measure-outline.mjs dpr Wera,Industrial,Police plus
+node scripts/measure-outline.mjs motion
+node scripts/measure-outline.mjs profile
+```
+
+Only the capture and DPR runs request `outline-probe=1`. The real fragment stores the effective weight after core coverage, the silhouette, the core coverage and the 1% test in four bytes. The harness verifies a 0–35% linear scale against four calibration values and reads asynchronously after motion stops. The comparison measures both variants on the same D+ band, including inactive pixels. The motion run saves five poses and tests leaving and reentering each product. The timing run rotates variant order, warms each sweep and counts browser frames, draw calls and passes with no probe.
+
 ## Reproducing the Police Car Maxi check
 
 Run `node scripts/profile-highlighting.mjs my-run door` against a production preview on port 4175. The 1640 × 980 light view uses 26° azimuth, 10° polar offset and 0.13 zoom. The script selects the two 3009 placements, previews 92262, measures ±12° orbit and cycles the door preview every nine frames. The WebGPU browser test in `tests/apps/highlighting.app.ts` moves the real pointer and compares rendered pixels after settling. The two bricks must stay stable even as the active screen rectangle changes.
