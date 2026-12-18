@@ -9,14 +9,12 @@ import {
 	sRGBTransferOETF,
 	sRGBTransferEOTF,
 	uniform,
-	uniformArray,
+	vec4,
 	texture,
 	uv,
-	vec2,
 	vec3
 } from 'three/tsl';
 import { inverseAcesToneMapping, STAGE_TONE_MAPPING_EXPOSURE } from './LiquidGlassPanel.js';
-import { highlightPalette, paletteSize } from './highlightContrast.js';
 
 /** Resolve only the area about to receive ink. The saved colour is never
  * sampled from the attachment being written or from a previous frame. */
@@ -29,28 +27,11 @@ export class AdaptiveInk {
 	private readonly paper = uniform(new THREE.Color());
 	private readonly alphaBackground = uniform(0);
 	private readonly accent = uniform(new THREE.Color());
-	private readonly light = uniform(0);
-	private readonly colors = Array.from({ length: paletteSize }, () => new THREE.Vector3());
-	private readonly ramp = uniformArray<'vec3'>(this.colors, 'vec3');
 	private readonly rect = new THREE.Vector4();
 	private readonly size = new THREE.Vector2();
-	private source = new THREE.Color(-1, -1, -1);
 	constructor() {
 		this.saved.type = THREE.HalfFloatType;
 		this.saved.magFilter = this.saved.minFilter = THREE.LinearFilter;
-	}
-	/** A 15% display overlay remains subtle on both charcoal and white metal. */
-	tint(weight: THREE.Node<'float'>) {
-		const pixel = this.backdrop.sample(uv().mul(this.scale)).level(float(0));
-		const display = acesFilmicToneMapping(pixel.rgb, this.exposure) as THREE.Node<'vec3'>;
-		const tinted = mix(
-			sRGBTransferOETF(display) as THREE.Node<'vec3'>,
-			sRGBTransferOETF(this.accent.rgb) as THREE.Node<'vec3'>,
-			weight
-		);
-		return inverseAcesToneMapping(sRGBTransferEOTF(tinted) as THREE.Node<'vec3'>).mul(
-			float(STAGE_TONE_MAPPING_EXPOSURE).div(this.exposure)
-		);
 	}
 	capture(
 		renderer: THREE.WebGPURenderer,
@@ -59,12 +40,6 @@ export class AdaptiveInk {
 		background?: THREE.ColorRepresentation
 	) {
 		this.accent.value.set(accent);
-		if (!this.source.equals(this.accent.value)) {
-			this.source.copy(this.accent.value);
-			const { light, palette } = highlightPalette(this.source);
-			this.light.value = light;
-			palette.forEach((c, i) => this.colors[i].set(c.r, c.g, c.b));
-		}
 		this.exposure.value = Math.max(0.001, renderer.toneMappingExposure);
 		this.alphaBackground.value = background === undefined ? 0 : 1;
 		this.paper.value.set(background ?? '#ffffff');
@@ -75,8 +50,8 @@ export class AdaptiveInk {
 			: renderer.getDrawingBufferSize(this.size);
 		const x = area ? Math.max(0, Math.floor(area.x * ratio)) : 0;
 		const y = area ? Math.max(0, Math.floor(area.y * ratio)) : 0;
-		const w = Math.min(size.x - x, area ? Math.ceil(area.z * ratio) : size.x);
-		const h = Math.min(size.y - y, area ? Math.ceil(area.w * ratio) : size.y);
+		const w = Math.min(size.x - x, area ? Math.ceil((area.x + area.z) * ratio) - x : size.x);
+		const h = Math.min(size.y - y, area ? Math.ceil((area.y + area.w) * ratio) - y : size.y);
 		if (w < 1 || h < 1) return;
 		const img = this.saved.image;
 		if (img.width < w || img.height < h) {
@@ -85,62 +60,61 @@ export class AdaptiveInk {
 			img.height = Math.max(img.height, Math.ceil(h / 64) * 64);
 			this.saved.needsUpdate = true;
 		}
-		this.scale.value.set(w / img.width, h / img.height);
-		this.offset.value.set((1.25 * ratio) / img.width, (1.25 * ratio) / img.height);
+		this.scale.value.set(
+			(area ? area.z * ratio : w) / img.width,
+			(area ? area.w * ratio : h) / img.height
+		);
+		this.offset.value.set(
+			area ? (area.x * ratio - x) / img.width : 0,
+			area ? (area.y * ratio - y) / img.height : 0
+		);
 		renderer.copyFramebufferToTexture(this.saved, this.rect.set(x, y, w, h));
 	}
-	line(coverage: THREE.Node<'float'>, hidden?: THREE.Node<'float'>) {
+	/** All ink is authored in display sRGB. Undo the output transform only after
+	 * composing the local background, selection wash and finally the fixed core. */
+	composite(
+		solid: THREE.Node<'float'>,
+		zone: THREE.Node<'float'>,
+		hidden: THREE.Node<'float'> = float(0),
+		tint: THREE.Node<'float'> = float(0)
+	) {
 		return Fn(() => {
-			const color = this.accent.rgb.toVar();
-			If(coverage.greaterThan(0.001), () => {
-				const pos = uv().mul(this.scale);
-				const sample = (x: number, y: number) => {
-					const pixel = this.backdrop
-						.sample(
-							pos
-								.add(this.offset.mul(vec2(x, y)))
-								.clamp(this.offset.mul(0.35), this.scale.sub(this.offset.mul(0.35)))
-						)
-						.level(float(0));
-					const alpha = mix(1, pixel.a, this.alphaBackground);
-					const display = acesFilmicToneMapping(
-						pixel.rgb.div(alpha.max(0.0001)),
-						this.exposure
-					) as THREE.Node<'vec3'>;
-					return dot(mix(this.paper, display, alpha), vec3(0.2126, 0.7152, 0.0722));
-				};
-				// Bilinear taps on both sides. A bright neighbour must not dislodge
-				// an already legible accent from the actual covered pixel.
-				const core = sample(0, 0).toVar();
-				const mean = sample(1, 0).add(sample(-1, 0)).add(sample(0, 1)).add(sample(0, -1)).mul(0.25);
-				const y = mix(core, mean.clamp(core.sub(0.038), core.add(0.038)), 0.32);
-				const lookup = (v: THREE.Node<'float'>) =>
-					this.ramp.element(
-						v
-							.max(0)
-							.sqrt()
-							.mul(paletteSize)
-							.min(paletteSize - 1)
-							.toInt()
-					) as THREE.Node<'vec3'>;
-				const enough = (v: THREE.Node<'float'>) =>
-					core.max(v).add(0.05).greaterThanEqual(core.min(v).add(0.05).mul(3));
-				const smooth = lookup(y);
-				const legible = enough(dot(smooth, vec3(0.2126, 0.7152, 0.0722)));
-				color.assign(
-					enough(this.light).select(this.accent.rgb, legible.select(smooth, lookup(core)))
-				);
-				if (hidden) {
-					// Mix at constant display luminance. Compensate for the
-					// backdrop contribution before compositing in scene space.
-					const luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-					const muted = mix(color, vec3(luma), 0.5);
-					const lift = luma.sub(core).mul(0.25);
-					color.assign(mix(color, muted.add(lift).clamp(0, 1), hidden));
-				}
+			const luma = vec3(0.2126, 0.7152, 0.0722);
+			const accent = this.accent.rgb;
+			const y = dot(accent, luma);
+			const muted = mix(accent, vec3(y), 0.5);
+			const line = solid.max(hidden.mul(0.8)).toVar();
+			const ink = mix(muted, accent, solid.div(line.max(0.0001))).toVar();
+			const opacity = line.toVar();
+			If(line.lessThan(1).and(zone.greaterThan(0.001).or(tint.greaterThan(0))), () => {
+				const pixel = this.backdrop.sample(uv().mul(this.scale).add(this.offset)).level(float(0));
+				const alpha = mix(1, pixel.a, this.alphaBackground);
+				const display = acesFilmicToneMapping(
+					pixel.rgb.div(alpha.max(0.0001)),
+					this.exposure
+				) as THREE.Node<'vec3'>;
+				const scene = mix(this.paper, display, alpha);
+				const srgb = (v: THREE.Node<'vec3'>) => sRGBTransferOETF(v) as THREE.Node<'vec3'>;
+				const linear = (v: THREE.Node<'vec3'>) => sRGBTransferEOTF(v) as THREE.Node<'vec3'>;
+				const base = mix(srgb(scene), srgb(accent), tint).toVar();
+				const local = dot(linear(base), luma);
+				const ratio = local.max(y).add(0.05).div(local.min(y).add(0.05));
+				const support = ratio.smoothstep(1, 3).oneMinus().mul(zone).mul(0.145).toVar();
+				// Move away from the ink. Ease through zero near equal luminance
+				// so fine grain cannot alternate bright and dark rims.
+				const delta = local.sub(y).div(y.add(0.05));
+				const lift = delta.smoothstep(0, 0.28);
+				const shade = delta.negate().smoothstep(0, 0.28);
+				const weight = support.mul(lift.add(shade));
+				If(weight.greaterThan(0.0001).or(tint.greaterThan(0)), () => {
+					const adjusted = base.mul(weight.oneMinus()).add(support.mul(lift));
+					ink.assign(mix(linear(adjusted), ink, line));
+					opacity.assign(1);
+				});
 			});
-			return inverseAcesToneMapping(color).mul(
-				float(STAGE_TONE_MAPPING_EXPOSURE).div(this.exposure)
+			return vec4(
+				inverseAcesToneMapping(ink).mul(float(STAGE_TONE_MAPPING_EXPOSURE).div(this.exposure)),
+				opacity
 			);
 		})();
 	}

@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { texture, uniform, uv, vec4 } from 'three/tsl';
-import { hoverStroke,hoverWidth } from '../stage/outlineStroke.js';
+import { texture, uniform, uv } from 'three/tsl';
+import { contrastZone, hoverStroke } from '../stage/outlineStroke.js';
 import { AdaptiveInk } from '../stage/AdaptiveInk.js';
 import { isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
@@ -60,7 +60,7 @@ export class CatalogModelOutline {
 		opacity: number, theme: StageInteractionTheme, warmOutput?: CatalogWarmOutputContext, hero?: HeroMask) {
 		if (opacity <= 0.001) return;
 		const viewWidth = hero?.width ?? innerWidth, viewHeight = hero?.height ?? innerHeight;
-		const padding = 4;
+		const padding = 6;
 		const left = Math.max(0, clip.left, Math.floor(bounds.left - padding));
 		const top = Math.max(0, clip.top, Math.floor(bounds.top - padding));
 		const right = Math.min(viewWidth, clip.left + clip.width, Math.ceil(bounds.left + bounds.width + padding));
@@ -74,15 +74,17 @@ export class CatalogModelOutline {
 			this.material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
 			// Green is the visible part after depth-tested blockers.
 			const mask = texture(this.capture.texture);
-			const coverage = hoverStroke(mask.sample(uv()).g,
-				dir=>mask.sample(uv().add(this.texel.mul(dir))).g).mul(this.strength);
-			const color = this.ink.line(coverage);
+			const centre = mask.sample(uv()).g.toVar();
+			const sample = (dir: THREE.Node<'vec2'>) => mask.sample(uv().add(this.texel.mul(dir))).g;
+			let weight: THREE.Node<'float'> = this.strength;
 			if (hero) {
 				const band = this.band = createBand();
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
-				// Full intensity across the small core, then a soft falloff to zero.
-				this.material.fragmentNode = vec4(color, coverage.mul(distance.smoothstep(0.06, 0.265).oneMinus()));
-			} else this.material.fragmentNode = vec4(color, coverage);
+				weight = weight.mul(distance.smoothstep(0.06, 0.265).oneMinus());
+			}
+			this.material.fragmentNode = this.ink.composite(
+				hoverStroke(centre, sample).mul(weight), contrastZone(centre, sample).mul(weight)
+			);
 			this.quad = new THREE.QuadMesh(this.material);
 			this.offscreenQuad = new THREE.QuadMesh(this.material);
 		}
@@ -133,7 +135,7 @@ export class CatalogModelOutline {
 			this.source = model;
 		}
 		this.strength.value = opacity;
-		this.texel.value.set(hoverWidth / width, hoverWidth / height);
+		this.texel.value.set(1 / width, 1 / height);
 		const destination = renderer.getRenderTarget();
 		const viewport = destination ? this.previousView.copy(destination.viewport) : renderer.getViewport(this.previousView);
 		const clearColor = renderer.getClearColor(this.clear), clearAlpha = renderer.getClearAlpha();

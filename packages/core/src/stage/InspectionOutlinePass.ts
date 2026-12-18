@@ -12,7 +12,6 @@ import {
 	int,
 	max,
 	min,
-	mix,
 	modelViewMatrix,
 	perspectiveDepthToViewZ,
 	positionGeometry,
@@ -30,10 +29,10 @@ import { withRendererState } from './rendererState.js';
 import { AdaptiveInk } from './AdaptiveInk.js';
 import { InspectionAtlas } from './InspectionAtlas.js';
 import {
+	contrastZone,
 	directions,
 	hiddenWidth,
 	hoverStroke,
-	hoverWidth,
 	selectionWidth
 } from './outlineStroke.js';
 
@@ -137,6 +136,7 @@ export class InspectionOutlinePass {
 		const mask = texture(this.mask.texture);
 		this.composite.fragmentNode = Fn(() => {
 			const solid = float(0).toVar(),
+				zone = float(0).toVar(),
 				hidden = float(0).toVar(),
 				tint = float(0).toVar();
 			const point = screenCoordinate.xy;
@@ -174,15 +174,10 @@ export class InspectionOutlinePass {
 					// samples decide visibility, never the outer background.
 					const outer = centre.toVar(),
 						inner = centre.r.toVar();
-					const large = centre.r.toVar(),
-						small = centre.r.toVar();
 					for (const dir of directions) {
 						const a = sample(this.texel.mul(dir).mul(selectionWidth / 2)).toVar();
-						const b = sample(this.texel.mul(dir).mul(hiddenWidth / 2)).r.toVar();
 						outer.assign(max(outer, a));
 						inner.assign(min(inner, a.r));
-						large.assign(max(large, b));
-						small.assign(min(small, b));
 					}
 					const visible = centre.r
 						.greaterThan(0.5)
@@ -190,27 +185,31 @@ export class InspectionOutlinePass {
 						.smoothstep(0.05, 0.65);
 					const weight = selected.select(this.selection, this.preview);
 					solid.assign(max(solid, outer.r.sub(inner).mul(visible).mul(weight)));
-					hidden.assign(max(hidden, large.sub(small).mul(weight)));
+					// Visible placements never use the second, narrower stroke.
+					// Keep the full ring for partially and fully occluded edges.
+					If(visible.lessThan(1), () => {
+						const large = centre.r.toVar(),
+							small = centre.r.toVar();
+						for (const dir of directions) {
+							const b = sample(this.texel.mul(dir).mul(hiddenWidth / 2)).r.toVar();
+							large.assign(max(large, b));
+							small.assign(min(small, b));
+						}
+						hidden.assign(max(hidden, large.sub(small).mul(weight)));
+					});
+					const edge = contrastZone(centre.r, (dir) => sample(this.texel.mul(dir)).r);
+					zone.assign(max(zone, edge.mul(weight).mul(visible.mul(0.55).add(0.45))));
 					If(selected, () => {
 						tint.assign(max(tint, centre.g.mul(this.selection).mul(0.15)));
 					});
 				}).Else(() => {
-					const hover = hoverStroke(
-						centre.g,
-						(dir) => sample(this.texel.mul(dir).mul(hoverWidth)).g
-					);
+					const maskAt = (dir: THREE.Node<'vec2'>) => sample(this.texel.mul(dir)).g;
+					const hover = hoverStroke(centre.g, maskAt, true);
 					solid.assign(max(solid, hover.mul(this.preview)));
+					zone.assign(max(zone, contrastZone(centre.g, maskAt, true).mul(this.preview)));
 				});
 			});
-			const obscured = hidden.mul(0.8).sub(solid).max(0);
-			const line = solid.add(obscured);
-			const color = this.ink.line(line, obscured.div(line.max(0.001))).toVar();
-			const opacity = line.toVar();
-			If(tint.greaterThan(0).and(line.lessThan(1)), () => {
-				color.assign(mix(this.ink.tint(tint), color, line));
-				opacity.assign(1);
-			});
-			return vec4(color, opacity);
+			return this.ink.composite(solid, zone, hidden, tint);
 		})();
 	}
 	render(
@@ -227,7 +226,7 @@ export class InspectionOutlinePass {
 		const destination = renderer.getRenderTarget();
 		if (!destination?.depthTexture) return;
 		const { width: w, height: h } = destination;
-		const padding = Math.ceil(4 * Math.max(w / innerWidth, h / innerHeight));
+		const padding = Math.ceil(6 * Math.max(w / innerWidth, h / innerHeight));
 		const atlas = this.atlas;
 		if (!atlas.layout(active, camera, w, h, padding)) return;
 		this.mask.setSize(
