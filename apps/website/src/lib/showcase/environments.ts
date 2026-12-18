@@ -144,13 +144,13 @@ export const environments: Record<string, SpatialEnvironment> = {
 					'Painted steel and daylight': { color: '#35393d' },
 					Clerestory: { color: '#52585c' },
 					'Daylight glazing': { color: '#969b9e' },
-					'High bay LEDs': { color: '#ffead5' }
+					'High bay LEDs': { color: '#ffead5', intensity: 1.85 }
 				},
 				surface: {
-					color: '#50585d',
+					color: '#505c66',
 					roughness: 0.66,
 					reflectionIntensity: 0.008,
-					bakedLight: { lightColor: '#827a72', overlayColor: '#a5a39d', segmented: true }
+					bakedLight: { lightColor: '#8e847c', overlayColor: '#a3a7aa', segmented: true }
 				},
 				lights: [
 					{ position: [-2.45, 10, 1.275], color: '#fff2e4', intensity: 1.22 },
@@ -174,7 +174,7 @@ export const environments: Record<string, SpatialEnvironment> = {
 			color: '#c4ddf8',
 			roughness: 0.52,
 			reflectionIntensity: 0.35,
-			bakedLight: { lightColor: '#8898b0', overlayColor: '#ffcb00' }
+			bakedLight: { lightColor: '#8496a7', overlayColor: '#ffca00', reflectionHeight: 5.865 }
 		},
 		objects: [
 			{

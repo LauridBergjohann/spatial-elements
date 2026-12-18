@@ -8,7 +8,10 @@ import {
 	screenUV,
 	vec4,
 	materialColor,
+	modelWorldMatrixInverse,
 	mix,
+	smoothstep,
+	varying,
 	uniform,
 	texture as sample,
 	uv,
@@ -540,11 +543,30 @@ export class SpatialEnvironmentWorld {
 				const pool = uniform(new THREE.Color()), paint = uniform(new THREE.Color()), gaps = uniform(0);
 				const coverage = source.a.oneMinus().mul(mix(float(1), source.b, gaps));
 				material.colorNode = mix(materialColor.rgb.mul(source.r), paint, coverage);
-				material.emissiveNode = illumination = pool.mul(source.g);
+				const lightHeight = uniform(0);
+				let light = source.g;
+				if (surface.kind === 'floor' && !thickness && this.variants.some(v => (v.bakedLight?.reflectionHeight ?? 0) > 0)) {
+					// Intersect the reflected view ray with the ceiling in slab space.
+					// The lamp footprint already lives in G. One extra filtered lookup
+					// lets the highlight follow the eye without another render target.
+					const eye = modelWorldMatrixInverse.mul(vec4(cameraPosition, 1));
+					const origin = eye.xy.div(vec2(width, depth)).add(0.5);
+					const hit = varying(uv().add(uv().sub(origin).mul(lightHeight.div(eye.z.max(0.05)))));
+					const offset = hit.sub(0.5).abs();
+					const fade = smoothstep(0.45, 0.5, offset.x.max(offset.y)).oneMinus();
+					const amount = varying(smoothstep(0, 0.15, eye.z).mul(lightHeight.sign()));
+					// Satin floors reflect most strongly at grazing angles. From
+					// overhead leave just the diffuse pools beneath the fixtures.
+					const incidence = cameraPosition.sub(positionWorld).normalize().y;
+					const sheen = smoothstep(0.15, 0.8, incidence).oneMinus().mul(1.75);
+					light = light.add(source.sample(hit).g.mul(fade).mul(amount).mul(sheen));
+				}
+				material.emissiveNode = illumination = pool.mul(light);
 				this.applyBake = ({ bakedLight }) => {
 					if (!bakedLight) return;
 					pool.value.set(bakedLight.lightColor);
 					paint.value.set(bakedLight.overlayColor);
+					lightHeight.value = Math.max(0, bakedLight.reflectionHeight ?? 0);
 					gaps.value = bakedLight.segmented ? 1 : 0;
 				};
 			}

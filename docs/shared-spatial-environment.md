@@ -83,7 +83,9 @@ A 30 × 48 m hall encloses the same lens in both modes. The HDR supplies ambient
 
 The distant room uses the existing multisampled depth capture and separable blur. A copy of the floor shares geometry and texture nodes with the sharp slab. View-space distance blends the two between `near` and `far`. Products and attached accessories stay sharp. The room reuses the filtered capture while lighting, camera, projection, target size and floor visibility stay fixed.
 
-The linear floor map packs daylight and fine surface variation in red, light pools in green, the dashed pattern in blue and inverse stripe coverage in alpha. The two palettes use the same registered masks and grain. Floor reflections are approximate and fixed in world space. A placement's `taskLight` supplies an emitter and a single bounded, shadowless spot in normalized product coordinates. The fixture follows the owner through the sibling dissolve and stays out of picking and fitting.
+The linear floor map packs diffuse daylight and fine surface variation in red, light pools in green, the dashed pattern in blue and inverse stripe coverage in alpha. Opposite pedestrian doors define the axes of two 1.7 m wide paths. The paint stops at the crossing. The loading gates stay clear. Both palettes share the same masks and grain.
+
+The light pools sit directly beneath the ceiling fixtures. On a flat floor, `surface.bakedLight.reflectionHeight` places a virtual plane at the height of the diffusers above the slab (5.865 m here). A second filtered read of the same green channel approximates their reflections as the eye moves. The reflections fade near the walls and when looking down. Omit the height or set it to zero to keep only the diffuse lighting. No additional render target is needed. A placement's `taskLight` supplies an emitter and a single bounded, shadowless spot in normalized product coordinates. The fixture follows the owner through the sibling dissolve and stays out of picking and fitting.
 
 Regenerate from the repository root in this order.
 
@@ -129,7 +131,7 @@ $env:PROFILE_ORBIT = '1'
 node scripts/profile-shared-environment.mjs industrial-focus
 ```
 
-### Industrial hero lighting
+### Industrial hero lighting before the walkway revision
 
 Local production builds on Windows, Chrome 159.0.8154.59 with WebGPU on Intel Gen11. The baseline was `f6ffed4`. The hero measured 1895 × 600 at DPR 1. Each row reports the median of three alternating runs with the pointer path in `scripts/profile-industrial.mjs`. Frame intervals include browser scheduling. Transfer covers the initial `/assets/` responses before any hover.
 

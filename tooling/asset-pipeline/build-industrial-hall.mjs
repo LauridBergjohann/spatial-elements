@@ -71,6 +71,7 @@ const wallPositions = [],
 	wallIndices = [],
 	windowIndices = [],
 	tint = [];
+const sideDoors = [], endDoors = [];
 function elevation(x, z, yaw, bays, reverse) {
 	wall.makeRotationY(yaw).setPosition(x, 0, z);
 	// Perspective-correct six-metre modules, all on the actual room walls.
@@ -110,6 +111,9 @@ function elevation(x, z, yaw, bays, reverse) {
 		} else if (index === 0) {
 			// The emergency sign is backlit, even when the wall is in shade.
 			const left = reverse ? 0.673 : 0.25, right = left + 0.077;
+			const door = new Vector3(u + 6 * (left + right) / 2, 0, 0).applyMatrix4(wall);
+			if (x === 0) endDoors.push(door.x);
+			else sideDoors.push(door.z);
 			panel(0, 1, 0, 0.274);
 			panel(0, 1, 0.303, transom);
 			panel(0, left, 0.274, 0.303);
@@ -137,9 +141,10 @@ for (let z = -32; z <= 16; z += 6) {
 		box(i * 1.5 - 14.25, 6.7, z, 1.78, 0.086, 0.084, steel, i % 2 ? -0.565 : 0.565);
 }
 for (let x = -14; x <= 14; x += 2) box(x, 7.28, -8, 0.112, 0.14, 48, steel);
-for (let x = -12; x <= 12; x += 6) {
+const lighting = { xPitch: 6, zPitch: 12, firstZ: -29, lastZ: 7 };
+for (let x = -12; x <= 12; x += lighting.xPitch) {
 	box(x, 6.035, -8, 0.132, 0.084, 48, iron);
-	for (let z = -29; z < 16; z += 12) {
+	for (let z = lighting.firstZ; z <= lighting.lastZ; z += lighting.zPitch) {
 		box(x, 5.945, z, 0.27, 0.12, 3, steel);
 		box(x, 5.865, z, 0.36, 0.075, 1.72, 0xfffcfa, 0, true);
 	}
@@ -217,6 +222,16 @@ function value(x, z, frequency) {
 		(noise[bottom + left] * (1 - u) + noise[bottom + right] * u) * v
 	);
 }
+// Use the centres of the signed doors on opposite walls. Both straight
+// pedestrian routes share one open crossing, away from the loading gates.
+function aisle(doors) {
+	if (doors.length !== 2 || Math.abs(doors[0] - doors[1]) > 0.01)
+		throw new Error('Expected aligned doors on opposite walls');
+	return (doors[0] + doors[1]) / 2;
+}
+const crossZ = aisle(sideDoors);
+const lengthX = aisle(endDoors);
+const halfPath = 0.85;
 const seam = (x, pitch) => Math.abs(x - pitch * Math.round(x / pitch));
 for (let j = 0; j < height; j++)
 	for (let i = 0; i < width; i++) {
@@ -230,40 +245,29 @@ for (let j = 0; j < height; j++)
 		const foot = 1 - 0.52 * smooth(1.42, 0.15, Math.hypot(wallDistance, columnOffset));
 		const ao = foot * (0.45 + 0.39 * smooth(0, 0.9, wallDistance) + 0.16 * smooth(0.9, 4, wallDistance));
 
-		// Coordinates on the slab after the room's authored Y rotation.
-		// The paint runs behind even the portrait poses, through a 2.2 m radius
-		// bend, then back along the far aisle. Arc length keeps dash pitch constant.
-		const X = x * Math.cos(-0.5) + (z + 8) * Math.sin(-0.5);
-		const Z = -x * Math.sin(-0.5) + (z + 8) * Math.cos(-0.5) - 8;
-		const dx = X + 9.2, dz = Z + 12.65, radius = 2.2;
-		const arc = Math.atan2(-dx, dz);
-		const road = dx >= 0 ? Math.abs(dz - radius) :
-			dz >= 0 ? Math.abs(Math.hypot(dx, dz) - radius) : Math.abs(dx + radius);
-		const metres = dx >= 0 ? -dx : dz >= 0 ? radius * arc : radius * Math.PI / 2 - dz;
-		const paint = smooth(0.132, 0.1, road) * smooth(0, 0.6, wallDistance);
+		// Distance to the boundary of the union keeps the junction open.
+		const across = Math.abs(z - crossZ), along = Math.abs(x - lengthX);
+		const road = Math.abs(Math.min(across, along) - halfPath);
+		const metres = Math.max(across, along) - halfPath;
+		const paint = smooth(0.097, 0.059, road) * smooth(0.05, 0.4, wallDistance);
 
-		// Wide, slightly broken reflections from the vertical glazing. Bake
-		// the projected bays into world space, never into camera-space pixels.
-		const ray = Math.atan2(X, -Z);
-		const ripple = value(x, z, 3) * 0.03 + value(x, z, 12) * 0.02;
-		const panes = Math.pow(0.5 + 0.5 * Math.cos(30 * ray + ripple * 11), 4);
-		const windows = panes * smooth(2, 6, -Z) * smooth(0, 4, wallDistance);
-		const ambient = (0.63 + 1.45 * fleck + 0.32 * windows + 0.045 * Math.cos(7 * ray)) * grout * ao;
-		// These pools use the very same six metre pitch as the LED housings.
-		const lx = seam(x, 6), lz = seam(z + 5, 12);
-		const pool = Math.exp(-0.6 * (lx * lx + lz * lz));
-		// Mirror the overhead lattice onto the epoxy at the entrance eye
-		// height. Broaden the footprints to simulate a satin clearcoat.
-		const projection = (1.5 + 5.865) / 1.5;
-		const px = (x - 8 * Math.sin(0.5)) * projection + 8 * Math.sin(0.5);
-		const pz = (z + 8 - 8 * Math.cos(0.5)) * projection + 8 * Math.cos(0.5) - 8;
-		const span = smooth(15, 11, Math.abs(px)) * smooth(22, 16, Math.abs(pz + 8));
-		const image = Math.exp(-0.48 * (seam(px, 6) ** 2 + seam(pz + 5, 12) ** 2)) * span;
-		const bulbs = (0.28 * pool + 0.39 * image + 0.078 * windows) * ao * (1 + 11 * fleck);
+		// Diffuse light falls away from each real window wall, in hall
+		// coordinates. There is no preferred eye position on the floor.
+		const side = Math.exp(-0.027 * (15 - Math.abs(x)) ** 2);
+		const end = Math.exp(-0.027 * (24 - Math.abs(z + 8)) ** 2);
+		const skylight = 0.7 + 0.24 * (side + end) + 0.055 * value(x, z, 0.38);
+		const ambient = (skylight + 1.65 * fleck) * grout * ao;
+
+		// Each row of ceiling lights leaves a diffuse, elliptical footprint.
+		const lx = seam(x, lighting.xPitch);
+		const lz = z > lighting.lastZ ? z - lighting.lastZ : seam(z - lighting.firstZ, lighting.zPitch);
+		const pool = Math.exp(-0.29 * lx * lx - 0.20 * lz * lz);
+		const centre = Math.exp(-1.6 * lx * lx - 0.86 * lz * lz);
+		const bulbs = (0.18 * pool + 0.18 * centre) * ao * (1 + 8 * fleck);
 		const at = (j * width + i) * 4;
 		pixels[at] = Math.round(255 * clamp(ambient));
 		pixels[at + 1] = Math.round(255 * clamp(bulbs));
-		pixels[at + 2] = Math.round(255 * smooth(0.72, 0.64, seam(metres, 2.45)) * smooth(0.45, 0.27, road));
+		pixels[at + 2] = Math.round(255 * smooth(0.65, 0.58, seam(metres, 2.2)) * smooth(0.3, 0.16, road));
 		// Keep RGB data through browser alpha premultiplication.
 		pixels[at + 3] = 255 - Math.round(232 * paint);
 	}

@@ -78,6 +78,8 @@ export interface SpatialSurfaceLight {
 	lightColor: string;
 	overlayColor: string;
 	segmented?: boolean;
+	/** Height of a parallel light plane reflected in a flat floor. Zero disables the reflection. */
+	reflectionHeight?: number;
 }
 
 /** A reusable environment, independent of the interactive elements. */

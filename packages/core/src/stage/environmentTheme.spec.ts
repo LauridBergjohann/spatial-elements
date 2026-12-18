@@ -37,6 +37,19 @@ it('derives both modes from the base, with legacy dimming only for an absent dar
 	expect(base).toEqual(original);
 });
 
+it('can disable reflected light independently of the diffuse pools and floor paint', () => {
+	const bakedLight = { lightColor: '#ffffff', overlayColor: '#ffcb00', reflectionHeight: 5.865 };
+	const env: SpatialEnvironment = {
+		surface: { size: [30, 48], kind: 'floor', bakedLight },
+		themes: { dark: { surface: { bakedLight: { reflectionHeight: 0, segmented: true } } } }
+	};
+	expect(resolveEnvironmentTheme(env, true).bakedLight).toEqual({
+		...bakedLight, reflectionHeight: 0, segmented: true
+	});
+	expect(resolveEnvironmentTheme(env, false).bakedLight).toEqual(bakedLight);
+	expect(bakedLight.reflectionHeight).toBe(5.865);
+});
+
 it('applies legacy dimming once after capturing the room when only light has overrides', async () => {
 	const lease = acquireWorld({
 		...base,
