@@ -158,7 +158,7 @@ export class StageExperience {
 	);
 	registerScenePreview(registration: SpatialHeroRegistration) { return this.previews.register(registration); }
 	captureScenePreview(occurrence: string) { return this.previews.capture(occurrence); }
-	captureSceneReturn(occurrence: string) {
+	captureSceneReturn(occurrence?: string) {
 		if (!this.spatialHero || !this.previews.captureReturn(this.spatialHero, occurrence)) return false;
 		this.spatialHero = undefined;
 		return true;
@@ -216,9 +216,13 @@ export class StageExperience {
 		const blend = this.readDetailSections ? assembly?.progress ?? 0 : 1;
 		const step = this.modelSequence.state.step;
 		const roots = [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root));
-		const previews = [...this.minimaps.values()].flatMap(view => [view.sourceRoot, view.spatialElementRoot])
-			.map(root => ({ root, step, blend: blend * Math.max(0, Math.min(1, this.minimapFocus)) }));
-		if (!this.modelSequence.sync([...roots.map(root => ({ root, step, blend })), ...previews], this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
+		const inputs = roots.map(root => ({ root, step, blend }));
+		const previewBlend = blend * Math.max(0, Math.min(1, this.minimapFocus));
+		for (const view of this.minimaps.values()) {
+			inputs.push({ root: view.sourceRoot, step, blend: previewBlend },
+				{ root: view.spatialElementRoot, step, blend: previewBlend });
+		}
+		if (!this.modelSequence.sync(inputs, this.pageModelReady && !this.catalogHandoff && !this.spatialCapture)) return;
 		this.presentation.invalidateSceneEndpoints();
 		const mainChanged = roots.some(root => this.modelSequence.changedRoots.has(root));
 		if (mainChanged) this.pipeline.invalidateModelContent();
@@ -409,7 +413,9 @@ export class StageExperience {
 	private adoptedForward = false;
 	private heroMotion = false;
 	private flight?: LiveEnvironmentFlight;
+	private flightRailReady = false;
 	private stopFlight() {
+		this.flightRailReady = false;
 		if (this.flight) this.pipeline.releaseFlightOverlay();
 		this.flight?.dispose();
 		this.flight = undefined;
@@ -943,13 +949,13 @@ export class StageExperience {
 			hasModelSequence: () => Boolean(this.modelSequence.state),
 			renderInspection: () => { if (!this.completeSequenceEndpoint) this.inspection.render(this.renderer, this.camera); },
 			sequenceTransition: () => {
-				const transition = this.modelSequence.transition(this.assetInstance?.scene);
+				const transition = this.modelSequence.transition(this.assetInstance?.scene, this.assemblyFocus.active);
 				return transition && { ...transition, fromBottom: this.readDetailSections?.()?.assemblyPresentation?.side !== 'exit' };
 			},
 			withSequenceEndpoint: (complete, draw) => this.modelSequence.withEndpoint(
 				[this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), complete, () => {
 					this.completeSequenceEndpoint = complete;
-					try { draw(); } finally { this.completeSequenceEndpoint = false; }
+					try { this.assemblyFocus.withEndpoint(complete, draw); } finally { this.completeSequenceEndpoint = false; }
 				}),
 			pageBackground: (this.pageBackground = options.pageBackground ?? '#ffffff'),
 			renderSettings: options.renderSettings,
@@ -971,7 +977,7 @@ export class StageExperience {
 			spatialCapture: () => this.spatialCapture,
 			renderFlight: () => {
 				try {
-					return this.flight?.render(this.renderer) ?? false;
+					return this.flight?.render(this.renderer, this.pipeline.getFullPixelRatio()) ?? false;
 				} catch (error) {
 					console.warn('Live environment unavailable, resuming geometry handoff', error);
 					this.stopFlight();
@@ -1052,6 +1058,11 @@ export class StageExperience {
 		initializeDeviceOrientationMath(new DeviceYawFilter(), screenOrientation);
 		this.pipeline.configureRenderer();
 		await this.renderer.init();
+		// DetailEnvironment renders with a copy. Three never gets to convert
+		// the source lens, and converting the copy on draw would discard the
+		// room capture's guard band and the off-axis product framing.
+		this.camera.coordinateSystem = this.renderer.coordinateSystem;
+		this.camera.updateProjectionMatrix();
 		this.environments = new EnvironmentCache(this.renderer, this.preparationGate);
 		this.preparation = new CatalogPreparation(
 			this.assets,
@@ -2292,12 +2303,32 @@ export class StageExperience {
 		cancelAnimationFrame(this.renderRequestId);
 		this.renderRequestId = 0;
 		if (this.heroMotion && this.spatialCapture && this.returnProjection && !this.catalogDockTarget) {
-			// On return, fade the stationary rail as a layer. On entry, avoid
-			// clearing a full-screen transparent canvas while the rail is hidden.
+			// The rail is stationary in both directions. Fade its foreground
+			// canvas instead of redrawing the minimap on every camera sample.
 			if (this.flight) {
 				const forward = this.flight.forward;
-				if ((!forward || !Array.from(this.minimaps.values()).some(m => m.viewportVisible && m.displayOpacity > 0)) &&
-					this.pipeline.renderFlightWithOverlay(forward ? 0 : this.catalogPresentation.exitOpacity)) return;
+				// The flight bypasses the normal stage RAF. A summary can acquire its
+				// intrinsic height after binding, while the retained hero is still live.
+				if (forward && this.layoutDirty) {
+					this.flightRailReady = false;
+					this.syncPanelLayouts();
+					this.updatePanelPointerInteraction(0);
+					this.updatePanelDomRenderModes();
+					this.renderPanelContents();
+				}
+				const presentation = this.catalogPresentation;
+				if (forward && !this.flightRailReady && this.minimaps.size) {
+					try {
+						this.catalogPresentation = { ...presentation, enterOpacity: 1, sharedOpacity: 1 };
+						for (const view of this.minimaps.values()) this.updateMinimapOverlayVisibility(view);
+						this.pipeline.captureFlightRail();
+						this.flightRailReady = true;
+					} finally {
+						this.catalogPresentation = presentation;
+					}
+				}
+				const opacity = forward ? (this.flightRailReady ? presentation.enterOpacity : 0) : presentation.exitOpacity;
+				if (this.pipeline.renderFlightWithOverlay(opacity)) return;
 				this.pipeline.releaseFlightOverlay();
 			}
 			// Submit the live world (or legacy retained geometry) on the external clock.
@@ -2337,6 +2368,9 @@ export class StageExperience {
 		this.returnProjection = undefined;
 		this.catalogLayer?.setDestinationSpatialElement();
 		this.outgoingBackground = false;
+		// WebKit can keep presenting the previous swap-chain image after a
+		// transparent clear. Retire the detail layer in the same commit.
+		if (this.catalog && !this.viewportTarget) this.backgroundCanvas.style.visibility = 'hidden';
 		this.backgroundCanvas.style.removeProperty('opacity');
 		this.preparationGate.setPaused(false);
 		this.detailPreparationGate.setPaused(false);
@@ -3829,7 +3863,7 @@ export class StageExperience {
 		const delta = Math.min((now - this.lastFrameTime) / 1000, 0.05);
 		this.advancePreparedPage(now);
 		this.lastFrameTime = now;
-		this.backgroundCanvas.style.visibility = '';
+		this.backgroundCanvas.style.visibility = listOnly && !this.outgoingBackground ? 'hidden' : '';
 		this.catalogLayerAnimating = !(listOnly && this.flight && this.returnToSpatialHero) &&
 			(this.catalogLayer?.update(this.renderer, this.scene.environment, now,
 				listOnly ? this.spatialHero?.contentTop : 0, this.readLayoutMetrics?.('stable')?.height,
@@ -3932,7 +3966,12 @@ export class StageExperience {
 		this.inspection.update(this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture ? additions ? parts : detail?.inspection : undefined,
 			this.model ?? undefined, [this.assetInstance?.scene, this.highInstance?.scene].filter((root): root is Object3D => Boolean(root)), this.lodPair?.revision, this.inspectionRotation, additions);
 		const reduced = this.detailReducedMotion?.matches === true;
-		const fadingContext = this.assemblyFocus.update(inspectionOwner?.assembly?.stepFocus && build && !this.catalogHandoff && !this.spatialCapture ? build.selectedStep : 0, now, dark, reduced);
+		// The wipe can outlive the interactive section (e.g. a fast scroll).
+		// Its partial endpoint retains the focus finish until the last mixed frame.
+		const wipe = detail?.assemblyPresentation;
+		const focused = wipe && wipe.progress > 0 && !this.catalogHandoff && !this.spatialCapture &&
+			(build?.id === wipe.id ? inspectionOwner : detail?.callouts?.find(section => section.id === wipe.id))?.assembly?.stepFocus;
+		const fadingContext = this.assemblyFocus.update(focused ? wipe.selectedStep : 0, now, focused && !inspectionOwner ? this.isDarkRoom() : dark, reduced);
 		this.interaction.updateInspectionHover();
 		const fadingHighlight = this.inspection.animate(now, reduced);
 		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,

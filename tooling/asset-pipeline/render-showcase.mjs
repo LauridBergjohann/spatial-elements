@@ -16,10 +16,23 @@ const sourceRoot = path.resolve(
 );
 const bricks = process.argv.includes('--bricks');
 // Close-ups for the Exclusive stories, rendered directly from the high meshes.
-const stories = process.argv.includes('--stories');
+const gallery = process.argv.includes('--gallery');
+const stories = gallery || process.argv.includes('--stories');
 const portraits = {
 	chronograph: { azimuth: -23, elevation: 34, roll: -0.34, scale: 2.1, offset: 0.049 },
 	nocturne: { azimuth: -15, elevation: 9, roll: 0.24, scale: 1.47, offset: -0.095 }
+};
+const details = {
+	chronograph: [
+		{ azimuth: 25, elevation: 19, roll: 0.18, scale: 1.06, offset: 0.01 },
+		portraits.chronograph,
+		{ azimuth: 65, elevation: 29, roll: 0.42, scale: 1.95, offset: 0.26 }
+	],
+	nocturne: [
+		{ azimuth: 18, elevation: 12, roll: -0.15, scale: 0.71, offset: 0 },
+		portraits.nocturne,
+		{ azimuth: 26, elevation: 17, roll: -0.21, scale: 2.1, offset: 0.57 }
+	]
 };
 let assets = JSON.parse(
 	await readFile(path.join(root, 'tooling/asset-pipeline/showcase-geometry-report.json'), 'utf8')
@@ -203,7 +216,7 @@ try {
 					model.updateMatrixWorld(true);
 					models[lod] = model;
 				}
-				const views = [{ name: 'detail-pose', ...pose.camera, ...portrait }];
+				const views = Array.isArray(portrait) ? portrait : [{ name: 'detail-pose', ...pose.camera, ...portrait }];
 				if (compare)
 					views.push(
 						{
@@ -224,6 +237,7 @@ try {
 				context.fillRect(0, 0, sheet.width, sheet.height);
 				const comparisons = [];
 				let poster;
+				const galleryImages = [];
 				for (const [row, view] of views.entries()) {
 					const camera = new T.PerspectiveCamera(45, 1, 0.01, 1000);
 					// Leave a small image inset, while retaining the authored pose and fit scale.
@@ -239,14 +253,16 @@ try {
 					camera.far = fit.far;
 					camera.lookAt(fit.center);
 					if (portrait) {
-						camera.rotateZ(portrait.roll);
-						camera.zoom = portrait.scale;
-						camera.setViewOffset(size, size, 0, (0.18 - portrait.offset) * size, size, 0.64 * size);
+						camera.rotateZ(view.roll);
+						camera.zoom = view.scale;
+						camera.setViewOffset(size, size, 0, (0.18 - view.offset) * size, size, 0.64 * size);
 						scene.background = new T.Color('#08231c');
 						scene.environmentIntensity = 0.78;
+						if (row === 0) {
 						const rim = new T.DirectionalLight(0xffdf9c, 2.2);
 						rim.position.set(-4, 3, -2);
 						scene.add(rim);
+						}
 					}
 					camera.updateProjectionMatrix();
 					camera.updateMatrixWorld();
@@ -271,7 +287,8 @@ try {
 							row * rowHeight + 20
 						);
 						context.drawImage(sample, column * width, row * rowHeight + 24, width, width);
-						if (row === 0 && lod === 'high') poster = sample.toDataURL('image/png').split(',')[1];
+						if (Array.isArray(portrait)) galleryImages.push(sample.toDataURL('image/png').split(',')[1]);
+						else if (row === 0 && lod === 'high') poster = sample.toDataURL('image/png').split(',')[1];
 						scene.remove(model);
 					}
 					if (compare)
@@ -313,11 +330,37 @@ try {
 				hdr.dispose();
 				decoder.dispose();
 				renderer.dispose();
-				return { poster, sheet: sheet.toDataURL('image/png').split(',')[1], comparisons };
+				return { poster, galleryImages, sheet: sheet.toDataURL('image/png').split(',')[1], comparisons };
 			},
-			{ asset, pose: poses[id] ?? {}, compare, size: stories ? 1500 : size, bricks, portrait: stories ? portraits[id] : undefined }
+			{ asset, pose: poses[id] ?? {}, compare, size: stories ? 1500 : size, bricks, portrait: gallery ? details[id] : stories ? portraits[id] : undefined }
 		);
 		if (errors.length) throw Error(errors.join('\n'));
+		if (gallery) {
+			const directory = path.join(root, 'apps/website/src/lib/showcase');
+			const manifest = JSON.parse(await readFile(path.join(root, 'tooling/asset-pipeline/showcase-media.json')));
+			const recipe = manifest.products.find(p => p.id === id);
+			const file = path.join(directory, 'photo-assets.json');
+			const catalog = JSON.parse(await readFile(file));
+			const images = [];
+			for (const [index, frame] of result.galleryImages.entries()) {
+				const base = path.join(staticRoot, 'assets/showcase', id, id + '-image-0' + (index + 1));
+				const photo = sharp(Buffer.from(frame, 'base64'));
+				const name = id + '-image-0' + (index + 1);
+				const { label, alt } = recipe.images[index];
+				async function variant(width, suffix) {
+					const out = await photo.clone().resize(width).webp({ quality: width > 600 ? 92 : 85 }).toFile(base + suffix + '.webp');
+					return { src: '/assets/showcase/' + id + '/' + name + suffix + '.webp', width, height: out.height, bytes: out.size };
+				}
+				images.push({ id: name, label, alt, role: 'gallery', fit: 'contain',
+					...await variant(1500, ''), small: await variant(600, '-small') });
+			}
+			const entry = catalog.find(p => p.productId === id);
+			if (entry) entry.images = images;
+			else catalog.push({ productId: id, images });
+			await writeFile(file, JSON.stringify(catalog, null, 2) + '\n');
+			await page.close();
+			continue;
+		}
 		if (stories) {
 			await sharp(Buffer.from(result.poster, 'base64')).webp({ quality: 92, effort: 6 })
 				.toFile(path.join(staticRoot, 'assets/showcase', id, id + '-story.webp'));

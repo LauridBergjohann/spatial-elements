@@ -96,7 +96,8 @@ export function createContact(
 		const coords = plane.attributes.uv;
 		for (let i = 0; i < coords.count; i++)
 			coords.setX(i, (coords.getX(i) + tile.index) / atlas.columns);
-		const yaw = placement.rotation?.[1] ?? 0;
+		// The offset is measured in the baked pose. The contact group follows live rotation.
+		const yaw = tile.bakedYaw ?? placement.rotation?.[1] ?? 0;
 		const [x, z] = tile.offset;
 		pad(
 			x * Math.cos(yaw) - z * Math.sin(yaw),

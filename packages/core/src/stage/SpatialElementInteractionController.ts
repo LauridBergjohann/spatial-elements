@@ -61,7 +61,7 @@ export class SpatialElementInteractionController {
 	private pinch?: { distance: number; zoom: boolean; pan: boolean };
 	private zoomAnchor?: { point: THREE.Vector3; client: THREE.Vector2; until: number };
 	private tap?: { id: number; x: number; y: number; time: number };
-	private pendingZoomClick?: { x: number; y: number; time: number };
+	private pendingZoomClick?: { x: number; y: number; time: number; selected: boolean };
 	private firstZoomClick?: { x: number; y: number; time: number; zoomed: boolean };
 	private doubleClickReady = false;
 	private touchTap?: { id: number; x: number; y: number; time: number; scrollY: number };
@@ -615,7 +615,11 @@ export class SpatialElementInteractionController {
 		const inspectionHit = this.ports.inspection && event.pointerType !== 'touch' && event.type === 'pointerup'
 			? this.inspectionGesture.finish(event.pointerId, event.clientX, event.clientY, performance.now(), window.scrollY) : undefined;
 		if (event.type === 'pointercancel') this.inspectionGesture.cancel();
-		if (inspectionHit && this.pickInspection(event.clientX, event.clientY, true)?.targetId === inspectionHit.targetId && this.ports.inspection?.select(inspectionHit)) this.tap = undefined;
+		// A part consumes single-click zoom, but the native click count must
+		// still reach handleDoubleClick for a stationary pair on the model.
+		const selected = !!inspectionHit &&
+			this.pickInspection(event.clientX, event.clientY, true)?.targetId === inspectionHit.targetId &&
+			!!this.ports.inspection?.select(inspectionHit);
 		const tap = this.tap;
 		this.tap = undefined;
 		this._interactionPointers.delete(event.pointerId);
@@ -634,7 +638,7 @@ export class SpatialElementInteractionController {
 			Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 6) {
 			// Use the following native click's count to distinguish its second
 			// release from a separate single click, without delaying the first.
-			this.pendingZoomClick = { x: tap.x, y: tap.y, time: performance.now() };
+			this.pendingZoomClick = { x: tap.x, y: tap.y, time: performance.now(), selected };
 		}
 		this.requestRender();
 	}
@@ -755,7 +759,7 @@ export class SpatialElementInteractionController {
 		if (event.detail === 2) { this.doubleClickReady = valid; return; }
 		this.doubleClickReady = false;
 		if (!valid || event.detail !== 1) { this.firstZoomClick = undefined; return; }
-		const zoomed = !this.ports.inspection?.active?.();
+		const zoomed = !tap?.selected && !this.ports.inspection?.active?.();
 		this.firstZoomClick = { x: event.clientX, y: event.clientY, time: performance.now(), zoomed };
 		if (zoomed) this.toggleEnlargedView();
 	}
@@ -808,6 +812,7 @@ export class SpatialElementInteractionController {
 		this.detailTouch = { ...sample, owner };
 		if (this.needsOrbitReset) { this.recreateOrbitControls(); this.needsOrbitReset = false; }
 		this.clearWheelZoom(); this.clearZoomReset();
+		if (multiple) this.captureZoomAnchor(sample.x, sample.y);
 		// Claim model contact at touchstart, before the browser negotiates panning.
 		// Background contact stays native, including browser momentum after release.
 		if (owner === 'model' && event.cancelable) event.preventDefault();
@@ -837,13 +842,16 @@ export class SpatialElementInteractionController {
 		let theta = 0, phi = 0;
 		if (multiple) {
 			this.touchPan.copy(this._controls.target).negate();
-			this.captureZoomAnchor(previous.x, previous.y, false);
+			if (!this.zoomAnchor) this.captureZoomAnchor(previous.x, previous.y);
 			this.zoomAnchor!.client.set(sample.x, sample.y);
-			this.compensateZoomAnchor(); this.zoomAnchor = undefined;
+			// Measure translation separately so a stationary pinch adds no pan inertia.
+			this.compensateZoomAnchor();
 			this.touchPan.add(this._controls.target);
 			const distance = this.getEffectiveCameraDistance() * Math.max(previous.spread, 1) / Math.max(sample.spread, 1);
 			this.normalizeCameraFovForOrbitControls();
 			this.setCameraDistance(THREE.MathUtils.clamp(distance, this._controls.minDistance, this._controls.maxDistance));
+			this.updateStageCameraProjection();
+			this.compensateZoomAnchor();
 		} else {
 			const scale = 2 * Math.PI / Math.max(window.innerHeight, 1);
 			theta = -dx * scale; phi = -dy * scale;
@@ -1045,7 +1053,7 @@ export class SpatialElementInteractionController {
 	compensateZoomAnchor() {
 		const anchor = this.zoomAnchor;
 		if (!anchor || !this._controls || !this.canInteract) return;
-		if (!this.pinch && this._wheelZoomTargetDistance === undefined && performance.now() >= anchor.until) {
+		if (!this.pinch && !this.detailTouch && this._wheelZoomTargetDistance === undefined && performance.now() >= anchor.until) {
 			this.zoomAnchor = undefined;
 			return;
 		}
@@ -1060,7 +1068,7 @@ export class SpatialElementInteractionController {
 		this.camera.position.add(shift);
 		this._controls.target.add(shift);
 		this.camera.updateMatrixWorld(true);
-		if (!this.pinch && this._wheelZoomTargetDistance === undefined) this.zoomAnchor = undefined;
+		if (!this.pinch && !this.detailTouch && this._wheelZoomTargetDistance === undefined) this.zoomAnchor = undefined;
 	}
 	requestScrollZoomReset(scrollDelta: number) {
 		if (!this._controls || this.fullscreen || this._viewResetActive || this.ports.readGeometry().detail?.split) return;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tooltip } from '@page-sections/svelte';
 	import { resolveSpatialCollection, type SpatialCollectionEntry } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { getContext, onMount, tick, untrack } from 'svelte';
 	import Section from './Section.svelte';
@@ -43,12 +44,15 @@
 		presentation,
 		list: entries,
 		initialItemKey,
+		initialIndex = 0,
 		onselectionchange
 	}: {
 		section: SpatialElementSectionDefinition;
 		presentation?: CarouselPresentation;
 		list: readonly SpatialCollectionEntry[];
 		initialItemKey?: string;
+		/** Zero-based starting seat. An explicit item key takes precedence. */
+		initialIndex?: number;
 		onselectionchange?: (selection: { itemKey: string; spatialElementId: string }) => void;
 	} = $props();
 	const list = $derived(resolveSpatialCollection(entries));
@@ -56,15 +60,16 @@
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const interactive = $derived(stage?.isEnhanced?.() ?? false);
 	const keys = $derived(list.map(carouselKey));
+	const startKey = $derived(initialItemKey ?? keys[initialIndex]);
 	let requested = $state<string>();
-	const selected = $derived(resolveCarouselSelection(keys, requested ?? initialItemKey));
-	const initialIndex = $derived(
-		Math.max(0, keys.indexOf(resolveCarouselSelection(keys, initialItemKey) ?? ''))
+	const selected = $derived(resolveCarouselSelection(keys, requested ?? startKey));
+	const startIndex = $derived(
+		Math.max(0, keys.indexOf(resolveCarouselSelection(keys, startKey) ?? ''))
 	);
 	const orderedItems = $derived(
 		interactive
 			? [...list.entries()]
-			: [...list.entries()].slice(initialIndex).concat([...list.entries()].slice(0, initialIndex))
+			: [...list.entries()].slice(startIndex).concat([...list.entries()].slice(0, startIndex))
 	);
 	let phase = $state(0);
 	let windowPhase = $state(0);
@@ -338,7 +343,7 @@
 	function scrollNative(key: string | undefined, smooth = false) {
 		if (!ring || !keys.length || interactive) return;
 		const index = Math.max(0, keys.indexOf(key ?? ''));
-		const seat = (index - initialIndex + keys.length) % keys.length;
+		const seat = (index - startIndex + keys.length) % keys.length;
 		ring.scrollTo({
 			left: seat * ring.clientWidth,
 			behavior:
@@ -351,7 +356,7 @@
 			nativeFrame = 0;
 			if (interactive) return;
 			const seat = Math.round(ring.scrollLeft / Math.max(1, ring.clientWidth));
-			const index = (seat + initialIndex) % keys.length;
+			const index = (seat + startIndex) % keys.length;
 			phase = windowPhase = index;
 			announced = keys[index];
 			commit(keys[index]);
@@ -401,14 +406,14 @@
 		mounted = true;
 		const carouselRing = ring;
 		const nativeSeat = Math.round(ring.scrollLeft / Math.max(1, ring.clientWidth));
-		const nativeInitialKey = keys[(nativeSeat + initialIndex) % Math.max(1, keys.length)];
+		const nativeInitialKey = keys[(nativeSeat + startIndex) % Math.max(1, keys.length)];
 		let restored = false;
 		const release = sections?.register(section.id, {
 			read: () => selected,
 			restore: (key) => {
 				requested = resolveCarouselSelection(
 					keys,
-					key ?? (!restored && !interactive ? nativeInitialKey : initialItemKey)
+					key ?? (!restored && !interactive ? nativeInitialKey : startKey)
 				);
 				restored = true;
 				resetMotion();
@@ -532,7 +537,7 @@
 						type="button"
 						class="previous"
 						hidden={selected === keys[0]}
-						aria-label="Previous product"
+						aria-label="Previous product" use:tooltip={'Previous product'}
 						aria-controls={`carousel-ring-${section.id}`}
 						onclick={() => select(stepCarouselSelection(keys, selected, -1))}
 					>
@@ -542,7 +547,7 @@
 						type="button"
 						class="next"
 						hidden={selected === keys.at(-1)}
-						aria-label="Next product"
+						aria-label="Next product" use:tooltip={'Next product'}
 						aria-controls={`carousel-ring-${section.id}`}
 						onclick={() => select(stepCarouselSelection(keys, selected, 1))}
 					>
@@ -559,6 +564,7 @@
 							<button
 								onkeydown={keydown}
 								aria-label={spatialElement.eyebrow || spatialElement.title}
+								use:tooltip={spatialElement.eyebrow || spatialElement.title}
 								aria-pressed={indicated === carouselKey(spatialElement)}
 								onclick={() => select(carouselKey(spatialElement))}
 								><span aria-hidden="true"></span></button
@@ -567,6 +573,7 @@
 							<a
 								href={`#carousel-${section.id}-${list.indexOf(spatialElement)}`}
 								aria-label={spatialElement.eyebrow || spatialElement.title}
+								use:tooltip={spatialElement.eyebrow || spatialElement.title}
 								aria-current={selected === carouselKey(spatialElement) ? 'true' : undefined}
 								onclick={(event) => {
 									event.preventDefault();

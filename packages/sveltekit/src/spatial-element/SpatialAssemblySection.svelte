@@ -95,14 +95,18 @@
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
 			<div class="view-space" class:standalone class:split={context.composition() === 'split'}>
 				{#if started && active}
-					{@const focusLabel = labels.stepFocus ?? 'Step Focus'}
+					{@const focusLabel = labels.stepFocus ?? 'Fokus on new parts'}
 					{@const fullLabel = labels.fullMaterial ?? 'Full Material'}
-					<button class="focus-mode" type="button" aria-label={focusLabel} aria-pressed={stepFocus}
-						use:tooltip={stepFocus ? fullLabel : focusLabel}
-						onclick={() => fullMaterialFor = stepFocus ? sequence?.key : undefined}>
-						{#if stepFocus}<Layers size={19} />{:else}<Layers2 size={19} />{/if}
-						<span>{stepFocus ? focusLabel : fullLabel}</span>
-					</button>
+					<div class="focus-frame">
+						<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
+							<button class="focus-mode" use:mouseHover type="button" aria-label={focusLabel} aria-pressed={stepFocus}
+								use:tooltip={stepFocus ? fullLabel : focusLabel}
+								onclick={() => fullMaterialFor = stepFocus ? sequence?.key : undefined}>
+								{#if stepFocus}<Layers size={19} />{:else}<Layers2 size={19} />{/if}
+								<span>{focusLabel}</span>
+							</button>
+						</AssemblyControlPanel>
+					</div>
 				{/if}
 			</div>
 			<div class="assembly-navigation">
@@ -148,16 +152,23 @@
 	:global(.stage:has([data-spatial-element-tools].with-spacemouse)) .view-space.split:not(.standalone) { padding-right: 184px; }
 	.view-space.standalone { position: fixed; top: 24px; right: 24px; }
 	.view-space.standalone + .assembly-navigation { margin-top: auto; }
-	button.focus-mode { width: auto; min-width: 40px; height: 40px; backdrop-filter: blur(8px); background: color-mix(in srgb, var(--ps-surface, Canvas) 82%, transparent); }
-	button.focus-mode[aria-pressed=true] { color: var(--spatial-element-accent); outline-color: currentColor; }
-	:global([data-ps-theme='dark']) button.focus-mode[aria-pressed=true] { color: color-mix(in srgb, var(--spatial-element-accent) 48%, var(--ps-heading, white)); }
-	button.focus-mode:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+	.focus-frame { height: 40px; width: max-content; }
+	button.focus-mode {
+		width: auto; height: 40px; min-width: 40px; white-space: nowrap;
+		color: var(--spatial-element-ink); font-size: 13px;
+		transition: background-color 180ms ease;
+	}
+	@media (prefers-reduced-motion: reduce) { button.focus-mode { transition: none; } }
 	@media (width < 840px) { .view-space.standalone { top: 12px; right: 12px; } }
 	@container assembly-controls (max-width: 400px) { .focus-mode span { display: none; } }
 	.assembly-navigation { display: grid; grid-template-columns: 104px minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
 	.assembly-button { height: 44px; }
 	button { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px; outline: 1px solid var(--ps-border); outline-offset: -1px; border: 0; border-radius: var(--assembly-control-radius); background: transparent; color: inherit; font: inherit; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 	button:global([data-mouse-hover]):hover:not(:disabled) { background: color-mix(in srgb, var(--spatial-element-body, #222) 8%, transparent); }
+	button.focus-mode[aria-pressed='true']:not(:disabled) {
+		color: var(--spatial-element-accent);
+		background: var(--ps-selection, var(--ps-section-muted, #eeeeee));
+	}
 	button:disabled { color: color-mix(in srgb, currentColor 40%, transparent); cursor: default; }
 	button:focus-visible { outline: 2px solid var(--spatial-element-accent); outline-offset: 3px; }
 	button :global(svg) { flex: none; }
@@ -177,6 +188,6 @@
 	p { font-size: 0.875rem; margin: 0; }
 	@container assembly-controls (max-width: 520px) {
 		.assembly-navigation { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 8px; }
-		button span { display: none; }
+		.assembly-navigation button span { display: none; }
 	}
 </style>

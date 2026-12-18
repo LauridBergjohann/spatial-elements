@@ -745,11 +745,11 @@
 	}
 	:global(.content-page:has([data-hero-breadcrumbs]) > .ps-page-frame > .breadcrumbs) {
 		margin-top: 0;
-		inset-inline: 0;
+		inset-inline: var(--ps-frame-left, 0px) var(--ps-frame-right, 0px);
 		max-width: var(--ps-content-max, 1536px);
 		margin-inline: auto;
 		position: absolute;
-		width: 100%;
+		width: auto;
 		z-index: 21;
 	}
 	/* The fixed hero moves outside the page frame. Its placeholder retains the tone. */

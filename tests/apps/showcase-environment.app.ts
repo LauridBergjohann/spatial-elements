@@ -141,6 +141,40 @@ test('industrial keeps both yellow aisle edges in place through a theme change a
 	expect(maxShift(turned, await read('light', 310))).toBeLessThanOrEqual(1);
 });
 
+// Compare the room itself. Matching camera poses cannot catch a projection
+// rebuilt by the GPU renderer or a different exposure during presentation.
+async function sampleReturnWall(page: Page) {
+	const clip = { x: 200, y: 130, width: 230, height: 190 };
+	const gray = (image: Buffer) => sharp(image).removeAlpha().greyscale().raw().toBuffer();
+	const stationary = await gray(await page.screenshot({ clip, scale: 'css' }));
+	await page.evaluate(({ x, y, width, height }) => {
+		// Copy the stationary first frame before the compositor releases the
+		// WebGPU drawing buffer. A later screenshot would race the camera arc.
+		const observer = new MutationObserver(() => {
+			const view = document.querySelector<HTMLCanvasElement>('[data-environment-flight]');
+			if (!view) return;
+			observer.disconnect();
+			const wall = document.createElement('canvas');
+			wall.width = width;
+			wall.height = height;
+			const sx = view.width / innerWidth;
+			const sy = view.height / innerHeight;
+			wall.getContext('2d')!.drawImage(
+				view, x * sx, y * sy, width * sx, height * sy, 0, 0, width, height
+			);
+			Object.assign(window, { firstFlightWall: wall.toDataURL() });
+		});
+		observer.observe(document.documentElement, { childList: true, subtree: true });
+	}, clip);
+	return async () => {
+		const png = await page.evaluate(() => (window as Window & { firstFlightWall?: string }).firstFlightWall);
+		expect(png).toBeTruthy();
+		const moving = await gray(Buffer.from(png!.split(',')[1], 'base64'));
+		const total = moving.reduce((sum, pixel, i) => sum + Math.abs(pixel - stationary[i]), 0);
+		expect(total / stationary.length).toBeLessThan(2);
+	};
+}
+
 for (const [product, index] of [
 	['shelving', 0],
 	['workstation', 1]
@@ -159,11 +193,13 @@ for (const [product, index] of [
 		const link = hero.locator('[data-hero-link="' + index + '"]');
 		const destination = await link.getAttribute('href');
 		expect(destination).toBe(root + 'item-' + product + '/');
+		let checkWall = true;
 		for (const forward of [true, false, true, false]) {
 			await page.evaluate(() => {
 				const frames: number[] = [];
 				const camera = new Set<string>();
 				let maxScroll = 0;
+				let revealed = false;
 				const sample = () => {
 					const capture = window.__stageVisualTest?.getSpatialCapture();
 					maxScroll = Math.max(maxScroll, scrollY);
@@ -184,6 +220,17 @@ for (const [product, index] of [
 									Number(getComputedStyle(views[0]).zIndex)) ||
 								(list && !copy && list.style.clipPath === ''));
 						if (active && capture.eye) camera.add(capture.eye.map((v) => v.toFixed(3)).join(','));
+						if (active && !revealed) {
+							const summary = document.querySelector('[data-spatial-element-hero-panel-content]');
+							const surface = summary?.closest('[data-stage-panel-css-surface]');
+							const help = document.querySelector('.spatial-icon-button[aria-label="3D controls"]');
+							if (surface && summary && help) {
+								const opacity = Number(getComputedStyle(surface, '::before').opacity);
+								revealed = opacity > 0.1 && opacity < 0.99 &&
+									surface.clientHeight >= summary.scrollHeight &&
+									getComputedStyle(help).visibility === 'visible';
+							}
+						}
 						frames.push(active && !covered ? capture.progress : -1);
 					}
 					id = requestAnimationFrame(sample);
@@ -192,7 +239,7 @@ for (const [product, index] of [
 				Object.assign(window, {
 					endFlightSample: () => {
 						cancelAnimationFrame(id);
-						return { frames, poses: camera.size, maxScroll };
+						return { frames, poses: camera.size, maxScroll, revealed };
 					}
 				});
 			});
@@ -204,21 +251,25 @@ for (const [product, index] of [
 				await expect(heading).toBeFocused();
 				await expect(heading).toHaveCSS('outline-style', 'none');
 			} else {
+				const compare = checkWall ? await sampleReturnWall(page) : undefined;
+				checkWall = false;
 				await page.goBack();
 				await hero.waitFor();
 				await expect(
 					page.locator('[data-catalog-transition],[data-environment-flight]')
 				).toHaveCount(0);
+				await compare?.();
 				await page.evaluate(() => window.__stageVisualTest!.settle(12));
 				await expect(page.locator('[data-catalog-list]')).toHaveCSS('clip-path', 'none');
 			}
-			const { frames, poses, maxScroll } = await page.evaluate(() =>
+			const { frames, poses, maxScroll, revealed } = await page.evaluate(() =>
 				(
 					window as Window & {
-						endFlightSample?: () => { frames: number[]; poses: number; maxScroll: number };
+						endFlightSample?: () => { frames: number[]; poses: number; maxScroll: number; revealed: boolean };
 					}
 				).endFlightSample!()
 			);
+			if (forward) expect(revealed).toBe(true);
 			expect(maxScroll).toBeLessThan(2);
 			expect(poses).toBeGreaterThan(2);
 			expect(frames).not.toContain(-1);

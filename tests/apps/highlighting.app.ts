@@ -89,7 +89,7 @@ test.describe('assembly on touch', () => {
 	}) => {
 		test.skip(!process.env.SPATIAL_GPU);
 		const pair = await open(page);
-		const mode = page.getByRole('button', { name: 'Step Focus', exact: true });
+		const mode = page.getByRole('button', { name: 'Fokus on new parts', exact: true });
 		const pose = () =>
 			page.evaluate(() => {
 				const { position, target, fov } = window.__stageVisualTest!.getDetailPose()!;
@@ -238,7 +238,7 @@ test('part selection follows appearance and viewport changes, but ends on page r
 	expect((await view(page)).selectedItemId).toBeUndefined();
 });
 
-test('Maxi keeps both 3009 silhouettes fixed while the visible left door is hovered', async ({
+test('Maxi keeps both 3009 silhouettes fixed and traces the hovered door behind its mirror', async ({
 	page
 }) => {
 	test.skip(!process.env.SPATIAL_GPU);
@@ -326,9 +326,12 @@ test('Maxi keeps both 3009 silhouettes fixed while the visible left door is hove
 		if (dx === null) expect((await view(page)).hoveredItemId).toBeFalsy();
 		else {
 			expect((await view(page)).hoveredItemId).toBe('92262.dat:272');
-			// Front contact below mirror, top edge and sill.
+			// Track the actual front edge through the occluding mirror and
+			// below it, plus the exposed top edge and sill. The mirror's
+			// right edge is not part of the door silhouette.
 			for (const [left, top, w, h] of [
-				[-51, -2, 18, 39],
+				[-60, -35, 12, 29],
+				[-60, -2, 12, 39],
 				[-17, -47, 48, 20],
 				[-23, 38, 53, 22]
 			])
@@ -337,7 +340,7 @@ test('Maxi keeps both 3009 silhouettes fixed while the visible left door is hove
 	}
 });
 
-test('3XL Layers leaves the persistent view toggle reachable with either material label', async ({
+test('3XL Layers leaves the persistent view toggle reachable with step focus on or off', async ({
 	page
 }) => {
 	test.skip(!process.env.SPATIAL_GPU);
@@ -349,6 +352,7 @@ test('3XL Layers leaves the persistent view toggle reachable with either materia
 	const fullscreen = page.getByRole('button', { name: 'Fullscreen', exact: true }).last();
 	for (const active of ['true', 'false']) {
 		await expect(mode).toHaveAttribute('aria-pressed', active);
+		await expect(mode).toHaveText('Fokus on new parts');
 		const layers = (await mode.boundingBox())!,
 			bar = (await tools.boundingBox())!;
 		expect(layers.x + layers.width).toBeLessThanOrEqual(bar.x);

@@ -1084,6 +1084,10 @@ export class StageRenderPipeline {
 		return { dx: dx * progress, dy: dy * progress, scale: 1 + (scale - 1) * progress };
 	}
 
+	captureFlightRail() {
+		withRendererState(this.ports.renderer, () => this.drawForegroundMinimaps());
+	}
+
 	private flightOverlay?: { opacity: string; transition: string };
 	renderFlightWithOverlay(opacity: number) {
 		const canvas = this.foregroundCanvas;
@@ -1106,14 +1110,18 @@ export class StageRenderPipeline {
 		withRendererState(this.ports.renderer, () => this.renderForegroundLayer());
 	}
 
-	renderForegroundLayer() {
+	private drawForegroundMinimaps() {
 		if (!this.foregroundCanvasTarget) return;
-
 		this.ports.renderer.setCanvasTarget(this.foregroundCanvasTarget);
 		this.ports.renderer.setRenderTarget(null);
 		this.ports.renderer.setClearColor(0x000000, 0);
 		this.ports.renderer.clear();
 		this.renderMinimapScene();
+	}
+
+	renderForegroundLayer() {
+		if (!this.foregroundCanvasTarget) return;
+		this.drawForegroundMinimaps();
 		const exiting = this.ports.exitingMinimaps();
 		for (const entry of exiting)
 			if (entry.minimap.displayOpacity > 0) entry.capture.render(this.ports.renderer);

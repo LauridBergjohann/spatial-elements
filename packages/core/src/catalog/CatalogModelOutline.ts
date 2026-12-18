@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { texture, uniform, uv } from 'three/tsl';
-import { hoverStroke } from '../stage/outlineStroke.js';
+import { float, Fn, texture, uniform, uv } from 'three/tsl';
+import { hoverStroke, partStroke } from '../stage/outlineStroke.js';
 import { OutlineInk } from '../stage/OutlineInk.js';
 import { isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
@@ -81,8 +81,11 @@ export class CatalogModelOutline {
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
 				weight = weight.mul(distance.smoothstep(0.06, 0.265).oneMinus());
 			}
-			const stroke = hoverStroke(centre, sample).mul(weight);
-			this.material.fragmentNode = this.ink.stroke(stroke);
+			this.material.fragmentNode = hero ? Fn(() => {
+				const edge = partStroke(dir => mask.sample(uv().add(this.texel.mul(dir))).level(float(0)).rg);
+				const { line, ink } = this.ink.edges(edge.solid, edge.hidden);
+				return this.ink.stroke(line.mul(weight), ink);
+			})() : this.ink.stroke(hoverStroke(centre, sample).mul(weight));
 			this.quad = new THREE.QuadMesh(this.material);
 			this.offscreenQuad = new THREE.QuadMesh(this.material);
 		}

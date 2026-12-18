@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.0.0-beta.27
+
+### Patch Changes
+
+- Keep room perspective and lighting continuous between hero and detail views. Improve assembly and inspection highlighting, navigation to installed parts, double-click and touch zoom, portrait layouts and carousel controls.
+
 ## 1.0.0-beta.26
 
 ### Patch Changes

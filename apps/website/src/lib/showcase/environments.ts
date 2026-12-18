@@ -87,9 +87,9 @@ const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
 			rotation: [0, [-0.65, -0.45, -0.65][index], 0],
 			portrait: {
 				position: [
-					[-0.078, 0, 0.23],
+					[-0.066, 0, 0.23],
 					[0.105, 0, 0.02],
-					[-0.11, 0, -0.18]
+					[-0.094, 0, -0.18]
 				][index] as [number, number, number]
 			}
 		}
@@ -100,7 +100,12 @@ function cast(id: keyof typeof shadows.tiles): SpatialPlacement {
 	const { index, yaw } = shadows.tiles[id];
 	return {
 		rotation: [0, yaw, 0],
-		shadowTile: { index, size: shadows.size, offset: [shadows.offsetX, shadows.offsetZ] }
+		shadowTile: {
+			index,
+			bakedYaw: yaw,
+			size: shadows.size,
+			offset: [shadows.offsetX, shadows.offsetZ]
+		}
 	};
 }
 function wood(name: string) {
@@ -284,22 +289,13 @@ export const environments: Record<string, SpatialEnvironment> = {
 };
 export const placements: Record<string, SpatialPlacement> = {
 	...brickPlacements,
-	// Tools outside the collection hero get the centre of the same worktop.
-	// The rear rack sits 47 mm higher in this asset. Bring the two
-	// longest tips in the front and back rows down to the same plane.
-	'kraftform-xxl': { restOnSurface: true, position: [0, 0, -0.11], rotation: [-0.397, -0.2, 0] },
 	'ph-kreuzschlitz': { restOnSurface: true, position: [0, 0, -0.06], rotation: [0, 0.16, 0] },
-	winkelschluessel: {
-		restOnSurface: true,
-		position: [0, 0, -0.08],
-		rotation: [-Math.PI / 2, 0, Math.PI / 2]
-	},
 	'item-shelving': {
 		scale: 1.8,
 		restOnSurface: true,
 		...cast('item-shelving'),
 		position: [-2.1, 0, -4.65],
-		portrait: { position: [-1.04, 0, -5.32] }
+		portrait: { position: [-1.36, 0, -6.1] }
 	},
 	'item-workstation': {
 		scale: 2.26223,
@@ -313,23 +309,28 @@ export const placements: Record<string, SpatialPlacement> = {
 			range: 4.1
 		},
 		...cast('item-workstation'),
+		rotation: [0, -0.36, 0],
 		restOnSurface: true,
 		position: [2.29, 0, -4.95],
-		portrait: { position: [0.78, 0, -5.8] }
+		portrait: { position: [1.04, 0, -6.58], rotation: [0, 0, 0] }
 	},
 	'item-assembly-table': {
 		scale: 1.6,
 		restOnSurface: true,
 		...cast('item-assembly-table'),
-		position: [1.62, 0, -4.38],
-		portrait: { position: [0.8, 0, -4.33] }
+		rotation: [0, 0, 0],
+		position: [-0.25, 0, -4.78],
+		portrait: {
+			position: [0.09, 0, -3.72],
+			rotation: [0, shadows.tiles['item-assembly-table'].yaw, 0]
+		}
 	},
 	'item-impact-protector': {
 		scale: 0.405,
 		...cast('item-impact-protector'),
 		restOnSurface: true,
 		position: [-2.95, 0, -4.33],
-		portrait: { position: [-1.13, 0, -3.74] }
+		portrait: { position: [-1.19, 0, -3.79] }
 	},
 	'tool-check-plus': {
 		restOnSurface: true,
@@ -367,6 +368,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	'logitech-z407': {
 		restOnSurface: true,
 		position: [-0.521, 0, -0.094],
+		portrait: { position: [-0.46, 0, -0.094] },
 		scale: 0.39,
 		rotation: [0, 0.19, 0]
 	},
@@ -393,7 +395,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	},
 	nocturne: {
 		position: [0.07, 0.0017, -0.012],
-		portrait: { position: [0.078, 0.0017, -0.012] },
+		portrait: { position: [0.063, 0.0017, -0.012] },
 		rotation: [0, 0.12, 0],
 		scale: 0.194,
 		restOnSurface: true
@@ -401,7 +403,7 @@ export const placements: Record<string, SpatialPlacement> = {
 	chronograph: {
 		restOnSurface: true,
 		position: [-0.072, 0.0017, 0.013],
-		portrait: { position: [-0.078, 0.0017, 0.013] },
+		portrait: { position: [-0.063, 0.0017, 0.013] },
 		scale: 0.145,
 		// Match the detail's baked presentation so the studio keeps its original axes.
 		rotation: [Math.PI / 4, 0, 0]

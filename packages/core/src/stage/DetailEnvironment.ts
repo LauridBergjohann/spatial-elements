@@ -280,7 +280,8 @@ export class DetailEnvironment {
 			: flight
 				? camera
 				: worldCamera(camera, model.matrixWorld, placed, this.eye);
-		const focusPoint = focus
+		// Flight cameras and their focus already share the room coordinate system.
+		const focusPoint = flight ? focus : focus
 			.clone()
 			.applyMatrix4(model.matrixWorld.clone().invert())
 			.applyMatrix4(placed);
@@ -345,10 +346,11 @@ export class DetailEnvironment {
 			}
 			renderer.shadowMap.enabled = true;
 			if (world.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
-			renderer.toneMappingExposure = world.lighting.exposure;
+			// The flight owns exposure across both sibling draws and their composite.
+			if (!flight) renderer.toneMappingExposure = world.lighting.exposure;
 			if (lights.some((l) => l.castShadow && l.shadow.needsUpdate)) this.shadows++;
 			if (background > 0 && world.focus)
-				this.passes += world.focus.render(
+				this.passes += world.focus.renderDetail(
 					renderer, eye, softness,
 					// Only the hall's slab is blended into the distant pass.
 					world.env.surface?.kind === 'floor' ? support / background : 1

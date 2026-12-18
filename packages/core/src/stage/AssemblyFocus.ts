@@ -52,6 +52,15 @@ export class AssemblyFocus {
 			this.previous.value && !reduced ? Math.min(1, Math.max(0, (now - this.since) / 250)) : 1;
 		return this.progress.value < 1;
 	}
+	get active() { return this.current.value > 1; }
+
+	/** A complete-product capture must also restore the original finish.
+	 * The render-group binding is sampled separately for each endpoint. */
+	withEndpoint(complete: boolean, draw: () => void) {
+		const step = this.current.value;
+		if (complete) this.current.value = 0;
+		try { draw(); } finally { this.current.value = step; }
+	}
 	private stepOf(object: Object3D) {
 		let step = this.steps.get(object);
 		if (step === undefined) {

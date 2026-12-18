@@ -1,0 +1,260 @@
+[
+  {
+    "productId": "item-connector",
+    "images": [
+      {
+        "id": "item-connector-item24-1",
+        "label": "Standard fastening set with socket screw",
+        "alt": "Standard fastening set with socket screw",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_PRD_VBT_02607_%23SALL_%23AINO_%23V3.jpg",
+        "src": "/assets/showcase/item-connector/item-connector-item24-1.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 23620,
+        "small": {
+          "src": "/assets/showcase/item-connector/item-connector-item24-1-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 2182
+        }
+      },
+      {
+        "id": "item-connector-item24-2",
+        "label": "Fastening set dimensions",
+        "alt": "Fastening set dimensions",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/GRA_PMA_VBT_61011z_%23SALL_%23AINO_%23V4.svg",
+        "src": "/assets/showcase/item-connector/item-connector-item24-2.webp",
+        "width": 335,
+        "height": 318,
+        "bytes": 15046,
+        "small": {
+          "src": "/assets/showcase/item-connector/item-connector-item24-2-small.webp",
+          "width": 288,
+          "height": 273,
+          "bytes": 12482
+        }
+      },
+      {
+        "id": "item-connector-item24-3",
+        "label": "Connector inside the profile joint",
+        "alt": "Connector inside the profile joint",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_ANW_PRD_VBT_2607_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-connector/item-connector-item24-3.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 28720,
+        "small": {
+          "src": "/assets/showcase/item-connector/item-connector-item24-3-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 4064
+        }
+      }
+    ]
+  },
+  {
+    "productId": "item-end-cap",
+    "images": [
+      {
+        "id": "item-end-cap-item24-1",
+        "label": "Black profile end cap",
+        "alt": "Black profile end cap",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_PRD_PRF_2601_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-end-cap/item-end-cap-item24-1.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 30652,
+        "small": {
+          "src": "/assets/showcase/item-end-cap/item-end-cap-item24-1-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 1074
+        }
+      },
+      {
+        "id": "item-end-cap-item24-2",
+        "label": "End cap dimensions",
+        "alt": "End cap dimensions",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/GRA_PMA_PRF_62716zi_%23SALL_%23AINO_%23V3.svg",
+        "src": "/assets/showcase/item-end-cap/item-end-cap-item24-2.webp",
+        "width": 510,
+        "height": 309,
+        "bytes": 6050,
+        "small": {
+          "src": "/assets/showcase/item-end-cap/item-end-cap-item24-2-small.webp",
+          "width": 288,
+          "height": 175,
+          "bytes": 3294
+        }
+      },
+      {
+        "id": "item-end-cap-item24-3",
+        "label": "End cap fitted to a profile",
+        "alt": "End cap fitted to a profile",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_PRD_PRF_41922_%23SALL_%23AINO_%23V3.jpg",
+        "src": "/assets/showcase/item-end-cap/item-end-cap-item24-3.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 41250,
+        "small": {
+          "src": "/assets/showcase/item-end-cap/item-end-cap-item24-3-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 3254
+        }
+      }
+    ]
+  },
+  {
+    "productId": "item-impact-protector",
+    "images": [
+      {
+        "id": "item-impact-protector-item24-1",
+        "label": "Corner guard in use",
+        "alt": "Corner guard in use",
+        "fit": "cover",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_PRD_BOE_66548b_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-1.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 32884,
+        "small": {
+          "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-1-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 4176
+        }
+      },
+      {
+        "id": "item-impact-protector-item24-2",
+        "label": "Collision guard dimensions",
+        "alt": "Collision guard dimensions",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/GRA_PMA_BOE_66548_%23SALL_%23AINO_%23V1.svg",
+        "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-2.webp",
+        "width": 761,
+        "height": 975,
+        "bytes": 46790,
+        "small": {
+          "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-2-small.webp",
+          "width": 225,
+          "height": 288,
+          "bytes": 9484
+        }
+      },
+      {
+        "id": "item-impact-protector-item24-3",
+        "label": "Guard beside a roller frame",
+        "alt": "Guard beside a roller frame",
+        "fit": "cover",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_ANW_PRD_SPE_67291_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-3.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 88930,
+        "small": {
+          "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-3-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 9694
+        }
+      },
+      {
+        "id": "item-impact-protector-item24-4",
+        "label": "Protection along a forklift route",
+        "alt": "Protection along a forklift route",
+        "fit": "cover",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_PRD_BOE_66548c_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-4.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 110796,
+        "small": {
+          "src": "/assets/showcase/item-impact-protector/item-impact-protector-item24-4-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 11924
+        }
+      }
+    ]
+  },
+  {
+    "productId": "item-profile",
+    "images": [
+      {
+        "id": "item-profile-item24-1",
+        "label": "Light aluminium extrusion",
+        "alt": "Light aluminium extrusion",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_PRD_PRF_8-0270c4_%23SALL_%23AINO_%23V3.jpg",
+        "src": "/assets/showcase/item-profile/item-profile-item24-1.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 29538,
+        "small": {
+          "src": "/assets/showcase/item-profile/item-profile-item24-1-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 3824
+        }
+      },
+      {
+        "id": "item-profile-item24-2",
+        "label": "Profile cross-section and dimensions",
+        "alt": "Profile cross-section and dimensions",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/GRA_PMA_PRF_02633-x_%23SALL_%23AINO_%23V1.svg",
+        "src": "/assets/showcase/item-profile/item-profile-item24-2.webp",
+        "width": 301,
+        "height": 340,
+        "bytes": 11224,
+        "small": {
+          "src": "/assets/showcase/item-profile/item-profile-item24-2-small.webp",
+          "width": 255,
+          "height": 288,
+          "bytes": 9484
+        }
+      },
+      {
+        "id": "item-profile-item24-3",
+        "label": "Two profiles joined at a right angle",
+        "alt": "Two profiles joined at a right angle",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_ANW_PRD_PRF_2633_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-profile/item-profile-item24-3.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 23846,
+        "small": {
+          "src": "/assets/showcase/item-profile/item-profile-item24-3-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 3284
+        }
+      },
+      {
+        "id": "item-profile-item24-4",
+        "label": "Profile 8 wall thicknesses compared",
+        "alt": "Profile 8 wall thicknesses compared",
+        "fit": "contain",
+        "sourceUrl": "https://cdn.item24.com/product-assets/PIC_ANW_PRD_PRF_2603-Bauarten_%23SALL_%23AINO_%23V1.jpg",
+        "src": "/assets/showcase/item-profile/item-profile-item24-4.webp",
+        "width": 1440,
+        "height": 960,
+        "bytes": 58880,
+        "small": {
+          "src": "/assets/showcase/item-profile/item-profile-item24-4-small.webp",
+          "width": 288,
+          "height": 192,
+          "bytes": 7858
+        }
+      }
+    ]
+  }
+]

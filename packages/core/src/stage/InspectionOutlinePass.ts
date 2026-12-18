@@ -5,18 +5,14 @@ import {
 	Loop,
 	Continue,
 	Discard,
-	atomicLoad,
-	atomicStore,
 	cameraProjectionMatrix,
 	float,
 	int,
 	max,
-	min,
 	modelViewMatrix,
 	perspectiveDepthToViewZ,
 	positionGeometry,
 	screenCoordinate,
-	storage,
 	texture,
 	textureLoad,
 	uniform,
@@ -28,7 +24,7 @@ import {
 import { withRendererState } from './rendererState.js';
 import { SelectionInk } from './OutlineInk.js';
 import { InspectionAtlas } from './InspectionAtlas.js';
-import { directions, hiddenWidth, hoverStroke, selectionWidth } from './outlineStroke.js';
+import { partStroke } from './outlineStroke.js';
 
 /** One atlas render and one composite regardless of the number of placements.
  * Red is the whole projection. Green stores only depth-tested coverage. */
@@ -48,8 +44,6 @@ export class InspectionOutlinePass {
 	private readonly texel = uniform(new THREE.Vector2());
 	private readonly selection = uniform(0);
 	private readonly preview = uniform(0);
-	private readonly panel = uniform(false);
-	private readonly stamp = uniform(0, 'uint');
 	private readonly resolution = uniform(new THREE.Vector2());
 	private readonly size = uniform(new THREE.Vector2());
 	private readonly scale = uniform(1);
@@ -61,7 +55,6 @@ export class InspectionOutlinePass {
 	private readonly viewport = new THREE.Vector4();
 	private readonly eye = new THREE.PerspectiveCamera();
 	private frames = 0;
-	private readonly visibility: THREE.StorageBufferAttribute;
 	get targets() {
 		return [this.mask];
 	}
@@ -75,8 +68,6 @@ export class InspectionOutlinePass {
 		const shiftPixels = offsets.element(this.slot.lessThan(0).select(int(0), this.slot)).xy;
 		const pixel = screenCoordinate.xy.sub(shiftPixels).div(this.scale);
 		this.depth.uvNode = pixel;
-		this.visibility = new THREE.StorageBufferAttribute(new Uint32Array(maskSlots), 1);
-		const seen = storage(this.visibility, 'uint', maskSlots).toAtomic();
 		// Move only clip XY into the tile. Preserve W and interpolate original
 		// view Z, not a reconstruction from the translated clip position.
 		const view = modelViewMatrix.mul(vec4(positionGeometry, 1));
@@ -108,12 +99,6 @@ export class InspectionOutlinePass {
 				coverage.addAssign(viewZ.greaterThanEqual(z.sub(bias)).toFloat().mul(0.25));
 			}
 			const visible = coverage.smoothstep(0.05, 0.58);
-			If(
-				this.panel.and(offsets.element(this.slot).z.lessThan(0.5)).and(visible.greaterThan(0.5)),
-				() => {
-					atomicStore(seen.element(this.slot), this.stamp);
-				}
-			);
 			return vec4(1, visible, 0, 1);
 		})();
 		this.surface.transparent = true;
@@ -159,44 +144,13 @@ export class InspectionOutlinePass {
 								.div(this.size)
 						)
 						.level(float(0)).rg;
-				const centre = sample(vec2(0)).toVar();
 				const selected = address.z.greaterThan(0.5);
-				const hint = this.panel.and(atomicLoad(seen.element(i)).notEqual(this.stamp));
-				If(selected.or(hint), () => {
-					// Edge of the complete part first. Only the associated object
-					// samples decide visibility, never the outer background.
-					const outer = centre.toVar(),
-						inner = centre.r.toVar();
-					for (const dir of directions) {
-						const a = sample(this.texel.mul(dir).mul(selectionWidth / 2)).toVar();
-						outer.assign(max(outer, a));
-						inner.assign(min(inner, a.r));
-					}
-					const visible = centre.r
-						.greaterThan(0.5)
-						.select(centre.g, outer.g)
-						.smoothstep(0.05, 0.65);
-					const weight = selected.select(this.selection, this.preview);
-					solid.assign(max(solid, outer.r.sub(inner).mul(visible).mul(weight)));
-					// Visible placements never use the second, narrower stroke.
-					// Keep the full ring for partially and fully occluded edges.
-					If(visible.lessThan(1), () => {
-						const large = centre.r.toVar(),
-							small = centre.r.toVar();
-						for (const dir of directions) {
-							const b = sample(this.texel.mul(dir).mul(hiddenWidth / 2)).r.toVar();
-							large.assign(max(large, b));
-							small.assign(min(small, b));
-						}
-						hidden.assign(max(hidden, large.sub(small).mul(weight)));
-					});
-					If(selected, () => {
-						tint.assign(max(tint, centre.g.mul(this.selection).mul(0.15)));
-					});
-				}).Else(() => {
-					const maskAt = (dir: THREE.Node<'vec2'>) => sample(this.texel.mul(dir)).g;
-					const hover = hoverStroke(centre.g, maskAt, true);
-					solid.assign(max(solid, hover.mul(this.preview)));
+				const edge = partStroke(dir => sample(this.texel.mul(dir)));
+				const weight = selected.select(this.selection, this.preview);
+				solid.assign(max(solid, edge.solid.mul(weight)));
+				hidden.assign(max(hidden, edge.hidden.mul(weight)));
+				If(selected, () => {
+					tint.assign(max(tint, edge.coverage.mul(this.selection).mul(0.15)));
 				});
 			});
 			return this.ink.composite(solid, hidden, tint);
@@ -210,8 +164,7 @@ export class InspectionOutlinePass {
 		accent: string,
 		selection: number,
 		preview: number,
-		same: boolean,
-		panel: boolean
+		same: boolean
 	) {
 		const destination = renderer.getRenderTarget();
 		if (!destination?.depthTexture) return;
@@ -230,10 +183,9 @@ export class InspectionOutlinePass {
 		this.texel.value.set(w / innerWidth, h / innerHeight).multiplyScalar(atlas.scale);
 		this.eye.copy(camera);
 		this.depth.value = destination.depthTexture;
-		this.stamp.value = ++this.frames;
+		this.frames++;
 		this.near.value = camera.near;
 		this.far.value = camera.far;
-		this.panel.value = panel;
 		this.selection.value = same ? Math.max(selection, preview) : selection;
 		this.preview.value = same ? 0 : preview;
 		this.ink.setColor(renderer, accent);
@@ -262,7 +214,6 @@ export class InspectionOutlinePass {
 	dispose() {
 		this.ink.dispose();
 		this.mask.dispose();
-		this.visibility.dispose();
 		this.surface.dispose();
 		this.composite.dispose();
 	}

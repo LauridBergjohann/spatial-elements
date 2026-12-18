@@ -188,7 +188,7 @@ export interface SpatialPlacement extends SpatialHeroPose {
 	contacts?: readonly (readonly [number, number, number])[];
 	/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.
 	 * Overrides contact pads when the shared atlas is available. */
-	shadowTile?: { index: number; size: number; offset: readonly [number, number] };
+	shadowTile?: { /** Model yaw at bake time, in radians. */ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] };
 	/** Explicit composition for portrait viewports, preserving physical scale. */
 	portrait?: SpatialHeroPose;
 }

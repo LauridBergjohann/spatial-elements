@@ -45,7 +45,7 @@ test('only the selection tint copies the underlying stage, once per frame even w
 	} as unknown as THREE.WebGPURenderer;
 	const draw = (selection: number) => {
 		a.userData.inspectionSelected = selection > 0;
-		pass.render(renderer, scene, camera, new Set([a, b]), '#007b5e', selection, 1, false, true);
+		pass.render(renderer, scene, camera, new Set([a, b]), '#007b5e', selection, 1, false);
 	};
 	try {
 		draw(0);

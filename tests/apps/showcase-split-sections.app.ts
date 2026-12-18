@@ -597,10 +597,15 @@ test('direct 3XL entry retains its product minimap and reveals content after add
 		await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()?.rest)
 	).toEqual(before.minimap);
 	await page.mouse.move(1800, 400);
+	// The close-up yields to actual document travel over up to 360 CSS px.
+	// A partial scroll must reveal the panel gradually, even after input stops.
+	const focus = () => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus);
 	await page.mouse.wheel(0, 180);
-	await expect
-		.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().uiFocus))
-		.toBe(0);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before.y);
+	await expect.poll(focus).toBeLessThan(0.8);
+	expect(await focus()).toBeGreaterThan(0);
+	await page.mouse.wheel(0, 240);
+	await expect.poll(focus).toBe(0);
 	expect(await page.evaluate(() => scrollY)).toBeGreaterThan(before.y);
 	await page.screenshot({ path: info.outputPath('3xl-content-restored.png') });
 });

@@ -374,6 +374,13 @@
 			adoptGeometry: (destination) => experience?.adoptCatalogPresentation(destination) ?? false,
 			beginMotion: () => experience?.beginCatalogMotion() ?? 'asynchronous',
 			backgroundPrepared: () => experience?.isCatalogBackgroundPrepared() ?? false,
+			// A direct visit has no remembered origin. The parent breadcrumb is
+			// a candidate only. The mounted hero still has to present the same id.
+			isHeroDestination: (id, url) => {
+				const parent = activeElement?.breadcrumbs?.at(-2)?.href;
+				return Boolean(activeElement?.id === id && detailEnvironment && parent &&
+					new URL(parent, location.href).pathname === url.pathname);
+			},
 			getHeroEndpoint: id => experience?.getHeroEndpoint(id),
 			startHeroApproach: (id, history) => experience?.startHeroApproach(id, history) ?? false,
 			advanceHeroApproach: progress => experience?.advanceHeroApproach(progress),
@@ -679,12 +686,14 @@
 				((history && sceneOrigin.listing === to.href) ||
 				 (navigation.type === 'link' && new URL(sceneOrigin.listing).pathname === to.pathname))
 				? sceneOrigin : undefined;
+			const shellReturn = !history && !to?.hash && Boolean(heroRegistration?.read().sceneId) &&
+				anchor?.closest('.breadcrumbs, [data-spatial-shell-menu]');
 			const occurrence = source?.dataset.sceneSource;
 			const forward = occurrence && from && to && source?.href === to.href && navigation.type === 'link'
 				? { listing: from.href, hero: to.href, occurrence }
 				: history && sceneOrigin?.listing === from?.href && sceneOrigin?.hero === to?.href ? sceneOrigin : undefined;
 			if (experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
-				(back && experience.captureSceneReturn(back.occurrence)))) {
+				((back || shellReturn) && experience.captureSceneReturn(history ? back?.occurrence : undefined)))) {
 				if (forward) sceneOrigin = forward;
 				reuseCatalogPage = false;
 				transition?.cancel();

@@ -1,3 +1,4 @@
+import { AssemblyFocus } from './AssemblyFocus.js';
 import { describe, expect, it, vi } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { prepareMinimapModel, disposeMinimapModelMaterials } from './minimap/MinimapModel.js';
@@ -16,6 +17,21 @@ function model(steps = 3) {
 	return root;
 }
 describe('instance model sequences', () => {
+	it('wipes the focus finish even on the last step, restoring it after a failed complete capture', () => {
+		const root = model(), focus = new AssemblyFocus(), sequence = new ModelSequenceController();
+		sequence.configure('car', { steps: 3 });
+		sequence.sync([{root, step: 3, blend: 0.6}]);
+		expect(sequence.transition(root)).toBeUndefined();
+		focus.update(3, 0, false, false);
+		expect(sequence.transition(root, focus.active)).toEqual({progress: 0.6});
+		const weights: number[] = [];
+		expect(() => focus.withEndpoint(true, () => {
+			weights.push(focus.amount(root.children[0]));
+			throw Error('interrupted draw');
+		})).toThrow('interrupted draw');
+		focus.withEndpoint(false, () => weights.push(...root.children.map(n => focus.amount(n))));
+		expect(weights).toEqual([0, 1, 1, 0]);
+	});
 	it('completes only retained build steps on the way back to the table', () => {
 		const root = model(4), preview = model(4);
 		root.children[2].visible = false;

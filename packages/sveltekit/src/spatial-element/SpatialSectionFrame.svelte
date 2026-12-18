@@ -45,6 +45,20 @@
 	const emphasis = $derived(context.presentationOpacity?.(id) ?? (active ? 1 : 0));
 	const focus = $derived(split ? 0 : stage?.getZoomUiFocus?.() ?? 0);
 	const progress = $derived(getPanelFocusProgress(focus));
+	// Measure once on zoom entry, before perspective changes the panel bounds.
+	// Keep the edge fixed while zooming back out.
+	let content: HTMLDivElement;
+	let exit = $state({ x: 0, y: 0 });
+	const zooming = $derived(progress > 0);
+	$effect.pre(() => {
+		if (!zooming || !content) return;
+		const r = content.getBoundingClientRect();
+		const left = r.left, right = innerWidth - r.right;
+		const top = r.top, bottom = innerHeight - r.bottom;
+		exit = Math.min(top, bottom) <= Math.min(left, right) || r.width > innerWidth * 0.75
+			? { x: 0, y: top < bottom ? -1 : 1 }
+			: { x: left < right ? -1 : 1, y: 0 };
+	});
 	const opacity = $derived(getPanelFocusOpacity(focus));
 	$effect(() => {
 		// Re-register metadata updates; stale cleanup cannot remove another section.
@@ -170,9 +184,10 @@
 		</div>
 	{/if}
 	</div>
-	<div class="spatial-split-content" data-stage-dom-content data-spatial-split-content
+	<div bind:this={content} class="spatial-split-content" data-stage-dom-content data-spatial-split-content
 		style:opacity={opacity} style:filter={progress ? 'blur(' + getPanelFocusBlur(focus, { width: 440, height: 500 }) + 'px)' : undefined}
-		style:transform={progress ? 'perspective(1000px) translateX(' + (contentSide === 'left' ? -1 : 1) * 100 * progress + 'px) translateZ(' + 360 * progress + 'px)' : undefined}
+		style:transform-origin={progress ? (exit.y ? 'center ' + (exit.y > 0 ? 'top' : 'bottom') : (exit.x > 0 ? 'left' : 'right') + ' center') : undefined}
+		style:transform={progress ? `perspective(1000px) translate3d(${exit.x * 100 * progress}px, ${exit.y * 140 * progress}px, ${360 * progress}px)` : undefined}
 		style:visibility={opacity < 0.01 ? 'hidden' : 'visible'}>
 		<div bind:this={panelBody} class="spatial-split-panel-body"
 			data-assembly-fullscreen-panel={standalone && assembly ? '' : undefined}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { connectionIcon } from './connectionIcons';
 	import { modelPartTip, mousePartTip, shortPartName } from './partTooltip';
 	import { partHighlight } from './partHighlight';
 	import { getContext, onMount, tick, untrack } from 'svelte';
@@ -273,14 +274,19 @@
 								onblur={() => inspection.setHoveredItem(undefined)}
 								onclick={() => select(row.id)}
 							>
-								<img
-									src={inspectionThumbnail(product, row.id)}
-									width="44"
-									height="44"
-									alt=""
-									loading="lazy"
-									decoding="async"
-								/>
+								{#if product.startsWith('wurm-')}
+									{@const Icon = connectionIcon(row.id)}
+									<span class="terminal-icon" aria-hidden="true">
+										<Icon size={22} strokeWidth={1.7} />
+									</span>
+								{:else}<img
+										src={inspectionThumbnail(product, row.id)}
+										width="44"
+										height="44"
+										alt=""
+										loading="lazy"
+										decoding="async"
+									/>{/if}
 								<span>
 									<strong>{row.label}</strong>
 									{#if parts}<small>{row.detail}</small>{/if}
@@ -435,6 +441,16 @@
 		content: '';
 		position: absolute;
 		inset: 0;
+	}
+	.terminal-icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		border-radius: 8px;
+		color: var(--ps-accent);
+		background: color-mix(in srgb, currentColor 9%, transparent);
 	}
 	tbody img {
 		flex: none;

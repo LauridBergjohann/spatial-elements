@@ -312,8 +312,7 @@ export class DetailInspection {
 			this.accent,
 			this.selection.value,
 			this.preview.value,
-			!!same,
-			!this.session?.state.hoveredTargetId
+			!!same
 		);
 	}
 	setAccent(accent: string) {

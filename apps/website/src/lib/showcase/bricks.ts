@@ -42,7 +42,7 @@ export const brickElements: SpatialElementData[] = brickModels.map((model) => ({
 			src: photo.src,
 			thumbnail: photo.thumbnail.src,
 			alt: photo.alt,
-			fit: 'contain' as const
+			fit: photo.id.endsWith('-diorama') ? ('cover' as const) : ('contain' as const)
 		}))
 	],
 	breadcrumbs: [

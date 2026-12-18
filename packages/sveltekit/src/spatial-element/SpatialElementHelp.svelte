@@ -34,6 +34,7 @@
 	let closeButton: HTMLButtonElement;
 	let open = $state(false);
 	$effect(() => { if (!active) close(); });
+	let navigating = $state(false);
 	let enhanced = $state(false);
 	let visible = false;
 	let touchInput = $state(false);
@@ -124,8 +125,11 @@
 		const headerSize = new ResizeObserver(measureSpacing);
 		if (header) headerSize.observe(header);
 		const stageChanged = () => {
-			enhanced = stage.dataset.stageState === 'enhanced' && !stage.hasAttribute('data-catalog-transition');
-			if (!enhanced) close();
+			// The reveal already fades the panel and its contents together.
+			// Suppress input independently so the icons are painted during the flight.
+			enhanced = stage.dataset.stageState === 'enhanced';
+			navigating = stage.hasAttribute('data-catalog-transition');
+			if (!enhanced || navigating) close();
 		};
 		stageChanged();
 		const mutation = new MutationObserver(stageChanged);
@@ -175,7 +179,7 @@
 	});
 </script>
 
-<div bind:this={root} class="model-tools" class:enhanced class:with-spacemouse={spaceMouseDesktop} style={surfaceStyle} style:visibility={active ? undefined : 'hidden'} inert={!active} data-spatial-element-tools data-spatial-model-controls>
+<div bind:this={root} class="model-tools" class:enhanced class:with-spacemouse={spaceMouseDesktop} style={surfaceStyle} style:visibility={active ? undefined : 'hidden'} inert={!active || navigating} data-spatial-element-tools data-spatial-model-controls>
 	<div class="model-tools-buttons">
 		<SpatialIconButton bind:element={button} {focusAnchor} label={messages.controls.help} onclick={toggleHelp} expanded={open} controls={id} enabled={enhanced && active}>
 			<CircleHelp size={21} strokeWidth={1.8} aria-hidden="true" />

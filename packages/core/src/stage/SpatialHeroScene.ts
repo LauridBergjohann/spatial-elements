@@ -1036,10 +1036,9 @@ export class SpatialHeroScene {
 						// GPU allocations even for larger, author-defined collections.
 						const slot = config.highlight ? model.index % 4 : 0;
 						const outline = (this.outlines[slot] ??= new CatalogModelOutline());
-						const occluders = this.highlight && this.support === 1 ? [...this.solids] : [];
+						const occluders = this.support === 1 ? [...this.solids] : [];
 						for (const other of this.models) {
 							if (
-								this.highlight &&
 								other !== model &&
 								other.projected.min.x <= max.x &&
 								other.projected.max.x >= min.x &&

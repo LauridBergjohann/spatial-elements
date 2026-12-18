@@ -479,7 +479,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** A small emissive fixture in normalized model space. Range is in world units. */\n\ttaskLight?: {\n\t\tposition: SpatialHeroVector;\n\t\tsize: SpatialHeroVector;\n\t\t/** Local direction of the centre of the beam. Defaults to straight down. */\n\t\tdirection?: SpatialHeroVector;\n\t\tcolor: string;\n\t\tintensity: number;\n\t\trange: number;\n\t};\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** A small emissive fixture in normalized model space. Range is in world units. */\n\ttaskLight?: {\n\t\tposition: SpatialHeroVector;\n\t\tsize: SpatialHeroVector;\n\t\t/** Local direction of the centre of the beam. Defaults to straight down. */\n\t\tdirection?: SpatialHeroVector;\n\t\tcolor: string;\n\t\tintensity: number;\n\t\trange: number;\n\t};\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { /** Model yaw at bake time, in radians. */ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -551,10 +551,17 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'shadowTile',
 						id: 'spatial-placement-shadow-tile',
-						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						type: '{ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] }',
 						optional: true,
 						description:
 							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.bakedYaw',
+						id: 'spatial-placement-shadow-tile-baked-yaw',
+						type: 'number',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'shadowTile.index',
@@ -965,10 +972,17 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'shadowTile',
 						id: 'spatial-hero-element-shadow-tile',
-						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						type: '{ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] }',
 						optional: true,
 						description:
 							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.bakedYaw',
+						id: 'spatial-hero-element-shadow-tile-baked-yaw',
+						type: 'number',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'shadowTile.index',
@@ -2017,10 +2031,17 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'shadowTile',
 						id: 'spatial-scene-placement-shadow-tile',
-						type: '{ index: number; size: number; offset: readonly [number, number] }',
+						type: '{ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] }',
 						optional: true,
 						description:
 							'Zero-based tile, width and depth in model units and world-aligned X/Z offset.\nOverrides contact pads when the shared atlas is available.'
+					},
+					{
+						name: 'shadowTile.bakedYaw',
+						id: 'spatial-scene-placement-shadow-tile-baked-yaw',
+						type: 'number',
+						optional: true,
+						description: ''
 					},
 					{
 						name: 'shadowTile.index',
@@ -3312,7 +3333,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'A single line in the spatial-element-summary feature list.',
 		declaration:
-			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional detail anchor or link explaining this feature. */\n\thref?: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n}',
+			'interface SpatialElementFeature {\n\tlabel: string;\n\t/** Optional detail anchor or link explaining this feature. */\n\thref?: string;\n\t/** Optional short marker displayed before the feature text. */\n\tmarker?: string;\n\t/** Optional decorative SVG path in a 24 by 24 view box. */\n\ticonPath?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -3337,6 +3358,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: 'Optional short marker displayed before the feature text.'
+					},
+					{
+						name: 'iconPath',
+						id: 'spatial-element-feature-icon-path',
+						type: 'string',
+						optional: true,
+						description: 'Optional decorative SVG path in a 24 by 24 view box.'
 					}
 				]
 			}
@@ -7026,6 +7054,13 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Initial selection: itemKey when supplied, otherwise the element id. Not a controlled selected-value prop.'
+					},
+					{
+						name: 'initialIndex',
+						id: 'spatial-carousel-section-initial-index',
+						type: 'number',
+						optional: true,
+						description: 'Zero-based starting seat. An explicit item key takes precedence.'
 					},
 					{
 						name: 'onselectionchange',

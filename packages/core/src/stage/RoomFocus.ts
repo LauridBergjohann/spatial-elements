@@ -62,6 +62,7 @@ export class RoomFocus {
 	private readonly lens = new THREE.Matrix3();
 	private anchored = false;
 	private readonly viewport = new THREE.Vector4();
+	private readonly display = new THREE.Vector2();
 	private readonly projection = new THREE.Matrix4();
 	private readonly eye = new THREE.Matrix4();
 	private readonly background = new THREE.MeshBasicNodeMaterial();
@@ -232,10 +233,20 @@ export class RoomFocus {
 		this.floor.transparent = true;
 	}
 
+	/** Detail, scroll warm-up and the live flight fill the same display. The
+	 * temporary scene attachment can change size even with a stationary eye.
+	 * Keep the room's guard band, filter footprint and cached pixels invariant. */
+	renderDetail(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness: number, floorOpacity: number) {
+		return this.render(renderer, eye, softness, floorOpacity, false, undefined,
+			renderer.getDrawingBufferSize(this.display));
+	}
+
 	/** Number of additional draws for the stage diagnostics. */
-	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false, anchor?: THREE.PerspectiveCamera) {
+	render(renderer: THREE.WebGPURenderer, eye: THREE.PerspectiveCamera, softness = 0, floorOpacity = 1, preview = false, anchor?: THREE.PerspectiveCamera, display?: THREE.Vector2) {
 		const current = renderer.getRenderTarget();
-		const view = current?.viewport ?? renderer.getViewport(this.viewport);
+		const view = display
+			? this.viewport.set(0, 0, display.x, display.y)
+			: current?.viewport ?? renderer.getViewport(this.viewport);
 		const reference = anchor ?? eye;
 		const anchored = !!anchor;
 		// Sampling a card at one fifth resolution loses whole strips of ceiling

@@ -117,6 +117,7 @@
 		{#each sections as section (section.id)}
 			<a
 				href={`#${section.id}`}
+				data-sveltekit-replacestate
 				data-spatial-element-tab-id={section.id}
 				data-spatial-element-tab-label={section.title}
 				aria-current={currentSectionId === section.id ? 'location' : undefined}

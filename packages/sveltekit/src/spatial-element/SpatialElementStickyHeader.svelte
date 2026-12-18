@@ -66,6 +66,7 @@
 	<a
 		class="sticky-header-minimap-action"
 		data-spatial-element-sticky-minimap-action
+		data-sveltekit-replacestate
 		data-spatial-element-section-navigation
 		href="#overview"
 		aria-label={overviewLabel} use:tooltip={overviewLabel}

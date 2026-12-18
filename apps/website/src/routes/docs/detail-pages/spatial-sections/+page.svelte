@@ -151,9 +151,9 @@
 				marks just its new placements. Changing the step clears the selection.
 			</p>
 			<p>
-				Step Focus softens previous steps while keeping new parts in their original materials.
-				Choose Full Material to see the assembled colours without changing the camera. The overview
-				follows the last step. Localize the switch with
+				Fokus on new parts softens previous steps while keeping new parts in their original
+				materials. Choose Full Material to see the assembled colours without changing the camera.
+				The overview follows the last step. Localize the switch with
 				<code>controls.stepFocus</code> and <code>controls.fullMaterial</code>.
 			</p>
 			<p>

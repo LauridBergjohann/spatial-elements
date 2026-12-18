@@ -151,9 +151,11 @@ it('renders the same focused room under the floor and never substitutes the ligh
 	const passes: THREE.Scene[] = [];
 	const renderer = {
 		shadowMap: { enabled: false },
-		toneMappingExposure: 1,
+		toneMappingExposure: 1.15,
 		clearDepth: () => {},
 		render: (scene: THREE.Scene) => {
+			// Both direct passes must keep the flight's interpolated exposure.
+			expect(renderer.toneMappingExposure).toBe(1.15);
 			expect(scene.background).not.toBe(lighting);
 			passes.push(scene);
 		}
@@ -161,7 +163,7 @@ it('renders the same focused room under the floor and never substitutes the ligh
 	try {
 		vi.stubGlobal('innerWidth', 800);
 		vi.stubGlobal('innerHeight', 600);
-		const render = vi.spyOn(focus, 'render').mockReturnValue(3);
+		const render = vi.spyOn(focus, 'renderDetail').mockReturnValue(3);
 		const eye = new THREE.PerspectiveCamera();
 		eye.position.set(0, -1, 1);
 		detail.draw(renderer, new THREE.Group(), eye, true, 'one', new THREE.Vector3(), 0, () => {}, {

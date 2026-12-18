@@ -27,6 +27,15 @@ export class OutlineInk {
 		this.exposure.value = Math.max(0.001, renderer.toneMappingExposure);
 	}
 
+	edges(solid: THREE.Node<'float'>, hidden: THREE.Node<'float'>) {
+		const accent = this.accent.rgb;
+		const y = dot(accent, vec3(0.2126, 0.7152, 0.0722));
+		const muted = mix(accent, vec3(y), 0.5);
+		const line = solid.max(hidden.mul(0.8)).toVar();
+		const ink = mix(muted, accent, solid.div(line.max(0.0001))).toVar();
+		return { line, ink };
+	}
+
 	stroke(coverage: THREE.Node<'float'>, color: THREE.Node<'vec3'> = this.accent.rgb) {
 		return vec4(
 			inverseAcesToneMapping(color).mul(float(STAGE_TONE_MAPPING_EXPOSURE).div(this.exposure)),
@@ -65,10 +74,7 @@ export class SelectionInk extends OutlineInk {
 	composite(solid: THREE.Node<'float'>, hidden: THREE.Node<'float'>, tint: THREE.Node<'float'>) {
 		return Fn(() => {
 			const accent = this.accent.rgb;
-			const y = dot(accent, vec3(0.2126, 0.7152, 0.0722));
-			const muted = mix(accent, vec3(y), 0.5);
-			const line = solid.max(hidden.mul(0.8)).toVar();
-			const ink = mix(muted, accent, solid.div(line.max(0.0001))).toVar();
+			const { line, ink } = this.edges(solid, hidden);
 			const opacity = line.toVar();
 			If(line.lessThan(1).and(tint.greaterThan(0)), () => {
 				const pixel = this.backdrop.sample(uv().mul(this.scale)).level(float(0));

@@ -45,7 +45,9 @@
  <Breadcrumbs items={resolved} homeHref={resolve(...(['/'] as unknown as Parameters<typeof resolve>))} />
 </div>
 <style>
- .breadcrumbs { height: var(--ps-breadcrumb-height); padding-inline: var(--ps-grid-gap, 12px); box-sizing: border-box; pointer-events: auto; overflow-x: auto; scrollbar-width: none; direction: rtl; }
+ .breadcrumbs { height: var(--ps-breadcrumb-height); padding-inline: 12px; box-sizing: border-box; pointer-events: auto; overflow-x: auto; scrollbar-width: none; direction: rtl; }
+ @media (min-width: 600px) { .breadcrumbs { padding-inline: 16px; } }
+ @media (min-width: 1200px) { .breadcrumbs { padding-inline: 24px; } }
  .breadcrumbs :global(nav) { direction: ltr; width: max-content; min-width: 100%; height: 100%; }
  .breadcrumbs :global(ol) { flex-wrap: nowrap; }
  .breadcrumbs :global(li) { white-space: nowrap; }
