@@ -91,6 +91,56 @@ test('industrial resolves the current shell while loading and relights without r
 		expect(requests.filter((r) => r.includes(file))).toHaveLength(1);
 });
 
+test('industrial keeps both yellow aisle edges in place through a theme change and orbit', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1920, height: 900 });
+	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'system'));
+	await page.goto('/showcase/industrial/?stage-test=1');
+	await page.locator('[data-spatial-hero][data-ready=true]').waitFor({ timeout: 60000 });
+
+	// Clear of the workstation and the junction at both poses. Check the two
+	// centre lines rather than matching brightness or anti-aliased edges.
+	const read = async (colorScheme: 'light' | 'dark', y: number) => {
+		await page.emulateMedia({ colorScheme });
+		await expect(
+			page.locator('[data-ps-theme="' + colorScheme + '"] [data-spatial-hero]')
+		).toBeAttached();
+		await page.evaluate(() => window.__stageVisualTest!.settle(10));
+		const clip = { x: 1510, y, width: 160, height: 110 };
+		const pixels = await sharp(await page.screenshot({ clip, scale: 'css' }))
+			.removeAlpha()
+			.raw()
+			.toBuffer();
+		const centres: number[] = [];
+		for (let x = 0; x < clip.width; x++) {
+			const stripes: number[][] = [];
+			for (let row = 0; row < clip.height; row++) {
+				const i = 3 * (row * clip.width + x);
+				const r = pixels[i],
+					g = pixels[i + 1],
+					b = pixels[i + 2];
+				if (r <= g || g <= b || r + g - 2 * b <= 30) continue;
+				const last = stripes.at(-1);
+				if (last && last[1] === row - 1) last[1] = row;
+				else stripes.push([row, row]);
+			}
+			if (stripes.length !== 2)
+				throw Error(`Expected two yellow stripes at x=${x + clip.x} in ${colorScheme}`);
+			for (const [first, last] of stripes) centres.push(y + (first + last) / 2);
+		}
+		return centres;
+	};
+	const maxShift = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+	const initial = await read('light', 420);
+	expect(maxShift(initial, await read('dark', 420))).toBeLessThanOrEqual(1);
+	await page.evaluate(() => window.__stageVisualTest!.setHeroOrbit(-0.36, 0.24, 1, 0, 0));
+	const turned = await read('dark', 310);
+	expect(maxShift(initial, turned)).toBeGreaterThan(50);
+	expect(maxShift(turned, await read('light', 310))).toBeLessThanOrEqual(1);
+});
+
 for (const [product, index] of [
 	['shelving', 0],
 	['workstation', 1]

@@ -133,6 +133,36 @@ $env:PROFILE_ORBIT = '1'
 node scripts/profile-shared-environment.mjs industrial-focus
 ```
 
+### Industrial lighting and floor acceptance
+
+The baseline was `f99266c`. Production captures at `6075afe` use the same camera, products, UI and outline variant B. The hall is geometry. The camera sees neither a panorama nor a ground projection. The HDR supplies product reflections and ambient light. The explicit dark palette bypasses the fallback dimming used in other rooms. Both modes use exposure 0.93, one tone mapping stage and one output colour conversion.
+
+The original diffuse floor bake varied little in daylight and lacked a view-dependent response to the windows. The strongest reflected pools at night distracted from the fixtures. Comparing illumination first, then material response at the same pose, led to softer pools and a separate window reflection. Reducing the architectural blur radius from 0.0115 to 0.0075 retained the window frames without changing the product reflection filter. Narrower light strips in the HDR give the extrusions clearer edges. The contact shadows still use the shared atlas. The warm lamp, its spill and the workstation shadow disappear with the workstation in the flight to the shelving.
+
+Desktop captures cover the idle hero, hover on all three products, scan, compact header, carousel entry, both detail flights and orbits including views from below in both themes. The two yellow bands remained continuous in all 160 sampled columns to the right of the desk. Their centres moved by at most 0.5 CSS px between themes both at rest and at yaw −0.36, pitch 0.24. The regression test in `tests/apps/showcase-environment.app.ts` allows 1 px for rasterisation. Mobile screenshots used Chrome touch emulation at 390 × 844 and DPR 1. Physical mobile hardware was not tested.
+
+These are mean / standard deviation of weighted sRGB values (0–255, weights 0.2126, 0.7152, 0.0722) in the settled 1920 × 600 hero without hover or scan. The crop bounds are percentages of hero width and height.
+
+| Area (x, y) | Day before | Day after | Night before | Night after |
+| --- | ---: | ---: | ---: | ---: |
+| Clear floor (4.5–20%, 72–97%) | 197.2 / 2.5 | 199.3 / 5.2 | 54.6 / 11.6 | 34.6 / 4.7 |
+| Window (3.1–17.8%, 21.5–35.4%) | 223.0 / 7.0 | 224.8 / 8.2 | 108.0 / 26.0 | 107.8 / 23.1 |
+| Grooved panel (65.4–70.4%, 41.4–59%) | 162.8 / 28.4 | 156.2 / 27.6 | 175.1 / 27.7 | 149.6 / 26.8 |
+| Workstation feet (61.3–74.5%, 86.7–91%) | 158.7 / 17.8 | 160.6 / 20.7 | 48.0 / 43.5 | 45.3 / 43.2 |
+
+The two local production builds ran in Chrome 159.0.8154.59 on Windows using Intel Gen11 WebGPU, a 1920 × 900 viewport and DPR 1. Four runs per build and theme alternated in ABBA order twice. Each run warmed up for 35 frames and rendered 120 orbit frames. The table gives the median of each run metric. Frame intervals include browser scheduling. Transfer sums Resource Timing `transferSize` for initial `/assets/` responses before hover.
+
+| Mode | Frame median (ms) | Frame p95 (ms) | Draws / frame | Passes / frame | Initial asset bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Day before | 16.70 | 21.35 | 22 | 5 | 2,260,781 |
+| Day after | 16.70 | 18.60 | 22 | 5 | 2,257,539 |
+| Night before | 16.70 | 20.30 | 23 | 5 | 2,262,804 |
+| Night after | 16.95 | 21.05 | 24 | 5 | 2,258,330 |
+
+The night diffuser adds one draw. Night p95 varied from 19.3 to 31.9 ms before and 19.1 to 30.6 ms after. No orbit allocated textures or issued depth-only passes. Both builds started with 38 tracked textures. After prefetch the new build held 49 textures and four stage render targets through ten switches. Ten rapid switches two animation frames apart also returned a pixel-identical image. No draws occurred over 500 ms at rest. Texture counts track creation and explicit destruction. GPU-only timings and total VRAM were unavailable.
+
+Under heavy concurrent build load the first workstation flight occasionally showed just one camera pose in both builds. With the machine idle, two isolated cold starts and all seven Industrial browser checks passed. The transition logic was left unchanged.
+
 ### Industrial hero lighting before the walkway revision
 
 Local production builds on Windows, Chrome 159.0.8154.59 with WebGPU on Intel Gen11. The baseline was `f6ffed4`. The hero measured 1895 × 600 at DPR 1. Each row reports the median of three alternating runs with the pointer path in `scripts/profile-industrial.mjs`. Frame intervals include browser scheduling. Transfer covers the initial `/assets/` responses before any hover.
