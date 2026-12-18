@@ -2,35 +2,54 @@ import * as THREE from 'three/webgpu';
 import {
 	Fn,
 	If,
+	Loop,
+	Continue,
+	Discard,
 	atomicLoad,
 	atomicStore,
+	cameraProjectionMatrix,
 	float,
+	int,
 	max,
+	min,
 	mix,
+	modelViewMatrix,
 	perspectiveDepthToViewZ,
-	positionView,
+	positionGeometry,
 	screenCoordinate,
 	storage,
 	texture,
 	textureLoad,
-	uint,
 	uniform,
-	uv,
+	uniformArray,
+	varying,
 	vec2,
 	vec4
 } from 'three/tsl';
 import { withRendererState } from './rendererState.js';
 import { AdaptiveInk } from './AdaptiveInk.js';
+import { InspectionAtlas } from './InspectionAtlas.js';
+import {
+	directions,
+	hiddenWidth,
+	hoverStroke,
+	hoverWidth,
+	selectionWidth
+} from './outlineStroke.js';
 
-/** One union mask and one composite, independent of the number of placements.
- * RG encode projected silhouettes. BA encode depth-tested coverage separately,
- * so an occluder's own edge can never become part of the silhouette. */
+/** One atlas render and one composite regardless of the number of placements.
+ * Red is the whole projection. Green stores only depth-tested coverage. */
 export class InspectionOutlinePass {
-	private readonly mask = new THREE.RenderTarget(1, 1, { depthBuffer: false, samples: 4 });
+	private readonly mask = new THREE.RenderTarget(1, 1, {
+		depthBuffer: false,
+		samples: 4,
+		format: THREE.RGFormat
+	});
 	private readonly surface = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
 	private readonly composite = new THREE.NodeMaterial();
 	private readonly quad = new THREE.QuadMesh(this.composite);
 	private readonly ink = new AdaptiveInk();
+	private readonly atlas: InspectionAtlas;
 	private readonly near = uniform(0.01);
 	private readonly far = uniform(1000);
 	private readonly texel = uniform(new THREE.Vector2());
@@ -38,55 +57,71 @@ export class InspectionOutlinePass {
 	private readonly preview = uniform(0);
 	private readonly panel = uniform(false);
 	private readonly stamp = uniform(0, 'uint');
-	private readonly origin = uniform(new THREE.Vector2());
-	private readonly extent = uniform(new THREE.Vector2());
-	private readonly css = uniform(new THREE.Vector2());
-	private readonly emphasis = uniform(0);
-	private readonly depth = textureLoad(
-		new THREE.DepthTexture(1, 1),
-		screenCoordinate.xy.add(this.origin),
-		0
+	private readonly resolution = uniform(new THREE.Vector2());
+	private readonly size = uniform(new THREE.Vector2());
+	private readonly scale = uniform(1);
+	private readonly count = uniform(0, 'int');
+	private readonly slot = uniform(0, 'int').onObjectUpdate(
+		({ object }) => object?.userData.inspectionSlot ?? -1
 	);
-	private readonly box = new THREE.Box3();
-	private readonly part = new THREE.Box3();
-	private readonly matrix = new THREE.Matrix4();
-	private readonly clip = new THREE.Matrix4();
-	private readonly area = new THREE.Vector4();
+	private readonly depth = textureLoad(new THREE.DepthTexture(1, 1));
 	private readonly viewport = new THREE.Vector4();
 	private readonly eye = new THREE.PerspectiveCamera();
 	private frames = 0;
-	private readonly visibility = new THREE.StorageBufferAttribute(new Uint32Array(256), 1);
+	private readonly visibility: THREE.StorageBufferAttribute;
 	get targets() {
 		return [this.mask];
 	}
 	get stats() {
 		return { frames: this.frames, captures: this.frames };
 	}
-	constructor() {
-		// Record per-placement visibility on the GPU. A generation stamp avoids
-		// clearing the buffer, a readback and a one-frame lag during orbit.
-		const seen = storage(this.visibility, 'uint', 256).toAtomic();
-		const selected = uniform(0).onObjectUpdate(({ object }) =>
-			Number(object?.userData.inspectionSelected)
-		);
-		const slot = uniform(0).onObjectUpdate(({ object }) =>
-			Math.max(1, 256 - (object?.userData.inspectionIndex ?? 1))
-		);
+	constructor(maskSlots: number) {
+		this.atlas = new InspectionAtlas(maskSlots);
+		const bounds = uniformArray<'vec4'>(this.atlas.bounds, 'vec4');
+		const offsets = uniformArray<'vec4'>(this.atlas.offsets, 'vec4');
+		const shiftPixels = offsets.element(this.slot.lessThan(0).select(int(0), this.slot)).xy;
+		const pixel = screenCoordinate.xy.sub(shiftPixels).div(this.scale);
+		this.depth.uvNode = pixel;
+		this.visibility = new THREE.StorageBufferAttribute(new Uint32Array(maskSlots), 1);
+		const seen = storage(this.visibility, 'uint', maskSlots).toAtomic();
+		// Move only clip XY into the tile. Preserve W and interpolate original
+		// view Z, not a reconstruction from the translated clip position.
+		const view = modelViewMatrix.mul(vec4(positionGeometry, 1));
+		const viewZ = varying(view.z);
+		const clip = cameraProjectionMatrix.mul(view);
+		const flip = vec2(1, -1);
+		const screen = clip.xy.mul(flip).add(clip.w).mul(this.resolution).mul(this.scale);
+		const shift = shiftPixels.mul(2).sub(this.size);
+		this.surface.vertexNode = vec4(screen.add(shift.mul(clip.w)).div(this.size).mul(flip), clip.zw);
 		this.surface.fragmentNode = Fn(() => {
-			const z = perspectiveDepthToViewZ(this.depth.r, this.near, this.far);
-			const visible = positionView.z.greaterThanEqual(
-				z.sub(positionView.z.abs().mul(0.00045).max(0.000025))
+			// Geometry outside the camera frustum must not spill into an adjacent tile.
+			If(
+				this.slot
+					.lessThan(0)
+					.or(pixel.x.lessThan(0))
+					.or(pixel.y.lessThan(0))
+					.or(pixel.x.greaterThanEqual(this.resolution.x))
+					.or(pixel.y.greaterThanEqual(this.resolution.y)),
+				() => {
+					Discard();
+				}
 			);
-			If(this.panel.and(selected.lessThan(0.5)).and(visible), () => {
-				atomicStore(seen.element(slot.toUint()), this.stamp);
-			});
-			const hover = selected.oneMinus();
-			return vec4(
-				selected,
-				hover.mul(slot).div(255),
-				selected.mul(visible.toFloat()),
-				hover.mul(visible.toFloat())
+			// The scene attachment is 4x MSAA. Looking at just sample zero
+			// punches moving pinholes along steep facets and narrow seams.
+			const bias = viewZ.abs().mul(0.00045).max(0.000025);
+			const coverage = float(0).toVar();
+			for (let j = 0; j < 4; j++) {
+				const z = perspectiveDepthToViewZ(this.depth.level(float(j)).r, this.near, this.far);
+				coverage.addAssign(viewZ.greaterThanEqual(z.sub(bias)).toFloat().mul(0.25));
+			}
+			const visible = coverage.smoothstep(0.05, 0.58);
+			If(
+				this.panel.and(offsets.element(this.slot).z.lessThan(0.5)).and(visible.greaterThan(0.5)),
+				() => {
+					atomicStore(seen.element(this.slot), this.stamp);
+				}
 			);
+			return vec4(1, visible, 0, 1);
 		})();
 		this.surface.transparent = true;
 		this.surface.depthTest = this.surface.depthWrite = false;
@@ -101,56 +136,75 @@ export class InspectionOutlinePass {
 		this.composite.toneMapped = this.surface.toneMapped = false;
 		const mask = texture(this.mask.texture);
 		this.composite.fragmentNode = Fn(() => {
-			const coord = uv().mul(this.extent);
-			const centre = mask.sample(coord).toVar();
-			const s = float(0).toVar(),
-				h = float(0).toVar();
-			const hoverId = float(0).toVar();
-			const visible = vec2(0).toVar();
-			const normal = vec2(0).toVar();
-			const radius = this.selection.add(1.5);
-			for (let i = 0; i < 12; i++) {
-				const x = Math.cos((i * Math.PI) / 6),
-					y = Math.sin((i * Math.PI) / 6);
-				const dir = vec2(x, y);
-				const a = mask.sample(coord.add(this.texel.mul(dir).mul(radius))).toVar();
-				const b = mask.sample(coord.add(this.texel.mul(dir).mul(1.5))).toVar();
-				// Use the high end of the ID range first so small groups retain
-				// subpixel coverage after the MSAA resolve.
-				const inside = b.g.mul(2).min(1);
-				s.addAssign(a.r);
-				h.addAssign(inside);
-				normal.addAssign(dir.mul(a.r.max(inside)));
-				hoverId.assign(max(hoverId, b.g));
-				visible.assign(max(visible, vec2(a.b, b.a)));
-			}
-			const edge = s.mul(0.58).min(1).mul(centre.r.smoothstep(0.55, 1).oneMinus());
-			const hint = h
-				.mul(0.5)
-				.min(1)
-				.mul(centre.g.smoothstep(hoverId.mul(0.5), hoverId.max(0.001)).oneMinus());
-			const hidden = float(0).toVar();
-			If(this.panel.and(hint.greaterThan(0)).and(visible.y.lessThan(0.5)), () => {
-				const id = uint(hoverId.mul(255).round());
-				hidden.assign(atomicLoad(seen.element(id)).notEqual(this.stamp).toFloat());
+			const solid = float(0).toVar(),
+				hidden = float(0).toVar(),
+				tint = float(0).toVar();
+			const point = screenCoordinate.xy;
+			Loop(this.count, ({ i }) => {
+				const rect = bounds.element(i);
+				If(
+					point.x
+						.lessThan(rect.x)
+						.or(point.y.lessThan(rect.y))
+						.or(point.x.greaterThanEqual(rect.z))
+						.or(point.y.greaterThanEqual(rect.w)),
+					() => {
+						Continue();
+					}
+				);
+				const address = offsets.element(i);
+				const pos = point.mul(this.scale).add(address.xy);
+				const sample = (delta: THREE.Node<'vec2'>) =>
+					mask
+						.sample(
+							pos
+								.add(delta)
+								.clamp(
+									rect.xy.mul(this.scale).add(address.xy).add(0.5),
+									rect.zw.mul(this.scale).add(address.xy).sub(0.5)
+								)
+								.div(this.size)
+						)
+						.level(float(0)).rg;
+				const centre = sample(vec2(0)).toVar();
+				const selected = address.z.greaterThan(0.5);
+				const hint = this.panel.and(atomicLoad(seen.element(i)).notEqual(this.stamp));
+				If(selected.or(hint), () => {
+					// Edge of the complete part first. Only the associated object
+					// samples decide visibility, never the outer background.
+					const outer = centre.toVar(),
+						inner = centre.r.toVar();
+					const large = centre.r.toVar(),
+						small = centre.r.toVar();
+					for (const dir of directions) {
+						const a = sample(this.texel.mul(dir).mul(selectionWidth / 2)).toVar();
+						const b = sample(this.texel.mul(dir).mul(hiddenWidth / 2)).r.toVar();
+						outer.assign(max(outer, a));
+						inner.assign(min(inner, a.r));
+						large.assign(max(large, b));
+						small.assign(min(small, b));
+					}
+					const visible = centre.r
+						.greaterThan(0.5)
+						.select(centre.g, outer.g)
+						.smoothstep(0.05, 0.65);
+					const weight = selected.select(this.selection, this.preview);
+					solid.assign(max(solid, outer.r.sub(inner).mul(visible).mul(weight)));
+					hidden.assign(max(hidden, large.sub(small).mul(weight)));
+					If(selected, () => {
+						tint.assign(max(tint, centre.g.mul(this.selection).mul(0.15)));
+					});
+				}).Else(() => {
+					const hover = hoverStroke(
+						centre.g,
+						(dir) => sample(this.texel.mul(dir).mul(hoverWidth)).g
+					);
+					solid.assign(max(solid, hover.mul(this.preview)));
+				});
 			});
-			// Project along the tangent, cross-fading at sector boundaries.
-			// Phase is anchored to the crop, never advanced by a timer.
-			const point = uv().sub(0.5).mul(this.css);
-			const wave = (phase: THREE.Node<'float'>) =>
-				phase.div(10).fract().sub(0.5).abs().smoothstep(0.245, 0.35).oneMinus();
-			const ax = normal.x.abs(),
-				ay = normal.y.abs();
-			const axis = ax.greaterThan(ay).select(wave(point.y), wave(point.x));
-			const diagonal = wave(point.x.sub(point.y.mul(normal.x.mul(normal.y).sign())).mul(0.7071));
-			const incline = ax.min(ay).div(ax.max(ay).max(0.001)).smoothstep(0.23, 0.68);
-			const dash = mix(axis, diagonal, incline).mul(0.44).add(0.06);
-			const line = max(
-				edge.mul(this.emphasis).mul(mix(dash, 1, visible.x)),
-				hint.mul(this.preview).mul(max(visible.y, hidden.mul(dash)))
-			);
-			const tint = centre.b.mul(0.15).mul(this.selection);
-			const color = this.ink.line(line).toVar();
+			const obscured = hidden.mul(0.8).sub(solid).max(0);
+			const line = solid.add(obscured);
+			const color = this.ink.line(line, obscured.div(line.max(0.001))).toVar();
 			const opacity = line.toVar();
 			If(tint.greaterThan(0).and(line.lessThan(1)), () => {
 				color.assign(mix(this.ink.tint(tint), color, line));
@@ -172,84 +226,28 @@ export class InspectionOutlinePass {
 	) {
 		const destination = renderer.getRenderTarget();
 		if (!destination?.depthTexture) return;
-		// Preserve the real projection (including camera offsets). Bound both
-		// the copy and the mask to the active geometry and reuse larger buckets.
-		this.box.makeEmpty();
-		this.clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-		for (const mesh of active) {
-			mesh.updateWorldMatrix(true, false);
-			if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-			this.matrix.multiplyMatrices(this.clip, mesh.matrixWorld);
-			// Box3's perspective divide is conservative only in front of the eye.
-			const bounds = mesh.geometry.boundingBox!;
-			const m = this.matrix.elements;
-			const nearest =
-				m[15] +
-				m[3] * (m[3] < 0 ? bounds.max.x : bounds.min.x) +
-				m[7] * (m[7] < 0 ? bounds.max.y : bounds.min.y) +
-				m[11] * (m[11] < 0 ? bounds.max.z : bounds.min.z);
-			if (nearest <= 0) {
-				this.box.min.setScalar(-1);
-				this.box.max.setScalar(1);
-				break;
-			}
-			this.part.copy(bounds).applyMatrix4(this.matrix);
-			this.box.union(this.part);
-		}
 		const { width: w, height: h } = destination;
-		const { min, max } = this.box;
-		const padding = Math.ceil(5 * Math.max(w / innerWidth, h / innerHeight));
-		const x = Math.max(0, Math.floor(((1 + min.x) * w) / 2) - padding);
-		const y = Math.max(0, Math.floor(((1 - max.y) * h) / 2) - padding);
-		const width = Math.min(w, Math.ceil(((1 + max.x) * w) / 2) + padding) - x;
-		const height = Math.min(h, Math.ceil(((1 - min.y) * h) / 2) + padding) - y;
-		if (!(width > 0 && height > 0)) return;
+		const padding = Math.ceil(4 * Math.max(w / innerWidth, h / innerHeight));
+		const atlas = this.atlas;
+		if (!atlas.layout(active, camera, w, h, padding)) return;
 		this.mask.setSize(
-			Math.min(w, Math.max(this.mask.width, Math.ceil(width / 128) * 128)),
-			Math.min(h, Math.max(this.mask.height, Math.ceil(height / 128) * 128))
+			Math.max(this.mask.width, Math.ceil(atlas.width / 128) * 128),
+			Math.max(this.mask.height, Math.ceil(atlas.height / 128) * 128)
 		);
-		this.mask.viewport.set(0, 0, width, height);
-		this.area.set(x, y, width, height);
-		this.origin.value.set(x, y);
-		this.extent.value.set(width / this.mask.width, height / this.mask.height);
-		this.css.value.set((width * innerWidth) / w, (height * innerHeight) / h);
+		this.count.value = atlas.count;
+		this.size.value.set(this.mask.width, this.mask.height);
+		this.resolution.value.set(w, h);
+		this.scale.value = atlas.scale;
+		this.texel.value.set(w / innerWidth, h / innerHeight).multiplyScalar(atlas.scale);
 		this.eye.copy(camera);
-		// In an authored room only its placement camera has been submitted so
-		// far. Convert the stage lens before cropping, or Three rebuilds it on draw.
-		if (this.eye.coordinateSystem !== renderer.coordinateSystem) {
-			this.eye.coordinateSystem = renderer.coordinateSystem;
-			this.eye.updateProjectionMatrix();
-		}
-		this.matrix.set(
-			w / width,
-			0,
-			0,
-			(w - 2 * x - width) / width,
-			0,
-			h / height,
-			0,
-			(2 * y + height - h) / height,
-			0,
-			0,
-			1,
-			0,
-			0,
-			0,
-			0,
-			1
-		);
-		this.eye.projectionMatrix.premultiply(this.matrix);
-		this.eye.projectionMatrixInverse.copy(this.eye.projectionMatrix).invert();
 		this.depth.value = destination.depthTexture;
 		this.stamp.value = ++this.frames;
-		this.texel.value.set(w / innerWidth / this.mask.width, h / innerHeight / this.mask.height);
 		this.near.value = camera.near;
 		this.far.value = camera.far;
 		this.panel.value = panel;
-		this.selection.value = selection;
-		this.emphasis.value = same ? Math.max(selection, preview) : selection;
+		this.selection.value = same ? Math.max(selection, preview) : selection;
 		this.preview.value = same ? 0 : preview;
-		this.ink.capture(renderer, accent, this.area);
+		this.ink.capture(renderer, accent, atlas.area);
 		this.viewport.copy(destination.viewport);
 		const auto = renderer.autoClear;
 		withRendererState(renderer, () => {
@@ -261,7 +259,7 @@ export class InspectionOutlinePass {
 				renderer.autoClear = true;
 				renderer.render(maskScene, this.eye);
 				renderer.autoClear = false;
-				destination.viewport.copy(this.area);
+				destination.viewport.copy(atlas.area);
 				renderer.setRenderTarget(destination);
 				this.quad.render(renderer);
 			} finally {

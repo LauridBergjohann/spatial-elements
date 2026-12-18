@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { max, texture, uniform, uv, vec2, vec4 } from 'three/tsl';
+import { texture, uniform, uv, vec4 } from 'three/tsl';
+import { hoverStroke,hoverWidth } from '../stage/outlineStroke.js';
 import { AdaptiveInk } from '../stage/AdaptiveInk.js';
 import { isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
@@ -71,14 +72,10 @@ export class CatalogModelOutline {
 			this.capture.texture.generateMipmaps = false;
 			this.maskMaterial = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false });
 			this.material = new THREE.MeshBasicNodeMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
-			// Red retains the complete silhouette. Blockers erase only green
-			// where they pass depth, without outlining their own cut line.
+			// Green is the visible part after depth-tested blockers.
 			const mask = texture(this.capture.texture);
-			const taps = Array.from({length:12},(_,i) => {
-				const a = i * Math.PI / 6;
-				return mask.sample(uv().add(this.texel.mul(vec2(Math.cos(a),Math.sin(a))))).g;
-			});
-			const coverage = taps.reduce((a,b)=>max(a,b)).mul(mask.sample(uv()).r.smoothstep(.72,1).oneMinus()).mul(this.strength);
+			const coverage = hoverStroke(mask.sample(uv()).g,
+				dir=>mask.sample(uv().add(this.texel.mul(dir))).g).mul(this.strength);
 			const color = this.ink.line(coverage);
 			if (hero) {
 				const band = this.band = createBand();
@@ -136,7 +133,7 @@ export class CatalogModelOutline {
 			this.source = model;
 		}
 		this.strength.value = opacity;
-		this.texel.value.set(1.5 / width, 1.5 / height);
+		this.texel.value.set(hoverWidth / width, hoverWidth / height);
 		const destination = renderer.getRenderTarget();
 		const viewport = destination ? this.previousView.copy(destination.viewport) : renderer.getViewport(this.previousView);
 		const clearColor = renderer.getClearColor(this.clear), clearAlpha = renderer.getClearAlpha();

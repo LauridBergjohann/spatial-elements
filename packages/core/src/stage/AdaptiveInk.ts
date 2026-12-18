@@ -89,7 +89,7 @@ export class AdaptiveInk {
 		this.offset.value.set((1.25 * ratio) / img.width, (1.25 * ratio) / img.height);
 		renderer.copyFramebufferToTexture(this.saved, this.rect.set(x, y, w, h));
 	}
-	line(coverage: THREE.Node<'float'>) {
+	line(coverage: THREE.Node<'float'>, hidden?: THREE.Node<'float'>) {
 		return Fn(() => {
 			const color = this.accent.rgb.toVar();
 			If(coverage.greaterThan(0.001), () => {
@@ -130,6 +130,14 @@ export class AdaptiveInk {
 				color.assign(
 					enough(this.light).select(this.accent.rgb, legible.select(smooth, lookup(core)))
 				);
+				if (hidden) {
+					// Mix at constant display luminance. Compensate for the
+					// backdrop contribution before compositing in scene space.
+					const luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+					const muted = mix(color, vec3(luma), 0.5);
+					const lift = luma.sub(core).mul(0.25);
+					color.assign(mix(color, muted.add(lift).clamp(0, 1), hidden));
+				}
 			});
 			return inverseAcesToneMapping(color).mul(
 				float(STAGE_TONE_MAPPING_EXPOSURE).div(this.exposure)

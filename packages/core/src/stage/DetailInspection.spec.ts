@@ -33,14 +33,14 @@ test('a build selects only current placements, gives selection priority and clea
 	inspector.animate(0, true);
 	expect(inspector.snapshot(camera, 100, 100).targets.find((t) => t.id === 'b')).toMatchObject({
 		tinted: false,
-		outline: 1.5
+		outline: 2.5
 	});
 	expect(inspector.select({ ...hit, targetId: 'a' })).toBe(false);
 	expect(inspector.select(hit)).toBe(true);
 	inspector.animate(1, true);
 	inspector.update(build, model, [model], 'one', new Matrix4(), additions);
 	const targets = inspector.snapshot(camera, 100, 100).targets;
-	expect(targets.find((t) => t.id === 'b')).toMatchObject({ tinted: true, outline: 2.5 });
+	expect(targets.find((t) => t.id === 'b')).toMatchObject({ tinted: true, outline: 3 });
 	expect(targets.find((t) => t.id === 'a')).toMatchObject({ tinted: false, outline: 0 });
 	inspector.update(build, model, [model], 'one', new Matrix4(), ['a']);
 	expect(build.state.hoveredItemId).toBeUndefined();
@@ -101,8 +101,8 @@ test('nearest visible regions are deterministic, product-occluded from behind, a
 	expect(s.state.selectedItemId).toBe('pair');
 	inspector.animate(0, true);
 	expect(inspector.snapshot(camera, 100, 100).targets.map((t) => [t.opacity, t.outline])).toEqual([
-		[0, 2.5],
-		[0, 2.5]
+		[0, 3],
+		[0, 3]
 	]);
 	const old = inspector.pick(50, 50, camera, 100, 100)!;
 	inspector.clear();
@@ -158,10 +158,10 @@ test('preview is independent of selection, with one outline per group', () => {
 			inspector.snapshot(camera, 100, 100).targets.map((t) => [t.id, [t.outline, t.tinted]])
 		);
 	};
-	expect(outlines()).toEqual({ a: [2.5, true], b: [1.5, false] });
+	expect(outlines()).toEqual({ a: [3, true], b: [2.5, false] });
 	inspector.hover({ session, targetId: 'a' });
-	expect(outlines()).toEqual({ a: [2.5, true], b: [0, false] });
+	expect(outlines()).toEqual({ a: [3, true], b: [0, false] });
 	inspector.select({ session, targetId: 'a' });
-	expect(outlines()).toEqual({ a: [1.5, false], b: [0, false] });
+	expect(outlines()).toEqual({ a: [2.5, false], b: [0, false] });
 	inspector.dispose();
 });

@@ -19,6 +19,7 @@ import type {
 	SpatialInspectionHit,
 	SpatialInspectionSession
 } from '../spatial-element/spatialInspection.js';
+import { hoverWidth, selectionWidth } from './outlineStroke.js';
 import { InspectionOutlinePass } from './InspectionOutlinePass.js';
 import { loadInspectionSurfaces } from './inspectionGeometry.js';
 import type { InspectionRaycast } from './InspectionRaycast.js';
@@ -170,19 +171,18 @@ export class DetailInspection {
 			this.active.clear();
 			const mark = (item: string | undefined, selection: boolean) => {
 				if (!item) return;
-				let position = 0;
 				for (const id of this.session!.index.items.get(item)!.targetIds) {
 					if (this.additions && !this.additions.has(id)) continue;
 					const mesh = this.regions.get(id);
 					if (!mesh) continue;
 					mesh.userData.inspectionSelected = selection;
-					mesh.userData.inspectionIndex = ++position;
 					mesh.visible = true;
 					this.active.add(mesh);
 				}
 			};
-			mark(preview, false);
+			// A changing preview must not reorder or displace selection slots.
 			mark(selected, true);
+			if (preview !== selected) mark(preview, false);
 		}
 		return selecting || previewing;
 	}
@@ -265,7 +265,14 @@ export class DetailInspection {
 	render(renderer: WebGPURenderer, camera: PerspectiveCamera) {
 		if (!this.group.visible || !this.active.size || (!this.selection.value && !this.preview.value))
 			return;
-		this.outline ??= new InspectionOutlinePass();
+		if (!this.outline) {
+			// At most two groups are active together. Keep the two vec4
+			// tables within WebGPU's 64 KiB uniform binding limit each.
+			let largest = 1;
+			for (const item of this.session!.index.items.values())
+				largest = Math.max(largest, item.targetIds.length);
+			this.outline = new InspectionOutlinePass(Math.min(4096, 2 * largest));
+		}
 		const same = this.maskSelected && this.maskSelected === this.maskPreview;
 		this.outline.render(
 			renderer,
@@ -307,7 +314,11 @@ export class DetailInspection {
 					x,
 					y,
 					opacity: 0,
-					outline: !mesh.visible ? 0 : mesh.userData.inspectionSelected ? 2.5 : 1.5,
+					outline: !mesh.visible
+						? 0
+						: mesh.userData.inspectionSelected
+							? selectionWidth
+							: hoverWidth,
 					tinted: Boolean(mesh.visible && mesh.userData.inspectionSelected),
 					pickable: this.pick(x, y, camera, width, height)?.targetId === id
 				};

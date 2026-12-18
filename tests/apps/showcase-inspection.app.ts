@@ -55,7 +55,7 @@ for (const width of [390, 1440, 2754])
 					.filter((t) => t.itemId === 'control-outputs')
 					.map((t) => [t.outline, t.tinted])
 			)
-			.toEqual([[1.5, false], [1.5, false]]);
+			.toEqual([[2.5, false], [2.5, false]]);
 		await row(page, 'control-outputs').getByRole('button').click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe('control-outputs');
 		await expect
@@ -64,7 +64,7 @@ for (const width of [390, 1440, 2754])
 					.filter((t) => t.itemId === 'control-outputs')
 					.map((t) => t.outline)
 			)
-			.toEqual([2.5, 2.5]);
+			.toEqual([3, 3]);
 		await row(page, 'control-outputs').getByRole('button').click();
 		await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
 		// Small screens place the model above the table; bring it back into the reading area.

@@ -356,7 +356,7 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await expect(tray).toHaveCount(3);
  await expect.poll(async () => (await view()).targets.filter(t => t.outline).length).toBe(0);
  await tray.first().hover();
- await expect.poll(async () => (await view()).targets.filter(t => t.outline === 1.5).length).toBe(4);
+ await expect.poll(async () => (await view()).targets.filter(t => t.outline === 2.5).length).toBe(4);
  await tray.first().click();
  await expect.poll(async () => (await view()).targets.filter(t => t.tinted).length).toBe(4);
  // The clips in step 4 are on the underside. The studs in step 6 are
