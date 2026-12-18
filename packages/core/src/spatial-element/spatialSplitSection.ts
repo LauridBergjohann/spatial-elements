@@ -15,7 +15,7 @@ export interface SpatialSplitRegistration {
 	modelArea: HTMLElement;
 	callout?: SpatialSectionCallout;
 	/** Selected locally; only the page's bounded active section may apply it. */
-	assembly?: { selectedStep: number; stepFocus?: boolean; parts?: SpatialInspectionSession };
+	assembly?: { selectedStep: number; stepFocus?: boolean; overview?: boolean; parts?: SpatialInspectionSession };
 	inspection?: SpatialInspectionSession;
 }
 /** Values supplied to SpatialAssemblySection's unrestricted content snippet. */

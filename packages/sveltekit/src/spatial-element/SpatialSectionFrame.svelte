@@ -53,7 +53,7 @@
 		if (callout && (callout.anchor.length !== 3 || callout.anchor.some(value => !Number.isFinite(value) || value < 0 || value > 1))) throw new Error('SpatialSectionCallout.anchor must contain three finite bounding-box fractions from 0 to 1.');
 		if (element && modelArea) return context.register(() => ({ id, view, callout, assembly, inspection, element: element!, modelArea: modelArea! }));
 	});
-	$effect(() => { assembly?.selectedStep; assembly?.parts; assembly?.stepFocus; context.refresh(); });
+	$effect(() => { assembly?.selectedStep; assembly?.overview; assembly?.parts; assembly?.stepFocus; context.refresh(); });
 	$effect(() => {
 		if (!standalone || !panelBody || !element) return;
 		// Move the existing content out of the inert document, keeping its

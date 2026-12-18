@@ -1,5 +1,5 @@
 import { AssemblyFocus } from './AssemblyFocus.js';
-import { DetailInspection } from './DetailInspection.js';
+import { DetailInspection, assemblyOverview } from './DetailInspection.js';
 import { ScenePreviews } from './ScenePreviews.js';
 import { SpatialHeroScene } from './SpatialHeroScene.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
@@ -3918,7 +3918,8 @@ export class StageExperience {
 		const inspectionOwner = detail?.callouts?.find(section => build ? section.id === build.id :
 			Boolean(detail.inspection) && section.inspection === detail.inspection);
 		const parts = inspectionOwner?.assembly?.parts;
-		const additions = build && parts?.definition.assemblySteps?.[build.selectedStep - 1];
+		const additions = build && parts && (inspectionOwner?.assembly?.overview
+			? assemblyOverview : parts.definition.assemblySteps?.[build.selectedStep - 1]);
 		const dark = Boolean(inspectionOwner && this.isDarkRoom());
 		if (this.inkOwner !== inspectionOwner?.element || this.inkDark !== dark) {
 			this.inkOwner = inspectionOwner?.element;

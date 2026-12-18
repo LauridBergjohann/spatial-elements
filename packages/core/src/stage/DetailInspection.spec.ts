@@ -11,7 +11,7 @@ import {
 	SpatialInspectionSession,
 	type SpatialInspectionDefinition
 } from '../spatial-element/spatialInspection.js';
-import { DetailInspection } from './DetailInspection.js';
+import { DetailInspection, assemblyOverview } from './DetailInspection.js';
 const definition: SpatialInspectionDefinition = {
 	frameRevision: 'one',
 	items: [{ id: 'pair', targetIds: ['b', 'a'] }],
@@ -106,6 +106,18 @@ test('a prior placement of the selected part jumps to its own step without inclu
 	expect(reveal).toHaveBeenCalledTimes(2);
 	update(1);
 	expect(build.state.selectedItemId).toBeUndefined();
+
+	// Even a placement from the last real step is a jump from the overview.
+	inspector.update(build, model, [model], 'one', new Matrix4(), assemblyOverview);
+	const last = { session: build, targetId: 'c' };
+	inspector.hover(last);
+	inspector.animate(2, true);
+	expect(parts().filter(([, width]) => width)).toEqual([['c', 3, false]]);
+	expect(inspector.select(last)).toBe(true);
+	expect(goToStep).toHaveBeenLastCalledWith(3);
+	update(2);
+	inspector.animate(3, true);
+	expect(parts().filter(([, width]) => width)).toEqual([['c', 3, true]]);
 	inspector.dispose();
 });
 test('selecting another surface of the same selected part deselects it without another list reveal', () => {

@@ -28,6 +28,10 @@ import type { InspectionRaycast } from './InspectionRaycast.js';
 function writesDepth(material: import('three/webgpu').Material) {
 	return material.visible && material.opacity > 0 && material.depthWrite;
 }
+// The complete model is the same as the last real step, but has no new
+// placements. Keep its identity distinct even from a step with no additions.
+export const assemblyOverview: readonly string[] = Object.freeze([]);
+
 function visible(object: Object3D) {
 	for (let node: Object3D | null = object; node; node = node.parent)
 		if (!node.visible) return false;
@@ -92,7 +96,7 @@ export class DetailInspection {
 			this.resetMask();
 			// Both sections can share the same verified surfaces and acceleration
 			// structures. Only the current section receives hover and selection events.
-			// Park one completed surface set while the guide returns to its overview.
+			// Park one completed surface set when leaving the guide.
 			// A pending load must still be aborted when its last owner leaves.
 			const reuse = session
 				? this.cachedDefinition === session.definition
@@ -124,7 +128,12 @@ export class DetailInspection {
 			// Limit raycasts to physically installed placements. Only the current
 			// additions participate in tray grouping and group selection.
 			const steps = session?.definition.assemblySteps;
-			const current = stepIds && steps ? steps.indexOf(stepIds) : -1;
+			const current =
+				stepIds && steps
+					? stepIds === assemblyOverview
+						? steps.length - 1
+						: steps.indexOf(stepIds)
+					: -1;
 			this.built =
 				steps && current >= 0 ? new Set(steps.slice(0, current + 1).flat()) : this.additions;
 			session?.hoverTarget();

@@ -88,7 +88,7 @@
 	});
 </script>
 
-<SpatialSectionFrame {...frame} assembly={{ selectedStep, stepFocus: started && stepFocus, parts: started ? session : undefined }}>
+<SpatialSectionFrame {...frame} assembly={{ selectedStep, stepFocus: started && stepFocus, overview: !started, parts: session }}>
 	{#snippet controls()}
 		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={`${frame.title}: building steps`} inert={zoomOpacity * presentationOpacity < 0.12}
 			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}

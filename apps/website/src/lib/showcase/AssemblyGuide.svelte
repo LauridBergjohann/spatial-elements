@@ -35,7 +35,9 @@
 		if (!row) return;
 		const step = (steps?.findIndex((ids) => ids.includes(target)) ?? -1) + 1;
 		const label = shortPartName(row.label);
-		return step && step < build.selectedStep ? label + ' · Step ' + step : label;
+		return step && (!build.started || step < build.selectedStep)
+			? label + ' · Step ' + step
+			: label;
 	});
 	const groups = $derived.by(() => {
 		const targets = new Set(steps?.[build.selectedStep - 1]);

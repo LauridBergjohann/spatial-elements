@@ -445,3 +445,38 @@ test('inspection reveals clipped rows and 3D picks but leaves an entirely visibl
 	await expect.poll(async () => (await view(page)).selectedItemId).toBe(part.itemId);
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
 });
+
+test('the completed assembly opens a picked part’s step on first visit and after returning', async ({
+	page
+}) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 1640, height: 980 });
+	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
+		timeout: 60000
+	});
+	await page
+		.locator('a[href="#assembly-instructions"]')
+		.last()
+		.evaluate((n) => (n as HTMLElement).click());
+	await expect(slider(page)).toBeEnabled({ timeout: 60000 });
+	for (let visit = 0; visit < 2; visit++) {
+		await expect(slider(page)).toHaveValue('45');
+		await expect.poll(async () => (await view(page))?.ready).toBe(true);
+		await page.evaluate(() => window.__stageVisualTest!.settle(16));
+		const door = (await view(page)).targets.find(
+			(t) => t.itemId === '92262.dat:272' && t.pickable
+		)!;
+		expect(door).toBeDefined();
+		await page.mouse.move(door.x, door.y);
+		await expect(page.getByRole('tooltip')).toHaveText('Door 1 × 3 × 2 Left · Step 19');
+		await page.mouse.click(door.x, door.y);
+		await expect(slider(page)).toHaveValue('19');
+		await expect(page.locator('[data-build-part="92262.dat:272"]')).toHaveAttribute(
+			'aria-pressed',
+			'true'
+		);
+		await page.mouse.move(1, 1);
+		await slider(page).fill('45');
+	}
+});
