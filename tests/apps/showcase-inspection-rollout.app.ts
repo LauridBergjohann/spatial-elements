@@ -47,7 +47,7 @@ test('exact brick identities survive Low/High replacement and all occurrences hi
 		await page.locator(`[data-inspection-item="${frequent.id}"] button`).click();
 		const before = await read(page);
 		expect(
-			before.targets.filter((t) => t.itemId === frequent.id && t.outline === 3)
+			before.targets.filter((t) => t.itemId === frequent.id && t.outline === 2.5)
 		).toHaveLength(frequent.quantity);
 		release();
 		await page.evaluate(() =>
@@ -134,7 +134,7 @@ for (const [segment, id] of cases)
 		await expect.poll(async () => (await read(page)).selectedItemId).toBe(first.id);
 		const selected = await read(page);
 		expect(
-			selected.targets.filter((t) => t.itemId === first.id).every((t) => t.outline === 3)
+			selected.targets.filter((t) => t.itemId === first.id).every((t) => t.outline === 2.5)
 		).toBe(true);
 		// Find an exposed point; centres inside holes are deliberately not considered hits.
 		const candidates = selected.targets.filter(
@@ -193,7 +193,9 @@ test('early assembly step survives complete inspection and return', async ({ pag
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()!.effective?.step))
 		.toBe(3);
-	expect((await read(page)).visible).toBe(false);
+	// Assembly leases the same surface registry for its own step.
+	await expect.poll(async () => (await read(page)).selectedItemId).toBeUndefined();
+	await expect.poll(async () => (await read(page)).targets.some(t => t.outline || t.tinted)).toBe(false);
 });
 
 for (const viewport of [

@@ -354,17 +354,19 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await expect(page.getByRole('heading', { name: 'Step 4/44' })).toBeVisible();
  const tray = page.locator('[data-build-part]');
  await expect(tray).toHaveCount(3);
- await expect.poll(async () => (await view()).targets.filter(t => t.outline === 3).length).toBe(10);
+ await expect.poll(async () => (await view()).targets.filter(t => t.outline).length).toBe(0);
  await tray.first().hover();
+ await expect.poll(async () => (await view()).targets.filter(t => t.outline === 1.5).length).toBe(4);
+ await tray.first().click();
  await expect.poll(async () => (await view()).targets.filter(t => t.tinted).length).toBe(4);
  // The clips in step 4 are on the underside. The studs in step 6 are
  // visible from the authored camera and provide stable real hit points.
  await slider(page).fill('6');
- await expect.poll(async () => (await view()).targets.filter(t => t.outline === 3).length).toBe(11);
- const part = (await view()).targets.find(t => t.pickable && t.outline === 3)!;
+ await expect.poll(async () => (await view()).targets.filter(t => t.outline).length).toBe(0);
+ const part = (await view()).targets.find(t => t.pickable)!;
  expect(part).toBeDefined();
  await page.mouse.move(part.x, part.y);
- await expect(page.locator('[data-build-part].highlight')).toHaveAttribute('data-build-part', part.itemId!);
+ await expect(page.locator('[data-build-part].preview')).toHaveAttribute('data-build-part', part.itemId!);
  await slider(page).fill('4');
  await expect.poll(async () => (await read(page)).effective?.step).toBe(4);
  const scroll = await page.evaluate(() => scrollY);
