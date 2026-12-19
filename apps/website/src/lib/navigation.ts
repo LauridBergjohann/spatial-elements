@@ -19,6 +19,18 @@ const navigationTree: MenuItem[] = [
 		icon: 'layers',
 		children: [
 			{
+				id: 'feature-foundations',
+				label: 'Foundations',
+				href: '/features/foundations/',
+				icon: 'layers'
+			},
+			{
+				id: 'feature-content-pages',
+				label: 'Content pages',
+				href: '/features/content-pages/',
+				icon: 'panels'
+			},
+			{
 				id: 'feature-detail-pages',
 				label: 'Detail pages',
 				href: '/features/detail-pages/',

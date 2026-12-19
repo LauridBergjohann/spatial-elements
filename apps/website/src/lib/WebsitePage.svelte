@@ -22,7 +22,21 @@
 		resolveNavigation(getNavigationTree(route.url), { pathname: route.url.pathname })
 	);
 	const neighbors = $derived(readingNeighbors(route.url));
-	const sidebar = $derived(showSidebar ?? navigation.root?.id === 'docs');
+	const featurePage = $derived(navigation.root?.id === 'features');
+	const sidebar = $derived(showSidebar ?? (featurePage || navigation.root?.id === 'docs'));
+	const sidebarItems = $derived(
+		featurePage && navigation.root
+			? [
+					{
+						id: navigation.root.id,
+						label: 'Overview',
+						href: navigation.root.href,
+						icon: 'gallery-horizontal-end'
+					},
+					...navigation.sidebarItems
+				]
+			: navigation.sidebarItems
+	);
 	const find = (items: MenuItem[], id?: string): MenuItem | undefined => {
 		for (const item of items) {
 			if (item.id === id) return item;
@@ -35,9 +49,9 @@
 
 {#snippet sidebarContent()}
 	<SidebarNavigation
-		items={navigation.sidebarItems}
+		items={sidebarItems}
 		activeId={navigation.activeId}
-		label="Documentation chapters"
+		label={featurePage ? 'Feature pages' : 'Documentation chapters'}
 	>
 		{#snippet icon(item)}<NavigationIcon name={item.icon} />{/snippet}
 		{#snippet disclosureIcon()}<ChevronDown size={16} />{/snippet}
@@ -56,7 +70,7 @@
 >
 	{@render children?.()}
 	{#snippet footer()}
-		{#if childPages.length}
+		{#if !featurePage && childPages.length}
 			<nav class="child-pages" aria-label={`Pages in ${page.title}`}>
 				<h2>Explore {page.title}</h2>
 				<ul>

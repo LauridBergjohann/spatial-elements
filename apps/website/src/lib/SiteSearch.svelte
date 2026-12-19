@@ -10,19 +10,9 @@
 	import { documents } from './catalog';
 	import { referenceDocuments } from './docs/referenceIndex';
 
+	import { featureSearch } from './features/catalog';
 	const entries = [
-		{
-			title: 'Features',
-			href: '/features/',
-			group: 'Features',
-			description: 'Explore transitions, materials, carousels and accessible product pages.'
-		},
-		{
-			title: 'Detail pages',
-			href: '/features/detail-pages/',
-			group: 'Features',
-			description: 'See inspection, minimaps, zoom and interactive assembly instructions.'
-		},
+		...featureSearch,
 		{
 			title: 'Playground',
 			href: '/showcase/playground/',
