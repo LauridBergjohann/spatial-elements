@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { DocumentPreview } from '@page-sections/svelte';
+	import documents from './documents.json';
 	import { partHighlight } from './partHighlight';
 	import { getContext, onMount } from 'svelte';
 	import { Download, Play, ArrowLeft } from '@lucide/svelte';
@@ -27,6 +29,7 @@
 	const pdf = $derived(
 		'/assets/assembly/' + inventory.id.replace('brick-police-', 'police-car-') + '.pdf'
 	);
+	const guide = $derived(Object.values(documents).find((document) => document.href === pdf));
 	const steps = $derived(inventory.definition.assemblySteps);
 	const modelTip = $derived.by(() => {
 		const target = build.hoveredTargetId;
@@ -89,7 +92,29 @@
 				`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
 		</p>
 		<div class="actions">
-			<a href={pdf} download><Download size={17} />Download PDF</a>
+			<a
+				href={pdf}
+				download
+				class:document={!!guide}
+				aria-label={guide
+					? `Download PDF · ${guide.title} assembly instructions, ${guide.count} pages`
+					: undefined}
+			>
+				{#if guide}
+					<div class="sheets">
+						<DocumentPreview
+							pages={guide.pages}
+							label={guide.title + ' assembly instructions (PDF)'}
+							variant="compact"
+							mode="enter"
+						/>
+					</div>
+				{/if}
+				<span>
+					<Download size={16} aria-hidden="true" /> Download PDF
+					{#if guide}<small>{guide.count} pages</small>{/if}
+				</span>
+			</a>
 			<button type="button" disabled={!build.ready} onclick={() => goTo(1)}>
 				<Play size={17} />Start interactive build
 			</button>
@@ -206,6 +231,34 @@
 	button:disabled {
 		opacity: 0.55;
 		cursor: default;
+	}
+	.actions a.document {
+		flex: 1 1 100%;
+		gap: clamp(8px, 5cqi, 24px);
+		padding: 6px;
+	}
+	.sheets {
+		width: min(41%, 136px);
+		flex-shrink: 0;
+	}
+	.actions span {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+	}
+	.actions small {
+		flex-basis: 100%;
+		text-align: center;
+		font-weight: 400;
+	}
+	.actions button {
+		flex: 1 1 auto;
+	}
+	.actions a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.actions button:enabled:hover {
 		filter: brightness(1.1);

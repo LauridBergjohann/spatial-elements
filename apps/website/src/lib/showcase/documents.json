@@ -1,0 +1,150 @@
+{
+  "item-workstation": {
+    "title": "Ergonomic Workstation",
+    "href": "/assets/assembly/item-workstation.pdf",
+    "count": 20,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/item-workstation-1.webp",
+        "width": 920,
+        "height": 1300,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/item-workstation-9.webp",
+        "width": 920,
+        "height": 1300,
+        "number": 9
+      },
+      {
+        "src": "/assets/assembly/previews/item-workstation-10.webp",
+        "width": 920,
+        "height": 1300,
+        "number": 10
+      },
+      {
+        "src": "/assets/assembly/previews/item-workstation-12.webp",
+        "width": 920,
+        "height": 1300,
+        "number": 12
+      },
+      {
+        "src": "/assets/assembly/previews/item-workstation-20.webp",
+        "width": 920,
+        "height": 1300,
+        "number": 20
+      }
+    ]
+  },
+  "police-car-micro": {
+    "title": "Police Car Micro",
+    "href": "/assets/assembly/police-car-micro.pdf",
+    "count": 22,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/police-car-micro-1.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-micro-4.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 4
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-micro-13.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 13
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-micro-15.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 15
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-micro-20.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 20
+      }
+    ]
+  },
+  "police-car-medi": {
+    "title": "Police Car Medi",
+    "href": "/assets/assembly/police-car-medi.pdf",
+    "count": 36,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/police-car-medi-1.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-medi-14.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 14
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-medi-21.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 21
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-medi-25.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 25
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-medi-36.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 36
+      }
+    ]
+  },
+  "police-car-maxi": {
+    "title": "Police Car Maxi",
+    "href": "/assets/assembly/police-car-maxi.pdf",
+    "count": 43,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/police-car-maxi-1.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-maxi-14.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 14
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-maxi-19.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 19
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-maxi-30.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 30
+      },
+      {
+        "src": "/assets/assembly/previews/police-car-maxi-40.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 40
+      }
+    ]
+  }
+}
