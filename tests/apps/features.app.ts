@@ -115,12 +115,6 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 				.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')))
 		).toEqual(list.split(' ').map((id) => '#' + id));
 		await expect(page.locator(sidebar + ' summary')).toHaveCount(0);
-		await expect(page.locator('video[autoplay]')).toHaveCount(0);
-		expect(
-			await page
-				.locator('video')
-				.evaluateAll((vs) => vs.every((v) => v.paused && v.currentTime === 0))
-		).toBe(true);
 	}
 	await page.locator(toc + ' a[href="#guided-build"]').press('Enter');
 	await expect(page.locator('#guided-build h2')).toBeInViewport();
@@ -134,6 +128,79 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 	await expect(page.locator('h1')).toHaveText('Foundations');
 	await page.goBack();
 	await expect(page.locator('#guided-build h2')).toBeInViewport();
+});
+
+test('Visible demos loop silently, suspend offscreen and remember a deliberate pause', async ({
+	page
+}) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/features/');
+	const video = page.locator('#room-flight video');
+	const last = page.locator('#build-return video');
+	// The enhanced stage translates a fixed layer. Native scrollIntoView cannot move it.
+	async function scrollToDemo(target: typeof video) {
+		const delta = await target.evaluate((el) => {
+			const rect = el.getBoundingClientRect();
+			return rect.top + rect.height / 2 - window.innerHeight / 2;
+		});
+		await page.mouse.move(650, 400);
+		await page.mouse.wheel(0, Math.round(delta));
+		await expect(target).toBeInViewport({ ratio: 0.9 });
+	}
+	await expect
+		.poll(() =>
+			video.evaluate(
+				(v: HTMLVideoElement) => !v.paused && v.currentTime > 0 && v.muted && v.loop && v.controls
+			)
+		)
+		.toBe(true);
+	await expect(last).toHaveJSProperty('paused', true);
+	await scrollToDemo(last);
+	await expect(last).toHaveJSProperty('paused', false);
+	await expect(video).toHaveJSProperty('paused', true);
+	await last.evaluate((v: HTMLVideoElement) => v.pause());
+	await scrollToDemo(video);
+	await expect(video).toHaveJSProperty('paused', false);
+	await scrollToDemo(last);
+	await expect(video).toHaveJSProperty('paused', true);
+	await expect(last).toHaveJSProperty('paused', true);
+});
+test('Every recorded example has working media and an accurate duration', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	const movies = new Set<string>();
+	for (const path of Object.keys(chapters)) {
+		await page.goto(path);
+		await expect(page.getByText(/Planned video/)).toHaveCount(0);
+		await page.locator('button[aria-label^="Play video"]').first().waitFor();
+		const info = await page.evaluate(() =>
+			Promise.all(
+				Array.from(document.querySelectorAll('video'), async (video) => {
+					if (!video.readyState)
+						await new Promise<void>((resolve, reject) => {
+							video.onloadedmetadata = () => resolve();
+							video.onerror = () => reject(video.src);
+							video.preload = 'metadata';
+						});
+					return {
+						src: video.src,
+						width: video.videoWidth,
+						height: video.videoHeight,
+						paused: video.paused,
+						caption: video.closest('figure')?.querySelector('figcaption')?.textContent,
+						duration: video.duration,
+						frame: [video.getAttribute('width'), video.getAttribute('height')]
+					};
+				})
+			)
+		);
+		for (const v of info) {
+			movies.add(v.src);
+			expect(v.paused).toBe(true);
+			expect([String(v.width), String(v.height)]).toEqual(v.frame);
+			expect(v.caption).toContain(v.duration.toFixed(1) + ' s');
+		}
+	}
+	expect(movies.size).toBe(18);
 });
 
 test('Explicit video start, offscreen pause and keyboard comparisons without GPU', async ({
@@ -300,13 +367,13 @@ test('The desk link enters the live stage and Back restores the recorded page', 
 }) => {
 	test.skip(!process.env.SPATIAL_GPU);
 	await page.goto('/features/');
-	await page.locator('#room-flight button').waitFor();
+	await page.locator('#room-flight video').waitFor();
 	await page.locator('#room-flight a[href="/showcase/consumer/"]').click();
 	await expect(page.locator('.stage[data-stage-state=enhanced]')).toBeVisible({ timeout: 60000 });
 	await expect(page.locator('[data-spatial-hero][data-ready=true]')).toBeVisible({
 		timeout: 60000
 	});
 	await page.goBack();
-	await expect(page.locator('#room-flight button')).toBeVisible();
+	await expect(page.locator('#room-flight video')).toBeVisible();
 	await expect(page.locator('[data-spatial-hero]')).toHaveCount(0);
 });

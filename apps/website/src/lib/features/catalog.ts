@@ -176,7 +176,7 @@ export const features = {
 			'Scroll down and the camera settles as the scene contracts into a narrow header. A glimpse of the room reminds you which collection you are reading. Select the compact header to return to the top.',
 			'The compact header is optional. Its default height matches the 66-pixel menu. With JavaScript, the poster can shrink too. Without it, the full image scrolls away with the article.'
 		],
-		'header',
+		'compact-header',
 		hall,
 		'Scroll past the hall, then select the compact scene.',
 		'sections/hero/#fallback'

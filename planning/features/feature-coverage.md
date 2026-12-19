@@ -9,7 +9,7 @@ Each topic below names a rendered URL. **Covered** means the statement appears i
 | Visible location | Status | Notes carried over |
 | --- | --- | --- |
 | `/features/#principles` | Covered | HTML and models share the page. A familiar object keeps the reader oriented across navigation. Text, links and images precede optional live rendering. These are the three former principles. |
-| `/features/#room-flight` | Covered | Former opening film. Desk to M750 and Back now has a labelled poster, title and deliberate playback. |
+| `/features/#room-flight` | Covered | Former opening film. Desk to M750 and Back now has a labelled poster, title and visible-only playback. |
 | `/features/#focus-zoom` | Covered | Zoom clearance and return share one clip. Both deep links are present. The old `#adaptive-minimap` lands on the same heading. |
 | `/features/#material-surfaces` | Covered | Same watch and price panel, with movable divider. |
 | `/features/#comparison-rail` | Covered | Industrial comparison on the arrow keys. |
@@ -17,7 +17,7 @@ Each topic below names a rendered URL. **Covered** means the statement appears i
 | `/features/#accessible-baseline` | Covered | Two recorded workstation views. The switch changes screenshots only. |
 | `/features/#explore` | Covered | The three illustrated links replace category cards. The old foundations and content-pages IDs remain, with their former lists distributed below. |
 
-The old detail opening, inspection list, guided views, zoom and assembly rows keep their IDs. The controller supplement is visible in the list section. The rail, header and zoom strip moved to the map. The original drawing and manual examples stay associated with the workstation. The former detail fragments `#part-outlines` and `#adaptive-layout` lead to cross-links to Foundations. `#offline` still opens the document block. The old horizontal chapter bar and automatic playback were expressly retired.
+The old detail opening, inspection list, guided views, zoom and assembly rows keep their IDs. The controller supplement is visible in the list section. The rail, header and zoom strip moved to the map. The original drawing and manual examples stay associated with the workstation. The former detail fragments `#part-outlines` and `#adaptive-layout` lead to cross-links to Foundations. `#offline` still opens the document block. The old horizontal chapter bar was retired. A subsequent playback request enabled muted loops in view, with an explicit play action for reduced motion.
 
 ## Foundations
 
@@ -229,22 +229,22 @@ Evidence · detail view switch, assembly fullscreen test and inventory inspectio
 - Covered · Active assembly keeps step controls. Inspection retains filter and selection. Return to Detail view continues the article.
 - Scoped · This task requires an active spatial section. Portrait layouts may stack, and a wide embedded panel becomes independent in fullscreen.
 
-## Media backlog
+## Media completion
 
-All ten entries below are explicitly marked planned videos in `lib/features/media.ts`. Replace the media key of the topic in `catalog.ts` when a suitable recording is available. Related alternatives are context only. They do not purport to demonstrate missing interactions.
+The ten planned videos are now in the catalogue. See the [recording log](../../tooling/features/README.md) for reproduction steps, input simulations, dimensions and measured durations. The site pauses clips when less than a quarter remains in view or the document is hidden. Manual pauses persist across scrolling. Reduced motion keeps playback user-initiated.
 
-| Page | ID | Desired video | Available context |
-| --- | --- | --- | --- |
-| Foundations | native-navigation | Open active product in another tab | Carousel clip shows keyboard selection only |
-| Foundations | input-ownership | Pinch and pan with visible fingers | Ratchet zoom clip |
-| Foundations | device-motion | Tilt a phone, let the desk settle | Desk still |
-| Foundations | space-mouse | Controller and workstation moving together | Workstation layout still |
-| Content pages | model-hints | Initial scan, keyboard focus and replay | Mouse flight includes pointer interaction |
-| Content pages | compact-hero | Contract the hall and return to top | Static room view |
-| Content pages | product-grid | Turn a profile inside its card | Industrial grid live link |
-| Content pages | scene-cards | Move across the room card and enter it | Desk still |
-| Detail pages | media-switch | Workstation to drawing and back | Rail strip and on-site drawing |
-| Detail pages | section-fullscreen | Filter tools and open the task at full size | Tool inventory clip |
+| Page | ID | Recording |
+| --- | --- | --- |
+| Foundations | native-navigation | links |
+| Foundations | input-ownership | gestures |
+| Foundations | device-motion | tilt |
+| Foundations | space-mouse | controller |
+| Content pages | model-hints | scan |
+| Content pages | compact-hero | compact-header |
+| Content pages | product-grid | cards |
+| Content pages | scene-cards | scenes |
+| Detail pages | media-switch | rail-switch |
+| Detail pages | section-fullscreen | fullscreen |
 
 The eight existing recordings and posters are retained. The metadata durations in seconds are 8.70 for room-flight, 6.93 for adaptive-minimap, 5.70 for comparison-rail, 8.23 for build-return, 7.40 for part-history, 6.87 for linked-inventory, 5.73 for guided-features and 6.27 for guided-build. The visible badge uses one decimal place. The three chapter pictures remain in the compact closing links.
 
@@ -255,7 +255,7 @@ The eight existing recordings and posters are retained. The metadata durations i
 - Real motion permissions, driver access, physical trackpads and device-specific map placement remain hardware checks. The site avoids unconditional support or persistent storage claims.
 - The feature browser suite checks rendered HTML, local destinations, both navigation columns, keyboard selection, explicit playback, native controls, responsive rows, search, history and the existing PDF paths. Review captures are local artifacts, outside the package.
 
-## Local acceptance pass
+## Original four-page acceptance pass
 
 - The static output contains 6 overview entries followed by 9, 7 and 9 canonical sections on the respective chapters. Header, breadcrumbs and both sidebars use the website navigation and Page Sections 0.10.0. The left, centre and right edges matched Documentation at 1920 × 900.
 - The common row uses Section registration and the Page Sections grid scope. Its inner container query places media between explanation and actions when the central column is narrow. This reading order is why a local row replaces the previous alternating MediaTextSection.

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { Comparison } from '@page-sections/svelte';
-	import Film from '@lucide/svelte/icons/film';
 	import VideoDemo from './VideoDemo.svelte';
 	import { medium, type MediaId } from './media';
 	let { id }: { id: MediaId } = $props();
@@ -34,10 +33,6 @@
 				<figcaption>{label}</figcaption>
 			</figure>
 		{/each}
-	</div>
-{:else}
-	<div class="planned">
-		<Film size={20} aria-hidden="true" /><span>Planned video · {item.motif}</span>
 	</div>
 {/if}
 
@@ -77,20 +72,11 @@
 		margin-top: 0.5rem;
 		font-size: 0.85rem;
 	}
-	.planned,
 	.states {
 		background: var(--ps-section-muted);
 		border-radius: var(--ps-radius);
-		padding: 1.25rem;
 		font-size: 0.9rem;
-		display: flex;
-		align-items: center;
 		gap: 0.8rem;
-	}
-	.planned :global(svg) {
-		flex: none;
-	}
-	.states {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		padding: 1rem 0.75rem;

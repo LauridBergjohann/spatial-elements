@@ -1,6 +1,40 @@
 import type { ComparisonData } from '@page-sections/core';
 const folder = '/assets/features/';
 const movies = {
+	links: [
+		1440,
+		736,
+		'Focusing the shelving link with Tab, opening a second tab and returning to the carousel'
+	],
+	gestures: [
+		1440,
+		820,
+		'Two touch points spread to zoom in, move together to pan and tap the minimap to return'
+	],
+	tilt: [860, 532, 'The desk responds as the simulated phone tilts from side to side'],
+	controller: [
+		966,
+		610,
+		'Simulated SpaceMouse input rotates the workstation and moves the camera closer'
+	],
+	scan: [1440, 546, 'Replaying the opening scan and moving keyboard focus between products'],
+	'compact-header': [
+		1440,
+		768,
+		'Scrolling beneath the hall and selecting its compact header to return'
+	],
+	cards: [
+		712,
+		332,
+		'Dragging the aluminium profile to turn it independently of the adjacent connector'
+	],
+	scenes: [944, 360, 'Moving the pointer and rotating the entire desk inside the scene card'],
+	'rail-switch': [966, 602, 'Switching from the 3D workstation to its front elevation and back'],
+	fullscreen: [
+		1440,
+		960,
+		'Selecting the ratchet in a filtered tool list, entering fullscreen and returning to the same selection'
+	],
 	'room-flight': [1440, 716, 'Opening the M750 mouse from the desk and returning to the room'],
 	'adaptive-minimap': [1440, 820, 'Zooming into the ratchet head and returning via the minimap'],
 	'comparison-rail': [
@@ -15,6 +49,16 @@ const movies = {
 	'guided-build': [1640, 800, 'Using Next, selecting a door and moving the step slider']
 } as const;
 const seconds: Record<keyof typeof movies, number> = {
+	links: 6.63,
+	gestures: 6.7,
+	tilt: 6.53,
+	controller: 7,
+	scan: 7.23,
+	'compact-header': 7.67,
+	cards: 7.23,
+	scenes: 7.13,
+	'rail-switch': 7.87,
+	fullscreen: 8.37,
 	'room-flight': 8.7,
 	'adaptive-minimap': 6.93,
 	'comparison-rail': 5.7,
@@ -79,20 +123,7 @@ const comparisons = {
 	}
 } satisfies Record<string, ComparisonData>;
 
-const planned = {
-	links: 'Opening a carousel product in a separate tab',
-	gestures: 'Pinching and panning around the ratchet head',
-	tilt: 'Tilting a phone to look into the desk scene',
-	controller: 'Turning the workstation with a SpaceMouse',
-	scan: 'The first scan and keyboard focus on the desk',
-	header: 'The hall shrinking into a return link',
-	cards: 'Turning an aluminium profile in its card',
-	scenes: 'Looking into a room through the collection grid',
-	'rail-switch': 'Switching between a model and its front elevation',
-	fullscreen: 'Opening a filtered tool list in fullscreen'
-};
-export type MediaId =
-	keyof typeof movies | keyof typeof comparisons | keyof typeof planned | 'desk' | 'states';
+export type MediaId = keyof typeof movies | keyof typeof comparisons | 'desk' | 'states';
 export function medium(id: MediaId) {
 	if (id === 'desk')
 		return {
@@ -100,8 +131,6 @@ export function medium(id: MediaId) {
 			image: shot('content-pages', 'Products arranged together in the home office', 606, 404)
 		} as const;
 	if (id === 'states') return { kind: 'states' } as const;
-	if (id in planned)
-		return { kind: 'planned', motif: planned[id as keyof typeof planned] } as const;
 	if (id in movies) {
 		const key = id as keyof typeof movies;
 		const [width, height, label] = movies[key];
@@ -111,6 +140,7 @@ export function medium(id: MediaId) {
 			height,
 			label,
 			seconds: seconds[key],
+			simulated: key === 'gestures' || key === 'tilt' || key === 'controller',
 			src: folder + id + '.mp4',
 			poster: folder + id + '.webp'
 		} as const;

@@ -13,19 +13,20 @@ Leave the preview running and use a second terminal.
 
 ```sh
 node tooling/features/capture.mjs room-flight
+node tooling/features/capture.mjs links gestures tilt controller scan compact-header cards scenes rail-switch fullscreen
 node tooling/features/capture.mjs material-surfaces part-outlines
 node tooling/features/capture.mjs
 node tooling/features/documents.mjs item-workstation
 node tooling/features/documents.mjs
 ```
 
-The commands with no IDs rebuild the whole respective set. Rebuild the website to serve changed static files. Set FEATURE_URL for another local static preview, FEATURE_BROWSER for another Chromium channel and FEATURE_OUTPUT for a separate review directory. Keep the viewport, layout theme, asset version and browser consistent across pairs. The recorder expects the production build, including the stage-test controller. For the material pair only, Playwright intercepts the compiled theme in memory and varies the surface before initialization. Both passes pan the same watch to the same position behind the same panel. If bundling changes, check the fixture assertion and the alignment again.
+The commands with no IDs rebuild the whole respective set. Rebuild the website to serve changed static files. Set FEATURE_URL for another local static preview, FEATURE_BROWSER for another Chromium channel and FEATURE_OUTPUT for a separate review directory. Keep the viewport, layout theme, asset version and browser consistent across pairs. The recorder expects the production build, including the stage-test controller. For the material pair, Playwright intercepts the compiled theme in memory and varies the surface before initialization. Both passes pan the same watch to the same position behind the same panel. If bundling changes, check the fixture assertion and the alignment again.
 
 ## Recording log
 
 The scenario functions in capture.mjs define the exact viewport, scroll positions, crops in CSS pixels, input, assertions and poster frame. Fresh light-mode profiles use DPR 1. Wait for enhanced rendering, the product representation or ready room, fonts and settled camera. Drive live controls, pointer, wheel and document scroll. Advance application animation frames at 30 Hz, with native browser compositing between frames. The pointer uses the same coordinates sent to Chrome. This is a walkthrough, not a real-time GPU benchmark. Loading waits are omitted. The assembly demonstrations cut back to the opening state after a hold. Other scenes include a return gesture.
 
-All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name WebP poster. Check the duration, frame count and streams printed by ffprobe, the contact sheet and raw frames under .artifacts/features-03, then play both pages. Timings and byte counts can vary slightly across machines. The table gives the reviewed export, in decimal kB.
+All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name WebP poster. Check the duration, frame count and streams printed by ffprobe, the contact sheet and raw frames under .artifacts/features-03, then check playback on all four pages. Timings and byte counts can vary slightly across machines. The table gives the reviewed export, in decimal kB.
 
 | Scene | Showcase path | Action and result | Pixels | Seconds | kB |
 | --- | --- | --- | --- | ---: | ---: |
@@ -37,6 +38,27 @@ All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name
 | linked-inventory | workbench/kraftform-kompakt | Hover ratchet, select and release its row | 1440 × 660 | 6.87 | 168 |
 | guided-features | workbench/zyklop-speed | Scroll between lock and sleeve, return | 1440 × 762 | 5.73 | 797 |
 | guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.27 | 252 |
+
+### Additional recordings
+
+| Scene | Showcase path | Action and result | Pixels | Seconds |
+| --- | --- | --- | --- | ---: |
+| links | industrial | Focus with Tab, Ctrl-click the shelving title, view the new tab and return | 1440 × 736 | 6.63 |
+| gestures | workbench/zyklop-speed | Pinch, pan with two contacts, tap the minimap | 1440 × 820 | 6.70 |
+| tilt | consumer | Change the roll of a simulated device and follow the desk perspective | 860 × 532 | 6.53 |
+| controller | industrial/item-workstation | Simulate SpaceMouse orbit, dolly and vertical movement | 966 × 610 | 7.00 |
+| scan | consumer | Replay the introductory scan and focus individual products with Shift+Tab | 1440 × 546 | 7.23 |
+| compact-header | industrial | Scroll to the compact hall and activate its return link | 1440 × 768 | 7.67 |
+| cards | industrial | Turn the profile beside its stationary neighbour | 712 × 332 | 7.23 |
+| scenes | showcase overview | Hover and turn the desk in the first scene card | 944 × 360 | 7.13 |
+| rail-switch | industrial/item-workstation | Switch to Front elevation and back to 3D | 966 × 602 | 7.87 |
+| fullscreen | workbench/kraftform-kompakt | Filter for Zyklop, select the ratchet, expand the inspection and return | 1440 × 960 | 8.37 |
+
+Touch positions come from the same coordinates sent to Chrome via CDP. The tilt scenario supplies DeviceOrientationEvent samples. The controller scenario replaces the external 3Dconnexion transport only inside the recording browser and sends camera transactions through the application adapter. All three are labelled as simulations. They illustrate the live renderer and do not test physical hardware. Review the adapter fixture when upgrading the driver library.
+
+The links clip records an actual second browser tab and holds its loaded view for two seconds. Its keyboard and tab labels are editorial overlays. The compact header recording checks the return request and drives that scroll on the recording clock. Its poster is named compact-header.webp to preserve the existing minimap still header.webp.
+
+### Existing stills
 
 | Stills | Source and state | Output names | kB |
 | --- | --- | --- | ---: |

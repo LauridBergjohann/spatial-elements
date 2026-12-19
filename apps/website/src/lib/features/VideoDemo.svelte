@@ -7,31 +7,80 @@
 	let ready = $state(false);
 	let started = $state(false);
 	onMount(() => {
+		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let visible = false;
+		let pausedByUser = false;
+		let automatic = false;
+
+		function stop() {
+			// A native pause while still in view belongs to the viewer.
+			if (!video.paused) {
+				automatic = true;
+				video.pause();
+			}
+		}
+		function sync() {
+			if (!visible || document.hidden) {
+				stop();
+				return;
+			}
+			if (!motion.matches && !pausedByUser && video.paused) {
+				void video.play().catch(() => {
+					/* Keep the explicit play action if autoplay is blocked. */
+				});
+			}
+		}
+		function onPause() {
+			if (!automatic) pausedByUser = true;
+			automatic = false;
+		}
+		function onPlay() {
+			started = true;
+			pausedByUser = false;
+		}
+		function onMotionChange() {
+			if (motion.matches) stop();
+			else sync();
+		}
+		video.muted = true;
 		started = !video.paused;
 		ready = true;
-		const observer = new IntersectionObserver((entries) => {
-			if (!entries.at(-1)?.isIntersecting) video.pause();
-		});
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const entry = entries.at(-1);
+				visible = !!entry?.isIntersecting && entry.intersectionRatio >= 0.25;
+				sync();
+			},
+			{ threshold: [0, 0.25] }
+		);
+		video.addEventListener('play', onPlay);
+		video.addEventListener('pause', onPause);
+		document.addEventListener('visibilitychange', sync);
+		motion.addEventListener('change', onMotionChange);
 		observer.observe(video);
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			video.removeEventListener('play', onPlay);
+			video.removeEventListener('pause', onPause);
+			document.removeEventListener('visibilitychange', sync);
+			motion.removeEventListener('change', onMotionChange);
+		};
 	});
 	function start() {
-		started = true;
 		video.controls = true;
 		video.focus({ preventScroll: true });
 		void video.play().catch(() => {
-			/* Native controls remain available for retry. */
+			started = true;
 		});
 	}
 </script>
 
-<svelte:document
-	onvisibilitychange={() => {
-		if (document.hidden) video.pause();
-	}}
-/>
 <figure style:max-width={(21 * clip.width) / clip.height + 'rem'}>
-	<figcaption>Video demo <span>· {clip.seconds.toFixed(1)} s</span></figcaption>
+	<figcaption>
+		Video demo <span>
+			· {clip.seconds.toFixed(1)} s{clip.simulated ? ' · Simulated input' : ''}
+		</span>
+	</figcaption>
 	<div>
 		<!-- Silent screen capture. The adjacent explanation describes the same actions. -->
 		<!-- svelte-ignore a11y_media_has_caption -->
@@ -39,6 +88,8 @@
 			bind:this={video}
 			controls={!ready || started}
 			preload="none"
+			muted
+			loop
 			playsinline
 			width={clip.width}
 			height={clip.height}
