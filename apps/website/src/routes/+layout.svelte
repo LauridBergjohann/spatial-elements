@@ -59,6 +59,7 @@
 			/* The choice still applies in memory. */
 		}
 	}
+	const features = $derived(page.url.pathname.startsWith('/features/'));
 	const namespace = $derived(page.url.pathname.startsWith('/docs/') ? 'docs/examples' : 'showcase');
 	const exclusive = $derived(/^\/showcase\/exclusive(?:\/|$)/.test(page.url.pathname));
 	const industrial = $derived(/^\/showcase\/industrial(?:\/|$)/.test(page.url.pathname));
@@ -190,31 +191,42 @@
 		</filter>
 	</defs>
 </svg>
-<aside class="capability-notice webgpu-notice" role="status">
-	WebGPU is unavailable on your machine. Some interactive features of Spatial Elements are therefore
-	not available.
-</aside>
+{#if !features}<aside class="capability-notice webgpu-notice" role="status">
+		WebGPU is unavailable on your machine. Some interactive features of Spatial Elements are
+		therefore not available.
+	</aside>{/if}
 
 <div data-website-theme={exclusive || industrial ? 'showcase' : 'default'}>
 	<PageShell mode={surfaceScheme} theme={pageTheme}>
-		<BrandStageShell
-			theme={stageTheme}
-			colorScheme={surfaceScheme}
-			navigation={siteNavigation}
-			deviceOrientation
-		>
-			{#snippet footer()}<SiteFooter />{/snippet}
-			{#snippet summary(context)}<ShowcaseSummary
-					{...context}
-					{orders}
-					appearance={surfaceScheme}
-				/>{/snippet}
+		{#if features}
+			<div class="feature-header">{@render siteNavigation()}</div>
 			<div id="main-content" tabindex="-1">{@render children()}</div>
-		</BrandStageShell>
+			<SiteFooter />
+		{:else}
+			<BrandStageShell
+				theme={stageTheme}
+				colorScheme={surfaceScheme}
+				navigation={siteNavigation}
+				deviceOrientation
+			>
+				{#snippet footer()}<SiteFooter />{/snippet}
+				{#snippet summary(context)}<ShowcaseSummary
+						{...context}
+						{orders}
+						appearance={surfaceScheme}
+					/>{/snippet}
+				<div id="main-content" tabindex="-1">{@render children()}</div>
+			</BrandStageShell>{/if}
 	</PageShell>
 </div>
 
 <style>
+	.feature-header {
+		position: sticky;
+		top: 0;
+		z-index: 100;
+		background: var(--ps-section-standard);
+	}
 	/* Keep the same glyph metrics across the different showcase typefaces. */
 	:global(.brand-stage-shell .breadcrumbs nav) {
 		font-family: system-ui, sans-serif;

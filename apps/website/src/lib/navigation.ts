@@ -13,6 +13,20 @@ const groups = [
 ];
 const navigationTree: MenuItem[] = [
 	{
+		id: 'features',
+		label: 'Features',
+		href: '/features/',
+		icon: 'layers',
+		children: [
+			{
+				id: 'feature-detail-pages',
+				label: 'Detail pages',
+				href: '/features/detail-pages/',
+				icon: 'blocks'
+			}
+		]
+	},
+	{
 		id: 'showcase',
 		label: 'Showcase',
 		icon: 'gallery-horizontal-end',
