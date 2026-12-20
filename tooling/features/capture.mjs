@@ -13,6 +13,8 @@ const url = process.env.FEATURE_URL || 'http://127.0.0.1:4175';
 
 const paths = {
 	grid: '',
+	bench: 'workbench',
+	terminal: 'industrial/wurm-fkp003',
 	keyboard: 'consumer/logitech-ergo-k860',
 	keys: 'workbench/winkelschluessel',
 	desk: 'consumer',
@@ -97,7 +99,7 @@ async function open(key, width = 1440, height = 900, options = {}, surface) {
 	if (options.javaScriptEnabled === false) return;
 	await page.waitForSelector('.stage[data-stage-state=enhanced]');
 	if (key === 'grid') await page.waitForSelector('.spatial-scene-card');
-	else if (['desk', 'hall', 'exclusive'].includes(key))
+	else if (['desk', 'hall', 'exclusive', 'bench'].includes(key))
 		await page.waitForSelector('[data-spatial-hero][data-ready=true]');
 	else
 		await page.waitForFunction(
@@ -715,27 +717,163 @@ const scenes = {
 		await finish(poster);
 	},
 	'rail-switch': async () => {
-		await open('station', 1440, 960);
-		await start('rail-switch', { x: 0, y: 100, width: 966, height: 602 });
-		const front = page.locator('button.thumb[aria-label="Front elevation"]');
-		const model = page.locator('button.thumb-minimap');
-		await move(222, 350);
-		await tick(18);
-		await aim(front, 26);
+		await open('tool', 1440, 1000);
+		await start('rail-switch', { x: 0, y: 94, width: 1440, height: 608 });
+		await move(190, 380);
+		await tick(15);
+		let poster;
+		for (const target of [
+			'Ratchet in use',
+			'Wera Zyklop Speed product demonstration',
+			'Interactive 3D view'
+		]) {
+			const button = page.getByRole('button', { name: target, exact: true }).first();
+			await aim(button, 19);
+			await tick(6);
+			await click();
+			if (target.startsWith('Wera')) {
+				// Skip the embedded player's blank loading frames. Record only once
+				// the product preview has replaced the empty video surface.
+				let ready = false;
+				for (let i = 0; i < 120 && !ready; i++) {
+					await tick();
+					const sample = await sharp(dir + '/' + String(--n).padStart(4, '0') + '.jpg')
+						.extract({ left: 320, top: 150, width: 280, height: 300 })
+						.resize(40)
+						.raw()
+						.toBuffer();
+					ready =
+						sample.some((value) => value > 160) &&
+						sample.some((value) => value < 60) &&
+						sample.filter((value) => value > 40).length > sample.length / 3;
+				}
+				assert(ready, 'Video preview did not load');
+			}
+			if (target === 'Interactive 3D view') {
+				// Cut back to the opening 3D shot on the click. Keep the pointer
+				// on the selected thumbnail across the edit, then move it away.
+				await tick(4, false);
+				assert.equal(await button.getAttribute('aria-pressed'), 'true');
+				const resumeAt = n;
+				await open('tool', 1440, 1000);
+				await start('rail-switch', { x: 0, y: 94, width: 1440, height: 608 });
+				n = resumeAt;
+				await aim(page.locator('button.thumb-minimap'), 1);
+				await tick(9);
+				break;
+			}
+			await tick(23);
+			assert.equal(await button.getAttribute('aria-pressed'), 'true');
+			if (!poster) poster = n - 1;
+			await tick(target.startsWith('Wera') ? 42 : 13);
+		}
+		await move(190, 380, 18);
+		await tick(20);
+		await finish(poster);
+	},
+	properties: async () => {
+		await open('bench', 1440, 960);
+		const item = page.locator('[data-carousel-item="tool-check-plus"].selected');
+		await item.evaluate((e) => {
+			const s = e.closest('section');
+			scrollBy({
+				top: s.getBoundingClientRect().top + (s.offsetHeight - innerHeight) / 2,
+				behavior: 'instant'
+			});
+		});
+		await stable();
+		await sleep(1000);
+		const quantity = item.locator('input[type=number]');
+		const change = async (field, key, expected) => {
+			await aim(field, 24);
+			await click();
+			await page.keyboard.press(key);
+			await tick(20);
+			assert.equal(await field.inputValue(), expected);
+			await evaluate(() => document.activeElement.blur());
+		};
+		await start('properties', { x: 0, y: 78, width: 1440, height: 796 });
+		await move(762, 714);
 		await tick(12);
-		await click();
-		await tick(26);
-		assert.equal(await front.getAttribute('aria-pressed'), 'true');
-		await move(183, 490, 24);
-		await tick(24);
-		const poster = n - 1;
-		await aim(model, 26);
+		await change(quantity, 'ArrowUp', '2');
+		await aim(item.locator('.spatial-element-target'), 26);
 		await tick(10);
 		await click();
+		await until(() => location.pathname.endsWith('/tool-check-plus/'), 170, false);
+		await tick(60);
+		const field = page.locator('.demo-order:not(.compact) input:visible').first();
+		console.log(page.url(), await field.inputValue());
+		assert.equal(await field.inputValue(), '2');
+		const poster = n - 1;
+		await change(field, 'ArrowDown', '1');
+		await move(762, 714, 21);
+		await tick(12);
+		await evaluate(() => history.back());
+		await until(() => location.pathname.endsWith('/workbench/'), 150, false);
+		await tick(63);
+		assert.equal(await quantity.inputValue(), '1');
+		assert((await box(quantity))[1] < 800);
+		await finish(poster);
+	},
+	'part-focus': async () => {
+		await build(1640, 980);
+		await slider().fill('19');
+		await slider().blur();
+		await stable();
+		const focus = page.locator('button.focus-mode:visible').first();
+		const rect = { x: 0, y: 170, width: 1640, height: 800 };
+		for (const state of ['on', 'off']) {
+			await page.mouse.move(15, 870);
+			await stable();
+			assert.equal(await focus.getAttribute('aria-pressed'), String(state === 'on'));
+			await still('focus-' + state, rect);
+			if (state === 'on') await focus.click();
+		}
+	},
+	docking: async () => {
+		await open('watch', 1440, 900);
+		await start('docking', { x: 0, y: 0, width: 1440, height: 792 });
+		await tick(15);
+		await glide(525, 53);
+		await glide(690, 44);
+		await tick(24);
+		const poster = n - 1;
+		await glide(0, 66);
+		await tick(16);
+		await finish(poster);
+	},
+	'watch-map': async () => {
+		await open('watch', 1440, 900);
+		await page.getByRole('button', { name: 'Fullscreen', exact: true }).first().click();
+		await stable();
+		await start('watch-map');
+		await move(995, 505);
+		await tick(13);
+		await move(770, 402, 23);
+		await page.keyboard.down('Control');
+		for (let i = 0; i < 18; i++) {
+			await page.mouse.wheel(0, -120);
+			await tick(2);
+		}
+		await page.keyboard.up('Control');
 		await tick(18);
-		await move(222, 350, 28);
-		await tick(19);
-		assert.equal(await model.getAttribute('aria-pressed'), 'true');
+		const map = await evaluate(() => window.__stageVisualTest.getMinimapRect());
+		assert(map.width > 120);
+		const poster = n - 1;
+		await page.mouse.down({ button: 'right' });
+		await move(596, 337, 28);
+		await move(676, 462, 22);
+		await page.mouse.up({ button: 'right' });
+		await tick(14);
+		await move(map.x + map.width * 0.72, map.y + map.height * 0.64, 31);
+		await move(map.x + map.width * 0.26, map.y + map.height * 0.3, 22);
+		await move(map.x + map.width * 0.51, map.y + map.height * 0.54, 14);
+		await click();
+		await tick(30);
+		await move(995, 505, 26);
+		await tick(16);
+		// Fullscreen keeps the minimap active even when the camera is back at its starting distance.
+		assert((await evaluate(() => window.__stageVisualTest.getMinimapRect())).width > 120);
 		await finish(poster);
 	},
 	scan: async () => {
@@ -1047,33 +1185,57 @@ const scenes = {
 		await finish(poster);
 	},
 	'linked-inventory': async () => {
-		await open('set', 1440, 960);
-		await anchor('set-contents');
-		await page.locator('#set-contents input[type=search]').first().fill('Zyklop Speed ratchet');
-		await evaluate(() => document.activeElement.blur());
-		await stable();
-		const row = page.locator('[data-inspection-item="ratchet"]').first();
-		const hit = await evaluate(() =>
-			window.__stageVisualTest
-				.getInspection()
-				.targets.find((t) => t.itemId === 'ratchet' && t.pickable)
-		);
-		assert(hit);
-		await start('linked-inventory', { x: 0, y: 208, width: 1440, height: 660 });
-		await move(850, 790);
-		await tick(7);
-		await move(hit.x, hit.y, 23);
+		const row = (key) => page.locator('[data-inspection-item="' + key + '"] button').first();
+		const check = async (key) =>
+			assert.equal(await row(key).getAttribute('aria-pressed'), 'true', key);
+		let offset = 0;
+		const take = async (key, slug) => {
+			await open(key, 1440, 960);
+			await anchor(slug);
+			await sleep(1300);
+			await start('linked-inventory', { x: 0, y: 222, width: 1440, height: 650 });
+			n = offset;
+			await move(888, 770);
+			await tick(14);
+		};
+		await take('set', 'set-contents');
+		await move(448, 413, 25);
+		await tick(10);
+		await click();
 		await tick(24);
-		await aim(row, 32);
-		await tick(20);
+		await check('ratchet');
+		await aim(row('ratchet'), 30);
 		await click();
-		await move(850, 790, 26);
-		await tick(20);
+		await move(888, 770, 18);
+		await tick(10);
+		assert.equal(await row('ratchet').getAttribute('aria-pressed'), 'false');
+		offset = n;
+		await take('station', 'components');
+		await aim(row('lift'), 24);
+		await click();
+		await tick(23);
+		await check('lift');
+		await move(442, 591, 30);
+		await tick(10);
+		await click();
+		await tick(15);
+		await check('top');
+		await move(888, 770, 18);
+		await tick(14);
 		const poster = n - 1;
-		await aim(row);
+		offset = n;
+		await take('terminal', 'connections');
+		await aim(row('digital-input'), 26);
 		await click();
-		await move(850, 790, 19);
-		await tick(12);
+		await tick(19);
+		await check('digital-input');
+		await move(458, 504, 25);
+		await page.mouse.down();
+		await move(532, 565, 28);
+		await page.mouse.up();
+		await move(888, 770, 18);
+		await tick(22);
+		await check('digital-input');
 		await finish(poster);
 	},
 	'guided-features': async () => {
@@ -1087,34 +1249,48 @@ const scenes = {
 		await tick(20);
 		await finish(17);
 	},
-	connections: async () => {
-		await open('controller', 1440, 960);
-		await anchor('connections');
-		const bus = page.locator('[data-inspection-item="bus"]').first();
-		console.log(await bus.innerText());
-		await bus.click();
-		await page.mouse.move(10, 730);
-		await stable();
-		assert(
-			await evaluate(() => window.__stageVisualTest.getInspection().targets.some((t) => t.tinted))
-		);
-		await still('connections', { x: 0, y: 228, width: 1440, height: 642 });
-	},
 	'part-outlines': async () => {
-		await open('station', 1440, 960);
-		await anchor('components');
-		await page.locator('#components input[type=search]').first().fill('Drawer unit');
-		await evaluate(() => document.activeElement.blur());
-		await stable();
-		const rect = { x: 170, y: 324, width: 650, height: 560 };
-		await still('drawer', rect);
-		await page.locator('[data-inspection-item="drawer"]').first().click();
-		await page.mouse.move(10, 730);
-		await stable();
-		assert(
-			await evaluate(() => window.__stageVisualTest.getInspection().targets.some((t) => t.tinted))
-		);
-		await still('drawer-selected', rect);
+		await open('car', 1440, 960);
+		await anchor('parts-list');
+		const joint = page.locator('[data-inspection-item="63082.dat:0"] button').first();
+		const target = () =>
+			evaluate(() =>
+				window.__stageVisualTest
+					.getInspection()
+					.targets.find((t) => t.itemId === '63082.dat:0' && t.pickable)
+			);
+		await start('part-outlines', { x: 0, y: 222, width: 1440, height: 650 });
+		await move(850, 740);
+		await tick(12);
+		await aim(joint, 20);
+		await tick(10);
+		await click();
+		await tick(22);
+		assert.equal(await joint.getAttribute('aria-pressed'), 'true');
+		assert(!(await target()));
+		const turn = async (x, y) => {
+			await page.mouse.down();
+			await move(x, y, 56);
+			await tick(6);
+			await page.mouse.up();
+			await tick(17);
+		};
+		await move(280, 544, 26);
+		await turn(836, 473);
+		const hit = await target();
+		console.log(hit);
+		assert(hit);
+		const poster = n - 1;
+		await move(hit.x, hit.y, 25);
+		await tick(13);
+		await click();
+		await move(836, 473, 21);
+		await tick(11);
+		assert.equal(await joint.getAttribute('aria-pressed'), 'false');
+		await turn(280, 544);
+		await move(850, 740, 25);
+		await tick(16);
+		await finish(poster);
 	},
 	lighting: async () => {
 		for (const colorScheme of ['light', 'dark']) {
@@ -1144,30 +1320,6 @@ const scenes = {
 			await sleep(1000);
 			await still('keyboard-' + size);
 		}
-	},
-	'adaptive-minimap-states': async () => {
-		await open('tool', 1440, 1000);
-		await still('rail', { x: 0, y: 100, width: 190, height: 190 });
-		await anchor('zyklop-kugelarretierung');
-		await still('header', { x: 0, y: 0, width: 96, height: 84 });
-		await anchor('overview');
-		await page.mouse.move(279, 300);
-		await page.keyboard.down('Control');
-		for (let i = 0; i < 15; i++) {
-			await page.mouse.wheel(0, -120);
-			await sleep(68);
-		}
-		await page.keyboard.up('Control');
-		await stable();
-		const r = await evaluate(() => window.__stageVisualTest.getMinimapRect());
-		console.log(r);
-		assert(r.width > 140);
-		await still('zoom', {
-			x: 0,
-			y: 0,
-			width: Math.ceil(r.x + r.width + 16),
-			height: Math.ceil(r.y + r.height + 16)
-		});
 	},
 	navigation: async () => {
 		await open('watch');

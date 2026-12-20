@@ -75,7 +75,7 @@
 	}
 </script>
 
-<figure style:max-width={(24 * clip.width) / clip.height + 'rem'}>
+<figure style:max-width={clip.height > clip.width ? '20rem' : undefined}>
 	<div>
 		<!-- Silent screen capture. The adjacent explanation describes the same actions. -->
 		<!-- svelte-ignore a11y_media_has_caption -->

@@ -14,7 +14,7 @@ Leave the preview running and use a second terminal.
 ```sh
 node tooling/features/capture.mjs room-flight
 node tooling/features/capture.mjs art journey lighting context hover wheel trackpad gestures tilt controller scan compact-header cards scenes rail-switch fullscreen
-node tooling/features/capture.mjs material-surfaces part-outlines
+node tooling/features/capture.mjs material-surfaces part-focus properties watch-map docking linked-inventory part-outlines
 node tooling/features/capture.mjs
 node tooling/features/documents.mjs item-workstation
 node tooling/features/documents.mjs
@@ -35,7 +35,11 @@ All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name
 | comparison-rail | industrial | Focus dot, right to workstation, left to shelving | 1440 × 712 | 5.73 | 326 |
 | build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2392 |
 | part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.43 | 267 |
-| linked-inventory | workbench/kraftform-kompakt | Hover ratchet, select and release its row | 1440 × 660 | 6.90 | 244 |
+| linked-inventory | Kraftform Kompakt, workstation and FKP003 | Select in 3D and in the list, then turn the controller towards the selected inputs | 1440 × 650 | 15.40 | 989 |
+| properties | workbench | Increase the quantity in the carousel, open the tool set and reduce the quantity before returning | 1440 × 796 | 10.50 | 1451 |
+| watch-map | exclusive/chronograph | Zoom towards the crown, pan and hover the minimap before resetting | 1440 × 900 | 10.30 | 4203 |
+| docking | exclusive/chronograph | Follow the product controls into the header as the submenu docks | 1440 × 792 | 7.57 | 1051 |
+| part-outlines | playground/brick-police-maxi | Select the hidden hitch, turn the car and clear the selection from the rear | 1440 × 650 | 12.70 | 4099 |
 | guided-features | workbench/zyklop-speed | Scroll between lock and sleeve, return | 1440 × 762 | 5.67 | 851 |
 | guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.90 | 445 |
 
@@ -54,12 +58,12 @@ All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name
 | compact-header | industrial | Scroll to the compact hall and activate its return link | 1440 × 768 | 7.63 |
 | cards | industrial | Turn the profile beside its stationary neighbour | 712 × 332 | 7.20 |
 | scenes | showcase overview | Hover and turn the desk in the first scene card | 944 × 360 | 7.03 |
-| rail-switch | industrial/item-workstation | Switch to Front elevation and back to 3D | 966 × 602 | 7.90 |
+| rail-switch | workbench/zyklop-speed | Select the application photo and video preview beside the properties, then cut back to the opening model on the 3D click | 1440 × 608 | 8.07 |
 | fullscreen | workbench/kraftform-kompakt | Filter for Zyklop, select the ratchet, expand the inspection and return | 1440 × 960 | 9.07 |
 
 Touch positions come from the same coordinates sent to Chrome via CDP. The tilt scenario supplies DeviceOrientationEvent samples. The controller scenario replaces the external 3Dconnexion transport only inside the recording browser and sends camera transactions through the application adapter. The trackpad uses precision wheel events with a Ctrl modifier and no physical keydown. The video descriptions identify simulated input. They illustrate the live renderer and do not test physical hardware. Review the adapter fixture when upgrading the driver library.
 
-The compact header recording checks the return request and drives that scroll on the recording clock. Its poster is named compact-header.webp to preserve the existing minimap still header.webp.
+The compact header recording checks the return request and drives that scroll on the recording clock. The media rail walkthrough skips blank player frames. Check the external video preview before replacing the take. The inspection montage uses three live pages in one sequence, with the selection checked on each page.
 
 ### Existing stills
 
@@ -67,9 +71,7 @@ The compact header recording checks the return request and drives that scroll on
 | --- | --- | --- | ---: |
 | material-surfaces | Exclusive chronograph, same corner enlarged in both themes | frosted, glass | 11, 11 |
 | accessible-baseline | Hex keys with and without JavaScript | enabled, fallback | 72, 68 |
-| part-outlines | Workstation components filtered to drawer, before and after selection | drawer, drawer-selected | 34, 35 |
-| connections | FKL003 with CAN field bus selected | connections | 39 |
-| adaptive-minimap-states | Zyklop Speed at top, first feature, zoom | rail, header, zoom | 9, 1, 6 |
+| part-focus | Police Car Maxi, step 19 with part focus switched on and off | focus-on, focus-off | 160, 153 |
 | adaptive-layout | K860 at 390 × 844, 1024 × 768, 1650 × 1040 and 2400 × 1040 | keyboard-xs, keyboard-m, keyboard-xl, keyboard-3xl | varies |
 | lighting | Workstation in light and dark themes | station-light, station-dark | varies |
 | context | Carousel product link and illustrated native link menu | context | varies |

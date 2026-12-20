@@ -2,12 +2,13 @@ import { test, expect, type Page } from '@playwright/test';
 
 const chapters = {
 	'/features/':
-		'room-flight focus-zoom material-surfaces comparison-rail build-return accessible-baseline',
+		'seamless-page-transitions zoom-and-minimap glass-and-frosted-panels interactive-product-carousel assembly-progress progressive-enhancement',
 	'/features/foundations/':
-		'shared-stage adaptive-layout lighting material-surfaces live-interaction input-ownership made-for-everyone',
-	'/features/content-pages/': 'composition room-hero comparison-rail spatial-card-grid',
+		'one-journey-across-multiple-pages made-for-every-screen light-and-dark-right-into-the-scene materials-down-to-the-finest-detail a-scene-that-responds-to-you multiple-devices-multiple-inputs made-for-everyone',
+	'/features/content-pages/':
+		'page-sections spatial-hero-section spatial-carousel-section spatial-card-grid-section',
 	'/features/detail-pages/':
-		'media-switch focus-zoom adaptive-minimap guided-features guided-build build-return part-history linked-inventory part-outlines section-fullscreen'
+		'product-overview submenu-and-scroll-header spatial-feature-sections spatial-assembly-section spatial-inspection-section'
 };
 const sidebar = '.ps-left-sidebar nav[aria-label="Feature pages"]';
 const toc = '.ps-content-menu-slot .desktop nav';
@@ -37,7 +38,9 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 				? 12
 				: path.endsWith('content-pages/')
 					? 7
-					: ids.length;
+					: path.endsWith('detail-pages/')
+						? 13
+						: ids.length;
 			await expect(page.locator('h1')).toHaveCount(1);
 			expect(
 				await page
@@ -81,8 +84,12 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 				expect(new Set(labels).size).toBe(labels.length);
 			}
 			if (path.endsWith('foundations/')) {
-				await expect(page.locator('#shared-stage .links a[href^="/showcase/"]')).toHaveCount(2);
-				await expect(page.locator('#lighting .links a[href^="/docs/"]')).toHaveCount(2);
+				await expect(
+					page.locator('#one-journey-across-multiple-pages .links a[href^="/showcase/"]')
+				).toHaveCount(2);
+				await expect(
+					page.locator('#light-and-dark-right-into-the-scene .links a[href^="/docs/"]')
+				).toHaveCount(2);
 			}
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 			for (const href of await page
@@ -95,11 +102,7 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 				if (href.startsWith('/')) targets.add(href);
 			}
 		}
-		await expect(page.locator('#offline .ps-document-preview img')).toHaveCount(5);
-		await expect(page.locator('#offline a[download]')).toHaveAttribute(
-			'href',
-			'/assets/assembly/item-workstation.pdf'
-		);
+		await expect(page.locator('#offline, .ps-document-preview')).toHaveCount(0);
 		const html = new Map<string, string>();
 		for (const target of targets) {
 			const [path, id] = target.split('#');
@@ -132,30 +135,35 @@ test('The content chapter separates the hero and card types and continues the re
 		'href',
 		'/showcase/industrial/'
 	);
-	await expect(page.locator('#composition img')).toHaveAttribute(
+	await expect(page.locator('#page-sections img')).toHaveAttribute(
 		'src',
 		'/assets/features/section-layouts.svg'
 	);
-	await expect(page.locator('#room-hero h3')).toHaveText([
+	await expect(page.locator('#spatial-hero-section h3')).toHaveText([
 		'Explore the scene from different angles',
 		'Discover interactive products',
 		'Compact scroll header'
 	]);
-	await expect(page.locator('#hero-interaction video')).toHaveAttribute(
+	await expect(page.locator('#explore-the-scene-from-different-angles video')).toHaveAttribute(
 		'src',
 		'/assets/features/hover.mp4'
 	);
-	await expect(page.locator('#model-hints video')).toHaveAccessibleName(
+	await expect(page.locator('#discover-interactive-products video')).toHaveAccessibleName(
 		/Chronograph and Nocturne Reserve/
 	);
-	await expect(page.locator('#model-hints a[href="/showcase/exclusive/"]')).toHaveCount(1);
-	await expect(page.locator('#spatial-card-grid h3')).toHaveText(['Product cards', 'Scene cards']);
+	await expect(
+		page.locator('#discover-interactive-products a[href="/showcase/exclusive/"]')
+	).toHaveCount(1);
+	await expect(page.locator('#spatial-card-grid-section h3')).toHaveText([
+		'Product cards',
+		'Scene cards'
+	]);
 	await expect(
 		page.locator(
-			'#spatial-card-grid a[href="https://page-sections.bergjohann.com/sections/card-grid/"]'
+			'#spatial-card-grid-section a[href="https://page-sections.bergjohann.com/sections/card-grid/"]'
 		)
 	).toHaveCount(1);
-	await expect(page.locator('#room-flight')).toHaveCount(0);
+	await expect(page.locator('#from-collection-to-detail')).toHaveCount(0);
 	await expect(next.locator('a strong')).toHaveText(['Foundations', 'Detail pages']);
 	await waitForStage(page);
 	// The fixed stage translates the document, so native scrollIntoView cannot reach the last row.
@@ -168,6 +176,58 @@ test('The content chapter separates the hero and card types and continues the re
 	await expect(detail).toBeInViewport({ ratio: 0.99 });
 	await detail.click();
 	await expect(page.locator('h1')).toHaveText('Detail pages');
+});
+
+test('Detail pages group the product overview, assembly and inspection and align the demos', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1920, height: 940 });
+	await page.goto('/features/detail-pages/');
+	for (const [id, topics] of Object.entries({
+		'product-overview': [
+			'media-rail-and-views',
+			'properties-panel',
+			'zoom-and-adaptive-controls',
+			'interactive-minimap'
+		],
+		'spatial-assembly-section': [
+			'step-by-step',
+			'focus-on-new-parts',
+			'find-a-parts-assembly-step',
+			'leave-and-resume-a-build'
+		],
+		'spatial-inspection-section': [
+			'from-connections-to-part-lists',
+			'outlines-and-hidden-parts',
+			'fullscreen-exploration'
+		]
+	})) {
+		expect(
+			await page
+				.locator('#' + id + ' h3')
+				.evaluateAll((nodes) => nodes.map((el) => el.closest('section')?.id))
+		).toEqual(topics);
+	}
+	await expect(
+		page.locator('#properties-panel a[href="/features/content-pages/#spatial-carousel-section"]')
+	).toHaveCount(1);
+	const focus = page.locator('#focus-on-new-parts .ps-comparison input[type=range]');
+	await expect(focus).toHaveValue('64');
+	await focus.press('ArrowRight');
+	await expect(focus).toHaveValue('65');
+	await expect(page.locator('#from-connections-to-part-lists a[href^="/showcase/"]')).toHaveCount(
+		3
+	);
+	const demos = page.locator('.row .visual video,.row .visual .ps-comparison');
+	await expect(demos).toHaveCount(13);
+	for (const width of [1920, 1280, 390]) {
+		await page.setViewportSize({ width, height: 940 });
+		const sizes = await demos.evaluateAll((nodes) =>
+			nodes.map((el) => el.getBoundingClientRect().width)
+		);
+		expect(Math.min(...sizes)).toBeGreaterThan(240);
+		expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(2);
+	}
 });
 
 test('The home page and docs share the getting started steps', async ({ page }) => {
@@ -217,15 +277,15 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 		await expect(page.locator(sidebar + ' summary')).toHaveCount(0);
 	}
 	const expectBuild = async () => {
-		await expect(page).toHaveURL(/\/features\/detail-pages\/#guided-build$/);
+		await expect(page).toHaveURL(/\/features\/detail-pages\/#step-by-step$/);
 		await expect(page.locator(toc + ' [aria-current=location]')).toHaveAttribute(
 			'href',
-			'#guided-build'
+			'#step-by-step'
 		);
-		await expect(page.locator('#guided-build h2')).toBeInViewport();
+		await expect(page.locator('#step-by-step h3')).toBeInViewport();
 	};
 	await waitForStage(page);
-	await page.locator(toc + ' a[href="#guided-build"]').press('Enter');
+	await page.locator(toc + ' a[href="#step-by-step"]').press('Enter');
 	await expectBuild();
 	await page.reload();
 	// The static heading can be visible before the menu has restored the fragment.
@@ -234,7 +294,7 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 	await expect(page.locator('h1')).toHaveText('Foundations');
 	await expect(page.locator(toc + ' [aria-current=location]')).toHaveAttribute(
 		'href',
-		'#shared-stage'
+		'#one-journey-across-multiple-pages'
 	);
 	await page.goBack();
 	await waitForStage(page);
@@ -248,9 +308,14 @@ test('Foundations groups interactions by purpose and links all four input diagra
 	await expect(page.locator('video').first()).toBeVisible();
 	await expect(page.getByText(/Video demo ·|Interactive ·/)).toHaveCount(0);
 	for (const [id, children] of Object.entries({
-		'live-interaction': ['mouse-hover', 'device-motion'],
-		'input-ownership': ['touchscreen', 'trackpad', 'mouse-keyboard', 'space-mouse'],
-		'made-for-everyone': ['accessible-baseline', 'accessibility']
+		'a-scene-that-responds-to-you': ['mouse-hover', 'device-orientation'],
+		'multiple-devices-multiple-inputs': [
+			'touchscreen',
+			'multitouch-trackpad',
+			'mouse-and-keyboard',
+			'spacemouse'
+		],
+		'made-for-everyone': ['progressive-enhancement', 'accessibility']
 	})) {
 		expect(
 			await page
@@ -258,18 +323,18 @@ test('Foundations groups interactions by purpose and links all four input diagra
 				.evaluateAll((nodes) => nodes.map((el) => el.closest('section')?.id))
 		).toEqual(children);
 	}
-	await expect(page.locator('#adaptive-layout img')).toHaveCount(4);
-	const links = page.locator('#input-ownership nav a');
+	await expect(page.locator('#made-for-every-screen img')).toHaveCount(4);
+	const links = page.locator('#multiple-devices-multiple-inputs nav a');
 	await expect(links).toHaveCount(4);
 	for (const link of await links.all()) {
 		const href = await link.getAttribute('href');
 		await expect(page.locator(href + ' video')).toHaveCount(1);
 	}
 	await page.setViewportSize({ width: 1920, height: 940 });
-	await page.goto('/features/foundations/#input-ownership');
-	await expect(page.locator('#input-ownership h2')).toBeInViewport();
+	await page.goto('/features/foundations/#multiple-devices-multiple-inputs');
+	await expect(page.locator('#multiple-devices-multiple-inputs h2')).toBeInViewport();
 	await links.nth(1).click();
-	await expect(page.locator('#trackpad h3')).toBeInViewport();
+	await expect(page.locator('#multitouch-trackpad h3')).toBeInViewport();
 	const nested = page.locator(toc + ' li[data-heading-level="3"]');
 	await expect(nested).toHaveCount(8);
 	expect(
@@ -283,13 +348,13 @@ test('A mobile fragment change exposes the input heading and all four links', as
 	test.skip(!process.env.SPATIAL_GPU);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/features/foundations/#trackpad');
+	await page.goto('/features/foundations/#multitouch-trackpad');
 	await expect(page.locator('.stage-virtual-scroll-active')).toBeVisible({ timeout: 60000 });
-	await expect(page.locator('#trackpad h3')).toBeInViewport();
-	await page.goto('/features/foundations/#input-ownership');
-	await expect(page.locator('#input-ownership')).toBeFocused();
-	await expect(page.locator('#input-ownership h2')).toBeInViewport();
-	await expect(page.locator('#input-ownership nav a').last()).toBeInViewport();
+	await expect(page.locator('#multitouch-trackpad h3')).toBeInViewport();
+	await page.goto('/features/foundations/#multiple-devices-multiple-inputs');
+	await expect(page.locator('#multiple-devices-multiple-inputs')).toBeFocused();
+	await expect(page.locator('#multiple-devices-multiple-inputs h2')).toBeInViewport();
+	await expect(page.locator('#multiple-devices-multiple-inputs nav a').last()).toBeInViewport();
 });
 
 test('Visible demos loop silently, suspend offscreen and remember a deliberate pause', async ({
@@ -297,8 +362,8 @@ test('Visible demos loop silently, suspend offscreen and remember a deliberate p
 }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/features/');
-	const video = page.locator('#room-flight video');
-	const last = page.locator('#build-return video');
+	const video = page.locator('#seamless-page-transitions video');
+	const last = page.locator('#assembly-progress video');
 	// The enhanced stage translates a fixed layer. Native scrollIntoView cannot move it.
 	async function scrollToDemo(target: typeof video) {
 		const delta = await target.evaluate((el) => {
@@ -367,7 +432,7 @@ test('Every recorded example has a playable video, a poster and an accessible na
 			expect(v.poster).toBe(v.src.replace('.mp4', '.webp'));
 		}
 	}
-	expect(movies.size).toBe(21);
+	expect(movies.size).toBe(25);
 });
 
 test('Explicit video start, offscreen pause and keyboard comparisons without GPU', async ({
@@ -377,20 +442,20 @@ test('Explicit video start, offscreen pause and keyboard comparisons without GPU
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.goto('/features/');
-	const video = page.locator('#room-flight video');
-	await page.locator('#room-flight button[aria-label^="Play video"]').press('Enter');
+	const video = page.locator('#seamless-page-transitions video');
+	await page.locator('#seamless-page-transitions button[aria-label^="Play video"]').press('Enter');
 	await expect
 		.poll(() =>
 			video.evaluate((v: HTMLVideoElement) => v.controls && !v.paused && v.currentTime > 0)
 		)
 		.toBe(true);
-	const split = page.locator('#material-surfaces input[type=range]');
+	const split = page.locator('#glass-and-frosted-panels input[type=range]');
 	await split.press('ArrowRight');
 	await expect(split).toHaveValue('51');
-	const js = page.locator('#accessible-baseline input[type=range]');
+	const js = page.locator('#progressive-enhancement input[type=range]');
 	await js.press('ArrowLeft');
 	await expect(js).toHaveValue('49');
-	await expect(page.locator('#accessible-baseline img[src$="fallback.webp"]')).toHaveCount(1);
+	await expect(page.locator('#progressive-enhancement img[src$="fallback.webp"]')).toHaveCount(1);
 	await expect(video).toHaveJSProperty('paused', true);
 	await video.scrollIntoViewIfNeeded();
 	await expect(video).toHaveJSProperty('paused', true);
@@ -421,13 +486,15 @@ test('Compact navigation reaches the last chapter and search focuses a deep link
 	await search.press('ArrowDown');
 	await expect(result).toHaveAttribute('aria-selected', 'true');
 	await search.press('Enter');
-	await expect(page).toHaveURL(/features\/detail-pages\/#adaptive-minimap$/);
-	await expect(page.locator('#adaptive-minimap:focus, #adaptive-minimap h2:focus')).toHaveCount(1);
-	await expect(page.locator('#adaptive-minimap h2')).toBeInViewport();
+	await expect(page).toHaveURL(/features\/detail-pages\/#interactive-minimap$/);
+	await expect(
+		page.locator('#interactive-minimap:focus, #interactive-minimap h3:focus')
+	).toHaveCount(1);
+	await expect(page.locator('#interactive-minimap h3')).toBeInViewport();
 	for (const width of [1440, 820, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-		const column = await page.locator('#focus-zoom .row').evaluate((e) => {
+		const column = await page.locator('#zoom-and-adaptive-controls .row').evaluate((e) => {
 			const [copy, media, actions] = Array.from(e.children, (n) => n.getBoundingClientRect());
 			return {
 				stacked: copy.bottom <= media.top && media.bottom <= actions.top,
@@ -542,13 +609,13 @@ test('The desk link enters the live stage and Back restores the recorded page', 
 }) => {
 	test.skip(!process.env.SPATIAL_GPU);
 	await page.goto('/features/');
-	await page.locator('#room-flight video').waitFor();
-	await page.locator('#room-flight a[href="/showcase/consumer/"]').click();
+	await page.locator('#seamless-page-transitions video').waitFor();
+	await page.locator('#seamless-page-transitions a[href="/showcase/consumer/"]').click();
 	await expect(page.locator('.stage[data-stage-state=enhanced]')).toBeVisible({ timeout: 60000 });
 	await expect(page.locator('[data-spatial-hero][data-ready=true]')).toBeVisible({
 		timeout: 60000
 	});
 	await page.goBack();
-	await expect(page.locator('#room-flight video')).toBeVisible();
+	await expect(page.locator('#seamless-page-transitions video')).toBeVisible();
 	await expect(page.locator('[data-spatial-hero]')).toHaveCount(0);
 });

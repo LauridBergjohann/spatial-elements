@@ -7,6 +7,10 @@
 	import {
 		groups,
 		heroGroup,
+		overviewGroup,
+		assemblyGroup,
+		inspectionGroup,
+		headingAnchor,
 		cardGroup,
 		foundationTopics,
 		features,
@@ -82,7 +86,11 @@
 		<FeatureRow id="comparison-rail" />
 		{@render topicGroup(cardGroup)}
 	{:else}
-		{#each order[chapter] as id (id)}<FeatureRow {id} />{/each}
+		{@render topicGroup(overviewGroup)}
+		<FeatureRow id="docking" />
+		<FeatureRow id="guided-features" />
+		{@render topicGroup(assemblyGroup)}
+		{@render topicGroup(inspectionGroup)}
 	{/if}
 
 	{#if chapter === 'foundations' || chapter === 'content-pages'}
@@ -125,10 +133,19 @@
 		</Section>
 	{/if}
 </WebsitePage>
-{#snippet topicGroup(group: (typeof groups)[number] | typeof heroGroup | typeof cardGroup)}
+{#snippet topicGroup(
+	group:
+		| (typeof groups)[number]
+		| typeof heroGroup
+		| typeof cardGroup
+		| typeof overviewGroup
+		| typeof assemblyGroup
+		| typeof inspectionGroup
+)}
+	{@const anchor = headingAnchor(group.title)}
 	<Section
 		section={{
-			id: group.id,
+			id: anchor,
 			title: group.title,
 			headline: group.title,
 			headingLevel: 2,
@@ -139,7 +156,9 @@
 		renderHeader={false}
 		tabindex={-1}
 	>
-		<h2 id={group.id + '-title'}>{group.title}</h2>
+		<h2 id={anchor + '-title'}>
+			{#if anchor !== group.id}<span id={group.id}></span>{/if}{group.title}
+		</h2>
 		{#if group.id === 'spatial-card-grid'}
 			<p>
 				The <a href="/docs/sections/card-grid/">
@@ -157,7 +176,7 @@
 		{#if group.id === 'input-ownership'}
 			<nav class="devices" aria-label="Explore input methods">
 				{#each group.items as item (item)}
-					<a href={'#' + item}>
+					<a href={'#' + headingAnchor(features[item].title)}>
 						<img
 							src={'/assets/features/' + features[item].media + '.svg'}
 							loading="lazy"

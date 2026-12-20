@@ -19,7 +19,7 @@ export const pages = {
 	'detail-pages': {
 		title: 'Detail pages',
 		introduction:
-			'Keep the product beside its specifications and actions. As you read, the same model can explain a feature, guide a build or help you identify a spare part.'
+			'A detail page starts with an interactive overview of one product. The article below combines text, images and video with 3D views that show how a feature works, how to assemble the product or where to find a replacement part.'
 	}
 };
 export type FeaturePageId = keyof typeof pages;
@@ -180,8 +180,8 @@ export const features = {
 			'In a crowded assembly, a part may be mostly hidden from the current angle. An outline traces its full shape and uses a quieter line where another surface blocks the view. The contrast adapts as the background changes.',
 			'Point to a component or focus its row for a preview. Selecting it adds a tint and keeps it marked while you rotate the model. A parts list can even reach components that are completely out of sight.'
 		],
-		'outlines',
-		demo(station + '#components', 'Find the drawer beneath the worktop'),
+		'part-outlines',
+		demo(car + '#parts-list', 'Find the tow hitch on the police car'),
 		doc('detail-pages/spatial-sections/#inspection', 'Connect a parts list to the model')
 	),
 
@@ -270,16 +270,26 @@ export const features = {
 	'media-switch': topic(
 		'Media rail and views',
 		[
-			'A 3D view explains shape, a photo shows a finish and a drawing answers precise questions about fit. The media rail puts those views in one place so readers can check a measurement without leaving the product.',
+			'A 3D view reveals the shape of a tool. A photo shows how it fits in the hand, and a video can explain a moving mechanism. The media rail lets visitors switch between them while keeping the product details and actions in view.',
 			'Each view can use its own framing. A photo can fill the available space while a technical drawing keeps every dimension visible.'
 		],
 		'rail-switch',
-		demo(station, 'View the workstation drawings'),
+		demo(tool, 'Browse the ratchet views'),
 		doc(
 			'detail-pages/media/#a-shared-fit-separate-media-lifetimes',
 			'Fit images and models in one view'
 		),
 		doc('detail-pages/media/#choose-media', 'Add media to a product')
+	),
+	properties: topic(
+		'Properties panel',
+		[
+			'The properties panel puts the essentials beside the object. A shopper can check the price, choose a quantity and take the next step. For equipment, the same space can hold key specifications and a link to the manufacturer.',
+			'The carousel uses the same panel. A visitor who changes the quantity there can open the product, check the total and adjust the order without starting again.'
+		],
+		'properties',
+		demo('/showcase/workbench/#new-products', 'Choose a quantity in the tool carousel'),
+		doc('detail-pages/summaries/#ownership-and-transition-boundaries', 'Share a panel across views')
 	),
 	'focus-zoom': topic(
 		'Zoom and adaptive controls',
@@ -294,15 +304,25 @@ export const features = {
 	'adaptive-minimap': topic(
 		'Interactive minimap',
 		[
-			'A close-up can make it hard to tell which part of a larger assembly you are looking at. The minimap shows the whole model and marks the area currently in view. Selecting it restores the full view.',
-			'The preview can move from the media rail to the scroll header. In an ultrawide parts list or build it can stay out of the way until you zoom in.'
+			'A close-up can make it hard to tell which part of a larger assembly you are looking at. The minimap keeps the whole model in sight and marks the area you are examining.',
+			'As you pan, the frame moves with you. Hover over the minimap to see the model without the frame, or click it to return to the whole product.'
 		],
-		'states',
-		demo(tool, 'Try the ratchet minimap'),
+		'watch-map',
+		demo('/showcase/exclusive/chronograph/', 'Inspect the crown of the chronograph'),
 		doc('reference/detail-layout/#docking-while-reading', 'Place controls while reading')
 	),
+	docking: topic(
+		'Submenu and scroll header',
+		[
+			'Long product pages can separate a buying decision from the controls needed to act on it. As the overview scrolls away, a compact header brings the product name, quantity, price and main action back into reach.',
+			'Spatial Elements builds the submenu automatically from the page content. As it reaches the header, its upper corners straighten and the two join together. Readers can jump to a section or return to the overview from there.'
+		],
+		'docking',
+		demo('/showcase/exclusive/chronograph/', 'Scroll through the chronograph details'),
+		doc('reference/detail-layout/#docking-while-reading', 'Explore the docking behaviour')
+	),
 	'guided-features': topic(
-		'Guided product features',
+		'Spatial Feature Sections',
 		[
 			'A guided feature pairs an explanation with a camera position. As readers scroll, the model turns and moves closer to the relevant detail. A small release button is easier to locate when the instructions show it from the angle needed to use it.',
 			'A line can point to an exact spot. Add photographs or video beside the model to explain how the mechanism works.'
@@ -312,15 +332,25 @@ export const features = {
 		doc('detail-pages/spatial-sections/#features', 'Connect features to camera positions')
 	),
 	'guided-build': topic(
-		'Interactive assembly instructions',
+		'Step by step',
 		[
-			'Interactive assembly instructions divide a complex product into steps. Each step pairs the required parts and quantities with their position on a model you can rotate. This helps builders check orientation before fitting a piece.',
-			'Part focus mutes earlier pieces so the new ones stand out. Builders can select a part, move between steps or return to the completed model and download the manual.'
+			'Start with the finished product or go straight to the first step. Each step lists the pieces and quantities you need. Select a piece to see where it goes, then turn the model to check its orientation.',
+			'Use Previous and Next to work at your own pace. The slider lets you skip ahead or go back to check an earlier step.'
 		],
 		'guided-build',
 		demo(build, 'Build the police car'),
 		demo(station + '#assembly-instructions', 'Assemble the workstation'),
 		doc('detail-pages/spatial-sections/#assembly', 'Create assembly instructions')
+	),
+	'part-focus': topic(
+		'Focus on new parts',
+		[
+			'It can be hard to spot a small addition among dozens of similar pieces. Switch on Focus on new parts to soften the pieces already in place while the new ones keep their full colour.',
+			'Switch it off to check how the new pieces fit against the finished surfaces. You can compare both views without leaving the current step.'
+		],
+		'part-focus',
+		demo(build, 'Toggle part focus on the police car'),
+		doc('detail-pages/spatial-sections/#assembly', 'Set up the assembly controls')
 	),
 	'build-return': topic(
 		'Leave and resume a build',
@@ -343,13 +373,15 @@ export const features = {
 		doc('detail-pages/spatial-sections/#assembly', 'Assign parts to assembly steps')
 	),
 	'linked-inventory': topic(
-		'Parts and connections',
+		'From connections to part lists',
 		[
-			'An inspection list connects part names and specifications to locations on the model. A technician can identify an unfamiliar connector by pointing to it, or start with a part number and find where it belongs.',
-			'Search by name or function, sort by quantity and select a row to keep matching parts highlighted. The model also lets you select an individual component from a group.'
+			'A tool case needs an inventory, a workstation needs a component list and a controller needs a wiring reference. Each list can show the information that matters for that product, from socket sizes to terminal numbers.',
+			'Select a tool in the case to find its name in the list. Start with a row to locate a component or a group of terminals, then turn the model to see how to reach it.'
 		],
 		'linked-inventory',
 		demo(kit, 'Inspect the tool case contents'),
+		demo(station + '#components', 'Find a workstation component'),
+		demo(hall + 'wurm-fkp003/#connections', 'Locate the FKP003 terminals'),
 		doc('detail-pages/spatial-sections/#inspection', 'Set up a linked parts list')
 	),
 	'section-fullscreen': topic(
@@ -364,6 +396,35 @@ export const features = {
 	)
 };
 export type FeatureId = keyof typeof features;
+// Section links follow the visible headings, independently of recording and catalogue keys.
+export function headingAnchor(title: string) {
+	return title
+		.toLowerCase()
+		.replace(/['’]/g, '')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+export const overviewGroup = {
+	id: 'product-overview',
+	title: 'Product overview',
+	introduction:
+		'The overview gives visitors a first look at the product. They can turn the 3D model, use the media rail to browse other angles and real-world examples, or check key information and actions in the properties panel.',
+	items: ['media-switch', 'properties', 'focus-zoom', 'adaptive-minimap']
+} as const;
+export const assemblyGroup = {
+	id: 'spatial-assembly-section',
+	title: 'Spatial Assembly Section',
+	introduction:
+		'A Spatial Assembly Section shows how an object comes together. The parts list and model change together as you move through the instructions, so you can check each connection before the next piece covers it.',
+	items: ['guided-build', 'part-focus', 'part-history', 'build-return']
+} as const;
+export const inspectionGroup = {
+	id: 'spatial-inspection-section',
+	title: 'Spatial Inspection Section',
+	introduction:
+		'A Spatial Inspection Section connects a searchable list to the parts of a 3D model. It helps someone identify an unfamiliar part by sight or locate a known part by name, even when it sits behind another component.',
+	items: ['linked-inventory', 'part-outlines', 'section-fullscreen']
+} as const;
 export const heroGroup = {
 	id: 'room-hero',
 	title: 'Spatial Hero Section',
@@ -450,23 +511,18 @@ export const order = {
 	foundations: [...foundationTopics, ...groups.flatMap((group) => [...group.items] as FeatureId[])],
 	'content-pages': ['composition', ...heroGroup.items, 'comparison-rail', ...cardGroup.items],
 	'detail-pages': [
-		'media-switch',
-		'focus-zoom',
-		'adaptive-minimap',
+		...overviewGroup.items,
+		'docking',
 		'guided-features',
-		'guided-build',
-		'build-return',
-		'part-history',
-		'linked-inventory',
-		'part-outlines',
-		'section-fullscreen'
+		...assemblyGroup.items,
+		...inspectionGroup.items
 	]
 } satisfies Record<FeaturePageId, FeatureId[]> & { overview: (keyof typeof highlights)[] };
 export const chapters = ['foundations', 'content-pages', 'detail-pages'] as const;
-export function featurePath(id: FeatureId) {
-	if (id === 'room-flight') return pagePath('foundations') + '#shared-stage';
+export function featurePath(id: FeatureId): string {
+	if (id === 'room-flight') return featurePath('shared-stage');
 	const chapter = chapters.find((key) => (order[key] as FeatureId[]).includes(id))!;
-	return pagePath(chapter) + '#' + id;
+	return pagePath(chapter) + '#' + headingAnchor(features[id].title);
 }
 export const featureSearch = (['overview', ...chapters] as const).flatMap((key) => [
 	{
@@ -475,14 +531,19 @@ export const featureSearch = (['overview', ...chapters] as const).flatMap((key) 
 		group: 'Features',
 		description: pages[key].introduction
 	},
-	...(key === 'foundations' ? groups : key === 'content-pages' ? [heroGroup, cardGroup] : []).map(
-		(g) => ({
-			title: g.title,
-			href: pagePath(key) + '#' + g.id,
-			group: 'Features',
-			description: g.introduction
-		})
-	),
+	...(key === 'foundations'
+		? groups
+		: key === 'content-pages'
+			? [heroGroup, cardGroup]
+			: key === 'detail-pages'
+				? [overviewGroup, assemblyGroup, inspectionGroup]
+				: []
+	).map((g) => ({
+		title: g.title,
+		href: pagePath(key) + '#' + headingAnchor(g.title),
+		group: 'Features',
+		description: g.introduction
+	})),
 	...(key === 'overview'
 		? []
 		: order[key].map((id) => ({

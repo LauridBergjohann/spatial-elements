@@ -14,19 +14,6 @@
 	</div>
 {:else if item.kind === 'image'}
 	<img {...item.image} loading="lazy" />
-{:else if item.kind === 'states'}
-	<div class="states">
-		{#each [['rail', 'Media rail'], ['header', 'Scroll header'], ['zoom', 'Minimap']] as [name, label]}
-			<figure>
-				<img
-					src={'/assets/features/' + name + '.webp'}
-					loading="lazy"
-					alt={label + ' showing the Zyklop Speed ratchet'}
-				/>
-				<figcaption>{label}</figcaption>
-			</figure>
-		{/each}
-	</div>
 {/if}
 
 <style>
@@ -39,27 +26,8 @@
 	[data-comparison='surfaces'] {
 		max-width: 31rem;
 	}
-	[data-comparison='outlines'] {
-		max-width: 26rem;
-	}
-	.states {
-		background: var(--ps-section-muted);
-		border-radius: var(--ps-radius);
-		font-size: 0.9rem;
-		gap: 0.8rem;
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		padding: 1rem 0.75rem;
-		align-items: stretch;
-	}
-	figure {
-		margin: 0;
-		display: grid;
-		grid-template-rows: 1fr auto;
-		justify-items: center;
-		align-items: center;
-		text-align: center;
-		gap: 0.75rem;
+	[data-comparison='part-focus'] {
+		max-width: none;
 	}
 	img {
 		display: block;

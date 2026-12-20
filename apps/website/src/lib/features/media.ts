@@ -36,7 +36,26 @@ const movies = {
 		'Dragging the aluminium profile to turn it independently of the adjacent connector'
 	],
 	scenes: [944, 360, 'Moving the pointer and rotating the entire desk inside the scene card'],
-	'rail-switch': [966, 602, 'Switching from the 3D workstation to its front elevation and back'],
+	'rail-switch': [
+		1440,
+		608,
+		'Switching between the Zyklop Speed model, an application photo and a video preview beside the properties panel'
+	],
+	properties: [
+		1440,
+		796,
+		'Changing the Tool Rebel set quantity from one to two in the carousel and back to one on the detail page'
+	],
+	docking: [
+		1440,
+		792,
+		'The chronograph price and action move into the scroll header and the submenu docks beneath it'
+	],
+	'watch-map': [
+		1440,
+		900,
+		'Zooming in on the crown, panning the watch and returning to the full view using the minimap'
+	],
 	fullscreen: [
 		1440,
 		960,
@@ -51,7 +70,16 @@ const movies = {
 	],
 	'build-return': [1916, 740, 'Leaving step 22 for the parts list and returning to step 22'],
 	'part-history': [896, 556, 'Selecting the left door at step 22 to revisit step 19'],
-	'linked-inventory': [1440, 660, 'Locating the Zyklop Speed ratchet in the case and the list'],
+	'linked-inventory': [
+		1440,
+		650,
+		'Selecting a ratchet, workstation components and FKP003 terminals in the model and list'
+	],
+	'part-outlines': [
+		1440,
+		650,
+		'Tracing the hidden tow hitch, rotating the police car and deselecting the hitch from the rear'
+	],
 	'guided-features': [1440, 762, 'Reading about the ratchet head and spinning sleeve'],
 	'guided-build': [1640, 800, 'Using Next, selecting a door and moving the step slider']
 } as const;
@@ -93,27 +121,29 @@ const comparisons = {
 		),
 		description: 'Product detail page with and without JavaScript.'
 	},
-	outlines: {
-		a: pair('Original', 'drawer', 'Workstation with the drawer partially hidden', 650, 560),
-		b: pair(
-			'Selected',
-			'drawer-selected',
-			'The outline traces the drawer behind the worktop',
-			650,
-			560
+	'part-focus': {
+		position: 64,
+		a: pair(
+			'Focus off',
+			'focus-off',
+			'The police car with all fitted bricks in full colour',
+			1640,
+			800
 		),
-		description: 'Compare the drawer before and after selection.',
-		unavailable: 'Drawer comparison unavailable.'
+		b: pair(
+			'Focus on',
+			'focus-on',
+			'New pieces stand out against faded bricks in the same step',
+			1640,
+			800
+		),
+		description: 'Compare step 19 with part focus off and on.',
+		unavailable: 'Assembly focus comparison unavailable.'
 	}
 } satisfies Record<string, ComparisonData>;
 
 export type MediaId =
-	| keyof typeof movies
-	| keyof typeof comparisons
-	| 'section-layouts'
-	| 'states'
-	| 'context'
-	| 'layout';
+	keyof typeof movies | keyof typeof comparisons | 'section-layouts' | 'context' | 'layout';
 export function medium(id: MediaId) {
 	if (id === 'context')
 		return {
@@ -136,7 +166,6 @@ export function medium(id: MediaId) {
 				height: 504
 			}
 		} as const;
-	if (id === 'states') return { kind: 'states' } as const;
 	if (id in movies) {
 		const key = id as keyof typeof movies;
 		const [width, height, label] = movies[key];

@@ -17,6 +17,12 @@ const settle = {
 // A walkthrough can end in a different step, scroll position or selection.
 // Dissolve back during the final hold. For cyclic gestures keep the motion.
 const returnFrames = {
+	'rail-switch': 10,
+	'watch-map': 12,
+	docking: 8,
+	properties: 15,
+	'linked-inventory': 17,
+	'part-outlines': 16,
 	'build-return': 24,
 	'guided-build': 18,
 	fullscreen: 20,

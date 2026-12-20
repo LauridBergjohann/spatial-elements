@@ -1,12 +1,10 @@
 <script lang="ts">
-	import { Section, DocumentPreview } from '@page-sections/svelte';
+	import { Section } from '@page-sections/svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Book from '@lucide/svelte/icons/book-text';
-	import { features, featurePath, type FeatureId } from './catalog';
+	import { features, featurePath, headingAnchor, type FeatureId } from './catalog';
 	import Screens from './Screens.svelte';
 	import FeatureMedia from './FeatureMedia.svelte';
-	import guides from '../showcase/documents.json';
-	const guide = guides['item-workstation'];
 	let {
 		id,
 		highlight,
@@ -14,11 +12,12 @@
 	}: { nested?: boolean; id: FeatureId; highlight?: string[] } = $props();
 	const feature = $derived(features[id]);
 	const title = $derived(highlight?.[0] ?? feature.title);
+	const anchor = $derived(headingAnchor(title));
 </script>
 
 <Section
 	section={{
-		id,
+		id: anchor,
 		title,
 		headline: title,
 		headingLevel: nested ? 3 : 2,
@@ -35,7 +34,8 @@
 {#snippet body()}
 	<div class="row" class:wide={id === 'adaptive-layout'}>
 		<div class="copy">
-			<svelte:element this={nested ? 'h3' : 'h2'} id={id + '-title'}>
+			<svelte:element this={nested ? 'h3' : 'h2'} id={anchor + '-title'}>
+				{#if id !== anchor}<span {id}></span>{/if}
 				{#if highlight && id === 'focus-zoom'}<span id="adaptive-minimap"></span>{/if}{title}
 			</svelte:element>
 			{#if id === 'adaptive-layout'}<Screens />{/if}
@@ -47,6 +47,12 @@
 					</a>
 					{#if id === 'focus-zoom'}
 						· <a href={featurePath('adaptive-minimap')}>Interactive minimap →</a>{/if}
+				</p>
+			{:else if id === 'properties'}
+				<p class="more">
+					<a href={featurePath('comparison-rail')}>
+						See how the panel works in the Spatial Carousel
+					</a>
 				</p>
 			{:else if id === 'media-switch'}
 				<p class="more" id="adaptive-layout">
@@ -86,76 +92,6 @@
 			</div>
 		</div>
 	</div>
-	{#if id === 'guided-build'}
-		<Section
-			section={{
-				id: 'offline',
-				title: 'Workstation assembly manual',
-				headline: 'Assembly manual for the workstation',
-				headingLevel: 3
-			}}
-			renderHeader={false}
-			tabindex={-1}
-		>
-			<div class="row supplement">
-				<div class="copy">
-					<h3 id="offline-title">Assembly manual for the workstation</h3>
-					<p>
-						Keep the original German instructions for the Ergonomic Workstation with you offline.
-						The 20-page manual includes dimensions and mounting diagrams.
-					</p>
-				</div>
-				<div class="visual manual">
-					<DocumentPreview
-						pages={guide.pages}
-						label="Ergonomic Workstation assembly manual"
-						variant="wide"
-						mode="scroll"
-					/>
-				</div>
-				<div class="actions links">
-					<a class="try" href={guide.href} download>Download the workstation PDF</a>
-					<a href="/showcase/industrial/item-workstation/#assembly-instructions">
-						Open workstation instructions
-					</a>
-				</div>
-			</div>
-		</Section>
-	{:else if id === 'linked-inventory'}
-		<Section
-			section={{
-				id: 'bricks-to-terminals',
-				title: 'From bricks to terminals',
-				headline: 'From bricks to terminals',
-				headingLevel: 3
-			}}
-			renderHeader={false}
-			tabindex={-1}
-		>
-			<div class="row supplement">
-				<div class="copy">
-					<h3 id="bricks-to-terminals-title">From bricks to terminals</h3>
-					<p>
-						Find matching bricks in the police car’s parts list. On the FKL003 controller, choose
-						CAN field bus in Connections to locate the terminals along the lower edge.
-					</p>
-				</div>
-				<div class="visual">
-					<img
-						src="/assets/features/connections.webp"
-						alt="The CAN terminals highlighted on the Wurm FKL003"
-						width="1440"
-						height="642"
-						loading="lazy"
-					/>
-				</div>
-				<div class="actions links">
-					<a href="/showcase/playground/brick-police-maxi/#parts-list">Explore the brick list</a>
-					<a href="/showcase/industrial/wurm-fkl003/#connections">Inspect the FKL003</a>
-				</div>
-			</div>
-		</Section>
-	{/if}
 {/snippet}
 
 <style>
@@ -216,9 +152,6 @@
 		grid-area: visual;
 		min-width: 0;
 	}
-	.manual {
-		max-width: 31rem;
-	}
 	.actions {
 		grid-area: actions;
 		font-size: 0.925rem;
@@ -272,9 +205,6 @@
 		font-size: 0.93rem;
 		font-weight: 550;
 	}
-	.supplement {
-		margin-top: 1.6rem;
-	}
 	[id] {
 		scroll-margin-top: var(--ps-scroll-offset, 7rem);
 	}
@@ -282,7 +212,7 @@
 		display: block;
 		width: 100%;
 		height: auto;
-		max-width: 46rem;
+		max-width: 100%;
 		border-radius: var(--ps-radius);
 	}
 	@container ps-content (max-width: 930px) {
