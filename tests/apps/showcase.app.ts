@@ -420,7 +420,7 @@ for (const width of [320, 840, 1920, 2456])
 			const page = await context.newPage();
 			for (const route of [
 				'/',
-				'/getting-started/',
+				'/docs/',
 				'/docs/foundations/assets/',
 				'/showcase/workbench/joker/',
 				'/showcase/consumer/logitech-brio-500/'

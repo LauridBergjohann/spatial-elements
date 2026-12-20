@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
+	import { onDestroy } from 'svelte';
 	import { page as route } from '$app/state';
 	import type { ComponentProps } from 'svelte';
 	import { SidebarNavigation } from '@page-sections/svelte';
@@ -18,6 +20,39 @@
 		hdr?: string;
 		showSidebar?: boolean;
 	} = $props();
+	// Page Sections measures its reading position on native scroll. During a
+	// route change the virtual document can finish moving after that event,
+	// especially when the stage starts while navigating away from a fragment.
+	let refreshFrame = 0;
+	let stageStartup: MutationObserver | undefined;
+	function refreshMenu() {
+		cancelAnimationFrame(refreshFrame);
+		refreshFrame = requestAnimationFrame(() => {
+			if (document.querySelector('.stage-virtual-scroll-active .ps-content-menu-slot')) {
+				window.dispatchEvent(new Event('scroll'));
+			}
+		});
+	}
+	afterNavigate(() => {
+		if (!showContentMenu) return;
+		const stage = document.querySelector('.stage');
+		if (!stage) return;
+		if (stage.classList.contains('stage-virtual-scroll-active')) {
+			refreshMenu();
+		} else if (!stageStartup) {
+			stageStartup = new MutationObserver(() => {
+				if (!stage.classList.contains('stage-virtual-scroll-active')) return;
+				stageStartup?.disconnect();
+				refreshMenu();
+			});
+			stageStartup.observe(stage, { attributes: true, attributeFilter: ['class'] });
+		}
+	});
+	onDestroy(() => {
+		if (refreshFrame) cancelAnimationFrame(refreshFrame);
+		stageStartup?.disconnect();
+	});
+
 	const navigation = $derived(
 		resolveNavigation(getNavigationTree(route.url), { pathname: route.url.pathname })
 	);

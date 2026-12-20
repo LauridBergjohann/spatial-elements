@@ -1,4 +1,6 @@
 <script lang="ts">
+	import BookText from '@lucide/svelte/icons/book-text';
+	import GettingStarted from '#lib/GettingStarted.svelte';
 	import { HeroSection, Section, CardGridSection } from '@page-sections/svelte';
 	import WebsitePage from '#lib/WebsitePage.svelte';
 	import { SpatialCarouselSection } from '@spatial-elements/sveltekit';
@@ -32,7 +34,7 @@
 			imageSide: 'left',
 			actions: [
 				{ label: 'Explore the showcase', href: '/showcase/', variant: 'primary' },
-				{ label: 'Get started', href: '/getting-started/', variant: 'secondary' }
+				{ label: 'Get started', href: '#getting-started', variant: 'secondary' }
 			],
 			spacing: 'loose'
 		}}
@@ -115,7 +117,12 @@
 				href: '/docs/sections/playground/'
 			}
 		]}
-	/>
+	>
+		{#snippet itemContent()}<span class="guide-icon">
+				<BookText size={20} aria-hidden="true" />
+			</span>{/snippet}
+	</CardGridSection>
+	<GettingStarted />
 	<CardGridSection
 		section={{ id: 'references', title: 'References', headline: 'References', spacing: 'loose' }}
 		list={technologies}
@@ -126,3 +133,11 @@
 		textAlign="center"
 	/>
 </WebsitePage>
+
+<style>
+	.guide-icon {
+		display: flex;
+		color: var(--ps-accent);
+		margin-block-start: 0.75rem;
+	}
+</style>

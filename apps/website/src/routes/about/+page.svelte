@@ -1,4 +1,5 @@
 <script lang="ts">
+	import BookText from '@lucide/svelte/icons/book-text';
 	import { HeadingSection, Section } from '@page-sections/svelte';
 
 	import { resolve } from '$app/paths';
@@ -39,9 +40,10 @@
 			</p>
 			<p>
 				My aim is to spend less time rebuilding page layouts and more time on the content and ideas
-				they present. You can <a href={resolve('getting-started/')}>try the package</a>, explore its
-				source on <a href="https://github.com/LauridBergjohann/spatial-elements">GitHub</a>, or
-				visit
+				they present. You can <a href={resolve('docs/') + '#getting-started'}>
+					<BookText size="1em" aria-hidden="true" />&nbsp;try the package
+				</a>, explore its source on
+				<a href="https://github.com/LauridBergjohann/spatial-elements">GitHub</a>, or visit
 				<a href="https://bergjohann.com">my personal website</a>.
 			</p>
 		</div>

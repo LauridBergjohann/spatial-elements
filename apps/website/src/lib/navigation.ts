@@ -8,15 +8,35 @@ const groups = [
 	['Detail pages', 'detail-pages', 'blocks'],
 	['Appearance and interaction', 'interaction', 'palette'],
 	['Advanced', 'advanced', 'settings'],
-	['Reference', 'reference', 'book'],
+	['Reference', 'reference', 'book-text'],
 	['Examples', 'examples', 'code']
 ];
 const navigationTree: MenuItem[] = [
 	{
+		id: 'showcase',
+		label: 'Showcase',
+		icon: 'gallery-horizontal-end',
+		href: '/showcase/',
+		children: [
+			...showcaseSegments.map((segment) => ({
+				id: segment.id,
+				label: segment.title,
+				icon: {
+					consumer: 'keyboard',
+					workbench: 'wrench',
+					industrial: 'robot-arm',
+					exclusive: 'gem'
+				}[segment.id],
+				href: '/showcase/' + segment.id + '/'
+			})),
+			{ id: 'playground', label: 'Playground', icon: 'blocks', href: '/showcase/playground/' }
+		]
+	},
+	{
 		id: 'features',
 		label: 'Features',
 		href: '/features/',
-		icon: 'layers',
+		icon: 'party-popper',
 		children: [
 			{
 				id: 'feature-foundations',
@@ -38,27 +58,6 @@ const navigationTree: MenuItem[] = [
 			}
 		]
 	},
-	{
-		id: 'showcase',
-		label: 'Showcase',
-		icon: 'gallery-horizontal-end',
-		href: '/showcase/',
-		children: [
-			...showcaseSegments.map((segment) => ({
-				id: segment.id,
-				label: segment.title,
-				icon: {
-					consumer: 'keyboard',
-					workbench: 'wrench',
-					industrial: 'robot-arm',
-					exclusive: 'gem'
-				}[segment.id],
-				href: '/showcase/' + segment.id + '/'
-			})),
-			{ id: 'playground', label: 'Playground', icon: 'blocks', href: '/showcase/playground/' }
-		]
-	},
-	{ id: 'start', label: 'Getting started', icon: 'rocket', href: '/getting-started/' },
 	{
 		id: 'docs',
 		label: 'Documentation',
@@ -88,9 +87,7 @@ export function getNavigationTree(url: Pick<URL, 'href' | 'pathname'>): MenuItem
 	return mapped(navigationTree);
 }
 export function readingNeighbors(url: Pick<URL, 'href' | 'pathname'>) {
-	const readingOrder = flatten(
-		getNavigationTree(url).filter((item) => item.id === 'start' || item.id === 'docs')
-	);
+	const readingOrder = flatten(getNavigationTree(url).filter((item) => item.id === 'docs'));
 	const index = readingOrder.findIndex((item) => item.href === url.pathname);
 	return index < 0 ? {} : { previous: readingOrder[index - 1], next: readingOrder[index + 1] };
 }

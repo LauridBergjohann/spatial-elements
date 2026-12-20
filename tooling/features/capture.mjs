@@ -1,3 +1,4 @@
+import { encodeLoop } from './loop.mjs';
 import { device, family, touches } from './inputs.mjs';
 // Run from the repository root against the static website preview.
 import { chromium } from 'playwright';
@@ -244,35 +245,10 @@ function run(cmd, args) {
 	if (result.status !== 0) throw Error(result.stderr || String(result.error));
 	return result.stdout;
 }
-async function finish(poster) {
+async function finish(poster, cuts = []) {
 	// Validate a new take before replacing either published file.
 	const output = dir + '/take.mp4';
-	run('ffmpeg', [
-		'-hide_banner',
-		'-loglevel',
-		'error',
-		'-y',
-		'-framerate',
-		'30',
-		'-i',
-		dir + '/%04d.jpg',
-		'-frames:v',
-		String(n),
-		'-an',
-		'-vcodec',
-		'libx264',
-		'-threads',
-		'4',
-		'-preset',
-		'fast',
-		'-crf',
-		id === 'journey' ? '23' : '20',
-		'-pix_fmt',
-		'yuv420p',
-		'-movflags',
-		'+faststart',
-		output
-	]);
+	const count = await encodeLoop(run, dir, id, n, cuts);
 	const info = JSON.parse(
 		run('ffprobe', [
 			'-v',
@@ -290,7 +266,7 @@ async function finish(poster) {
 	assert.equal(info.streams[0].height, clip.height);
 	assert(poster >= 0 && poster < n);
 	assert.equal(info.streams[0].avg_frame_rate, '30/1');
-	assert.equal(Number(info.streams[0].nb_frames), n);
+	assert.equal(Number(info.streams[0].nb_frames), count);
 	const raw = (i) => dir + '/' + String(i).padStart(4, '0') + '.jpg';
 	await sharp(raw(poster))
 		.webp({ quality: 90 })
@@ -462,6 +438,7 @@ const scenes = {
 		);
 
 		await start('journey');
+		const cuts = [];
 		const turn = async (x, y, frames) => {
 			await page.mouse.down();
 			await move(x, y, frames);
@@ -469,6 +446,7 @@ const scenes = {
 			await tick(14);
 		};
 		async function navigate(path, back = false) {
+			const from = n;
 			if (back) await evaluate(() => history.back());
 			else await click();
 			await until(
@@ -486,6 +464,7 @@ const scenes = {
 					),
 				130
 			);
+			cuts.push(Math.round((from + n) / 2));
 			await tick(14);
 			console.log(n, page.url());
 			assert.equal(new URL(page.url()).pathname, path);
@@ -518,6 +497,7 @@ const scenes = {
 		await move(515, 475, 29);
 		await turn(746, 403, 54);
 		await move(536, 468, 29);
+		cuts.push(n + 9);
 		await page.keyboard.down('Control');
 		for (let i = 0; i < 18; i++) {
 			await page.mouse.wheel(0, -120);
@@ -532,13 +512,14 @@ const scenes = {
 		await move(map.x + map.width / 2, map.y + map.height / 2, 36);
 		await tick(7);
 		await click();
+		cuts.push(n + 8);
 		await tick(40);
 		await navigate('/showcase/workbench/', true);
 		await tick(24);
 		await navigate('/showcase/', true);
 		await move(524, 322, 27);
 		await tick(20);
-		await finish(poster);
+		await finish(poster, cuts);
 	},
 	controller: async () => {
 		await open('station', 1440, 960);

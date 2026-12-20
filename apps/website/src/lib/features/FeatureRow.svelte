@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Section, DocumentPreview } from '@page-sections/svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
-	import Book from '@lucide/svelte/icons/book-open';
+	import Book from '@lucide/svelte/icons/book-text';
 	import { features, featurePath, type FeatureId } from './catalog';
 	import Screens from './Screens.svelte';
 	import FeatureMedia from './FeatureMedia.svelte';
@@ -16,27 +16,22 @@
 	const title = $derived(highlight?.[0] ?? feature.title);
 </script>
 
-{#if nested}
-	<section class="subtopic" {id} tabindex="-1" aria-labelledby={id + '-title'}>
-		{@render body()}
-	</section>
-{:else}
-	<Section
-		section={{
-			id,
-			title,
-			headline: title,
-			headingLevel: 2,
-			divider: 'top',
-			background: { color: 'standard' }
-		}}
-		class="feature-section"
-		renderHeader={false}
-		tabindex={-1}
-	>
-		{@render body()}
-	</Section>
-{/if}
+<Section
+	section={{
+		id,
+		title,
+		headline: title,
+		headingLevel: nested ? 3 : 2,
+		divider: 'top',
+		background: { color: nested ? 'transparent' : 'standard' },
+		spacing: nested ? 'tight' : 'normal'
+	}}
+	class={nested ? 'subtopic' : 'feature-section'}
+	renderHeader={false}
+	tabindex={-1}
+>
+	{@render body()}
+</Section>
 {#snippet body()}
 	<div class="row" class:wide={id === 'adaptive-layout'}>
 		<div class="copy">
@@ -83,73 +78,98 @@
 		{/if}
 		<div class="actions">
 			<div class="links">
-				<a class="try" href={feature.demo} aria-label={'Try in showcase — ' + title}>
-					Try in showcase <ArrowRight size={17} aria-hidden="true" />
-				</a>
-				<a href={feature.docs} aria-label={'Documentation — ' + title}>
-					<Book size={17} aria-hidden="true" /> Documentation
-				</a>
+				{#each feature.links as link (link.href)}
+					<a class:try={link.kind === 'demo'} href={link.href}>
+						{#if link.kind === 'doc'}<Book size={17} aria-hidden="true" />{/if}
+						{link.label}
+						{#if link.kind === 'demo'}<ArrowRight size={17} aria-hidden="true" />{/if}
+					</a>
+				{/each}
 			</div>
 		</div>
 	</div>
 	{#if id === 'guided-build'}
-		<div class="row supplement" id="offline">
-			<div class="copy">
-				<h3>Assembly manual for the workstation</h3>
-				<p>
-					Keep the original German instructions for the Ergonomic Workstation with you offline. The
-					20-page manual includes dimensions and mounting diagrams.
-				</p>
+		<Section
+			section={{
+				id: 'offline',
+				title: 'Workstation assembly manual',
+				headline: 'Assembly manual for the workstation',
+				headingLevel: 3
+			}}
+			renderHeader={false}
+			tabindex={-1}
+		>
+			<div class="row supplement">
+				<div class="copy">
+					<h3 id="offline-title">Assembly manual for the workstation</h3>
+					<p>
+						Keep the original German instructions for the Ergonomic Workstation with you offline.
+						The 20-page manual includes dimensions and mounting diagrams.
+					</p>
+				</div>
+				<div class="visual manual">
+					<DocumentPreview
+						pages={guide.pages}
+						label="Ergonomic Workstation assembly manual"
+						variant="wide"
+						mode="scroll"
+					/>
+				</div>
+				<div class="actions links">
+					<a class="try" href={guide.href} download>Download the workstation PDF</a>
+					<a href="/showcase/industrial/item-workstation/#assembly-instructions">
+						Open workstation instructions
+					</a>
+				</div>
 			</div>
-			<div class="visual manual">
-				<DocumentPreview
-					pages={guide.pages}
-					label="Ergonomic Workstation assembly manual"
-					variant="wide"
-					mode="scroll"
-				/>
-			</div>
-			<div class="actions links">
-				<a class="try" href={guide.href} download>Download the workstation PDF</a>
-				<a href="/showcase/industrial/item-workstation/#assembly-instructions">
-					Open workstation instructions
-				</a>
-			</div>
-		</div>
+		</Section>
 	{:else if id === 'linked-inventory'}
-		<div class="row supplement">
-			<div class="copy">
-				<h3>From bricks to terminals</h3>
-				<p>
-					Find matching bricks in the police car’s parts list. On the FKL003 controller, choose CAN
-					field bus in Connections to locate the terminals along the lower edge.
-				</p>
+		<Section
+			section={{
+				id: 'bricks-to-terminals',
+				title: 'From bricks to terminals',
+				headline: 'From bricks to terminals',
+				headingLevel: 3
+			}}
+			renderHeader={false}
+			tabindex={-1}
+		>
+			<div class="row supplement">
+				<div class="copy">
+					<h3 id="bricks-to-terminals-title">From bricks to terminals</h3>
+					<p>
+						Find matching bricks in the police car’s parts list. On the FKL003 controller, choose
+						CAN field bus in Connections to locate the terminals along the lower edge.
+					</p>
+				</div>
+				<div class="visual">
+					<img
+						src="/assets/features/connections.webp"
+						alt="The CAN terminals highlighted on the Wurm FKL003"
+						width="1440"
+						height="642"
+						loading="lazy"
+					/>
+				</div>
+				<div class="actions links">
+					<a href="/showcase/playground/brick-police-maxi/#parts-list">Explore the brick list</a>
+					<a href="/showcase/industrial/wurm-fkl003/#connections">Inspect the FKL003</a>
+				</div>
 			</div>
-			<div class="visual">
-				<img
-					src="/assets/features/connections.webp"
-					alt="The CAN terminals highlighted on the Wurm FKL003"
-					width="1440"
-					height="642"
-					loading="lazy"
-				/>
-			</div>
-			<div class="actions links">
-				<a href="/showcase/playground/brick-police-maxi/#parts-list">Explore the brick list</a>
-				<a href="/showcase/industrial/wurm-fkl003/#connections">Inspect the FKL003</a>
-			</div>
-		</div>
+		</Section>
 	{/if}
 {/snippet}
 
 <style>
-	.subtopic {
-		margin-top: 1.75rem;
-		padding-top: 1.75rem;
-		border-top: 1px solid var(--ps-border, #909ba855);
+	:global(.ps-section.subtopic) {
+		margin-top: 1.15rem;
 	}
-	.subtopic:focus-visible {
-		outline: 2px solid var(--ps-accent);
+	:global(.ps-section.subtopic:focus-visible) {
+		outline: none;
+	}
+	:global(.subtopic:focus-visible) h3 {
+		text-decoration: underline solid var(--ps-accent) 2px;
+		text-underline-offset: 0.2em;
 	}
 	.family {
 		display: block;
@@ -208,7 +228,7 @@
 	.links {
 		display: flex;
 		align-items: center;
-		gap: 0.45rem 1.15rem;
+		gap: 0.25rem 1rem;
 		flex-wrap: wrap;
 	}
 	.links a {
@@ -218,6 +238,9 @@
 		min-height: 44px;
 		font-weight: 600;
 		line-height: 1.3;
+	}
+	.links a :global(svg) {
+		flex-shrink: 0;
 	}
 	.try {
 		padding: 0.55rem 0.9rem;

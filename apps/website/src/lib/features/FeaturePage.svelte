@@ -1,6 +1,7 @@
 <script lang="ts">
 	import WebsitePage from '../WebsitePage.svelte';
 	import { HeadingSection, Section } from '@page-sections/svelte';
+	import BookText from '@lucide/svelte/icons/book-text';
 	import FeatureRow from './FeatureRow.svelte';
 	import {
 		groups,
@@ -45,7 +46,7 @@
 			}}
 		>
 			<a href="https://page-sections.bergjohann.com/docs/components/#organisms">
-				Browse the Page Sections overview
+				<BookText size={17} aria-hidden="true" /> Browse the Page Sections overview
 			</a>
 		</Section>
 	{/if}
@@ -87,7 +88,7 @@
 				renderHeader={false}
 				tabindex={-1}
 			>
-				<h2>{group.title}</h2>
+				<h2 id={group.id + '-title'}>{group.title}</h2>
 				<p>{group.introduction}</p>
 				{#if group.id === 'input-ownership'}
 					<nav class="devices" aria-label="Explore input methods">

@@ -24,38 +24,38 @@ The commands with no IDs rebuild the whole respective set. Rebuild the website t
 
 ## Recording log
 
-The scenario functions in capture.mjs define the exact viewport, scroll positions, crops in CSS pixels, input, assertions and poster frame. Fresh light-mode profiles use DPR 1. Wait for enhanced rendering, the product representation or ready room, fonts and settled camera. Drive live controls, pointer, wheel and document scroll. Advance application animation frames at 30 Hz, with native browser compositing between frames. The pointer uses the same coordinates sent to Chrome. This is a walkthrough, not a real-time GPU benchmark. Loading waits are omitted. The assembly demonstrations cut back to the opening state after a hold. Other scenes include a return gesture.
+The scenario functions in capture.mjs define the exact viewport, scroll positions, crops in CSS pixels, input, assertions and poster frame. Fresh light-mode profiles use DPR 1. Wait for enhanced rendering, the product representation or ready room, fonts and settled camera. Drive live controls, pointer, wheel and document scroll. Advance application animation frames at 30 Hz, with native browser compositing between frames. The pointer uses the same coordinates sent to Chrome. This is a walkthrough, not a real-time GPU benchmark. Loading waits are omitted. The journey overlay follows the route transitions and zoom in both directions. Check the six cue points against the actual take. For loops, skip any initial pointer settling and keep the return gesture. When the demonstration ends in a different state, dissolve back to the opening view. The encoder appends the original opening keyframe and compares decoded frames at both ends before publishing a take.
 
 All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name WebP poster. Check the duration, frame count and streams printed by ffprobe, the contact sheet and raw frames under .artifacts/features-03, then check playback on all four pages. Timings and byte counts can vary slightly across machines. The table gives the reviewed export, in decimal kB.
 
 | Scene | Showcase path | Action and result | Pixels | Seconds | kB |
 | --- | --- | --- | --- | ---: | ---: |
-| room-flight | consumer | Hover M750, open it and use Back | 1440 × 716 | 8.70 | 1311 |
-| adaptive-minimap | workbench/zyklop-speed | Ctrl-wheel over head, select map to reset | 1440 × 820 | 6.93 | 3063 |
-| comparison-rail | industrial | Focus dot, right to workstation, left to shelving | 1440 × 712 | 5.70 | 294 |
-| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 8.23 | 1882 |
-| part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.40 | 181 |
-| linked-inventory | workbench/kraftform-kompakt | Hover ratchet, select and release its row | 1440 × 660 | 6.87 | 168 |
-| guided-features | workbench/zyklop-speed | Scroll between lock and sleeve, return | 1440 × 762 | 5.73 | 797 |
-| guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.27 | 252 |
+| room-flight | consumer | Hover M750, open it and use Back | 1440 × 716 | 8.20 | 1284 |
+| adaptive-minimap | workbench/zyklop-speed | Ctrl-wheel over head, select map to reset | 1440 × 820 | 6.97 | 3319 |
+| comparison-rail | industrial | Focus dot, right to workstation, left to shelving | 1440 × 712 | 5.73 | 326 |
+| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2392 |
+| part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.43 | 267 |
+| linked-inventory | workbench/kraftform-kompakt | Hover ratchet, select and release its row | 1440 × 660 | 6.90 | 244 |
+| guided-features | workbench/zyklop-speed | Scroll between lock and sleeve, return | 1440 × 762 | 5.67 | 851 |
+| guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.90 | 445 |
 
 ### Additional recordings
 
 | Scene | Showcase path | Action and result | Pixels | Seconds |
 | --- | --- | --- | --- | ---: |
-| journey | showcase to workbench/kraftform-kompakt | Open collection and case, rotate, zoom to sockets and return via minimap and Back | 1600 × 900 | 25.00 |
-| hover | consumer | Point across the desk and return | 1200 × 580 | 8.03 |
-| wheel | workbench/zyklop-speed | Hold Ctrl and use the mouse wheel to zoom in and out | 1440 × 820 | 5.47 |
-| trackpad | workbench/zyklop-speed | Precision pinch around the pointer, then reverse | 1440 × 820 | 6.07 |
-| gestures | workbench/zyklop-speed | Pinch, pan with two contacts, tap the minimap | 1440 × 820 | 6.70 |
-| tilt | consumer | Change the roll of a simulated device and follow the desk perspective | 412 × 484 | 6.53 |
-| controller | industrial/item-workstation | Move toward the workstation with the SpaceMouse cap and pull back | 966 × 610 | 7.00 |
-| scan | consumer | Replay the introductory scan and focus individual products with Shift+Tab | 1440 × 546 | 7.23 |
-| compact-header | industrial | Scroll to the compact hall and activate its return link | 1440 × 768 | 7.67 |
-| cards | industrial | Turn the profile beside its stationary neighbour | 712 × 332 | 7.23 |
-| scenes | showcase overview | Hover and turn the desk in the first scene card | 944 × 360 | 7.13 |
-| rail-switch | industrial/item-workstation | Switch to Front elevation and back to 3D | 966 × 602 | 7.87 |
-| fullscreen | workbench/kraftform-kompakt | Filter for Zyklop, select the ratchet, expand the inspection and return | 1440 × 960 | 8.37 |
+| journey | showcase to workbench/kraftform-kompakt | Open collection and case, rotate, zoom to sockets and return via minimap and Back | 1600 × 900 | 25.03 |
+| hover | consumer | Point across the desk and return | 1200 × 580 | 7.53 |
+| wheel | workbench/zyklop-speed | Hold Ctrl and use the mouse wheel to zoom in and out | 1440 × 820 | 5.50 |
+| trackpad | workbench/zyklop-speed | Precision pinch around the pointer, then reverse | 1440 × 820 | 6.10 |
+| gestures | workbench/zyklop-speed | Pinch, pan with two contacts, tap the minimap | 1440 × 820 | 6.73 |
+| tilt | consumer | Change the roll of a simulated device and follow the desk perspective | 412 × 484 | 6.57 |
+| controller | industrial/item-workstation | Move toward the workstation with the SpaceMouse cap and pull back | 966 × 610 | 7.03 |
+| scan | consumer | Replay the introductory scan and focus individual products with Shift+Tab | 1440 × 546 | 7.13 |
+| compact-header | industrial | Scroll to the compact hall and activate its return link | 1440 × 768 | 7.63 |
+| cards | industrial | Turn the profile beside its stationary neighbour | 712 × 332 | 7.20 |
+| scenes | showcase overview | Hover and turn the desk in the first scene card | 944 × 360 | 7.03 |
+| rail-switch | industrial/item-workstation | Switch to Front elevation and back to 3D | 966 × 602 | 7.90 |
+| fullscreen | workbench/kraftform-kompakt | Filter for Zyklop, select the ratchet, expand the inspection and return | 1440 × 960 | 9.07 |
 
 Touch positions come from the same coordinates sent to Chrome via CDP. The tilt scenario supplies DeviceOrientationEvent samples. The controller scenario replaces the external 3Dconnexion transport only inside the recording browser and sends camera transactions through the application adapter. The trackpad uses precision wheel events with a Ctrl modifier and no physical keydown. The video descriptions identify simulated input. They illustrate the live renderer and do not test physical hardware. Review the adapter fixture when upgrading the driver library.
 

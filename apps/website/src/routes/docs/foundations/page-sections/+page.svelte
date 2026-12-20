@@ -37,7 +37,7 @@
 			<p>
 				<a href="https://page-sections.bergjohann.com/docs/">Page Sections</a> supplies these content
 				building blocks, plus page containers, navigation, themes and a responsive grid. Spatial Elements
-				uses Page Sections 0.6.0 as its foundation. Its shared buttons, ButtonGroup and Popup provide
+				uses Page Sections 0.10.0 as its foundation. Its shared buttons, ButtonGroup and Popup provide
 				the same appearance and interaction in ordinary pages and around the spatial stage.
 			</p>
 			<DocFigure

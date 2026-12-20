@@ -29,8 +29,8 @@
 		...referenceDocuments,
 		{
 			title: 'Getting started',
-			href: '/getting-started/',
-			group: 'Start here',
+			href: '/docs/#getting-started',
+			group: 'Documentation',
 			description: 'Install Spatial Elements and build your first collection.'
 		},
 		...showcaseSegments.map((segment) => ({

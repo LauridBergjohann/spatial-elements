@@ -3,7 +3,6 @@
 	import Panels from '@lucide/svelte/icons/panels-top-left';
 	import Blocks from '@lucide/svelte/icons/blocks';
 	import Settings from '@lucide/svelte/icons/settings';
-	import Book from '@lucide/svelte/icons/book-open';
 	import Briefcase from '@lucide/svelte/icons/briefcase';
 	import File from '@lucide/svelte/icons/file-text';
 	import Palette from '@lucide/svelte/icons/palette';
@@ -14,7 +13,7 @@
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import RobotArm from '@lucide/svelte/icons/robot-arm';
 	import Gem from '@lucide/svelte/icons/gem';
-	import Rocket from '@lucide/svelte/icons/rocket';
+	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import BookText from '@lucide/svelte/icons/book-text';
 	import Info from '@lucide/svelte/icons/info';
 	let { name }: { name?: string } = $props();
@@ -24,14 +23,13 @@
 		wrench: Wrench,
 		'robot-arm': RobotArm,
 		gem: Gem,
-		rocket: Rocket,
+		'party-popper': PartyPopper,
 		'book-text': BookText,
 		info: Info,
 		layers: Layers,
 		panels: Panels,
 		blocks: Blocks,
 		settings: Settings,
-		book: Book,
 		briefcase: Briefcase,
 		file: File,
 		palette: Palette,

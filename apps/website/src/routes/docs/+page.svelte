@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+	import GettingStarted from '#lib/GettingStarted.svelte';
 	import WebsitePage from '#lib/WebsitePage.svelte';
 	import { HeadingSection, Section } from '@page-sections/svelte';
 
@@ -50,7 +51,9 @@
 				caption="Build readable content first. Spatial rendering enhances the same pages and links."
 			/>
 		</div>
-	</Section><Section
+	</Section>
+	<GettingStarted />
+	<Section
 		section={{
 			id: 'learning-path',
 			title: 'Your learning path',

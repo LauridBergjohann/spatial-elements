@@ -54,12 +54,21 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 							? 2
 							: 0
 			);
-			await expect(
-				page.locator('a[aria-label^="Try in showcase"][href^="/showcase/"]')
-			).toHaveCount(examples);
-			await expect(page.locator('a[aria-label^="Documentation —"][href^="/docs/"]')).toHaveCount(
-				examples
-			);
+			const actions = page.locator('.row > .actions > .links');
+			await expect(actions).toHaveCount(examples);
+			for (const links of await actions.all()) {
+				await expect(links.locator('a[href^="/showcase/"]').first()).toBeVisible();
+				await expect(links.locator('a[href^="/docs/"] svg.lucide-book-text').first()).toBeVisible();
+				const labels = (await links.locator('a').allTextContents()).map((text) => text.trim());
+				expect(
+					labels.every((label) => label && !/^(try in showcase|documentation)$/i.test(label))
+				).toBe(true);
+				expect(new Set(labels).size).toBe(labels.length);
+			}
+			if (path.endsWith('foundations/')) {
+				await expect(page.locator('#shared-stage .links a[href^="/showcase/"]')).toHaveCount(2);
+				await expect(page.locator('#lighting .links a[href^="/docs/"]')).toHaveCount(2);
+			}
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 			for (const href of await page
 				.locator('.ps-page-content')
@@ -95,6 +104,20 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 	}
 });
 
+test('The home page and docs share the getting started steps', async ({ page }) => {
+	await page.setViewportSize({ width: 1920, height: 940 });
+	for (const path of ['/', '/docs/']) {
+		await page.goto(path);
+		const intro = page.locator('#getting-started');
+		await expect(intro.locator('h3')).toHaveText(['1. Install', '2. Compose', '3. Explore']);
+		await expect(intro).toContainText('npm install @spatial-elements/sveltekit');
+		if (path === '/') await expect(page.locator('#getting-started ~ #references')).toHaveCount(1);
+	}
+	await page.goto('/getting-started/');
+	await expect(page).toHaveURL(/\/docs\/#getting-started$/);
+	await expect(page.locator('#getting-started h2')).toBeInViewport();
+});
+
 test('Feature navigation follows Docs and registers only this chapter in reading order', async ({
 	page
 }) => {
@@ -112,7 +135,7 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 	).toBeVisible();
 	await expect(page.locator(sidebar)).toHaveCount(0);
 	const frame = await edges();
-	for (const [path, list] of Object.entries(chapters)) {
+	for (const path of Object.keys(chapters)) {
 		await page.goto(path);
 		await expect(page.locator(toc)).toBeVisible();
 		expect(await edges()).toEqual(frame);
@@ -120,21 +143,34 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 			await page
 				.locator(toc + ' a')
 				.evaluateAll((nodes) => nodes.map((n) => n.getAttribute('href')))
-		).toEqual(list.split(' ').map((id) => '#' + id));
+		).toEqual(
+			await page
+				.locator('.ps-page-content h2, .ps-page-content h3')
+				.evaluateAll((headings) => headings.map((h) => '#' + h.closest('section')?.id))
+		);
 		await expect(page.locator(sidebar + ' summary')).toHaveCount(0);
 	}
+	const expectBuild = async () => {
+		await expect(page).toHaveURL(/\/features\/detail-pages\/#guided-build$/);
+		await expect(page.locator(toc + ' [aria-current=location]')).toHaveAttribute(
+			'href',
+			'#guided-build'
+		);
+		await expect(page.locator('#guided-build h2')).toBeInViewport();
+	};
 	await page.locator(toc + ' a[href="#guided-build"]').press('Enter');
-	await expect(page.locator('#guided-build h2')).toBeInViewport();
-	await expect(page.locator(toc + ' [aria-current=location]')).toHaveAttribute(
-		'href',
-		'#guided-build'
-	);
+	await expectBuild();
 	await page.reload();
-	await expect(page.locator('#guided-build h2')).toBeInViewport();
+	// The static heading can be visible before the menu has restored the fragment.
+	await expectBuild();
 	await page.locator(sidebar + ' a[href="/features/foundations/"]').click();
 	await expect(page.locator('h1')).toHaveText('Foundations');
+	await expect(page.locator(toc + ' [aria-current=location]')).toHaveAttribute(
+		'href',
+		'#shared-stage'
+	);
 	await page.goBack();
-	await expect(page.locator('#guided-build h2')).toBeInViewport();
+	await expectBuild();
 });
 
 test('Foundations groups interactions by purpose and links all four input diagrams', async ({
@@ -166,6 +202,13 @@ test('Foundations groups interactions by purpose and links all four input diagra
 	await expect(page.locator('#input-ownership h2')).toBeInViewport();
 	await links.nth(1).click();
 	await expect(page.locator('#trackpad h3')).toBeInViewport();
+	const nested = page.locator(toc + ' li[data-heading-level="3"]');
+	await expect(nested).toHaveCount(8);
+	expect(
+		await nested.first().evaluate((li) => parseFloat(getComputedStyle(li).marginInlineStart))
+	).toBeGreaterThan(0);
+	await nested.locator('a[href="#mouse-hover"]').press('Enter');
+	await expect(page.locator('#mouse-hover h3')).toBeInViewport();
 });
 
 test('A mobile fragment change exposes the input heading and all four links', async ({ page }) => {

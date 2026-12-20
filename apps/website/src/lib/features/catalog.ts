@@ -35,8 +35,21 @@ const desk = '/showcase/consumer/',
 	kit = '/showcase/workbench/kraftform-kompakt/#set-contents',
 	solutions = hall + '#example-products';
 
-function topic(title: string, paragraphs: string[], media: MediaId, demo: string, docs: string) {
-	return { title, paragraphs, media, demo, docs: '/docs/' + docs };
+const demo = (href: string, label: string) => ({ href, label, kind: 'demo' as const });
+const doc = (path: string, label: string) => ({
+	href: '/docs/' + path,
+	label,
+	kind: 'doc' as const
+});
+type Example = ReturnType<typeof demo>;
+type Reference = ReturnType<typeof doc>;
+function topic(
+	title: string,
+	paragraphs: string[],
+	media: MediaId,
+	...links: [Example, ...(Example | Reference)[]]
+) {
+	return { title, paragraphs, media, links };
 }
 
 export const features = {
@@ -47,8 +60,9 @@ export const features = {
 			'A shopper can recognise the same tool case on the workbench, turn it to inspect a socket and go back to compare the rest of the range. Each page still has its own address, so a colleague can open the product directly.'
 		],
 		'journey',
-		'/showcase/',
-		'foundations/page-shell/#persistent-layout'
+		demo('/showcase/', 'Start in the showcase'),
+		demo('/showcase/workbench/', 'Visit the workbench'),
+		doc('foundations/page-shell/#persistent-layout', 'Keep a scene across pages')
 	),
 	'adaptive-layout': topic(
 		'Made for every screen',
@@ -57,8 +71,8 @@ export const features = {
 			'The controls adapt too. A phone can use its motion sensor to reveal depth. At a design workstation, a SpaceMouse can move the camera while the other hand selects parts.'
 		],
 		'layout',
-		desk + 'logitech-ergo-k860/',
-		'detail-pages/responsive-layout/#ultrawide'
+		demo(desk + 'logitech-ergo-k860/', 'Try the keyboard example'),
+		doc('detail-pages/responsive-layout/#ultrawide', 'Plan an ultrawide product page')
 	),
 	lighting: topic(
 		'Light and dark, right into the scene',
@@ -67,8 +81,9 @@ export const features = {
 			'For a catalogue that people use in daylight and after dark, both views can keep the product easy to read. A task light can pick out the worktop as the rest of the hall grows dim.'
 		],
 		'lighting',
-		station,
-		'reference/types/#stage-panel-theme'
+		demo(station, 'Switch themes at the workstation'),
+		doc('reference/types/#stage-panel-theme', 'Explore the panel theme options'),
+		doc('interaction/themes/#define-two-palettes', 'Define light and dark palettes')
 	),
 	'material-surfaces': topic(
 		'Materials down to the finest detail',
@@ -77,8 +92,9 @@ export const features = {
 			'Frosted panels soften busy details. Glass adds reflections and bends the view along the edge through refraction. Designers can set these finishes through the theme, or choose a solid surface for a denser interface.'
 		],
 		'surfaces',
-		'/showcase/exclusive/chronograph/',
-		'reference/types/#stage-panel-theme'
+		demo('/showcase/exclusive/chronograph/', 'Explore the watch in glass panels'),
+		doc('reference/types/#stage-panel-theme', 'Compare panel material settings'),
+		doc('interaction/themes/#compare-themes', 'Compare complete themes')
 	),
 	'mouse-hover': topic(
 		'Mouse hover',
@@ -86,8 +102,8 @@ export const features = {
 			'A small shift in perspective can tell a visitor that a product is interactive before they click. On a collection page, the camera follows the pointer gently and an outline identifies the product that a click will open.'
 		],
 		'hover',
-		desk,
-		'sections/hero/#highlight'
+		demo(desk, 'Move over the home office desk'),
+		doc('sections/hero/#highlight', 'Set up hover highlights')
 	),
 	'device-motion': topic(
 		'Device orientation',
@@ -96,8 +112,8 @@ export const features = {
 			'The effect needs a motion sensor, a secure connection and browser permission. It respects reduced motion preferences.'
 		],
 		'tilt',
-		desk,
-		'interaction/orientation/#automatic-access'
+		demo(desk, 'Tilt your phone over the desk'),
+		doc('interaction/orientation/#automatic-access', 'Learn when motion sensors are available')
 	),
 	touchscreen: topic(
 		'Touchscreen',
@@ -106,8 +122,8 @@ export const features = {
 			'On product cards and in the hero, a horizontal swipe starts a turn. A vertical swipe keeps scrolling the page.'
 		],
 		'gestures',
-		tool,
-		'detail-pages/media/#gesture-ownership'
+		demo(tool, 'Pinch to zoom on the ratchet'),
+		doc('detail-pages/media/#gesture-ownership', 'Handle touch gestures and page scrolling')
 	),
 	trackpad: topic(
 		'Multitouch trackpad',
@@ -115,8 +131,8 @@ export const features = {
 			'On a laptop, place the pointer over the detail you want to inspect and spread two fingers on a compatible trackpad. Pinch them together to pull back. You can move between reading and inspecting without changing tools or zooming the entire page.'
 		],
 		'trackpad',
-		tool,
-		'detail-pages/media/#gesture-ownership'
+		demo(tool, 'Zoom with a trackpad on the ratchet'),
+		doc('detail-pages/media/#gesture-ownership', 'See how zoom and scrolling work together')
 	),
 	'mouse-keyboard': topic(
 		'Mouse and keyboard',
@@ -124,8 +140,8 @@ export const features = {
 			'The wheel normally scrolls the article. Hold Ctrl or Command while turning it to zoom toward the pointer instead. This lets you inspect a fitting precisely while keeping the surrounding instructions close at hand. Drag to rotate, or use the right button to pan once zoomed in.'
 		],
 		'wheel',
-		tool,
-		'detail-pages/media/#gesture-ownership'
+		demo(tool, 'Try Ctrl + wheel on the ratchet'),
+		doc('detail-pages/media/#gesture-ownership', 'See which gestures control the model')
 	),
 	'space-mouse': topic(
 		'SpaceMouse',
@@ -134,8 +150,8 @@ export const features = {
 			'In a supported detail view, move the cap to approach a joint or pull back to see the whole assembly. Connecting requires a compatible device, its running driver service and permission to connect locally.'
 		],
 		'controller',
-		station,
-		'interaction/help/#detail-page-interaction-help'
+		demo(station, 'Navigate the workstation in 3D'),
+		doc('interaction/help/#detail-page-interaction-help', 'Add help for 3D controls')
 	),
 	'accessible-baseline': topic(
 		'Progressive enhancement',
@@ -144,8 +160,8 @@ export const features = {
 			'JavaScript adds controls such as the image gallery. When WebGPU is available, a live model can take the place of the product image. The essential information stays on the page in every case.'
 		],
 		'baseline',
-		'/showcase/workbench/winkelschluessel/',
-		'detail-pages/accessibility/#posters'
+		demo('/showcase/workbench/winkelschluessel/', 'Open the hex key set'),
+		doc('detail-pages/accessibility/#posters', 'Provide a fallback without WebGPU')
 	),
 	accessibility: topic(
 		'Accessibility',
@@ -154,8 +170,9 @@ export const features = {
 			'Native links keep familiar browser actions available. Open a product in a new tab to compare it without losing your place in the carousel. Buttons handle actions such as changing the selection.'
 		],
 		'context',
-		solutions,
-		'advanced/navigation/#shared-elements'
+		demo(solutions, 'Navigate the carousel by keyboard'),
+		doc('advanced/navigation/#shared-elements', 'Link products across pages'),
+		doc('detail-pages/accessibility/#input', 'Check keyboard and touch access')
 	),
 	'part-outlines': topic(
 		'Outlines and hidden parts',
@@ -164,8 +181,8 @@ export const features = {
 			'Point to a component or focus its row for a preview. Selecting it adds a tint and keeps it marked while you rotate the model. A parts list can even reach components that are completely out of sight.'
 		],
 		'outlines',
-		station + '#components',
-		'detail-pages/spatial-sections/#inspection'
+		demo(station + '#components', 'Find the drawer beneath the worktop'),
+		doc('detail-pages/spatial-sections/#inspection', 'Connect a parts list to the model')
 	),
 
 	'room-hero': topic(
@@ -175,8 +192,9 @@ export const features = {
 			'The scene can fill the screen or leave the next section in view. Products can move closer together on a narrow phone. A poster holds their place while the scene loads.'
 		],
 		'desk',
-		hall,
-		'sections/hero/#height'
+		demo(hall, 'Explore the industrial hall'),
+		demo(desk, 'Visit the home office'),
+		doc('sections/hero/#height', 'Choose a height for the hero')
 	),
 	'model-hints': topic(
 		'Discover interactive products',
@@ -185,8 +203,8 @@ export const features = {
 			'Pointer and keyboard focus then identify individual links. The opening scan is optional and can be skipped when someone scrolls or prefers reduced motion.'
 		],
 		'scan',
-		desk,
-		'sections/hero/#highlight'
+		demo(desk, 'Scan the desk for products'),
+		doc('sections/hero/#highlight', 'Configure product highlights')
 	),
 	'compact-hero': topic(
 		'Compact scroll header',
@@ -195,8 +213,8 @@ export const features = {
 			'The compact header can use the scene’s poster when live rendering is unavailable. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',
-		hall,
-		'sections/hero/#fallback'
+		demo(hall, 'Scroll through the industrial collection'),
+		doc('sections/hero/#fallback', 'Plan a fallback for the hero')
 	),
 	'comparison-rail': topic(
 		'Interactive product carousel',
@@ -205,8 +223,8 @@ export const features = {
 			'Choose the starting product and let visitors move through the range by dragging, swiping, scrolling sideways or using the arrow keys on a selector. Without live rendering, a scrollable strip of images still links to the products.'
 		],
 		'comparison-rail',
-		solutions,
-		'sections/carousel/#selection'
+		demo(solutions, 'Compare industrial solutions'),
+		doc('sections/carousel/#selection', 'Configure carousel selection')
 	),
 	'product-grid': topic(
 		'Spatial product cards',
@@ -215,8 +233,8 @@ export const features = {
 			'The grid keeps the columns, descriptions and links of a Page Sections card grid. Images stand in for live models on browsers without WebGPU.'
 		],
 		'cards',
-		hall + '#item-products',
-		'sections/card-grid/#settings'
+		demo(hall + '#item-products', 'Rotate a profile in its card'),
+		doc('sections/card-grid/#settings', 'Configure a grid of product cards')
 	),
 	'scene-cards': topic(
 		'Scene cards',
@@ -225,8 +243,8 @@ export const features = {
 			'A card can share the room with the collection it links to. Theme-specific posters keep the view consistent while the interactive scene loads.'
 		],
 		'scenes',
-		'/showcase/',
-		'sections/hero/#reusable-scenes'
+		demo('/showcase/', 'Explore the collection cards'),
+		doc('sections/hero/#reusable-scenes', 'Reuse a scene across sections')
 	),
 	'room-flight': topic(
 		'From collection to detail',
@@ -235,8 +253,8 @@ export const features = {
 			'The pages share the product, its placement and its surroundings. A visible card or carousel can also provide the starting view. Direct links and reduced motion preferences can take the visitor straight to the destination.'
 		],
 		'room-flight',
-		desk,
-		'advanced/transitions/#hero-and-compact-destinations'
+		demo(desk, 'Open the mouse from the desk'),
+		doc('advanced/transitions/#hero-and-compact-destinations', 'Set up transitions from a hero')
 	),
 
 	'media-switch': topic(
@@ -246,8 +264,12 @@ export const features = {
 			'Each view can use its own framing. A photo can fill the available space while a technical drawing keeps every dimension visible.'
 		],
 		'rail-switch',
-		station,
-		'detail-pages/media/#a-shared-fit-separate-media-lifetimes'
+		demo(station, 'View the workstation drawings'),
+		doc(
+			'detail-pages/media/#a-shared-fit-separate-media-lifetimes',
+			'Fit images and models in one view'
+		),
+		doc('detail-pages/media/#choose-media', 'Add media to a product')
 	),
 	'focus-zoom': topic(
 		'Zoom and adaptive controls',
@@ -256,8 +278,8 @@ export const features = {
 			'Turn the product or pan across it while zoomed in. Zoom out or select the minimap to bring the surrounding information back.'
 		],
 		'adaptive-minimap',
-		tool,
-		'reference/detail-layout/#zoom-and-fullscreen'
+		demo(tool, 'Zoom in on the ratchet head'),
+		doc('reference/detail-layout/#zoom-and-fullscreen', 'Adapt the layout when zooming')
 	),
 	'adaptive-minimap': topic(
 		'Interactive minimap',
@@ -266,8 +288,8 @@ export const features = {
 			'The preview can move from the media rail to the scroll header. In an ultrawide parts list or build it can stay out of the way until you zoom in.'
 		],
 		'states',
-		tool,
-		'reference/detail-layout/#docking-while-reading'
+		demo(tool, 'Try the ratchet minimap'),
+		doc('reference/detail-layout/#docking-while-reading', 'Place controls while reading')
 	),
 	'guided-features': topic(
 		'Guided product features',
@@ -276,8 +298,8 @@ export const features = {
 			'A line can point to an exact spot. Add photographs or video beside the model to explain how the mechanism works.'
 		],
 		'guided-features',
-		tool + '#zyklop-kugelarretierung',
-		'detail-pages/spatial-sections/#features'
+		demo(tool + '#zyklop-kugelarretierung', 'Explore the ratchet locking mechanism'),
+		doc('detail-pages/spatial-sections/#features', 'Connect features to camera positions')
 	),
 	'guided-build': topic(
 		'Interactive assembly instructions',
@@ -286,8 +308,9 @@ export const features = {
 			'Part focus mutes earlier pieces so the new ones stand out. Builders can select a part, move between steps or return to the completed model and download the manual.'
 		],
 		'guided-build',
-		build,
-		'detail-pages/spatial-sections/#assembly'
+		demo(build, 'Build the police car'),
+		demo(station + '#assembly-instructions', 'Assemble the workstation'),
+		doc('detail-pages/spatial-sections/#assembly', 'Create assembly instructions')
 	),
 	'build-return': topic(
 		'Leave and resume a build',
@@ -296,8 +319,8 @@ export const features = {
 			'As the reader moves into inspection, a gradual reveal replaces the partial build with the complete product. Returning restores the earlier view. Reloading starts a fresh visit.'
 		],
 		'build-return',
-		build,
-		'detail-pages/spatial-sections/#assembly'
+		demo(build, 'Pause and resume the police car build'),
+		doc('detail-pages/spatial-sections/#assembly', 'Organise a build into steps')
 	),
 	'part-history': topic(
 		'Find a part’s assembly step',
@@ -306,8 +329,8 @@ export const features = {
 			'The same link works from the completed overview. Pointing to a connected part previews its name and step before you leave your current position.'
 		],
 		'part-history',
-		build,
-		'detail-pages/spatial-sections/#assembly'
+		demo(build, 'Trace a brick to its step'),
+		doc('detail-pages/spatial-sections/#assembly', 'Assign parts to assembly steps')
 	),
 	'linked-inventory': topic(
 		'Parts and connections',
@@ -316,8 +339,8 @@ export const features = {
 			'Search by name or function, sort by quantity and select a row to keep matching parts highlighted. The model also lets you select an individual component from a group.'
 		],
 		'linked-inventory',
-		kit,
-		'detail-pages/spatial-sections/#inspection'
+		demo(kit, 'Inspect the tool case contents'),
+		doc('detail-pages/spatial-sections/#inspection', 'Set up a linked parts list')
 	),
 	'section-fullscreen': topic(
 		'Fullscreen exploration',
@@ -326,8 +349,8 @@ export const features = {
 			'The layout can stack the panel below the model in portrait orientation. Returning to the article preserves the current step, filter or selection.'
 		],
 		'fullscreen',
-		kit,
-		'interaction/help/#detail-page-view-switch'
+		demo(kit, 'Open the tool case in fullscreen'),
+		doc('interaction/help/#detail-page-view-switch', 'Configure the view switch')
 	)
 };
 export type FeatureId = keyof typeof features;
