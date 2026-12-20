@@ -105,14 +105,23 @@
 	});
 
 	async function focusSearch() {
-		// In the native fallback the header can be above the viewport. Reveal it
-		// before the popup starts tracking scroll, so typing cannot dismiss it.
+		// A transformed header cannot be revealed by scrollIntoView. The stage
+		// releases its inert state once the header has returned to the viewport.
 		const bounds = root?.getBoundingClientRect();
 		if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
-			root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			if (root?.closest('.stage-virtual-scroll-active')) {
+				window.scrollTo({ top: 0, behavior: 'instant' });
+			} else {
+				root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			}
 		}
 		opened = true;
 		await tick();
+		const deadline = performance.now() + 1000;
+		while (opened && root?.closest('[inert]') && performance.now() < deadline) {
+			await new Promise(requestAnimationFrame);
+		}
+		if (!opened || !root?.isConnected) return;
 		input?.focus({ preventScroll: true });
 		input?.select();
 	}

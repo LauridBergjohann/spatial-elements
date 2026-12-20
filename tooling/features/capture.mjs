@@ -17,6 +17,7 @@ const paths = {
 	keys: 'workbench/winkelschluessel',
 	desk: 'consumer',
 	tool: 'workbench/zyklop-speed',
+	exclusive: 'exclusive',
 	watch: 'exclusive/chronograph',
 	car: 'playground/brick-police-maxi',
 	set: 'workbench/kraftform-kompakt',
@@ -96,7 +97,7 @@ async function open(key, width = 1440, height = 900, options = {}, surface) {
 	if (options.javaScriptEnabled === false) return;
 	await page.waitForSelector('.stage[data-stage-state=enhanced]');
 	if (key === 'grid') await page.waitForSelector('.spatial-scene-card');
-	else if (['desk', 'hall'].includes(key))
+	else if (['desk', 'hall', 'exclusive'].includes(key))
 		await page.waitForSelector('[data-spatial-hero][data-ready=true]');
 	else
 		await page.waitForFunction(
@@ -738,33 +739,36 @@ const scenes = {
 		await finish(poster);
 	},
 	scan: async () => {
-		await open('desk', 1440, 960);
-		await start('scan', { x: 0, y: 94, width: 1440, height: 546 });
+		await open('exclusive', 1440, 800);
+		await sleep(1800);
+		await start('scan', { x: 0, y: 210, width: 1440, height: 590 });
 		const scan = page.locator('[data-spatial-hero] button.scan');
-		const before = await evaluate(
-			() => window.__stageVisualTest.getVisibilityStats().hero.highlight.starts
-		);
-		await move(182, 525);
-		await tick(10);
-		await aim(scan, 22);
-		await tick(9);
+		const stats = () => evaluate(() => window.__stageVisualTest.getVisibilityStats().hero);
+		const before = (await stats()).highlight.starts;
+		await move(208, 674);
+		await tick(29);
+		await aim(scan, 24);
+		await tick(16);
 		await click();
-		await move(182, 525, 19);
-		point = null;
-		await tick(48);
-		assert(
-			(await evaluate(() => window.__stageVisualTest.getVisibilityStats().hero.highlight.starts)) >
-				before
-		);
-		await scan.evaluate((e) => e.focus({ preventScroll: true }));
-		for (let i = 0; i < 3; i++) {
-			await page.keyboard.press('Shift+Tab');
-			await tick(29);
+		await move(208, 674, 17);
+		await tick(46);
+		assert((await stats()).highlight.starts > before);
+		// Hover the real geometry. Tabbing to the hidden proxy while the mouse
+		// is parked on another control would demonstrate two input modes at once.
+		async function hover(x, y, index) {
+			await move(x, y, 36);
+			await tick(32);
+			const tips = await page.locator('[role="tooltip"]:visible').allTextContents();
+			console.log(n, tips, (await stats()).hovered);
+			assert.equal(tips.length, 1);
+			assert.equal((await stats()).hovered, index);
 		}
-		assert(await page.locator('[data-hero-link]:focus').count());
+		await hover(546, 552, 0);
 		const poster = n - 1;
-		await evaluate(() => document.activeElement.blur());
-		await tick(19);
+		await hover(864, 540, 1);
+		await move(720, 750, 18);
+		await move(208, 674, 34);
+		await tick(26);
 		await finish(poster);
 	},
 	fullscreen: async () => {

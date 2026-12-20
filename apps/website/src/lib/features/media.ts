@@ -20,7 +20,11 @@ const movies = {
 		610,
 		'Simulated SpaceMouse input moves the camera toward the workstation and back'
 	],
-	scan: [1440, 546, 'Replaying the opening scan and moving keyboard focus between products'],
+	scan: [
+		1440,
+		590,
+		'Replay the product scan, then hover over the Chronograph and Nocturne Reserve in turn'
+	],
 	'compact-header': [
 		1440,
 		768,
@@ -104,7 +108,12 @@ const comparisons = {
 } satisfies Record<string, ComparisonData>;
 
 export type MediaId =
-	keyof typeof movies | keyof typeof comparisons | 'desk' | 'states' | 'context' | 'layout';
+	| keyof typeof movies
+	| keyof typeof comparisons
+	| 'section-layouts'
+	| 'states'
+	| 'context'
+	| 'layout';
 export function medium(id: MediaId) {
 	if (id === 'context')
 		return {
@@ -117,10 +126,15 @@ export function medium(id: MediaId) {
 			)
 		} as const;
 	if (id === 'layout') return { kind: 'layout' } as const;
-	if (id === 'desk')
+	if (id === 'section-layouts')
 		return {
 			kind: 'image',
-			image: shot('content-pages', 'Products arranged together in the home office', 606, 404)
+			image: {
+				src: folder + 'section-layouts.svg',
+				alt: 'Examples of Page Sections layouts including a hero, card grid, carousel, comparison, timeline and video',
+				width: 900,
+				height: 504
+			}
 		} as const;
 	if (id === 'states') return { kind: 'states' } as const;
 	if (id in movies) {

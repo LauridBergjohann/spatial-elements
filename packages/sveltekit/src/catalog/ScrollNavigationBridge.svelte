@@ -294,6 +294,9 @@
 			earlyReplayComplete = navigation.complete;
 			return;
 		}
+		// Once Kit has navigated during GPU startup, the initial scroll snapshot
+		// is obsolete, even if Back takes us to the very same URL before init ends.
+		initial = undefined;
 		if (!pendingNavigation) rememberPosition();
 		stopActive(navigation.to?.url, navigation.type === 'popstate' ? 'history' : navigation.willUnload ? 'leave' : 'superseded');
 		pendingNavigation = true;

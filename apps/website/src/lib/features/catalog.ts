@@ -14,7 +14,7 @@ export const pages = {
 	'content-pages': {
 		title: 'Content pages',
 		introduction:
-			'Combine ordinary Page Sections with spatial sections in any order. A Spatial Object represents one product, such as a mouse. A Spatial Scene brings several objects together on a desk, with a shared camera, lighting and surroundings.'
+			'A content page brings a collection of products or stories together. Use it for a portfolio, a campaign landing page or a product list where visitors can compare options before opening a detail page.'
 	},
 	'detail-pages': {
 		title: 'Detail pages',
@@ -185,25 +185,35 @@ export const features = {
 		doc('detail-pages/spatial-sections/#inspection', 'Connect a parts list to the model')
 	),
 
-	'room-hero': topic(
-		'Spatial hero',
+	composition: topic(
+		'Page Sections',
 		[
-			'A spatial hero is an interactive scene at the top of a collection. Showing products together gives visitors a sense of scale that separate catalogue photos rarely convey. A planner can judge how a shelf fits beside a workstation before opening either product.',
-			'The scene can fill the screen or leave the next section in view. Products can move closer together on a narrow phone. A poster holds their place while the scene loads.'
+			'Every section from Page Sections works on a Spatial Content Page. A section is a building block with a specific job. A heading introduces a range, an image and text explain what sets it apart, and a comparison lets readers judge two finishes side by side.',
+			'Mix these blocks with interactive 3D sections in the same layout. They share the page’s spacing, typography and theme.'
 		],
-		'desk',
+		'section-layouts',
+		demo('https://page-sections.bergjohann.com/sections/', 'Browse all Page Sections'),
+		doc('sections/composition/', 'Compose a content page')
+	),
+	'hero-interaction': topic(
+		'Explore the scene from different angles',
+		[
+			'Light, shadows and the surrounding space help visitors judge scale and distance. A keyboard in front of a monitor, for example, gives a sense of how much desk space is left.',
+			'Move the pointer across the scene or tilt a phone with motion access enabled to see a subtle change in perspective. Drag with a mouse or start a horizontal swipe on a touchscreen to turn the view.'
+		],
+		'hover',
+		demo(desk, 'Look around the home office'),
 		demo(hall, 'Explore the industrial hall'),
-		demo(desk, 'Visit the home office'),
-		doc('sections/hero/#height', 'Choose a height for the hero')
+		doc('sections/hero/#environment', 'Set up lighting and surroundings')
 	),
 	'model-hints': topic(
 		'Discover interactive products',
 		[
-			'A realistic scene can look like a photograph. A brief sweep of light traces the products that visitors can open, helping them find a starting point without a permanent label on every object.',
-			'Pointer and keyboard focus then identify individual links. The opening scan is optional and can be skipped when someone scrolls or prefers reduced motion.'
+			'Place individual Spatial Objects in the scene to give each product its own link. Selecting the watch opens its detail page, while the display plinth remains part of the setting.',
+			'A brief sweep of light reveals the selectable products when the scene opens. Use the scan button to repeat it. Hovering over a product outlines its shape and shows its name.'
 		],
 		'scan',
-		demo(desk, 'Scan the desk for products'),
+		demo('/showcase/exclusive/', 'Find the watch and fragrance'),
 		doc('sections/hero/#highlight', 'Configure product highlights')
 	),
 	'compact-hero': topic(
@@ -217,7 +227,7 @@ export const features = {
 		doc('sections/hero/#fallback', 'Plan a fallback for the hero')
 	),
 	'comparison-rail': topic(
-		'Interactive product carousel',
+		'Spatial Carousel Section',
 		[
 			'A product carousel gives one option enough space for its key specifications and action while keeping alternatives close by. It works well for a short range of related models where visitors want to compare one decision at a time.',
 			'Choose the starting product and let visitors move through the range by dragging, swiping, scrolling sideways or using the arrow keys on a selector. Without live rendering, a scrollable strip of images still links to the products.'
@@ -227,7 +237,7 @@ export const features = {
 		doc('sections/carousel/#selection', 'Configure carousel selection')
 	),
 	'product-grid': topic(
-		'Spatial product cards',
+		'Product cards',
 		[
 			'Spatial product cards let visitors turn individual products without leaving the catalogue. When several fittings look alike from the front, checking the side or back can rule out the wrong one before opening a page.',
 			'The grid keeps the columns, descriptions and links of a Page Sections card grid. Images stand in for live models on browsers without WebGPU.'
@@ -354,6 +364,20 @@ export const features = {
 	)
 };
 export type FeatureId = keyof typeof features;
+export const heroGroup = {
+	id: 'room-hero',
+	title: 'Spatial Hero Section',
+	introduction:
+		'A Spatial Hero gives visitors a first look at a collection in a shared 3D setting. It can only appear at the beginning of a content page. Use it when seeing products together explains how they fit into a space or work as a set.',
+	items: ['hero-interaction', 'model-hints', 'compact-hero']
+} as const;
+export const cardGroup = {
+	id: 'spatial-card-grid',
+	title: 'Spatial Card Grid Section',
+	introduction:
+		'The SpatialCardGridSection adds a third dimension to the CardGridSection from Page Sections. Each card can hold a product to turn in place or a whole scene to explore.',
+	items: ['product-grid', 'scene-cards']
+} as const;
 export const groups = [
 	{
 		id: 'live-interaction',
@@ -424,15 +448,7 @@ export const order = {
 		'accessible-baseline'
 	],
 	foundations: [...foundationTopics, ...groups.flatMap((group) => [...group.items] as FeatureId[])],
-	'content-pages': [
-		'room-hero',
-		'model-hints',
-		'compact-hero',
-		'comparison-rail',
-		'product-grid',
-		'scene-cards',
-		'room-flight'
-	],
+	'content-pages': ['composition', ...heroGroup.items, 'comparison-rail', ...cardGroup.items],
 	'detail-pages': [
 		'media-switch',
 		'focus-zoom',
@@ -448,6 +464,7 @@ export const order = {
 } satisfies Record<FeaturePageId, FeatureId[]> & { overview: (keyof typeof highlights)[] };
 export const chapters = ['foundations', 'content-pages', 'detail-pages'] as const;
 export function featurePath(id: FeatureId) {
+	if (id === 'room-flight') return pagePath('foundations') + '#shared-stage';
 	const chapter = chapters.find((key) => (order[key] as FeatureId[]).includes(id))!;
 	return pagePath(chapter) + '#' + id;
 }
@@ -458,14 +475,14 @@ export const featureSearch = (['overview', ...chapters] as const).flatMap((key) 
 		group: 'Features',
 		description: pages[key].introduction
 	},
-	...(key === 'foundations'
-		? groups.map((g) => ({
-				title: g.title,
-				href: pagePath(key) + '#' + g.id,
-				group: 'Features',
-				description: g.introduction
-			}))
-		: []),
+	...(key === 'foundations' ? groups : key === 'content-pages' ? [heroGroup, cardGroup] : []).map(
+		(g) => ({
+			title: g.title,
+			href: pagePath(key) + '#' + g.id,
+			group: 'Features',
+			description: g.introduction
+		})
+	),
 	...(key === 'overview'
 		? []
 		: order[key].map((id) => ({

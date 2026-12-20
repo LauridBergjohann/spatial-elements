@@ -42,13 +42,11 @@
 			{#each highlight ? [highlight[1]] : feature.paragraphs as text}<p>{text}</p>{/each}
 			{#if highlight}
 				<p class="more">
-					<a href={featurePath(id)}>{feature.title} →</a>
+					<a href={featurePath(id)}>
+						{id === 'room-flight' ? 'Follow the full journey' : feature.title} →
+					</a>
 					{#if id === 'focus-zoom'}
 						· <a href={featurePath('adaptive-minimap')}>Interactive minimap →</a>{/if}
-				</p>
-			{:else if id === 'shared-stage'}
-				<p class="more">
-					<a href={featurePath('room-flight')}>Follow the camera from collection to detail</a>
 				</p>
 			{:else if id === 'media-switch'}
 				<p class="more" id="adaptive-layout">

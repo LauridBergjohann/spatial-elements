@@ -1,17 +1,22 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const chapters = {
 	'/features/':
 		'room-flight focus-zoom material-surfaces comparison-rail build-return accessible-baseline',
 	'/features/foundations/':
 		'shared-stage adaptive-layout lighting material-surfaces live-interaction input-ownership made-for-everyone',
-	'/features/content-pages/':
-		'room-hero model-hints compact-hero comparison-rail product-grid scene-cards room-flight',
+	'/features/content-pages/': 'composition room-hero comparison-rail spatial-card-grid',
 	'/features/detail-pages/':
 		'media-switch focus-zoom adaptive-minimap guided-features guided-build build-return part-history linked-inventory part-outlines section-fullscreen'
 };
 const sidebar = '.ps-left-sidebar nav[aria-label="Feature pages"]';
 const toc = '.ps-content-menu-slot .desktop nav';
+
+// The menu is already in the static HTML before scroll restoration switches to the stage.
+async function waitForStage(page: Page) {
+	if (process.env.SPATIAL_GPU)
+		await expect(page.locator('.stage[data-stage-state=enhanced]')).toBeVisible({ timeout: 60000 });
+}
 
 test('Static feature pages expose the catalogue, actions, comparisons and native playback', async ({
 	browser,
@@ -28,7 +33,11 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 			const response = await page.goto(path);
 			expect(response?.status()).toBe(200);
 			const ids = list.split(' ');
-			const examples = path.endsWith('foundations/') ? 12 : ids.length;
+			const examples = path.endsWith('foundations/')
+				? 12
+				: path.endsWith('content-pages/')
+					? 7
+					: ids.length;
 			await expect(page.locator('h1')).toHaveCount(1);
 			expect(
 				await page
@@ -57,7 +66,13 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 			const actions = page.locator('.row > .actions > .links');
 			await expect(actions).toHaveCount(examples);
 			for (const links of await actions.all()) {
-				await expect(links.locator('a[href^="/showcase/"]').first()).toBeVisible();
+				await expect(
+					links
+						.locator(
+							'a[href^="/showcase/"],a[href="https://page-sections.bergjohann.com/sections/"]'
+						)
+						.first()
+				).toBeVisible();
 				await expect(links.locator('a[href^="/docs/"] svg.lucide-book-text').first()).toBeVisible();
 				const labels = (await links.locator('a').allTextContents()).map((text) => text.trim());
 				expect(
@@ -102,6 +117,57 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 	} finally {
 		await page.close();
 	}
+});
+
+test('The content chapter separates the hero and card types and continues the reading path', async ({
+	page
+}) => {
+	const next = page.getByRole('navigation', { name: 'Continue reading' });
+	await page.goto('/features/foundations/');
+	await expect(next.locator('a strong')).toHaveText(['Content pages', 'Detail pages']);
+	await page.goto('/features/content-pages/');
+	await expect(page.locator('#page-heading nav a')).toHaveCount(2);
+	await expect(page.locator('#page-heading nav a').first()).toHaveAttribute('href', '/showcase/');
+	await expect(page.locator('#page-heading nav a').last()).toHaveAttribute(
+		'href',
+		'/showcase/industrial/'
+	);
+	await expect(page.locator('#composition img')).toHaveAttribute(
+		'src',
+		'/assets/features/section-layouts.svg'
+	);
+	await expect(page.locator('#room-hero h3')).toHaveText([
+		'Explore the scene from different angles',
+		'Discover interactive products',
+		'Compact scroll header'
+	]);
+	await expect(page.locator('#hero-interaction video')).toHaveAttribute(
+		'src',
+		'/assets/features/hover.mp4'
+	);
+	await expect(page.locator('#model-hints video')).toHaveAccessibleName(
+		/Chronograph and Nocturne Reserve/
+	);
+	await expect(page.locator('#model-hints a[href="/showcase/exclusive/"]')).toHaveCount(1);
+	await expect(page.locator('#spatial-card-grid h3')).toHaveText(['Product cards', 'Scene cards']);
+	await expect(
+		page.locator(
+			'#spatial-card-grid a[href="https://page-sections.bergjohann.com/sections/card-grid/"]'
+		)
+	).toHaveCount(1);
+	await expect(page.locator('#room-flight')).toHaveCount(0);
+	await expect(next.locator('a strong')).toHaveText(['Foundations', 'Detail pages']);
+	await waitForStage(page);
+	// The fixed stage translates the document, so native scrollIntoView cannot reach the last row.
+	const detail = next.locator('a').last();
+	await page.mouse.move(650, 400);
+	await page.mouse.wheel(
+		0,
+		await detail.evaluate((el) => el.getBoundingClientRect().top - innerHeight / 2)
+	);
+	await expect(detail).toBeInViewport({ ratio: 0.99 });
+	await detail.click();
+	await expect(page.locator('h1')).toHaveText('Detail pages');
 });
 
 test('The home page and docs share the getting started steps', async ({ page }) => {
@@ -158,6 +224,7 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 		);
 		await expect(page.locator('#guided-build h2')).toBeInViewport();
 	};
+	await waitForStage(page);
 	await page.locator(toc + ' a[href="#guided-build"]').press('Enter');
 	await expectBuild();
 	await page.reload();
@@ -170,6 +237,7 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 		'#shared-stage'
 	);
 	await page.goBack();
+	await waitForStage(page);
 	await expectBuild();
 });
 
@@ -335,18 +403,27 @@ test('Compact navigation reaches the last chapter and search focuses a deep link
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/features/foundations/');
 	await page.locator('.ps-comparison.enhanced').first().waitFor();
+	await waitForStage(page);
 	await page.locator('.ps-content-menu-slot summary').press('Enter');
 	const link = page.locator('a[href="#made-for-everyone"]:visible').last();
 	await expect(link).toBeInViewport({ ratio: 0.99 });
 	await link.press('Enter');
 	await expect(page.locator('#made-for-everyone h2')).toBeInViewport();
 	await page.setViewportSize({ width: 1920, height: 900 });
+	await expect(page.locator(toc)).toBeVisible();
+	const search = page.getByRole('combobox');
+	await expect(page.locator('.site-search input')).toBeAttached();
 	await page.keyboard.press('Control+k');
-	await page.getByRole('combobox').fill('Interactive minimap');
-	await page.keyboard.press('ArrowDown');
-	await page.keyboard.press('Enter');
+	await expect(search).toBeFocused();
+	await search.fill('Interactive minimap');
+	const result = page.getByRole('option').first();
+	await expect(result).toContainText('Interactive minimap');
+	await search.press('ArrowDown');
+	await expect(result).toHaveAttribute('aria-selected', 'true');
+	await search.press('Enter');
 	await expect(page).toHaveURL(/features\/detail-pages\/#adaptive-minimap$/);
-	await expect(page.locator('#adaptive-minimap')).toBeFocused();
+	await expect(page.locator('#adaptive-minimap:focus, #adaptive-minimap h2:focus')).toHaveCount(1);
+	await expect(page.locator('#adaptive-minimap h2')).toBeInViewport();
 	for (const width of [1440, 820, 390]) {
 		await page.setViewportSize({ width, height: 900 });
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

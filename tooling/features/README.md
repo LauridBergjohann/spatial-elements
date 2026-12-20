@@ -50,7 +50,7 @@ All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name
 | gestures | workbench/zyklop-speed | Pinch, pan with two contacts, tap the minimap | 1440 × 820 | 6.73 |
 | tilt | consumer | Change the roll of a simulated device and follow the desk perspective | 412 × 484 | 6.57 |
 | controller | industrial/item-workstation | Move toward the workstation with the SpaceMouse cap and pull back | 966 × 610 | 7.03 |
-| scan | consumer | Replay the introductory scan and focus individual products with Shift+Tab | 1440 × 546 | 7.13 |
+| scan | exclusive | Replay the scan, then hover over Chronograph and Nocturne Reserve with one tooltip at a time | 1440 × 590 | 11.53 |
 | compact-header | industrial | Scroll to the compact hall and activate its return link | 1440 × 768 | 7.63 |
 | cards | industrial | Turn the profile beside its stationary neighbour | 712 × 332 | 7.20 |
 | scenes | showcase overview | Hover and turn the desk in the first scene card | 944 × 360 | 7.03 |
