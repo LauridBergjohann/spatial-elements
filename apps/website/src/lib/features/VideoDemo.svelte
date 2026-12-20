@@ -75,12 +75,7 @@
 	}
 </script>
 
-<figure style:max-width={(21 * clip.width) / clip.height + 'rem'}>
-	<figcaption>
-		Video demo <span>
-			· {clip.seconds.toFixed(1)} s{clip.simulated ? ' · Simulated input' : ''}
-		</span>
-	</figcaption>
+<figure style:max-width={(24 * clip.width) / clip.height + 'rem'}>
 	<div>
 		<!-- Silent screen capture. The adjacent explanation describes the same actions. -->
 		<!-- svelte-ignore a11y_media_has_caption -->
@@ -95,7 +90,7 @@
 			height={clip.height}
 			poster={clip.poster}
 			src={clip.src}
-			aria-label={clip.label}
+			aria-label={clip.label + (clip.simulated ? ' (simulated input)' : '')}
 		>
 			<a href={clip.src}>Open recording</a>
 		</video>
@@ -110,17 +105,6 @@
 <style>
 	figure {
 		margin: 0;
-	}
-	figcaption {
-		font-size: 0.875rem;
-		line-height: 1.6;
-		font-weight: 650;
-		color: var(--ps-ink);
-		margin-bottom: 0.55rem;
-	}
-	figcaption span {
-		font-weight: 400;
-		color: var(--ps-body);
 	}
 	div {
 		position: relative;

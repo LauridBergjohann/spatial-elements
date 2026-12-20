@@ -9,7 +9,7 @@ export const pages = {
 	foundations: {
 		title: 'Foundations',
 		introduction:
-			'See how a product stays in view across pages, how controls adapt to the screen and how people can explore with the devices they have.'
+			'Spatial Elements brings live 3D into ordinary web pages. Visitors can explore a product with familiar controls, follow links and keep their bearings as the view changes.'
 	},
 	'content-pages': {
 		title: 'Content pages',
@@ -35,327 +35,362 @@ const desk = '/showcase/consumer/',
 	kit = '/showcase/workbench/kraftform-kompakt/#set-contents',
 	solutions = hall + '#example-products';
 
-function topic(
-	title: string,
-	paragraphs: string[],
-	media: MediaId,
-	demo: string,
-	hint: string,
-	docs: string
-) {
-	return { title, paragraphs, media, demo, hint, docs: '/docs/' + docs };
+function topic(title: string, paragraphs: string[], media: MediaId, demo: string, docs: string) {
+	return { title, paragraphs, media, demo, docs: '/docs/' + docs };
 }
 
 export const features = {
 	'shared-stage': topic(
-		'Continuous 3D scenes',
+		'One journey across multiple pages',
 		[
-			'The desk stays in view as you open the mouse’s product page. The camera moves closer without losing the setting.',
-			'Pages can share a single 3D stage behind normal HTML. This keeps the object in view while the headline, article and actions change. A direct visit starts at the destination view. A continuous move needs a matching product and setting on both pages.'
+			'Following a product from a collection to a close-up can be disorienting when every link changes the setting. Spatial Elements keeps a shared 3D scene in place while each page brings the next decision into focus.',
+			'A shopper can recognise the same tool case on the workbench, turn it to inspect a socket and go back to compare the rest of the range. Each page still has its own address, so a colleague can open the product directly.'
 		],
-		'room-flight',
-		desk,
-		'Open the M750 mouse, then use Back.',
+		'journey',
+		'/showcase/',
 		'foundations/page-shell/#persistent-layout'
 	),
 	'adaptive-layout': topic(
-		'Responsive and ultrawide layouts',
+		'Made for every screen',
 		[
-			'On a phone, the model sits above its explanation. Portrait tablets can stack them too. On a landscape desktop, they can sit side by side.',
-			'Seven layout sizes follow the Page Sections grid. With at least 2,300 pixels of width and 512 pixels of usable height, the detail page can give the article its own scrolling pane. Read the dimensions or follow a build while the product fills the space alongside it.'
+			'A product page has to leave room for both the object and the information that helps someone choose it. Across seven layout sizes, the model can sit above the article on a phone, share the screen on a laptop or stay in view beside an independently scrolling article on an ultrawide display.',
+			'The controls adapt too. A phone can use its motion sensor to reveal depth. At a design workstation, a SpaceMouse can move the camera while the other hand selects parts.'
 		],
 		'layout',
-		station,
-		'Resize the window and scroll through the workstation features.',
+		desk + 'logitech-ergo-k860/',
 		'detail-pages/responsive-layout/#ultrawide'
 	),
-	'material-surfaces': topic(
-		'Glass and frosted panels',
+	lighting: topic(
+		'Light and dark, right into the scene',
 		[
-			'Look at the watch dial behind the price. Frosted blurs the markings so the figures stay easy to read. Glass shows more of the dial, with a subtle bend and sheen along the edge.',
-			'Choose a finish for panels and controls in light and dark themes. Glass uses the image behind the panel to create the distortion. Solid gives text an opaque background. The standard theme starts with Frosted. This site uses Glass for the watch.'
+			'A bright workshop behind a dark page can still fill the screen with glare. Spatial Elements lets a theme carry through from HTML text and panels to the lighting, surfaces and surroundings of the 3D scene.',
+			'For a catalogue that people use in daylight and after dark, both views can keep the product easy to read. A task light can pick out the worktop as the rest of the hall grows dim.'
+		],
+		'lighting',
+		station,
+		'reference/types/#stage-panel-theme'
+	),
+	'material-surfaces': topic(
+		'Materials down to the finest detail',
+		[
+			'A panel over a moving product has two jobs. It needs to keep the text legible and leave enough of the scene visible to make sense of what lies behind it.',
+			'Frosted panels soften busy details. Glass adds reflections and bends the view along the edge through refraction. Designers can set these finishes through the theme, or choose a solid surface for a denser interface.'
 		],
 		'surfaces',
 		'/showcase/exclusive/chronograph/',
-		'Move the watch behind a panel edge and switch themes.',
 		'reference/types/#stage-panel-theme'
 	),
-	'part-outlines': topic(
-		'Outlines and hidden parts',
+	'mouse-hover': topic(
+		'Mouse hover',
 		[
-			'The drawer disappears behind the worktop, but its outline continues across it. The edge adjusts for contrast on light and dark surfaces. A quieter, broken line marks the hidden stretch.',
-			'Point to a component or focus its row for a temporary preview. Select it to add a tint and keep the highlight as you turn the model. The list also reaches parts that are completely out of sight.'
+			'A small shift in perspective can tell a visitor that a product is interactive before they click. On a collection page, the camera follows the pointer gently and an outline identifies the product that a click will open.'
 		],
-		'outlines',
-		station + '#components',
-		'Search for Drawer unit and select its row.',
-		'detail-pages/spatial-sections/#inspection'
-	),
-	'native-navigation': topic(
-		'Native links and keyboard navigation',
-		[
-			'Compare two products in separate tabs. Card titles and the active product link in a carousel are ordinary browser links. Right-click a link for the context menu, or use Ctrl-click or Command-click.',
-			'Tab moves focus between links and buttons. Enter follows a link. With a carousel selector focused, the left and right arrows change the selection. Browser Back returns to the collection. Free rotation on a model has its own pointer controls.'
-		],
-		'links',
-		solutions,
-		'Press Tab to reach a product link and open it in a new tab.',
-		'advanced/navigation/#shared-elements'
-	),
-	'input-ownership': topic(
-		'Mouse, touch and trackpad',
-		[
-			'Drag to turn a product. In a hero or card, a horizontal swipe starts a turn and a vertical swipe scrolls the page. On a detail page, start on the model to rotate or outside its interaction area to scroll.',
-			'In a detail view, hold Ctrl or Command and turn the mouse wheel to zoom toward the pointer. A two-finger pinch on a touchscreen targets the midpoint. Compatible trackpads can pinch to zoom and scroll horizontally through a carousel. Once zoomed in, drag with the right mouse button or two fingers to pan. Ordinary vertical scrolling still moves the page.'
-		],
-		'gestures',
-		tool,
-		'Zoom in on the ratchet head, then pan along the handle.',
-		'detail-pages/media/#gesture-ownership'
+		'hover',
+		desk,
+		'sections/hero/#highlight'
 	),
 	'device-motion': topic(
 		'Device orientation',
 		[
-			'A small tilt of the phone changes the viewing angle. The movement reveals depth and suggests that you can turn the object yourself.',
-			'Cards and carousels can respond automatically after calibration. This site also enables tilt for scenes and product views. A compatible sensor, a secure connection and permission from the browser are needed. Some devices ask you to tap before sharing motion data. Motion can pause while scrolling and respects reduced motion preferences.'
+			'Touchscreens have no pointer hovering over the page. A slight tilt can give the same sense of depth by showing objects moving against their surroundings. This works particularly well in a room where products sit at different distances.',
+			'The effect needs a motion sensor, a secure connection and browser permission. It respects reduced motion preferences.'
 		],
 		'tilt',
-		'/showcase/',
-		'On a phone with motion access, hold still and then tilt gently.',
+		desk,
 		'interaction/orientation/#automatic-access'
 	),
-	'space-mouse': topic(
-		'SpaceMouse navigation',
+	touchscreen: topic(
+		'Touchscreen',
 		[
-			'A SpaceMouse is a desktop controller with a cap you push, pull and twist. Move and rotate through a 3D product view along six axes while your other hand uses the mouse to select parts.',
-			'The optional control is available in supported detail viewers. It needs a compatible 3Dconnexion device, its running driver service and permission to connect locally. The hero and cards use their own simpler controls.'
+			'To examine a small detail, spread two fingers around it. The midpoint between them anchors the zoom, so the part you picked stays in reach. Move both fingers together to pan across a larger assembly.',
+			'On product cards and in the hero, a horizontal swipe starts a turn. A vertical swipe keeps scrolling the page.'
+		],
+		'gestures',
+		tool,
+		'detail-pages/media/#gesture-ownership'
+	),
+	trackpad: topic(
+		'Multitouch trackpad',
+		[
+			'On a laptop, place the pointer over the detail you want to inspect and spread two fingers on a compatible trackpad. Pinch them together to pull back. You can move between reading and inspecting without changing tools or zooming the entire page.'
+		],
+		'trackpad',
+		tool,
+		'detail-pages/media/#gesture-ownership'
+	),
+	'mouse-keyboard': topic(
+		'Mouse and keyboard',
+		[
+			'The wheel normally scrolls the article. Hold Ctrl or Command while turning it to zoom toward the pointer instead. This lets you inspect a fitting precisely while keeping the surrounding instructions close at hand. Drag to rotate, or use the right button to pan once zoomed in.'
+		],
+		'wheel',
+		tool,
+		'detail-pages/media/#gesture-ownership'
+	),
+	'space-mouse': topic(
+		'SpaceMouse',
+		[
+			'A 3Dconnexion SpaceMouse is a controller for moving through 3D space. Its spring-loaded cap senses pushes, pulls and twists along six axes. One hand can guide the view while the other selects a component with a regular mouse.',
+			'In a supported detail view, move the cap to approach a joint or pull back to see the whole assembly. Connecting requires a compatible device, its running driver service and permission to connect locally.'
 		],
 		'controller',
 		station,
-		'With the driver running, enable SpaceMouse in the viewer.',
 		'interaction/help/#detail-page-interaction-help'
 	),
 	'accessible-baseline': topic(
-		'Accessibility and progressive enhancement',
+		'Progressive enhancement',
 		[
-			'Text, links and downloads start as HTML. With JavaScript and WebGPU, you can also turn models, pick parts and follow interactive builds. Keyboard focus makes links and controls discoverable. Reduced motion limits automatic effects.',
-			'With JavaScript but no WebGPU, posters replace models. The hero still shrinks and you can switch product images. Without JavaScript, the hero scrolls away with the page. Card links, scrollable carousel images, product information and PDF links remain available.',
-			'These screenshots show two recorded views of the workstation. Switching views leaves your browser settings unchanged.'
+			'Progressive enhancement starts with a working HTML page. Product information, images, links and downloads are available even if JavaScript never runs. That makes a catalogue useful on older hardware and on restricted browsers.',
+			'JavaScript adds controls such as the image gallery. When WebGPU is available, a live model can take the place of the product image. The essential information stays on the page in every case.'
 		],
 		'baseline',
-		station + '#assembly-instructions',
-		'Find the assembly manual, even with JavaScript disabled.',
+		'/showcase/workbench/winkelschluessel/',
 		'detail-pages/accessibility/#posters'
+	),
+	accessibility: topic(
+		'Accessibility',
+		[
+			'A screen reader cannot identify a product from pixels drawn by WebGPU alone. Spatial Elements pairs the scene with named HTML links, buttons and lists so people can reach products and choose parts by keyboard or with assistive technology.',
+			'Native links keep familiar browser actions available. Open a product in a new tab to compare it without losing your place in the carousel. Buttons handle actions such as changing the selection.'
+		],
+		'context',
+		solutions,
+		'advanced/navigation/#shared-elements'
+	),
+	'part-outlines': topic(
+		'Outlines and hidden parts',
+		[
+			'In a crowded assembly, a part may be mostly hidden from the current angle. An outline traces its full shape and uses a quieter line where another surface blocks the view. The contrast adapts as the background changes.',
+			'Point to a component or focus its row for a preview. Selecting it adds a tint and keeps it marked while you rotate the model. A parts list can even reach components that are completely out of sight.'
+		],
+		'outlines',
+		station + '#components',
+		'detail-pages/spatial-sections/#inspection'
 	),
 
 	'room-hero': topic(
 		'Spatial hero',
 		[
-			'See the height of a shelf beside a worktable on the same factory floor. Moving the pointer or tilting a supported phone gently shifts the camera. Drag to turn the whole arrangement.',
-			'The default hero fills the screen. A shorter one leaves the next section in sight. The industrial hall uses two thirds of the viewport up to 720 pixels. The arrangement can adapt to a portrait screen. A poster shows the scene while it loads or when live 3D is unavailable.'
+			'A spatial hero is an interactive scene at the top of a collection. Showing products together gives visitors a sense of scale that separate catalogue photos rarely convey. A planner can judge how a shelf fits beside a workstation before opening either product.',
+			'The scene can fill the screen or leave the next section in view. Products can move closer together on a narrow phone. A poster holds their place while the scene loads.'
 		],
 		'desk',
 		hall,
-		'Turn the view to compare the shelf and workstation.',
 		'sections/hero/#height'
 	),
 	'model-hints': topic(
 		'Discover interactive products',
 		[
-			'A brief scan can trace the products when a room first opens. Point to a product or focus its link to see an accent outline, then select it to open the product page.',
-			'The scan is optional and off by default. The showcase enables it and offers a replay button. Scrolling or a reduced motion preference can prevent the opening animation.'
+			'A realistic scene can look like a photograph. A brief sweep of light traces the products that visitors can open, helping them find a starting point without a permanent label on every object.',
+			'Pointer and keyboard focus then identify individual links. The opening scan is optional and can be skipped when someone scrolls or prefers reduced motion.'
 		],
 		'scan',
 		desk,
-		'Replay the scan and point to the keyboard.',
 		'sections/hero/#highlight'
 	),
 	'compact-hero': topic(
 		'Compact scroll header',
 		[
-			'Scroll down and the camera settles as the scene contracts into a narrow header. A glimpse of the room reminds you which collection you are reading. Select the compact header to return to the top.',
-			'The compact header is optional. Its default height matches the 66-pixel menu. With JavaScript, the poster can shrink too. Without it, the full image scrolls away with the article.'
+			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products.',
+			'The compact header can use the scene’s poster when live rendering is unavailable. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',
 		hall,
-		'Scroll past the hall, then select the compact scene.',
 		'sections/hero/#fallback'
 	),
 	'comparison-rail': topic(
 		'Interactive product carousel',
 		[
-			'Bring one product to the centre to compare its features and main action with its neighbours. The perspective shifts as the page scrolls. The centred product can show key specifications and a direct link to the supplier. A quick drag sends the row gliding before it slows to a stop.',
-			'Drag with the mouse, swipe, scroll sideways on a trackpad or use the arrows and dots. With a dot focused, use the arrow keys. Right-click the active product link to open a separate tab. Select a neighbour to centre it. Open the active model link or its title for details.',
-			'The first item is the default. You can choose a starting position or name a specific product. Both industrial examples start on the second item. Without live 3D, scroll the image strip and follow product links. The animated controls and changing summary need the interactive view.'
+			'A product carousel gives one option enough space for its key specifications and action while keeping alternatives close by. It works well for a short range of related models where visitors want to compare one decision at a time.',
+			'Choose the starting product and let visitors move through the range by dragging, swiping, scrolling sideways or using the arrow keys on a selector. Without live rendering, a scrollable strip of images still links to the products.'
 		],
 		'comparison-rail',
 		solutions,
-		'Focus the second dot and press the right arrow.',
 		'sections/carousel/#selection'
 	),
 	'product-grid': topic(
 		'Spatial product cards',
 		[
-			'Scan several rows of products at once. A card responds gently as the pointer approaches or a phone tilts. Drag to turn just that product before deciding whether to open it.',
-			'Start with a Page Sections CardGrid and keep its column layout, copy and links. Switch to SpatialCardGridSection and supply a stage, model data and posters. Unlike a carousel with one detailed summary, this puts many previews in reach. Images and real links still work without scripts or WebGPU.'
+			'Spatial product cards let visitors turn individual products without leaving the catalogue. When several fittings look alike from the front, checking the side or back can rule out the wrong one before opening a page.',
+			'The grid keeps the columns, descriptions and links of a Page Sections card grid. Images stand in for live models on browsers without WebGPU.'
 		],
 		'cards',
 		hall + '#item-products',
-		'Turn the aluminium profile and open its title.',
 		'sections/card-grid/#settings'
 	),
 	'scene-cards': topic(
 		'Scene cards',
 		[
-			'A scene card gives you a window into a whole room. Move across the desk to see how the mouse, keyboard and monitor sit together. A product card would turn just one object.',
-			'The card and the collection can share the same scene. A poster, optionally matched to the light or dark theme, keeps the room visible before the live preview appears. The link still opens the collection without 3D. A new page starts from its own camera angle.'
+			'A scene card previews an entire collection in its setting. It helps customers choose a category by recognising a task or a place, even if they do not know the product names.',
+			'A card can share the room with the collection it links to. Theme-specific posters keep the view consistent while the interactive scene loads.'
 		],
 		'scenes',
 		'/showcase/',
-		'Move over the Consumer card, then open the room.',
 		'sections/hero/#reusable-scenes'
 	),
 	'room-flight': topic(
 		'From collection to detail',
 		[
-			'Select the mouse and the camera approaches it as the other products fade. The desk, lighting and contact shadow stay in place. Back widens the view to the room again.',
-			'A live camera move needs the same object and placement, compatible levels of model detail and matching surroundings and lighting. When you look up from below, the table or floor can fade to reveal the underside.',
-			'A visible grid card or carousel item can hand over its product from its own frame. A direct link starts at the product. If there is no suitable source, or motion is reduced, the full flight can be skipped.'
+			'A continuous camera move connects a product in a collection with its detail page. Visitors can see which item they opened and where to find it again when they go back. This helps when similar products sit close together.',
+			'The pages share the product, its placement and its surroundings. A visible card or carousel can also provide the starting view. Direct links and reduced motion preferences can take the visitor straight to the destination.'
 		],
 		'room-flight',
 		desk,
-		'Open the M750 mouse, then use Back.',
 		'advanced/transitions/#hero-and-compact-destinations'
 	),
 
 	'media-switch': topic(
 		'Media rail and views',
 		[
-			'Switch from a live product to a photograph, a dimensioned drawing or a video in the same space. Select the model thumbnail to return to 3D.',
-			'Each view can fit its subject independently. A drawing can show every measurement while a room photo fills the frame. The camera controls step aside during playback or inspection of a still. Scrolling into a guided 3D section can bring the model back.'
+			'A 3D view explains shape, a photo shows a finish and a drawing answers precise questions about fit. The media rail puts those views in one place so readers can check a measurement without leaving the product.',
+			'Each view can use its own framing. A photo can fill the available space while a technical drawing keeps every dimension visible.'
 		],
 		'rail-switch',
 		station,
-		'Choose Front elevation, then return to the model.',
 		'detail-pages/media/#a-shared-fit-separate-media-lifetimes'
 	),
 	'focus-zoom': topic(
 		'Zoom and adaptive controls',
 		[
-			'Move in on the ratchet head and the panels glide toward the edges. The controls fade, leaving the mechanism in view. Turn the tool or pan across it while the miniature view keeps you oriented.',
-			'The page can frame a feature for you as you scroll. Zooming further yourself clears the surrounding interface. Zoom out or select the minimap to restore the wider view and controls.'
+			'Controls can obscure the very detail someone wants to inspect. Zooming in moves panels to the edge of the screen and gives the model the space it needs. This makes small mechanisms and markings easier to examine.',
+			'Turn the product or pan across it while zoomed in. Zoom out or select the minimap to bring the surrounding information back.'
 		],
 		'adaptive-minimap',
 		tool,
-		'Pinch or hold Ctrl or Command and scroll over the head.',
 		'reference/detail-layout/#zoom-and-fullscreen'
 	),
 	'adaptive-minimap': topic(
 		'Interactive minimap',
 		[
-			'The model preview can sit in the media rail, dock in the scroll header or become a map when you zoom. A sharp window with an accent border marks your view. The rest blurs and the window corners round to meet the map edge.',
-			'Hover can enlarge the preview. Pointer movement or an enabled motion sensor can shift its perspective. Select the map to return to the full view.',
-			'Position depends on the layout. In ultrawide assembly and inspection the rail can disappear until zoom calls up the map. A header may show the finished product while the map follows a partial build.'
+			'A close-up can make it hard to tell which part of a larger assembly you are looking at. The minimap shows the whole model and marks the area currently in view. Selecting it restores the full view.',
+			'The preview can move from the media rail to the scroll header. In an ultrawide parts list or build it can stay out of the way until you zoom in.'
 		],
 		'states',
 		tool,
-		'Scroll down, zoom in, then select the minimap.',
 		'reference/detail-layout/#docking-while-reading'
 	),
 	'guided-features': topic(
 		'Guided product features',
 		[
-			'As you read about the locking button and spinning sleeve, the ratchet turns to show each one. The camera moves closer by just the amount each explanation needs.',
-			'Pair a position on the model with text, a photo or a video. Panels can alternate sides between features. An optional line runs from the heading to a precise spot, such as a button or a connector on a controller.'
+			'A guided feature pairs an explanation with a camera position. As readers scroll, the model turns and moves closer to the relevant detail. A small release button is easier to locate when the instructions show it from the angle needed to use it.',
+			'A line can point to an exact spot. Add photographs or video beside the model to explain how the mechanism works.'
 		],
 		'guided-features',
 		tool + '#zyklop-kugelarretierung',
-		'Scroll from the locking button to the spinning sleeve.',
 		'detail-pages/spatial-sections/#features'
 	),
 	'guided-build': topic(
 		'Interactive assembly instructions',
 		[
-			'Start with the finished car. Choose Start interactive build, use Previous and Next or move the slider to a particular step. Each step can show directions, pictures and quantities.',
-			'With part focus on, earlier pieces fade to grey and new pieces keep their colours. Point to or select a tray entry to locate even a hidden piece. Switch focus off to see the original finishes. One more step after the last instruction returns to the complete overview.'
+			'Interactive assembly instructions divide a complex product into steps. Each step pairs the required parts and quantities with their position on a model you can rotate. This helps builders check orientation before fitting a piece.',
+			'Part focus mutes earlier pieces so the new ones stand out. Builders can select a part, move between steps or return to the completed model and download the manual.'
 		],
 		'guided-build',
 		build,
-		'Start the interactive build and select a piece in the tray.',
 		'detail-pages/spatial-sections/#assembly'
 	),
 	'build-return': topic(
 		'Leave and resume a build',
 		[
-			'At step 22 the police car is only partly built. Scroll forward into the parts list or back toward the introduction. A straight line sweeps across the model, revealing the finished car from bottom to top or top to bottom as you scroll.',
-			'Return to the instructions and the sweep reverses, leaving you at step 22. The section remembers your place while the page stays open. Reloading starts a fresh visit. Ordinary text after a final build section can leave the build in view.'
+			'A builder may need to check the parts list halfway through a job. The assembly section remembers the current step while the page stays open, so a detour does not mean finding the step again.',
+			'As the reader moves into inspection, a gradual reveal replaces the partial build with the complete product. Returning restores the earlier view. Reloading starts a fresh visit.'
 		],
 		'build-return',
 		build,
-		'Choose step 22, scroll to Parts list and return.',
 		'detail-pages/spatial-sections/#assembly'
 	),
 	'part-history': topic(
 		'Find a part’s assembly step',
 		[
-			'When did the left door go in? At step 22, pointing to the fitted door shows its name and step 19. Select the door to move the slider back to that step and highlight the exact piece.',
-			'This also works from the completed overview when the part is linked to its installation step. Picking one piece on the model can distinguish identical parts grouped together in the tray.'
+			'If a component looks out of place, select it on the assembled model to find the step where it was fitted. This saves searching a long manual and helps distinguish identical pieces installed at different stages.',
+			'The same link works from the completed overview. Pointing to a connected part previews its name and step before you leave your current position.'
 		],
 		'part-history',
 		build,
-		'Move to step 22 and select the left door.',
 		'detail-pages/spatial-sections/#assembly'
 	),
 	'linked-inventory': topic(
 		'Parts and connections',
 		[
-			'Point to a tool to find its row. Hover over the row or focus its control to preview the tool in the case. Select either one to keep it marked until you clear or change the selection.',
-			'Filter by name or function and sort by a column heading. A row can list the quantity and size of a group of identical pieces. Select a row to reveal the relevant section if it is partly off screen. The model lets you pick an individual one. Use the list to reach parts hidden behind others.'
+			'An inspection list connects part names and specifications to locations on the model. A technician can identify an unfamiliar connector by pointing to it, or start with a part number and find where it belongs.',
+			'Search by name or function, sort by quantity and select a row to keep matching parts highlighted. The model also lets you select an individual component from a group.'
 		],
 		'linked-inventory',
 		kit,
-		'Find the Zyklop Speed ratchet in Set contents.',
 		'detail-pages/spatial-sections/#inspection'
 	),
 	'section-fullscreen': topic(
 		'Fullscreen exploration',
 		[
-			'Open Fullscreen from an active parts list or build step. The surrounding page recedes while the model and the current task stay together. The build keeps its slider and step buttons. Inspection keeps the filter and selection.',
-			'Portrait layouts can stack the panel and model. On ultrawide screens, the panel leaves the reading pane and stands on its own. Return to Detail view to continue in the article.'
+			'Fullscreen gives a build or inspection more room while keeping the relevant controls next to the model. It is useful when comparing a long list with a crowded assembly on a small screen.',
+			'The layout can stack the panel below the model in portrait orientation. Returning to the article preserves the current step, filter or selection.'
 		],
 		'fullscreen',
 		kit,
-		'Filter the set, open Fullscreen and return to Detail view.',
 		'interaction/help/#detail-page-view-switch'
 	)
 };
 export type FeatureId = keyof typeof features;
+export const groups = [
+	{
+		id: 'live-interaction',
+		title: 'A scene that responds to you',
+		introduction:
+			'A photograph captures one viewpoint. Rendering the scene live on the visitor’s device lets the camera respond to the smallest movement. A pointer on a desktop or a tilt on a phone can invite someone to explore.',
+		items: ['mouse-hover', 'device-motion']
+	},
+	{
+		id: 'input-ownership',
+		title: 'Multiple devices, multiple inputs',
+		introduction:
+			'A technician on the shop floor and a designer at a desk may need the same close-up. Each can use the controls already at hand.',
+		items: ['touchscreen', 'trackpad', 'mouse-keyboard', 'space-mouse']
+	},
+	{
+		id: 'made-for-everyone',
+		title: 'Made for everyone',
+		introduction:
+			'People should be able to research a product on an older computer and navigate it with assistive technology. Building the page around accessible content gives people with disabilities more ways to explore it.',
+		items: ['accessible-baseline', 'accessibility']
+	}
+] as const satisfies readonly {
+	id: string;
+	title: string;
+	introduction: string;
+	items: readonly FeatureId[];
+}[];
 export const highlights = {
 	'room-flight': [
 		'Seamless page transitions',
-		'Select the mouse on a desk and follow it into a close-up. Go back and the keyboard and monitor come into view again.'
+		'A shared scene connects a collection with a product page, helping visitors recognise an item and find it again when they return.'
 	],
 	'focus-zoom': [
 		'Zoom and minimap',
-		'Zoom in and the surrounding panels move aside. A miniature view shows where you are on the product. Select it to return to the full view.'
+		'Close inspection needs space. Zooming moves the surrounding panels aside. A miniature view shows where you are on the product. Select it to return to the full view.'
 	],
 	'material-surfaces': [
 		'Glass and frosted panels',
-		'See how much of the dial shows through the panel. Glass bends the markings at the edge, while Frosted softens the space behind the text.'
+		'Panel finishes balance legibility with a sense of depth. Choose soft diffusion or refracted edges to suit the setting and the amount of text.'
 	],
 	'comparison-rail': [
 		'Interactive product carousel',
-		'Move from a shelving unit to a workstation. The summary and the main action follow the selected product.'
+		'A carousel keeps related products together and gives each selection room for a summary and a direct link.'
 	],
 	'build-return': [
 		'Assembly progress',
-		'Leave a half-built car to check the full parts list. Return to the instructions and continue at the same step.'
+		'Assembly instructions keep your place while you check a parts list, so you can resume a build without searching for the right step.'
 	],
 	'accessible-baseline': [
 		'Progressive enhancement',
-		'Start with readable instructions and a PDF download. Add a live build on supported devices. The two screenshots compare recorded views with and without JavaScript.'
+		'HTML keeps product details and links available on older devices. Browsers with JavaScript and WebGPU can add an interactive view.'
 	]
 };
+export const foundationTopics = [
+	'shared-stage',
+	'adaptive-layout',
+	'lighting',
+	'material-surfaces'
+] as const satisfies readonly FeatureId[];
 export const order = {
 	overview: [
 		'room-flight',
@@ -365,17 +400,7 @@ export const order = {
 		'build-return',
 		'accessible-baseline'
 	],
-	foundations: [
-		'shared-stage',
-		'adaptive-layout',
-		'material-surfaces',
-		'part-outlines',
-		'native-navigation',
-		'input-ownership',
-		'device-motion',
-		'space-mouse',
-		'accessible-baseline'
-	],
+	foundations: [...foundationTopics, ...groups.flatMap((group) => [...group.items] as FeatureId[])],
 	'content-pages': [
 		'room-hero',
 		'model-hints',
@@ -394,6 +419,7 @@ export const order = {
 		'build-return',
 		'part-history',
 		'linked-inventory',
+		'part-outlines',
 		'section-fullscreen'
 	]
 } satisfies Record<FeaturePageId, FeatureId[]> & { overview: (keyof typeof highlights)[] };
@@ -409,6 +435,14 @@ export const featureSearch = (['overview', ...chapters] as const).flatMap((key) 
 		group: 'Features',
 		description: pages[key].introduction
 	},
+	...(key === 'foundations'
+		? groups.map((g) => ({
+				title: g.title,
+				href: pagePath(key) + '#' + g.id,
+				group: 'Features',
+				description: g.introduction
+			}))
+		: []),
 	...(key === 'overview'
 		? []
 		: order[key].map((id) => ({

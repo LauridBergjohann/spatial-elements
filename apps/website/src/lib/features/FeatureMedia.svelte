@@ -10,14 +10,7 @@
 	<VideoDemo clip={item} />
 {:else if item.kind === 'comparison'}
 	<div class="comparison" data-comparison={id}>
-		<p>Interactive · {item.data.mode === 'toggle' ? 'Switch views' : 'Drag to compare'}</p>
 		<Comparison comparison={item.data} />
-		{#if item.data.mode === 'toggle'}
-			<div class="originals">
-				Full size
-				{#each [item.data.a, item.data.b] as view}<a href={view.image?.src}>{view.label}</a>{/each}
-			</div>
-		{/if}
 	</div>
 {:else if item.kind === 'image'}
 	<img {...item.image} loading="lazy" />
@@ -41,36 +34,13 @@
 		margin-bottom: 0;
 	}
 	.comparison {
-		max-width: 26rem;
+		max-width: 42rem;
 	}
-	[data-comparison='outlines'] {
-		max-width: 23rem;
-	}
-	[data-comparison='baseline'] {
+	[data-comparison='surfaces'] {
 		max-width: 31rem;
 	}
-	[data-comparison='layout'] {
-		max-width: 36rem;
-	}
-	[data-comparison='layout'] :global(.ps-comparison) {
-		--ratio: 16 / 9 !important;
-	}
-	.comparison p {
-		display: none;
-		margin: 0;
-		font-size: 0.875rem;
-		font-weight: 650;
-		color: var(--ps-ink);
-	}
-	.comparison:has(:global(.enhanced)) p {
-		display: block;
-	}
-	.originals {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.35rem 1rem;
-		margin-top: 0.5rem;
-		font-size: 0.85rem;
+	[data-comparison='outlines'] {
+		max-width: 26rem;
 	}
 	.states {
 		background: var(--ps-section-muted);
@@ -95,7 +65,7 @@
 		display: block;
 		max-width: 100%;
 		height: auto;
-		max-height: 21rem;
+		max-height: 25rem;
 		object-fit: contain;
 		border-radius: var(--ps-radius);
 	}

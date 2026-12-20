@@ -3,32 +3,47 @@
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Book from '@lucide/svelte/icons/book-open';
 	import { features, featurePath, type FeatureId } from './catalog';
+	import Screens from './Screens.svelte';
 	import FeatureMedia from './FeatureMedia.svelte';
 	import guides from '../showcase/documents.json';
 	const guide = guides['item-workstation'];
-	let { id, highlight }: { id: FeatureId; highlight?: string[] } = $props();
+	let {
+		id,
+		highlight,
+		nested = false
+	}: { nested?: boolean; id: FeatureId; highlight?: string[] } = $props();
 	const feature = $derived(features[id]);
 	const title = $derived(highlight?.[0] ?? feature.title);
 </script>
 
-<Section
-	section={{
-		id,
-		title,
-		headline: title,
-		headingLevel: 2,
-		divider: 'top',
-		background: { color: 'standard' }
-	}}
-	class="feature-section"
-	renderHeader={false}
-	tabindex={-1}
->
-	<div class="row">
+{#if nested}
+	<section class="subtopic" {id} tabindex="-1" aria-labelledby={id + '-title'}>
+		{@render body()}
+	</section>
+{:else}
+	<Section
+		section={{
+			id,
+			title,
+			headline: title,
+			headingLevel: 2,
+			divider: 'top',
+			background: { color: 'standard' }
+		}}
+		class="feature-section"
+		renderHeader={false}
+		tabindex={-1}
+	>
+		{@render body()}
+	</Section>
+{/if}
+{#snippet body()}
+	<div class="row" class:wide={id === 'adaptive-layout'}>
 		<div class="copy">
-			<h2 id={id + '-title'}>
+			<svelte:element this={nested ? 'h3' : 'h2'} id={id + '-title'}>
 				{#if highlight && id === 'focus-zoom'}<span id="adaptive-minimap"></span>{/if}{title}
-			</h2>
+			</svelte:element>
+			{#if id === 'adaptive-layout'}<Screens />{/if}
 			{#each highlight ? [highlight[1]] : feature.paragraphs as text}<p>{text}</p>{/each}
 			{#if highlight}
 				<p class="more">
@@ -45,14 +60,28 @@
 					<a href={featurePath('adaptive-layout')}>See the ultrawide reading pane</a>
 				</p>
 			{:else if id === 'linked-inventory'}
-				<p class="more" id="part-outlines">
+				<p class="more">
 					<a href={featurePath('part-outlines')}>See how hidden edges appear</a>
 				</p>
 			{/if}
 		</div>
-		<div class="visual"><FeatureMedia id={feature.media} /></div>
+		{#if id !== 'adaptive-layout'}
+			<div class="visual" class:phone={id === 'device-motion'}>
+				{#if id === 'space-mouse'}
+					<a href="https://3dconnexion.com/us/spacemouse/" class="family">
+						<img
+							src="/assets/features/family.svg"
+							width="800"
+							height="268"
+							loading="lazy"
+							alt="3Dconnexion SpaceMouse models illustrated — Compact, Pro and Enterprise"
+						/>
+					</a>
+				{/if}
+				<FeatureMedia id={feature.media} />
+			</div>
+		{/if}
 		<div class="actions">
-			<p>In the showcase, {feature.hint[0].toLowerCase() + feature.hint.slice(1)}</p>
 			<div class="links">
 				<a class="try" href={feature.demo} aria-label={'Try in showcase — ' + title}>
 					Try in showcase <ArrowRight size={17} aria-hidden="true" />
@@ -82,7 +111,9 @@
 			</div>
 			<div class="actions links">
 				<a class="try" href={guide.href} download>Download the workstation PDF</a>
-				<a href={features['accessible-baseline'].demo}>Open workstation instructions</a>
+				<a href="/showcase/industrial/item-workstation/#assembly-instructions">
+					Open workstation instructions
+				</a>
 			</div>
 		</div>
 	{:else if id === 'linked-inventory'}
@@ -109,9 +140,40 @@
 			</div>
 		</div>
 	{/if}
-</Section>
+{/snippet}
 
 <style>
+	.subtopic {
+		margin-top: 1.75rem;
+		padding-top: 1.75rem;
+		border-top: 1px solid var(--ps-border, #909ba855);
+	}
+	.subtopic:focus-visible {
+		outline: 2px solid var(--ps-accent);
+	}
+	.family {
+		display: block;
+		max-width: 33.25rem;
+		margin-bottom: 1rem;
+	}
+	.phone {
+		justify-self: center;
+		max-width: 100%;
+		border: 6px solid #20252c;
+		border-radius: 1.1rem;
+		background: #20252c;
+		overflow: hidden;
+	}
+	.row.wide {
+		display: block;
+	}
+	.wide p {
+		max-width: 76ch;
+	}
+	.wide .actions {
+		margin-top: 1.2rem;
+	}
+
 	:global(.ps-section.feature-section:focus-visible) {
 		outline: none;
 	}
@@ -176,7 +238,7 @@
 		text-wrap: balance;
 	}
 	h3 {
-		font-size: 1.2rem;
+		font-size: 1.28rem;
 	}
 	p {
 		margin: 0;
@@ -188,9 +250,6 @@
 	.more {
 		font-size: 0.93rem;
 		font-weight: 550;
-	}
-	.actions p {
-		margin-bottom: 0.55rem;
 	}
 	.supplement {
 		margin-top: 1.6rem;

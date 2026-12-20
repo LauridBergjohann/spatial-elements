@@ -1,21 +1,24 @@
 import type { ComparisonData } from '@page-sections/core';
 const folder = '/assets/features/';
 const movies = {
-	links: [
-		1440,
-		736,
-		'Focusing the shelving link with Tab, opening a second tab and returning to the carousel'
+	journey: [
+		1600,
+		900,
+		'From the Workbench collection card to the tool case, its sockets and back to the catalogue'
 	],
+	hover: [1200, 580, 'The camera follows the pointer across the home office desk'],
+	trackpad: [1440, 820, 'Two fingers spread and pinch on a trackpad to zoom in and out'],
+	wheel: [1440, 820, 'Holding Ctrl while turning the mouse wheel to zoom toward the ratchet head'],
 	gestures: [
 		1440,
 		820,
 		'Two touch points spread to zoom in, move together to pan and tap the minimap to return'
 	],
-	tilt: [860, 532, 'The desk responds as the simulated phone tilts from side to side'],
+	tilt: [412, 484, 'The desk responds as the simulated phone tilts from side to side'],
 	controller: [
 		966,
 		610,
-		'Simulated SpaceMouse input rotates the workstation and moves the camera closer'
+		'Simulated SpaceMouse input moves the camera toward the workstation and back'
 	],
 	scan: [1440, 546, 'Replaying the opening scan and moving keyboard focus between products'],
 	'compact-header': [
@@ -48,27 +51,6 @@ const movies = {
 	'guided-features': [1440, 762, 'Reading about the ratchet head and spinning sleeve'],
 	'guided-build': [1640, 800, 'Using Next, selecting a door and moving the step slider']
 } as const;
-const seconds: Record<keyof typeof movies, number> = {
-	links: 6.63,
-	gestures: 6.7,
-	tilt: 6.53,
-	controller: 7,
-	scan: 7.23,
-	'compact-header': 7.67,
-	cards: 7.23,
-	scenes: 7.13,
-	'rail-switch': 7.87,
-	fullscreen: 8.37,
-	'room-flight': 8.7,
-	'adaptive-minimap': 6.93,
-	'comparison-rail': 5.7,
-	'build-return': 8.23,
-	'part-history': 7.4,
-	'linked-inventory': 6.87,
-	'guided-features': 5.73,
-	'guided-build': 6.27
-};
-
 function shot(name: string, alt: string, width: number, height: number) {
 	return { src: folder + name + '.webp', alt, width, height };
 }
@@ -78,29 +60,34 @@ const pair = (label: string, src: string, alt: string, width: number, height: nu
 });
 const comparisons = {
 	surfaces: {
-		a: pair('Frosted', 'frosted', 'Soft edges of the watch behind the frosted panel', 760, 570),
-		b: pair('Glass', 'glass', 'Watch dial visible behind the glass panel', 760, 570),
+		a: pair('Frosted', 'frosted', 'Soft edges of the watch behind the frosted panel', 312, 216),
+		b: pair('Glass', 'glass', 'Watch dial visible behind the glass panel', 312, 216),
 		description: 'Watch dial behind the price panel.',
 		unavailable: 'Watch comparison unavailable.'
 	},
+	lighting: {
+		unavailable: 'Light and dark views unavailable.',
+		a: pair('Light', 'station-light', 'Ergonomic workstation in a daylight-filled hall', 1440, 900),
+		b: pair('Dark', 'station-dark', 'Workstation lit by its task light in a dark hall', 1440, 900),
+		description: 'Compare the same 3D workshop and page controls in both themes.'
+	},
 	baseline: {
-		mode: 'toggle',
+		unavailable: 'JavaScript comparison unavailable.',
 		a: pair(
-			'3D enabled',
+			'With JavaScript',
 			'enabled',
-			'Interactive workstation with assembly controls and PDF download',
+			'Live hex key model with interactive controls',
 			1440,
 			900
 		),
 		b: pair(
-			'JavaScript disabled',
+			'Without JavaScript',
 			'fallback',
-			'Workstation instructions and PDF link without JavaScript',
+			'Hex key product image, summary and links in HTML',
 			1440,
 			900
 		),
-		description: 'Workstation instructions with and without JavaScript.',
-		unavailable: 'Instruction screenshots unavailable.'
+		description: 'Product detail page with and without JavaScript.'
 	},
 	outlines: {
 		a: pair('Original', 'drawer', 'Workstation with the drawer partially hidden', 650, 560),
@@ -113,18 +100,23 @@ const comparisons = {
 		),
 		description: 'Compare the drawer before and after selection.',
 		unavailable: 'Drawer comparison unavailable.'
-	},
-	layout: {
-		mode: 'toggle',
-		a: pair('Ultrawide', 'wide', 'Workstation beside a reading pane', 2754, 980),
-		b: pair('Phone', 'portrait', 'Workstation above its summary', 390, 844),
-		description: 'Workstation on two screen sizes.',
-		unavailable: 'Layout comparison unavailable.'
 	}
 } satisfies Record<string, ComparisonData>;
 
-export type MediaId = keyof typeof movies | keyof typeof comparisons | 'desk' | 'states';
+export type MediaId =
+	keyof typeof movies | keyof typeof comparisons | 'desk' | 'states' | 'context' | 'layout';
 export function medium(id: MediaId) {
+	if (id === 'context')
+		return {
+			kind: 'image',
+			image: shot(
+				'context',
+				'Illustration of the carousel link menu with Open link in new tab over a neighbouring product',
+				1040,
+				590
+			)
+		} as const;
+	if (id === 'layout') return { kind: 'layout' } as const;
 	if (id === 'desk')
 		return {
 			kind: 'image',
@@ -139,8 +131,8 @@ export function medium(id: MediaId) {
 			width,
 			height,
 			label,
-			seconds: seconds[key],
-			simulated: key === 'gestures' || key === 'tilt' || key === 'controller',
+
+			simulated: key === 'trackpad' || key === 'gestures' || key === 'tilt' || key === 'controller',
 			src: folder + id + '.mp4',
 			poster: folder + id + '.webp'
 		} as const;

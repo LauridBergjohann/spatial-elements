@@ -14,85 +14,24 @@ Each topic below names a rendered URL. **Covered** means the statement appears i
 | `/features/#material-surfaces` | Covered | Same watch and price panel, with movable divider. |
 | `/features/#comparison-rail` | Covered | Industrial comparison on the arrow keys. |
 | `/features/#build-return` | Covered | Step 22, parts list and return. |
-| `/features/#accessible-baseline` | Covered | Two recorded workstation views. The switch changes screenshots only. |
+| `/features/#accessible-baseline` | Covered | Hex key product page with and without JavaScript, separated by a slider. |
 | `/features/#explore` | Covered | The three illustrated links replace category cards. The old foundations and content-pages IDs remain, with their former lists distributed below. |
 
-The old detail opening, inspection list, guided views, zoom and assembly rows keep their IDs. The controller supplement is visible in the list section. The rail, header and zoom strip moved to the map. The original drawing and manual examples stay associated with the workstation. The former detail fragments `#part-outlines` and `#adaptive-layout` lead to cross-links to Foundations. `#offline` still opens the document block. The old horizontal chapter bar was retired. A subsequent playback request enabled muted loops in view, with an explicit play action for reduced motion.
+The old detail opening, inspection list, guided views, zoom and assembly rows keep their IDs. The controller supplement is visible in the list section. The rail, header and zoom strip moved to the map. The original drawing and manual examples stay associated with the workstation. The outline comparison follows inspection on Detail pages. The detail fragment `#adaptive-layout` links to the four screen sizes on Foundations. `#offline` still opens the document block. The old horizontal chapter bar was retired. A subsequent playback request enabled muted loops in view, with an explicit play action for reduced motion.
 
 ## Foundations
 
-### `/features/foundations/#shared-stage`
+The page has seven main headings. Search includes the group headings and all eight subtopics. The local menu lists just the seven main sections.
 
-Evidence · BrandStageShell, Stage, LiveEnvironmentFlight and the desk example.
-
-- Covered · The camera and object are part of normal HTML page composition. The stage can survive a route change while labels, article and actions change.
-- Scoped · A shared renderer alone cannot guarantee a move. A matching source, placement and environment matter. A direct load opens at the destination.
-- Covered · The desk recording and link to the specific collection transition show travel in both directions. The original mobile OS analogy is design motivation, with no platform guarantee.
-
-### `/features/foundations/#adaptive-layout`
-
-Evidence · responsiveLayout, the workstation layout comparison and the shared Page Sections grid.
-
-- Covered · Seven sizes cover the phone, portrait tablet, conventional desktop and wide workspace. Stacked model and copy also work beyond small widths in portrait.
-- Covered · The additional scrolling pane leaves the product in sight on large work surfaces. Full-size links preserve drawing and UI detail.
-- Corrected · Physical inches, including the proposed 54-inch example, do not determine the layout. The trigger uses 2,300 CSS pixels and at least 512 usable pixels of height.
-
-### `/features/foundations/#material-surfaces`
-
-Evidence · spatialTheme.ts, panelContext.ts, PanelPresentationController, website theme.ts and the watch captures.
-
-- Covered · Panels and controls accept configurable finishes and tint. The copy shows the legibility tradeoff and mentions light and dark themes.
-- Covered · Frosted softens the background behind text. Solid gives an opaque surface. Glass leaves detail visible with edge distortion and sheen.
-- Corrected · The optical effect samples the scene. The design analogy to Liquid Glass does not establish physical reflections, traced refraction or a comparison with every CSS technique.
-- Corrected · The underlying panel type documents Glass as a fallback. The public createSpatialTheme factory specifies Frosted. The site uses Frosted for ordinary and Industrial views and Glass for Exclusive. The text describes the theme.
-
-### `/features/foundations/#part-outlines`
-
-Evidence · InspectionOutlinePass, OutlineInk, outlineStroke, highlighting.app.ts and the drawer comparison.
-
-- Scoped · Local contrast adapts to light and dark backgrounds. There is no guarantee for every colour combination.
-- Covered · A broken, quieter edge traces the hidden stretch of the drawer. Hover and focus preview it, selection adds persistent tint.
-- Scoped · A list can select even a fully hidden target. A direct pick still requires an exposed surface.
-
-### `/features/foundations/#native-navigation`
-
-Evidence · SpatialCardGridSection, SpatialCarouselSection, SpatialHeroScene and the inventory fallback probes.
-
-- Covered · Product titles and the active carousel link support context menus, new tabs and modified clicks. Browser Back preserves a path to the collection.
-- Scoped · Tab and Enter operate links and controls. Arrow keys move carousel selection when a selector has focus. Free orbit uses a pointer.
-- Corrected · A canvas hit is distinct from an anchor. The text directs the user to the real product link instead of promising a context menu on every pixel.
-
-### `/features/foundations/#input-ownership`
-
-Evidence · detailInput.ts, SpatialElementInteractionController, SpatialHeroScene, messages.ts and browserPinch.ts.
-
-- Covered · A mouse drag turns the object. Ordinary wheel input scrolls. Ctrl or Command with the wheel zooms toward the pointer.
-- Covered · Detail touch starts over the model for orbit and outside its interaction area for page scrolling. Two-finger pinch targets the midpoint. Right drag or a two-finger drag pans when zoomed.
-- Scoped · A horizontal start can take rotation on a hero or card. Vertical intent scrolls. A compatible trackpad can pinch to zoom and move horizontally through the carousel. This is separate from browser zoom.
-
-### `/features/foundations/#device-motion`
-
-Evidence · listDeviceOrientation, CarouselDeviceCamera and deviceOrientation on the website shell.
-
-- Covered · A small perspective change reveals depth and suggests interaction. Calibration and suspension during scrolling keep it restrained.
-- Corrected · Lists and carousels have automatic support. The website opts in elsewhere. Secure access, sensor availability, a possible permission gesture and motion preferences limit the effect.
-- Open · No physical phone or permission prompt was exercised in this pass.
-
-### `/features/foundations/#space-mouse`
-
-Evidence · SpaceMouseAdapter, SpaceMouseControl and SpatialElementHelp.
-
-- Covered · Push, pull and twist explain translation and rotation on six axes while the other hand operates the pointer.
-- Corrected · The optional bridge belongs to supported desktop detail views. Cards and heroes have separate input. A compatible device, driver service and local access are required.
-- Open · Physical hardware and driver connection need a separate check. The link opens interaction help, the closest existing guide.
-
-### `/features/foundations/#accessible-baseline`
-
-Evidence · browser comparison on Industrial with WebGPU blocked and with scripting off, workstation captures, feature SSR tests and inventory fallback table.
-
-- Covered · Keyboard focus, reduced automatic motion, HTML information and PDF access remain part of the reading path. No certification claim.
-- Scoped · JavaScript with WebGPU enables turning, picking and builds. Without GPU support, posters, thumbnail switching and the shrinking header remain.
-- Corrected · With scripting off the hero scrolls away. Links, scrollable carousel images, product information and downloads remain. A scripted build and selection controls cannot be assumed.
+| Anchor | Demonstration |
+| --- | --- |
+| #shared-stage | Workbench scene card to category, open case, close-up and return |
+| #adaptive-layout | Four captures of the same K860 detail page across seven supported sizes |
+| #lighting | Same workstation, camera and viewport in light and dark themes |
+| #material-surfaces | Glass and frosted corner. The recording fixture selects the finish. Visitors do not have a finish toggle. |
+| #live-interaction | Mouse hover and device orientation on the Consumer desk |
+| #input-ownership | Links to touchscreen, trackpad, mouse and keyboard, and SpaceMouse |
+| #made-for-everyone | Progressive enhancement on the hex key detail and accessible carousel navigation |
 
 ## Content pages
 
@@ -220,7 +159,7 @@ Evidence · SpatialInspectionSection, InspectionTable, inspectionData, the tool 
 - Covered · The tool case, brick inventory and electronics terminals have distinct live links. CAN field bus identifies the controller terminals.
 - Covered · Rows can show key properties, quantities and size. Filtering and column sort are features of the example table.
 - Covered · Hover works in both directions. Focus gives a temporary preview. A row or model selection persists until cleared or changed. A clipped section can move into view.
-- Scoped · List groups and individual model picks differ. Hidden parts remain reachable through rows. The outline comparison now lives at `/features/foundations/#part-outlines`.
+- Scoped · List groups and individual model picks differ. Hidden parts remain reachable through rows. The outline comparison now lives at `/features/detail-pages/#part-outlines`.
 
 ### `/features/detail-pages/#section-fullscreen`
 
@@ -235,8 +174,11 @@ The ten planned videos are now in the catalogue. See the [recording log](../../t
 
 | Page | ID | Recording |
 | --- | --- | --- |
-| Foundations | native-navigation | links |
-| Foundations | input-ownership | gestures |
+| Foundations | shared-stage | journey |
+| Foundations | mouse-hover | hover |
+| Foundations | touchscreen | gestures |
+| Foundations | trackpad | trackpad |
+| Foundations | mouse-keyboard | wheel |
 | Foundations | device-motion | tilt |
 | Foundations | space-mouse | controller |
 | Content pages | model-hints | scan |
@@ -246,7 +188,7 @@ The ten planned videos are now in the catalogue. See the [recording log](../../t
 | Detail pages | media-switch | rail-switch |
 | Detail pages | section-fullscreen | fullscreen |
 
-The eight existing recordings and posters are retained. The metadata durations in seconds are 8.70 for room-flight, 6.93 for adaptive-minimap, 5.70 for comparison-rail, 8.23 for build-return, 7.40 for part-history, 6.87 for linked-inventory, 5.73 for guided-features and 6.27 for guided-build. The visible badge uses one decimal place. The three chapter pictures remain in the compact closing links.
+All 21 recordings have posters, accessible names and controls. Duration and interaction badges have been removed from all chapters.
 
 ## Editorial and verification boundaries
 

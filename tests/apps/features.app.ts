@@ -4,11 +4,11 @@ const chapters = {
 	'/features/':
 		'room-flight focus-zoom material-surfaces comparison-rail build-return accessible-baseline',
 	'/features/foundations/':
-		'shared-stage adaptive-layout material-surfaces part-outlines native-navigation input-ownership device-motion space-mouse accessible-baseline',
+		'shared-stage adaptive-layout lighting material-surfaces live-interaction input-ownership made-for-everyone',
 	'/features/content-pages/':
 		'room-hero model-hints compact-hero comparison-rail product-grid scene-cards room-flight',
 	'/features/detail-pages/':
-		'media-switch focus-zoom adaptive-minimap guided-features guided-build build-return part-history linked-inventory section-fullscreen'
+		'media-switch focus-zoom adaptive-minimap guided-features guided-build build-return part-history linked-inventory part-outlines section-fullscreen'
 };
 const sidebar = '.ps-left-sidebar nav[aria-label="Feature pages"]';
 const toc = '.ps-content-menu-slot .desktop nav';
@@ -28,6 +28,7 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 			const response = await page.goto(path);
 			expect(response?.status()).toBe(200);
 			const ids = list.split(' ');
+			const examples = path.endsWith('foundations/') ? 12 : ids.length;
 			await expect(page.locator('h1')).toHaveCount(1);
 			expect(
 				await page
@@ -45,13 +46,19 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 				page.locator('video:not([controls]), video[autoplay],.ps-comparison .inactive')
 			).toHaveCount(0);
 			await expect(page.locator('.ps-comparison .layer img')).toHaveCount(
-				path === '/features/' ? 4 : path.endsWith('foundations/') ? 8 : 0
+				path === '/features/'
+					? 4
+					: path.endsWith('foundations/')
+						? 6
+						: path.endsWith('detail-pages/')
+							? 2
+							: 0
 			);
 			await expect(
 				page.locator('a[aria-label^="Try in showcase"][href^="/showcase/"]')
-			).toHaveCount(ids.length);
+			).toHaveCount(examples);
 			await expect(page.locator('a[aria-label^="Documentation —"][href^="/docs/"]')).toHaveCount(
-				ids.length
+				examples
 			);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 			for (const href of await page
@@ -130,6 +137,50 @@ test('Feature navigation follows Docs and registers only this chapter in reading
 	await expect(page.locator('#guided-build h2')).toBeInViewport();
 });
 
+test('Foundations groups interactions by purpose and links all four input diagrams', async ({
+	page
+}) => {
+	await page.goto('/features/foundations/');
+	await expect(page.locator('video').first()).toBeVisible();
+	await expect(page.getByText(/Video demo ·|Interactive ·/)).toHaveCount(0);
+	for (const [id, children] of Object.entries({
+		'live-interaction': ['mouse-hover', 'device-motion'],
+		'input-ownership': ['touchscreen', 'trackpad', 'mouse-keyboard', 'space-mouse'],
+		'made-for-everyone': ['accessible-baseline', 'accessibility']
+	})) {
+		expect(
+			await page
+				.locator('#' + id + ' h3')
+				.evaluateAll((nodes) => nodes.map((el) => el.closest('section')?.id))
+		).toEqual(children);
+	}
+	await expect(page.locator('#adaptive-layout img')).toHaveCount(4);
+	const links = page.locator('#input-ownership nav a');
+	await expect(links).toHaveCount(4);
+	for (const link of await links.all()) {
+		const href = await link.getAttribute('href');
+		await expect(page.locator(href + ' video')).toHaveCount(1);
+	}
+	await page.setViewportSize({ width: 1920, height: 940 });
+	await page.goto('/features/foundations/#input-ownership');
+	await expect(page.locator('#input-ownership h2')).toBeInViewport();
+	await links.nth(1).click();
+	await expect(page.locator('#trackpad h3')).toBeInViewport();
+});
+
+test('A mobile fragment change exposes the input heading and all four links', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/features/foundations/#trackpad');
+	await expect(page.locator('.stage-virtual-scroll-active')).toBeVisible({ timeout: 60000 });
+	await expect(page.locator('#trackpad h3')).toBeInViewport();
+	await page.goto('/features/foundations/#input-ownership');
+	await expect(page.locator('#input-ownership')).toBeFocused();
+	await expect(page.locator('#input-ownership h2')).toBeInViewport();
+	await expect(page.locator('#input-ownership nav a').last()).toBeInViewport();
+});
+
 test('Visible demos loop silently, suspend offscreen and remember a deliberate pause', async ({
 	page
 }) => {
@@ -165,7 +216,9 @@ test('Visible demos loop silently, suspend offscreen and remember a deliberate p
 	await expect(video).toHaveJSProperty('paused', true);
 	await expect(last).toHaveJSProperty('paused', true);
 });
-test('Every recorded example has working media and an accurate duration', async ({ page }) => {
+test('Every recorded example has a playable video, a poster and an accessible name', async ({
+	page
+}) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	const movies = new Set<string>();
 	for (const path of Object.keys(chapters)) {
@@ -186,7 +239,8 @@ test('Every recorded example has working media and an accurate duration', async 
 						width: video.videoWidth,
 						height: video.videoHeight,
 						paused: video.paused,
-						caption: video.closest('figure')?.querySelector('figcaption')?.textContent,
+						label: video.getAttribute('aria-label'),
+						poster: video.poster,
 						duration: video.duration,
 						frame: [video.getAttribute('width'), video.getAttribute('height')]
 					};
@@ -197,10 +251,12 @@ test('Every recorded example has working media and an accurate duration', async 
 			movies.add(v.src);
 			expect(v.paused).toBe(true);
 			expect([String(v.width), String(v.height)]).toEqual(v.frame);
-			expect(v.caption).toContain(v.duration.toFixed(1) + ' s');
+			expect(v.label).toBeTruthy();
+			expect(v.duration).toBeGreaterThan(1);
+			expect(v.poster).toBe(v.src.replace('.mp4', '.webp'));
 		}
 	}
-	expect(movies.size).toBe(18);
+	expect(movies.size).toBe(21);
 });
 
 test('Explicit video start, offscreen pause and keyboard comparisons without GPU', async ({
@@ -220,11 +276,10 @@ test('Explicit video start, offscreen pause and keyboard comparisons without GPU
 	const split = page.locator('#material-surfaces input[type=range]');
 	await split.press('ArrowRight');
 	await expect(split).toHaveValue('51');
-	await page.getByRole('button', { name: 'JavaScript disabled' }).click();
-	await expect(page.locator('#accessible-baseline .layer:not(.inactive) img')).toHaveAttribute(
-		'src',
-		/fallback.webp/
-	);
+	const js = page.locator('#accessible-baseline input[type=range]');
+	await js.press('ArrowLeft');
+	await expect(js).toHaveValue('49');
+	await expect(page.locator('#accessible-baseline img[src$="fallback.webp"]')).toHaveCount(1);
 	await expect(video).toHaveJSProperty('paused', true);
 	await video.scrollIntoViewIfNeeded();
 	await expect(video).toHaveJSProperty('paused', true);
@@ -238,10 +293,10 @@ test('Compact navigation reaches the last chapter and search focuses a deep link
 	await page.goto('/features/foundations/');
 	await page.locator('.ps-comparison.enhanced').first().waitFor();
 	await page.locator('.ps-content-menu-slot summary').press('Enter');
-	const link = page.locator('a[href="#accessible-baseline"]:visible').last();
+	const link = page.locator('a[href="#made-for-everyone"]:visible').last();
 	await expect(link).toBeInViewport({ ratio: 0.99 });
 	await link.press('Enter');
-	await expect(page.locator('#accessible-baseline h2')).toBeInViewport();
+	await expect(page.locator('#made-for-everyone h2')).toBeInViewport();
 	await page.setViewportSize({ width: 1920, height: 900 });
 	await page.keyboard.press('Control+k');
 	await page.getByRole('combobox').fill('Interactive minimap');

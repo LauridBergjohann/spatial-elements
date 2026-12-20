@@ -1,3 +1,4 @@
+import { device, family, touches } from './inputs.mjs';
 // Run from the repository root against the static website preview.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -11,6 +12,8 @@ const url = process.env.FEATURE_URL || 'http://127.0.0.1:4175';
 
 const paths = {
 	grid: '',
+	keyboard: 'consumer/logitech-ergo-k860',
+	keys: 'workbench/winkelschluessel',
 	desk: 'consumer',
 	tool: 'workbench/zyklop-speed',
 	watch: 'exclusive/chronograph',
@@ -42,16 +45,6 @@ function label(text, x, y, width, symbol = '') {
 		symbol +
 		'</g>';
 }
-function contact(x, y) {
-	return (
-		'<circle cx="' +
-		x +
-		'" cy="' +
-		y +
-		'" r="27" stroke="white" stroke-width="4" fill="#007866" fill-opacity=".67"/>'
-	);
-}
-
 const evaluate = (fn, arg) => page.evaluate(fn, arg);
 const sleep = (ms) => page.waitForTimeout(ms);
 async function stable() {
@@ -67,6 +60,11 @@ async function open(key, width = 1440, height = 900, options = {}, surface) {
 		colorScheme: 'light',
 		...options
 	});
+	if (options.colorScheme)
+		await page.addInitScript(
+			(scheme) => localStorage.setItem('spatial-elements-theme', scheme),
+			options.colorScheme
+		);
 	page.setDefaultTimeout(50000);
 	cdp = await page.context().newCDPSession(page);
 	if (surface) {
@@ -268,7 +266,7 @@ async function finish(poster) {
 		'-preset',
 		'fast',
 		'-crf',
-		'20',
+		id === 'journey' ? '23' : '20',
 		'-pix_fmt',
 		'yuv420p',
 		'-movflags',
@@ -335,63 +333,211 @@ async function build(width = 1916, height = 908) {
 	await open('car', width, height);
 	await anchor('assembly-instructions');
 }
+function guide(type, t, dir) {
+	annotation =
+		'<g transform="translate(24 ' +
+		(clip.height - 266) +
+		') scale(1.12)">' +
+		device(type, t, dir) +
+		'</g>';
+}
+async function wheelZoom(type) {
+	await open('tool', 1440, 1000);
+	await start(type, { x: 0, y: 0, width: 1440, height: 820 });
+	await page.mouse.move(279, 300);
+	point = { x: 279, y: 300 };
+	guide(type, 0, 0);
+	await tick(18);
+	const track = type === 'trackpad';
+	if (!track) await page.keyboard.down('Control');
+	for (const dir of [1, -1]) {
+		const count = track ? 54 : 15;
+		for (let i = 0; i < count; i++) {
+			const fraction = (i + 1) / count;
+			guide(type, dir === 1 ? fraction : 1 - fraction, dir);
+			// A precision pinch carries the Ctrl modifier without a physical keydown.
+			if (track)
+				await cdp.send('Input.dispatchMouseEvent', {
+					type: 'mouseWheel',
+					x: 279,
+					y: 300,
+					modifiers: 2,
+					deltaX: 0,
+					deltaY: -dir * 3.5
+				});
+			else await page.mouse.wheel(0, -dir * 120);
+			await tick(track ? 1 : 3);
+		}
+		guide(type, dir === 1 ? 1 : 0, 0);
+		await tick(28);
+		const focus = await evaluate(() => window.__stageVisualTest.getState().minimapFocus);
+		console.log(type, dir, focus);
+		assert(
+			dir === 1 ? focus > 0.4 : focus < 0.01,
+			'Zoom should reach the close-up and return to the overview'
+		);
+	}
+	if (!track) await page.keyboard.up('Control');
+	await finish(52);
+}
 const scenes = {
-	links: async () => {
-		await open('hall', 1440, 960);
+	context: async () => {
+		await open('hall', 1920, 960);
 		const root = page.locator('#example-products');
-		await root.evaluate((e) =>
+		await root.evaluate((el) =>
 			scrollBy({
-				top: e.getBoundingClientRect().top + (e.offsetHeight - innerHeight) / 2,
+				top: el.getBoundingClientRect().top + (el.offsetHeight - innerHeight) / 2,
 				behavior: 'instant'
 			})
 		);
 		await stable();
-		await sleep(900);
-		const title = root.locator('a.panel-copy[href*="item-shelving"]');
-		await title.evaluate((e) => e.focus({ preventScroll: true }));
-		await page.keyboard.press('Shift+Tab');
-		await start('links', { x: 0, y: 100, width: 1440, height: 736 });
-		label('Tab', 648, 42, 78);
-		await tick(18);
-		await page.keyboard.press('Tab');
-		await tick(37);
-		assert(await title.evaluate((e) => document.activeElement === e));
-		await move(815, 291, 1);
-		await aim(title, 18);
-		label('Ctrl + click', 594, 42, 177);
-		await tick(24);
-		const poster = n - 1;
-		const opened = page.context().waitForEvent('page', { timeout: 15000 });
-		await page.keyboard.down('Control');
-		await click();
-		await page.keyboard.up('Control');
-		const other = await opened;
-		point = null;
-		await other.bringToFront();
-		await other.waitForSelector('.stage[data-stage-state=enhanced]');
-		await other.waitForSelector('button.thumb-minimap');
-		await other.waitForTimeout(2500);
-		assert(other.url().includes('item-shelving/'));
-		assert(page.url().includes('industrial/?'));
-		const original = page,
-			originalCdp = cdp;
-		page = other;
-		cdp = await other.context().newCDPSession(other);
-		label('New tab', 636, 49, 135);
-		await frame();
-		for (let i = 0; i < 60; i++) {
-			fs.copyFileSync(
-				dir + '/' + String(n - 1).padStart(4, '0') + '.jpg',
-				dir + '/' + String(n).padStart(4, '0') + '.jpg'
+		await sleep(1300);
+		const anchor = await root.evaluate((el) => {
+			const targets = [...el.querySelectorAll('a.spatial-element-target[href]')].sort(
+				(a, b) =>
+					Number(a.closest('article').classList.contains('selected')) -
+					Number(b.closest('article').classList.contains('selected'))
 			);
-			n++;
+			for (const a of targets) {
+				const r = a.getBoundingClientRect();
+				const x = r.x + r.width / 2,
+					y = r.y + r.height / 2;
+				if (x > 95 && x < 970 && document.elementFromPoint(x, y)?.closest('a') === a)
+					return { x, y, href: a.href };
+			}
+		});
+
+		assert(anchor);
+		const { x, y } = anchor;
+		const left = Math.max(0, Math.min(400, Math.round(x - 580)));
+		const top = Math.max(0, Math.min(370, Math.round(y - 237)));
+		await start('context', { x: left, y: top, width: 1040, height: 590 });
+		point = { x, y };
+		// Browser chrome lives outside the captured page. Illustrate the native menu
+		// only after checking that the right click reaches a real product link.
+		await page.evaluate(() =>
+			document.addEventListener(
+				'contextmenu',
+				(event) => {
+					window.menuLink = event.target.closest('a')?.href;
+				},
+				{ once: true }
+			)
+		);
+		await page.mouse.click(x, y, { button: 'right' });
+		assert.equal(await evaluate(() => window.menuLink), anchor.href);
+		annotation =
+			'<g transform="translate(' +
+			(x - left + 22) +
+			' ' +
+			(y - top + 20) +
+			')"><rect x="4" y="6" width="370" height="190" rx="16" fill="#192b3a" opacity=".18"/><rect width="370" height="190" rx="16" fill="#fff" stroke="#bbc4ce" stroke-width="2"/><rect x="9" y="9" width="352" height="55" rx="8" fill="#e1eff0"/><g font-family="Arial" font-size="26" fill="#14202c"><text x="23" y="46" font-weight="600">Open link in new tab</text><text x="23" y="100">Open link in new window</text><path d="M12 124H358" stroke="#c2cbd0"/><text x="23" y="165">Copy link address</text></g></g>';
+		await frame();
+		await sharp(dir + '/0000.jpg')
+			.webp({ quality: 94 })
+			.toFile(out + '/context.webp');
+	},
+	art: async () => {
+		for (const type of ['gestures', 'wheel', 'trackpad', 'controller'])
+			fs.writeFileSync(
+				out + '/' + type + '.svg',
+				'<svg xmlns="http://www.w3.org/2000/svg" width="320" height="210">' +
+					device(type) +
+					'</svg>'
+			);
+		fs.writeFileSync(out + '/family.svg', family());
+	},
+	trackpad: () => wheelZoom('trackpad'),
+	wheel: () => wheelZoom('wheel'),
+	journey: async () => {
+		await open('grid', 1600, 900);
+		await sleep(1800);
+		const card = page
+			.locator('.spatial-scene-card')
+			.filter({ has: page.locator('a[href="/showcase/workbench/"]') });
+		const target = await box(
+			(await card.count())
+				? card.first()
+				: page.locator('a[href="/showcase/workbench/"]:visible').last()
+		);
+
+		await start('journey');
+		const turn = async (x, y, frames) => {
+			await page.mouse.down();
+			await move(x, y, frames);
+			await page.mouse.up();
+			await tick(14);
+		};
+		async function navigate(path, back = false) {
+			if (back) await evaluate(() => history.back());
+			else await click();
+			await until(
+				() =>
+					!!document.querySelector(
+						'[data-scene-layer=flight],[data-catalog-transition],[data-environment-flight]'
+					),
+				180,
+				false
+			);
+			await until(
+				() =>
+					!document.querySelector(
+						'[data-scene-layer=flight],[data-catalog-transition],[data-environment-flight]'
+					),
+				130
+			);
+			await tick(14);
+			console.log(n, page.url());
+			assert.equal(new URL(page.url()).pathname, path);
 		}
-		await other.close();
-		page = original;
-		cdp = originalCdp;
-		await page.bringToFront();
-		label('Original tab', 594, 42, 177);
-		await tick(38);
+		await move(524, 322);
+		await tick(17);
+		await move(target[0] - 95, target[1] - 48, 32);
+		await move(target[0] + 43, target[1] - 24, 36);
+		await tick(13);
+		await navigate('/showcase/workbench/');
+		await until(
+			() => document.querySelector('[data-spatial-hero]')?.dataset.ready === 'true',
+			120,
+			false
+		);
+		await tick(20);
+		const hit = page.locator('[data-hero-link][href*="kraftform-kompakt/"]');
+		const [x, y] = await box(hit);
+
+		await move(965, 370, 31);
+		await move(x, y + 98, 41);
+		await tick(23);
+		console.log(
+			'hover',
+			await evaluate(() => window.__stageVisualTest.getVisibilityStats().hero.hovered)
+		);
+		const poster = n - 1;
+		await navigate('/showcase/workbench/kraftform-kompakt/');
+		await tick(26);
+		await move(515, 475, 29);
+		await turn(746, 403, 54);
+		await move(536, 468, 29);
+		await page.keyboard.down('Control');
+		for (let i = 0; i < 18; i++) {
+			await page.mouse.wheel(0, -120);
+			await tick(2);
+		}
+		await page.keyboard.up('Control');
+		await tick(27);
+		const map = await evaluate(() => window.__stageVisualTest.getMinimapRect());
+		console.log(map);
+		assert(map.width > 120);
+		await turn(600, 485, 36);
+		await move(map.x + map.width / 2, map.y + map.height / 2, 36);
+		await tick(7);
+		await click();
+		await tick(40);
+		await navigate('/showcase/workbench/', true);
+		await tick(24);
+		await navigate('/showcase/', true);
+		await move(524, 322, 27);
+		await tick(20);
 		await finish(poster);
 	},
 	controller: async () => {
@@ -422,17 +568,12 @@ const scenes = {
 		await evaluate(() => window.driver.onStartMotion());
 		for (let i = 0; i < 210; i++) {
 			const phase = (i / 210) * 2 * Math.PI;
-			const yaw = 0.67 * Math.sin(phase),
-				amount = (1 - Math.cos(phase)) / 2;
-			const pose = new Matrix4()
-				.makeTranslation(origin.x, origin.y, origin.z)
-				.multiply(new Matrix4().makeRotationY(yaw))
-				.multiply(new Matrix4().makeTranslation(-origin.x, -origin.y, -origin.z))
-				.multiply(camera);
+			const amount = (1 - Math.cos(phase)) / 2;
+			const pose = camera.clone();
 			const target = origin.clone().addScaledVector(new Vector3(0, 1, 0), amount * 0.09);
 			const eye = new Vector3()
 				.setFromMatrixPosition(pose)
-				.lerp(origin, 0.12 * amount)
+				.lerp(origin, 0.59 * amount)
 				.add(target.clone().sub(origin));
 			pose.setPosition(eye);
 			await evaluate(
@@ -445,21 +586,11 @@ const scenes = {
 				},
 				[pose.toArray(), target.toArray()]
 			);
-			label(
-				'Simulated SpaceMouse',
-				110,
-				4,
-				326,
-				'<g transform="translate(30 26)"><ellipse cy="7" rx="18" ry="9" stroke="#fff" fill="none"/><ellipse cx="' +
-					9 * yaw +
-					'" cy="' +
-					(-6 + 8 * amount) +
-					'" rx="14" ry="9" fill="#7ee8ca"/></g>'
-			);
+			guide('controller', amount, Math.sin(phase));
 			await tick();
 		}
 		await evaluate(() => window.driver.onStopMotion());
-		await finish(157);
+		await finish(70);
 	},
 	cards: async () => {
 		await open('hall', 1440, 960);
@@ -506,9 +637,25 @@ const scenes = {
 		await tick(16);
 		await finish(poster);
 	},
+	hover: async () => {
+		await open('desk', 1200, 1000);
+		await sleep(1600);
+		await start('hover', { x: 0, y: 80, width: 1200, height: 580 });
+		await move(110, 354);
+		await tick(18);
+		await move(592, 411, 51);
+		await tick(15);
+		await move(1075, 456, 54);
+		await tick(12);
+		await move(110, 354, 72);
+		await tick(18);
+		await finish(80);
+	},
 	tilt: async () => {
-		await open('desk', 860, 920, { hasTouch: true });
-		await start('tilt', { x: 0, y: 80, width: 860, height: 532 });
+		await open('desk', 412, 880, { hasTouch: true });
+		await sleep(2400);
+		await stable();
+		await start('tilt', { x: 0, y: 92, width: 412, height: 484 });
 		let peak = 0;
 		for (let i = 0; i < 196; i++) {
 			const gamma = i < 28 || i > 178 ? 0 : 19 * Math.sin((2 * Math.PI * (i - 28)) / 150);
@@ -521,8 +668,8 @@ const scenes = {
 			);
 			label(
 				'Simulated tilt',
-				614,
-				35,
+				95,
+				412,
 				226,
 				'<g transform="rotate(' +
 					gamma +
@@ -553,7 +700,7 @@ const scenes = {
 							{ id: 2, x: x + r, y: y - r * 0.6 }
 						];
 			await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
-			annotation = pts.map((p) => contact(p.x, p.y)).join('');
+			annotation = touches(pts);
 			await tick();
 		}
 		const ease = (t) => 0.5 - 0.5 * Math.cos(t * Math.PI);
@@ -578,7 +725,7 @@ const scenes = {
 		assert(map.width > 120);
 		const x = map.x + map.width / 2,
 			y = map.y + map.height / 2;
-		annotation = contact(x, y);
+		annotation = touches([{ x, y }]);
 		await tick(6);
 		await page.touchscreen.tap(x, y);
 		annotation = null;
@@ -768,7 +915,7 @@ const scenes = {
 			await open('watch', 1440, 900, {}, surface);
 			await page.mouse.move(470, 355);
 			await page.mouse.down({ button: 'right' });
-			await page.mouse.move(940, 355, { steps: 10 });
+			await page.mouse.move(940, 473, { steps: 10 });
 			await page.mouse.up({ button: 'right' });
 			await page.mouse.move(10, 740);
 			await stable();
@@ -778,7 +925,7 @@ const scenes = {
 				.boundingBox();
 			rects.push(box);
 			console.log('material', surface, box);
-			await still(surface, { x: 664, y: 84, width: 760, height: 570 });
+			await still(surface, { x: 817, y: 344, width: 312, height: 216 });
 		}
 		assert.deepEqual(rects[0], rects[1]);
 	},
@@ -984,26 +1131,34 @@ const scenes = {
 		);
 		await still('drawer-selected', rect);
 	},
+	lighting: async () => {
+		for (const colorScheme of ['light', 'dark']) {
+			await open('station', 1440, 900, { colorScheme });
+			await page.waitForSelector('.brand-stage-shell[data-color-scheme=' + colorScheme + ']', {
+				timeout: 5000
+			});
+			await sleep(1300);
+			await still('station-' + colorScheme);
+		}
+	},
 	'accessible-baseline': async () => {
 		for (const javaScriptEnabled of [true, false]) {
-			await open('station', 1440, 900, { javaScriptEnabled });
-			if (javaScriptEnabled) await anchor('assembly-instructions');
-			else {
-				await page
-					.locator('.guide a[download]')
-					.first()
-					.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-				await sleep(1000);
-			}
-			assert(await page.locator('.guide a[download]').first().isVisible());
+			await open('keys', 1440, 900, { javaScriptEnabled });
+			await sleep(1450);
 			await still(javaScriptEnabled ? 'enabled' : 'fallback');
 		}
 	},
 	'adaptive-layout': async () => {
-		await open('station', 390, 844);
-		await still('portrait');
-		await open('station', 2754, 980);
-		await still('wide');
+		for (const [size, width, height] of [
+			['xs', 390, 844],
+			['m', 1024, 768],
+			['xl', 1650, 1040],
+			['3xl', 2400, 1040]
+		]) {
+			await open('keyboard', width, height);
+			await sleep(1000);
+			await still('keyboard-' + size);
+		}
 	},
 	'adaptive-minimap-states': async () => {
 		await open('tool', 1440, 1000);
