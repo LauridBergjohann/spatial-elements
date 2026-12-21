@@ -4,7 +4,7 @@ import type {} from '@spatial-elements/core/stage/stageVisualTest';
 const scenes = [
 	['industrial', 'Built for Industry', 'item-introduction', 4],
 	['workbench', 'Precision in Hand', 'collection', 4],
-	['consumer', 'Everyday Tech', 'collection', 4],
+	['consumer', 'Everyday Tech', 'collection', 5],
 	['exclusive', 'Beyond the Ordinary', 'chronograph-story', 2]
 ] as const;
 
@@ -380,4 +380,33 @@ test('portrait assembly uses stacked regions and reuses the current history entr
 		const content = el.querySelector('.spatial-split-content')!.getBoundingClientRect();
 		return model.height > 0 && model.bottom <= content.top;
 	})).toBe(true);
+});
+
+test('consumer photo participates in discovery and follows a regular external link', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.setViewportSize({ width: 1920, height: 1000 });
+	const url = 'https://www.bergjohann.com/';
+	await page.route(url, route => route.fulfill({ contentType: 'text/html', body: 'Photo destination' }));
+	const hero = page.locator('[data-spatial-hero]');
+	const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
+	const link = hero.getByRole('link', { name: 'Visit bergjohann.com' });
+	await page.goto('/showcase/consumer/?stage-test=1');
+	await expect(link).toBeVisible({ timeout: 60000 });
+	await expect(link).toHaveAttribute('href', url);
+	await hero.locator('.scan').click();
+	await expect.poll(async () => (await stats()).highlight.visible).toBe(5);
+	const pos = (await link.boundingBox())!;
+	await page.mouse.move(pos.x, pos.y + 46);
+	await expect(page.getByRole('tooltip')).toHaveText('Visit bergjohann.com');
+	await expect.poll(async () => (await stats()).hovered).toBe(4);
+	await page.mouse.click(pos.x, pos.y + 46);
+	await expect(page).toHaveURL(url);
+	await page.goBack();
+	await expect(link).toBeVisible({ timeout: 60000 });
+	await hero.locator('[data-hero-link="3"]').focus();
+	await page.keyboard.press('Tab');
+	await expect(link).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(page).toHaveURL(url);
 });

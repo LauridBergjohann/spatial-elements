@@ -564,6 +564,7 @@ test('Ultrawide assembly keeps the build action beside the PDF', async ({ page }
 		'playground/brick-police-maxi'
 	]) {
 		await page.goto('/showcase/' + route + '/');
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'fallback');
 		const panel = page.locator('.guide .actions');
 		await panel.scrollIntoViewIfNeeded();
 		const box = await panel.boundingBox();
