@@ -872,7 +872,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroElement extends SpatialPlacement {\n\tplacementId?: string;\n\telement: SpatialListItem;\n\thref?: string;\n\tlabel?: string;\n}',
+			"interface SpatialHeroElement extends SpatialPlacement {\n\tplacementId?: string;\n\telement: SpatialListItem;\n\t/** Inherit the object URL, override it, or use null or '' for decoration. */\n\thref?: string | null;\n\t/** Link and tooltip text. Blank labels use the object title. */\n\tlabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -894,16 +894,16 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'href',
 						id: 'spatial-hero-element-href',
-						type: 'string',
+						type: 'string | null',
 						optional: true,
-						description: ''
+						description: "Inherit the object URL, override it, or use null or '' for decoration."
 					},
 					{
 						name: 'label',
 						id: 'spatial-hero-element-label',
 						type: 'string',
 						optional: true,
-						description: ''
+						description: 'Link and tooltip text. Blank labels use the object title.'
 					},
 					{
 						name: 'taskLight',
@@ -1931,7 +1931,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialScenePlacement extends SpatialPlacement {\n\tid: string;\n\tobject: SpatialObject;\n\thref?: string;\n\tlabel?: string;\n}',
+			"interface SpatialScenePlacement extends SpatialPlacement {\n\tid: string;\n\tobject: SpatialObject;\n\t/** Inherit the object URL, override it, or use null or '' for decoration. */\n\thref?: string | null;\n\t/** Link and tooltip text. Blank labels use the object title. */\n\tlabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1953,16 +1953,16 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'href',
 						id: 'spatial-scene-placement-href',
-						type: 'string',
+						type: 'string | null',
 						optional: true,
-						description: ''
+						description: "Inherit the object URL, override it, or use null or '' for decoration."
 					},
 					{
 						name: 'label',
 						id: 'spatial-scene-placement-label',
 						type: 'string',
 						optional: true,
-						description: ''
+						description: 'Link and tooltip text. Blank labels use the object title.'
 					},
 					{
 						name: 'taskLight',

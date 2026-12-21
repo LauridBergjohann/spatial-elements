@@ -217,11 +217,24 @@ const bench: SpatialScene = {
   fallbackImage: '/shop.webp',
   placements: [
     { id: 'left', object: tool, position: [-0.3, 0, 0] },
-    { id: 'right', object: tool, position: [0.3, 0, 0] }
+    { id: 'middle', object: tool, href: '/tour/', label: 'Take the tour' },
+    { id: 'right', object: tool, position: [0.3, 0, 0], href: null }
   ]
 }
 const list = [tool, bench, { source: bench, itemKey: 'second', href: '/tour/' }]`}</code
 			></pre>
+		<p>
+			The left ratchet opens its own detail page. The middle one links to a tour. The right
+			one is decoration and stays out of the scan. Use <code>href: null</code> or
+			<code>href: ''</code> to disable a link. Omit <code>href</code> to inherit the object’s
+			link. An object without a link stays decorative unless you give it a destination.
+		</p>
+		<p>
+			The same options work on direct hero elements. In the
+			<a href="/showcase/consumer/">desk scene</a>, a picture frame links to an external site.
+			Its <code>label</code> supplies the tooltip and link text. A blank label uses the object
+			title. Only the object’s own route starts the shared camera move.
+		</p>
 		<pre><code
 				>{`<SpatialCardGridSection section={{ id: 'tools', title: 'Tools' }}
   {list} contentPlacement="overlay" textTone="light" />

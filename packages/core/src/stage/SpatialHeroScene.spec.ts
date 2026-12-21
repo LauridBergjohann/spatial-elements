@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
+	BoxGeometry,
+	Mesh,
+	Vector2,
 	Group,
 	Matrix4,
 	NoColorSpace,
@@ -312,4 +315,37 @@ it('interpolates per-scene distances without moving the hero or breaking old sho
 	expect(previewDistance(camera, 0, 0.045)).toBe(1);
 	for (const value of [undefined, 0, -1, Infinity, NaN])
 		expect(previewDistance({ previewDistance: value }, 1, 0.045)).toBe(1.045);
+});
+
+it('keeps opaque decoration in the hit test without offering it as a target', async () => {
+	const options = registration();
+	const config = options.read();
+	const car = config.elements[0];
+	const front = { ...car, href: null };
+	options.read = () => ({ ...config, elements: [front, car], highlight: true });
+	const load = async () => ({ scene: new Group().add(new Mesh(new BoxGeometry())) });
+	const assets = new SpatialElementAssetManager({ loader: { load } });
+	const hero = new SpatialHeroScene(options, vi.fn(), assets, {} as EnvironmentCache);
+	try {
+		await hero.loaded;
+		const camera = hero['camera'];
+		camera.position.set(0, 0, 5);
+		camera.updateMatrixWorld();
+		camera.updateProjectionMatrix();
+		const place = (x: number) => {
+			for (const { index, root } of hero['models']) {
+				root.position.set(index === 0 ? x : 0, 0, index === 0 ? 2 : 0);
+				root.updateMatrixWorld();
+			}
+			hero['updateModelAnchors'](true, 0);
+		};
+		place(0);
+		expect(hero['pick'](new Vector2(0, 0))).toBeUndefined();
+		expect(hero.getEndpoint('car')?.index).toBe(1);
+		place(2);
+		expect(hero['pick'](new Vector2(0, 0))).toBe(1);
+	} finally {
+		hero.dispose();
+		assets.dispose();
+	}
 });

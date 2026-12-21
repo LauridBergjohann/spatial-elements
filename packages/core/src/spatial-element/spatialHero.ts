@@ -213,9 +213,22 @@ export interface SpatialDetailEnvironment {
 export interface SpatialHeroElement extends SpatialPlacement {
 	placementId?: string;
 	element: SpatialListItem;
-	href?: string;
+	/** Inherit the object URL, override it, or use null or '' for decoration. */
+	href?: string | null;
+	/** Link and tooltip text. Blank labels use the object title. */
 	label?: string;
 }
+/** A missing link still participates in depth tests and lighting. */
+export function resolveHeroLink({ element, href, label }: SpatialHeroElement) {
+	const target = href === undefined ? element.href : href;
+	if (!target) return;
+	return { href: target, label: label?.trim() || element.title, detail: target === element.href };
+}
+
+export function heroScanEnabled({ elements, highlight }: Pick<SpatialHeroScene, 'elements' | 'highlight'>) {
+	return !!highlight && elements.some(resolveHeroLink);
+}
+
 export interface SpatialHeroHighlightOptions {
 	/** Run once after the first visible frame. Defaults to true. */
 	autoStart?: boolean;
