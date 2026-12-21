@@ -2,7 +2,7 @@
 	export const examples = [
 		{
 			language: 'sh',
-			code: 'npm install @spatial-elements/sveltekit@beta @page-sections/svelte@0.10.0'
+			code: 'npm install @spatial-elements/sveltekit@beta @page-sections/svelte@0.10.0 three@0.187.0'
 		},
 		{
 			language: 'svelte',
@@ -12,83 +12,42 @@
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 </script>
 
-<WebsitePage page={{ title: 'Installation' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Installation',
-			introduction: 'Prepare a SvelteKit application and the assets it will serve.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'install',
-			title: 'Install the packages',
-			headline: 'Install the packages',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/foundations/first-experience/" showContentMenu>
+	<Section section={topic('install', 'Dependencies')}>
 		<div class="prose">
 			<p>
-				Use a Svelte 5 / SvelteKit 3 application with Node.js 24 tooling. The spatial package is
-				currently published on its beta channel. Install the libraries that your application imports
-				directly:
+				Already have a SvelteKit 3 project? Run this in the folder with your <code>
+					package.json
+				</code>. If you have an empty folder,
+				<a href="/docs/getting-started/diy/#install">create the app first</a>.
 			</p>
-			<CodeBlock {...examples[0]} highlighted={data.highlights[0]} />
+			<CodeBlock wrap {...examples[0]} highlighted={data.highlights[0]} />
 			<p>
-				The spatial package uses Page Sections 0.10.0 and Three.js 0.187. Modern npm resolves peer
-				dependencies; if you import Three.js directly, also declare <code>three@^0.187.0</code> and
-				<code>@types/three@^0.187.0</code> for TypeScript.
+				This example uses Node.js 24 and npm. Check the installed peers with <code>
+					npm ls svelte @sveltejs/kit three
+				</code> if npm reports a version conflict.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'styles',
-			title: 'Load the shared styles',
-			headline: 'Load the shared styles',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('styles', 'Styles')}>
 		<div class="prose">
-			<p>
-				Import the Page Sections stylesheet once in your root layout. The next chapter adds the
-				shared theme, header and footer around your route content.
-			</p>
-			<CodeBlock {...examples[1]} highlighted={data.highlights[1]} />
+			<p>Import the stylesheet once in <code>src/routes/+layout.svelte</code>.</p>
+			<CodeBlock wrap {...examples[1]} highlighted={data.highlights[1]} />
 		</div>
-	</Section><Section
-		section={{
-			id: 'files',
-			title: 'Supply your own files',
-			headline: 'Supply your own files',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('files', 'Model files')}>
 		<div class="prose">
 			<p>
-				Models and environments are not bundled with the npm package. Put a GLB model, an HDR
-				environment and a poster in your application's <code>static/assets/</code> directory. A GLB contains
-				a model; an HDR provides environment lighting; a poster is a normal image used while loading and
-				as a fallback.
+				Place the GLB model, HDR lighting and fallback image in <code>static/</code>. Reference
+				<code>static/studio.hdr</code>
+				as <code>/studio.hdr</code>.
 			</p>
-			<p>
-				You can use the small generated assets in this repository's <a
-					href="https://github.com/LauridBergjohann/spatial-elements/tree/main/apps/demo"
-				>
-					minimal demo
-				</a>
-				to start. In a repository checkout, <code>npm run assets:demo</code> generates them. Otherwise
-				provide your own files.
-			</p>
+			<p><a href="/docs/getting-started/diy/#assets">Download the four sample assets</a></p>
 			<p>
 				If your GLB uses Draco compression, serve the decoder files too and configure <a
 					href="/docs/reference/components/#brand-stage-shell-draco-decoder-path"
@@ -99,21 +58,13 @@
 				<a href="/docs/foundations/assets/">Models and element data</a> explains the required fields.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'next',
-			title: 'Build in small steps',
-			headline: 'Build in small steps',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('next', 'Next step')}>
 		<div class="prose">
 			<p>
-				Set up the <a href="/docs/foundations/page-shell/">shared layout</a>, define one
-				<a href="/docs/foundations/assets/">element document</a>, then add a
-				<a href="/docs/sections/composition/">ContentPage</a> with a CardGrid. A detail route comes after
-				the collection works.
+				Next, <a href="/docs/foundations/page-shell/#persistent-layout">
+					put the stage in the shared layout
+				</a>. Open two routes under that layout to check that the header stays in place.
 			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

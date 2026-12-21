@@ -19,9 +19,3 @@ export const showcaseItems = getSpatialListItems(showcaseElements, '/showcase').
 	...(item.geometry?.preview ? { geometry: { ...item.geometry, low: item.geometry.preview } } : {}),
 	href: showcaseProducts.find((product) => product.id === item.id)!.href
 }));
-export const featuredItems = [
-	'kraftform-kompakt',
-	'chronograph',
-	'logitech-ergo-k860',
-	'logitech-z407'
-].map((id) => showcaseItems.find((item) => item.id === id)!);

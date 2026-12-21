@@ -1,10 +1,12 @@
 <script lang="ts">
+	import { documentTitle } from '#lib/catalog.ts';
 	import { Section, SpatialElementPage } from '@spatial-elements/sveltekit';
 	import { spatialElements } from '#lib/forms.ts';
 	let lateContent = $state(false);
 	let note = $state('');
 	const element = {
 		...spatialElements[0],
+		title: documentTitle('/docs/examples/pane/'),
 		action: { label: 'Read the final chapter', href: '#pane-chapter-6' }
 	};
 </script>
@@ -21,8 +23,9 @@
 		>
 			<div class="pane-fixture-chapter">
 				<p>
-					Content stays in the document. The media area, title and section links remain in the
-					viewport.
+					{#if chapter === 1}At 2300px or wider, type a note and follow the link to the last
+						chapter. Return here and check your note.{:else}Use the section menu to jump back to
+						chapter 1. Resize the window and see where your note appears.{/if}
 				</p>
 				<label>Chapter {chapter} note <input name={`chapter-${chapter}`} /></label>
 				{#if chapter === 1}
@@ -40,9 +43,7 @@
 							Late content keeps the same native scroll owner.
 						</div>{/if}
 				{/if}
-				<p>
-					Fixed surfaces must never intercept pointer or keyboard interaction with visible content.
-				</p>
+				<p>Use Tab to reach the next field, even when it starts outside the pane.</p>
 			</div>
 			{#if chapter === 6}<p data-pane-last-line>The final line must remain reachable.</p>{/if}
 		</Section>

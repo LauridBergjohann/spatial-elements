@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Rocket from '@lucide/svelte/icons/rocket';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Panels from '@lucide/svelte/icons/panels-top-left';
 	import Blocks from '@lucide/svelte/icons/blocks';
@@ -26,6 +27,7 @@
 		'party-popper': PartyPopper,
 		'book-text': BookText,
 		info: Info,
+		rocket: Rocket,
 		layers: Layers,
 		panels: Panels,
 		blocks: Blocks,

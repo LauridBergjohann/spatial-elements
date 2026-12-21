@@ -5,13 +5,9 @@
 	import { features, featurePath, headingAnchor, type FeatureId } from './catalog';
 	import Screens from './Screens.svelte';
 	import FeatureMedia from './FeatureMedia.svelte';
-	let {
-		id,
-		highlight,
-		nested = false
-	}: { nested?: boolean; id: FeatureId; highlight?: string[] } = $props();
+	let { id, nested = false }: { nested?: boolean; id: FeatureId } = $props();
 	const feature = $derived(features[id]);
-	const title = $derived(highlight?.[0] ?? feature.title);
+	const title = $derived(feature.title);
 	const anchor = $derived(headingAnchor(title));
 </script>
 
@@ -36,19 +32,11 @@
 		<div class="copy">
 			<svelte:element this={nested ? 'h3' : 'h2'} id={anchor + '-title'}>
 				{#if id !== anchor}<span {id}></span>{/if}
-				{#if highlight && id === 'focus-zoom'}<span id="adaptive-minimap"></span>{/if}{title}
+				{title}
 			</svelte:element>
 			{#if id === 'adaptive-layout'}<Screens />{/if}
-			{#each highlight ? [highlight[1]] : feature.paragraphs as text}<p>{text}</p>{/each}
-			{#if highlight}
-				<p class="more">
-					<a href={featurePath(id)}>
-						{id === 'room-flight' ? 'Follow the full journey' : feature.title} →
-					</a>
-					{#if id === 'focus-zoom'}
-						· <a href={featurePath('adaptive-minimap')}>Interactive minimap →</a>{/if}
-				</p>
-			{:else if id === 'properties'}
+			{#each feature.paragraphs as text}<p>{text}</p>{/each}
+			{#if id === 'properties'}
 				<p class="more">
 					<a href={featurePath('comparison-rail')}>
 						See how the panel works in the Spatial Carousel
@@ -69,11 +57,11 @@
 				{#if id === 'space-mouse'}
 					<a href="https://3dconnexion.com/us/spacemouse/" class="family">
 						<img
-							src="/assets/features/family.svg"
-							width="800"
-							height="268"
+							src="/assets/features/spacemouse-family.webp"
+							width="1672"
+							height="941"
 							loading="lazy"
-							alt="3Dconnexion SpaceMouse models illustrated — Compact, Pro and Enterprise"
+							alt="Three 3Dconnexion SpaceMouse designs, with a palm rest, a compact wireless base and an integrated display"
 						/>
 					</a>
 				{/if}

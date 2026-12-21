@@ -1,22 +1,21 @@
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section } from '@page-sections/svelte';
+	import GuidePreview from '#lib/docs/GuidePreview.svelte';
 </script>
 
-<WebsitePage page={{ title: 'Interactive layouts' }}>
-	<HeadingSection
-		section={{ id: 'page-heading', title: 'Explore the layouts', headingLevel: 1 }}
-	/><Section
-		section={{
-			id: 'guide',
-			title: 'Try it in your browser',
-			headline: 'Try it in your browser',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+<DocPage path="/docs/examples/">
+	<Section section={topic('guide', 'Card sizes')}>
+		<GuidePreview
+			media="cards"
+			href="/docs/sections/card-grid/#try-it-yourself"
+			label="Change the size of the cards and copy the code"
+		/>
 		<p>
-			Resize the viewport, change the card settings and scroll the detail pages. These focused
-			examples demonstrate container grids, surfaces, docking, media and the reading pane.
+			Open <a href="/docs/examples/cards/">Card layouts</a> and turn on descriptions. Compare the
+			same title on a small and a large card. Then change the
+			<a href="/docs/examples/grid/">column spans</a> to see when the cards wrap.
 		</p>
 	</Section>
-</WebsitePage>
+</DocPage>

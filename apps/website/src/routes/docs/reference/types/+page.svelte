@@ -1,40 +1,18 @@
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section } from '@page-sections/svelte';
 	import ReferenceTables from '#lib/docs/ReferenceTables.svelte';
 </script>
 
-<WebsitePage page={{ title: 'Data types' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Data types',
-			introduction:
-				'Inspect required fields, optional values and nested objects without leaving the learning path.',
-			headingLevel: 1,
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'reading-types',
-			title: 'Reading types',
-			headline: 'How to read these tables',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/reference/types/" showContentMenu>
+	<Section section={topic('reading-types', 'Required and optional fields')}>
 		<div class="prose">
 			<p>
-				These tables are generated from the package declarations. Click a field for its direct link;
-				follow a named type to inspect its fields. Inherited fields are included. Dotted names such
-				as <code>summary.sectionLink.href</code> describe an object nested inside another object.
+				Look up <code>SpatialElementGeometry</code> and open its declaration. Find <code>low</code>
+				and <code>high</code> in the table to see why even a one-file prototype supplies both URLs.
 			</p>
-			<p>
-				<code>[]</code> means an array; <code>|</code> separates alternatives. A question mark means
-				optional. <code>Partial</code> makes fields optional, <code>Pick</code> selects fields and
-				<code>Omit</code> excludes them. Each media alternative has its own required fields. A field marked
-				Required inside an optional parent is needed only when that parent is supplied.
-			</p>
+
 			<p>
 				Start with <a href="#spatial-element-data">SpatialElementData</a> for an object,
 				<a href="#spatial-list-item">SpatialListItem</a>
@@ -43,11 +21,10 @@
 				objects are used.
 			</p>
 			<p>
-				Page Sections types link to its own reference. Svelte's <code>Snippet</code> is a fragment of
-				markup, not serializable route data. Advanced rendering types may contain Three.js values; the
-				common model workflow only requires URL strings.
+				Keep Svelte snippets in components. Route data should contain serialisable values such as
+				URLs.
 			</p>
 		</div>
 	</Section>
 	<ReferenceTables kind="type" />
-</WebsitePage>
+</DocPage>

@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { documentTitle } from '#lib/catalog.ts';
 	import { Section, SpatialElementPage } from '@spatial-elements/sveltekit';
 	import { spatialElements } from '#lib/forms.ts';
 
 	let shortSections = $state(false);
 	const element = {
 		...spatialElements[0],
-		title: 'A long translated element title that must stay available when visually ellipsized',
-		eyebrow: 'A deliberately long optional eyebrow for the compact detail header',
+		title: documentTitle('/docs/examples/docking/'),
+		eyebrow: 'Compact header and section links',
 		action: {
 			label: 'Open the final section',
 			ariaLabel: 'Open the final section',
@@ -29,6 +30,10 @@
 	<Section
 		section={{ id: 'options', title: 'Try section lengths', headline: 'Try section lengths' }}
 	>
+		<p>
+			Scroll until the section links dock below the header. Then try the same jump with shorter
+			sections.
+		</p>
 		<label><input type="checkbox" bind:checked={shortSections} /> Short sections</label>
 	</Section>
 	{#each titles as title, index}
@@ -41,9 +46,7 @@
 			}}
 		>
 			<div class="docking-fixture-section" class:short={shortSections}>
-				<p>
-					This public fixture checks long navigation labels, document anchors and keyboard focus.
-				</p>
+				<p>Use the links above to jump between sections. Press Tab to check where focus lands.</p>
 				<button type="button" id={`section-focus-${index + 1}`}>
 					Focus control in section {index + 1}
 				</button>

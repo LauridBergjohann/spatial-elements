@@ -27,12 +27,7 @@
 		})),
 		...documents,
 		...referenceDocuments,
-		{
-			title: 'Getting started',
-			href: '/docs/#getting-started',
-			group: 'Documentation',
-			description: 'Install Spatial Elements and build your first collection.'
-		},
+
 		...showcaseSegments.map((segment) => ({
 			title: segment.title,
 			href: '/showcase/' + segment.id + '/',
@@ -61,6 +56,7 @@
 	let opened = $state(false);
 	let active = $state(-1);
 	let viewportWidth = 0;
+	let focusRequest: symbol | undefined;
 	const words = $derived(query.trim().toLowerCase().split(/\s+/).filter(Boolean));
 	function relevance(item: (typeof entries)[number]) {
 		const title = item.title.toLowerCase();
@@ -100,11 +96,13 @@
 		active = -1;
 	});
 	afterNavigate(() => {
-		opened = false;
+		dismiss();
 		query = '';
 	});
 
 	async function focusSearch() {
+		const request = Symbol();
+		focusRequest = request;
 		// A transformed header cannot be revealed by scrollIntoView. The stage
 		// releases its inert state once the header has returned to the viewport.
 		const bounds = root?.getBoundingClientRect();
@@ -115,17 +113,28 @@
 				root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 			}
 		}
-		opened = true;
-		await tick();
-		const deadline = performance.now() + 1000;
-		while (opened && root?.closest('[inert]') && performance.now() < deadline) {
+		// Popup dismisses on scroll. Mount it only once the stage has brought
+		// its anchor back, and respect Escape or a click away in the meantime.
+		// Count render opportunities so a busy main thread cannot consume
+		// the entire wait before the first frame after a layout change.
+		for (
+			let frame = 0;
+			frame < 60 && request === focusRequest && root?.closest('[inert]');
+			frame++
+		) {
 			await new Promise(requestAnimationFrame);
 		}
+		if (request !== focusRequest) return;
+		focusRequest = undefined;
+		if (!root?.isConnected || root.closest('[inert]')) return;
+		opened = true;
+		await tick();
 		if (!opened || !root?.isConnected) return;
 		input?.focus({ preventScroll: true });
 		input?.select();
 	}
 	function dismiss(restoreFocus = false) {
+		focusRequest = undefined;
 		opened = false;
 		active = -1;
 		if (restoreFocus && trigger?.getClientRects().length) trigger.focus();
@@ -135,7 +144,7 @@
 			event.preventDefault();
 			void focusSearch();
 		}
-		if (event.key === 'Escape' && opened) {
+		if (event.key === 'Escape' && (opened || focusRequest)) {
 			event.preventDefault();
 			dismiss(true);
 		}

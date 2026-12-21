@@ -12,140 +12,74 @@
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	import DocFigure from '#lib/docs/DocFigure.svelte';
 </script>
 
-<WebsitePage page={{ title: 'Models and element data' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Models and element data',
-			introduction: 'Describe an object once, then use it in a collection and on its detail page.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'one-document',
-			title: 'What is an element?',
-			headline: 'What is an element?',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/foundations/assets/" showContentMenu>
+	<Section section={topic('one-document', 'Element data')}>
 		<div class="prose">
 			<p>
-				An element is one object you want to present: a product, sculpture or component. A <a
-					href="/docs/reference/types/#spatial-element-data"
-				>
-					<code>SpatialElementData</code>
-				</a> document combines its readable content with its model settings. Start with a title, two model
-				URLs and an environment.
+				The cube below has two jobs. It turns inside a card, then fills the product page. Store its
+				name, models and lighting once in <code>src/lib/elements.ts</code>.
 			</p>
 			<DocFigure
 				name="element-data"
 				alt="An element document is projected to list items for collections and used directly by the detail page."
 				caption="One source of truth keeps collection titles, detail views and model identity consistent."
-			/><CodeBlock {...examples[0]} highlighted={data.highlights[0]} />
+			/><CodeBlock wrap {...examples[0]} highlighted={data.highlights[0]} />
 		</div>
-	</Section><Section
-		section={{
-			id: 'required-fields',
-			title: 'Four required fields',
-			headline: 'Four required fields',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('required-fields', 'Required fields')}>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/types/#spatial-element-data-id"><code>id</code></a> is a stable
-				identifier;
-				<a href="/docs/reference/types/#spatial-element-data-title"><code>title</code></a>
-				is the visible name;
+				In <a href="/docs/reference/types/#spatial-element-data">SpatialElementData</a>,
+				<a href="/docs/reference/types/#spatial-element-data-id"><code>id</code></a>
+				identifies the object across routes and
+				<a href="/docs/reference/types/#field-spatial-element-data-title"><code>title</code></a>
+				gives it a visible name.
 				<a href="/docs/reference/types/#spatial-element-data-geometry"><code>geometry</code></a>
-				supplies the models;
+				points to the meshes.
 				<a href="/docs/reference/types/#spatial-element-data-hdr"><code>hdr</code></a>
-				supplies the detail environment. The linked fields in
-				<a href="/docs/reference/types/#spatial-element-data"><code>SpatialElementData</code></a>
-				explain optional values such as
-				<a href="/docs/reference/types/#spatial-element-data-features"><code>features</code></a>,
-				<a href="/docs/reference/types/#spatial-element-data-action"><code>action</code></a>
-				and <a href="/docs/reference/types/#spatial-element-data-media"><code>media</code></a>.
+				lights them.
 			</p>
 			<p>
-				Both <a href="/docs/reference/types/#spatial-element-geometry-low">
-					<code>geometry.low</code>
-				</a>
-				and
-				<a href="/docs/reference/types/#spatial-element-geometry-high">
-					<code>geometry.high</code>
-				</a> are required. Low is the lightweight model for collections and transitions; high is the detailed
-				version. Both must share origin, scale and orientation. For a small model, use one URL for both;
-				the resource load is shared.
+				The example uses one GLB twice. When you have a lighter mesh, change only <code>
+					geometry.low
+				</code>. Keep the same origin and scale so the cube stays still as the detailed mesh loads.
 			</p>
 			<p>
-				<a href="/docs/reference/types/#spatial-element-data-fallback-image">
-					<code>fallbackImage</code>
-				</a>
-				is strongly recommended. Supply its actual pixel dimensions in
-				<a href="/docs/reference/types/#spatial-element-data-fallback-image-size">
-					<code>fallbackImageSize</code>
-				</a>. A poster lets a visitor understand and open the item before the model loads, without
-				JavaScript or without WebGPU.
+				Use a matching poster for <code>fallbackImage</code>. Supply its intrinsic width and height
+				in <code>fallbackImageSize</code>.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'collection-data',
-			title: 'Project the collection data',
-			headline: 'Project the collection data',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('collection-data', 'Card links')}>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/types/#spatial-list-item"><code>getSpatialListItems</code></a>
-				produces <a href="/docs/reference/types/#spatial-list-item"><code>SpatialListItem</code></a> objects
-				from your element documents. It supplies the links, card content and model data needed by the
-				CardGrid or Carousel. The second argument is your detail-route prefix; you must implement that
-				route.
+				<code>getSpatialListItems</code> derives card data and appends the encoded object ID to the base
+				path.
 			</p>
-			<CodeBlock {...examples[1]} highlighted={data.highlights[1]} />
+			<CodeBlock wrap {...examples[1]} highlighted={data.highlights[1]} />
 			<p>
-				This example points the cube to <code>/studio/elements/cube/</code>. Keep the ID stable when
-				filtering or sorting. If one element appears twice within a single section, give its
-				occurrences distinct <code>itemKey</code> values.
+				The card now links to <code>/studio/elements/cube</code>.
+				<a href="/docs/detail-pages/structure/#route-data">Create the matching route</a> so the same URL
+				works in a new tab.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'lighting',
-			title: 'Page lighting and model presentation',
-			headline: 'Page lighting and model presentation',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('lighting', 'Lighting')}>
 		<div class="prose">
 			<p>
-				A collection sets its own <a href="/docs/reference/components/#content-page-hdr">
-					<code>ContentPage.hdr</code>
-				</a>; it is not inferred from its first item. A detail page uses the element's
-				<a href="/docs/reference/types/#spatial-element-data-hdr"><code>hdr</code></a>. Background
-				tinting changes the visible environment, while the HDR still lights the model.
+				Set <code>ContentPage.hdr</code> explicitly. Cards can share a studio even when detail pages have
+				individual environments.
 			</p>
 			<p>
-				Only adjust <a href="/docs/reference/types/#spatial-element-data-model">
-					<code>model</code>
-				</a>, <a href="/docs/reference/types/#spatial-element-data-camera"><code>camera</code></a>
-				or <a href="/docs/reference/types/#spatial-element-data-minimap"><code>minimap</code></a>
-				after the basic page works. Their field tables explain units and framing. The
-				<a href="/docs/advanced/performance/">performance guide</a> covers model budgets and loading.
+				<a href="/docs/getting-started/diy/#assets">
+					Download a matched pair of models and a poster
+				</a>
 			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

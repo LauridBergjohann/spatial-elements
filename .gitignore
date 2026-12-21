@@ -14,3 +14,6 @@ apps/*/.vercel/
 apps/*/static/assets/demo/
 test-results/
 playwright-report/
+
+/tmp/pdfs/workstation/
+/output/pdf/item-workstation.pdf

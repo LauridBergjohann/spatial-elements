@@ -136,7 +136,7 @@ Evidence · SpatialAssemblySection, showcase assembly data, documents.json and t
 - Covered · The initial completed overview offers a start action. Previous, Next and slider remain alternative entries. There is a final overview beyond the last instruction.
 - Covered · Per-step text, part pictures and quantities support complex builds. Focus can grey earlier pieces while new pieces keep their colour.
 - Covered · Tray hover or selection can locate a piece hidden behind others. The installation-step pick has a separate section.
-- Covered · The workstation has a visible fan of five supplied preview sheets, its original 20-page German PDF and its own showcase link. The car video links to Maxi. No guide was reassigned.
+- Covered · The workstation links to a 24-page Spatial Elements guide with 35 illustrated steps and a responsive preview of three, five or seven sheets. The car video links to Maxi. No guide was reassigned.
 
 ### `/features/detail-pages/#build-return`
 

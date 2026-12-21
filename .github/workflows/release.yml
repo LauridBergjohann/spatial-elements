@@ -37,6 +37,7 @@ jobs:
       - run: npm run verify
       - run: npm run build:apps
       - run: npm run check:docs
+      - run: npm run check:tutorial -- --candidate
       - run: npm run test:e2e -- --grep "without JavaScript|GPU unavailable"
         env:
           # Firefox requires HOME to belong to the container's current user (root).
@@ -44,6 +45,7 @@ jobs:
       - run: npm run test:apps
       - run: npm run release:publish
       - run: npm run verify:published
+      - run: npm run check:tutorial
       - uses: actions/upload-artifact@v6
         if: always() && (hashFiles('.artifacts/packages/*consumer.json') != '' || hashFiles('test-results/**') != '' || hashFiles('.artifacts/apps-preview/**') != '')
         with:

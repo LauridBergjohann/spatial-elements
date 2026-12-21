@@ -8,182 +8,115 @@
 </script>
 
 <script lang="ts">
+	import TableRegion from '#lib/docs/TableRegion.svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import GuidePreview from '#lib/docs/GuidePreview.svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 </script>
 
-<WebsitePage page={{ title: 'Persistent navigation' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Persistent navigation',
-			headingLevel: 1,
-			headingSize: 'm',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'introduction',
-			title: 'Introduction',
-			headline: 'Introduction',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+<DocPage path="/docs/advanced/navigation/" showContentMenu>
+	<Section section={topic('introduction', 'Shared layout')}>
 		<div class="prose">
 			<p>
-				Put persistent navigation inside the <a
-					href="/docs/reference/components/#brand-stage-shell"
-				>
-					<code>BrandStageShell</code>
-				</a> snippets. The shell supplies boxes and surfaces; the host supplies real links, branding and
-				actions.
+				Keep links in the shared shell so they survive route changes. Pass <code>items</code> for
+				built-in navigation or supply a <code>menu</code> snippet when you own the mobile layout.
 			</p>
 
 			<CodeBlock
+				wrap
 				code={examples[0].code}
 				language={examples[0].language}
 				highlighted={data.highlights[0]}
 			/>
 			<p>
-				<a href="/docs/reference/components/#brand-stage-shell-left"><code>left</code></a> and
-				<a href="/docs/reference/components/#brand-stage-shell-right"><code>right</code></a>
-				are optional 80 × 40px satellite slots visible from XL. Menu height is 66px through L; from XL
-				it is 64px with 16px top space. Omitted snippets create no empty interactive panel. Page Sections
-				exposes satellite actions through Settings below XL. Navigation items use a native disclosure
-				below L; custom
-				<a href="/docs/reference/components/#brand-stage-shell-menu"><code>menu</code></a> snippets own
-				their internal mobile behavior. The demo's appearance control uses a trigger and a native popover
-				rather than trying to fit three choices inside one satellite.
+				Use <code>left</code> and <code>right</code> for 80 × 40px satellite controls from XL. Smaller
+				layouts expose these actions in Settings. Below L, navigation collapses into a disclosure.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'shared-elements',
-			title: 'Shared element transitions',
-			headline: 'Shared element transitions',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('shared-elements', 'Matching objects')}>
+		<GuidePreview
+			media="journey"
+			href="/features/foundations/#one-journey-across-multiple-pages"
+			label="Follow a card through a collection and back"
+		/>
 		<div class="prose">
 			<p>
-				Transitions follow registered spatial elements, not URL patterns. Keep one
-				<a href="/docs/reference/components/#brand-stage-shell"><code>BrandStageShell</code></a> across
-				routes and use stable element IDs within its collection. Spatial grids and carousels register
-				their items and authored links automatically; detail pages register the displayed element. Matching
-				elements can animate between two grids, two carousels, mixed layouts, or a collection and its
-				detail page, including browser history.
+				Open a product from the carousel, then go back. The model should return to the selected
+				item. If the same product also appears in a grid, check which occurrence the link belongs
+				to.
 			</p>
 			<p>
-				The destination must expose a matching spatial endpoint in the same collection. The
-				transition retains up to five visible, prepared source models and confirms their targets
-				after navigation. Pages without a match, unavailable models and reduced-motion preferences
-				keep normal navigation. Native links remain usable without JavaScript or WebGPU.
+				The renderer can keep up to five prepared models in view while the new route loads. If the
+				object is missing at the destination, the link still opens. <a
+					href="/docs/advanced/transitions/"
+				>
+					Check the transition setup
+				</a>.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'the-32px-rule',
-			title: 'The 32px rule',
-			headline: 'The 32px rule',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('the-32px-rule', 'The 32px threshold')}>
 		<div class="prose">
 			<p><img src="/documentation/images/menu-scroll.png" alt="" loading="lazy" /></p>
-			<p><em>The same position rule drives native sticky layout and enhanced compensation.</em></p>
+
 			<p>
-				The ordinary shell stays at its starting position for the first 32px of document scroll.
-				Beyond that it moves upward by <code>scrollY − 32</code>. It is not a direction-sensitive
-				hide/reveal header. At scroll positions 0, 16, 32 and 80, its offsets are 0, 0, 0 and −48px.
+				Scroll slowly through the first 32px. The menu holds its position briefly before it moves
+				with the page.
 			</p>
+			<p>On 3XL detail pages the menu stays fixed above the reading pane.</p>
 			<p>
-				Detail 3XL is the exception: its menu remains fixed. The native sticky layout and enhanced
-				virtual-scroll compensation follow the same equation. Compensation is applied once; the
-				renderer does not subtract the document scroll again from a fixed-region panel.
-			</p>
-			<p>
-				ContentPage sidebars follow the same visual scroll timeline as the stage, sticking 16px from
-				the viewport edge while their contents remain independently scrollable.
-			</p>
-			<p>
-				The shell is not keyed to the current route and keeps its owner through navigation. When
-				both pages are at the top, it stays visible throughout the transition. A declared compact
-				dock destination outside split 3XL instead fades the old top menu as the dock header takes
-				over. Split 3XL retains the fixed menu. Focusing or zooming into the 3D model also moves and
-				fades the native menu with its corresponding spatial surface; the native layout measurement
-				stays unchanged.
+				Let the shell position sidebars during navigation. A second sticky wrapper can move links
+				out of reach.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'breadcrumbs',
-			title: 'Breadcrumbs',
-			headline: 'Breadcrumbs',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('breadcrumbs', 'Breadcrumbs')}>
 		<div class="prose">
 			<p>
-				Breadcrumb typography follows the viewport layout, not the inner grid. Breadcrumbs remain
-				one line with native horizontal scrolling when necessary; the trailing end is visible
-				without JavaScript and semantic reading order remains intact. In a split detail header, only
-				the final current-page label is omitted, since the title row already identifies it. The
-				preceding separator remains.
+				Keep breadcrumb links in reading order. When they overflow, the trail scrolls horizontally
+				to show the current end. In the split header the title already names the current page, so
+				the trail stops at its parent.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'choosing-the-surface',
-			title: 'Choosing the surface',
-			headline: 'Choosing the surface',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('choosing-the-surface', 'Navigation surfaces')}>
 		<div class="prose">
-			<table>
-				<thead>
-					<tr>
-						<th>Content behind the surface</th>
-						<th>Presentation</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>Mixed native DOM and canvas, including ordinary menu/content</td>
-						<td>Native Page Sections surface</td>
-					</tr>
-					<tr>
-						<td>Integrated 3XL summary and content pane</td>
-						<td>Native DOM surface</td>
-					</tr>
-					<tr>
-						<td>Eligible fixed controls over the spatial scene</td>
-						<td>Authored GPU material where supported</td>
-					</tr>
-					<tr>
-						<td>No JavaScript or unavailable WebGPU</td>
-						<td>Native accessible fallback</td>
-					</tr>
-				</tbody>
-			</table>
+			<TableRegion label="Choosing the surface">
+				<table>
+					<thead>
+						<tr>
+							<th>Content behind the surface</th>
+							<th>Presentation</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>Mixed native DOM and canvas, including ordinary menu/content</td>
+							<td>Native Page Sections surface</td>
+						</tr>
+						<tr>
+							<td>Integrated 3XL summary and content pane</td>
+							<td>Native DOM surface</td>
+						</tr>
+						<tr>
+							<td>Eligible fixed controls over the spatial scene</td>
+							<td>Authored GPU material where supported</td>
+						</tr>
+						<tr>
+							<td>No JavaScript or unavailable WebGPU</td>
+							<td>Native accessible fallback</td>
+						</tr>
+					</tbody>
+				</table>
+			</TableRegion>
 			<p>
-				GPU glass cannot refract arbitrary native HTML as though it were a scene texture. Using an
-				honest DOM surface over document content keeps text readable and avoids a fake snapshot that
-				can drift from live content. Semantic navigation remains native even when the renderer owns
-				an eligible decorative surface.
-			</p>
-			<p>
-				Do not add host-level padding, widths or sticky offsets around this shell. Doing so
-				duplicates the shared layout contract and can separate DOM from projected panels during
-				scroll or transitions.
+				Glass can refract a rendered model. A menu over HTML uses a native surface so text stays
+				readable as the document scrolls.
 			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

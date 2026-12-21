@@ -26,14 +26,14 @@ The commands with no IDs rebuild the whole respective set. Rebuild the website t
 
 The scenario functions in capture.mjs define the exact viewport, scroll positions, crops in CSS pixels, input, assertions and poster frame. Fresh light-mode profiles use DPR 1. Wait for enhanced rendering, the product representation or ready room, fonts and settled camera. Drive live controls, pointer, wheel and document scroll. Advance application animation frames at 30 Hz, with native browser compositing between frames. The pointer uses the same coordinates sent to Chrome. This is a walkthrough, not a real-time GPU benchmark. Loading waits are omitted. The journey overlay follows the route transitions and zoom in both directions. Check the six cue points against the actual take. For loops, skip any initial pointer settling and keep the return gesture. When the demonstration ends in a different state, dissolve back to the opening view. The encoder appends the original opening keyframe and compares decoded frames at both ends before publishing a take.
 
-All MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name WebP poster. Check the duration, frame count and streams printed by ffprobe, the contact sheet and raw frames under .artifacts/features-03, then check playback on all four pages. Timings and byte counts can vary slightly across machines. The table gives the reviewed export, in decimal kB.
+The subpage MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a same-name WebP poster. Check the duration, frame count and streams printed by ffprobe, the contact sheet and raw frames under .artifacts/features-03, then check playback on all four pages. Timings and byte counts can vary slightly across machines. The table gives the reviewed export, in decimal kB.
 
 | Scene | Showcase path | Action and result | Pixels | Seconds | kB |
 | --- | --- | --- | --- | ---: | ---: |
 | room-flight | consumer | Hover M750, open it and use Back | 1440 × 716 | 8.20 | 1284 |
 | adaptive-minimap | workbench/zyklop-speed | Ctrl-wheel over head, select map to reset | 1440 × 820 | 6.97 | 3319 |
 | comparison-rail | industrial | Focus dot, right to workstation, left to shelving | 1440 × 712 | 5.73 | 326 |
-| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2392 |
+| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2410 |
 | part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.43 | 267 |
 | linked-inventory | Kraftform Kompakt, workstation and FKP003 | Select in 3D and in the list, then turn the controller towards the selected inputs | 1440 × 650 | 15.40 | 989 |
 | properties | workbench | Increase the quantity in the carousel, open the tool set and reduce the quantity before returning | 1440 × 796 | 10.50 | 1451 |
@@ -82,11 +82,30 @@ The browser context menu sits outside the page capture. The recorder checks the 
 
 ## Assembly documents
 
-Use the PDFs under apps/website/static/assets/assembly. After replacing a source, review the sheets before updating choices in documents.mjs. For example, render a numbered review set with `pdftoppm -scale-to 240 -jpeg apps/website/static/assets/assembly/item-workstation.pdf .artifacts/features-03/sheet`. The exporter writes full pages and updates the manifest in the website library. It preserves sheet order, source orientation and page numbers. The compact fan uses the first, central and last entries in each group. The wide workstation fan uses all five.
+Use the PDFs under apps/website/static/assets/assembly. After replacing a source, review the sheets before updating choices in documents.mjs. For example, render a numbered review set with `pdftoppm -scale-to 240 -jpeg apps/website/static/assets/assembly/item-workstation.pdf .artifacts/features-03/sheet`. The exporter writes full pages and updates the manifest in the website library. It preserves sheet order, source orientation and page numbers. The compact fan uses the first, central and last entries in each group. With JavaScript, the fan uses five pages from 370 px and all seven from 600 px of preview width. Regenerate the workstation PDF before selecting its sheets.
 
 | ID | Sheets | Orientation | Selection |
 | --- | ---: | --- | --- |
-| item-workstation | 20 | Portrait | 1, 9, 10, 12, 20 |
-| police-car-micro | 22 | Landscape | 1, 4, 13, 15, 20 |
-| police-car-medi | 36 | Landscape | 1, 14, 21, 25, 36 |
-| police-car-maxi | 43 | Landscape | 1, 14, 19, 30, 40 |
+| item-workstation | 24 | Portrait | 1, 2, 5, 9, 14, 19, 23 |
+| police-car-micro | 22 | Landscape | 1, 4, 8, 13, 15, 17, 20 |
+| police-car-medi | 36 | Landscape | 1, 8, 14, 21, 25, 31, 36 |
+| police-car-maxi | 43 | Landscape | 1, 8, 14, 19, 24, 30, 40 |
+
+## Feature overview
+
+The three overview tours use separate captures. Run these commands from the repository root with the preview running. The recorder saves raw frames and take manifests in `.artifacts/features-11`. It leaves subpage assets untouched.
+
+```sh
+node tooling/features/capture.mjs --overview
+node tooling/features/desk.mjs
+node tooling/features/reels.mjs
+```
+
+For a single revision, pass one or more take names from `tours.mjs` after `--overview`. Then pass the chapter key and parent reel key to the editor, for example `node tooling/features/reels.mjs discovery content-pages`. Keep the other encoded chapters in the review directory. Set `FEATURE_NVENC=1` for NVIDIA hardware encoding.
+
+The silent H.264 tours run for 1:45 (Foundations), 1:55 (Content Pages) and 1:15 (Detail Pages) at 1600 × 900 and 24 fps. Chapters last 11, 16, 21 or 26 seconds including a two-second title. The editor generates the website cue times in `apps/website/src/lib/features/reels.json` from the same timeline. The end fades to the opening colour and the first keyframe is reused. The encoder checks that the first and final decoded frames match.
+
+- Lighting checks all 72 overlapping camera poses before retiming the dissolve. Materials checks both full-frame camera paths before moving the divider across the panel.
+- After capturing `devices`, run `desk.mjs` to map the seven native screenshots onto the animated desk scene. Pass `--preview` for eight stills. Run the full render before encoding the chapter.
+- Inputs brings in one quadrant every 4.75 seconds. The SpaceMouse capture simulates the driver on the same Zyklop Speed page as touch, trackpad and wheel.
+- Other chapters use a single 16:9 take. Check each chapter start, the transitions and the final loop in the preview after rebuilding the website.

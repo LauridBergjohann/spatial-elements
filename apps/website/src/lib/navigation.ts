@@ -1,15 +1,16 @@
 import { resolve } from '$app/paths';
 import type { MenuItem } from '@page-sections/core';
 import { showcaseSegments } from './showcase/segments';
-import { documents } from './catalog';
+import { documentTitle, documents } from './catalog';
 const groups = [
-	['Foundations', 'foundations', 'layers'],
-	['Content pages', 'sections', 'panels'],
-	['Detail pages', 'detail-pages', 'blocks'],
-	['Appearance and interaction', 'interaction', 'palette'],
-	['Advanced', 'advanced', 'settings'],
-	['Reference', 'reference', 'book-text'],
-	['Examples', 'examples', 'code']
+	['getting-started', 'rocket'],
+	['foundations', 'layers'],
+	['sections', 'panels'],
+	['detail-pages', 'blocks'],
+	['interaction', 'palette'],
+	['advanced', 'settings'],
+	['reference', 'book-text'],
+	['examples', 'code']
 ];
 const navigationTree: MenuItem[] = [
 	{
@@ -63,15 +64,18 @@ const navigationTree: MenuItem[] = [
 		label: 'Documentation',
 		icon: 'book-text',
 		href: '/docs/',
-		children: groups.map(([label, slug, icon]) => ({
-			id: slug,
-			label,
-			icon,
-			href: '/docs/' + slug + '/',
-			children: documents
-				.filter((d) => d.group === label)
-				.map((d) => ({ id: d.href, label: d.title, href: d.href }))
-		}))
+		children: groups.map(([slug, icon]) => {
+			const label = documentTitle(`/docs/${slug}/`);
+			return {
+				id: slug,
+				label,
+				icon,
+				href: '/docs/' + slug + '/',
+				children: documents
+					.filter((d) => d.group === label)
+					.map((d) => ({ id: d.href, label: d.title, href: d.href }))
+			};
+		})
 	},
 	{ id: 'about', label: 'About', icon: 'info', href: '/about/' }
 ];

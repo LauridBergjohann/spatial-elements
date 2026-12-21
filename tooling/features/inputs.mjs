@@ -36,10 +36,6 @@ ${keys}
 ${[-1, 1].map((s) => `<g transform="scale(${s} 1)"><path d="M60 -27H91L98 21H59Z" fill="#0c141d" stroke="#798696"/><path d="M65 -18h22m-21 14h23m-23 14h26" stroke="#879cab" stroke-width="3"/></g>`).join('')}
 <g transform="translate(0 -10) scale(.8)">${puck()}</g>`;
 }
-export function family() {
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="268" viewBox="0 0 800 268">${defs}<rect width="800" height="268" fill="#eaf0f3" rx="18"/>
-<g transform="translate(112 122)">${puck()}</g><g transform="translate(355 122)">${deck(false)}</g><g transform="translate(642 122)">${deck(true)}</g><g text-anchor="middle" fill="#1a3444" font-family="Arial,sans-serif" font-size="24" font-weight="600"><text x="112" y="243">Compact</text><text x="355" y="243">Pro</text><text x="642" y="243">Enterprise</text></g></svg>`;
-}
 export function device(type, t = 0.4, dir = 1) {
 	let art;
 	if (type === 'controller')

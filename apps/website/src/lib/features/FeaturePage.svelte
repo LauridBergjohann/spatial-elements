@@ -3,6 +3,7 @@
 	import { Section } from '@page-sections/svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import BookText from '@lucide/svelte/icons/book-text';
+	import FeatureOverview from './FeatureOverview.svelte';
 	import FeatureRow from './FeatureRow.svelte';
 	import {
 		groups,
@@ -16,8 +17,6 @@
 		features,
 		pages,
 		chapters,
-		order,
-		highlights,
 		pagePath,
 		type FeaturePageId
 	} from './catalog';
@@ -31,106 +30,90 @@
 		title: info.title,
 		pageTitle: info.title + (chapter === 'overview' ? '' : ' · Features') + ' · Spatial Elements'
 	}}
-	showContentMenu
+	showContentMenu={chapter !== 'overview'}
+	showSidebar
 >
-	<Section
-		section={{
-			id: chapter === 'overview' ? 'principles' : 'page-heading',
-			title: info.title,
-			headline: info.title,
-			introduction: info.introduction,
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	>
-		{#if chapter === 'content-pages'}
-			<nav aria-label="Content page examples">
-				<a href="/showcase/">
-					Explore a portfolio by category <ArrowRight size={17} aria-hidden="true" />
-				</a>
-				<a href="/showcase/industrial/">
-					Browse an industrial product list <ArrowRight size={17} aria-hidden="true" />
-				</a>
-			</nav>
-		{/if}
-	</Section>
 	{#if chapter === 'overview'}
-		{#each order.overview as id (id)}<FeatureRow {id} highlight={highlights[id]} />{/each}
-		<Section
-			section={{
-				id: 'explore',
-				title: 'Explore all features',
-				background: { color: 'standard' },
-				divider: 'top'
-			}}
-		>
-			<nav aria-label="Explore all features">
-				{#each chapters as key}<a id={key} href={pagePath(key)}>
-						<img
-							src={'/assets/features/' + key + '.webp'}
-							loading="lazy"
-							alt=""
-							width="72"
-							height="48"
-						/>{pages[key].title} →
-					</a>{/each}
-			</nav>
-		</Section>
-	{:else if chapter === 'foundations'}
-		{#each foundationTopics as id (id)}<FeatureRow {id} />{/each}
-		{#each groups as group (group.id)}{@render topicGroup(group)}{/each}
-	{:else if chapter === 'content-pages'}
-		<FeatureRow id="composition" />
-		{@render topicGroup(heroGroup)}
-		<FeatureRow id="comparison-rail" />
-		{@render topicGroup(cardGroup)}
+		<FeatureOverview />
 	{:else}
-		{@render topicGroup(overviewGroup)}
-		<FeatureRow id="docking" />
-		<FeatureRow id="guided-features" />
-		{@render topicGroup(assemblyGroup)}
-		{@render topicGroup(inspectionGroup)}
-	{/if}
-
-	{#if chapter === 'foundations' || chapter === 'content-pages'}
 		<Section
 			section={{
-				id: 'continue-reading',
-				title: 'Continue reading',
-				divider: 'top',
+				id: 'page-heading',
+				title: info.title,
+				headline: info.title,
+				introduction: info.introduction,
+				headingLevel: 1,
+				headingSize: 'l',
 				background: { color: 'standard' }
 			}}
 		>
-			{#if chapter === 'foundations'}
-				<p>
-					Spatial Elements offers two types of pages. A content page helps visitors choose what to
-					explore. A detail page gives them room to examine one object up close.
-				</p>
-			{/if}
-			<nav class="next" aria-label="Continue reading">
-				{#each chapters.filter((key) => key !== chapter) as key}
-					<a href={pagePath(key)}>
-						<img
-							src={'/assets/features/' + key + '.webp'}
-							loading="lazy"
-							alt=""
-							width="90"
-							height="60"
-						/>
-						<span>
-							<strong>{pages[key].title}</strong>
-							{#if key === 'content-pages'}Bring a collection together with a hero, product cards
-								and a carousel.
-							{:else if key === 'foundations'}Learn how scenes, themes and input methods work across
-								pages.
-							{:else}Guide visitors through one product, from its features to its individual parts.{/if}
-						</span>
-						<ArrowRight size={20} aria-hidden="true" />
+			{#if chapter === 'content-pages'}
+				<nav aria-label="Content page examples">
+					<a href="/showcase/">
+						Explore a portfolio by category <ArrowRight size={17} aria-hidden="true" />
 					</a>
-				{/each}
-			</nav>
+					<a href="/showcase/industrial/">
+						Browse an industrial product list <ArrowRight size={17} aria-hidden="true" />
+					</a>
+				</nav>
+			{/if}
 		</Section>
+		{#if chapter === 'foundations'}
+			{#each foundationTopics as id (id)}<FeatureRow {id} />{/each}
+			{#each groups as group (group.id)}{@render topicGroup(group)}{/each}
+		{:else if chapter === 'content-pages'}
+			<FeatureRow id="composition" />
+			{@render topicGroup(heroGroup)}
+			<FeatureRow id="comparison-rail" />
+			{@render topicGroup(cardGroup)}
+		{:else}
+			{@render topicGroup(overviewGroup)}
+			<FeatureRow id="docking" />
+			<FeatureRow id="guided-features" />
+			{@render topicGroup(assemblyGroup)}
+			{@render topicGroup(inspectionGroup)}
+		{/if}
+
+		{#if chapter === 'foundations' || chapter === 'content-pages'}
+			<Section
+				section={{
+					id: 'continue-reading',
+					title: 'Continue reading',
+					divider: 'top',
+					background: { color: 'standard' }
+				}}
+			>
+				{#if chapter === 'foundations'}
+					<p>
+						Spatial Elements offers two types of pages. A content page helps visitors choose what to
+						explore. A detail page gives them room to examine one object up close.
+					</p>
+				{/if}
+				<nav class="next" aria-label="Continue reading">
+					{#each chapters.filter((key) => key !== chapter) as key}
+						<a href={pagePath(key)}>
+							<img
+								src={'/assets/features/' + key + '.webp'}
+								loading="lazy"
+								alt=""
+								width="90"
+								height="60"
+							/>
+							<span>
+								<strong>{pages[key].title}</strong>
+								{#if key === 'content-pages'}Bring a collection together with a hero, product cards
+									and a carousel.
+								{:else if key === 'foundations'}Learn how scenes, themes and input methods work
+									across pages.
+								{:else}Guide visitors through one product, from its features to its individual
+									parts.{/if}
+							</span>
+							<ArrowRight size={20} aria-hidden="true" />
+						</a>
+					{/each}
+				</nav>
+			</Section>
+		{/if}
 	{/if}
 </WebsitePage>
 {#snippet topicGroup(

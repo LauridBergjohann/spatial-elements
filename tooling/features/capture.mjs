@@ -1,5 +1,5 @@
 import { encodeLoop } from './loop.mjs';
-import { device, family, touches } from './inputs.mjs';
+import { device, touches } from './inputs.mjs';
 // Run from the repository root against the static website preview.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
@@ -7,7 +7,8 @@ import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import { Matrix4, Vector3 } from 'three';
-const tmp = '.artifacts/features-03',
+const overview = process.argv[2] === '--overview';
+const tmp = overview ? '.artifacts/features-11' : '.artifacts/features-03',
 	out = process.env.FEATURE_OUTPUT || 'apps/website/static/assets/features';
 const url = process.env.FEATURE_URL || 'http://127.0.0.1:4175';
 
@@ -114,28 +115,50 @@ async function start(name, rect) {
 	n = 0;
 	dir = tmp + '/' + id;
 	fs.mkdirSync(dir, { recursive: true });
-	if (rect) clip = rect;
-	await evaluate(() => {
-		const raf = requestAnimationFrame.bind(window),
-			cancel = cancelAnimationFrame.bind(window);
-		const q = new Map();
-		let seq = -1,
-			time = performance.now();
-		window.requestAnimationFrame = (cb) => {
-			q.set(seq, cb);
-			return seq--;
-		};
-		window.cancelAnimationFrame = (h) => (h < 0 ? q.delete(h) : cancel(h));
-		performance.now = () => time;
-		window.advance = () =>
-			new Promise((resolve) =>
-				raf(() => {
-					time += 1000 / 30;
-					for (const [h, cb] of [...q]) if (q.delete(h)) cb(time);
-					raf(() => resolve());
-				})
-			);
-	});
+	// Subpage demos can crop individual controls. Overview shots keep the
+	// whole page except for the explicit high-DPI material close-up.
+	if (rect && (!overview || rect.scale)) clip = rect;
+	await evaluate(
+		(cursor) => {
+			if (cursor) {
+				const image = document.createElement('img');
+				image.src = cursor;
+				image.style.cssText =
+					'position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;visibility:hidden';
+				document.body.appendChild(image);
+				addEventListener(
+					'pointermove',
+					(e) => {
+						if (e.pointerType !== 'mouse') return;
+						image.style.transform =
+							'translate(' + (e.clientX - 2) + 'px,' + (e.clientY - 2) + 'px)';
+						image.style.visibility = 'visible';
+					},
+					true
+				);
+			}
+			const raf = requestAnimationFrame.bind(window),
+				cancel = cancelAnimationFrame.bind(window);
+			const q = new Map();
+			let seq = -1,
+				time = performance.now();
+			window.requestAnimationFrame = (cb) => {
+				q.set(seq, cb);
+				return seq--;
+			};
+			window.cancelAnimationFrame = (h) => (h < 0 ? q.delete(h) : cancel(h));
+			performance.now = () => time;
+			window.advance = () =>
+				new Promise((resolve) =>
+					raf(() => {
+						time += 1000 / 30;
+						for (const [h, cb] of [...q]) if (q.delete(h)) cb(time);
+						raf(() => resolve());
+					})
+				);
+		},
+		overview ? 'data:image/svg+xml;base64,' + pointer.toString('base64') : null
+	);
 	await tick(3, false);
 }
 const pointer = Buffer.from(
@@ -145,12 +168,20 @@ async function frame() {
 	const { data } = await cdp.send('Page.captureScreenshot', {
 		format: 'jpeg',
 		quality: 96,
+		optimizeForSpeed: overview,
 		fromSurface: true,
 		captureBeyondViewport: false,
-		clip: { ...clip, y: clip.y + (await evaluate(() => scrollY)), scale: 1 }
+		clip:
+			overview &&
+			!clip.x &&
+			!clip.y &&
+			clip.width === page.viewportSize().width &&
+			clip.height === page.viewportSize().height
+				? undefined
+				: { ...clip, y: clip.y + (await evaluate(() => scrollY)), scale: clip.scale ?? 1 }
 	});
 	let buf = Buffer.from(data, 'base64');
-	if (n % 12 === 0)
+	if (n % (overview ? 60 : 12) === 0)
 		assert(
 			(
 				await sharp(buf)
@@ -161,7 +192,7 @@ async function frame() {
 			).channels[0].stdev > 4,
 			'Blank frame ' + n
 		);
-	if (point && point.x >= clip.x && point.y >= clip.y)
+	if (!overview && point && point.x >= clip.x && point.y >= clip.y)
 		buf = await sharp(buf)
 			.composite([
 				{
@@ -228,7 +259,7 @@ const box = async (locator) => {
 async function aim(locator, frames = 18) {
 	await move(...(await box(locator)), frames);
 }
-async function still(name, rect = clip) {
+async function still(name, rect = clip, destination = out) {
 	const shot = await cdp.send('Page.captureScreenshot', {
 		format: 'png',
 		clip: { ...rect, y: rect.y + (await evaluate(() => scrollY)), scale: 1 },
@@ -237,7 +268,7 @@ async function still(name, rect = clip) {
 	});
 	await sharp(Buffer.from(shot.data, 'base64'))
 		.webp({ quality: 91 })
-		.toFile(out + '/' + name + '.webp');
+		.toFile(destination + '/' + name + '.webp');
 }
 function binary(tool) {
 	const file = tmp + '/node_modules/@' + tool + '-installer/win32-x64/' + tool + '.exe';
@@ -249,6 +280,11 @@ function run(cmd, args) {
 	return result.stdout;
 }
 async function finish(poster, cuts = []) {
+	if (overview) {
+		fs.writeFileSync(dir + '/take.json', JSON.stringify({ frames: n, cuts }));
+		console.log(id, n, cuts);
+		return;
+	}
 	// Validate a new take before replacing either published file.
 	const output = dir + '/take.mp4';
 	const count = await encodeLoop(run, dir, id, n, cuts);
@@ -321,7 +357,7 @@ function guide(type, t, dir) {
 		'</g>';
 }
 async function wheelZoom(type) {
-	await open('tool', 1440, 1000);
+	await open('tool', 1440, overview ? 810 : 1000);
 	await start(type, { x: 0, y: 0, width: 1440, height: 820 });
 	await page.mouse.move(279, 300);
 	point = { x: 279, y: 300 };
@@ -359,7 +395,7 @@ async function wheelZoom(type) {
 	if (!track) await page.keyboard.up('Control');
 	await finish(52);
 }
-const scenes = {
+const demos = {
 	context: async () => {
 		await open('hall', 1920, 960);
 		const root = page.locator('#example-products');
@@ -424,7 +460,6 @@ const scenes = {
 					device(type) +
 					'</svg>'
 			);
-		fs.writeFileSync(out + '/family.svg', family());
 	},
 	trackpad: () => wheelZoom('trackpad'),
 	wheel: () => wheelZoom('wheel'),
@@ -525,7 +560,7 @@ const scenes = {
 		await finish(poster, cuts);
 	},
 	controller: async () => {
-		await open('station', 1440, 960);
+		await open(overview ? 'tool' : 'station', 1440, overview ? 810 : 960);
 		// Replace the hardware transport in this isolated recording only. The site
 		// creates its real adapter and processes complete driver transactions.
 		await page.route('**/_app/immutable/chunks/*.js', async (route) => {
@@ -540,7 +575,7 @@ const scenes = {
 		await page.locator('button[aria-label*="connect spacemouse" i]').first().click();
 		await page.waitForFunction(() => window.driver?.getViewMatrix(), undefined, { timeout: 10000 });
 		await sleep(3800);
-		await page.mouse.move(10, 875);
+		await page.mouse.move(10, overview ? 788 : 875);
 		await stable();
 		const [startMatrix, pivot] = await evaluate(() => [
 			window.driver.getViewMatrix(),
@@ -554,7 +589,9 @@ const scenes = {
 			const phase = (i / 210) * 2 * Math.PI;
 			const amount = (1 - Math.cos(phase)) / 2;
 			const pose = camera.clone();
-			const target = origin.clone().addScaledVector(new Vector3(0, 1, 0), amount * 0.09);
+			const target = origin
+				.clone()
+				.addScaledVector(new Vector3(0, 1, 0), amount * (overview ? 0.003 : 0.09));
 			const eye = new Vector3()
 				.setFromMatrixPosition(pose)
 				.lerp(origin, 0.59 * amount)
@@ -673,7 +710,7 @@ const scenes = {
 		await finish(68);
 	},
 	gestures: async () => {
-		await open('tool', 1440, 1000, { hasTouch: true });
+		await open('tool', 1440, overview ? 810 : 1000, { hasTouch: true });
 		await start('gestures', { x: 0, y: 0, width: 1440, height: 820 });
 		async function touch(type, x, y, r) {
 			const pts =
@@ -1330,8 +1367,38 @@ const scenes = {
 		await still('detail-pages', { x: 115, y: 159, width: 828, height: 552 });
 	}
 };
+const scenes = overview
+	? (await import('./tours.mjs')).tours({
+			tmp,
+			repeatFrame: () => {
+				const path = (i) => dir + '/' + String(i).padStart(4, '0') + '.jpg';
+				fs.copyFileSync(path(n - 1), path(n));
+				n++;
+			},
+			open,
+			stable,
+			start,
+			tick,
+			frame,
+			still,
+			move,
+			aim,
+			click,
+			until,
+			sleep,
+			evaluate,
+			anchor,
+			glide,
+			locationOf,
+			slider,
+			page: () => page,
+			count: () => n,
+			demos
+		})
+	: demos;
+const requested = process.argv.slice(overview ? 3 : 2);
 try {
-	for (const scenario of process.argv.length > 2 ? process.argv.slice(2) : Object.keys(scenes)) {
+	for (const scenario of requested.length ? requested : Object.keys(scenes)) {
 		console.log('Starting', scenario);
 		if (!Object.hasOwn(scenes, scenario)) throw Error('Unknown scenario ' + scenario);
 		try {

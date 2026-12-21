@@ -19,6 +19,7 @@ jobs:
       - run: npm run verify
       - run: npm run build:apps
       - run: npm run check:docs
+      - run: npm run check:tutorial -- --candidate
       - run: npm run test:e2e -- --grep "without JavaScript|GPU unavailable"
         env:
           # Firefox requires HOME to belong to the container's current user (root).

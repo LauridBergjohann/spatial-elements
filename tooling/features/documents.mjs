@@ -5,10 +5,10 @@ import sharp from 'sharp';
 // The compact preview keeps first, middle and last. Page numbers refer to
 // PDF sheets, not the step printed on the sheet (some contain several).
 const choices = {
-  'item-workstation': ['Ergonomic Workstation', 1, 9, 10, 12, 20],
-  'police-car-micro': ['Police Car Micro', 1, 4, 13, 15, 20],
-  'police-car-medi': ['Police Car Medi', 1, 14, 21, 25, 36],
-  'police-car-maxi': ['Police Car Maxi', 1, 14, 19, 30, 40]
+  'item-workstation': ['Ergonomic Workstation', 1, 2, 5, 9, 14, 19, 23],
+  'police-car-micro': ['Police Car Micro', 1, 4, 8, 13, 15, 17, 20],
+  'police-car-medi': ['Police Car Medi', 1, 8, 14, 21, 25, 31, 36],
+  'police-car-maxi': ['Police Car Maxi', 1, 8, 14, 19, 24, 30, 40]
 };
 const target = 'apps/website/src/lib/showcase/documents.json';
 const documents = existsSync(target) ? JSON.parse(readFileSync(target, 'utf8')) : {};

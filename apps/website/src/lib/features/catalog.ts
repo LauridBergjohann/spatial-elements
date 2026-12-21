@@ -4,7 +4,7 @@ export const pages = {
 	overview: {
 		title: 'Features',
 		introduction:
-			'Explore products as part of a web page. Follow a familiar object as the view changes, from a room to a single detail. Start with readable text, links and images, then add live 3D where the browser supports it.'
+			'Bring products, stories and interactions together in a continuous 3D experience. Built for the web, designed for every device.'
 	},
 	foundations: {
 		title: 'Foundations',
@@ -256,17 +256,6 @@ export const features = {
 		demo('/showcase/', 'Explore the collection cards'),
 		doc('sections/hero/#reusable-scenes', 'Reuse a scene across sections')
 	),
-	'room-flight': topic(
-		'From collection to detail',
-		[
-			'A continuous camera move connects a product in a collection with its detail page. Visitors can see which item they opened and where to find it again when they go back. This helps when similar products sit close together.',
-			'The pages share the product, its placement and its surroundings. A visible card or carousel can also provide the starting view. Direct links and reduced motion preferences can take the visitor straight to the destination.'
-		],
-		'room-flight',
-		demo(desk, 'Open the mouse from the desk'),
-		doc('advanced/transitions/#hero-and-compact-destinations', 'Set up transitions from a hero')
-	),
-
 	'media-switch': topic(
 		'Media rail and views',
 		[
@@ -467,32 +456,6 @@ export const groups = [
 	introduction: string;
 	items: readonly FeatureId[];
 }[];
-export const highlights = {
-	'room-flight': [
-		'Seamless page transitions',
-		'A shared scene connects a collection with a product page, helping visitors recognise an item and find it again when they return.'
-	],
-	'focus-zoom': [
-		'Zoom and minimap',
-		'Close inspection needs space. Zooming moves the surrounding panels aside. A miniature view shows where you are on the product. Select it to return to the full view.'
-	],
-	'material-surfaces': [
-		'Glass and frosted panels',
-		'Panel finishes balance legibility with a sense of depth. Choose soft diffusion or refracted edges to suit the setting and the amount of text.'
-	],
-	'comparison-rail': [
-		'Interactive product carousel',
-		'A carousel keeps related products together and gives each selection room for a summary and a direct link.'
-	],
-	'build-return': [
-		'Assembly progress',
-		'Assembly instructions keep your place while you check a parts list, so you can resume a build without searching for the right step.'
-	],
-	'accessible-baseline': [
-		'Progressive enhancement',
-		'HTML keeps product details and links available on older devices. Browsers with JavaScript and WebGPU can add an interactive view.'
-	]
-};
 export const foundationTopics = [
 	'shared-stage',
 	'adaptive-layout',
@@ -500,14 +463,6 @@ export const foundationTopics = [
 	'material-surfaces'
 ] as const satisfies readonly FeatureId[];
 export const order = {
-	overview: [
-		'room-flight',
-		'focus-zoom',
-		'material-surfaces',
-		'comparison-rail',
-		'build-return',
-		'accessible-baseline'
-	],
 	foundations: [...foundationTopics, ...groups.flatMap((group) => [...group.items] as FeatureId[])],
 	'content-pages': ['composition', ...heroGroup.items, 'comparison-rail', ...cardGroup.items],
 	'detail-pages': [
@@ -517,10 +472,9 @@ export const order = {
 		...assemblyGroup.items,
 		...inspectionGroup.items
 	]
-} satisfies Record<FeaturePageId, FeatureId[]> & { overview: (keyof typeof highlights)[] };
+} satisfies Record<Exclude<FeaturePageId, 'overview'>, FeatureId[]>;
 export const chapters = ['foundations', 'content-pages', 'detail-pages'] as const;
 export function featurePath(id: FeatureId): string {
-	if (id === 'room-flight') return featurePath('shared-stage');
 	const chapter = chapters.find((key) => (order[key] as FeatureId[]).includes(id))!;
 	return pagePath(chapter) + '#' + headingAnchor(features[id].title);
 }

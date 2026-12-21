@@ -188,13 +188,31 @@ running on port 4175, run `render-showcase-heroes.mjs industrial` and
 
 ## Ergonomic workstation (item A1002006243)
 
+To rebuild only the print guide, use Node 24 with the built core, Python 3 with
+`reportlab pypdf fonttools brotli`, and Poppler. From the project root run
+
+```sh
+node tooling/asset-pipeline/workstation-plates.mjs
+python tooling/asset-pipeline/workstation-guide.py
+```
+
+The plate renderer reads the same part surfaces and 35 step assignments used
+by the viewer. The PDF uses the shared `workstation-instructions.json` and the
+three product drawings. Check the step crops, positions, quantities and
+grouped fittings against the model and item project sheet before replacing
+`apps/website/static/assets/assembly/item-workstation.pdf` with
+`output/pdf/item-workstation.pdf`. Then run
+`node tooling/features/documents.mjs item-workstation` for the responsive preview.
+
+### Rebuild the model
+
 The website ships an adaptation of the [item workstation](https://www.item24.com/de-de/ergonomischer-arbeitsplatz-mit-individueller-werkzeug-organisation-a1002006243)
-and the original German instructions, used with permission. The CAD inputs stay
+and a Spatial Elements assembly guide based on item project C0101-441DCJ147. The CAD inputs stay
 outside the public tree. Unpack the supplied glTF ZIP into an empty folder.
 Run from the repository root with Chrome installed.
 
 ```sh
-node tooling/asset-pipeline/convert-workstation.mjs <gltf-folder> <full_doc_de-DE_C0101-441DCJ147_abcdeixz.pdf>
+node tooling/asset-pipeline/convert-workstation.mjs <gltf-folder>
 node tooling/asset-pipeline/workstation-drawings.mjs
 node tooling/asset-pipeline/bake-hall-shadows.mjs
 node tooling/asset-pipeline/render-showcase.mjs --only=item-workstation

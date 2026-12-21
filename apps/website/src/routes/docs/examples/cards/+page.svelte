@@ -1,6 +1,5 @@
 <script lang="ts">
-	import ContentPage from '#lib/SpatialDocumentationPage.svelte';
-	import { HeadingSection } from '@page-sections/svelte';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
 
 	import { SpatialCardGridSection } from '@spatial-elements/sveltekit';
 	import type { CardMediaAspect, SurfaceTone } from '@spatial-elements/sveltekit';
@@ -47,9 +46,7 @@
 	</label>
 	<label><input type="checkbox" bind:checked={reversed} /> Reverse items</label>
 </div>
-<ContentPage hdr="/assets/demo/studio.hdr" page={{ title: 'Card layout reference' }}>
-	<HeadingSection section={{ id: 'catalog', title: 'Card layout reference', headingLevel: 1 }} />
-
+<DocPage path="/docs/examples/cards/" headingId="catalog">
 	<SpatialCardGridSection
 		section={{ id: 'cards-small', title: 'Small cards', headline: 'Small cards' }}
 		cardSize="s"
@@ -69,7 +66,7 @@
 		itemSpan={customSpan ? { xs: 4, s: 3, m: 4, l: 4 } : undefined}
 	/>
 	<SpatialCardGridSection
-		section={{ id: 'cards-large', title: 'Large cards', headline: 'Large centered cards' }}
+		section={{ id: 'cards-large', title: 'Large cards', headline: 'Large cards' }}
 		cardSize="l"
 		textAlign="center"
 		list={items}
@@ -78,7 +75,7 @@
 		{cardShadow}
 		itemSpan={customSpan ? { xs: 4, s: 3, m: 4, l: 4 } : undefined}
 	/>
-</ContentPage>
+</DocPage>
 
 <style>
 	.card-options {

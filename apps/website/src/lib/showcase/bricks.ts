@@ -31,6 +31,7 @@ export const brickElements: SpatialElementData[] = brickModels.map((model) => ({
 	hdr: brickHdr,
 	...detailEnvironment(model.id, 'playground'),
 	camera: { azimuth: 35, elevation: 25 },
+	carouselView: { azimuth: 35, elevation: 0 },
 	fallbackImage: `/assets/playground/${model.id}-poster.webp`,
 	fallbackImageSize: [1024, 1024],
 	media: [

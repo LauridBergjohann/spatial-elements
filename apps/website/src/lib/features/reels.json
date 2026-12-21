@@ -1,0 +1,68 @@
+{
+	"foundations": [
+		{
+			"label": "Continuous 3D scenes",
+			"start": 0
+		},
+		{
+			"label": "Responsive layouts",
+			"start": 26
+		},
+		{
+			"label": "Light and dark mode",
+			"start": 52
+		},
+		{
+			"label": "Multiple inputs",
+			"start": 68
+		},
+		{
+			"label": "Attention to detail",
+			"start": 89
+		}
+	],
+	"content-pages": [
+		{
+			"label": "Spatial Hero",
+			"start": 0
+		},
+		{
+			"label": "Product discovery",
+			"start": 21
+		},
+		{
+			"label": "Spatial Carousel",
+			"start": 37
+		},
+		{
+			"label": "Product cards",
+			"start": 63
+		},
+		{
+			"label": "Scene cards",
+			"start": 89
+		}
+	],
+	"detail-pages": [
+		{
+			"label": "Product overview",
+			"start": 0
+		},
+		{
+			"label": "Zoom and minimap",
+			"start": 16
+		},
+		{
+			"label": "Guided features",
+			"start": 27
+		},
+		{
+			"label": "Interactive assembly",
+			"start": 43
+		},
+		{
+			"label": "Inspection",
+			"start": 59
+		}
+	]
+}

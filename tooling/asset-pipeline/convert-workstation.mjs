@@ -1,6 +1,6 @@
-// node tooling/asset-pipeline/convert-workstation.mjs <unpacked glTF dir> <C0101 PDF>
+// node tooling/asset-pipeline/convert-workstation.mjs <unpacked glTF dir>
 // The source node map is intentionally bound to this export.
-import { readFile, readdir, writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { Document } from '@gltf-transform/core';
@@ -24,7 +24,7 @@ import {
 	monitor
 } from './workstation-finishes.mjs';
 
-const [folder, pdf] = process.argv.slice(2);
+const [folder] = process.argv.slice(2);
 const id = 'item-workstation',
 	root = 'apps/website/static',
 	catalog = 'apps/website/src/lib/showcase/';
@@ -409,4 +409,3 @@ await register('tooling/asset-pipeline/showcase-geometry-report', 'spatialElemen
 		'Added a display at the VESA plate and a radiused beech top.'
 	]
 });
-await copyFile(pdf, root + '/assets/assembly/' + id + '.pdf');

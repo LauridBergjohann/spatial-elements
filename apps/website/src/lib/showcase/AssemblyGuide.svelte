@@ -105,7 +105,7 @@
 						<DocumentPreview
 							pages={guide.pages}
 							label={guide.title + ' assembly instructions (PDF)'}
-							variant="compact"
+							variant="auto"
 							mode="enter"
 						/>
 					</div>
@@ -235,12 +235,39 @@
 	}
 	.actions a.document {
 		flex: 1 1 100%;
-		gap: clamp(8px, 5cqi, 24px);
-		padding: 6px;
+		min-width: 0;
+		flex-direction: column;
+		gap: 0;
+		padding: 0 0 12px;
 	}
 	.sheets {
-		width: min(41%, 136px);
-		flex-shrink: 0;
+		width: 100%;
+	}
+	/* Keep one native download link for both preview and caption, also without JS.
+	   Drive the same lift as DocumentPreview's href (which has no download prop). */
+	@media (prefers-reduced-motion: no-preference) {
+		.document :global(.ps-document-preview .sheets) {
+			transition: --doc-lift 240ms ease-out;
+		}
+		.document:focus-visible :global(.ps-document-preview .sheets) {
+			--doc-lift: 1;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.document:hover :global(.ps-document-preview .sheets) {
+				--doc-lift: 1;
+			}
+		}
+	}
+	@media (width < 600px) {
+		.actions a.document {
+			flex-direction: row;
+			gap: clamp(8px, 5cqi, 24px);
+			padding: 6px;
+		}
+		.sheets {
+			width: min(41%, 136px);
+			flex-shrink: 0;
+		}
 	}
 	.actions h2,
 	.actions p {

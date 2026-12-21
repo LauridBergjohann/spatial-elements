@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, join, sep } from 'node:path';
 import { compile } from 'svelte/compiler';
 import { examplesFrom } from './documentation-examples.mjs';
 const root = resolve(import.meta.dirname, '..');
@@ -24,6 +24,13 @@ if (existsSync(build)) {
 		(file) => file.endsWith('.html') && !file.endsWith('404.html')
 	)) {
 		const html = readFileSync(file, 'utf8');
+		if (file.startsWith(join(build, 'docs') + sep)) {
+			const ids = new Set();
+			for (const [, id] of html.matchAll(/<[a-zA-Z][^>]*?\sid="([^"]+)"/g)) {
+				if (ids.has(id)) throw Error(`Duplicate anchor #${id} in ${file}`);
+				ids.add(id);
+			}
+		}
 		for (const match of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
 			const href = match[1].replaceAll('&amp;', '&');
 			if (/^(https?:|mailto:|tel:)/.test(href)) continue;

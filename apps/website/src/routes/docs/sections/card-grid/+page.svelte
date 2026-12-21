@@ -3,79 +3,41 @@
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section } from '@page-sections/svelte';
 
 	import DocFigure from '#lib/docs/DocFigure.svelte';
 	import CollectionExample from '#lib/docs/CollectionExample.svelte';
 </script>
 
-<WebsitePage page={{ title: 'Spatial CardGrid' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Spatial CardGrid',
-			introduction: 'Help visitors compare objects in a responsive grid of linked cards.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'how-it-works',
-			title: 'Cards on the shared content grid',
-			headline: 'Cards on the shared content grid',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/sections/card-grid/" showContentMenu>
+	<Section section={topic('how-it-works', 'Products and scenes')}>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/components/#spatial-card-grid-section">
-					<code>SpatialCardGridSection</code>
+				Give <a href="/docs/reference/components/#spatial-card-grid-section">
+					SpatialCardGridSection
 				</a>
-				takes a
-				<a href="/docs/reference/components/#spatial-card-grid-section-section">
-					<code>section</code>
-				</a>
-				object and a
-				<a href="/docs/reference/components/#spatial-card-grid-section-list"><code>list</code></a>
-				of
-				<a href="/docs/reference/types/#spatial-collection-entry">
-					<code>SpatialCollectionEntry</code>
-				</a>
-				values. Existing <code>SpatialListItem</code> arrays from <code>getSpatialListItems</code> still
-				work. It uses Page Sections' ContentGrid and cards, with spatial models fitted into their media
-				frames.
+				a <code>section</code> and a
+				<a href="/docs/reference/components/#spatial-card-grid-section-list">list</a>. Each
+				<a href="/docs/reference/types/#spatial-collection-entry">entry</a> can be a single object or
+				a whole scene.
 			</p>
 			<p>
-				<a href="/showcase/mixed/">Try the mixed grid and carousel</a> with reusable scenes, standalone
-				objects and both overlay text colors.
+				<a href="/showcase/">Open the Showcase</a> and drag across a room. Follow its link to try the
+				same gesture on one product.
 			</p>
 			<p>
-				A <code>SpatialElement</code> is either a <code>SpatialObject</code> with geometry and an
-				orbit or a <code>SpatialScene</code> with a positioned camera, an environment and zero or
-				more placements. One object can contain an entire assembly. You can list the same source
-				twice by giving each occurrence a distinct <code>itemKey</code>. A listing can also override
-				the default link or use <code>href: null</code> for a display-only card.
+				Use <code>SpatialObject</code> for a model and <code>SpatialScene</code> for a room. Both accept
+				links.
 			</p>
 			<p>
-				The title and media link to the same destination. Actions remain independent. An eyebrow
-				keeps the accent color below the image. The title uses normal text color. A description
-				appears when supplied. Cards have equal heights, and description text never exceeds the
-				title's size.
+				The title and media share a link. Put secondary actions outside it so keyboard users can
+				reach each separately.
 			</p>
 			<p>
-				Use each element's <a href="/docs/reference/types/#spatial-element-data-grid-view">
-					<code>gridView</code>
-				</a>
-				to set a separate
-				<a href="/docs/reference/types/#spatial-collection-pose">
-					<code>SpatialCollectionPose</code>
-				</a>
-				for the live card model. Its angles are in degrees and its scale multiplies the automatic fit.
-				This leaves the carousel pose and detail camera independent. See
-				<a href="/docs/sections/carousel/#model-poses">independent model poses</a> for the shared fields.
+				Use <code>gridView</code> to override the opening angle for this card without changing the detail
+				page.
 			</p>
 			<DocFigure
 				name="collections"
@@ -83,73 +45,27 @@
 				caption="Use a grid for browsing and comparing a collection."
 			/>
 		</div>
-	</Section><Section
-		section={{
-			id: 'settings',
-			title: 'Choose size and media framing',
-			headline: 'Choose size and media framing',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('settings', 'Card size and framing')}>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/components/#spatial-card-grid-section-card-size">
-					<code>cardSize</code>
-				</a>
-				accepts <code>s</code>, <code>m</code> or <code>l</code>. Medium cards occupy three columns
-				on the twelve-column L container grid, giving four cards per row. The grid chooses suitable
-				spans as its container changes. Leave
-				<a href="/docs/reference/components/#spatial-card-grid-section-item-span">
-					<code>itemSpan</code>
-				</a> unset unless you need explicit column allocation.
+				Try <code>cardSize="m"</code> for four cards per row on a 12-column grid. Switch to
+				<code>"l"</code>
+				for tighter product details or <code>"s"</code> to compare more items. Set
+				<code>itemSpan</code> only if you need a specific column count.
 			</p>
 			<p>
-				<a href="/docs/reference/components/#spatial-card-grid-section-media-aspect">
-					<code>mediaAspect</code>
-				</a>
-				chooses the media frame: square, 3:2 or 4:3. Spatial cards default to square and
-				<a href="/docs/reference/components/#spatial-card-grid-section-media-fit">
-					<code>mediaFit</code>
-				</a>
-				defaults to contain, so the full object fits. With <code>contentPlacement="below"</code> the
-				text has its own height. With <code>contentPlacement="overlay"</code>, the aspect ratio
-				applies to the whole card. Images cover the card. The object fit reserves space above the
-				copy and scene previews shift their framing upward. Long overlay copy scrolls within a
-				keyboard-focusable region.
-				<code>textTone="light"</code> uses white text over a dark gradient by default. Use
-				<code>textTone="dark"</code> for dark text over a light gradient.
+				Choose <code>mediaAspect</code> (square, 3:2 or 4:3). The default square frame contains the
+				whole model. With <code>contentPlacement="below"</code>, text adds height. With
+				<code>"overlay"</code>, the ratio covers the whole card and the model shifts above the text.
 			</p>
 			<p>
-				The frame and labels stay still. As the pointer approaches the card, the model turns or the
-				scene camera moves. Motion continues over the caption. The shell's device orientation option
-				also applies to visible previews. Reduced motion suppresses parallax. See <a
-					href="/docs/sections/hero/#reusable-scenes"
-				>
-					how to share a scene
-				</a>.
+				For overlays, use <code>textTone="light"</code> over a dark gradient or <code>"dark"</code> over
+				a light one. Long captions scroll inside a focusable region.
 			</p>
+
 			<p>
-				Drag an object to inspect it from all sides. Dragging a scene orbits a fixed target with
-				continuous rotation on both axes. The surface fades when viewed from below. To limit the
-				angles, set <code> camera.orbit.previewYaw </code>
-				and
-				<code>camera.orbit.previewPitch</code> in degrees. On touchscreens, start horizontally over the
-				media to turn, or vertically to scroll, including over the caption. A tap opens the link. Turning
-				persists while browsing the grid and resets on navigation.
-			</p>
-			<p>
-				<a href="/docs/reference/components/#spatial-card-grid-section-card-tone">
-					<code>cardTone</code>
-				</a>
-				selects a standard or muted surface.
-				<a href="/docs/reference/components/#spatial-card-grid-section-card-shadow">
-					<code>cardShadow</code>
-				</a>
-				adds a resting shadow; hover and keyboard focus provide a highlight even without one. These are
-				component properties, not fields inside
-				<a href="/docs/reference/components/#spatial-card-grid-section-section">
-					<code>section</code>
-				</a>.
+				Choose a <code>standard</code> or <code>muted</code> surface with <code>cardTone</code>. Use
+				<code>cardShadow</code> for extra separation.
 			</p>
 			<p>
 				<a href="/docs/reference/types/#spatial-card-grid-options">
@@ -158,27 +74,19 @@
 			</p>
 		</div>
 	</Section><CollectionExample kind="grid" /><Section
-		section={{
-			id: 'real-collection',
-			title: 'A complete collection',
-			headline: 'A complete collection',
-			background: { color: 'standard' }
-		}}
+		section={topic('real-collection', 'Filtered lists')}
 	>
 		<div class="prose">
 			<p>
-				See the <a href="/showcase/workbench/">Workbench collection</a> for model cards with real
-				product content. For filtering, repeated elements and explicit spans, open
-				<a href="/docs/examples/cards/">Card layouts</a>.
+				If filtering changes the order, a visitor should still open the same product. <a
+					href="/docs/examples/cards/"
+				>
+					Try filtering and reordering cards
+				</a>.
 			</p>
 			<p>
-				Keep stable IDs when reordering. Use a distinct <a
-					href="/docs/reference/types/#spatial-list-item-item-key"
-				>
-					<code>itemKey</code>
-				</a> if the same element occurs more than once within the section. Supply posters so the collection
-				remains useful before rendering starts.
+				Keep IDs stable when reordering. Supply a distinct <code>itemKey</code> for each repeat.
 			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

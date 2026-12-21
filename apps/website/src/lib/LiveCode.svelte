@@ -24,4 +24,4 @@
 	});
 </script>
 
-<CodeBlock {code} {language} {filename} {highlighted} />
+<CodeBlock wrap {code} {language} {filename} {highlighted} />

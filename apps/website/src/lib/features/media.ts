@@ -61,7 +61,6 @@ const movies = {
 		960,
 		'Selecting the ratchet in a filtered tool list, entering fullscreen and returning to the same selection'
 	],
-	'room-flight': [1440, 716, 'Opening the M750 mouse from the desk and returning to the room'],
 	'adaptive-minimap': [1440, 820, 'Zooming into the ratchet head and returning via the minimap'],
 	'comparison-rail': [
 		1440,

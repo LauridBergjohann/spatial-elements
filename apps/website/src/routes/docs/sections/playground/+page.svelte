@@ -6,8 +6,9 @@
 		type CardMediaAspect,
 		type SurfaceTone
 	} from '@spatial-elements/sveltekit';
-	import { HeadingSection, Section } from '@page-sections/svelte';
-	import SpatialDocumentationPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
 	import LiveCode from '#lib/LiveCode.svelte';
 	import { overview } from '#lib/forms.ts';
 	let view = $state('grid');
@@ -45,30 +46,11 @@
 	}
 </script>
 
-<SpatialDocumentationPage
-	page={{ title: 'Spatial collection playground' }}
-	hdr="/assets/demo/studio.hdr"
-	showContentMenu
->
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Spatial collection playground',
-			headingLevel: 1,
-			background: { color: 'standard', size: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'settings',
-			title: 'Try the options',
-			headline: 'Try the options',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+<DocPage path="/docs/sections/playground/" showContentMenu>
+	<Section section={topic('settings', 'Settings')}>
 		<p>
-			Choose a collection layout. The code below reflects the same state as the preview. Supplied
-			posters keep the cards readable without WebGPU.
+			Set the cards to Large, then switch to Carousel. The four objects stay the same. Copy the code
+			below the preview to use that layout in your page.
 		</p>
 		<div class="controls">
 			<label>
@@ -106,9 +88,7 @@
 	</Section>
 	{#if view === 'grid'}<SpatialCardGridSection
 			section={{
-				id: 'collection-grid',
-				title: 'Live preview',
-				headline: 'Live preview',
+				...topic('collection-grid', 'Live preview'),
 				background: { color: surface, size: backgroundSize }
 			}}
 			list={overview}
@@ -117,24 +97,15 @@
 			{mediaAspect}
 		/>{:else}<SpatialCarouselSection
 			section={{
-				id: 'collection-carousel',
-				title: 'Live preview',
-				headline: 'Live preview',
+				...topic('collection-carousel', 'Live preview'),
 				background: { color: surface, size: backgroundSize }
 			}}
 			list={overview}
 		/>{/if}
-	<Section
-		section={{
-			id: 'source',
-			title: 'Use this configuration',
-			headline: 'Use this configuration',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('source', 'Example code')}>
 		<LiveCode code={source} />
 	</Section>
-</SpatialDocumentationPage>
+</DocPage>
 
 <style>
 	.controls {

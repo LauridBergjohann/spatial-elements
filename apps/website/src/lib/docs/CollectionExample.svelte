@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { topic } from './topic';
 	import { tick } from 'svelte';
 	import {
 		SpatialCardGridSection,
@@ -55,17 +56,11 @@
 	}
 </script>
 
-<Section
-	section={{
-		id: 'try-it-yourself',
-		title: 'Try it yourself',
-		headline: 'Try it yourself',
-		background: { color: 'standard' }
-	}}
->
+<Section section={topic('try-it-yourself', 'Try it yourself')}>
 	<p>
-		These are real spatial components. Posters and ordinary links remain available without WebGPU.
-		Open a form to explore its detail page.
+		{#if kind === 'grid'}Set the card size to Large and compare how many cards fit in a row. Change
+			the aspect ratio to 3:2 to give the model less vertical space.{:else}Pick a starting item,
+			then drag to the next model. The selection below shows the ID your app receives.{/if}
 	</p>
 	<div class="playground-controls">
 		{#if kind === 'grid'}
@@ -105,12 +100,7 @@
 </Section>
 {#if kind === 'grid'}
 	<SpatialCardGridSection
-		section={{
-			id: 'live-grid',
-			title: 'Live card grid',
-			headline: 'Live card grid',
-			background: { color: 'standard' }
-		}}
+		section={topic('live-grid', 'Live card grid')}
 		list={items}
 		cardSize={size}
 		cardTone={tone}
@@ -119,12 +109,7 @@
 	/>
 {:else if previewMounted}
 	<SpatialCarouselSection
-		section={{
-			id: 'live-carousel',
-			title: 'Live carousel',
-			headline: 'Live carousel',
-			background: { color: 'standard' }
-		}}
+		section={topic('live-carousel', 'Live carousel')}
 		list={items}
 		initialItemKey={initial}
 		onselectionchange={({ spatialElementId }) => {
@@ -132,18 +117,11 @@
 		}}
 	/>
 {/if}
-<Section
-	section={{
-		id: 'example-code',
-		title: 'Example code',
-		headline: 'Use this configuration',
-		background: { color: 'standard' }
-	}}
->
+<Section section={topic('example-code', 'Example code')}>
 	<LiveCode code={source} />
 	<p>
 		The <a href="/docs/reference/types/#spatial-list-item">items</a> come from
-		<a href="/docs/foundations/assets/">your element documents</a>. Descriptions are item data, not
-		a separate card type.
+		<a href="/docs/foundations/assets/">your element documents</a>. Edit each item’s description in
+		the same file.
 	</p>
 </Section>

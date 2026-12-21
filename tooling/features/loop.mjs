@@ -114,6 +114,11 @@ export async function encodeLoop(run, dir, id, n, cuts = []) {
 		'yuv420p',
 		dir + '/body.mp4'
 	]);
+	return closeLoop(run, dir, id, count);
+}
+
+export function closeLoop(run, dir, id, count, fps = 30) {
+	const args = ['-loglevel', 'error', '-y'];
 	// Reuse the opening keyframe verbatim. Encoding it a second time as
 	// an inter frame would give a slightly different image at the seam.
 	run('ffmpeg', [
@@ -128,7 +133,7 @@ export async function encodeLoop(run, dir, id, n, cuts = []) {
 	]);
 	fs.writeFileSync(
 		dir + '/loop.txt',
-		`file body.mp4\nduration ${(count / 30).toFixed(6)}\nfile head.mp4\n`
+		`file body.mp4\nduration ${(count / fps).toFixed(6)}\nfile head.mp4\n`
 	);
 	run('ffmpeg', [
 		...args,
