@@ -59,7 +59,7 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 
 test('text links underline on hover while header links stay plain', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-  await page.goto('/docs/');
+  await page.goto('/docs/sections/hero/');
   const link = page.locator('.prose a').first();
   await expect(link).toHaveCSS('text-decoration-line', 'none');
   await link.hover();
