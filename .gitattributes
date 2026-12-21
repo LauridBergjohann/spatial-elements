@@ -1,4 +1,5 @@
 * text=auto eol=lf
+*.pdf binary
 
 # Preserve the exact upstream bytes referenced by the Brick asset provenance hashes.
 tooling/asset-pipeline/bricks/library/** -text

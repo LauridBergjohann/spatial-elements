@@ -6,140 +6,75 @@
 		},
 		{
 			language: 'svelte',
-			code: "\u003cscript lang=\"ts\">\n  import { SpatialElementPage, Section } from '@spatial-elements/sveltekit';\n  let { data } = $props();\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSection section={{ id: 'story', title: 'The story', headline: 'A closer look', background: { color: 'standard' } }}>\n    \u003cp>Explain what makes this object useful or interesting.\u003c/p>\n  \u003c/Section>\n  \u003cSection section={{ id: 'materials', title: 'Materials', headline: 'Made to last', background: { color: 'muted' } }}>\n    \u003cp>Add materials, images or other ordinary content.\u003c/p>\n  \u003c/Section>\n\u003c/SpatialElementPage>"
+			code: "\u003cscript lang=\"ts\">\n  import { SpatialElementPage, Section } from '@spatial-elements/sveltekit';\n  let { data } = $props();\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSection section={{ id: 'story', title: 'Shape', headline: 'Shape', background: { color: 'standard' } }}>\n    \u003cp>Turn the cube to compare its six faces.\u003c/p>\n  \u003c/Section>\n  \u003cSection section={{ id: 'materials', title: 'Materials', headline: 'Materials', background: { color: 'muted' } }}>\n    \u003cp>A matte finish spreads the light over each face.\u003c/p>\n  \u003c/Section>\n\u003c/SpatialElementPage>"
 		}
 	];
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import GuidePreview from '#lib/docs/GuidePreview.svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 </script>
 
-<WebsitePage page={{ title: 'Detail structure and sections' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Detail structure and sections',
-			introduction:
-				'Resolve one element in the route and compose its story with Section components.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'route-data',
-			title: 'Load one element',
-			headline: 'Load one element',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/detail-pages/structure/" showContentMenu>
+	<Section section={topic('route-data', 'Load the object')}>
 		<div class="prose">
 			<p>
-				Create a route such as <code>src/routes/studio/elements/[id]/</code>. It must match the
-				prefix you passed to
-				<a href="/docs/reference/types/#spatial-list-item"><code>getSpatialListItems</code></a>.
-				Resolve the element in the route's load function and return a 404 when the ID is unknown.
+				A request for <code>/studio/elements/cube</code> gives you
+				<code>params.id === 'cube'</code>. Create
+				<code>src/routes/studio/elements/[id]/+page.ts</code>
+				and look up that ID in <a href="/docs/foundations/assets/">your element data</a>.
 			</p>
-			<CodeBlock {...examples[0]} highlighted={data.highlights[0]} />
+			<CodeBlock wrap {...examples[0]} highlighted={data.highlights[0]} />
+			<p>Open the same URL with a made-up ID. The loader should return a 404.</p>
+		</div>
+	</Section><Section section={topic('detail-component', 'Render the page')}>
+		<div class="prose">
 			<p>
-				Only the selected element belongs in this route's data. The shared layout still owns the
-				stage and theme.
+				In the same folder, create <code>+page.svelte</code>. Pass the object to
+				<code>SpatialElementPage</code> and put the sections below the overview inside it.
+			</p>
+			<CodeBlock wrap {...examples[1]} highlighted={data.highlights[1]} />
+			<p>
+				A URL ending in <code>#materials</code> now leads to the second section. Keep its
+				<code>id</code> when you change the heading.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'detail-component',
-			title: 'Compose the detail page',
-			headline: 'Compose the detail page',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('summary-and-content', 'Overview and content')}>
+		<GuidePreview
+			media="docking"
+			href="/features/detail-pages/#submenu-and-scroll-header"
+			label="Watch the submenu dock"
+		/>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/components/#spatial-element-page">
-					<code>SpatialElementPage</code>
-				</a>
-				supplies the main area, model view, summary, media selector and section navigation. Add your content
-				as children. The spatial
-				<a href="/docs/reference/components/#section"><code>Section</code></a> automatically registers
-				its anchor and title with the page navigation.
-			</p>
-			<CodeBlock {...examples[1]} highlighted={data.highlights[1]} />
-			<p>
-				Choose meaningful, unique <a
-					href="/docs/reference/types/#spatial-element-section-definition-id"
-				>
-					<code>section.id</code>
-				</a>
-				values. Keep
-				<a href="/docs/reference/types/#spatial-element-section-definition-title">
-					<code>section.title</code>
-				</a>
-				short for the navigation, and use
-				<a href="/docs/reference/types/#spatial-element-section-definition-headline">
-					<code>section.headline</code>
-				</a>
-				for the visible heading. A normal link to <code>#materials</code> can open that part of the story.
-			</p>
-		</div>
-	</Section><Section
-		section={{
-			id: 'summary-and-content',
-			title: 'Give each area a purpose',
-			headline: 'Give each area a purpose',
-			background: { color: 'standard' }
-		}}
-	>
-		<div class="prose">
-			<p>
-				The summary gives visitors the essential information and main action. The sections explain
-				the object in depth: materials, photographs, specifications or a story. Avoid putting the
-				entire article into the summary panel.
+				Put the primary action beside the model. Save specifications and instructions for sections
+				below.
 			</p>
 			<p>
-				Use <a href="/docs/reference/components/#spatial-element-page-header-details">
-					<code>headerDetails</code>
-				</a>
-				for compact controls needed in a docked header, and
-				<a href="/docs/reference/components/#spatial-element-page-action-icon">
-					<code>actionIcon</code>
-				</a> to supply its action icon. The next chapter explains how those controls relate to a shared
-				custom summary.
+				Use <code>headerDetails</code> for information visitors need while scrolling, such as a quantity
+				selector.
 			</p>
 			<p>
 				<a href="/showcase/consumer/logitech-brio-500/">Follow the section links on Brio 500 →</a>
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'split-sections',
-			title: 'Spatial detail sections',
-			headline: 'Connect your model to the story',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('split-sections', 'Section links')}>
 		<div class="prose">
 			<p>
-				Use <code>SpatialFeatureSection</code> for explanations and optional connector lines,
-				<code>SpatialAssemblySection</code>
-				for cumulative building steps, and <code>SpatialInspectionSection</code> for selectable parts.
+				Need to point at a joint, show how it fits or identify a spare part? <a
+					href="/docs/detail-pages/spatial-sections/"
+				>
+					Choose a feature, assembly or inspection section
+				</a>.
 			</p>
-			<p>
-				<a href="/docs/detail-pages/spatial-sections/">
-					Learn the three spatial section types, their data contracts and responsive behaviour.
-				</a>
-			</p>
+
 			<h3 id="assembly-sections">Assembly and inspection</h3>
-			<p>
-				The dedicated guide includes working component examples, sequence requirements, inspection
-				targets and selection state.
-			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

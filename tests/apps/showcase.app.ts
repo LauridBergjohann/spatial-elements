@@ -8,7 +8,13 @@ test('showcase collections own their products, card sizes and breadcrumbs', asyn
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.goto('/showcase/');
 	await expect(page.locator('#areas .ps-card')).toHaveCount(5);
-	await expect(page.locator('#featured-products [data-carousel-spatial-element]')).toHaveCount(4);
+	const featured = page.locator('#featured-products [data-carousel-spatial-element] .spatial-element-target');
+	await expect(featured).toHaveCount(5);
+	expect(await featured.evaluateAll(nodes => nodes.map(n => (n as HTMLAnchorElement).pathname))).toEqual([
+		'/showcase/workbench/kraftform-kompakt/', '/showcase/playground/brick-police-maxi/',
+		'/showcase/consumer/logitech-ergo-k860/', '/showcase/industrial/item-impact-protector/',
+		'/showcase/industrial/wurm-asv101/'
+	]);
 	for (const segment of showcaseSegments) {
 		await page.goto('/showcase/' + segment.id + '/');
 		const products = showcaseProducts.filter(product => product.segment.id === segment.id);
@@ -80,11 +86,25 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 test('home explains the library and docs use the shared navigation', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('dimension');
-	await expect(page.locator('#features .ps-card')).toHaveCount(6);
-	await expect(page.locator('#featured-products [data-carousel-spatial-element]')).toHaveCount(4);
-	const firstSections = await page.locator('main section[id]')
-		.evaluateAll(nodes => nodes.slice(0, 3).map(node => node.id));
-	expect(firstSections).toEqual(['welcome', 'what-is-spatial-elements', 'featured-products']);
+	if (process.env.SPATIAL_GPU)
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	for (const href of ['/showcase/', '/features/']) {
+		await page.locator('#welcome a[href="' + href + '"]').click({ trial: true });
+	}
+	await page.locator('#welcome button').first().click({ trial: true });
+	await expect(page.locator('#try-it-yourself .ps-card')).toHaveCount(3);
+	await expect(page.locator('#features a[href="/features/"]')).toHaveText('Explore all features');
+	const links = await page.locator('#features li a').evaluateAll(nodes =>
+		nodes.map(node => (node as HTMLAnchorElement).href));
+	expect(new Set(links).size).toBe(6);
+	const targets = new Map<string, string>();
+	for (const href of links) {
+		const { pathname, hash } = new URL(href);
+		expect(pathname).toMatch(/^\/features\/(foundations|content-pages|detail-pages)\/$/);
+		expect(hash).toBeTruthy();
+		if (!targets.has(pathname)) targets.set(pathname, await (await page.request.get(pathname)).text());
+		expect(targets.get(pathname)).toContain('id="' + hash.slice(1) + '"');
+	}
 	await expect(page.locator('.stage')).toHaveCount(1);
 	await page.goto('/docs/foundations/assets/');
 	await expect(page.getByRole('navigation', { name: 'Documentation chapters' })).toBeVisible();
@@ -420,7 +440,7 @@ for (const width of [320, 840, 1920, 2456])
 			const page = await context.newPage();
 			for (const route of [
 				'/',
-				'/getting-started/',
+				'/docs/',
 				'/docs/foundations/assets/',
 				'/showcase/workbench/joker/',
 				'/showcase/consumer/logitech-brio-500/'
@@ -564,10 +584,10 @@ if (process.env.SPATIAL_GPU) test('enhanced media clips thumbnails and clears co
 });
 
 if (process.env.SPATIAL_GPU) test('featured carousel renders the selected products in both themes', async ({ page }, info) => {
-	await page.goto('/?stage-test=1');
+	await page.goto('/showcase/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	const carousel = page.locator('#featured-products');
-	await expect(carousel.locator('[data-carousel-spatial-element]')).toHaveCount(4);
+	await expect(carousel.locator('[data-carousel-spatial-element]')).toHaveCount(5);
 	for (const mode of ['Light', 'Dark']) {
 		await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 		await expect.poll(async () => (await page.locator('.ps-navigation .header').boundingBox())!.y)
@@ -585,7 +605,7 @@ if (process.env.SPATIAL_GPU) test('featured carousel renders the selected produc
 if (process.env.SPATIAL_GPU) for (const source of ['grid', 'carousel']) {
 	test(`${source} detail transition retains exclusive geometry, media interaction and submenu`, async ({ page }, info) => {
 		await page.setViewportSize({ width: 1920, height: 1000 });
-		await page.goto(source === 'grid' ? '/showcase/consumer/?stage-test=1' : '/?stage-test=1');
+		await page.goto(source === 'grid' ? '/showcase/consumer/?stage-test=1' : '/showcase/?stage-test=1');
 		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 		const card = source === 'grid'
 			? page.locator('[data-catalog-card][data-spatial-element-id="logitech-ergo-k860"]')

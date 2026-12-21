@@ -1,37 +1,30 @@
 <script lang="ts">
-	import ContentPage from '#lib/SpatialDocumentationPage.svelte';
-	import { HeadingSection } from '@page-sections/svelte';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
 
 	import { Section } from '@spatial-elements/sveltekit';
 	let changed = $state(false);
 </script>
 
-<ContentPage
-	hdr="/assets/demo/studio.hdr"
-	background="#c8d8e8"
-	page={{ title: 'Section surfaces' }}
->
-	<HeadingSection section={{ id: 'catalog', title: 'Section surfaces', headingLevel: 1 }} />
-
+<DocPage path="/docs/examples/sections/" headingId="catalog" background="#c8d8e8">
 	<Section
 		section={{
 			id: 'surface-first',
-			title: 'First navigation title',
-			headline: 'Visible headline',
+			title: 'Joined surfaces',
+			headline: 'Joined surfaces',
 			background: { color: 'standard' }
 		}}
 	>
-		<p>First surface in a contiguous group.</p>
+		<p>The first two sections share their outside corners on wide screens.</p>
 	</Section>
 	<div aria-hidden="true" data-surface-helper></div>
 	<Section
 		section={{
 			id: 'surface-second',
-			title: 'Second navigation title',
+			title: 'Second surface',
 			background: { color: changed ? 'transparent' : 'muted' }
 		}}
 	>
-		<p>This section has an accessible navigation title and no visible headline.</p>
+		<p>Toggle the background to see how a transparent section breaks the group.</p>
 		<button onclick={() => (changed = !changed)}>Toggle second surface</button>
 	</Section>
 	<Section
@@ -60,7 +53,7 @@
 	>
 		<p>A constrained gradient becomes its final solid color.</p>
 	</Section>
-</ContentPage>
+</DocPage>
 
 <style>
 	p {

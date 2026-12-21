@@ -1,116 +1,111 @@
-<script module lang="ts">
-	export const examples = [];
-</script>
-
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section } from '@page-sections/svelte';
-
-	import DocFigure from '#lib/docs/DocFigure.svelte';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import Stopwatch from '#lib/docs/Stopwatch.svelte';
+	import { ContentPanel, PrimaryButton, SecondaryButton, Section } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import { documentTitle } from '#lib/catalog.ts';
 </script>
 
-<WebsitePage page={{ title: 'Documentation' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Documentation',
-			introduction:
-				'Build your understanding one step at a time: familiar HTML, shared layouts, spatial collections, then detailed experiences.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
+<DocPage path="/docs/">
 	<Section
 		section={{
-			id: 'start-here',
-			title: 'Start with a website',
-			headline: 'Start with a website',
-			background: { color: 'standard' }
+			id: 'getting-started',
+			title: 'Getting started',
+			background: { color: 'standard' },
+			spacing: 'tight'
 		}}
 	>
-		<div class="prose">
-			<p>
-				Spatial Elements is a SvelteKit library for presenting 3D objects alongside ordinary website
-				content. A <strong>section</strong> is one meaningful part of a page: an introduction, a
-				group of cards or a story. A <strong>stage</strong> is the shared rendering layer that brings
-				models into those sections.
-			</p>
-			<p>
-				You do not need to manage a Three.js scene to build your first collection. Begin with <a
-					href="/docs/foundations/page-sections/"
-				>
-					the relationship to Page Sections
-				</a>, then follow <strong>Next</strong> at the bottom of each page. The examples assume basic
-				HTML, Svelte and SvelteKit knowledge.
-			</p>
-			<DocFigure
-				name="foundations"
-				alt="Page Sections supplies content layout; Spatial Elements adds a shared 3D stage. Both contribute to one page."
-				caption="Build readable content first. Spatial rendering enhances the same pages and links."
-			/>
-		</div>
-	</Section><Section
-		section={{
-			id: 'learning-path',
-			title: 'Your learning path',
-			headline: 'Your learning path',
-			background: { color: 'standard' }
-		}}
-	>
-		<div class="prose">
-			<ol>
-				<li>
-					<a href="/docs/foundations/">Foundations</a> — Understand the shared foundation, install the
-					packages and divide responsibilities between layout and page files.
-				</li>
-				<li>
-					<a href="/docs/sections/">Content pages</a> — Compose sections, arrange a CardGrid and present
-					selected objects in a Carousel.
-				</li>
-				<li>
-					<a href="/docs/detail-pages/">Detail pages</a> — Combine a model, summary, media and a connected
-					story. Learn how scrolling and ultrawide layouts work.
-				</li>
-				<li>
-					<a href="/docs/interaction/">Appearance and interaction</a> — Coordinate themes, help texts
-					and optional device orientation.
-				</li>
-				<li>
-					<a href="/docs/advanced/">Advanced</a> — Explore persistent navigation, transitions and rendering
-					budgets.
-				</li>
-				<li>
-					<a href="/docs/reference/">Reference</a> — Inspect component properties, data objects and exact
-					layout tokens.
-				</li>
-			</ol>
-		</div>
-	</Section><Section
-		section={{
-			id: 'explore',
-			title: 'Learn by changing something',
-			headline: 'Learn by changing something',
-			background: { color: 'standard' }
-		}}
-	>
-		<div class="prose">
-			<p>
-				The CardGrid and Carousel chapters contain working examples with matching source. The <a
-					href="/docs/examples/"
-				>
-					example gallery
-				</a>
-				explores grids, surfaces and detail behavior. The <a href="/showcase/">showcase</a> combines them
-				into complete experiences.
-			</p>
-			<p>
-				Linked property names lead to their definitions. Object fields such as <a
-					href="/docs/reference/types/#spatial-element-data-geometry"
-				>
-					<code>geometry</code>
-				</a> lead to a field table, with further links to nested shapes. Code blocks remain copyable examples.
-			</p>
-		</div>
+		<ContentPanel>
+			<div class="intro">
+				<div>
+					<h2>{documentTitle('/docs/getting-started/diy/')}</h2>
+					<p>
+						Display a 3D model you can turn in the browser. Then put it on a card that opens the
+						same object on its own page.
+					</p>
+					<div class="actions">
+						<PrimaryButton href="/docs/getting-started/diy/">Start the tutorial</PrimaryButton>
+						<SecondaryButton href="/docs/getting-started/agents/">
+							Work with an agent
+						</SecondaryButton>
+					</div>
+				</div>
+				<Stopwatch />
+			</div>
+		</ContentPanel>
 	</Section>
-</WebsitePage>
+	<Section section={topic('learning-path', 'Already building a page?')}>
+		<ul>
+			<li>Have a GLB file? <a href="/docs/foundations/assets/">Add your own model</a></li>
+			<li>
+				Showing several products? <a href="/docs/sections/playground/">Try the grid and carousel</a>
+			</li>
+			<li>
+				Writing a parts list? <a href="/docs/detail-pages/spatial-sections/#inspection">
+					Connect rows to parts in 3D
+				</a>
+			</li>
+			<li>
+				Looking for a prop? <a href="/docs/reference/components/">Search by component or field</a>
+			</li>
+		</ul>
+	</Section>
+</DocPage>
+
+<style>
+	.intro {
+		display: grid;
+		grid-template-columns: 1.65fr 1fr;
+		gap: 1.5rem;
+		align-items: center;
+		padding: clamp(0.25rem, 2cqw, 2rem);
+	}
+	h2 {
+		color: var(--ps-ink);
+		font-size: clamp(1.7rem, 3.8cqw, 2.8rem);
+		letter-spacing: -0.04em;
+		line-height: 1.1;
+		margin: 0;
+		text-wrap: balance;
+	}
+	p {
+		max-width: 49ch;
+		margin: 1.1rem 0 1.6rem;
+		line-height: 1.55;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.8rem;
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.4rem;
+	}
+	li {
+		line-height: 1.6;
+	}
+	li a {
+		display: block;
+		color: var(--ps-accent);
+		font-weight: 600;
+		text-underline-offset: 0.2em;
+	}
+	@container (max-width: 43rem) {
+		ul {
+			grid-template-columns: 1fr;
+		}
+		.intro {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+		.intro :global(svg) {
+			grid-row: 1;
+			max-width: 10rem;
+		}
+	}
+</style>

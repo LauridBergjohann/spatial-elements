@@ -102,6 +102,22 @@ for (const [i, path] of [...virtual.keys()].entries()) {
  item.declaration = componentNames[i] + ' component properties';
  entries.push(item);
 }
+// Section reserves both its own ID and a "-title" ID for the heading.
+// For example, SpatialElement.geometry must not capture SpatialElementGeometry's link.
+for (const kind of ['type', 'component']) {
+ const page = entries.filter(entry => entry.kind === kind);
+ const reserved = new Set(page.flatMap(({ id }) => [id, id + '-title']));
+ for (const { variants } of page) {
+  for (const { fields } of variants) {
+   for (const field of fields) {
+    if (!field.id) continue;
+    if (reserved.has(field.id)) field.id = 'field-' + field.id;
+    if (reserved.has(field.id)) throw Error('Duplicate field anchor: ' + field.id);
+    reserved.add(field.id);
+   }
+  }
+ }
+}
 const external = ['SectionDefinition','SectionBackground','SectionBackgroundColor','ContentSpan','CardSize','CardMediaAspect','CardMediaFit','SurfaceTone','MenuItem','PageTheme','ImageData','ContentAction','Breadcrumb','HeadingLevel','HeadingSize','HeadingAlign'];
 const targets = Object.fromEntries(entries.map(item => [item.name, `/docs/reference/${item.kind === 'component' ? 'components' : 'types'}/#${item.id}`]));
 for (const name of external) targets[name] = 'https://page-sections.bergjohann.com/docs/reference/types/#' + anchor(name);

@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { documentTitle } from '#lib/catalog.ts';
 	import { Section, SpatialElementPage } from '@spatial-elements/sveltekit';
 	import { spatialElements } from '#lib/forms.ts';
 	const element = {
 		...spatialElements[0],
+		title: documentTitle('/docs/examples/media/'),
 		media: [
 			{ id: 'model', kind: 'minimap' as const, label: '3D view' },
 			{
@@ -40,14 +42,12 @@
 </script>
 
 <SpatialElementPage spatialElement={element}>
-	<Section section={{ id: 'features', title: 'Features', headline: 'One document, several media' }}>
+	<Section section={{ id: 'features', title: 'Switch views', headline: 'Switch views' }}>
 		<p>
-			Select a model, illustration or video. The media occupies the same fit area; native video
-			controls keep their own input.
+			Select a model, illustration or video. Start the video, then switch to an image. Playback
+			stops when you leave the video.
 		</p>
 		<p><a href="/docs/sections/playground/">Return to the collection</a></p>
-		<div style="height: 1800px; background: linear-gradient(#eef4fa, #d9e5f2)">
-			Long content for document scrolling and input checks.
-		</div>
+		<p><a href="/docs/detail-pages/media/">Add media to your model</a></p>
 	</Section>
 </SpatialElementPage>

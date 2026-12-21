@@ -3,62 +3,26 @@
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section } from '@page-sections/svelte';
 </script>
 
-<WebsitePage page={{ title: 'Reference' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Reference',
-			introduction:
-				'Find a component, follow a property to its data shape and inspect the nested fields.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'lookup',
-			title: 'Choose a reference',
-			headline: 'Choose a reference',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/reference/" showContentMenu>
+	<Section section={topic('lookup', 'Two common lookups')}>
 		<div class="prose">
-			<ul>
-				<li>
-					<a href="/docs/reference/components/">Component properties</a> — The shell, page containers,
-					CardGrid and Carousel inputs.
-				</li>
-				<li>
-					<a href="/docs/reference/types/">Data types</a> — Required and optional fields, nested objects
-					and their declarations.
-				</li>
-				<li>
-					<a href="/docs/reference/api/">API and integration notes</a> — Helpers and advanced integration
-					contracts.
-				</li>
-				<li>
-					<a href="/docs/reference/layout-tokens/">Layout tokens</a> — Exact sizes and layout rules.
-				</li>
-			</ul>
 			<p>
-				For example, follow <a href="/docs/reference/types/#spatial-element-data">
-					<code>SpatialElementData</code>
-				</a>
-				to its
-				<a href="/docs/reference/types/#spatial-element-data-geometry"><code>geometry</code></a>
-				field, then open
-				<a href="/docs/reference/types/#spatial-element-geometry">
-					<code>SpatialElementGeometry</code>
-				</a>
-				to inspect its
-				<a href="/docs/reference/types/#spatial-element-geometry-low"><code>low</code></a>
-				and <a href="/docs/reference/types/#spatial-element-geometry-high"><code>high</code></a> sources.
+				<strong>Which prop selects the first slide?</strong> Look up <code>initialItemKey</code> on
+				<a href="/docs/reference/components/#spatial-carousel-section">SpatialCarouselSection</a>,
+				then <a href="/docs/sections/carousel/#try-it-yourself">try a different starting item</a>.
+			</p>
+			<p>
+				<strong>Where do the two model URLs go?</strong> Open
+				<a href="/docs/reference/types/#spatial-element-data-geometry">geometry</a>
+				on <code>SpatialElementData</code>. The linked
+				<a href="/docs/reference/types/#spatial-element-geometry">SpatialElementGeometry</a>
+				type shows the required <code>low</code> and <code>high</code> fields.
 			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

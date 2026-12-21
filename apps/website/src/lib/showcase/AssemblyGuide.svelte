@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { DocumentPreview } from '@page-sections/svelte';
+	import documents from './documents.json';
 	import { partHighlight } from './partHighlight';
 	import { getContext, onMount } from 'svelte';
 	import { Download, Play, ArrowLeft } from '@lucide/svelte';
@@ -27,6 +29,7 @@
 	const pdf = $derived(
 		'/assets/assembly/' + inventory.id.replace('brick-police-', 'police-car-') + '.pdf'
 	);
+	const guide = $derived(Object.values(documents).find((document) => document.href === pdf));
 	const steps = $derived(inventory.definition.assemblySteps);
 	const modelTip = $derived.by(() => {
 		const target = build.hoveredTargetId;
@@ -82,19 +85,42 @@
 </script>
 
 <div class="guide" data-part-panel use:partHighlight use:modelPartTip={modelTip}>
-	<h2>Assembly instructions</h2>
-	{#if !build.started}
-		<p>
-			{introduction ??
-				`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
-		</p>
-		<div class="actions">
-			<a href={pdf} download><Download size={17} />Download PDF</a>
+	<div class:actions={!build.started}>
+		<h2>Assembly instructions</h2>
+		{#if !build.started}
+			<p>
+				{introduction ??
+					`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
+			</p>
+			<a
+				href={pdf}
+				download
+				class:document={!!guide}
+				aria-label={guide
+					? `Download PDF · ${guide.title} assembly instructions, ${guide.count} pages`
+					: undefined}
+			>
+				{#if guide}
+					<div class="sheets">
+						<DocumentPreview
+							pages={guide.pages}
+							label={guide.title + ' assembly instructions (PDF)'}
+							variant="auto"
+							mode="enter"
+						/>
+					</div>
+				{/if}
+				<span>
+					<Download size={16} aria-hidden="true" /> Download PDF
+					{#if guide}<small>{guide.count} pages</small>{/if}
+				</span>
+			</a>
 			<button type="button" disabled={!build.ready} onclick={() => goTo(1)}>
 				<Play size={17} />Start interactive build
 			</button>
-		</div>
-	{:else}
+		{/if}
+	</div>
+	{#if build.started}
 		<h3 aria-live="polite">Step {build.selectedStep}/{build.steps}</h3>
 		{#if instructions}<p>{instructions[build.selectedStep - 1]}</p>{/if}
 		<ul aria-label="Parts for this step">
@@ -206,6 +232,89 @@
 	button:disabled {
 		opacity: 0.55;
 		cursor: default;
+	}
+	.actions a.document {
+		flex: 1 1 100%;
+		min-width: 0;
+		flex-direction: column;
+		gap: 0;
+		padding: 0 0 12px;
+	}
+	.sheets {
+		width: 100%;
+	}
+	/* Keep one native download link for both preview and caption, also without JS.
+	   Drive the same lift as DocumentPreview's href (which has no download prop). */
+	@media (prefers-reduced-motion: no-preference) {
+		.document :global(.ps-document-preview .sheets) {
+			transition: --doc-lift 240ms ease-out;
+		}
+		.document:focus-visible :global(.ps-document-preview .sheets) {
+			--doc-lift: 1;
+		}
+		@media (hover: hover) and (pointer: fine) {
+			.document:hover :global(.ps-document-preview .sheets) {
+				--doc-lift: 1;
+			}
+		}
+	}
+	@media (width < 600px) {
+		.actions a.document {
+			flex-direction: row;
+			gap: clamp(8px, 5cqi, 24px);
+			padding: 6px;
+		}
+		.sheets {
+			width: min(41%, 136px);
+			flex-shrink: 0;
+		}
+	}
+	.actions h2,
+	.actions p {
+		flex-basis: 100%;
+	}
+	.actions p {
+		margin: 2px 0 10px;
+	}
+	@media (min-width: 2300px) {
+		/* The fullscreen tray can be narrower than the 3XL reading pane. */
+		@container (min-width: 930px) {
+			.actions:has(.document) {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+				grid-template-rows: 1fr auto 1fr;
+				column-gap: 24px;
+			}
+			.actions h2 {
+				align-self: end;
+			}
+			.actions a.document {
+				grid-column: 2;
+				grid-row: 1 / -1;
+			}
+			.actions button {
+				place-self: start;
+			}
+		}
+	}
+	.actions span {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+	}
+	.actions small {
+		flex-basis: 100%;
+		text-align: center;
+		font-weight: 400;
+	}
+	.actions button {
+		flex: 1 1 auto;
+	}
+	.actions a:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
 	}
 	.actions button:enabled:hover {
 		filter: brightness(1.1);

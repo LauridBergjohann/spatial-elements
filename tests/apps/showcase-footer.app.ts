@@ -74,7 +74,7 @@ for (const width of [390, 1440, 2456]) {
 	test(`shared footer and navigation icons at ${width}px`, async ({ page }) => {
 		await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 		await page.setViewportSize({ width, height: 900 });
-		for (const route of ['/', '/showcase/', '/getting-started/', '/docs/', '/about/']) {
+		for (const route of ['/', '/showcase/', '/features/', '/docs/', '/about/']) {
 			await page.goto(route);
 			await expect(page.locator('footer.ps-footer')).toHaveCount(1);
 			await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
@@ -93,7 +93,13 @@ for (const width of [390, 1440, 2456]) {
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 		}
 		await page.evaluate(() => scrollTo(0, 0));
-		for (const href of ['/showcase/', '/showcase/consumer/', '/showcase/workbench/', '/showcase/industrial/', '/showcase/exclusive/', '/getting-started/', '/docs/', '/about/']) {
+		const menu = page.locator('.ps-navigation').first();
+		await expect(menu.locator('a[href="/getting-started/"]')).toHaveCount(0);
+		await expect(menu.locator('a[href="/features/"] svg.lucide-party-popper').first()).toBeAttached();
+		await expect(menu.locator('a[href="/docs/"] svg.lucide-book-text').first()).toBeAttached();
+		const links = await menu.locator('a').evaluateAll(nodes => nodes.map(a => a.getAttribute('href')).filter(href => href && /^\/(showcase|features|docs|about)\/$/.test(href)));
+		expect([...new Set(links)]).toEqual(['/showcase/', '/features/', '/docs/', '/about/']);
+		for (const href of ['/showcase/', '/showcase/consumer/', '/showcase/workbench/', '/showcase/industrial/', '/showcase/exclusive/', '/features/', '/docs/', '/about/']) {
 			const links = page.locator(`.ps-navigation a[href="${href}"]`);
 			expect(await links.count()).toBeGreaterThan(0);
 			for (const link of await links.all()) await expect(link.locator('svg')).toHaveCount(1);

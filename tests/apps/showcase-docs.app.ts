@@ -1,3 +1,4 @@
+import { documents } from '../../apps/website/src/lib/catalog';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 // Exercise the stage's visual scrolling through the same wheel input a reader uses.
@@ -14,21 +15,44 @@ async function reveal(page: Page, locator: Locator) {
 	}, { timeout: 20000, intervals: [200, 400, 500] }).toBe(true);
 }
 
-test('home selects the supplied WebP artwork for each theme', async ({ page }, info) => {
+test('home trailer plays without WebGPU and respects motion preferences', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');
-	const artwork = page.locator('#welcome picture img');
-	for (const mode of ['Dark', 'Light']) {
-		await page.getByRole('button', { name: mode, exact: true }).filter({ visible: true }).click();
-		await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.currentSrc)).toContain(`/assets/website/hero-${mode.toLowerCase()}.webp`);
-		await expect.poll(() => artwork.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth)).toBe(1536);
-		await page.screenshot({ path: info.outputPath(`home-${mode}.png`) });
+	const video = page.locator('#welcome video');
+	await expect(page.getByRole('button', { name: 'Play trailer' })).toBeVisible();
+	await expect(video).toHaveJSProperty('paused', true);
+	await expect(video).toHaveJSProperty('muted', true);
+	await expect(video).toHaveJSProperty('loop', true);
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+	await page.getByRole('button', { name: 'Pause trailer' }).click();
+	await expect(video).toHaveJSProperty('paused', true);
+	await page.getByRole('button', { name: 'Play trailer' }).click();
+	await expect(video).toHaveJSProperty('paused', false);
+});
+
+test('static mobile home keeps trailer controls and scene links', async ({ browser, baseURL }) => {
+	const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+	try {
+		await page.goto('/');
+		await expect(page.locator('#welcome video[controls][poster]')).toBeVisible();
+		const links = page.locator('#try-it-yourself').getByRole('link');
+		await expect(links).toHaveCount(3);
+		for (const [index, scene] of ['industrial', 'workbench', 'playground'].entries()) {
+			const link = links.nth(index);
+			await expect(link).toBeVisible();
+			await expect(link).toHaveJSProperty('pathname', '/showcase/' + scene + '/');
+		}
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+	} finally {
+		await page.close();
 	}
 });
 
 test('learning path introduces the foundation before page and element data', async ({ page }, info) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
-	const paths = ['/docs/', '/docs/foundations/', '/docs/foundations/page-sections/', '/docs/foundations/first-experience/', '/docs/foundations/page-shell/', '/docs/foundations/assets/', '/docs/foundations/layout/', '/docs/sections/', '/docs/sections/hero/', '/docs/sections/composition/', '/docs/sections/card-grid/', '/docs/sections/carousel/'];
+	const paths = ['/docs/', '/docs/getting-started/', '/docs/getting-started/diy/', '/docs/getting-started/agents/', '/docs/foundations/', '/docs/foundations/page-sections/', '/docs/foundations/first-experience/', '/docs/foundations/page-shell/', '/docs/foundations/assets/', '/docs/foundations/layout/', '/docs/sections/', '/docs/sections/hero/', '/docs/sections/composition/', '/docs/sections/card-grid/', '/docs/sections/carousel/'];
 	await page.goto(paths[0]);
 	for (const path of paths.slice(1)) {
 		const next = page.getByRole('navigation', { name: 'Reading order' }).locator('[rel=next]');
@@ -44,6 +68,97 @@ test('learning path introduces the foundation before page and element data', asy
 	await page.screenshot({ path: info.outputPath('learning-path-mobile.png'), fullPage: true });
 });
 
+test('documentation headings match navigation and every page-menu link has a unique target', async ({ page }) => {
+	test.setTimeout(150000);
+	await page.setViewportSize({ width: 1920, height: 900 });
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	const standalone = new Set(['/docs/examples/media/', '/docs/examples/pane/', '/docs/examples/docking/']);
+	for (const { href, title } of documents) {
+		await test.step(href, async () => {
+			await page.goto(href);
+			await expect(page.locator('h1').first()).toHaveText(title);
+			if (standalone.has(href)) return; // These examples open the actual detail viewer.
+			await expect(page.locator('.ps-left-sidebar a[aria-current="page"]')).toHaveText(title);
+			const menu = page.locator('.ps-content-menu-slot .desktop nav a');
+			const hasTopics = href.split('/').filter(Boolean).length > 2 && !href.startsWith('/docs/examples/');
+			if (hasTopics || await page.locator('.ps-content-menu-slot').count()) {
+				await expect(menu.first()).toBeAttached();
+				const headings = page.locator('.ps-page-content section[aria-labelledby] > .ps-section-content > .section-heading :is(h2,h3)');
+				await expect(menu).toHaveCount(await headings.count());
+				const mismatches = await menu.evaluateAll(links => links.flatMap(link => {
+					const id = decodeURIComponent((link as HTMLAnchorElement).hash.slice(1));
+					const sections = document.querySelectorAll('#' + CSS.escape(id));
+					const heading = sections[0]?.querySelector('h2,h3')?.textContent?.trim();
+					return sections.length === 1 && heading === link.textContent?.trim()
+						? [] : [{ id, count: sections.length, heading, label: link.textContent }];
+				}));
+				expect(mismatches).toEqual([]);
+			}
+		});
+	}
+});
+
+test('agent brief reflects the current project and selected task', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.goto('/docs/getting-started/agents/');
+	await page.getByLabel('What are you building?').selectOption('inspection');
+	await page.getByLabel('Page URL').fill('/studio/bench/');
+	await page.getByLabel('Files and data').fill('static/bench.glb');
+	await page.getByLabel('What should a visitor be able to do?').fill('Find the side panel.');
+	const brief = page.locator('#prompt pre');
+	for (const text of ['SpatialInspectionSection', '/studio/bench/', 'static/bench.glb', 'Find the side panel.']) {
+		await expect(brief).toContainText(text);
+	}
+	await expect(brief).not.toContainText('lamp');
+	await expect(brief).not.toContainText('\\n');
+});
+
+test('the mobile starter is readable without scripts', async ({ browser }) => {
+	const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+	try {
+		await page.goto('/docs/getting-started/diy/');
+		await expect(page.locator('#layout pre')).toContainText('BrandStageShell');
+		expect(await page.locator('main pre').evaluateAll(blocks =>
+			blocks.every(block => block.scrollWidth <= block.clientWidth + 1)
+		)).toBe(true);
+		await expect(page.locator('#troubleshooting details')).toHaveCount(3);
+		await page.goto('/docs/getting-started/agents/');
+		await expect(page.locator('#prompt pre')).toContainText('SpatialElementPage');
+		await page.goto('/docs/foundations/layout/');
+		const table = page.locator('.table-scroll[aria-label="Four container grids"]');
+		await table.focus();
+		await page.keyboard.press('ArrowRight');
+		await expect.poll(() => table.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+	} finally {
+		await page.close();
+	}
+});
+
+test('tutorial downloads, linked examples and searchable props work together', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.goto('/docs/');
+	await expect(page.locator('main a[download]')).toHaveCount(0);
+	await page.getByRole('link', { name: 'Start the tutorial' }).click();
+	await expect(page).toHaveURL(/\/docs\/getting-started\/diy\/$/);
+	const assets = await page.locator('main a[download]').evaluateAll(nodes => nodes.map(el => (el as HTMLAnchorElement).href));
+	expect(assets).toHaveLength(5);
+	for (const file of assets) {
+		const response = await page.request.get(file);
+		expect(response.ok()).toBe(true);
+		expect((await response.body()).length).toBeGreaterThan(1000);
+	}
+	await page.goto('/docs/sections/hero/');
+	await expect(page.locator('main .ps-code-block')).toHaveCount(8);
+	await page.goto('/docs/reference/components/');
+	const index = page.locator('#index');
+	await index.getByRole('searchbox').fill('initialItemKey');
+	await expect(index.getByRole('link', { name: 'SpatialCarouselSection' })).toBeVisible();
+	await expect(index.getByRole('link', { name: 'BrandStageShell' })).toHaveCount(0);
+	await index.getByRole('searchbox').clear();
+	await expect(index.getByRole('link', { name: 'BrandStageShell' })).toBeVisible();
+});
+
 test('property links lead to nested fields and types are searchable', async ({ page }, info) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.goto('/docs/foundations/assets/');
@@ -53,6 +168,8 @@ test('property links lead to nested fields and types are searchable', async ({ p
 	await expect(field).toContainText('Required');
 	await field.getByRole('link', { name: 'SpatialElementGeometry', exact: true }).click();
 	await expect(page).toHaveURL(/types\/#spatial-element-geometry$/);
+	await expect(page.locator('#spatial-element-geometry')).toHaveCount(1);
+	await expect(page.locator('#spatial-element-geometry h2')).toHaveText('SpatialElementGeometry');
 	await expect(page.locator('#spatial-element-geometry-low')).toContainText('Lightweight GLB');
 	await page.locator('#spatial-element-geometry-low').scrollIntoViewIfNeeded();
 	await page.screenshot({ path: info.outputPath('nested-type-reference.png') });

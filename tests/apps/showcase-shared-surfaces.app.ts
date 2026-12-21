@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test('appearance and content menus share popup typography and queued scroll handling', async ({ page }) => {
 	await page.setViewportSize({ width: 1280, height: 900 });
-	await page.goto('/docs/');
+	await page.goto('/docs/sections/hero/');
 	const settings = page.locator('.settings > summary');
 	await settings.click();
 	const popup = page.locator('.settings-panel:popover-open');
@@ -24,7 +24,9 @@ test('appearance and content menus share popup typography and queued scroll hand
 	await expect(popup).toBeVisible();
 	await page.screenshot({ path: test.info().outputPath('settings.png') });
 	await settings.click();
-	await page.getByRole('button', { name: 'On this page', exact: true }).click();
+	const trigger = page.getByRole('button', { name: 'On this page', exact: true });
+	await expect(trigger).toBeVisible();
+	await trigger.click();
 	const contentTitle = page.locator('.ps-content-menu-slot .popup .ps-popup-title');
 	await expect(contentTitle).toHaveCSS('font-size', typography.size);
 	await expect(contentTitle).toHaveCSS('font-weight', typography.weight);

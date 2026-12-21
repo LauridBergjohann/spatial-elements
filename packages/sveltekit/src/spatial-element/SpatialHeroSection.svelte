@@ -10,6 +10,8 @@
 		STAGE_SCROLL_PRIORITY
 	} from '@spatial-elements/core/stage/scrollFrame';
 	import {
+		resolveHeroLink,
+		heroScanEnabled,
 		spatialHeroCompactHeight,
 		spatialHeroHeightCSS,
 		sampleSpatialHero,
@@ -64,9 +66,9 @@
 	}: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const { prepare } = useCatalogNavigation();
+	const links = $derived(elements.map(resolveHeroLink));
 	function prepareModel(index: number) {
-		const { element, href } = elements[index];
-		if (!href || href === element.href) prepare(element);
+		if (links[index]?.detail) prepare(elements[index].element);
 	}
 	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
 	let ready = $state(false),
@@ -77,9 +79,8 @@
 	);
 	const showScan = $derived(
 		ready &&
-			highlight &&
-			(highlight === true || highlight.button !== false) &&
-			elements.some(({ href, element }) => href ?? element.href)
+			heroScanEnabled({ elements, highlight }) &&
+			(typeof highlight !== 'object' || highlight.button !== false)
 	);
 	let hovered: HTMLAnchorElement | undefined;
 	function onHover(index?: number) {
@@ -338,9 +339,11 @@
 				hidden={!ready}
 			>
 				{#each elements as placement, index (placement.placementId ?? index)}
-					{#if placement.href ?? placement.element.href}
+					{@const link = links[index]}
+					{#if link}
 					<a
-						href={placement.href ?? placement.element.href}
+						href={link.href}
+						data-hero-custom={!link.detail || undefined}
 						data-hero-link={index}
 						onpointerenter={() => prepareModel(index)}
 						onfocusin={(event) => {
@@ -350,10 +353,9 @@
 							}
 						}}
 						onfocusout={() => controls?.focus()}
-						use:tooltip={placement.element.title}
-						aria-label={`Explore ${placement.element.title}`}
+						use:tooltip={link.label}
 					>
-						{placement.label ?? placement.element.title}
+						{link.label}
 					</a>
 					{/if}
 				{/each}

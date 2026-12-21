@@ -246,6 +246,21 @@ test('a superseded completion cannot restore stale route scroll or focus', async
 	expect(router.ports.controller.endNavigation).toHaveBeenCalledOnce();
 });
 
+test('a custom hero destination leaves the route to Kit even when a product endpoint exists', () => {
+	const source = sourceFixture(), nav = navigation(), cancel = vi.fn(), releasePage = vi.fn();
+	const capture = captureFactory({
+		...source.ports,
+		experience: { releasePage },
+		transition: { ...source.ports.transition, cancel }
+	});
+	capture.captureNavigation(nav.value, {
+		hasAttribute: (name: string) => ['data-hero-link', 'data-hero-custom'].includes(name)
+	});
+	expect(source.snapshot).not.toHaveBeenCalled();
+	expect(cancel).toHaveBeenCalledOnce();
+	expect(releasePage).toHaveBeenCalledOnce();
+});
+
 test('a shell link from a registered hero resolves a visible scene without a history occurrence', () => {
 	const source = sourceFixture(), nav = navigation(), captureSceneReturn = vi.fn(() => true);
 	const capture = captureFactory({
@@ -254,7 +269,10 @@ test('a shell link from a registered hero resolves a visible scene without a his
 		transition: { ...source.ports.transition, cancel: vi.fn() },
 		experience: { captureSceneReturn, releasePage: vi.fn() }
 	});
-	capture.captureNavigation(nav.value, { closest: (selector: string) => selector.includes('.breadcrumbs') });
+	capture.captureNavigation(nav.value, {
+		hasAttribute: () => false,
+		closest: (selector: string) => selector.includes('.breadcrumbs')
+	});
 	expect(captureSceneReturn).toHaveBeenCalledExactlyOnceWith(undefined);
 	expect(source.snapshot).not.toHaveBeenCalled();
 });

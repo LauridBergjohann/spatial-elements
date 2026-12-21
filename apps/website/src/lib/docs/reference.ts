@@ -729,7 +729,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-hero-section-options-title',
+						id: 'field-spatial-hero-section-options-title',
 						type: 'string',
 						optional: true,
 						description: ''
@@ -872,7 +872,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroElement extends SpatialPlacement {\n\tplacementId?: string;\n\telement: SpatialListItem;\n\thref?: string;\n\tlabel?: string;\n}',
+			"interface SpatialHeroElement extends SpatialPlacement {\n\tplacementId?: string;\n\telement: SpatialListItem;\n\t/** Inherit the object URL, override it, or use null or '' for decoration. */\n\thref?: string | null;\n\t/** Link and tooltip text. Blank labels use the object title. */\n\tlabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -894,16 +894,16 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'href',
 						id: 'spatial-hero-element-href',
-						type: 'string',
+						type: 'string | null',
 						optional: true,
-						description: ''
+						description: "Inherit the object URL, override it, or use null or '' for decoration."
 					},
 					{
 						name: 'label',
 						id: 'spatial-hero-element-label',
 						type: 'string',
 						optional: true,
-						description: ''
+						description: 'Link and tooltip text. Blank labels use the object title.'
 					},
 					{
 						name: 'taskLight',
@@ -1320,7 +1320,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-element-title',
+						id: 'field-spatial-element-title',
 						type: 'string',
 						optional: false,
 						description: 'Visible element name.'
@@ -1407,14 +1407,14 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'action',
-						id: 'spatial-element-action',
+						id: 'field-spatial-element-action',
 						type: 'SpatialElementAction',
 						optional: true,
 						description: 'Optional primary action; omitted actions render no button.'
 					},
 					{
 						name: 'geometry',
-						id: 'spatial-element-geometry',
+						id: 'field-spatial-element-geometry',
 						type: 'SpatialElementGeometry',
 						optional: false,
 						description:
@@ -1604,7 +1604,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-object-title',
+						id: 'field-spatial-object-title',
 						type: 'string',
 						optional: false,
 						description: 'Visible element name.'
@@ -1888,7 +1888,7 @@ export const reference: ReferenceEntry[] = [
 					{ name: 'id', id: 'spatial-scene-id', type: 'string', optional: false, description: '' },
 					{
 						name: 'title',
-						id: 'spatial-scene-title',
+						id: 'field-spatial-scene-title',
 						type: 'string',
 						optional: false,
 						description: ''
@@ -1931,7 +1931,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialScenePlacement extends SpatialPlacement {\n\tid: string;\n\tobject: SpatialObject;\n\thref?: string;\n\tlabel?: string;\n}',
+			"interface SpatialScenePlacement extends SpatialPlacement {\n\tid: string;\n\tobject: SpatialObject;\n\t/** Inherit the object URL, override it, or use null or '' for decoration. */\n\thref?: string | null;\n\t/** Link and tooltip text. Blank labels use the object title. */\n\tlabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1953,16 +1953,16 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'href',
 						id: 'spatial-scene-placement-href',
-						type: 'string',
+						type: 'string | null',
 						optional: true,
-						description: ''
+						description: "Inherit the object URL, override it, or use null or '' for decoration."
 					},
 					{
 						name: 'label',
 						id: 'spatial-scene-placement-label',
 						type: 'string',
 						optional: true,
-						description: ''
+						description: 'Link and tooltip text. Blank labels use the object title.'
 					},
 					{
 						name: 'taskLight',
@@ -2246,7 +2246,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-collection-entry-title',
+						id: 'field-spatial-collection-entry-title',
 						type: 'string',
 						optional: false,
 						description: 'Visible card title.'
@@ -2720,7 +2720,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-element-data-title',
+						id: 'field-spatial-element-data-title',
 						type: 'string',
 						optional: false,
 						description: 'Visible element name.'
@@ -2963,7 +2963,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-list-item-title',
+						id: 'field-spatial-list-item-title',
 						type: 'string',
 						optional: false,
 						description: 'Visible card title.'
@@ -3108,7 +3108,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'content-page-data-title',
+						id: 'field-content-page-data-title',
 						type: 'string',
 						optional: false,
 						description: ''
@@ -4014,7 +4014,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-element-section-definition-title',
+						id: 'field-spatial-element-section-definition-title',
 						type: 'string',
 						optional: false,
 						description:
@@ -4318,7 +4318,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'radii',
-						id: 'spatial-theme-radii',
+						id: 'field-spatial-theme-radii',
 						type: 'SpatialThemeRadii',
 						optional: true,
 						description:
@@ -6441,7 +6441,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'resolved-spatial-element-data-title',
+						id: 'field-resolved-spatial-element-data-title',
 						type: 'string',
 						optional: false,
 						description: 'Visible element name.'
@@ -7107,7 +7107,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-hero-section-title',
+						id: 'field-spatial-hero-section-title',
 						type: 'string',
 						optional: true,
 						description: ''
@@ -7263,7 +7263,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-feature-section-title',
+						id: 'field-spatial-feature-section-title',
 						type: 'string',
 						optional: false,
 						description: 'Accessible section name and navigation label.'
@@ -7345,7 +7345,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-assembly-section-title',
+						id: 'field-spatial-assembly-section-title',
 						type: 'string',
 						optional: false,
 						description: 'Accessible section name and navigation label.'
@@ -7410,7 +7410,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'spatial-inspection-section-title',
+						id: 'field-spatial-inspection-section-title',
 						type: 'string',
 						optional: false,
 						description: 'Accessible section name and navigation label.'

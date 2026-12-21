@@ -24,7 +24,7 @@ For a custom renderer integration, install `@spatial-elements/core@beta` instead
 
 ## Documentation and examples
 
-Start with [Getting started](https://spatial-elements.bergjohann.com/getting-started/), explore the [interactive documentation](https://spatial-elements.bergjohann.com/docs/) and visit the [showcase](https://spatial-elements.bergjohann.com/showcase/). The website uses Page Sections and Spatial Elements itself; explanations are authored directly in Svelte/HTML.
+Start with [Getting started](https://spatial-elements.bergjohann.com/docs/#getting-started), explore the [interactive documentation](https://spatial-elements.bergjohann.com/docs/) and visit the [showcase](https://spatial-elements.bergjohann.com/showcase/). The website uses Page Sections and Spatial Elements itself; explanations are authored directly in Svelte/HTML.
 
 [apps/demo](apps/demo) is the minimal working example. [apps/website](apps/website) is the public website. [apps/tests](apps/tests) contains technical fixtures and performance scenarios.
 

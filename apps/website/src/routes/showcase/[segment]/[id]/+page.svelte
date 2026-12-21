@@ -214,9 +214,9 @@
 		<div class="prose">
 			{#if data.element.id === 'item-workstation'}
 				<p>
-					CAD model, drawings and German assembly guide courtesy of item Industrietechnik. This
-					visualisation adds a beech finish and an optional monitor. The interactive guide groups
-					fasteners with their assemblies. Refer to the original PDF for installation details.
+					Based on the CAD model and project documentation supplied by item Industrietechnik. The
+					Spatial Elements guide follows the same 35 steps as the 3D model, with fittings grouped by
+					assembly. The display is an optional addition.
 				</p>
 			{/if}
 			{#if data.product.manufacturerId === 'atelier'}

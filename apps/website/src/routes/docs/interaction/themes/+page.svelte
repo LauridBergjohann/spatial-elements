@@ -12,365 +12,195 @@
 </script>
 
 <script lang="ts">
+	import TableRegion from '#lib/docs/TableRegion.svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import GuidePreview from '#lib/docs/GuidePreview.svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 </script>
 
-<WebsitePage page={{ title: 'Themes and appearance' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Themes and appearance',
-			headingLevel: 1,
-			headingSize: 'm',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'introduction',
-			title: 'Introduction',
-			headline: 'Introduction',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+<DocPage path="/docs/interaction/themes/" showContentMenu>
+	<Section section={topic('introduction', 'Colour mode')}>
 		<div class="prose">
 			<p>
-				The host application owns theme preference, system detection, persistence and the switch UI.
-				Spatial Elements accepts a resolved theme and updates its DOM, panels, minimap, hover
-				outline and HDR backdrop without resetting the model, camera, zoom or fullscreen state.
+				When a visitor switches to dark mode, the HTML header and the 3D controls should change in
+				the same frame. Keep the selected mode in your layout and pass it to both shells.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'define-two-palettes',
-			title: 'Define two palettes',
-			headline: 'Define two palettes',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('define-two-palettes', 'Palettes')}>
 		<div class="prose">
 			<p>
-				Create a complete <a href="/docs/reference/types/#spatial-theme">
-					<code>SpatialTheme</code>
-				</a>
-				for each palette, keeping the same
-				<a href="/docs/reference/types/#spatial-theme-id"><code>id</code></a>
-				and <a href="/docs/reference/types/#spatial-theme-name"><code>name</code></a>. The ID is a
-				namespace, not a light/dark identifier.
-				<a href="/docs/reference/types/#spatial-theme-colors"><code>colors</code></a>,
-				<a href="/docs/reference/types/#spatial-theme-panel-theme"><code>panelTheme</code></a>,
-				<a href="/docs/reference/types/#spatial-theme-docked-panel-theme">
-					<code>dockedPanelTheme</code>
-				</a>,
-				<a href="/docs/reference/types/#spatial-theme-section-backgrounds">
-					<code>sectionBackgrounds</code>
-				</a>, legacy
-				<a href="/docs/reference/types/#spatial-theme-section-theme"><code>sectionTheme</code></a>,
-				<a href="/docs/reference/types/#spatial-theme-minimap-theme"><code>minimapTheme</code></a>
-				and
-				<a href="/docs/reference/types/#spatial-theme-interaction-theme">
-					<code>interactionTheme</code>
-				</a> settings describe both palettes; there is no separate set of dark-color properties.
+				Give both palettes the same theme ID. Choose colours for text, controls and section
+				backgrounds in each palette.
 			</p>
 
 			<CodeBlock
+				wrap
 				code={examples[0].code}
 				language={examples[0].language}
 				highlighted={data.highlights[0]}
 			/>
 			<p>
-				<a href="/docs/reference/types/#spatial-theme-scene-background">
-					<code>sceneBackground</code>
-				</a>
-				is optional. Its
-				<a href="/docs/reference/types/#background-settings-blurriness"><code>blurriness</code></a>,
-				<a href="/docs/reference/types/#background-settings-tint"><code>tint</code></a>
-				and
-				<a href="/docs/reference/types/#background-settings-tint-intensity">
-					<code>tintIntensity</code>
-				</a>
-				fields override the corresponding element background fields. Removing an override restores the
-				element's settings. It changes the visible HDR backdrop, not HDR lighting, model materials or
-				asset identity.
-				<a href="/docs/reference/types/#spatial-theme-background"><code>background</code></a> remains
-				the flat page color.
+				If the room behind a model is too bright, change <code>sceneBackground.tintIntensity</code>
+				or <code>blurriness</code>. The HDR still lights the object. Remove the override to restore
+				its own backdrop.
 			</p>
 			<p>
-				Set <a href="/docs/reference/types/#spatial-theme-section-backgrounds">
-					<code>sectionBackgrounds</code>
-				</a>
-				for every light/dark palette. New standard/muted section surfaces use these colors independently
-				of glass/frosted panel tint; changing only legacy
-				<a href="/docs/reference/types/#spatial-section-theme-tint">
-					<code>sectionTheme.tint</code>
-				</a>
-				does not recolor a new
-				<a href="/docs/reference/types/#spatial-element-section-definition-background">
-					<code>section.background</code>
-				</a>
-				surface. ContentPage can override the flat page color with its
-				<a href="/docs/reference/types/#spatial-theme-background"><code>background</code></a> prop without
-				modifying either section colors or the shared theme.
+				Set <code>sectionBackgrounds</code> for the standard and muted sections.
+				<code>ContentPage.background</code> changes the flat colour behind them. Panel tint affects the
+				glass alone.
 			</p>
 			<p>
-				<code>radii: &#123; control: 12, panel: 16 &#125;</code> separates cards, small controls and
-				media thumbnails from larger panels and section groups. An explicitly authored legacy
-				<code>panelShape.radius</code>
-				supplies both roles until overridden. Use <code>resolveSpatialThemeRadii(theme)</code> when
-				building custom controls; it supports older themes with no
-				<a href="/docs/reference/types/#spatial-theme-radii"><code>radii</code></a> group. Content insets
-				remain separate from radius values.
+				Try <code>radii: &#123; control: 12, panel: 16 &#125;</code> for tighter corners on buttons
+				than on panels. <code>resolveSpatialThemeRadii(theme)</code> also handles older themes with
+				only <code>panelShape.radius</code>.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'supply-the-resolved-theme',
-			title: 'Supply the resolved theme',
-			headline: 'Supply the resolved theme',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('supply-the-resolved-theme', 'Apply a theme')}>
 		<div class="prose">
 			<CodeBlock
+				wrap
 				code={examples[1].code}
 				language={examples[1].language}
 				highlighted={data.highlights[1]}
 			/>
 			<p>
-				<a href="/docs/reference/components/#brand-stage-shell-color-scheme">
-					<code>colorScheme</code>
-				</a>
-				is optional and accepts only <code>light</code> or
-				<code>dark</code>. It sets the wrapper's CSS <code>color-scheme</code>, including native
-				form controls. The library never reads <code>matchMedia</code>, writes storage or modifies
-				the document's global preference. A host can use two buttons, three buttons, a menu, or no
-				switch at all. Update the
-				<a href="/docs/reference/components/#brand-stage-shell-theme"><code>theme</code></a> prop with
-				the chosen palette; do not key/recreate the shell.
+				Update <code>theme</code> and <code>colorScheme</code> on the mounted shell. Recreating it interrupts
+				the scene. The app decides whether to remember the choice or use the system preference.
 			</p>
-			<p>
-				The <a
-					href="https://github.com/LauridBergjohann/spatial-elements/blob/main/apps/website/README.md"
-				>
-					Showcase
-				</a>
-				provides <strong>Light / Dark</strong> in its right satellite (inside the menu on small
-				screens). It renders a light fallback and restores an explicit choice from local storage
-				after hydration. Blocked storage remains usable. The three-state theme demo remains an
-				isolated regression fixture at <code>/proof/theming</code>.
-			</p>
-			<p>
-				Visit <a href="/showcase/exclusive/">Exclusive</a> to compare a complete visual identity: Watches-inspired
-				glass, gold accents, 22px corners and a visible studio environment replace the website's green
-				frosted theme. Its light palette uses smoky charcoal glass; dark mode deepens the surfaces and
-				environment further. Both work on the collection and its detail pages. The shared shell selects
-				the theme by route while keeping its namespace ID, menu content and breadcrumb hierarchy. Leaving
-				Exclusive restores the standard theme.
-			</p>
+			<p><a href="/showcase/industrial/">Compare the hall in both modes</a></p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'reuse-buttongroup',
-			title: 'Reuse ButtonGroup',
-			headline: 'Reuse ButtonGroup',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('reuse-buttongroup', 'Button groups')}>
 		<div class="prose">
 			<p>
-				<code>ButtonGroup</code> is a controlled, theme-independent choice component inside a
-				<code>Stage</code>
-				or <a href="/docs/reference/components/#brand-stage-shell"><code>BrandStageShell</code></a>,
-				with the same panel surface and selected treatment as the detail/fullscreen switch. Place it
-				beside other panels rather than nesting it inside a
-				<code>Panel</code>.
+				Use <code>ButtonGroup</code> for a controlled switch. Bind selection to the mode your app already
+				stores.
 			</p>
-			<table>
-				<thead>
-					<tr>
-						<th>Property</th>
-						<th>Meaning</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td>
-							<a href="/docs/reference/components/#brand-stage-shell-items"><code>items</code></a>
-						</td>
-						<td>
-							Readonly array of <code>
-								&#123; value, label, tooltip?, disabled?, selection? &#125;
-							</code>. Values must be unique.
-						</td>
-					</tr>
-					<tr>
-						<td><code>value</code></td>
-						<td>Selected value; omit to leave all buttons unselected.</td>
-					</tr>
-					<tr>
-						<td><code>onchange</code></td>
-						<td>Called with the clicked value, including clicks on the current selection.</td>
-					</tr>
-					<tr>
-						<td>
-							<a href="/docs/reference/types/#spatial-element-media-item-label">
-								<code>label</code>
-							</a>
-						</td>
-						<td>Accessible name of the group.</td>
-					</tr>
-					<tr>
-						<td><code>content</code></td>
-						<td>
-							Optional <code>Snippet&lt;[ButtonGroupItem]&gt;</code> for icons or custom content. Otherwise
-							displays the label.
-						</td>
-					</tr>
-					<tr>
-						<td><code>iconOnly</code></td>
-						<td>Fixed 40px button width; default false uses intrinsic text width.</td>
-					</tr>
-					<tr>
-						<td>
-							<code>shape</code>,
-							<a href="/docs/reference/components/#brand-stage-shell-theme"><code>theme</code></a>
-						</td>
-						<td>
-							Same appearance contract as Panel. Finite radius values are clamped only at zero;
-							nonfinite values use 12px. Content inset is zero. Pass the resolved theme control
-							radius for theme-aware controls.
-						</td>
-					</tr>
-					<tr>
-						<td><code>disabled</code>, <code>visible</code></td>
-						<td>Disable the group or temporarily hide its contents.</td>
-					</tr>
-					<tr>
-						<td>
-							<code>focusReactive</code>, <code>focusAnchor</code>,
-							<code>transitionGroup</code>
-						</td>
-						<td>Optional integration with stage focus and transitions.</td>
-					</tr>
-				</tbody>
-			</table>
+			<TableRegion label="Reuse ButtonGroup">
+				<table>
+					<thead>
+						<tr>
+							<th>Property</th>
+							<th>Meaning</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>
+								<a href="/docs/reference/components/#brand-stage-shell-items"><code>items</code></a>
+							</td>
+							<td>
+								Readonly array of <code>
+									&#123; value, label, tooltip?, disabled?, selection? &#125;
+								</code>. Values must be unique.
+							</td>
+						</tr>
+						<tr>
+							<td><code>value</code></td>
+							<td>Selected value; omit to leave all buttons unselected.</td>
+						</tr>
+						<tr>
+							<td><code>onchange</code></td>
+							<td>Called with the clicked value, including clicks on the current selection.</td>
+						</tr>
+						<tr>
+							<td>
+								<a href="/docs/reference/types/#spatial-element-media-item-label">
+									<code>label</code>
+								</a>
+							</td>
+							<td>Accessible name of the group.</td>
+						</tr>
+						<tr>
+							<td><code>content</code></td>
+							<td>
+								Optional <code>Snippet&lt;[ButtonGroupItem]&gt;</code> for icons or custom content. Otherwise
+								displays the label.
+							</td>
+						</tr>
+						<tr>
+							<td><code>iconOnly</code></td>
+							<td>Fixed 40px button width; default false uses intrinsic text width.</td>
+						</tr>
+						<tr>
+							<td>
+								<code>shape</code>,
+								<a href="/docs/reference/components/#brand-stage-shell-theme"><code>theme</code></a>
+							</td>
+							<td>
+								Same appearance contract as Panel. Finite radius values are clamped only at zero;
+								nonfinite values use 12px. Content inset is zero. Pass the resolved theme control
+								radius for theme-aware controls.
+							</td>
+						</tr>
+						<tr>
+							<td><code>disabled</code>, <code>visible</code></td>
+							<td>Disable the group or temporarily hide its contents.</td>
+						</tr>
+						<tr>
+							<td>
+								<code>focusReactive</code>, <code>focusAnchor</code>,
+								<code>transitionGroup</code>
+							</td>
+							<td>Optional integration with stage focus and transitions.</td>
+						</tr>
+					</tbody>
+				</table>
+			</TableRegion>
 			<p>
-				Each label also provides its default tooltip; the host supplies the language. Buttons expose <code>
-					aria-pressed
-				</code>, native keyboard activation and focus outlines. The optional <code>selection</code> strength
-				fades the selected background and icon/text color independently of semantic selection, as used
-				by the detail button while zooming. The component does not store state or know about themes or
-				languages.
-			</p>
-			<p>
-				Custom core integrations can call <code>
-					StageExperience.updateAppearance(&#123; pageBackground, background, interactionTheme,
-					panels &#125;)
-				</code>
-				with the complete current appearance snapshot. <code>panels</code> matches existing registrations
-				by frame element; navigation still owns registration and page binding. Ordinary color changes
-				preserve the scene captures; changed panel materials or blur settings replace only their affected
-				presentation resources.
+				Use a short translated label for each choice. It doubles as the tooltip. The selected button
+				exposes <code>aria-pressed</code> to assistive technology.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'compare-themes',
-			title: 'Compare complete themes',
-			headline: 'Compare complete themes',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('compare-themes', 'Theme examples')}>
+		<GuidePreview
+			media="lighting"
+			href="/features/foundations/#light-and-dark-right-into-the-scene"
+			label="Compare the lighting and panel surfaces"
+		/>
 		<div class="prose">
 			<p>
-				Open <a href="/showcase/industrial/">Industrial</a> for a compact blue theme or
-				<a href="/showcase/exclusive/">Exclusive</a> for gold accents and glass surfaces. Switch between
-				light and dark modes, then open a detail page. The route keeps its identity across the collection,
-				summary, controls and content.
-			</p>
-			<p>
-				For ordinary HTML surrounding the stage, coordinate the <a
-					href="https://page-sections.bergjohann.com/docs/reference/types/#page-theme"
-				>
-					PageTheme
-				</a>
-				on PageShell with the
-				<a href="/docs/reference/types/#spatial-theme"><code>SpatialTheme</code></a>. Give both the
-				same semantic text, accent and section colors.
+				<a href="/showcase/industrial/">Compare Industrial</a> with
+				<a href="/showcase/exclusive/">Exclusive</a>. Pay attention to the panel edges against each
+				scene.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'borders',
-			title: 'Border colors',
-			headline: 'Border colors',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('borders', 'Borders')}>
 		<p>
-			<a href="/docs/reference/types/#spatial-theme-colors">
-				<code>colors.border</code> and <code>colors.panelBorder</code>
-			</a> control two independent edges. The first applies to cards, icon buttons, ButtonGroups and media
-			thumbnails. The second applies to panels, popups, the main menu and detail navigation. Docked main
-			menus and scroll headers show only the bottom edge.
+			Set <code>colors.border</code> for cards, buttons and thumbnails. Use
+			<code>colors.panelBorder</code> for panels, menus and popups. A docked menu keeps its bottom edge.
 		</p>
 		<p>
-			They map to <code>--ps-border</code> and <code>--ps-panel-border</code>. Defaults mix the ink
-			color at 18% and 12% respectively. Set either to <code>transparent</code> to hide the edge
-			without changing geometry. A standalone Panel also accepts <code>borderColor</code>. Selection
-			and keyboard focus keep their accent outlines.
+			The CSS variables are <code>--ps-border</code> and <code>--ps-panel-border</code>. Use
+			<code>transparent</code> to hide an edge while keeping its width. Keyboard focus stays visible.
 		</p>
 	</Section>
-	<Section
-		section={{
-			id: 'shadows',
-			title: 'Shared shadows',
-			headline: 'Shared shadows',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('shadows', 'Shadows')}>
 		<div class="prose">
 			<p>
-				Page Sections and spatial panels share three CSS controls: <code>--ps-shadow-color</code>
-				(default black), <code>--ps-shadow-size</code> and <code>--ps-shadow-intensity</code> (both default
-				1). Set them on your page shell or a themed ancestor. A value of 0 removes the size or intensity;
-				transparent removes the color.
+				Set the global shadow first. Override individual panel materials only where the background
+				needs more contrast.
 			</p>
 			<p>
-				The material's <a href="/docs/reference/types/#spatial-theme-panel-theme">
-					<code>panelTheme</code>
-				</a>
-				and
-				<a href="/docs/reference/types/#spatial-theme-docked-panel-theme">
-					<code>dockedPanelTheme</code>
-				</a> keep their base shadow intensity. The CSS intensity multiplies that strength, so Industrial
-				and Exclusive retain their individual appearance. GPU glass reads these controls when the theme
-				or responsive styles change; scrolling does not poll styles or add a render loop.
+				The shared shadow intensity multiplies the strength of the material. To compare two
+				settings, hold the camera still and watch the edge where the panel crosses the model.
 			</p>
 			<p>
-				Set <a href="/docs/reference/types/#stage-panel-theme-shadow-color">
-					<code>panelTheme.shadowColor</code>
-				</a>
-				to override the shared color for that material, or
-				<a href="/docs/reference/types/#spatial-docked-panel-theme-shadow-color">
-					<code>dockedPanelTheme.shadowColor</code>
-				</a>
-				for the scroll header and tabs. Omit these fields to inherit <code>--ps-shadow-color</code>.
-				The same rule applies to CSS panels and GPU glass, including carousel panels.
+				Override <code>panelTheme.shadowColor</code> for a panel or
+				<code>dockedPanelTheme.shadowColor</code>
+				for the compact header. Both inherit <code>--ps-shadow-color</code> if you omit the override.
 			</p>
 			<p>
-				For complete CSS shadow replacements, use <code>--ps-navigation-shadow</code>,
-				<code>--ps-popup-shadow</code>, <code>--ps-surface-shadow</code>, or
-				<code>--ps-panel-shadow</code> for spatial CSS panels. A complete CSS shadow cannot describe a
-				GPU material; use the three shared controls for changes that must also affect refractive glass.
+				For CSS surfaces only, replace the whole shadow with <code>--ps-navigation-shadow</code>,
+				<code>--ps-popup-shadow</code>, <code>--ps-surface-shadow</code> or
+				<code>--ps-panel-shadow</code>.
 			</p>
 			<p>
 				See the <a href="https://page-sections.bergjohann.com/docs/design-system/">
@@ -382,4 +212,4 @@
 			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

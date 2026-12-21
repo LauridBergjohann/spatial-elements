@@ -14,11 +14,11 @@
 			label: 'Spatial Elements',
 			href: resolve('/'),
 			links: navigation
-				.filter((item) => item.id === 'start' || item.id === 'about')
+				.filter((item) => item.id === 'features' || item.id === 'start' || item.id === 'about')
 				.map((item) => ({ label: item.label, href: item.href }))
 		},
 		...navigation
-			.filter((item) => item.children?.length)
+			.filter((item) => item.id !== 'features' && item.children?.length)
 			.map((item) => ({
 				label: item.label,
 				href: item.href,

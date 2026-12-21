@@ -2,11 +2,11 @@
 	export const examples = [
 		{
 			language: 'svelte',
-			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialFeatureSection, type SpatialSectionView } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n  const view = { azimuth: 25, elevation: 45, focus: [0.2, 0.5, 0.5], zoom: 2 } satisfies SpatialSectionView;\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialFeatureSection id="head" title="The head" contentSide="right" {view}>\n    \u003ch2>Look closer\u003c/h2>\n    \u003cp>Combine any HTML, images, tables or existing content components here.\u003c/p>\n    \u003ca href="#materials">Continue to materials\u003c/a>\n  \u003c/SpatialFeatureSection>\n\u003c/SpatialElementPage>'
+			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialFeatureSection, type SpatialSectionView } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n  const view = { azimuth: 25, elevation: 45, focus: [0.2, 0.5, 0.5], zoom: 2 } satisfies SpatialSectionView;\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialFeatureSection id="head" title="Socket release" contentSide="right" {view}>\n    \u003ch2>Socket release\u003c/h2>\n    \u003cp>Press the button on the head to release the socket.\u003c/p>\n  \u003c/SpatialFeatureSection>\n\u003c/SpatialElementPage>'
 		},
 		{
 			language: 'svelte',
-			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialAssemblySection } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialAssemblySection id="assembly-instructions" title="Assembly instructions"\n    contentSide="right" view={{ azimuth: 35, elevation: 25 }}>\n    {#snippet children({ selectedStep, steps, active, ready })}\n      \u003ch2>Assembly instructions\u003c/h2>\n      \u003cp>Step {selectedStep} of {steps}\u003c/p>\n      \u003cp>Add your own explanation, images or step content here.\u003c/p>\n    {/snippet}\n  \u003c/SpatialAssemblySection>\n\u003c/SpatialElementPage>'
+			code: '\u003cscript lang="ts">\n  import { SpatialElementPage, SpatialAssemblySection } from \'@spatial-elements/sveltekit\';\n  let { data } = $props();\n\u003c/script>\n\n\u003cSpatialElementPage spatialElement={data.element}>\n  \u003cSpatialAssemblySection id="assembly-instructions" title="Assembly instructions"\n    contentSide="right" view={{ azimuth: 35, elevation: 25 }}>\n    {#snippet children({ selectedStep, steps, active, ready })}\n      \u003ch2>Assembly instructions\u003c/h2>\n      \u003cp>Step {selectedStep} of {steps}\u003c/p>\n      \u003cp>{#if ready && active}Turn the model to check the fit.{/if}\u003c/p>\n    {/snippet}\n  \u003c/SpatialAssemblySection>\n\u003c/SpatialElementPage>'
 		},
 		{
 			language: 'svelte',
@@ -16,39 +16,21 @@
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import GuidePreview from '#lib/docs/GuidePreview.svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 </script>
 
-<WebsitePage page={{ title: 'Spatial detail sections' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Spatial detail sections',
-			introduction:
-				'Connect explanations, assembly steps and selectable parts to one shared 3D model.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'shared-contract',
-			title: 'One stage, three section types',
-			headline: 'One stage, three section types',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/detail-pages/spatial-sections/" showContentMenu>
+	<Section section={topic('shared-contract', 'Choose a section')}>
 		<div class="prose">
 			<p>
-				Place these components inside <a href="/docs/detail-pages/structure/">
-					<code>SpatialElementPage</code>
-				</a>. Each registers a document anchor and an authored camera view on the existing stage.
-				They share the product, renderer, navigation and responsive layout; adding a section does
-				not create another canvas.
+				In a ratchet manual you might point out the release button, show how to attach the socket,
+				then list the parts. Put the relevant sections inside <code>SpatialElementPage</code>. Each
+				moves the same model into view.
 			</p>
 			<ul>
 				<li>
@@ -65,175 +47,122 @@
 				</li>
 			</ul>
 			<p>
-				All three require a unique lowercase <code>id</code>, an accessible <code>title</code> and a
-				<a href="/docs/reference/types/#spatial-section-view"><code>SpatialSectionView</code></a>.
-				Set <code>contentSide="left"</code> or <code>"right"</code> (the default) for side-by-side
-				flow layouts. Compact layouts stack content; 3XL integrates it in the right reading pane.
-				Use <code>headingLevel</code> to match your visible heading. Only level 2 (the default) appears
-				in the submenu; nested feature headings belong to their nearest h2.
+				Give each section a unique lowercase <code>id</code>, a <code>title</code> and a
+				<code>view</code>. Use level 2 for submenu entries or
+				<code>headingLevel=&#123;3&#125;</code> for a feature under an existing heading.
 			</p>
 			<p>
-				<code>view.azimuth</code> and <code>view.elevation</code> use degrees.
-				<code>view.focus</code>
-				uses fractions of the post-rotation product bounding box, with the centre at [0.5, 0.5, 0.5].
-				<code>view.zoom</code> is magnification relative to the fitted overview. These are independent
-				of screen pixels and keep the global fit and minimap reference intact.
-			</p>
-		</div>
-	</Section>
-	<Section
-		section={{
-			id: 'features',
-			title: 'Feature sections',
-			headline: 'Explain a feature',
-			background: { color: 'standard' }
-		}}
-	>
-		<div class="prose">
-			<p>
-				<a href="/docs/reference/components/#spatial-feature-section">
-					<code>SpatialFeatureSection</code>
-				</a> accepts unrestricted HTML/Svelte children: headings, paragraphs, photographs or your own
-				components.
-			</p>
-			<CodeBlock {...examples[0]} highlighted={data.highlights[0]} />
-			<p>
-				Optionally pass <code>callout=&#123;&#123; anchor: [0.2, 0.8, 0.5] &#125;&#125;</code>. Its
-				anchor uses fractions of the initial post-rotation bounding box and follows the model
-				independently of <code>view.focus</code>. The line connects to the first h2-h6, or to a
-				heading marked <code>data-spatial-callout-heading</code>. It renders behind panels. Omitting
-				<code>callout</code> removes the line; the active panel still receives an accent outline. Only
-				Feature sections provide this connector.
+				<code>contentSide="left"</code> moves the panel from the right to the left when there’s room.
+				Smaller layouts stack the panel and model. In 3XL the panel joins the reading pane.
 			</p>
 			<p>
-				Feature content keeps its natural height, including on phones. It is not subject to the
-				capped Assembly and Inspection panel height.
-			</p>
-			<p>
-				<a href="/showcase/workbench/zyklop-speed/">Explore the six Zyklop Speed features</a>. Their
-				authored views are in <code>apps/website/src/lib/showcase/zyklopSplitSections.ts</code>.
+				Set <code>azimuth</code> and <code>elevation</code> in degrees. The centre of the rotated
+				model is <code>focus: [0.5, 0.5, 0.5]</code>. Decrease the first number to look further
+				left. A <code>zoom</code> of 2 doubles the fitted size.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'assembly',
-			title: 'Assembly sections',
-			headline: 'Explore a cumulative build',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('features', 'Features')}>
+		<GuidePreview
+			media="guided-features"
+			href="/features/detail-pages/#spatial-feature-sections"
+			label="Follow a feature as you scroll"
+		/>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/components/#spatial-assembly-section">
-					<code>SpatialAssemblySection</code>
+				The release button sits near the head of the tool. Frame it with <code>view</code>, then
+				explain what pressing it does.
+			</p>
+			<CodeBlock wrap {...examples[0]} highlighted={data.highlights[0]} />
+			<p>
+				To draw a line to the button, add <code>
+					callout=&#123;&#123; anchor: [0.2, 0.8, 0.5] &#125;&#125;
+				</code>. The anchor stays on the part as the camera moves. The other end attaches to the
+				first heading or the one marked <code>data-spatial-callout-heading</code>.
+			</p>
+
+			<p><a href="/showcase/workbench/zyklop-speed/">Try the ratchet features</a></p>
+		</div>
+	</Section>
+	<Section section={topic('assembly', 'Assembly')}>
+		<GuidePreview
+			media="part-focus"
+			href="/features/detail-pages/#focus-on-new-parts"
+			label="Compare step focus on and off"
+		/>
+		<div class="prose">
+			<p>
+				Author the installation order in both GLBs. For each step, the <code>
+					spatialSequenceStep
+				</code>
+				node contains the entire build up to that point. Set <code>modelSequence</code> on the element
+				to match the number of steps.
+			</p>
+			<CodeBlock wrap {...examples[1]} highlighted={data.highlights[1]} />
+			<p>
+				The slider and buttons update <code>selectedStep</code>. Use <code>setStep(step)</code> for
+				a custom control and disable it until <code>ready</code>. Check <code>started</code> to tell the
+				initial overview from the last guided step.
+			</p>
+			<p>
+				To highlight parts, pass an inspection definition as <code>parts</code>. The first entry in
+				<code>assemblySteps</code> names the targets added in step 1. List only the new placements at
+				each step.
+			</p>
+			<p>
+				Wire the tray to <code>hoveredItemId</code>, <code>setHoveredItem(id)</code>,
+				<code>selectedItemId</code>
+				and <code>selectItem?.(id)</code>. Changing steps clears the selection.
+			</p>
+			<p>
+				“Focus on new parts” softens earlier steps. Turn it off to check how the new pieces fit into
+				the build.
+			</p>
+			<p>Switching sections keeps the current step. The final overview shows the complete build.</p>
+			<p>
+				<a href="/features/detail-pages/#leave-and-resume-a-build">
+					Leave a build and return to it
 				</a>
-				uses the element's existing <code>modelSequence</code>. Each model representation must
-				contain the authored <code>spatialSequenceStep</code> nodes for every step. Step k shows all parts
-				present after completing step k; the runtime does not infer a building order from an arbitrary
-				model.
-			</p>
-			<CodeBlock {...examples[1]} highlighted={data.highlights[1]} />
-			<p>
-				The children snippet receives <code>selectedStep</code>, <code>steps</code>,
-				<code>active</code>, <code>ready</code> and <code>setStep(step)</code>. Built-in
-				Previous/Next buttons and the integer slider share this state. Selection starts at the last
-				step and is remembered for this section during the current page visit. Use
-				<code>started</code> to distinguish the initial overview from the last guided step. The fullscreen
-				toggle keeps the instructions and controls alongside the live model.
 			</p>
 			<p>
-				For per-step highlights, pass an inspection definition as <code>parts</code>. Each entry of
-				<code>assemblySteps</code>
-				lists the individual target IDs introduced at that step. The first entry corresponds to step 1.
-				Link a parts tray with <code>hoveredItemId</code>, <code>setHoveredItem(id)</code>,
-				<code>selectedItemId</code> and <code>selectItem?.(id)</code>. Selecting a repeated part
-				marks just its new placements. Changing the step clears the selection.
-			</p>
-			<p>
-				Fokus on new parts softens previous steps while keeping new parts in their original
-				materials. Choose Full Material to see the assembled colours without changing the camera.
-				The overview follows the last step. Localize the switch with
-				<code>controls.stepFocus</code> and <code>controls.fullMaterial</code>.
-			</p>
-			<p>
-				Entering blends the complete product into the selected build; leaving for another spatial
-				section restores the complete product. Wipe and controls use one progress value. Precise
-				scrolling controls the fade directly; large wheel deltas have a bounded content transition
-				so they cannot skip its visible motion. After scrolling stops, an already-started fade
-				finishes in the travel direction. The camera and document do not continue moving. If this is
-				the last spatial section, its selected build remains active through following ordinary
-				content.
-			</p>
-			<p>
-				Controls are bounded by their section and stay sticky where space allows. Manual rotation,
-				pan and zoom survive step changes. Extra zoom moves the controls and panel towards the
-				viewer, blurs them and fades them out. The normal header preview shows the full product;
-				when it becomes a minimap it blends into the main model's effective build.
-			</p>
-			<p>
-				<a href="/showcase/playground/brick-police-micro/#assembly-instructions">
-					Try the Micro assembly instructions
-				</a>. Without a usable sequence or enhanced 3D, keep your explanation readable; step
-				controls are unavailable.
+				<a href="/showcase/playground/brick-police-micro/">Build the Micro car</a>. Include a
+				printable manual or text instructions for readers who can’t run the 3D sequence.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'inspection',
-			title: 'Inspection sections',
-			headline: 'Connect entries to model parts',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('inspection', 'Inspection')}>
+		<GuidePreview
+			media="part-outlines"
+			href="/features/detail-pages/#outlines-and-hidden-parts"
+			label="Find a hidden tow hitch"
+		/>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/components/#spatial-inspection-section">
-					<code>SpatialInspectionSection</code>
-				</a>
-				takes an <code>inspection</code> definition and an unrestricted children snippet. The following
-				region coordinates are illustrative: replace them with measurements exported for your actual assets.
+				Here a single button selects a power socket. Replace the sample coordinates with the
+				socket’s measured centre and size in your model.
 			</p>
-			<CodeBlock {...examples[2]} highlighted={data.highlights[2]} />
+			<CodeBlock wrap {...examples[2]} highlighted={data.highlights[2]} />
 			<p>
-				<code>frameRevision</code> identifies the verified asset-pair coordinate frame. Each item
-				has a stable <code>id</code> and one or more <code>targetIds</code>; every target belongs to
-				exactly one item. A region target uses <code>center</code> and positive <code>size</code> in
-				canonical model units, before stage rotation and fit. These are not the normalized
-				coordinates used by <code>view.focus</code> or a feature callout.
+				Use model units for <code>region.center</code> and <code>region.size</code> before rotation
+				or fitting. Record that coordinate system in <code>frameRevision</code>. A row can point to
+				several targets, but each target belongs to just one row.
 			</p>
 			<p>
-				For exact contours use targets with <code>surface: true</code> and a <code>geometry</code> resource
-				containing a URL and SHA-256 digest. The versioned compressed surface resource must contain the
-				corresponding target IDs and agree with the verified model pair. It loads when the inspection
-				becomes active. Do not reuse stale coordinates or surface metadata after changing an asset.
+				For contours that follow the mesh, use <code>surface: true</code> and supply the versioned geometry
+				resource with its URL and digest. Regenerate that resource when the models change. Check that
+				its target IDs still match the list.
 			</p>
 			<p>
-				The snippet receives <code>active</code>, <code>ready</code>, <code>hoveredItemId</code>,
-				<code>hoveredTargetId</code>, <code>selectedItemId</code>,
-				<code>modelSelectionRevision</code>, <code>setHoveredItem(id?)</code> and
-				<code>selectItem(id?)</code>. Hover/focus previews an item; selection persists while leaving
-				and returning to the section. Only an active, ready inspection accepts picks.
-				<code>selectItem(undefined)</code>
-				clears selection; implement toggling as shown above. Use native buttons and
-				<code>aria-pressed</code>, and keep descriptive content readable when interaction is
-				unavailable.
+				When <code>active</code> and <code>ready</code> are true, clicking the model updates
+				<code>selectedItemId</code>. Set <code>aria-pressed</code> from that ID so the list reflects
+				the pick. Call <code>selectItem(undefined)</code> to clear it. The row text should stay readable
+				even if picking is unavailable.
 			</p>
 			<p>
-				Hover or keyboard focus previews a part with a thin outline. Select a part for a stronger
-				outline and a tint on its visible surfaces. Dashes locate hidden sections of the selection
-				and fully hidden panel previews. The outline adapts to local contrast using the existing
-				accent. Select again, tap empty space or press Escape to clear.
+				Hover previews the whole outline, including hidden edges. Select to keep the part
+				highlighted after the pointer leaves.
 			</p>
-			<p>
-				The table in the showcase is application content, not a required built-in table. It
-				initially shows a viewport-sized subset, offers Show all/Show less and scrolls inside the
-				panel. To reproduce it, react to <code>modelSelectionRevision</code>, expand when the picked
-				item is outside the subset, then scroll the table container to that row. Avoid scrolling the
-				entire page or moving keyboard focus. See
-				<code>apps/website/src/lib/showcase/InspectionTable.svelte</code> for the complete implementation.
-			</p>
+
 			<p>
 				<a href="/showcase/industrial/wurm-asv101/#connections">Try connection regions on ASV101</a>
 				or
@@ -243,43 +172,17 @@
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'motion-and-layout',
-			title: 'Motion and layout',
-			headline: 'Keep one connected product story',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('motion-and-layout', 'Scrolling between sections')}>
 		<div class="prose">
 			<p>
-				Pose and framing follow the same document scroll position with easeInOutQuad. Fast
-				navigation targets the visible destination without replaying intermediate sections. Only
-				Assembly content can finish after a scroll pause. The active panel uses an accent outline,
-				or a left accent edge in 3XL. Its Assembly highlight also follows the visible
-				build/controls, so it disappears after they fade out even if the submenu still names that
-				reading section.
+				Keep a short heading above each panel. Use a section link such as <code>#connections</code> to
+				test how the camera settles when someone opens a deep link.
 			</p>
 			<p>
-				Assembly and Inspection panels fit the reading viewport below the docked header in flow
-				layouts. XS/S reserve a model area above their bounded panel, letting model and
-				controls/list remain available together. In 3XL, content remains in the reading pane and
-				section height may grow naturally; the model stays on the left. Feature panels retain
-				natural height.
+				Use fullscreen for long builds and parts lists. Check that the part controls stay within
+				reach after turning the device.
 			</p>
-			<p>
-				Ordinary wheel and touch gestures scroll the document, or a scrollable panel under the
-				pointer. Touching the model rotates it; Ctrl + wheel (also Command + wheel on macOS), pinch
-				and double-click zoom it. Reduced-motion preferences bypass the additional content
-				animation. With no WebGPU, HTML, headings and anchor navigation remain available alongside
-				the poster.
-			</p>
-			<p>
-				<code>SpatialFeatureSection</code> replaces the pre-release <code>SpatialSplitSection</code>
-				export. See
-				<a href="/docs/detail-pages/responsive-layout/">scrolling and ultrawide layouts</a>
-				and <a href="/docs/detail-pages/accessibility/">fallback and accessibility</a> for page-wide behaviour.
-			</p>
+			<p>Test that a vertical swipe over a collapsed panel can still scroll past the section.</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

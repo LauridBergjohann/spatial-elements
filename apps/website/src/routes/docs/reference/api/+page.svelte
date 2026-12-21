@@ -12,51 +12,26 @@
 </script>
 
 <script lang="ts">
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 </script>
 
-<WebsitePage page={{ title: 'API and integration notes' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'API and integration notes',
-			introduction:
-				'Use high-level components for pages; reach for lower-level helpers only when composing a custom integration.',
-			headingLevel: 1,
-			headingSize: 'l',
-			background: { color: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'introduction',
-			title: 'Start with the field reference',
-			headline: 'Start with the field reference',
-			background: { color: 'standard' }
-		}}
-	>
+<DocPage path="/docs/reference/api/" showContentMenu>
+	<Section section={topic('introduction', 'Component props')}>
 		<div class="prose">
 			<p>
-				The <a href="/docs/reference/components/">component tables</a> list each input; the
-				<a href="/docs/reference/types/">data-type tables</a> explain required fields, nested objects
-				and alternatives. Both are generated from the declarations used by this version of the package.
+				Start at <a href="/docs/reference/components/">component props</a> for markup and
+				<a href="/docs/reference/types/">data types</a> for object fields.
 			</p>
 			<p>
-				The examples below use the SvelteKit package. Core data helpers are also exported by <code>
-					@spatial-elements/core
-				</code>.
+				Import the SvelteKit components and helpers from <code>@spatial-elements/sveltekit</code>.
 			</p>
 		</div>
 	</Section><Section
-		section={{
-			id: 'ownership-which-setting-belongs-where',
-			title: 'Which setting belongs where?',
-			headline: 'Which setting belongs where?',
-			background: { color: 'standard' }
-		}}
+		section={topic('ownership-which-setting-belongs-where', 'Where settings belong')}
 	>
 		<div class="prose">
 			<ul>
@@ -87,91 +62,43 @@
 				</li>
 			</ul>
 		</div>
-	</Section><Section
-		section={{
-			id: 'element-data',
-			title: 'Project and resolve element data',
-			headline: 'Project and resolve element data',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('element-data', 'Element data')}>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/types/#spatial-list-item"><code>getSpatialListItems</code></a>
-				derives collection links and asset information from your element documents.
-				<a href="/docs/foundations/assets/"><code>findSpatialElement</code></a>
-				resolves a single object by ID. The list helper keeps model identity separate from a repeated
-				occurrence’s <code>itemKey</code>.
+				Use <code>getSpatialListItems</code> in the collection loader and
+				<code>findSpatialElement</code>
+				in the detail loader. Repeated cards share the same element ID. Give each occurrence its own
+				<code>itemKey</code>.
 			</p>
-			<CodeBlock {...examples[0]} highlighted={data.highlights[0]} />
+			<CodeBlock wrap {...examples[0]} highlighted={data.highlights[0]} />
 			<p>
-				A list item’s <code>href</code> is a real application route, so implement the matching detail
-				route. Native links support server rendering, keyboard navigation and history. Route-specific
-				content belongs in the load function, not in the shared shell.
+				Check every item’s <code>href</code> directly. The helper builds paths but SvelteKit still needs
+				a matching route.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'geometry-details',
-			title: 'Geometry and resource helpers',
-			headline: 'Geometry and resource helpers',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('geometry-details', 'Geometry')}>
 		<div class="prose">
+			<p>Use GLB URLs for the low and high meshes. Reuse a URL while prototyping.</p>
 			<p>
-				Start with URL strings in <a href="/docs/reference/types/#spatial-element-geometry">
-					<code>SpatialElementGeometry</code>
-				</a>. Both low and high are required; identical URLs share one load.
-				<code>geometryFromLodPair</code>
-				adapts an existing
-				<a href="/docs/reference/types/#spatial-element-lod-pair">
-					<code>SpatialElementLodPair</code>
-				</a> from an asset pipeline.
-			</p>
-			<p>
-				Advanced pipelines can provide versioned <a
-					href="/docs/reference/types/#spatial-element-asset-resource"
-				>
-					<code>SpatialElementAssetResource</code>
-				</a> objects, shared bounds and a verified manifest. Declaring a common coordinate frame does
-				not independently verify an object’s physical dimensions. Follow the type fields when integrating
-				your own pipeline.
+				If your pipeline exports <code>SpatialElementAssetResource</code> objects, keep the bounds and
+				manifest with the model pair. Verify scale against a known measurement before sharing the coordinate
+				frame.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'shared-theme',
-			title: 'Resolve theme defaults',
-			headline: 'Resolve theme defaults',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('shared-theme', 'Theme defaults')}>
 		<div class="prose">
 			<p>
-				<a href="/docs/reference/types/#spatial-theme-options"><code>createSpatialTheme</code></a>
-				accepts
-				<a href="/docs/reference/types/#spatial-theme-options"><code>SpatialThemeOptions</code></a>
-				and returns a complete
-				<a href="/docs/reference/types/#spatial-theme"><code>SpatialTheme</code></a>. It merges
-				appearance groups with library defaults. The ID and name identify a collection; changing
-				light or dark mode does not require a new ID.
+				<code>createSpatialTheme</code> fills in missing values from the defaults. Keep the same ID when
+				switching palettes.
 			</p>
-			<CodeBlock {...examples[1]} highlighted={data.highlights[1]} />
+			<CodeBlock wrap {...examples[1]} highlighted={data.highlights[1]} />
 			<p>
 				<code>resolveSpatialThemeRadii</code> resolves control and panel roles.
 				<code>resolveSpatialSectionBackgrounds</code> resolves standard and muted colors. Use these when
 				composing your own controls around the high-level components.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'svelte-components',
-			title: 'Custom summaries and prepared destinations',
-			headline: 'Custom summaries and prepared destinations',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('svelte-components', 'Custom summaries')}>
 		<div class="prose">
 			<p>
 				The shell’s summary snippet receives <a
@@ -183,26 +110,17 @@
 				<a href="/docs/detail-pages/summaries/">summary guide</a> includes a complete custom component.
 			</p>
 			<p>
-				<code>createCatalogEndpointAction</code> registers the actual title and other shared text nodes.
-				Create it inside a child component below the shell; a parent above the shell cannot access that
-				context. Do not register a screenshot in place of interactive content.
+				Call <code>createCatalogEndpointAction</code> in a child of the shell. Attach it to the title
+				and any other text you want to move between views.
 			</p>
 			<p>
-				For a known fragment destination, an authored <code>targetPresentation</code> of dock
-				asserts that the destination opens its fully docked content view. Only use it for an actual
-				section anchor. The experimental source-first transition still requires
-				<code>?stagedNavigation=1</code> on the source and prepared endpoints; the declaration alone does
-				not enable that path. Ordinary navigation remains available.
+				Use <code>targetPresentation: 'dock'</code> only for links to sections that open with the
+				header fully docked. See
+				<a href="/docs/advanced/transitions/#hero-and-compact-destinations">docked destinations</a> for
+				the experimental transition.
 			</p>
 		</div>
-	</Section><Section
-		section={{
-			id: 'renderer-infrastructure',
-			title: 'Renderer infrastructure',
-			headline: 'Renderer infrastructure',
-			background: { color: 'standard' }
-		}}
-	>
+	</Section><Section section={topic('renderer-infrastructure', 'Rendering')}>
 		<div class="prose">
 			<p>
 				<a href="/docs/reference/components/#brand-stage-shell-render-settings">
@@ -221,12 +139,6 @@
 				The package does not install models or decoders into your application’s static directory. Meshopt
 				uses the Three.js decoder dependency.
 			</p>
-			<p>
-				Stage, Panel, StageViewport and StageExperience are lower-level integration tools. Page
-				components already register their content; do not repeat their models in a manual Stage
-				catalog. Use the public page components unless you are deliberately implementing an
-				alternative renderer adapter.
-			</p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

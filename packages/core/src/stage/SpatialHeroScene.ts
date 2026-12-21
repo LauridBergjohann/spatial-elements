@@ -19,7 +19,7 @@ import {
 	placeContact,
 	pose as applyPose
 } from './SpatialEnvironmentWorld.js';
-import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
+import { heroScanEnabled, resolveHeroLink, type SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 import { heroResource, resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
 import type {
 	SpatialElementAssetManager,
@@ -292,7 +292,7 @@ export class SpatialHeroScene {
 
 	private bind(registration: SpatialHeroRegistration) {
 		this.binding = registration;
-		if (registration.read().highlight && this.theme) {
+		if (heroScanEnabled(registration.read()) && this.theme) {
 			this.highlight ??= new HeroHighlight(
 				() => this.registration.frame(),
 				() => {
@@ -302,8 +302,8 @@ export class SpatialHeroScene {
 				() =>
 					this.models
 						.filter(
-							({ anchor, projected: { min, max } }) =>
-								anchor?.hasAttribute('href') && min.x < 1 && max.x > -1 && min.y < 1 && max.y > -1
+							({ index, projected: { min, max } }) =>
+								resolveHeroLink(this.registration.read().elements[index]) && min.x < 1 && max.x > -1 && min.y < 1 && max.y > -1
 						)
 						.sort(
 							(a, b) =>
@@ -346,7 +346,7 @@ export class SpatialHeroScene {
 		}
 		const activate = (event: Event) => {
 			const link = (event.target as Element).closest<HTMLElement>('[data-hero-link]');
-			if (link) this.activated = Number(link.dataset.heroLink);
+			if (link && !link.hasAttribute('data-hero-custom')) this.activated = Number(link.dataset.heroLink);
 		};
 		const parent = canvas.parentElement;
 		parent?.addEventListener('click', activate, true);
@@ -576,8 +576,9 @@ export class SpatialHeroScene {
 	}
 
 	private matchingModel(id: string) {
-		const items = this.configuration.elements;
-		const matches = (model: HeroModel) => items[model.index].element.id === id;
+		const items = this.binding?.read().elements ?? this.configuration.elements;
+		const matches = ({ index }: HeroModel) =>
+			items[index].element.id === id && resolveHeroLink(items[index])?.detail;
 		return (
 			this.models.find((model) => model.index === this.activated && matches(model)) ??
 			this.models.find(matches)
@@ -1148,6 +1149,13 @@ export class SpatialHeroScene {
 		return new THREE.Vector2((event.offsetX / width) * 2 - 1, 1 - (event.offsetY / height) * 2);
 	}
 	private pick(point: THREE.Vector2) {
+		// Resolve depth before testing eligibility. A solid prop can hide a link.
+		const index = this.hitModel(point);
+		return index !== undefined && resolveHeroLink(this.registration.read().elements[index])
+			? index : undefined;
+	}
+
+	private hitModel(point: THREE.Vector2) {
 		if (!this.ready || this.held || this.registration.frame().progress >= 0.4) return;
 		this.raycaster.setFromCamera(point, this.camera);
 		const candidates = this.models.filter(

@@ -1,3 +1,4 @@
+import { rasterize } from './drawing-raster.mjs';
 // Orthographic hidden-line drawings from the same model the reader can orbit.
 // Rasterise at 2x and stroke depth/normal discontinuities, never triangle edges.
 import { fileURLToPath } from 'node:url';
@@ -36,10 +37,7 @@ function view(direction, zoom) {
 	const depth = new Float32Array(w * w).fill(-Infinity),
 		shade = new Uint8Array(w * w),
 		fill = new Uint8Array(w * w);
-	const a = new Vector3(),
-		b = new Vector3(),
-		c = new Vector3(),
-		n = new Vector3();
+	const a = new Vector3();
 	const bounds = {},
 		palette = [
 			[224, 224, 222],
@@ -68,37 +66,7 @@ function view(direction, zoom) {
 			pts[i * 3 + 1] = v * scale;
 			pts[i * 3 + 2] = d * scale;
 		}
-		for (let i = 0; i < index.length; i += 3) {
-			a.fromArray(pts, 3 * index[i]);
-			b.fromArray(pts, 3 * index[i + 1]);
-			c.fromArray(pts, 3 * index[i + 2]);
-			const l = Math.floor(Math.min(a.x, b.x, c.x)),
-				r = Math.ceil(Math.max(a.x, b.x, c.x)),
-				t = Math.floor(Math.min(a.y, b.y, c.y)),
-				bottom = Math.ceil(Math.max(a.y, b.y, c.y));
-			b.sub(a);
-			c.sub(a);
-			n.crossVectors(b, c);
-			const det = n.z;
-			if (Math.abs(det) < 1e-6) continue;
-			n.normalize().multiplyScalar(Math.sign(det));
-			const light = 153 + Math.round(61 * n.z - 27 * n.y - 22 * n.x);
-			for (let j = t; j <= bottom; j++)
-				for (let k = l; k <= r; k++) {
-					const dx = k + 0.5 - a.x,
-						dy = j + 0.5 - a.y,
-						u = (dx * c.y - dy * c.x) / det,
-						v = (b.x * dy - b.y * dx) / det;
-					if (u < 0 || v < 0 || u + v > 1) continue;
-					const at = j * w + k,
-						d = a.z + u * b.z + v * c.z;
-					if (d > depth[at]) {
-						depth[at] = d;
-						shade[at] = light;
-						fill[at] = Math.max(0, color);
-					}
-				}
-		}
+		rasterize(pts,index,color,w,w,depth,shade,fill);
 	}
 	const image = Buffer.alloc(w * w * 4);
 	const offsets = [-3, 3, -3 * w, 3 * w];

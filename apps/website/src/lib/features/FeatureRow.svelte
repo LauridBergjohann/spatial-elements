@@ -1,0 +1,214 @@
+<script lang="ts">
+	import { Section } from '@page-sections/svelte';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Book from '@lucide/svelte/icons/book-text';
+	import { features, featurePath, headingAnchor, type FeatureId } from './catalog';
+	import Screens from './Screens.svelte';
+	import FeatureMedia from './FeatureMedia.svelte';
+	let { id, nested = false }: { nested?: boolean; id: FeatureId } = $props();
+	const feature = $derived(features[id]);
+	const title = $derived(feature.title);
+	const anchor = $derived(headingAnchor(title));
+</script>
+
+<Section
+	section={{
+		id: anchor,
+		title,
+		headline: title,
+		headingLevel: nested ? 3 : 2,
+		divider: 'top',
+		background: { color: nested ? 'transparent' : 'standard' },
+		spacing: nested ? 'tight' : 'normal'
+	}}
+	class={nested ? 'subtopic' : 'feature-section'}
+	renderHeader={false}
+	tabindex={-1}
+>
+	{@render body()}
+</Section>
+{#snippet body()}
+	<div class="row" class:wide={id === 'adaptive-layout'}>
+		<div class="copy">
+			<svelte:element this={nested ? 'h3' : 'h2'} id={anchor + '-title'}>
+				{#if id !== anchor}<span {id}></span>{/if}
+				{title}
+			</svelte:element>
+			{#if id === 'adaptive-layout'}<Screens />{/if}
+			{#each feature.paragraphs as text}<p>{text}</p>{/each}
+			{#if id === 'properties'}
+				<p class="more">
+					<a href={featurePath('comparison-rail')}>
+						See how the panel works in the Spatial Carousel
+					</a>
+				</p>
+			{:else if id === 'media-switch'}
+				<p class="more" id="adaptive-layout">
+					<a href={featurePath('adaptive-layout')}>See the ultrawide reading pane</a>
+				</p>
+			{:else if id === 'linked-inventory'}
+				<p class="more">
+					<a href={featurePath('part-outlines')}>See how hidden edges appear</a>
+				</p>
+			{/if}
+		</div>
+		{#if id !== 'adaptive-layout'}
+			<div class="visual" class:phone={id === 'device-motion'}>
+				{#if id === 'space-mouse'}
+					<a href="https://3dconnexion.com/us/spacemouse/" class="family">
+						<img
+							src="/assets/features/spacemouse-family.webp"
+							width="1672"
+							height="941"
+							loading="lazy"
+							alt="Three 3Dconnexion SpaceMouse designs, with a palm rest, a compact wireless base and an integrated display"
+						/>
+					</a>
+				{/if}
+				<FeatureMedia id={feature.media} />
+			</div>
+		{/if}
+		<div class="actions">
+			<div class="links">
+				{#each feature.links as link (link.href)}
+					<a class:try={link.kind === 'demo'} href={link.href}>
+						{#if link.kind === 'doc'}<Book size={17} aria-hidden="true" />{/if}
+						{link.label}
+						{#if link.kind === 'demo'}<ArrowRight size={17} aria-hidden="true" />{/if}
+					</a>
+				{/each}
+			</div>
+		</div>
+	</div>
+{/snippet}
+
+<style>
+	:global(.ps-section.subtopic) {
+		margin-top: 1.15rem;
+	}
+	:global(.ps-section.subtopic:focus-visible) {
+		outline: none;
+	}
+	:global(.subtopic:focus-visible) h3 {
+		text-decoration: underline solid var(--ps-accent) 2px;
+		text-underline-offset: 0.2em;
+	}
+	.family {
+		display: block;
+		max-width: 33.25rem;
+		margin-bottom: 1rem;
+	}
+	.phone {
+		justify-self: center;
+		max-width: 100%;
+		border: 6px solid #20252c;
+		border-radius: 1.1rem;
+		background: #20252c;
+		overflow: hidden;
+	}
+	.row.wide {
+		display: block;
+	}
+	.wide p {
+		max-width: 76ch;
+	}
+	.wide .actions {
+		margin-top: 1.2rem;
+	}
+
+	:global(.ps-section.feature-section:focus-visible) {
+		outline: none;
+	}
+	:global(.feature-section:focus-visible) h2 {
+		text-decoration: underline solid var(--ps-accent) 2px;
+		text-underline-offset: 0.2em;
+	}
+	.row {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		grid-template-areas: 'copy visual' 'actions visual';
+		grid-template-rows: auto 1fr;
+		align-items: start;
+		gap: 1.15rem clamp(1.75rem, 4cqw, 4rem);
+		padding-block: 0.65rem;
+		overflow-wrap: anywhere;
+	}
+	.copy {
+		grid-area: copy;
+	}
+	.visual {
+		grid-area: visual;
+		min-width: 0;
+	}
+	.actions {
+		grid-area: actions;
+		font-size: 0.925rem;
+	}
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem 1rem;
+		flex-wrap: wrap;
+	}
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		min-height: 44px;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+	.links a :global(svg) {
+		flex-shrink: 0;
+	}
+	.try {
+		padding: 0.55rem 0.9rem;
+		border: 1px solid currentColor;
+		border-radius: 0.5rem;
+		text-decoration: none;
+	}
+	.try:hover {
+		background: var(--ps-section-muted);
+	}
+	h2,
+	h3 {
+		font-size: clamp(1.45rem, 2.1cqw, 1.8rem);
+		line-height: 1.18;
+		color: var(--ps-ink);
+		margin: 0 0 0.85rem;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+	}
+	h3 {
+		font-size: 1.28rem;
+	}
+	p {
+		margin: 0;
+		line-height: 1.55;
+	}
+	p + p {
+		margin-top: 0.7rem;
+	}
+	.more {
+		font-size: 0.93rem;
+		font-weight: 550;
+	}
+	[id] {
+		scroll-margin-top: var(--ps-scroll-offset, 7rem);
+	}
+	img {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-width: 100%;
+		border-radius: var(--ps-radius);
+	}
+	@container ps-content (max-width: 930px) {
+		.row {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'copy' 'visual' 'actions';
+			grid-template-rows: auto;
+			gap: 1rem;
+		}
+	}
+</style>

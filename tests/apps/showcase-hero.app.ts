@@ -107,7 +107,7 @@ test('hero fallback has native navigation, history, restoration and reduced moti
 		.toBeGreaterThan(0);
 	const font = await title.evaluate((node) => getComputedStyle(node).fontSize);
 	await expect(
-		page.getByRole('link', { name: 'Explore Police Car Micro', exact: true })
+		page.locator('[data-spatial-hero]').getByRole('link', { name: 'Police Car Micro', exact: true })
 	).toHaveCount(0);
 	await page.evaluate(() => scrollTo(0, innerHeight - 66));
 	await expect(hero).toHaveAttribute('data-progress', '1.000');

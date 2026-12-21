@@ -10,7 +10,9 @@
 	import { documents } from './catalog';
 	import { referenceDocuments } from './docs/referenceIndex';
 
+	import { featureSearch } from './features/catalog';
 	const entries = [
+		...featureSearch,
 		{
 			title: 'Playground',
 			href: '/showcase/playground/',
@@ -25,12 +27,7 @@
 		})),
 		...documents,
 		...referenceDocuments,
-		{
-			title: 'Getting started',
-			href: '/getting-started/',
-			group: 'Start here',
-			description: 'Install Spatial Elements and build your first collection.'
-		},
+
 		...showcaseSegments.map((segment) => ({
 			title: segment.title,
 			href: '/showcase/' + segment.id + '/',
@@ -59,6 +56,7 @@
 	let opened = $state(false);
 	let active = $state(-1);
 	let viewportWidth = 0;
+	let focusRequest: symbol | undefined;
 	const words = $derived(query.trim().toLowerCase().split(/\s+/).filter(Boolean));
 	function relevance(item: (typeof entries)[number]) {
 		const title = item.title.toLowerCase();
@@ -98,23 +96,45 @@
 		active = -1;
 	});
 	afterNavigate(() => {
-		opened = false;
+		dismiss();
 		query = '';
 	});
 
 	async function focusSearch() {
-		// In the native fallback the header can be above the viewport. Reveal it
-		// before the popup starts tracking scroll, so typing cannot dismiss it.
+		const request = Symbol();
+		focusRequest = request;
+		// A transformed header cannot be revealed by scrollIntoView. The stage
+		// releases its inert state once the header has returned to the viewport.
 		const bounds = root?.getBoundingClientRect();
 		if (bounds && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
-			root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			if (root?.closest('.stage-virtual-scroll-active')) {
+				window.scrollTo({ top: 0, behavior: 'instant' });
+			} else {
+				root?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+			}
 		}
+		// Popup dismisses on scroll. Mount it only once the stage has brought
+		// its anchor back, and respect Escape or a click away in the meantime.
+		// Count render opportunities so a busy main thread cannot consume
+		// the entire wait before the first frame after a layout change.
+		for (
+			let frame = 0;
+			frame < 60 && request === focusRequest && root?.closest('[inert]');
+			frame++
+		) {
+			await new Promise(requestAnimationFrame);
+		}
+		if (request !== focusRequest) return;
+		focusRequest = undefined;
+		if (!root?.isConnected || root.closest('[inert]')) return;
 		opened = true;
 		await tick();
+		if (!opened || !root?.isConnected) return;
 		input?.focus({ preventScroll: true });
 		input?.select();
 	}
 	function dismiss(restoreFocus = false) {
+		focusRequest = undefined;
 		opened = false;
 		active = -1;
 		if (restoreFocus && trigger?.getClientRects().length) trigger.focus();
@@ -124,7 +144,7 @@
 			event.preventDefault();
 			void focusSearch();
 		}
-		if (event.key === 'Escape' && opened) {
+		if (event.key === 'Escape' && (opened || focusRequest)) {
 			event.preventDefault();
 			dismiss(true);
 		}

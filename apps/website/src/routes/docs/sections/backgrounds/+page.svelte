@@ -12,67 +12,34 @@
 </script>
 
 <script lang="ts">
+	import TableRegion from '#lib/docs/TableRegion.svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
-	import WebsitePage from '#lib/WebsitePage.svelte';
-	import { HeadingSection, Section, CodeBlock } from '@page-sections/svelte';
+	import { topic } from '#lib/docs/topic.ts';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 </script>
 
-<WebsitePage page={{ title: 'Section backgrounds' }} showContentMenu>
-	<HeadingSection
-		section={{
-			id: 'page-heading',
-			title: 'Section backgrounds',
-			headingLevel: 1,
-			headingSize: 'm',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	/>
-	<Section
-		section={{
-			id: 'introduction',
-			title: 'Introduction',
-			headline: 'Introduction',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+<DocPage path="/docs/sections/backgrounds/" showContentMenu>
+	<Section section={topic('introduction', 'Surface groups')}>
 		<div class="prose">
 			<p>
-				A Section owns its anchor, optional visible headline, grid padding and background. A
-				navigation label and a displayed heading are different authoring choices.
+				For a title and a grid that should read as one panel, give both sections a <code>
+					standard
+				</code>
+				background. Switch the second to <code>muted</code> to separate the content while keeping the
+				shared corners.
 			</p>
 
 			<CodeBlock
+				wrap
 				code={examples[0].code}
 				language={examples[0].language}
 				highlighted={data.highlights[0]}
 			/>
-			<p>
-				<a href="/docs/reference/types/#spatial-element-section-definition-id"><code>id</code></a>
-				stays stable for links and history.
-				<a href="/docs/reference/types/#spatial-element-section-definition-title">
-					<code>title</code>
-				</a>
-				labels generated navigation and accessibility.
-				<a href="/docs/reference/types/#spatial-element-section-definition-headline">
-					<code>headline</code>
-				</a>
-				creates the visible heading. Omit
-				<a href="/docs/reference/types/#spatial-element-section-definition-headline">
-					<code>headline</code>
-				</a> to omit both the heading and its gap; padding remains. A section without a visible heading
-				still has an accessible name.
-			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'background-roles',
-			title: 'Background roles',
-			headline: 'Background roles',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('background-roles', 'Background colours')}>
 		<div class="prose">
 			<p>
 				<img
@@ -87,135 +54,79 @@
 					gradients; the theme supplies the actual standard and muted colors.
 				</em>
 			</p>
-			<table>
-				<thead>
-					<tr>
-						<th><code>color</code></th>
-						<th>Result</th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td><code>transparent</code></td>
-						<td>Actual transparency</td>
-					</tr>
-					<tr>
-						<td><code>standard</code></td>
-						<td>Theme's standard section color</td>
-					</tr>
-					<tr>
-						<td><code>muted</code></td>
-						<td>Theme's muted section color</td>
-					</tr>
-					<tr>
-						<td><code>transparentToStandard</code>, <code>transparentToMuted</code></td>
-						<td>Top transparent, bottom named color</td>
-					</tr>
-					<tr>
-						<td><code>standardToTransparent</code>, <code>mutedToTransparent</code></td>
-						<td>Top named color, bottom transparent</td>
-					</tr>
-					<tr>
-						<td><code>standardToMuted</code>, <code>mutedToStandard</code></td>
-						<td>Vertical color-to-color gradient</td>
-					</tr>
-				</tbody>
-			</table>
+			<TableRegion label="Background roles">
+				<table>
+					<thead>
+						<tr>
+							<th><code>color</code></th>
+							<th>Result</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td><code>transparent</code></td>
+							<td>Actual transparency</td>
+						</tr>
+						<tr>
+							<td><code>standard</code></td>
+							<td>Theme's standard section color</td>
+						</tr>
+						<tr>
+							<td><code>muted</code></td>
+							<td>Theme's muted section color</td>
+						</tr>
+						<tr>
+							<td><code>transparentToStandard</code>, <code>transparentToMuted</code></td>
+							<td>Top transparent, bottom named color</td>
+						</tr>
+						<tr>
+							<td><code>standardToTransparent</code>, <code>mutedToTransparent</code></td>
+							<td>Top named color, bottom transparent</td>
+						</tr>
+						<tr>
+							<td><code>standardToMuted</code>, <code>mutedToStandard</code></td>
+							<td>Vertical color-to-color gradient</td>
+						</tr>
+					</tbody>
+				</table>
+			</TableRegion>
 			<p>
-				The default is transparent, standard width. <code>size: 'full'</code> extends only the background
-				across the page; content stays on its capped grid. It does not introduce horizontal scrolling
-				or stretch interactive content.
+				The default is transparent. Set <code>size</code> to <code>full</code> to extend the surface to
+				both viewport edges while keeping text aligned.
 			</p>
-			<p>
-				Detail sections always constrain backgrounds to standard width, including inside the 3XL
-				pane. A gradient is valid only when its <strong>effective</strong> background is full-width.
-				An invalid gradient becomes its end color and produces a deduplicated development
-				diagnostic. For example, <code>transparentToMuted/full</code> on a detail page becomes solid muted.
-				This deterministic fallback is an engineering choice, not a hidden change to the theme palette.
-			</p>
+			<p>Detail pages constrain all backgrounds to the reading area.</p>
 			<p><img src="/documentation/images/section-groups.png" alt="" loading="lazy" /></p>
-			<p>
-				<em>
-					Changing opaque color does not split a group. Transparency and full-width backgrounds do.
-				</em>
-			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'corners-and-spacing',
-			title: 'Corners and spacing',
-			headline: 'Corners and spacing',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('corners-and-spacing', 'Corners and spacing')}>
 		<div class="prose">
 			<p>
-				At XL, 2XL and ordinary ContentPage 3XL, contiguous opaque standard-width sections share
-				outer panel corners. Only the first top corners and last bottom corners are rounded. Each
-				section contributes its own grid padding; there is no extra automatic outer gap.
+				From XL, adjacent opaque sections at standard width share their outside corners. A
+				transparent section or a full-width background starts a new group.
 			</p>
-			<p>
-				The 3XL detail pane owns its outer corners, so its sections have no detached grouping
-				corners. Transparent and effectively full-width sections also do not acquire these corners.
-				Grouping follows registered section order, not arbitrary helper elements in the DOM.
-			</p>
+			<p>In a 3XL detail page, the reading pane supplies the outside corners.</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'theme-roles-and-compatibility',
-			title: 'Theme roles and compatibility',
-			headline: 'Theme roles and compatibility',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
+	<Section section={topic('theme-roles-and-compatibility', 'Theme defaults')}>
 		<div class="prose">
 			<CodeBlock
+				wrap
 				code={examples[1].code}
 				language={examples[1].language}
 				highlighted={data.highlights[1]}
 			/>
+			<p>Pair text and background colours in each theme. Test both against the actual scene.</p>
 			<p>
-				Use a matching dark palette when supplying dark text/background roles. Section colors do not
-				change the glass material's tint. <code>ContentPage background=&quot;...&quot;</code> overrides
-				that page's flat background for native and enhanced rendering while preserving lighting.
-			</p>
-			<p>
-				Legacy <a href="/docs/reference/types/#spatial-element-section-definition-style">
-					<code>section.style</code>
-				</a>
-				is retained as an explicit compatibility path. Do not silently replace a custom tint or blur with
-				the closest named role. An explicit
+				Migrating from <code>section.style</code>? An explicit
 				<a href="/docs/reference/types/#spatial-element-section-definition-background">
-					<code>background</code>
-				</a>
-				takes precedence over legacy tint, opacity and blur; legacy width and text color still apply.
-				There is no diagnostic for combining those paths. The development diagnostic described above is
-				specifically for unsupported gradients. See
-				<a
-					href="https://github.com/LauridBergjohann/spatial-elements/blob/main/docs/wiki/Migration-and-Reference.md"
-				>
-					Migration and Reference
-				</a>.
+					background
+				</a> replaces tint, opacity and blur. Legacy width and text colour still apply.
 			</p>
 		</div>
 	</Section>
-	<Section
-		section={{
-			id: 'try-surfaces',
-			title: 'Try the surfaces',
-			headline: 'Try the surfaces',
-			background: { color: 'standard' }
-		}}
-	>
+	<Section section={topic('try-surfaces', 'Live example')}>
 		<div class="prose">
-			<p>
-				<a href="/docs/examples/sections/">Open the section-surface example</a> to compare backgrounds
-				on real sections. Full-width backgrounds extend their paint to the viewport edges while the content
-				retains its grid. On detail pages the surface stays within the reading area; a gradient that cannot
-				use full width resolves to its end color.
-			</p>
+			<p><a href="/docs/examples/sections/">Compare adjoining surfaces and corners</a></p>
 		</div>
 	</Section>
-</WebsitePage>
+</DocPage>

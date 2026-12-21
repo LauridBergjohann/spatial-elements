@@ -1,5 +1,23 @@
 export const documents = [
 	{
+		title: 'Getting started',
+		href: '/docs/getting-started/',
+		group: 'Overview',
+		description: 'Choose the hands-on tutorial or plan a change with a coding agent.'
+	},
+	{
+		title: 'Get spatial in five minutes',
+		href: '/docs/getting-started/diy/',
+		group: 'Getting started',
+		description: 'Create a SvelteKit app, add a 3D model and link a card to its detail page.'
+	},
+	{
+		title: 'Working with coding agents',
+		href: '/docs/getting-started/agents/',
+		group: 'Getting started',
+		description: 'Write a project brief, explain your data and review a working page.'
+	},
+	{
 		title: 'Spatial Hero',
 		href: '/docs/sections/hero/',
 		description: 'Compose an immersive scene with a persistent centered page title.',
@@ -8,7 +26,7 @@ export const documents = [
 	{
 		title: 'Documentation',
 		href: '/docs/',
-		description: 'Follow the learning path from the shared foundation to spatial detail pages.',
+		description: 'Find guides, code examples and the API reference.',
 		group: 'Start here'
 	},
 	{
@@ -24,7 +42,7 @@ export const documents = [
 		group: 'Foundations'
 	},
 	{
-		title: 'Layout, pages and navigation',
+		title: 'Shared layout',
 		href: '/docs/foundations/page-shell/',
 		description: 'Decide what belongs in +layout.svelte and what belongs in each route.',
 		group: 'Foundations'
@@ -32,8 +50,7 @@ export const documents = [
 	{
 		title: 'Models and element data',
 		href: '/docs/foundations/assets/',
-		description:
-			'Define one object with models, lighting and a poster; derive its collection data.',
+		description: 'Use one model, environment and poster on both pages.',
 		group: 'Foundations'
 	},
 	{
@@ -43,7 +60,7 @@ export const documents = [
 		group: 'Foundations'
 	},
 	{
-		title: 'ContentPage and sections',
+		title: 'Page structure',
 		href: '/docs/sections/composition/',
 		description: 'Compose one main content area with headings, sections and sidebars.',
 		group: 'Content pages'
@@ -79,7 +96,7 @@ export const documents = [
 		group: 'Detail pages'
 	},
 	{
-		title: 'Spatial detail sections',
+		title: 'Features, assembly and inspection',
 		href: '/docs/detail-pages/spatial-sections/',
 		description:
 			'Compose features, assembly instructions and selectable parts on one shared stage.',
@@ -98,7 +115,7 @@ export const documents = [
 		group: 'Detail pages'
 	},
 	{
-		title: 'Scrolling and ultrawide layouts',
+		title: 'Scrolling and docking',
 		href: '/docs/detail-pages/responsive-layout/',
 		description: 'Explore docking, the reading pane and footer behavior.',
 		group: 'Detail pages'
@@ -116,7 +133,7 @@ export const documents = [
 		group: 'Appearance and interaction'
 	},
 	{
-		title: 'Interface texts and help',
+		title: 'Labels and help',
 		href: '/docs/interaction/help/',
 		description: 'Translate built-in labels and help messages.',
 		group: 'Appearance and interaction'
@@ -158,7 +175,7 @@ export const documents = [
 		group: 'Reference'
 	},
 	{
-		title: 'API and integration notes',
+		title: 'API helpers',
 		href: '/docs/reference/api/',
 		description: 'Find helpers and advanced integration contracts.',
 		group: 'Reference'
@@ -220,43 +237,49 @@ export const documents = [
 	{
 		title: 'Foundations',
 		href: '/docs/foundations/',
-		description: 'Explore foundations.',
+		description: 'Set up the layout, models and lighting.',
 		group: 'Overview'
 	},
 	{
 		title: 'Content pages',
 		href: '/docs/sections/',
-		description: 'Explore content pages.',
+		description: 'Arrange a hero, product cards and a carousel.',
 		group: 'Overview'
 	},
 	{
 		title: 'Detail pages',
 		href: '/docs/detail-pages/',
-		description: 'Explore detail pages.',
+		description: 'Connect controls, media and step-by-step guides.',
 		group: 'Overview'
 	},
 	{
 		title: 'Appearance and interaction',
 		href: '/docs/interaction/',
-		description: 'Explore appearance and interaction.',
+		description: 'Adapt themes, controls and sensor input.',
 		group: 'Overview'
 	},
 	{
 		title: 'Advanced',
 		href: '/docs/advanced/',
-		description: 'Explore advanced.',
+		description: 'Tune navigation, transitions and rendering.',
 		group: 'Overview'
 	},
 	{
 		title: 'Reference',
 		href: '/docs/reference/',
-		description: 'Explore reference.',
+		description: 'Look up props, data types and layout tokens.',
 		group: 'Overview'
 	},
 	{
 		title: 'Examples',
 		href: '/docs/examples/',
-		description: 'Explore examples.',
+		description: 'Experiment with grids, panels and docking.',
 		group: 'Overview'
 	}
 ];
+
+export function documentTitle(href: string) {
+	const document = documents.find((entry) => entry.href === href);
+	if (!document) throw new Error('Missing documentation entry for ' + href);
+	return document.title;
+}

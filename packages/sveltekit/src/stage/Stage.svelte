@@ -692,12 +692,15 @@
 			const forward = occurrence && from && to && source?.href === to.href && navigation.type === 'link'
 				? { listing: from.href, hero: to.href, occurrence }
 				: history && sceneOrigin?.listing === from?.href && sceneOrigin?.hero === to?.href ? sceneOrigin : undefined;
-			if (experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
-				((back || shellReturn) && experience.captureSceneReturn(history ? back?.occurrence : undefined)))) {
+			// A custom hero link may target a product or listing also present on this page.
+			// Leave it to Kit without selecting a catalog or scene endpoint.
+			if (anchor?.hasAttribute('data-hero-custom') ||
+				(experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
+				((back || shellReturn) && experience.captureSceneReturn(history ? back?.occurrence : undefined))))) {
 				if (forward) sceneOrigin = forward;
 				reuseCatalogPage = false;
 				transition?.cancel();
-				experience.releasePage();
+				experience?.releasePage();
 				setZoomFocusState(restingZoomFocus);
 				navigationTimings.captured = performance.now();
 				return;
@@ -1039,7 +1042,8 @@
 			navigationFeedback?.begin();
 			if (navigation?.from && navigation.to) {
 				recordNavigationPage(navigation.from.url);
-				transition?.startHero(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link'));
+				if (!anchor?.hasAttribute('data-hero-custom'))
+					transition?.startHero(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link'));
 			}
 		}}
 		onCapture={captureNavigation}

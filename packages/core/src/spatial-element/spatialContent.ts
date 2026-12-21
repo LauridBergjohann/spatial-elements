@@ -24,7 +24,9 @@ export type SpatialObject = SpatialContent & SpatialElementData & { kind: 'objec
 export interface SpatialScenePlacement extends SpatialPlacement {
 	id: string;
 	object: SpatialObject;
-	href?: string;
+	/** Inherit the object URL, override it, or use null or '' for decoration. */
+	href?: string | null;
+	/** Link and tooltip text. Blank labels use the object title. */
 	label?: string;
 }
 
@@ -107,7 +109,7 @@ type ObjectShot = Pick<
 	SpatialScene,
 	'camera' | 'portraitCamera' | 'compactCamera' | 'environment' | 'fallbackImage'
 > & {
-	placement?: SpatialPlacement;
+	placement?: Omit<SpatialScenePlacement, 'id' | 'object'>;
 };
 
 /** Project a reusable source into SpatialHeroSection props without copying a page. */

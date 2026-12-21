@@ -18,7 +18,7 @@ for (const width of [390, 1920, 2456])
 					await page.addInitScript(() =>
 						Object.defineProperty(navigator, 'gpu', { value: undefined })
 					);
-				await page.goto('/docs/');
+				await page.goto('/docs/sections/hero/');
 				await expect(page.locator('.stage')).toHaveAttribute(
 					'data-stage-state',
 					enhanced ? 'enhanced' : 'fallback',
@@ -34,6 +34,7 @@ for (const width of [390, 1920, 2456])
 				const menu = page.locator(
 					width < 1600 ? '.ps-content-menu-slot summary' : '.ps-content-menu-slot > .desktop'
 				);
+				await expect(menu).toBeVisible();
 				const initialBody = (await body.boundingBox())!;
 				const initialMenu = (await menu.boundingBox())!;
 				const inset = width < 1600 ? 12 : 16;

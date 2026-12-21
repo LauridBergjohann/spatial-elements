@@ -380,7 +380,9 @@ export class VirtualScrollController {
 		)
 			return;
 
-		this.scrollElementIntoView(event.target, true);
+		// Native fragment navigation can focus an entire section. Centering a
+		// target taller than the reading area would hide its heading and first controls.
+		this.scrollElementIntoView(event.target, rect.height < viewport.bottom - viewport.top);
 	};
 
 	private getElementScrollTop(element: HTMLElement, center = false) {

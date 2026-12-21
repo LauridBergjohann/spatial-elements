@@ -1,31 +1,39 @@
 <script lang="ts">
-	import { Section } from '@page-sections/svelte';
+	import { topic } from './topic';
+	import TableRegion from './TableRegion.svelte';
+	import { Section, CodeBlock } from '@page-sections/svelte';
 	import { reference } from './reference';
 	import TypeText from './TypeText.svelte';
 	let { kind }: { kind: 'type' | 'component' } = $props();
 	const entries = $derived(reference.filter((entry) => entry.kind === kind));
+	let query = $state('');
+	const matches = $derived.by(() => {
+		const term = query.trim().toLowerCase();
+		if (!term) return entries;
+		return entries.filter(
+			(entry) =>
+				entry.name.toLowerCase().includes(term) ||
+				entry.variants.some((v) =>
+					v.fields.some((field) => field.name.toLowerCase().includes(term))
+				)
+		);
+	});
 </script>
 
-<Section
-	section={{
-		id: 'index',
-		title: 'Index',
-		headline: 'Find a definition',
-		background: { color: 'standard' }
-	}}
->
+<Section section={topic('index', 'Find a definition')}>
 	<nav aria-label="Reference index">
+		<label>
+			Find a name or field <input type="search" bind:value={query} placeholder="e.g. geometry" />
+		</label><span aria-live="polite">{matches.length} matches</span>
 		<ul>
-			{#each entries as entry}<li><a href={`#${entry.id}`}>{entry.name}</a></li>{/each}
+			{#each matches as entry}<li><a href={`#${entry.id}`}>{entry.name}</a></li>{/each}
 		</ul>
 	</nav>
 </Section>
 {#each entries as entry}
 	<Section
 		section={{
-			id: entry.id,
-			title: entry.name,
-			headline: entry.name,
+			...topic(entry.id, entry.name),
 			headingSize: 'm',
 			background: { color: 'standard' }
 		}}
@@ -34,18 +42,12 @@
 			{#if entry.description}<p>{entry.description}</p>{/if}
 			{#if kind === 'type'}<details>
 					<summary>Type declaration</summary>
-					<pre><code><TypeText value={entry.declaration} /></code></pre>
+					<CodeBlock wrap code={entry.declaration} language="ts" />
 				</details>{/if}
 			{#each entry.variants as variant}
 				{#if variant.fields.length}
 					{#if entry.variants.length > 1}<h3>{variant.label}</h3>{/if}
-					<!-- svelte-ignore a11y_no_noninteractive_tabindex (Wide tables need keyboard scrolling.) -->
-					<div
-						class="table-scroll"
-						tabindex="0"
-						role="region"
-						aria-label={`${entry.name} ${variant.label}`}
-					>
+					<TableRegion label={`${entry.name} ${variant.label}`}>
 						<table>
 							<thead><tr><th>Field</th><th>Type</th><th>Presence</th><th>Meaning</th></tr></thead>
 							<tbody>
@@ -64,7 +66,7 @@
 									</tr>{/each}
 							</tbody>
 						</table>
-					</div>
+					</TableRegion>
 				{/if}
 			{/each}
 		</div>
@@ -81,11 +83,25 @@
 		padding-block: 0.3rem;
 		overflow-wrap: anywhere;
 	}
-	pre {
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
-		font-size: 0.85rem;
-		line-height: 1.6;
+	label {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+		align-items: center;
+		margin-right: 1rem;
+	}
+	input {
+		min-width: 0;
+		max-width: 100%;
+		padding: 0.55rem 0.7rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--ps-border);
+		font: inherit;
+		color: var(--ps-ink);
+		background: var(--ps-section-muted);
+	}
+	span {
+		font-size: 0.875rem;
 	}
 	tr {
 		scroll-margin-top: 7rem;

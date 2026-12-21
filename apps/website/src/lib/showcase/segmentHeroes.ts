@@ -1,4 +1,8 @@
-import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/sveltekit';
+import {
+	spatialHeroFrom,
+	type SpatialObject,
+	type SpatialScene
+} from '@spatial-elements/sveltekit';
 import { showcaseElements } from './collection';
 import { showcaseSegments } from './segments';
 
@@ -36,6 +40,14 @@ function metadata(name: Segment) {
 	};
 }
 import { environments, placements } from './environments';
+const photoModel = base + 'photo-frame.glb';
+const photoFrame: SpatialObject = {
+	kind: 'object',
+	id: 'photo-frame',
+	title: 'Helicopter flight',
+	geometry: { low: photoModel, high: photoModel },
+	hdr: environments.consumer.hdr!
+};
 export const segmentScenes: Record<Segment, SpatialScene> = {
 	industrial: {
 		...metadata('industrial'),
@@ -109,7 +121,17 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 			{ ...product('logitech-z407'), ...placements['logitech-z407'] },
 			{ ...product('logitech-ergo-k860'), ...placements['logitech-ergo-k860'] },
 			{ ...product('logitech-m750'), ...placements['logitech-m750'] },
-			{ ...product('logitech-brio-500'), ...placements['logitech-brio-500'] }
+			{ ...product('logitech-brio-500'), ...placements['logitech-brio-500'] },
+			{
+				id: 'personal-photo',
+				object: photoFrame,
+				href: 'https://www.bergjohann.com/',
+				label: 'Visit bergjohann.com',
+				position: [0.582, 0, -0.062],
+				rotation: [0, -0.38, 0],
+				restOnSurface: true,
+				portrait: { position: [0.365, 0, 0.008], rotation: [0, -0.49, 0] }
+			}
 		]
 	},
 	exclusive: {

@@ -1,16 +1,14 @@
 <script lang="ts">
-	import ContentPage from '#lib/SpatialDocumentationPage.svelte';
-	import { HeadingSection } from '@page-sections/svelte';
+	import DocPage from '#lib/SpatialDocumentationPage.svelte';
 
 	import { ContentGrid, ContentBlock } from '@spatial-elements/sveltekit';
 	const widths = [356, 600, 840, 1200, 1536];
 </script>
 
-<ContentPage hdr="/assets/demo/studio.hdr" page={{ title: 'Content grid reference' }}>
-	<HeadingSection section={{ id: 'catalog', title: 'Content grid reference', headingLevel: 1 }} />
-
+<DocPage path="/docs/examples/grid/" headingId="catalog">
 	<p class="introduction">
-		The same viewport contains independently sized grids. Blocks follow their authored order.
+		Compare the first two blocks at 356px and 600px. A block can move to a new row while the
+		keyboard order stays the same.
 	</p>
 	{#each widths as width}
 		<section
@@ -53,7 +51,7 @@
 		</div>
 	</section>
 	<p id="grid-end">End of the grid examples.</p>
-</ContentPage>
+</DocPage>
 
 <style>
 	.sample {

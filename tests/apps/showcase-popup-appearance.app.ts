@@ -4,7 +4,7 @@ for (const width of [390, 1000, 1920]) {
   test('uniform popup surfaces and borderless header controls at ' + width, async ({ page }) => {
     await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/docs/');
+    await page.goto('/docs/sections/hero/');
     await expect(page.locator('.mobile-search')).toBeAttached();
     const header = page.locator('.website-header .header');
     const headerBox = (await header.boundingBox())!;
@@ -58,6 +58,7 @@ for (const width of [390, 1000, 1920]) {
     await page.keyboard.press('Escape');
     if (width < 1600) {
       const trigger = page.locator('.ps-content-menu-slot summary');
+      await expect(trigger).toBeVisible();
       const box = (await trigger.boundingBox())!;
       await trigger.click();
       const popup = await surface('.ps-content-menu-slot .popup', box.y + box.height, false);
