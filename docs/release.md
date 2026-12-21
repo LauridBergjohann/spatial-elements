@@ -1,8 +1,8 @@
 # One pull request per release
 
-## Prepared beta.27 release
+## Prepared beta.28 release
 
-Both public packages are prepared as `1.0.0-beta.27`. This release aligns the camera and exposure between hero and detail views, improves assembly and inspection highlights, and updates touch zoom, portrait layouts and carousel controls. The website includes the revised industrial hall and expanded product galleries.
+Both public packages are prepared as `1.0.0-beta.28`. A hero placement can inherit a product link, set its own destination and label, or remain decorative. Only links to the product itself start the shared camera move. The website adds chapter videos, a hands-on starter, a new workstation guide and a two-column assembly panel on ultrawide displays.
 
 The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
 

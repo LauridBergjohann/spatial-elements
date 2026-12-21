@@ -11,8 +11,8 @@
   "dependencies": {
     "@page-sections/core": "0.10.0",
     "@page-sections/svelte": "0.10.0",
-    "@spatial-elements/core": "1.0.0-beta.27",
-    "@spatial-elements/sveltekit": "1.0.0-beta.27"
+    "@spatial-elements/core": "1.0.0-beta.28",
+    "@spatial-elements/sveltekit": "1.0.0-beta.28"
   },
   "devDependencies": {
     "@lucide/svelte": "1.77.0",
