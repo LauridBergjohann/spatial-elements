@@ -85,9 +85,9 @@
 </script>
 
 <div class="guide" data-part-panel use:partHighlight use:modelPartTip={modelTip}>
-	<h2>Assembly instructions</h2>
-	{#if !build.started}
-		<div class="actions">
+	<div class:actions={!build.started}>
+		<h2>Assembly instructions</h2>
+		{#if !build.started}
 			<p>
 				{introduction ??
 					`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
@@ -118,8 +118,9 @@
 			<button type="button" disabled={!build.ready} onclick={() => goTo(1)}>
 				<Play size={17} />Start interactive build
 			</button>
-		</div>
-	{:else}
+		{/if}
+	</div>
+	{#if build.started}
 		<h3 aria-live="polite">Step {build.selectedStep}/{build.steps}</h3>
 		{#if instructions}<p>{instructions[build.selectedStep - 1]}</p>{/if}
 		<ul aria-label="Parts for this step">
@@ -241,9 +242,12 @@
 		width: min(41%, 136px);
 		flex-shrink: 0;
 	}
+	.actions h2,
 	.actions p {
 		flex-basis: 100%;
-		margin-bottom: 10px;
+	}
+	.actions p {
+		margin: 2px 0 10px;
 	}
 	@media (min-width: 2300px) {
 		/* The fullscreen tray can be narrower than the 3XL reading pane. */
@@ -251,15 +255,15 @@
 			.actions:has(.document) {
 				display: grid;
 				grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-				grid-template-rows: 1fr 1fr;
+				grid-template-rows: 1fr auto 1fr;
 				column-gap: 24px;
 			}
-			.actions p {
+			.actions h2 {
 				align-self: end;
 			}
 			.actions a.document {
 				grid-column: 2;
-				grid-row: 1 / 3;
+				grid-row: 1 / -1;
 			}
 			.actions button {
 				place-self: start;
