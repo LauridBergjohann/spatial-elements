@@ -554,6 +554,29 @@ test('All four assembly PDFs have a single download target with three real pages
 	}
 });
 
+test('Ultrawide assembly keeps the build action beside the PDF', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.setViewportSize({ width: 2560, height: 1080 });
+	for (const route of [
+		'industrial/item-workstation',
+		'playground/brick-police-micro',
+		'playground/brick-police-medi',
+		'playground/brick-police-maxi'
+	]) {
+		await page.goto('/showcase/' + route + '/');
+		const panel = page.locator('.guide .actions');
+		await panel.scrollIntoViewIfNeeded();
+		const box = await panel.boundingBox();
+		const button = await panel.locator('button').boundingBox();
+		const text = await panel.locator('p').boundingBox();
+		const link = await panel.locator('a[download]').boundingBox();
+		expect(button!.x + button!.width).toBeLessThan(link!.x);
+		expect(button!.y).toBeGreaterThan(text!.y + text!.height);
+		expect(button!.y + button!.height).toBeLessThanOrEqual(link!.y + link!.height);
+		expect(link!.width / box!.width).toBeCloseTo(2 / 3, 1);
+	}
+});
+
 test.describe('Assembly preview on touch', () => {
 	test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' });
 	test('The guide returns in fullscreen without replacing the active parts tray', async ({

@@ -87,11 +87,11 @@
 <div class="guide" data-part-panel use:partHighlight use:modelPartTip={modelTip}>
 	<h2>Assembly instructions</h2>
 	{#if !build.started}
-		<p>
-			{introduction ??
-				`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
-		</p>
 		<div class="actions">
+			<p>
+				{introduction ??
+					`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
+			</p>
 			<a
 				href={pdf}
 				download
@@ -240,6 +240,31 @@
 	.sheets {
 		width: min(41%, 136px);
 		flex-shrink: 0;
+	}
+	.actions p {
+		flex-basis: 100%;
+		margin-bottom: 10px;
+	}
+	@media (min-width: 2300px) {
+		/* The fullscreen tray can be narrower than the 3XL reading pane. */
+		@container (min-width: 930px) {
+			.actions:has(.document) {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+				grid-template-rows: 1fr 1fr;
+				column-gap: 24px;
+			}
+			.actions p {
+				align-self: end;
+			}
+			.actions a.document {
+				grid-column: 2;
+				grid-row: 1 / 3;
+			}
+			.actions button {
+				place-self: start;
+			}
+		}
 	}
 	.actions span {
 		display: flex;
