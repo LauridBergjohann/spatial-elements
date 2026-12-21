@@ -50,7 +50,7 @@ const assets = ['studio.hdr', 'torus-knot-low.glb', 'torus-knot-high.glb', 'toru
 for (const name of assets) {
 	writeFileSync(
 		join(project, 'static', name),
-		readFileSync(join(site, 'static/assets/demo', name))
+		readFileSync(join(root, 'fixtures/demo-assets', name))
 	);
 }
 for (const { filename, code } of snippets) {

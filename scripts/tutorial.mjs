@@ -27,7 +27,8 @@ for (const item of examples) {
 	if (item.filename) files[item.filename] = strToU8(item.code + '\n');
 }
 for (const name of ['studio.hdr', 'torus-knot-low.glb', 'torus-knot-high.glb', 'torus-knot.svg']) {
-	const bytes = readFileSync(join(site, 'static/assets/demo', name));
+	// The website copy is only populated by the app build, after the first CI check.
+	const bytes = readFileSync(resolve(import.meta.dirname, '../fixtures/demo-assets', name));
 	files['static/' + name] = name.endsWith('.svg')
 		? strToU8(bytes.toString().replaceAll('\r\n', '\n'))
 		: bytes;
