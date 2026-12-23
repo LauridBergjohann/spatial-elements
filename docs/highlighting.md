@@ -1,6 +1,6 @@
 # Spatial highlighting and step focus
 
-The Industrial [workstation](/showcase/industrial/item-workstation/) and [Police Car Maxi](/showcase/playground/brick-police-maxi/) exercise the same interaction path. Choose **Assembly instructions** and move the slider to step 2 of 35 or step 22 of 44. The **Layers** button sits beside the view controls during a numbered step. It shows the current mode on wider screens and only the layers icon on narrow screens. Toggle **Step Focus** to see **Full Material**. Overview and Parts list omit the switch. Select the 2× blue plate in the car build. Both current placements should respond. A previous copy should stay muted. The overview lets you pick a placement from any step, including the last one. The installation step opens with its matching tray group selected.
+The Industrial [workstation](/showcase/industrial/item-workstation/) and [Big Police Pickup Truck](/showcase/playground/brick-police-maxi/) exercise the same interaction path. Choose **Assembly instructions** and move the slider to step 2 of 35 or step 22 of 45. The **Layers** button sits beside the view controls during a numbered step. It shows the current mode on wider screens and only the layers icon on narrow screens. Toggle **Step Focus** to see **Full Material**. Overview and Parts list omit the switch. Select the 2× blue plate in the car build. Both current placements should respond. A previous copy should stay muted. The overview lets you pick a placement from any step, including the last one. The installation step opens with its matching tray group selected.
 
 ## Ownership and input
 
@@ -26,7 +26,7 @@ The WebGPU pass does no CPU pixel reads. It has no idle capture, per-part fullsc
 
 The local experiment at `21ecd76` contains the comparison scripts and the instrumented build. The final package accepts no outline experiment parameters. In a 1450 × 890 WebGPU capture of Wera Zyklop Speed, E raised the mean contrast on the sampled green contact from 1.22 to 1.45. At (1045, 502) it changed from 1.02 to 1.06. A narrow bright edge varied with the camera angle and did not give reliable separation at native size. B keeps the 3 CSS pixel stroke without an extra texture copy for hover. Four warmed sweeps per variant gave the same median and p95 browser frame intervals (16.7 and 16.8 ms) on Intel Gen 11. The interval measurement is refresh-limited.
 
-## Reproducing the Police Car Maxi check
+## Reproducing the Big Police Pickup Truck check
 
 Run `node scripts/profile-highlighting.mjs my-run door` against a production preview on port 4175. The 1640 × 980 light view uses 26° azimuth, 10° polar offset and 0.13 zoom. The script selects the two 3009 placements, previews 92262, measures ±12° orbit and cycles the door preview every nine frames. The WebGPU browser test in `tests/apps/highlighting.app.ts` moves the real pointer and compares rendered pixels after settling. The two bricks must stay stable even as the active screen rectangle changes.
 

@@ -41,7 +41,7 @@ for (const destination of ['hero', 'dock']) for (const activation of ['pointer',
 				const original = inline();
 				// Sample genuine CSS transitions deterministically even on a busy GPU runner.
 				const sampleTransition = (event: Event) => {
-					for (const animation of (event.target as HTMLElement).getAnimations()) {
+					for (const animation of (event.target as HTMLElement).getAnimations({ subtree: true })) {
 						if (animation instanceof CSSTransition) { animation.pause(); animation.currentTime = 40; }
 					}
 				};
@@ -79,10 +79,10 @@ for (const destination of ['hero', 'dock']) for (const activation of ['pointer',
 			}
 			// Allow native transitionrun events to sample the first 40ms; no test CSS.
 			await page.waitForTimeout(40);
-			const before = await card.evaluate(card => ({ depth: new DOMMatrix(getComputedStyle(card.querySelector('[data-shared-role="title"]')!).transform).m43,
+			const before = await card.evaluate(card => ({ glow: Number(getComputedStyle(card.querySelector('.spatial-element-card-surface')!, '::after').opacity),
 				hover: card.hasAttribute('data-mouse-hover'), focused: card.contains(document.activeElement) }));
-			expect(before.depth).toBeGreaterThan(0);
-			expect(before.depth).toBeLessThan(64);
+			expect(before.glow).toBeGreaterThan(0);
+			expect(before.glow).toBeLessThan(1);
 			await page.evaluate(() => (window as any).cardAppearanceProbe.releaseSampling());
 			if (activation === 'pointer') { await page.mouse.down(); await page.mouse.up(); }
 			else await page.keyboard.press('Enter');

@@ -34,6 +34,7 @@ test('shared card tone and shadow update the native grid and retain real links',
 test('spatial hover keeps the measured media inset stable and preserves poster depth', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.goto('/demo/layout-cards');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'fallback');
 	const card = page.locator('#cards-medium [data-catalog-card]').first();
 	await card.scrollIntoViewIfNeeded();
 	await expect(card).toHaveAttribute('data-media-hover-zoom', 'false');
@@ -41,7 +42,8 @@ test('spatial hover keeps the measured media inset stable and preserves poster d
 	await expect(media).toHaveCSS('left', '12px');
 	await card.hover();
 	await expect(card).toHaveAttribute('data-mouse-hover');
-	await expect(card.locator('.title-label')).toHaveCSS('transform', 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 64, 1)');
+	await expect(card.locator('.title-label')).toHaveCSS('transform', 'none');
+	await expect.poll(() => card.locator('.spatial-element-card-surface').evaluate(node => getComputedStyle(node, '::after').opacity)).toBe('1');
 	await expect(media).toHaveCSS('left', '12px');
 	await expect(media).toHaveCSS('transform', 'none');
 	await expect(card.locator('.media-viewport')).toHaveCSS('overflow', 'visible');

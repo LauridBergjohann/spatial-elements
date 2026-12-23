@@ -94,7 +94,11 @@
 				The default is transparent. Set <code>size</code> to <code>full</code> to extend the surface to
 				both viewport edges while keeping text aligned.
 			</p>
-			<p>Detail pages constrain all backgrounds to the reading area.</p>
+			<p>
+				On detail pages, full backgrounds reach both edges through 2XL. At 3XL they stay inside the
+				reading pane, even in a short window. See
+				<a href="/showcase/playground/brick-volcano-atv/#related">Related builds</a> for an example.
+			</p>
 			<p><img src="/documentation/images/section-groups.png" alt="" loading="lazy" /></p>
 		</div>
 	</Section>

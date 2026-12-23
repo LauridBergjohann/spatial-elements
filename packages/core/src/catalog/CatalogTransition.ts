@@ -32,6 +32,7 @@ export { catalogSharedKey } from './CatalogEndpointRegistry.js';
 export type { CatalogSharedRole } from './CatalogEndpointRegistry.js';
 import {
 	MOTION_DURATION as DURATION,
+	firstHeroPaint,
 	transitionTiming,
 	type TransitionMode
 } from './transitionTiming.js';
@@ -644,10 +645,7 @@ export class CatalogTransition {
 			// A preloaded Kit route may commit in the click microtask. Let the browser
 			// publish the isolated model first. Never wait for animation completion
 			// or a suspended tab, and consume no extra frame on a slower route.
-			approach.painted = new Promise<void>(resolve => {
-				const timeout = setTimeout(resolve, 64);
-				requestAnimationFrame(() => setTimeout(() => { clearTimeout(timeout); resolve(); }, 0));
-			});
+			approach.painted = firstHeroPaint();
 			const frame = (now: number) => {
 				if (!capture.owner?.isCurrent() || capture.paused || !capture.approach) return;
 				// Leave room to correct a restored endpoint after resize, layout or
@@ -1024,7 +1022,7 @@ export class CatalogTransition {
 			const rect = source.getBoundingClientRect();
 			if (!hasSize(rect) || rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
 			if (!visiblyPresented(source)) continue;
-			const { copy, elements } = snapshotCatalogDom(source, capture.spatialHero);
+			const { copy, elements } = snapshotCatalogDom(source, capture.spatialHero, window.innerHeight);
 			const style = elements[0].style;
 			for (const { copy: element } of elements) {
 				element.removeAttribute('id');

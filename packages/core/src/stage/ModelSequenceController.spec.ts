@@ -187,3 +187,15 @@ describe('instance model sequences', () => {
 		expect(changed).toHaveBeenLastCalledWith(undefined, undefined);
 	});
 });
+
+it('selects the partial shadow only when the step is actually displayed', () => {
+	const root = model(), sequence = new ModelSequenceController();
+	sequence.configure('car', { steps: 3 });
+	for (const blend of [0, 0.1, 0.9, 1, 0.5, 0]) {
+		sequence.sync([{ root, step: 2, blend }]);
+		expect(sequence.shadowStep(root, true)).toBeUndefined();
+		expect(sequence.shadowStep(root, false)).toBe(blend > 0 ? 2 : undefined);
+	}
+	sequence.sync([{ root, step: 3, blend: 1 }]);
+	expect(sequence.shadowStep(root, false)).toBeUndefined();
+});

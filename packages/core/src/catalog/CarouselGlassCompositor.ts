@@ -10,6 +10,10 @@ import type { BlurRect, CatalogDepthBlur } from './CatalogDepthBlur.js';
 /** Reuses the stage device/output and glass shader; never samples its own glass output. */
 export class CarouselGlassCompositor {
 	constructor(private readonly depthBlur: CatalogDepthBlur) {}
+	/** Rear models composite directly into this target during ordinary focus. */
+	get activeBackdrop() {
+		return this.capture && [...this.panels.values()].some(entry => entry.active) ? this.capture : undefined;
+	}
 	getRenderTargets() {
 		return [
 			...(this.capture ? [this.capture] : []),

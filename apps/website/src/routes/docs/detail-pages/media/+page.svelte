@@ -2,7 +2,7 @@
 	export const examples: Array<{ language: string; code: string }> = [
 		{
 			language: 'ts',
-			code: "media: [\n  { id: 'model', kind: 'minimap', label: '3D view' },\n  { id: 'front', kind: 'image', label: 'Front view', src: '/front.webp',\n    thumbnail: '/front-small.webp', fit: 'contain', alt: 'Front of the enclosure' },\n  { id: 'assembly', kind: 'video', label: 'Assembly', src: '/assembly.webm', poster: '/assembly.webp',\n    captions: [{ src: '/assembly-en.vtt', language: 'en', label: 'English', default: true }] },\n  { id: 'demo', kind: 'youtube', label: 'Demonstration', videoId: 'M7lc1UVf-VE' }\n]\n"
+			code: "media: [\n  { id: 'model', kind: 'minimap', label: '3D view' },\n  { id: 'front', kind: 'image', label: 'Front view', src: '/front.webp',\n    srcset: '/front-medium.webp 800w, /front.webp 1600w', sizes: '100vw',\n    thumbnail: '/front-small.webp', fit: 'contain', alt: 'Front of the enclosure' },\n  { id: 'assembly', kind: 'video', label: 'Assembly', src: '/assembly.webm', poster: '/assembly.webp',\n    captions: [{ src: '/assembly-en.vtt', language: 'en', label: 'English', default: true }] },\n  { id: 'demo', kind: 'youtube', label: 'Demonstration', videoId: 'M7lc1UVf-VE' }\n]\n"
 		}
 	];
 </script>
@@ -30,6 +30,10 @@
 				tells someone where the ports are. “Image 2” makes them guess.
 			</p>
 			<p>
+				In Overview, press Right or Down for the next view and Left or Up for the previous one. The
+				same keys work when the thumbnails move below the model on a phone.
+			</p>
+			<p>
 				<a href="/showcase/consumer/logitech-brio-500/">Switch media on the Brio 500</a> or
 				<a href="/docs/examples/media/">try the controls on a simple model</a>.
 			</p>
@@ -47,7 +51,10 @@
 				The viewer inserts a minimap when you omit it. Include a <code>minimap</code> entry to name the
 				3D view yourself.
 			</p>
-			<p>Use a small <code>thumbnail</code> to avoid downloading every full photograph at once.</p>
+			<p>
+				Use a small <code>thumbnail</code> for the rail. In the full view, <code>srcset</code> and
+				<code>sizes</code> let the browser choose a photo for the available space and screen density.
+			</p>
 			<p>
 				Choose <code>contain</code> for cut-outs and technical drawings. Choose <code>cover</code> for
 				photos that can lose their edges.

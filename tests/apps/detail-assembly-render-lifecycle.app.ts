@@ -13,7 +13,7 @@ test('assembly wipes reuse prepared full and scroll outputs through repeated ent
 	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	await expect.poll(async () => (await read(page)).sequence.effective?.ready).toBe(true);
-	await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+	await page.getByRole('link', { name: /building steps$/ }).click();
 	const slider = page.locator('#assembly-instructions-step');
 	await expect(slider).toBeEnabled();
 	await expect.poll(async () => (await read(page)).sequence.presentation?.progress).toBe(1);

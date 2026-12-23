@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
 	import { onMount, tick } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Panel from '../stage/Panel.svelte';
 	import { STAGE_PANEL_LAYOUT_EVENT } from '@spatial-elements/core/stage/panelContext';
 	import SpatialElementTabList from './SpatialElementTabList.svelte';
@@ -21,6 +22,7 @@
 	const readTheme = useSpatialTheme();
 	const theme = $derived(readTheme());
 	const radii = $derived(resolveSpatialThemeRadii(theme));
+	const compact = new MediaQuery('(width < 840px)');
 
 	onMount(() => {
 		let resizeObserver: ResizeObserver | undefined;
@@ -43,10 +45,8 @@
 
 			let linksWidth = links.scrollWidth;
 			if (linksWidth < 1) {
-				// A submenu first opened at XS/S has no intrinsic width yet. Once
-				// it enters M, its portaled runtime is still culled by that zero-width
-				// source frame. Measure the same nodes without painting them, then
-				// restore the exact renderer-owned styles in this synchronous turn.
+				// A culled portaled strip can be mounted before its width is measured.
+				// Temporarily expose the nodes to layout without painting them.
 				const hidden: { node: HTMLElement; display: string; displayPriority: string;
 					visibility: string; visibilityPriority: string }[] = [];
 				for (let node: HTMLElement | null = tabList; node && !node.classList.contains('stage'); node = node.parentElement) {
@@ -120,7 +120,7 @@
 		transitionGroup="enter"
 		class="spatial-element-tabs-panel"
 		pointerReactive={false}
-		shape={{ ...theme.panelShape, radius: radii.control, contentInset: 0 }}
+		shape={{ ...theme.panelShape, radius: compact.current ? 0 : radii.control, contentInset: 0 }}
 		theme={theme.panelTheme}
 		contentClass="spatial-element-tabs-panel-content"
 	>
@@ -161,6 +161,9 @@
 		overflow: hidden;
 	}
 	@media (width < 840px) {
-		.spatial-element-tabs-anchor { display: none; }
+		.spatial-element-tabs-anchor,
+		.spatial-element-tabs-anchor:global([data-spatial-element-tabs-measured]),
+		:global(.spatial-element-tabs-panel) { width: 100%; }
+		:global(.spatial-element-tabs-panel), :global(.spatial-element-tabs-panel .stage-panel-surface) { border-radius: 0; }
 	}
 </style>

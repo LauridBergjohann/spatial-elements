@@ -125,7 +125,7 @@
 				highlighted={data.highlights[2]}
 			/>
 
-			<p><a href="/showcase/playground/brick-police-maxi/">Build the Police Car Maxi</a></p>
+			<p><a href="/showcase/playground/brick-police-maxi/">Build the Big Police Pickup Truck</a></p>
 		</div>
 	</Section>
 	<Section section={topic('natural-height-and-responsive-content', 'Panel height')}>

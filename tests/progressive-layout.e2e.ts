@@ -2,9 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
 const routes = [
-	{ path: '/demo/categories/list', anchors: ['.header-row', 'main', '#catalog-title', '.catalog', '[data-catalog-card]'] },
-	{ path: '/demo/categories/carousel', anchors: ['.header-row', 'main', '#catalog-title', '[data-carousel-section]', '.ring', '[data-carousel-item="column"] .summary'] },
-	{ path: '/demo/elements/column', anchors: ['.header-row', 'main', '.spatial-element-hero', '[data-stage-viewport]', '.spatial-element-aside', '#spatial-element-title', '.spatial-element-tabs-anchor'] },
+	{ path: '/demo/categories/list', anchors: ['.ps-navigation .header', 'main', '#catalog-title', '.catalog', '[data-catalog-card]'] },
+	{ path: '/demo/categories/carousel', anchors: ['.ps-navigation .header', 'main', '#catalog-title', '[data-carousel-section]', '.ring', '[data-carousel-item="column"] .summary'] },
+	{ path: '/demo/elements/column', anchors: ['.ps-navigation .header', 'main', '.spatial-element-hero', '[data-stage-viewport]', '.spatial-element-aside', '#spatial-element-title', '.spatial-element-tabs-anchor'] },
 	{ path: '/starter/categories/list', anchors: ['main', '#catalog-title', '.catalog', '[data-catalog-card]'] }
 ];
 

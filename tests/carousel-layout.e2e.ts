@@ -8,6 +8,7 @@ test('carousel rendering crosses inset section edges but respects full backgroun
 		await page.goto(`/proof/carousel-layout?stage-test=1&background=${background}`);
 		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
 		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getCarouselStats()?.actors.length ?? 0)).toBeGreaterThan(0);
+		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!.actors.every(actor => !!actor.clip))).toBe(true);
 		await page.evaluate(() => window.__stageVisualTest!.settle(30));
 		const rect = (await page.locator('#layout-carousel > .ps-section-surface').boundingBox())!;
 		const clips = await page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!.actors.map(actor => actor.clip!));

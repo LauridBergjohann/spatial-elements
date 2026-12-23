@@ -7,6 +7,7 @@ export interface InspectionRow {
 	description?: string;
 	quantity?: number;
 	color?: { name: string; hex: string };
+	brickLink?: { number: string; color: string };
 	targetIds: string[];
 	coverage?: string;
 }
@@ -52,6 +53,9 @@ export const inspectionIds = new Set([
 	'brick-police-micro',
 	'brick-police-medi',
 	'brick-police-maxi',
+	'brick-volcano-atv',
+	'brick-firestation',
+	'brick-volcano-truck',
 	'tool-check-plus',
 	'kraftform-xxl',
 	'kraftform-kompakt',

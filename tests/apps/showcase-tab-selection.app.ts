@@ -42,8 +42,8 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) for (c
 		await expect(links.nth(1)).toHaveAttribute('aria-current', 'location');
 		await expect.poll(radii).toEqual([0, 0, 0, 0]);
 		const frames = await page.evaluate(() => (window as unknown as { tabSelectionFrames: { left: number; targetLeft: number; radius: number }[] }).tabSelectionFrames);
-		// Fallback links use an immediate native anchor jump, so their selection
-		// must also jump immediately instead of running a separate CSS animation.
+		// Enhanced anchor jumps use the scroll clock. Manual changes and native
+		// jumps use a short independent animation to the selected tab.
 		if (enhanced) expect(frames.some(frame => frame.left > 0 && frame.radius > 0 && frame.radius < initialRadius)).toBe(true);
 		expect(Math.max(...frames.map(frame => Math.abs(frame.left - frame.targetLeft)))).toBeLessThan(0.01);
 		await links.last().click();

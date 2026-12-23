@@ -1,5 +1,4 @@
 import { tick } from 'svelte';
-import type { BeforeNavigate } from '$app/navigation';
 import type { StageExperience } from '@spatial-elements/core/stage/StageExperience';
 import { STAGE_PANEL_LAYOUT_EVENT } from '@spatial-elements/core/stage/panelContext';
 import type { CatalogEndpointRegistry } from '@spatial-elements/core/catalog/CatalogEndpointRegistry';
@@ -39,7 +38,9 @@ function destinationPainted(signal: AbortSignal): Promise<void> {
 /** Source ownership stays in the persistent shell; Kit only replaces its placement. */
 export function startStagedCatalogNavigation(options: {
 	root: HTMLElement;
-	navigation: BeforeNavigate;
+	source: URL;
+	target: URL;
+	clickTime: number;
 	endpoints: CatalogEndpointRegistry;
 	host: SpatialSummaryHostController;
 	experience: StageExperience;
@@ -48,18 +49,17 @@ export function startStagedCatalogNavigation(options: {
 	diagnostics?: boolean;
 	onFinish(): void;
 }) {
-	const { root, navigation, endpoints, host, experience } = options;
+	const { root, source, target, endpoints, host, experience } = options;
 	const diagnostics = Boolean(options.diagnostics);
 	const now = () => diagnostics ? performance.now() : 0;
 	const entered = now();
 	let decision: string | undefined;
 	const decline = (reason: string) => { decision = reason; if (diagnostics) root.dataset.catalogStagedDecision = reason; };
-	if (!navigation.from || !navigation.to) return;
-	const intent = resolveCatalogIntent(navigation.from.url, navigation.to.url, navigation.type, endpoints?.navigation);
-	const declaredDock = Boolean(navigation.to.url.hash && navigation.to.url.hash !== '#overview' &&
-		readCatalogViewContext(navigation.to.url).targetPresentation === 'dock');
+	const intent = resolveCatalogIntent(source, target, 'link', endpoints?.navigation);
+	const declaredDock = Boolean(target.hash && target.hash !== '#overview' &&
+		readCatalogViewContext(target).targetPresentation === 'dock');
 	if (intent?.direction !== 'list-to-detail' || intent.history ||
-		(navigation.to.url.hash && navigation.to.url.hash !== '#overview' && !declaredDock)) return;
+		(target.hash && target.hash !== '#overview' && !declaredDock)) return;
 	if (diagnostics) delete root.dataset.catalogStagedError;
 	const slot = endpoints.getContentSlot(intent.identity);
 	if (slot !== 'catalog.card' && slot !== 'carousel.front') { decline('source-slot'); return; }
@@ -108,9 +108,9 @@ export function startStagedCatalogNavigation(options: {
 			target: { left: layout.summary.x, top: layout.summary.anchor.y, width: layout.summary.width } });
 	}
 	const captured = now();
-	const destination = navigation.to.url.href;
-	// Include Kit's own post-click scheduling in the acknowledgement measurement.
-	const started = diagnostics && navigation.type === 'link' ? navigation.event.timeStamp : now();
+	const destination = target.href;
+	// Measure from the original activation, including focus and layout work.
+	const started = diagnostics ? options.clickTime : 0;
 	let prepared = 0, firstMotion = 0, firstSubmitted = 0, motionEnded = 0, holdStarted = 0, heldAt = 0, committedAt = 0, revealedAt = 0;
 	let revealStarted = 0, revealEnded = 0;
 	let holdingHost: HTMLElement | undefined;

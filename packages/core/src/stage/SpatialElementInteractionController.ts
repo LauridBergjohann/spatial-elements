@@ -1,3 +1,4 @@
+import { InspectionRaycast } from './InspectionRaycast.js';
 import { InspectionGesture } from './InspectionGesture.js';
 import { TouchModelInertia } from './TouchModelInertia.js';
 import type { SpatialInspectionHit } from '../spatial-element/spatialInspection.js';
@@ -165,6 +166,7 @@ export class SpatialElementInteractionController {
 		if (!this.disposed) this.recreateOrbitControls();
 	}
 	dispose() {
+		this.releasePickIndex();
 		this.touchInertia.stop();
 		this.disposed = true;
 		this.stopWheelZoomInput?.();
@@ -199,12 +201,44 @@ export class SpatialElementInteractionController {
 	stopViewReset() {
 		this._viewResetActive = false;
 	}
+	private readonly pickIndex = new InspectionRaycast();
+	private pickPreparation?: number;
+	private releasePickIndex() {
+		if (this.pickPreparation !== undefined) window.cancelIdleCallback(this.pickPreparation);
+		this.pickPreparation = undefined;
+		this.pickIndex.clear();
+	}
 	setPickTargets(model: THREE.Object3D | undefined, include: (mesh: Mesh) => boolean) {
+		this.releasePickIndex();
 		this._modelPickTargets.length = 0;
 		model?.traverse((child) => {
 			if ((child as Mesh).isMesh && include(child as Mesh))
 				this._modelPickTargets.push(child as Mesh);
 		});
+		// Prepare only dense, static meshes. Keep the existing exact raycast
+		// until the idle task has finished, including during Low/High handoffs.
+		if (!model || typeof window === 'undefined' || !window.requestIdleCallback) return;
+		const pending = new Map<THREE.BufferGeometry, Mesh>();
+		let budget = 150_000;
+		for (const mesh of this._modelPickTargets) {
+			if (mesh.raycast !== THREE.Mesh.prototype.raycast || mesh.morphTargetInfluences?.length ||
+				'isSkinnedMesh' in mesh || 'isInstancedMesh' in mesh || pending.has(mesh.geometry)) continue;
+			const triangles = (mesh.geometry.index?.count ?? mesh.geometry.attributes.position?.count ?? 0) / 3;
+			if (triangles < 2000 || triangles > budget) continue;
+			pending.set(mesh.geometry, mesh);
+			budget -= triangles;
+		}
+		const meshes = pending.values();
+		const schedule = () => {
+			const mesh = meshes.next().value;
+			if (!mesh) return;
+			this.pickPreparation = window.requestIdleCallback(() => {
+				this.pickPreparation = undefined;
+				this.pickIndex.prepare(mesh);
+				schedule();
+			});
+		};
+		schedule();
 	}
 	private readonly _raycaster = new THREE.Raycaster();
 	private readonly _pointerNdc = new THREE.Vector2();
@@ -1010,7 +1044,10 @@ export class SpatialElementInteractionController {
 
 		// Mouse zoom-out returns to the fitted centre; a touch gesture keeps its
 		// freely movable anchor in either direction, including the damped tail.
-		this._wheelZoomOut = deltaY > 0 && !touch && this.sectionZoomReference === undefined;
+		// Overview also has a section reference now. Only a genuinely focused
+		// section needs its own anchor when the mouse dollies back out.
+		this._wheelZoomOut = deltaY > 0 && !touch &&
+			(this.sectionZoomReference === undefined || this.sectionAtFit);
 		if (this._wheelZoomOut) {
 			// Outward dolly converges on the authored centre, regardless of cursor
 			// movement since zoom-in. Do not anchor it to another off-centre point.
@@ -1042,12 +1079,22 @@ export class SpatialElementInteractionController {
 		this.setPointerNdc(x, y);
 		this._raycaster.setFromCamera(this._pointerNdc, this.camera);
 		const point = new THREE.Vector3();
-		const hits = pickSurface ? this._raycaster.intersectObjects(this._modelPickTargets, false) : undefined;
+		let nearest = Infinity;
+		if (pickSurface) for (const mesh of this._modelPickTargets) {
+			const distance = this.pickDistance(mesh);
+			if (distance !== undefined && distance < nearest) nearest = distance;
+		}
 		const plane = this.zoomAnchorPlane.setFromNormalAndCoplanarPoint(
 			this.camera.getWorldDirection(this.zoomAnchorNormal), this._controls!.target);
-		if (hits?.length) point.copy(hits[0].point);
+		if (Number.isFinite(nearest)) this._raycaster.ray.at(nearest, point);
 		else if (!this._raycaster.ray.intersectPlane(plane, point)) point.copy(this._controls!.target);
 		this.zoomAnchor = { point, client: new THREE.Vector2(x, y), until: performance.now() + DETAIL_WHEEL_IDLE_MS };
+	}
+	/** Screen position of the picked world point, independent of the requested pointer position. */
+	getProjectedZoomAnchor() {
+		if (!this.zoomAnchor) return;
+		const ndc = this.zoomAnchor.point.clone().project(this.camera);
+		return { x: (ndc.x + 1) * window.innerWidth / 2, y: (1 - ndc.y) * window.innerHeight / 2 };
 	}
 	/** Run after the scroll-dependent projection has changed, before rendering. */
 	compensateZoomAnchor() {
@@ -1358,14 +1405,18 @@ export class SpatialElementInteractionController {
 		// This is a boolean interaction gate, not a nearest-surface query. Do not
 		// raycast the remaining detailed meshes once one spatialElement surface was hit.
 		for (const mesh of this._modelPickTargets) {
-			this._modelHits.length = 0;
-			this._raycaster.intersectObject(mesh, false, this._modelHits);
-			if (this._modelHits.length) {
-				this._modelHits.length = 0;
-				return true;
-			}
+			if (this.pickDistance(mesh) !== undefined) return true;
 		}
 		return false;
+	}
+	private pickDistance(mesh: Mesh) {
+		if (!mesh.layers.test(this._raycaster.layers)) return;
+		if (this.pickIndex.ready(mesh) && mesh.raycast === THREE.Mesh.prototype.raycast)
+			return this.pickIndex.distance(mesh, this._raycaster);
+		this._raycaster.intersectObject(mesh, false, this._modelHits);
+		const distance = this._modelHits[0]?.distance;
+		this._modelHits.length = 0;
+		return distance;
 	}
 	isPointerOccludedByHtml(clientX: number, clientY: number) {
 		const elements = document.elementsFromPoint(clientX, clientY);
@@ -1451,8 +1502,11 @@ export class SpatialElementInteractionController {
 		return { controls: controls || inertia, wheel };
 	}
 	private sectionZoomReference?: number;
+	private sectionAtFit = false;
 	setSectionZoomReference(distance: number) {
 		this.sectionZoomReference = distance;
+		this.sectionAtFit = Boolean(this._controls && Math.abs(distance - this._controls.maxDistance) < 0.0001 &&
+			this._controls.target.distanceToSquared(this._initialControlsTarget) < 1e-10);
 	}
 	getSectionZoomReference() { return this.sectionZoomReference ?? this._controls?.maxDistance ?? 1; }
 	stopExternalMotion() {

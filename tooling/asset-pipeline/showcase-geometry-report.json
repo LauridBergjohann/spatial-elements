@@ -7519,15 +7519,15 @@
     "source": {
       "origin": "website-static",
       "file": "assets/showcase/wurm-hks-g4/wurm-hks-g4-high.glb",
-      "sha256": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
+      "sha256": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
       "costs": {
-        "sha256": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
-        "transferBytes": 355432,
-        "triangleCount": 141166,
-        "vertexCount": 162553,
+        "sha256": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
+        "transferBytes": 347996,
+        "triangleCount": 134725,
+        "vertexCount": 149254,
         "drawCalls": 1,
         "materialCount": 1,
-        "decodedGeometryBytes": 6895688,
+        "decodedGeometryBytes": 6392828,
         "estimatedTextureBytes": 2731,
         "textures": [
           {
@@ -7550,7 +7550,7 @@
           "max": [
             0.0544999986886978,
             0.05450000221145721,
-            -6.290674209596947e-7
+            -5.247592926027611e-7
           ]
         },
         "extensions": [
@@ -7566,12 +7566,12 @@
     },
     "pair": {
       "status": "verified-canonical-frame",
-      "revision": "hks-g4-metres-front-1",
+      "revision": "hks-g4-metres-front-3",
       "sourceUrl": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-high.glb",
       "low": {
         "url": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-low.glb",
         "format": "glb",
-        "revision": "40f56cdb3d60476cb95ed207275f1509e226e1632785412c25f153bc3ac64ff5",
+        "revision": "e1ec096dc37ce71e529fdfcbe678b61e3dad5ba9a2e0a397640dfdec8d22b11d",
         "requirements": {
           "decoders": [
             "draco"
@@ -7584,7 +7584,7 @@
       "high": {
         "url": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-high.glb",
         "format": "glb",
-        "revision": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
+        "revision": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
         "requirements": {
           "decoders": [
             "draco"
@@ -7636,7 +7636,7 @@
         "resource": {
           "url": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-low.glb",
           "format": "glb",
-          "revision": "40f56cdb3d60476cb95ed207275f1509e226e1632785412c25f153bc3ac64ff5",
+          "revision": "e1ec096dc37ce71e529fdfcbe678b61e3dad5ba9a2e0a397640dfdec8d22b11d",
           "requirements": {
             "decoders": [
               "draco"
@@ -7647,13 +7647,13 @@
           }
         },
         "costs": {
-          "sha256": "40f56cdb3d60476cb95ed207275f1509e226e1632785412c25f153bc3ac64ff5",
-          "transferBytes": 90748,
-          "triangleCount": 22310,
-          "vertexCount": 31342,
+          "sha256": "e1ec096dc37ce71e529fdfcbe678b61e3dad5ba9a2e0a397640dfdec8d22b11d",
+          "transferBytes": 94528,
+          "triangleCount": 23193,
+          "vertexCount": 30999,
           "drawCalls": 1,
           "materialCount": 1,
-          "decodedGeometryBytes": 1136804,
+          "decodedGeometryBytes": 1131126,
           "estimatedTextureBytes": 2731,
           "textures": [
             {
@@ -7676,7 +7676,7 @@
             "max": [
               0.0544999986886978,
               0.05450000221145721,
-              1.1599063873268811e-7
+              3.0970573425270764e-7
             ]
           },
           "extensions": [
@@ -7689,7 +7689,7 @@
         "resource": {
           "url": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-high.glb",
           "format": "glb",
-          "revision": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
+          "revision": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
           "requirements": {
             "decoders": [
               "draco"
@@ -7700,13 +7700,13 @@
           }
         },
         "costs": {
-          "sha256": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
-          "transferBytes": 355432,
-          "triangleCount": 141166,
-          "vertexCount": 162553,
+          "sha256": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
+          "transferBytes": 347996,
+          "triangleCount": 134725,
+          "vertexCount": 149254,
           "drawCalls": 1,
           "materialCount": 1,
-          "decodedGeometryBytes": 6895688,
+          "decodedGeometryBytes": 6392828,
           "estimatedTextureBytes": 2731,
           "textures": [
             {
@@ -7729,7 +7729,7 @@
             "max": [
               0.0544999986886978,
               0.05450000221145721,
-              -6.290674209596947e-7
+              -5.247592926027611e-7
             ]
           },
           "extensions": [
@@ -7740,8 +7740,7 @@
       }
     },
     "deviations": [
-      "low: existing optimized source retained; recompression increased bytes",
-      "high: existing optimized source retained; recompression increased bytes"
+      "Both LODs use the intact control membrane and one LCD surface. Low omits buried carrier faces."
     ],
     "provenance": {
       "repository": "spatial-elements-brand-examples",

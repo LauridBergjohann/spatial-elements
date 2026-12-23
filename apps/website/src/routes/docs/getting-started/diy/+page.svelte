@@ -2,7 +2,7 @@
 	export const examples = [
 		{
 			language: 'sh',
-			code: 'npx sv create my-gallery --template minimal --types ts --no-add-ons --install npm\ncd my-gallery\nnpm install @spatial-elements/sveltekit@beta @page-sections/svelte@0.10.0 three@0.187.0'
+			code: 'npx sv create my-gallery --template minimal --types ts --no-add-ons --install npm\ncd my-gallery\nnpm install @spatial-elements/sveltekit@1.0.0 @page-sections/svelte@0.13.0 three@0.187.0'
 		},
 		{
 			filename: 'src/routes/+layout.svelte',

@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { createSectionBackgroundNormalizer, normalizeSectionBackground } from './sectionBackground.js';
+import { createSectionBackgroundNormalizer, normalizeSectionBackground, sectionSurfaceKind } from './sectionBackground.js';
 import { getSpatialElementSectionStyle } from './spatialElement.js';
 import type { SectionBackgroundColor, SpatialElementSectionDefinition } from './types.js';
 
@@ -79,4 +79,17 @@ test('normalization neither mutates authored configuration nor discards legacy s
 	expect(getSpatialElementSectionStyle(section.style)).toBe(before);
 	expect(before).toContain('--spatial-element-section-tint: #123456');
 	expect(before).toContain('--spatial-element-section-width: 72rem');
+});
+
+test.each([390, 768, 1920, 2299, 2300, 2560])('detail surface contract at %i CSS pixels', width => {
+	const context = { pageKind: sectionSurfaceKind('detail', width) };
+	const inPane = width >= 2300;
+	expect(normalizeSectionBackground(undefined, context).size).toBe('standard');
+	expect(normalizeSectionBackground({ color: 'muted', size: 'standard' }, context).size).toBe('standard');
+	expect(normalizeSectionBackground({ color: 'muted', size: 'full' }, context).size).toBe(inPane ? 'standard' : 'full');
+	const gradient = normalizeSectionBackground({ color: 'standardToMuted', size: 'full' }, context);
+	expect(gradient.gradient).toBe(!inPane);
+	expect(Boolean(gradient.diagnostic)).toBe(inPane);
+	expect(sectionSurfaceKind('content', width)).toBe('content');
+	expect(sectionSurfaceKind('detail')).toBe('content');
 });

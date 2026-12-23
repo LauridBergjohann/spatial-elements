@@ -89,8 +89,10 @@
 	let activeAssemblyId = $state<string>();
 	let activeInspectionId = $state<string>();
 	let mainElement: HTMLElement;
+	let sectionWidth = $state<number>();
 	let tabList = $state<HTMLElement>();
 	let splitPane = $state(false);
+	let pastOverview = $state(false);
 	const contentFocus = $derived(splitPane ? 0 : getPanelFocusProgress(stageContext?.getZoomUiFocus?.() ?? 0));
 	// Once the submenu has docked it no longer describes the position of
 	// the reading panels. Pick their exit edges before applying zoom travel.
@@ -111,6 +113,7 @@
 			panels.forEach(el => delete el.dataset.spatialPanelDirection);
 		};
 	});
+	let dockController = $state.raw<SpatialElementDockController>();
 	let paneController = $state.raw<SpatialElementPaneController>();
 	const paneTint = $derived(typeof brand.panelTheme.tint === 'number'
 		? `#${brand.panelTheme.tint.toString(16).padStart(6, '0')}`
@@ -171,7 +174,9 @@
 	}
 	const activeNavigationId = $derived(navigationParentId(activeSectionId));
 	const sectionRegistry = new SpatialElementSectionRegistry((nextSections) => {
-		sections = nextSections;
+		// Page Sections registers nested images even when they have no heading.
+		// They belong to the surrounding section and have no tab of their own.
+		sections = nextSections.filter(section => section.headingLevel !== undefined);
 	});
 	setContext(SPATIAL_ELEMENT_SECTION_REGISTRY_KEY, sectionRegistry);
 
@@ -223,8 +228,12 @@
 		const readingHeight = Math.max(1, readingBottom - offset);
 		const sectionLayout = layout && resolveDetailSectionLayout(layout, offset, readingBottom);
 		if (sectionLayout) {
+			mainElement.style.setProperty('--spatial-inspection-width', sectionLayout.inspectionWidth + 'px');
 			mainElement.style.setProperty('--spatial-split-model-height', sectionLayout.modelHeight + 'px');
 			mainElement.style.setProperty('--spatial-split-panel-max-height', sectionLayout.panelMaxHeight + 'px');
+			if (sectionLayout.inspectionHalfHeight !== undefined)
+				mainElement.style.setProperty('--spatial-inspection-half-height', sectionLayout.inspectionHalfHeight + 'px');
+			else mainElement.style.removeProperty('--spatial-inspection-half-height');
 			mainElement.toggleAttribute('data-spatial-split-compact', sectionLayout.compact);
 		}
 		mainElement.style.setProperty('--spatial-split-reading-height', readingHeight + 'px');
@@ -261,7 +270,6 @@
 			SPATIAL_ELEMENT_OVERVIEW_SECTION.id);
 		const registrations = [...spatialSections].map(read => read());
 		const views = new Map(registrations.map(item => [item.id, item]));
-		if (views.has(nextActiveId) && selectedMedia.kind !== 'minimap') selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
 		const maxY = Math.max(0, scrollOwner.scrollHeight - scrollOwner.clientHeight);
 		if (navigationFinished && navigation && Math.abs(y - navigation.toY) < 1) {
 			navigation = undefined; navigationFinished = false;
@@ -288,6 +296,11 @@
 		else mainElement.style.removeProperty('--spatial-split-focus-y');
 		// Reserve camera travel without adding blank space to the reading pane.
 		const overviewEnd = first ? Math.max(overview?.hold ?? 0, first.contentTop - readingBottom + Math.min(80, readingHeight * 0.1)) : 0;
+		// Hide once, at the first split transition. Later gaps and ordinary
+		// sections have no spatial owner but still retain the last pose.
+		pastOverview = !!pane && !!first && y > overviewEnd;
+		if ((pastOverview || views.has(nextActiveId)) && selectedMedia.kind !== 'minimap')
+			selectMedia(spatialElement.media.find(media => media.kind === 'minimap')!);
 		if (!stageContext?.isEnhanced?.()) {
 			activeSpatialId = resolveActiveAssemblySection(bounds.map(bound => ({ ...bound, assembly: views.has(bound.id) })), focusLine, y, maxY, overviewEnd);
 			activeAssemblyId = activeSpatialId && views.get(activeSpatialId)?.assembly ? activeSpatialId : undefined;
@@ -389,6 +402,15 @@
 		return stageContext?.registerDetailMedia?.(() => kind);
 	});
 
+	// Kit can reuse this page when following a related card to another detail.
+	$effect(() => {
+		const dock = dockController;
+		if (dock) return endpoints?.registerPresentation(
+			{ brandId: brand.id, spatialElementId: spatialElement.id },
+			() => dock.getPresentation().composition
+		);
+	});
+
 	onMount(() => {
 		lastNativeScrollY = window.scrollY;
 		const unregisterSections = stageContext?.registerDetailSections?.(() => detailFrame);
@@ -405,10 +427,7 @@
 		paneController.start();
 		const dock = new SpatialElementDockController(mainElement, () => stageContext?.getLayoutMetrics?.('stable'), () => tabList);
 		dock.start();
-		const unregisterPresentation = endpoints?.registerPresentation(
-			{ brandId: brand.id, spatialElementId: spatialElement.id },
-			() => dock.getPresentation().composition
-		);
+		dockController = dock;
 		const handleAnchorNavigation = (event: Event) => {
 			const detail = (event as CustomEvent<StageAnchorNavigationDetail>).detail;
 			handleSectionNavigation(detail.targetId, detail.targetY);
@@ -442,7 +461,6 @@
 			stopScrollSpy();
 			window.removeEventListener('resize', updateAfterResize);
 			dock.destroy();
-			unregisterPresentation?.();
 		};
 	});
 </script>
@@ -453,6 +471,8 @@
 
 <main
 	bind:this={mainElement}
+	id={SPATIAL_ELEMENT_OVERVIEW_SECTION.id}
+	data-stage-scroll-top
 	class="spatial-element-main"
 	data-spatial-element-root
 	data-spatial-element-id={spatialElement.id}
@@ -464,7 +484,6 @@
 	style:--spatial-pane-tint-opacity={`${Math.min(1, Math.max(0.8, brand.panelTheme.tintOpacity ?? 0.28)) * 100}%`}
 	style:--spatial-pane-blur={`${Math.min(100, Math.max(0, brand.panelTheme.backdropBlur ?? 5))}px`}
 	style:--spatial-detail-content-fallback-travel={`${contentFocus * 60}svh`}
-	style:--spatial-panel-travel={`${contentFocus * 60}svh`}
 	style:--spatial-detail-content-blur={contentFocus > 0 ? `blur(${contentFocus * 4}px)` : 'none'}
 >
 	<div class="spatial-element-pane-heading" data-spatial-detail-pane-header data-spatial-detail-fixed data-spatial-element-handoff-header>
@@ -489,10 +508,8 @@
 	<div class="spatial-element-pane-cover spatial-element-pane-cover-bottom" data-spatial-detail-fixed aria-hidden="true"></div>
 	<div class="spatial-element-presentation">
 	<section
-		id={SPATIAL_ELEMENT_OVERVIEW_SECTION.id}
 		class="spatial-element-hero"
 		data-spatial-element-tab-target
-		data-stage-scroll-top
 		aria-labelledby="spatial-element-title"
 		data-spatial-detail-media-region
 		data-spatial-detail-fixed
@@ -501,7 +518,8 @@
 			{spatialElement}
 			selectedId={selectedMedia.id}
 			onselect={selectMedia}
-			sectionMode={splitPane && !!(activeAssemblyId || activeInspectionId)}
+			overview={activeSectionId === 'overview'}
+			sectionMode={splitPane && pastOverview}
 		/>
 
 		<StageViewport
@@ -529,8 +547,10 @@
 	<div class="spatial-element-pane-body" data-spatial-detail-pane-body data-stage-scroll-viewport>
 		{#key spatialElement.id}<SpatialElementSummaryPanel {spatialElement} nativeContent={splitPane} />{/key}
 	<div class="spatial-element-content">
-		<div class="spatial-element-section-viewport">
-		<div class="spatial-element-section-list spatial-content-width spatial-content-container" data-catalog-transition-dom="enter">
+		<div class="spatial-element-section-viewport" bind:clientWidth={sectionWidth}
+			style:--spatial-section-viewport-width={sectionWidth ? sectionWidth + 'px' : undefined}>
+		<div class="spatial-element-section-list spatial-content-width spatial-content-container" data-catalog-transition-dom="enter"
+			style:--spatial-panel-travel={`${contentFocus * 60}svh`}>
 			<SectionSurfaceGroup>{@render children?.()}</SectionSurfaceGroup>
 		</div>
 		</div>
@@ -546,9 +566,28 @@
 </main>
 
 <style>
+	/* Forward only through the layout boxes that position the reading column.
+	 * The hero, media rail, panel text and product images need no inherited
+	 * travel updates when the camera moves. */
+	@property --spatial-detail-content-travel { syntax: '*'; inherits: false; }
+	@property --spatial-detail-content-fallback-travel { syntax: '*'; inherits: false; }
+	@property --spatial-detail-content-blur { syntax: '*'; inherits: false; }
+	.spatial-element-presentation, .spatial-element-pane-body, .spatial-element-content,
+	.spatial-element-section-viewport, .spatial-element-section-list {
+		--spatial-detail-content-travel: inherit;
+		--spatial-detail-content-fallback-travel: inherit;
+		--spatial-detail-content-blur: inherit;
+	}
+	.spatial-element-section-list {
+		--spatial-section-blur: var(--spatial-detail-content-blur, none);
+	}
 	.spatial-element-main:has(:global([data-spatial-split-section])) { --spatial-detail-content-travel: 0px !important; --spatial-detail-content-fallback-travel: 0px !important; }
 	.spatial-element-main {
-		--spatial-element-section-scroll-offset: 150px;
+		--spatial-element-section-scroll-offset: calc(var(--spatial-detail-dock-height) + var(--spatial-detail-submenu-height) + var(--spatial-detail-submenu-after-gap));
+		/* Resolve here, where the controller writes the actual dock height.
+		 * At the outer theme root the variable still has its 150px fallback. */
+		--ps-scroll-offset: var(--spatial-element-section-scroll-offset);
+		scroll-margin-top: var(--spatial-element-section-scroll-offset);
 		width: 100%;
 		margin: 0;
 	}
@@ -577,6 +616,36 @@
 		translate: 0 var(--spatial-detail-content-travel, var(--spatial-detail-content-fallback-travel, 0px));
 	}
 	.spatial-element-section-viewport { order: 2; display: flow-root; }
+	/* Account for classic scrollbars. Page Sections centres the surface
+	 * independently of its content and owns the joined corners. */
+	.spatial-element-section-list :global(.ps-section[data-background-size='full'] > .ps-section-surface) {
+		width: var(--spatial-section-viewport-width, 100vw);
+	}
+	/* Paint a bottom extension without changing scrollHeight. The virtual
+	 * document measures overflow, so an enlarged absolute surface would simply
+	 * move the footer farther away. Match the final stop of a gradient. */
+	@media (width < 2300px) {
+		.spatial-element-section-list > :global([data-ps-section-group] > [data-background-size='full']:nth-last-child(1 of [data-ps-section]) > .ps-section-surface)::after {
+			content: '';
+			position: absolute;
+			inset: auto 0 0;
+			height: var(--spatial-footer-overlap, 0px);
+			box-shadow: 0 var(--spatial-footer-overlap, 0px) var(--spatial-footer-color, transparent);
+		}
+		.spatial-element-section-list :global([data-background-color='standard' i] > .ps-section-surface),
+		.spatial-element-section-list :global([data-background-color$='ToStandard'] > .ps-section-surface) {
+			--spatial-footer-color: var(--ps-section-standard);
+		}
+		.spatial-element-section-list :global([data-background-color='muted' i] > .ps-section-surface),
+		.spatial-element-section-list :global([data-background-color$='ToMuted'] > .ps-section-surface) {
+			--spatial-footer-color: var(--ps-section-muted);
+		}
+	}
+	@media (min-width: 2300px) {
+		.spatial-element-section-list :global(.ps-section[data-background-size='full'] > .ps-section-surface) {
+			width: 100%;
+		}
+	}
 	:global([data-spatial-independent-panels]) .spatial-element-section-list { translate: none; }
 	:global([data-spatial-independent-panels]) .spatial-element-section-list :global(.content-section[data-spatial-panel-direction]) {
 		translate: 0 var(--spatial-panel-travel);
@@ -589,7 +658,7 @@
 	/* Filter only nearby sections, not the full document-sized layer. Offscreen
 	 * sections retain backdrop culling; text is crisp at rest. */
 	.spatial-element-section-list :global(.content-section[data-spatial-element-section-near-viewport]) {
-		filter: var(--spatial-detail-content-blur, none);
+		filter: var(--spatial-section-blur, none);
 	}
 
 	.spatial-element-content :global(.spatial-element-tabs-anchor) {

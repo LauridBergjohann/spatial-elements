@@ -2299,10 +2299,10 @@
   },
   {
     "id": "wurm-hks-g4",
-    "browser": "157.0.8103.78",
-    "source": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
-    "low": "40f56cdb3d60476cb95ed207275f1509e226e1632785412c25f153bc3ac64ff5",
-    "high": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
+    "browser": "159.0.8154.110",
+    "source": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
+    "low": "e1ec096dc37ce71e529fdfcbe678b61e3dad5ba9a2e0a397640dfdec8d22b11d",
+    "high": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
     "frame": {
       "assetToFrame": [
         1,
@@ -2342,20 +2342,87 @@
         "fitScale": 1.1
       },
       "minimap": {
-        "hoverModelScale": 1.4,
+        "hoverModelScale": 1.2,
         "expandedHoverModelScale": 1.1,
         "dockedView": {
           "scale": 1.4,
           "azimuth": -20,
           "elevation": 10
         }
+      },
+      "gridView": {
+        "azimuth": -10,
+        "elevation": 10,
+        "scale": 1.1
+      },
+      "carouselView": {
+        "azimuth": -10,
+        "elevation": 0,
+        "scale": 1.1
       }
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 42190,
-    "sha256": "5daab7ee0d160af11a86ff22218493398772f8a7077e5c5d75c05f317f5edc79",
-    "comparisons": []
+    "posterBytes": 43228,
+    "sha256": "21df2c773eb43e631880eb960b74dfc80bf87325d2ae294a225ff28a65b6943e",
+    "comparisons": [
+      {
+        "view": "detail-pose",
+        "from": "source",
+        "to": "high",
+        "silhouetteIoU": 1,
+        "meanRgbError": 0
+      },
+      {
+        "view": "detail-pose",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9999494734521268,
+        "meanRgbError": 0.001915191334499897
+      },
+      {
+        "view": "back",
+        "from": "source",
+        "to": "high",
+        "silhouetteIoU": 1,
+        "meanRgbError": 0
+      },
+      {
+        "view": "back",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9984605621147478,
+        "meanRgbError": 0.018808781034190963
+      },
+      {
+        "view": "side",
+        "from": "source",
+        "to": "high",
+        "silhouetteIoU": 1,
+        "meanRgbError": 0
+      },
+      {
+        "view": "side",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9978553814556861,
+        "meanRgbError": 0.0013951671028028735
+      },
+      {
+        "view": "minimap",
+        "from": "source",
+        "to": "high",
+        "silhouetteIoU": 1,
+        "meanRgbError": 0
+      },
+      {
+        "view": "minimap",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9998419812888124,
+        "meanRgbError": 0.003824014201317537
+      }
+    ]
   },
   {
     "id": "wurm-multigate3",

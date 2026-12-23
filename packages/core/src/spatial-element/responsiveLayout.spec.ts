@@ -7,6 +7,27 @@ import {
 } from './responsiveLayout.js';
 
 describe('responsive layout contract', () => {
+	it.each([840, 1024, 1199, 1200, 1440, 1700, 1920, 2560])('adds a grid column only to wide side-by-side inspection panels at %i', width => {
+		const height = 760;
+		const layout = resolveDetailLayout({ width, height });
+		const section = resolveDetailSectionLayout(layout, 120, height);
+		const extra = layout.base.grid.columnWidth + layout.base.grid.gap;
+		expect(section.inspectionWidth).toBeCloseTo(layout.summary.width + (layout.pane ? 0 : extra));
+		for (const side of ['left', 'right'] as const) {
+			const assembly = sectionFullscreenLayout(width, height, side);
+			const inspection = sectionFullscreenLayout(width, height, side, true);
+			expect(inspection.panel.width).toBeCloseTo(assembly.panel.width + extra);
+			expect(inspection.model.width).toBeCloseTo(assembly.model.width - extra);
+		}
+	});
+	it.each([[390, 844], [768, 1024], [820, 390]])('shares the inspection viewport equally at %ix%i', (width, height) => {
+		const layout = resolveDetailSectionLayout(resolveDetailLayout({ width, height }), 100, height);
+		expect(layout.inspectionHalfHeight).toBe((height - 100 - 24 - 16) / 2);
+		const { controls, panel } = sectionFullscreenLayout(width, height, 'right', true);
+		expect(controls.height).toBe(panel.height);
+		expect(panel.height).toBeGreaterThan(layout.inspectionHalfHeight!);
+		expect(panel.y + panel.height).toBe(height - 12);
+	});
 	it.each([[1024, 1366], [1600, 2100], [2754, 3000]])('stacks portrait split sections at %d x %d', (width, height) => {
 		const layout = resolveDetailLayout({ width, height });
 		expect(resolveDetailSectionLayout(layout, 120, height - 24).compact).toBe(true);
@@ -174,8 +195,8 @@ describe('detail presentation constraints', () => {
 		expect(detail.rail.rect.y).toBe(summaryY - 88);
 		expect(detail.summary).toEqual({ x: 8, width: fitWidth,
 			anchor: { y: summaryY, alignment: 'start' }, height: { kind: 'natural' }, placement: 'flow' });
-		expect(detail.contentStart).toEqual({ kind: 'after-summary', gap: 0 });
-		expect(detail.submenu).toBeUndefined();
+		expect(detail.contentStart).toEqual({ kind: 'after-summary', gap: 52 });
+		expect(detail.submenu).toMatchObject({ x: 0, y: summaryY + 8, maxWidth: width, height: 44, position: 'document' });
 		expect(detail.dock?.surface.height).toBe(76);
 	});
 

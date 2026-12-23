@@ -192,6 +192,9 @@ export function getSpatialElementHandoffProjection(
 	return target.multiply(modelWorld.clone().invert()).multiply(cameraWorld);
 }
 
+// Both collection and detail pages may host a grid of spatial cards.
+const catalogPageSelector = ':is([data-catalog-list], [data-spatial-element-root])';
+
 /** Lightweight catalog geometry sharing the stage's renderer and foreground canvas. */
 export class CatalogSpatialElementLayer {
 	getRenderTargets() {
@@ -261,7 +264,9 @@ export class CatalogSpatialElementLayer {
 	private readonly ground = new CarouselGround();
 	private readonly geometryFade = new CatalogGeometryFade();
 	private readonly handoffScene = new THREE.Scene();
-	private readonly camera = new THREE.PerspectiveCamera(45, 1, 1, 4000);
+	// Card centres are 1000 units away. Preserve precision between thin
+	// printed surfaces on small models without changing the framing.
+	private readonly camera = new THREE.PerspectiveCamera(45, 1, 100, 4000);
 	// The carousel sits ~2500 units from the lens. A near plane of 1 wastes depth
 	// precision and makes closely spaced CAD surfaces fight after the longer-lens change.
 	private readonly carouselCamera = new THREE.PerspectiveCamera(45, 1, 250, 6000);
@@ -467,7 +472,8 @@ export class CatalogSpatialElementLayer {
 		this.cancelActivationFocusRequest();
 		const generation = ++this.generation;
 		this.layoutObserver.disconnect();
-		const page = document.querySelector('[data-catalog-list]');
+		const page = document.querySelector<HTMLElement>(catalogPageSelector);
+		this.detailPage = page?.hasAttribute('data-spatial-element-root') ? page : undefined;
 		if (page) {
 			this.layoutObserver.observe(page);
 			for (const section of page.querySelectorAll('section, section > .ps-section-surface')) this.layoutObserver.observe(section);
@@ -531,7 +537,7 @@ export class CatalogSpatialElementLayer {
 				if (this.actors.has(key) || this.loadingKeys.has(key) || this.failedKeys.has(key))
 					return false;
 				const list = document.querySelector<HTMLElement>(
-					`[data-catalog-list][data-brand-id="${CSS.escape(brandId)}"]`
+					`${catalogPageSelector}[data-brand-id="${CSS.escape(brandId)}"]`
 				);
 				const slot = list?.querySelector<HTMLElement>(
 					`[data-catalog-geometry][data-spatial-element-id="${CSS.escape(spatialElement.id)}"]${spatialElement.occurrence ? `[data-catalog-occurrence="${CSS.escape(spatialElement.occurrence)}"]` : ''}`
@@ -593,13 +599,15 @@ export class CatalogSpatialElementLayer {
 		await this.loadVisibleSpatialElements(generation);
 	}
 
+	private detailPage?: HTMLElement;
 	private contentTop = 0;
 	update(renderer: THREE.WebGPURenderer, environment: THREE.Texture | null, now: number,
 		contentTop = 0, layoutHeight = window.innerHeight, deferColdLoads = false) {
 		if (this.disposed) return false;
 		const width = Math.max(window.innerWidth, 1);
 		const height = Math.max(window.innerHeight, 1);
-		this.contentTop = Math.min(height, Math.max(0, Math.ceil(contentTop)));
+		const dockBottom = Number(this.detailPage?.dataset.spatialCardClipTop) || 0;
+		this.contentTop = Math.min(height, Math.max(0, dockBottom, Math.ceil(contentTop)));
 		this.camera.coordinateSystem = renderer.coordinateSystem;
 		this.camera.aspect = width / height;
 		this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / 2000));
@@ -949,7 +957,7 @@ export class CatalogSpatialElementLayer {
 			const clipped = shown.filter((actor) => actor.clip);
 			for (const actor of clipped) actor.root.visible = false;
 			// Card models share one scene and one viewport. Keep their projection intact
-			// and discard fragments under the hero before shading. The independently
+			// and discard fragments under the hero or detail navigation before shading. The independently
 			// retained transition model is drawn later with the original scissor.
 			if (shown.length > clipped.length) {
 				if (!this.contentTop || warmOutput) renderer.render(this.scene, this.camera);
@@ -1207,7 +1215,9 @@ export class CatalogSpatialElementLayer {
 		this.stagedReadinessBlocked = true;
 		const fog = this.scene.fog, environment = this.handoffScene.environment, handoffFog = this.handoffScene.fog;
 		const exitOpacity = this.exitOpacity;
-		const outlines = actors.filter(actor => actor.pose && actor.clip && actor.renderRect);
+		// The mask target is shared. Leave it sized for the seat that receives focus.
+		const outlines = actors.filter(actor => actor.pose && actor.clip && actor.renderRect)
+			.sort((a, b) => Number(a === this.carouselSelection) - Number(b === this.carouselSelection));
 		const hover = outlines.map(actor => actor.hover);
 		const handoffCamera = this.handoffCamera.clone();
 		try {
@@ -1230,14 +1240,16 @@ export class CatalogSpatialElementLayer {
 					this.ground.prepareWindingVariants(renderer, this.carouselCamera);
 				}
 				this.draw(renderer, 'front', warmOutput);
-				// The fade pass warms offscreen output. The ordinary focused source
-				// needs the Canvas variant too, without submitting visible pixels.
+				// Normal focus bypasses the fade target. With glass it composites
+				// into the backdrop instead of the Canvas, a different GPU pipeline.
+				const backdrop = this.glass.activeBackdrop;
 				for (const actor of outlines) {
-					renderer.setRenderTarget(warmOutput?.target ?? null);
+					renderer.setRenderTarget(backdrop ?? warmOutput?.target ?? null);
 					renderer.setScissor(0, 0, 0, 0); renderer.setScissorTest(true);
 					this.outline.render(renderer, this.carouselCamera, actor.model, actor.renderRect!, actor.clip!,
 						0.5, this.interactionTheme(), warmOutput);
 				}
+				if (backdrop && outlines.length) renderer.setRenderTarget(warmOutput?.target ?? null);
 				this.handoffScene.environment = this.scene.environment;
 				for (const actor of actors) {
 					const model = actor.model, parent = model.parent;
@@ -1658,7 +1670,7 @@ export class CatalogSpatialElementLayer {
 		const measured: Array<{ actor: CatalogActor; previousTransform: string }> = [];
 		for (const actor of this.actors.values()) {
 			const list = document.querySelector<HTMLElement>(
-				`[data-catalog-list][data-brand-id="${CSS.escape(actor.brandId)}"]`
+				`${catalogPageSelector}[data-brand-id="${CSS.escape(actor.brandId)}"]`
 			);
 			const previous = actor.slot;
 			actor.slot =

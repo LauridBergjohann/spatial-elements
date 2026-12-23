@@ -109,7 +109,7 @@ export const features = {
 		'Device orientation',
 		[
 			'Touchscreens have no pointer hovering over the page. A slight tilt can give the same sense of depth by showing objects moving against their surroundings. This works particularly well in a room where products sit at different distances.',
-			'The effect needs a motion sensor, a secure connection and browser permission. It respects reduced motion preferences.'
+			'When you open a product card, the model settles before tilt resumes from your current grip. The effect requires a secure connection and motion access. It respects reduced motion preferences.'
 		],
 		'tilt',
 		demo(desk, 'Tilt your phone over the desk'),
@@ -206,6 +206,16 @@ export const features = {
 		demo(hall, 'Explore the industrial hall'),
 		doc('sections/hero/#environment', 'Set up lighting and surroundings')
 	),
+	'hero-journey': topic(
+		'Move between two scenes',
+		[
+			'Follow the police pickup from the desk into the Playground. The camera moves with the truck as the new room spreads out from the spot you picked.',
+			'Hover over the pickup or focus its link to start loading the Playground. Finer details appear once the camera settles. Use Back to watch the room close around the truck on the desk. A menu link between the two scenes follows the same path.'
+		],
+		'hero-journey',
+		demo(desk, 'Select the pickup on the desk'),
+		doc('sections/hero/#reusable-scenes', 'Link two heroes')
+	),
 	'model-hints': topic(
 		'Discover interactive products',
 		[
@@ -259,7 +269,7 @@ export const features = {
 	'media-switch': topic(
 		'Media rail and views',
 		[
-			'A 3D view reveals the shape of a tool. A photo shows how it fits in the hand, and a video can explain a moving mechanism. The media rail lets visitors switch between them while keeping the product details and actions in view.',
+			'A 3D view reveals the shape of a tool. A photo shows how it fits in the hand, and a video can explain a moving mechanism. In Overview, choose a thumbnail or use Right and Down to move forward and Left and Up to go back.',
 			'Each view can use its own framing. A photo can fill the available space while a technical drawing keeps every dimension visible.'
 		],
 		'rail-switch',
@@ -304,7 +314,7 @@ export const features = {
 		'Submenu and scroll header',
 		[
 			'Long product pages can separate a buying decision from the controls needed to act on it. As the overview scrolls away, a compact header brings the product name, quantity, price and main action back into reach.',
-			'Spatial Elements builds the submenu automatically from the page content. As it reaches the header, its upper corners straighten and the two join together. Readers can jump to a section or return to the overview from there.'
+			'Spatial Elements builds the submenu automatically from the page content. On phones it spans the screen just below the properties panel. As you scroll, the submenu docks beneath the header and the highlight slides to the current section. Select a heading to jump there or use the arrow to return to the overview.'
 		],
 		'docking',
 		demo('/showcase/exclusive/chronograph/', 'Scroll through the chronograph details'),
@@ -324,7 +334,7 @@ export const features = {
 		'Step by step',
 		[
 			'Start with the finished product or go straight to the first step. Each step lists the pieces and quantities you need. Select a piece to see where it goes, then turn the model to check its orientation.',
-			'Use Previous and Next to work at your own pace. The slider lets you skip ahead or go back to check an earlier step.'
+			'Use Previous and Next or the left and right arrow keys to move one step at a time. Drag the slider to jump ahead or revisit an earlier step.'
 		],
 		'guided-build',
 		demo(build, 'Build the police car'),
@@ -419,7 +429,7 @@ export const heroGroup = {
 	title: 'Spatial Hero Section',
 	introduction:
 		'A Spatial Hero gives visitors a first look at a collection in a shared 3D setting. It can only appear at the beginning of a content page. Use it when seeing products together explains how they fit into a space or work as a set.',
-	items: ['hero-interaction', 'model-hints', 'compact-hero']
+	items: ['hero-interaction', 'hero-journey', 'model-hints', 'compact-hero']
 } as const;
 export const cardGroup = {
 	id: 'spatial-card-grid',

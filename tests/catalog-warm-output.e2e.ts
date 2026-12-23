@@ -10,6 +10,7 @@ declare global {
 	interface Window { __catalogWarmOutputProof?: WarmProofResult; __catalogWarmOutputCheckpoints?: BackgroundCheckpointApi; __catalogWarmOutputEvidence?: CatalogWarmEvidence }
 }
 test.describe.configure({ mode: 'serial' });
+test.use({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1 });
 
 for (const warmMode of ['scratch', 'legacy', 'borrowed'] as const) test(`real catalog ${warmMode} preparation prepares first Focus/Moving owners`, async ({ page }, info) => {
 	const pageErrors: string[] = []; page.on('pageerror', error => pageErrors.push(String(error)));

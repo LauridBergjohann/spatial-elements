@@ -92,7 +92,9 @@
 	<Section section={topic('scroll-and-viewport-changes', 'Scrolling')}>
 		<div class="prose">
 			<p>
-				Scrolling and touch pause the tilt effect. Release the gesture before checking the response.
+				Scrolling and touch pause the tilt effect. Open a product from a tilted card and hold your
+				phone still as the model settles. Your current grip becomes the new centre. Tilt the phone
+				again to move the model.
 			</p>
 		</div>
 	</Section>

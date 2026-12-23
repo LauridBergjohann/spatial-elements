@@ -46,7 +46,7 @@ test.each([{ width: 1400, dockTop: 3 }, { width: 900, dockTop: 0 }]
 		anchor.children.set('[data-stage-panel-fallback]', minimap);
 		const header = element({ left: 20, top: 20, width: width - 40, height: 100 });
 		const root = element();
-		Object.assign(root, { closest: () => container });
+		Object.assign(root, { closest: () => container, dataset: {} });
 		root.children.set('[data-spatial-element-dock-minimap-anchor]', anchor);
 		root.children.set('[data-spatial-element-sticky-header]', header);
 		const virtual = new VirtualScrollController(
@@ -55,7 +55,13 @@ test.each([{ width: 1400, dockTop: 3 }, { width: 900, dockTop: 0 }]
 			spacer as unknown as HTMLElement
 		);
 		const dock = new SpatialElementDockController(root as unknown as HTMLElement);
-		if (enhanced) virtual.start();
+		if (enhanced) {
+			virtual.start();
+			content.scrollHeight = 2600;
+			expect(virtual.measureExtentNow()).toBe(2600);
+			content.children.set('[data-spatial-detail-pane]', root);
+			expect(virtual.measureExtentNow()).toBe(1600);
+		}
 		dock.start();
 
 		for (const scrollY of [700, 1000.5, 800]) {

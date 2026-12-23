@@ -8,7 +8,7 @@ for (const [size, material] of [
 	['standard', 'glass'],
 	['full', 'glass']
 ]) {
-	test(`opaque ${size} carousel with ${material} panels shows rear models only inside its surface`, async ({
+	test(`opaque ${size} carousel with ${material} panels respects the scene boundaries for rear models`, async ({
 		page
 	}, info) => {
 		const errors: string[] = [];
@@ -34,14 +34,19 @@ for (const [size, material] of [
 			width: Math.min(1800, rect.x + rect.width) - Math.max(0, rect.x), height: rect.height
 		});
 		const bounds = intersectViewport((await surface.boundingBox())!);
+		// Standard surfaces allow overhang up to the nearest full background.
+		// This fixture has no neighbouring full sections.
+		const boundary = size === 'full' ? bounds : await page.evaluate(() => ({
+			x: 0, y: -window.scrollY, width: window.innerWidth, height: document.documentElement.scrollHeight
+		}));
 		const stats = await page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!);
 		expect(stats.actors.some((actor) => actor.band === 'rear' && actor.opacity > 0)).toBe(true);
 		for (const actor of stats.actors) {
 			const clip = intersectViewport({ x: actor.clip!.left, y: actor.clip!.top, width: actor.clip!.width, height: actor.clip!.height });
-			expect(clip.x).toBeCloseTo(bounds.x, 0);
-			expect(clip.y).toBeCloseTo(bounds.y, 0);
-			expect(clip.width).toBeCloseTo(bounds.width, 0);
-			expect(clip.height).toBeCloseTo(bounds.height, 0);
+			expect(clip.x).toBeCloseTo(boundary.x, 0);
+			expect(clip.y).toBeCloseTo(boundary.y, 0);
+			expect(clip.width).toBeCloseTo(boundary.width, 0);
+			expect(clip.height).toBeCloseTo(boundary.height, 0);
 		}
 		if (size === 'standard') expect(bounds.width).toBeLessThan(1800);
 		else expect(bounds.width).toBeCloseTo(1800, 0);
@@ -105,17 +110,19 @@ for (const [size, material] of [
 		expect(pixels.inside, 'rear models must survive the opaque section background').toBeGreaterThan(
 			100
 		);
-		expect(
-			pixels.outside,
-			'models, glass and shadows must stay inside the section surface'
-		).toBeLessThan(20);
+		if (size === 'full') {
+			expect(pixels.outside, 'full backgrounds clip overhanging geometry').toBeLessThan(20);
+		} else {
+			expect(pixels.outside, 'standard surfaces allow the rear models to overhang').toBeGreaterThan(100);
+		}
 		await page.mouse.wheel(0, 180);
 		await page.evaluate(() => window.__stageVisualTest!.settle(40));
 		const scrolled = (await surface.boundingBox())!;
 		const clips = await page.evaluate(() =>
 			window.__stageVisualTest!.getCarouselStats()!.actors.map((actor) => actor.clip)
 		);
-		for (const clip of clips) expect(clip!.top).toBeCloseTo(scrolled.y, 0);
+		const top = size === 'full' ? scrolled.y : await page.evaluate(() => -window.scrollY);
+		for (const clip of clips) expect(clip!.top).toBeCloseTo(top, 0);
 		expect(errors).toEqual([]);
 	});
 }

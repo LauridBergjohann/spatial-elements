@@ -13,12 +13,14 @@ describe('detail navigation presentation', () => {
 		expect(detailNavigationPosition({ ...frame, scrollY: 748 })).toBe(1);
 		expect(detailNavigationPosition({ ...frame, scrollY: 1700 })).toBe(1.5);
 	});
-	it('jumps directly across intermediate tabs and retraces the same path on reversal', () => {
+	it('requests a glide only for manual changes, including reversals', () => {
 		const presentation = new DetailNavigationPresentation();
 		const samples: number[] = [];
-		presentation.subscribe(value => samples.push(value));
+		const animated: boolean[] = [];
+		presentation.subscribe((value, animate) => { samples.push(value); animated.push(animate); });
 		for (const scrollY of [700, 1800, 700, 0]) presentation.update({ ...frame, scrollY });
-		expect(samples).toEqual([0, 0.5, 2, 0.5, 0]);
+		expect(samples).toEqual([0, 1, 2, 1, 0]);
+		expect(animated).toEqual([false, true, true, true, true]);
 	});
 	it('arrives at a short final section together with the document end', () => {
 		const short = { ...frame, maxScrollY: 1450 };
@@ -28,7 +30,7 @@ describe('detail navigation presentation', () => {
 	it('drives anchor selection from the actual scroll distance, not elapsed time', () => {
 		const presentation = new DetailNavigationPresentation();
 		let position = 0;
-		presentation.subscribe(value => { position = value; });
+		presentation.subscribe((value, animate) => { expect(animate).toBe(false); position = value; });
 		const navigation = { token: 1, targetId: 'last', fromY: 0, toY: 1800 };
 		presentation.update({ ...frame, navigation, scrollY: 450 });
 		expect(position).toBe(0.5);
@@ -97,6 +99,13 @@ describe('shared spatial content selection', () => {
 			expect(resolved.spatialOwnerId).toBe(resolved.activeId);
 			expect(resolved.position).toBeCloseTo(2 + progress);
 			expect(resolved.opacity).toBe(0.7);
+		}
+	});
+	it('keeps the marker on the current tab at a partial spatial pose', () => {
+		const presentation = new DetailNavigationPresentation();
+		for (const progress of [0.47, 0.53, 0.48]) {
+			const resolved = presentation.update(storyFrame(progress));
+			expect(resolved.position).toBe(resolved.activeId === 'assembly' ? 2 : 3);
 		}
 	});
 	it('does not replay a separate anchor-navigation indicator while a story frame exists', () => {

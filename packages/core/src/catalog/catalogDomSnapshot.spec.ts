@@ -97,3 +97,20 @@ it('resolves a plain relative image before the outgoing route is unmounted', () 
 	const { copy } = snapshot(image);
 	expect(copy.attributes.get('src')).toBe(image.src);
 });
+
+it('freezes the box of an offscreen section without resolving its rows during a page exit', () => {
+	const reads = styles();
+	const row = node('TR');
+	const parts = Object.assign(node('SECTION', [row]), {
+		getBoundingClientRect: () => ({ top: 900, bottom: 1500 })
+	});
+	const visible = Object.assign(node('SECTION', [node('IMG')]), {
+		getBoundingClientRect: () => ({ top: 780, bottom: 900 })
+	});
+	const source = node('DIV', [visible, parts]) as unknown as HTMLElement;
+	const { copy } = snapshotCatalogDom(source, false, 800);
+	expect(copy.children[0].children).toHaveLength(1);
+	expect(copy.children[1].children).toHaveLength(0);
+	expect((copy.children[1] as HTMLElement).style.cssText).toContain('width:100px');
+	expect(reads).not.toHaveBeenCalledWith(row);
+});

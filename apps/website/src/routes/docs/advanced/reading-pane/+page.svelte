@@ -19,6 +19,11 @@
 				article on the right. A shorter window uses the regular layout. Grids and carousels stay
 				centred.
 			</p>
+			<p>
+				The media rail fades out as the first feature, assembly or inspection section takes focus.
+				It stays hidden through the rest of the article and returns when you scroll above that
+				section. Without split sections the rail stays visible throughout.
+			</p>
 
 			<p><img src="/documentation/images/detail-pane-scrolled.png" alt="" loading="lazy" /></p>
 			<p><em>A section link moves the content while keeping the model in view.</em></p>
@@ -83,8 +88,9 @@
 				position.
 			</p>
 			<p>
-				The summary stays in the DOM. With JavaScript, the pane clips both rendering and hit
-				testing. Without it, opaque covers bound the reading area.
+				The summary stays in the DOM. As the footer enters, the pane and its submenu move up
+				together. The model stays in place. Without JavaScript, the same pane uses a sticky heading
+				and submenu, with a single poster on the left.
 			</p>
 		</div>
 	</Section>

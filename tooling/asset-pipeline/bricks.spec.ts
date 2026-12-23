@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import assets from '../../apps/website/src/lib/showcase/brick-assets.json';
 import provenance from './bricks/provenance.json';
+import previews from '../../apps/website/src/lib/showcase/brick-previews.json';
 import posters from './bricks/poster-report.json';
 import studio from './bricks/studio-report.json';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
@@ -28,6 +29,20 @@ it('ships the reproducible local studio as finite, high-dynamic-range radiance',
 	expect(data.some((value) => value > 3)).toBe(true);
 });
 
+it('uses the matching black hazard stripes on both crane tiles', () => {
+	const file = provenance.replacements['3069bpb436.dat'];
+	const tile = read('./bricks/library/parts/' + file).toString();
+	expect(tile).toContain('BrickLink 3069pb0436');
+	expect(tile.match(/^4 0 /gm)).toHaveLength(3);
+});
+
+it('provides a batched scene preview for every playground build', () => {
+	expect(Object.keys(previews).sort()).toEqual(assets.map((model) => model.id).sort());
+	for (const { url, revision } of Object.values(previews)) {
+		expect(hash(read('../../apps/website/static' + url))).toBe(revision);
+	}
+});
+
 it('pins attributable official part sources and ships their license texts', () => {
 	expect(hash(read('./bricks/library/' + provenance.configuration.file))).toBe(
 		provenance.configuration.sha256
@@ -48,10 +63,10 @@ it('pins attributable official part sources and ships their license texts', () =
 			)
 		).toBe(true);
 	}
-	const credits = read('../../apps/website/static/assets/playground/credits.txt').toString();
-	expect(
-		provenance.files.filter((part) => !credits.includes(part.source)).map((part) => part.file)
-	).toEqual([]);
+	// The generator embeds the entire manifest. Check authors and licences as
+	// well as URLs, scanning the large credits file just once.
+	const credits = read('../../apps/website/static/assets/playground/credits.txt').toString().replaceAll('\r\n', '\n');
+	expect(credits.includes(JSON.stringify(provenance, null, 2))).toBe(true);
 });
 
 for (const model of assets)
@@ -67,7 +82,14 @@ for (const model of assets)
 			expect(hash(bytes)).toBe(resource.revision);
 			expect(bytes.length).toBe(resource.costs.transferBytes);
 			// Includes the local contact-occlusion UVs and embedded lookup texture.
-			expect(bytes.length).toBeLessThan(lod === 'low' ? 1_100_000 : 2_100_000);
+			// Buildings and the articulated truck carry many more studs per part.
+			const limit =
+				model.id === 'brick-firestation'
+					? { low: 6_000_000, high: 13_000_000 }
+					: model.id === 'brick-volcano-truck'
+						? { low: 5_800_000, high: 12_500_000 }
+						: { low: 1_100_000, high: 2_100_000 };
+			expect(bytes.length).toBeLessThan(limit[lod]);
 			const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());
 			expect(gltf.buffers.every((buffer: { uri?: string }) => !buffer.uri)).toBe(true);
 			// Contact occlusion is embedded in the GLB, without runtime asset requests.
@@ -94,7 +116,7 @@ for (const model of assets)
 			const rubber = gltf.materials.filter((material: { name: string }) =>
 				material.name.endsWith('-rubber')
 			);
-			expect(rubber.length).toBeGreaterThan(0);
+			if (model.id !== 'brick-firestation') expect(rubber.length).toBeGreaterThan(0);
 			expect(
 				rubber.every((material: any) => material.pbrMetallicRoughness.roughnessFactor >= 0.7)
 			).toBe(true);
@@ -112,7 +134,8 @@ for (const model of assets)
 				expect(material.pbrMetallicRoughness.baseColorFactor[3]).toBe(1);
 				// Clear tinted plastic has no opaque diffuse component.
 				expect(material.extensions.KHR_materials_transmission.transmissionFactor).toBe(1);
-				expect(material.extensions.KHR_materials_ior.ior).toBe(1.49);
+				const pane = /Trans_(Light_Blue|Clear|Black)/.test(material.name);
+				expect(material.extensions.KHR_materials_ior.ior).toBe(pane ? 1.16 : 1.49);
 				expect(material.pbrMetallicRoughness.roughnessFactor).toBe(0);
 				expect(material.extensions.KHR_materials_volume.thicknessFactor).toBeGreaterThan(0);
 				expect(material.extensions.KHR_materials_volume.thicknessFactor).toBeLessThanOrEqual(0.001);

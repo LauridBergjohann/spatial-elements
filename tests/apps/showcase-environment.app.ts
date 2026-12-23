@@ -27,7 +27,7 @@ test('industrial resolves the current shell while loading and relights without r
 }) => {
 	await page.setViewportSize({ width: 1895, height: 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'system'));
+	await page.addInitScript(() => sessionStorage.setItem('spatial-elements-theme', 'system'));
 	const requests: string[] = [];
 	page.on('request', (request) => {
 		if (request.url().includes('/assets/showcase/hero/')) requests.push(request.url());
@@ -96,7 +96,7 @@ test('industrial keeps both yellow aisle edges in place through a theme change a
 }) => {
 	await page.setViewportSize({ width: 1920, height: 900 });
 	await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
-	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'system'));
+	await page.addInitScript(() => sessionStorage.setItem('spatial-elements-theme', 'system'));
 	await page.goto('/showcase/industrial/?stage-test=1');
 	await page.locator('[data-spatial-hero][data-ready=true]').waitFor({ timeout: 60000 });
 
@@ -185,7 +185,7 @@ for (const [product, index] of [
 		test.setTimeout(120000);
 		const root = '/showcase/industrial/';
 		if (product === 'workstation')
-			await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
+			await page.addInitScript(() => sessionStorage.setItem('spatial-elements-theme', 'dark'));
 		const hero = page.locator('[data-spatial-hero][data-ready=true]');
 		await page.goto(root + '?stage-test=1');
 		await hero.waitFor({ timeout: 60000 });
@@ -429,7 +429,7 @@ test('direct desk excludes unowned accessories and legacy pages keep their own p
 test('industrial direct dark detail keeps an adjusted camera and the static shadow atlas', async ({
 	page
 }, info) => {
-	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
+	await page.addInitScript(() => sessionStorage.setItem('spatial-elements-theme', 'dark'));
 	await page.goto('/showcase/industrial/item-workstation/?stage-test=1');
 	await settled(page);
 	await page.evaluate(() => window.__stageVisualTest!.setView({ azimuth: 35 }));

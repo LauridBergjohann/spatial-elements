@@ -40,7 +40,7 @@ let touches = 0;
 let transitionHolds = 0;
 export const isDeviceOrientationPaused = () => transitionHolds > 0 || touches > 0 || touchPointers.size > 0 || performance.now() < scrollUntil;
 
-/** A captured staged source owns its pose; its destination binds to a neutral sensor baseline. */
+/** A captured source owns its pose; its destination binds to a neutral sensor baseline. */
 export function holdDeviceOrientationForTransition() {
 	transitionHolds += 1;
 	reset();

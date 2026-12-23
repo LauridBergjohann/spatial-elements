@@ -22,7 +22,8 @@ it('counter-rotates in camera space without accumulating or losing the authored 
 	expect(model.position.distanceTo(center)).toBeCloseTo(1);
 	motion.apply(model, camera, center);
 	expect(model.quaternion.angleTo(first)).toBeLessThan(1e-7);
-	motion.update(0, 0, 0, 1);
+	motion.reset();
+	expect(motion.update(0, 0, 0, 1 / 120)).toBe(false);
 	motion.apply(model, camera, center);
 	expect(model.quaternion.angleTo(base)).toBeLessThan(1e-7);
 	expect(model.position.distanceTo(position)).toBeLessThan(1e-7);

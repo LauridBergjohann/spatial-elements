@@ -251,6 +251,7 @@ describe('catalog preview lifetime', () => {
 		);
 		vi.stubGlobal('document', {
 			querySelector: () => ({
+				hasAttribute: () => false,
 				querySelectorAll: () => [],
 				querySelector: (selector: string) =>
 					slots.get(selector.match(/data-spatial-element-id="([^"]+)"/)?.[1] ?? '')
@@ -303,6 +304,11 @@ describe('catalog preview lifetime', () => {
 			return animating;
 		};
 		expect(renderFrame(100)).toBe(false);
+		// At card scale two adjacent layers can be 0.04 screen units apart.
+		// They must remain distinguishable in a 24-bit WebGPU depth buffer.
+		const cardCamera = vi.mocked(renderer.render).mock.calls[0][1];
+		const depth = (z: number) => Math.round(new THREE.Vector3(0, 0, z).project(cardCamera).z * 0xffffff);
+		expect(Math.abs(depth(0) - depth(0.04))).toBeGreaterThan(8);
 		const firstCard = (slots.get('0') as HTMLElement).closest('[data-catalog-card]')!;
 		for (let frame = 1; frame < 60; frame++) renderFrame(100 + frame / 60);
 		expect(vi.mocked(firstCard.setAttribute).mock.calls).toEqual([
@@ -407,7 +413,7 @@ describe('catalog preview lifetime', () => {
 		vi.stubGlobal('document', {
 			querySelectorAll: () => [],
 			documentElement: { scrollHeight: 1200 },
-			querySelector: () => ({ querySelectorAll: () => [], querySelector: () => slot })
+			querySelector: () => ({ hasAttribute: () => false, querySelectorAll: () => [], querySelector: () => slot })
 		});
 		const scene = new THREE.Group();
 		scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));

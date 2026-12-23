@@ -1,6 +1,6 @@
 import { STAGE_PANEL_LAYOUT_EVENT, STAGE_PANEL_VISUAL_EVENT } from '../stage/panelContext.js';
 import { getStickyPanelTop } from '../stage/stageDom.js';
-import type { ResponsiveLayoutInput } from './responsiveLayout.js';
+import { resolveDetailLayout, type ResponsiveLayoutInput } from './responsiveLayout.js';
 import {
 	STAGE_SCROLL_PRIORITY,
 	getStageVisualScrollPosition,
@@ -197,6 +197,7 @@ export class SpatialElementDockController {
 	destroy() {
 		if (!this.started) return;
 		this.started = false;
+		delete this.root.dataset.spatialCardClipTop;
 		this.stopScrollFrames?.();
 		this.stopScrollFrames = undefined;
 		window.removeEventListener('resize', this.handleResize);
@@ -275,6 +276,7 @@ export class SpatialElementDockController {
 		this.minimapViewportLeft = Math.max(Number.isFinite(metrics.safeArea?.left) ? metrics.safeArea!.left! : 0, 0);
 		// The fixed 3XL pane owns its header and submenu separately (step 10).
 		if (!geometry) {
+			this.setCardClipTop(resolveDetailLayout(metrics).pane?.body.y ?? 0);
 			this.applyState(false);
 			this.setMinimapModelTop(undefined);
 			this.minimapFrame.removeAttribute('data-stage-minimap-model-left');
@@ -323,7 +325,8 @@ export class SpatialElementDockController {
 			const panelRadius = Number.parseFloat(
 				getComputedStyle(this.tabsFrame).getPropertyValue('--stage-panel-radius')
 			);
-			if (Number.isFinite(panelRadius)) this.tabsPanelRadius = Math.max(panelRadius, 0);
+			this.tabsPanelRadius = geometry.layout === 'xs' || geometry.layout === 's'
+				? 0 : Number.isFinite(panelRadius) ? Math.max(panelRadius, 0) : 12;
 			this.tabsDockProgress = -1;
 			this.tabsDock = geometry.submenu;
 			this.tabsBreakpoint = getSpatialElementTabsDockBreakpoint(
@@ -364,8 +367,18 @@ export class SpatialElementDockController {
 		this.applyState(docked);
 		this.applyTabsPresentation(tabsDocked);
 		this.applyTabsState(tabsDocked);
+		this.setCardClipTop(this.tabsDocked && this.tabsDock
+			? this.tabsDock.top + this.tabsDock.height
+			: presentationProgress > 0 ? this.stickyHeaderBottom : 0);
 		this.presentationProgress = presentationProgress;
 		this.presentationRevision++;
+	}
+
+	// Card meshes share the foreground canvas with the docked minimap.
+	// Reuse the measured dock instead of forcing a DOM read on every frame.
+	private setCardClipTop(bottom: number) {
+		const value = String(Math.ceil(bottom));
+		if (this.root.dataset.spatialCardClipTop !== value) this.root.dataset.spatialCardClipTop = value;
 	}
 
 	private applyState(docked: boolean) {
@@ -638,8 +651,6 @@ export class SpatialElementDockController {
 			this.paneTabs.toggleAttribute('data-active', true);
 			this.moveTabsTo(this.paneTabs);
 			this.sourceTabsList.dataset.spatialElementTabList = 'docked';
-			const links = this.sourceTabsList.querySelector<HTMLElement>(TABS_LINKS);
-			if (links?.scrollWidth) this.paneTabs.style.setProperty('--spatial-detail-submenu-natural-width', `${links.scrollWidth}px`);
 		} else if (this.tabsInPane) {
 			this.root.removeAttribute('data-spatial-detail-pane-tabs');
 			this.setSourceTabsSurfaceVisible(true);

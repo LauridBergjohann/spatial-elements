@@ -107,11 +107,11 @@ export function resolveDetailNavigation(frame: DetailNavigationFrame) {
 export class DetailNavigationPresentation {
 	private position = 0;
 	private navigation?: { token: number; from: number; to: number };
-	private listeners = new Set<(position: number) => void>();
+	private listeners = new Set<(position: number, animate: boolean) => void>();
 
-	subscribe(listener: (position: number) => void) {
+	subscribe(listener: (position: number, animate: boolean) => void) {
 		this.listeners.add(listener);
-		listener(this.position);
+		listener(this.position, false);
 		return () => { this.listeners.delete(listener); };
 	}
 
@@ -127,7 +127,11 @@ export class DetailNavigationPresentation {
 			this.navigation = { token: navigation.token, from: this.position, to: target };
 		} else if (!navigation) this.navigation = undefined;
 		const journey = this.navigation;
-		let position = resolved.position;
+		// Manual scrolling can stop between stations. Animate to the whole tab
+		// on owner changes. Anchor journeys already supply their own clock.
+		let position = frame.navigation ? resolved.position : frame.sections
+			.filter(section => (section.headingLevel ?? 2) === 2)
+			.findIndex(section => section.id === resolved.activeId) + 1;
 		if (navigation && journey) {
 			const distance = navigation.toY - navigation.fromY;
 			const progress = Math.abs(distance) < 1 ? 1 : clamp((frame.scrollY - navigation.fromY) / distance);
@@ -135,7 +139,7 @@ export class DetailNavigationPresentation {
 		}
 		if (position !== this.position) {
 			this.position = position;
-			for (const listener of this.listeners) listener(position);
+			for (const listener of this.listeners) listener(position, !frame.navigation);
 		}
 		return { ...resolved, position };
 	}

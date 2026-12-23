@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { builds, sourceFile, readParts } from './brick-sources.mjs';
 import sharp from 'sharp';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -13,29 +14,57 @@ const destination = path.join(root, 'apps/website/static/assets/playground');
 const assets = [],
 	report = [];
 await fs.mkdir(destination, { recursive: true });
-for (const size of ['Micro', 'Medi', 'Maxi']) {
-	const id = `brick-police-${size.toLowerCase()}`;
-	const views = [
-		['', 'studio', 'Studio view', 'front three-quarter studio rendering'],
-		...(size === 'Micro'
-			? [['_1', 'front', 'Front view', 'closer front three-quarter rendering']]
-			: []),
-		['_2', 'cabin', 'Cabin and cargo', 'overhead rendering showing the cabin and cargo area'],
-		[
-			'_3',
-			'accessories',
-			'Removable accessories',
-			'rear rendering with the cargo box open and accessories beside the car'
-		],
-		...(size === 'Micro'
-			? [['_Back', 'rear', 'Rear view', 'rear three-quarter studio rendering']]
-			: []),
-		['_cover', 'diorama', 'Diorama', 'rendering in a rocky brick-built landscape']
-	];
+const labels = {
+	studio: 'Studio view',
+	front: 'Front view',
+	side: 'Side view',
+	utensils: 'Equipment and accessories',
+	street: 'On the street',
+	driving: 'On patrol',
+	mountains: 'In the mountains',
+	'open-gates': 'Garage doors open',
+	'open-slide': 'Fire pole and hinged wall',
+	heliport: 'Rooftop heliport',
+	'command-center': 'Command centre',
+	desk: 'Dispatch desk',
+	truck: 'Tractor unit',
+	cockpit: 'Cab interior',
+	trailer: 'Three-axle trailer',
+	container1: 'Inside the mobile laboratory',
+	container2: 'Research module',
+	beds: 'Sleeping quarters',
+	garage: 'Rear garage',
+	car: 'Tipper vehicle'
+};
+const assembly = path.resolve(destination, '../assembly');
+for (const { id, title, slug } of builds) {
+	const document = id.replace('brick-police-', 'police-car-');
+	await fs.copyFile(sourceFile(source, slug, 'pdf'), path.join(assembly, document + '.pdf'));
+	const xml = sourceFile(source, slug, 'xml');
+	const wanted = path.join(assembly, id + '.xml');
+	if (xml) await fs.copyFile(xml, wanted);
+	else
+		await fs.writeFile(
+			wanted,
+			'<INVENTORY>\n' +
+				readParts(id)
+					.map(
+						({ number, color, count }) =>
+							`  <ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>${number}</ITEMID><COLOR>${color}</COLOR><MINQTY>${count}</MINQTY></ITEM>`
+					)
+					.join('\n') +
+				'\n</INVENTORY>\n'
+		);
+	const files = await fs.readdir(path.join(source, slug));
 	const images = [];
-	for (const [suffix, view, label, description] of views) {
-		const filename = `Police Car ${size}${suffix}.png`;
-		const input = await fs.readFile(path.join(source, filename));
+	for (const [view, label] of Object.entries(labels)) {
+		const filename = files.find((file) =>
+			view === 'studio'
+				? file === slug.replace('firestation', 'fire-station') + '.png'
+				: file.endsWith('-' + view + '.png') || file.endsWith('_' + view + '.png')
+		);
+		if (!filename || (view === 'truck' && slug !== 'volcano-explorer-truck')) continue;
+		const input = await fs.readFile(path.join(source, slug, filename));
 		const variants = {};
 		for (const [variant, limit, quality, ending] of [
 			['full', 1920, 88, ''],
@@ -46,7 +75,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 			const output = await sharp(input)
 				.rotate()
 				.resize({ width: limit, height: limit, fit: 'inside', withoutEnlargement: true })
-				.webp({ quality, alphaQuality: 100, effort: 6 })
+				.webp({ quality, alphaQuality: 100, effort: 3 })
 				.toBuffer({ resolveWithObject: true });
 			await fs.writeFile(path.join(destination, name), output.data);
 			variants[variant] = {
@@ -59,7 +88,9 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		images.push({
 			id: `${id}-${view}`,
 			label,
-			alt: `Police Car ${size}: ${description}.`,
+			alt: title + ' – ' + label,
+			view,
+			fit: /_(street|driving|mountains)\.png$/.test(filename) ? 'cover' : 'contain',
 			...variants.full,
 			thumbnail: variants.thumbnail
 		});
@@ -71,8 +102,31 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 			...variants
 		});
 	}
+	if (images.length !== files.filter((f) => f.endsWith('.png')).length) throw Error(slug);
 	assets.push({ id, images });
 }
+const refs = path.join(source, 'references');
+const catalog = (await fs.readFile(path.join(refs, 'references.txt'), 'utf8')).replaceAll('\r', '');
+const references = {};
+await fs.mkdir(path.join(destination, 'references'), { recursive: true });
+for (const [, id, title, href] of catalog.matchAll(
+	/^(\w+)\nEN(?:\/DE)?: (.+)\nDE: .+\n(https:\/\/www\.bricklink\.com\/\S+)/gm
+)) {
+	const src = '/assets/playground/references/' + id + '.webp';
+	const file = path.join(root, 'apps/website/static', src);
+	if ((await fs.readdir(refs)).includes(id + '.webp'))
+		await fs.copyFile(path.join(refs, id + '.webp'), file);
+	else
+		await sharp(path.join(refs, id + '.png'))
+			.resize({ width: 960, withoutEnlargement: true })
+			.webp({ quality: 90, alphaQuality: 100 })
+			.toFile(file);
+	references[id] = { id, title: title.trim(), href: href.replace(/&$/, ''), src };
+}
+await fs.writeFile(
+	path.join(root, 'apps/website/src/lib/showcase/brick-references.json'),
+	JSON.stringify(references, null, 2) + '\n'
+);
 await fs.writeFile(
 	path.join(root, 'apps/website/src/lib/showcase/brick-photo-assets.json'),
 	JSON.stringify(assets, null, 2) + '\n'

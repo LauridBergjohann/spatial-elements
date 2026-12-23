@@ -87,7 +87,7 @@ export class DetailEnvironment {
 	private groupEye?: THREE.PerspectiveCamera;
 
 	/** Each stable caster set needs only one shadow image during a dissolve.
-	 * Scope the second rig to this flight and share all meshes and materials. */
+	 * Assembly wipes and sibling flights reuse one extra rig and share the meshes. */
 	private lightsFor(group: boolean) {
 		const world = this.lease.value;
 		if (!group) return world.lights;
@@ -229,7 +229,7 @@ export class DetailEnvironment {
 			}
 			if (this.contact)
 				placeContact(this.contact, placement, resolvePlacement(placement, portrait));
-			this.lastCaster = '';
+			this.groupCaster = this.lastCaster = '';
 		}
 		return this.placed;
 	}
@@ -248,7 +248,8 @@ export class DetailEnvironment {
 			shift: THREE.Vector3;
 			visibility: { support: number; background: number; validity: number };
 		},
-		reveal = 1
+		reveal = 1,
+		assemblyStep?: number
 	) {
 		const world = this.lease.value;
 		world.mount(this.scene, this.isDark());
@@ -270,16 +271,13 @@ export class DetailEnvironment {
 		}
 		model.updateWorldMatrix(true, false);
 		camera.updateMatrixWorld();
-		// Only dynamic shadow maps need a second camera and light rig for the
-		// sibling dissolve. Baked shadows travel with their product meshes.
+		// Both renders of the wipe must sample their own caster set. Three
+		// can coalesce shadow updates for the same camera in one frame.
 		const dynamicShadows = world.lights.some((l) => l.castShadow);
-		const group = flight?.siblings === true && dynamicShadows;
+		const group = dynamicShadows && (flight?.siblings === true || assemblyStep !== undefined);
 		const lights = this.lightsFor(group);
-		const eye = group
-			? this.groupEye!.copy(camera)
-			: flight
-				? camera
-				: worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const view = flight ? camera : worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const eye = group ? this.groupEye!.copy(view) : view;
 		// Flight cameras and their focus already share the room coordinate system.
 		const focusPoint = flight ? focus : focus
 			.clone()
@@ -317,7 +315,7 @@ export class DetailEnvironment {
 			type = renderer.shadowMap.type,
 			exposure = renderer.toneMappingExposure;
 		const caster = visible
-			? `${model.id}/${step}/${model.children.length}/${support > 0}`
+			? `${model.id}/${step}/${assemblyStep ?? 'all'}/${model.children.length}/${support > 0}`
 			: 'hidden';
 		const changed = dynamicShadows && caster !== (group ? this.groupCaster : this.lastCaster);
 		try {

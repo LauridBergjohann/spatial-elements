@@ -10,7 +10,11 @@
   "rows": [
     {
       "id": "6157.dat:0",
-      "label": "Plate  2 x  2 with 2 Wheel Pins Extended without Wishbones",
+      "label": "Plate, Modified 2 x 2 with Wheels Holder Wide and Hole",
+      "brickLink": {
+        "number": "6157",
+        "color": "11"
+      },
       "detail": "6157.dat",
       "rendered": "6157.dat",
       "color": {
@@ -26,7 +30,11 @@
     },
     {
       "id": "63082.dat:0",
-      "label": "Plate  2 x  2 with Socket Joint-8 Square and Axlehole",
+      "label": "Plate, Modified 2 x 2 with Tow Ball Socket, Short, Flattened with Holes and Axle Hole in Center",
+      "brickLink": {
+        "number": "63082",
+        "color": "11"
+      },
       "detail": "63082.dat",
       "rendered": "63082.dat",
       "color": {
@@ -41,7 +49,11 @@
     },
     {
       "id": "3022.dat:0",
-      "label": "Plate  2 x  2",
+      "label": "Plate 2 x 2",
+      "brickLink": {
+        "number": "3022",
+        "color": "11"
+      },
       "detail": "3022.dat",
       "rendered": "3022.dat",
       "color": {
@@ -57,7 +69,11 @@
     },
     {
       "id": "3021.dat:0",
-      "label": "Plate  2 x  3",
+      "label": "Plate 2 x 3",
+      "brickLink": {
+        "number": "3021",
+        "color": "11"
+      },
       "detail": "3021.dat",
       "rendered": "3021.dat",
       "color": {
@@ -72,7 +88,11 @@
     },
     {
       "id": "3832.dat:0",
-      "label": "Plate  2 x 10",
+      "label": "Plate 2 x 10",
+      "brickLink": {
+        "number": "3832",
+        "color": "11"
+      },
       "detail": "3832.dat",
       "rendered": "3832.dat",
       "color": {
@@ -87,7 +107,11 @@
     },
     {
       "id": "3023.dat:0",
-      "label": "Plate  1 x  2",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "11"
+      },
       "detail": "3023.dat",
       "rendered": "3023.dat",
       "color": {
@@ -103,7 +127,11 @@
     },
     {
       "id": "99781.dat:0",
-      "label": "Bracket  1 x  2 -  1 x  2 Down",
+      "label": "Bracket 1 x 2 - 1 x 2",
+      "brickLink": {
+        "number": "99781",
+        "color": "11"
+      },
       "detail": "99781.dat",
       "rendered": "99781.dat",
       "color": {
@@ -118,7 +146,11 @@
     },
     {
       "id": "3031.dat:272",
-      "label": "Plate  4 x  4",
+      "label": "Plate 4 x 4",
+      "brickLink": {
+        "number": "3031",
+        "color": "63"
+      },
       "detail": "3031.dat",
       "rendered": "3031.dat",
       "color": {
@@ -133,7 +165,11 @@
     },
     {
       "id": "3023.dat:272",
-      "label": "Plate  1 x  2",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "63"
+      },
       "detail": "3023.dat",
       "rendered": "3023.dat",
       "color": {
@@ -149,7 +185,11 @@
     },
     {
       "id": "4070.dat:272",
-      "label": "Brick  1 x  1 with Headlight",
+      "label": "Brick, Modified 1 x 1 with Headlight",
+      "brickLink": {
+        "number": "4070",
+        "color": "63"
+      },
       "detail": "4070.dat",
       "rendered": "4070.dat",
       "color": {
@@ -165,7 +205,11 @@
     },
     {
       "id": "3710.dat:368",
-      "label": "Plate  1 x  4",
+      "label": "Plate 1 x 4",
+      "brickLink": {
+        "number": "3710",
+        "color": "236"
+      },
       "detail": "3710.dat",
       "rendered": "3710.dat",
       "color": {
@@ -181,7 +225,11 @@
     },
     {
       "id": "3023.dat:368",
-      "label": "Plate  1 x  2",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "236"
+      },
       "detail": "3023.dat",
       "rendered": "3023.dat",
       "color": {
@@ -197,7 +245,11 @@
     },
     {
       "id": "30374.dat:0",
-      "label": "Bar  4L Lightsaber Blade",
+      "label": "Bar   4L (Lightsaber Blade / Wand)",
+      "brickLink": {
+        "number": "30374",
+        "color": "11"
+      },
       "detail": "30374.dat",
       "rendered": "30374.dat",
       "color": {
@@ -213,7 +265,11 @@
     },
     {
       "id": "32803.dat:0",
-      "label": "Slope Brick Curved  2 x  2 Inverted",
+      "label": "Slope, Curved, Inverted 2 x 2 x 2/3",
+      "brickLink": {
+        "number": "32803",
+        "color": "11"
+      },
       "detail": "32803.dat",
       "rendered": "32803.dat",
       "color": {
@@ -229,11 +285,15 @@
     },
     {
       "id": "32803.dat:72",
-      "label": "Slope Brick Curved  2 x  2 Inverted",
+      "label": "Slope, Curved, Inverted 2 x 2 x 2/3",
+      "brickLink": {
+        "number": "32803",
+        "color": "85"
+      },
       "detail": "32803.dat",
       "rendered": "32803.dat",
       "color": {
-        "name": "Dark Bluish Grey",
+        "name": "Dark Bluish Gray",
         "hex": "#646464"
       },
       "colorCode": 72,
@@ -247,7 +307,11 @@
     },
     {
       "id": "2310.dat:272",
-      "label": "Slope Brick 45  2 x  1 Inverted with 0.667 Cutout",
+      "label": "Slope, Inverted 45 2 x 1 with 2/3 Cutout",
+      "brickLink": {
+        "number": "2310",
+        "color": "63"
+      },
       "detail": "2310.dat",
       "rendered": "2310.dat",
       "color": {
@@ -265,7 +329,11 @@
     },
     {
       "id": "3003.dat:272",
-      "label": "Brick  2 x  2",
+      "label": "Brick 2 x 2",
+      "brickLink": {
+        "number": "3003",
+        "color": "63"
+      },
       "detail": "3003.dat",
       "rendered": "3003.dat",
       "color": {
@@ -280,11 +348,15 @@
     },
     {
       "id": "63965.dat:72",
-      "label": "Bar  6L with Thick Stop",
+      "label": "Bar   6L with Stop Ring",
+      "brickLink": {
+        "number": "63965",
+        "color": "85"
+      },
       "detail": "63965.dat",
       "rendered": "63965.dat",
       "color": {
-        "name": "Dark Bluish Grey",
+        "name": "Dark Bluish Gray",
         "hex": "#646464"
       },
       "colorCode": 72,
@@ -296,11 +368,15 @@
     },
     {
       "id": "61252.dat:72",
-      "label": "Plate  1 x  1 with Clip Horizontal (Thick C-Clip)",
+      "label": "Plate, Modified 1 x 1 with Open O Clip (Horizontal Grip)",
+      "brickLink": {
+        "number": "61252",
+        "color": "85"
+      },
       "detail": "61252.dat",
       "rendered": "61252.dat",
       "color": {
-        "name": "Dark Bluish Grey",
+        "name": "Dark Bluish Gray",
         "hex": "#646464"
       },
       "colorCode": 72,
@@ -314,7 +390,11 @@
     },
     {
       "id": "98282.dat:272",
-      "label": "Car Mudguard  4 x  2.5 x  1",
+      "label": "Vehicle, Mudguard 4 x 2 1/2 x 1 with Arch Round",
+      "brickLink": {
+        "number": "98282",
+        "color": "63"
+      },
       "detail": "98282.dat",
       "rendered": "98282.dat",
       "color": {
@@ -332,7 +412,11 @@
     },
     {
       "id": "3020.dat:272",
-      "label": "Plate  2 x  4",
+      "label": "Plate 2 x 4",
+      "brickLink": {
+        "number": "3020",
+        "color": "63"
+      },
       "detail": "3020.dat",
       "rendered": "3020.dat",
       "color": {
@@ -350,11 +434,15 @@
     },
     {
       "id": "3022.dat:71",
-      "label": "Plate  2 x  2",
+      "label": "Plate 2 x 2",
+      "brickLink": {
+        "number": "3022",
+        "color": "86"
+      },
       "detail": "3022.dat",
       "rendered": "3022.dat",
       "color": {
-        "name": "Light Bluish Grey",
+        "name": "Light Bluish Gray",
         "hex": "#969696"
       },
       "colorCode": 71,
@@ -365,7 +453,11 @@
     },
     {
       "id": "3004.dat:272",
-      "label": "Brick  1 x  2",
+      "label": "Brick 1 x 2",
+      "brickLink": {
+        "number": "3004",
+        "color": "63"
+      },
       "detail": "3004.dat",
       "rendered": "3004.dat",
       "color": {
@@ -381,7 +473,11 @@
     },
     {
       "id": "33909.dat:15",
-      "label": "Plate  2 x  2 with 2 Studs on One Edge",
+      "label": "Tile, Modified 2 x 2 with Studs on Edge",
+      "brickLink": {
+        "number": "33909",
+        "color": "1"
+      },
       "detail": "33909.dat",
       "rendered": "33909.dat",
       "color": {
@@ -396,7 +492,11 @@
     },
     {
       "id": "3829c01.dat:15",
-      "label": "Car Steering Stand and Wheel (Complete)",
+      "label": "Vehicle, Steering Stand 1 x 2 with Black Steering Wheel",
+      "brickLink": {
+        "number": "3829c01",
+        "color": "1"
+      },
       "detail": "3829c01.dat",
       "rendered": "3829c01.dat",
       "color": {
@@ -411,7 +511,11 @@
     },
     {
       "id": "3710.dat:272",
-      "label": "Plate  1 x  4",
+      "label": "Plate 1 x 4",
+      "brickLink": {
+        "number": "3710",
+        "color": "63"
+      },
       "detail": "3710.dat",
       "rendered": "3710.dat",
       "color": {
@@ -426,7 +530,11 @@
     },
     {
       "id": "6231.dat:272",
-      "label": "Panel  1 x  1 x  1 Corner with Rounded Corners",
+      "label": "Panel 1 x 1 x 1 Corner",
+      "brickLink": {
+        "number": "6231",
+        "color": "63"
+      },
       "detail": "6231.dat",
       "rendered": "6231.dat",
       "color": {
@@ -444,7 +552,11 @@
     },
     {
       "id": "3822.dat:272",
-      "label": "Door  1 x  3 x  1 Left",
+      "label": "Door 1 x 3 x 1 Left",
+      "brickLink": {
+        "number": "3822",
+        "color": "63"
+      },
       "detail": "3822.dat",
       "rendered": "3822.dat",
       "color": {
@@ -459,7 +571,11 @@
     },
     {
       "id": "3821.dat:272",
-      "label": "Door  1 x  3 x  1 Right",
+      "label": "Door 1 x 3 x 1 Right",
+      "brickLink": {
+        "number": "3821",
+        "color": "63"
+      },
       "detail": "3821.dat",
       "rendered": "3821.dat",
       "color": {
@@ -474,7 +590,11 @@
     },
     {
       "id": "3005.dat:272",
-      "label": "Brick  1 x  1",
+      "label": "Brick 1 x 1",
+      "brickLink": {
+        "number": "3005",
+        "color": "63"
+      },
       "detail": "3005.dat",
       "rendered": "3005.dat",
       "color": {
@@ -494,11 +614,15 @@
     },
     {
       "id": "3068b.dat:72",
-      "label": "Tile  2 x  2 with Groove",
+      "label": "Tile 2 x 2",
+      "brickLink": {
+        "number": "3068",
+        "color": "85"
+      },
       "detail": "3068b.dat",
       "rendered": "3068b.dat",
       "color": {
-        "name": "Dark Bluish Grey",
+        "name": "Dark Bluish Gray",
         "hex": "#646464"
       },
       "colorCode": 72,
@@ -509,11 +633,15 @@
     },
     {
       "id": "3794b.dat:72",
-      "label": "Plate  1 x  2 with Groove with 1 Centre Stud",
+      "label": "Plate, Modified 1 x 2 with 1 Stud with Groove (Jumper)",
+      "brickLink": {
+        "number": "3794b",
+        "color": "85"
+      },
       "detail": "3794b.dat",
       "rendered": "3794b.dat",
       "color": {
-        "name": "Dark Bluish Grey",
+        "name": "Dark Bluish Gray",
         "hex": "#646464"
       },
       "colorCode": 72,
@@ -525,7 +653,11 @@
     },
     {
       "id": "15207.dat:272",
-      "label": "Panel  1 x  4 x  1 with Rounded Corners, Thin Wall",
+      "label": "Panel 1 x 4 x 1",
+      "brickLink": {
+        "number": "30413",
+        "color": "63"
+      },
       "detail": "15207.dat",
       "rendered": "15207.dat",
       "color": {
@@ -541,7 +673,11 @@
     },
     {
       "id": "4865a.dat:272",
-      "label": "Panel  1 x  2 x  1 with Square Corners",
+      "label": "Panel 1 x 2 x 1",
+      "brickLink": {
+        "number": "4865",
+        "color": "63"
+      },
       "detail": "4865a.dat",
       "rendered": "4865a.dat",
       "color": {
@@ -556,7 +692,11 @@
     },
     {
       "id": "3024.dat:272",
-      "label": "Plate  1 x  1",
+      "label": "Plate 1 x 1",
+      "brickLink": {
+        "number": "3024",
+        "color": "63"
+      },
       "detail": "3024.dat",
       "rendered": "3024.dat",
       "color": {
@@ -574,7 +714,11 @@
     },
     {
       "id": "44728.dat:272",
-      "label": "Bracket  1 x  2 -  2 x  2 Down",
+      "label": "Bracket 1 x 2 - 2 x 2",
+      "brickLink": {
+        "number": "44728",
+        "color": "63"
+      },
       "detail": "44728.dat",
       "rendered": "44728.dat",
       "color": {
@@ -589,7 +733,11 @@
     },
     {
       "id": "36841.dat:272",
-      "label": "Bracket  1 x  1 -  1 x  1 Down",
+      "label": "Bracket 1 x 1 - 1 x 1",
+      "brickLink": {
+        "number": "36841",
+        "color": "63"
+      },
       "detail": "36841.dat",
       "rendered": "36841.dat",
       "color": {
@@ -605,7 +753,11 @@
     },
     {
       "id": "85984.dat:0",
-      "label": "Slope Brick 31  1 x  2 x  0.667",
+      "label": "Slope 30 1 x 2 x 2/3",
+      "brickLink": {
+        "number": "85984",
+        "color": "11"
+      },
       "detail": "85984.dat",
       "rendered": "85984.dat",
       "color": {
@@ -620,7 +772,11 @@
     },
     {
       "id": "2420.dat:272",
-      "label": "Plate  2 x  2 Corner",
+      "label": "Plate 2 x 2 Corner",
+      "brickLink": {
+        "number": "2420",
+        "color": "63"
+      },
       "detail": "2420.dat",
       "rendered": "2420.dat",
       "color": {
@@ -636,7 +792,11 @@
     },
     {
       "id": "36840.dat:0",
-      "label": "Bracket  1 x  1 -  1 x  1 Up",
+      "label": "Bracket 1 x 1 - 1 x 1 Inverted",
+      "brickLink": {
+        "number": "36840",
+        "color": "11"
+      },
       "detail": "36840.dat",
       "rendered": "36840.dat",
       "color": {
@@ -652,11 +812,15 @@
     },
     {
       "id": "85984pc2.dat:71",
-      "label": "Slope Brick 31  1 x  2 x  0.667 with Black Oval Dashboard with Silver, Medium Azure and Red Gauges Pattern",
+      "label": "Slope 30 1 x 2 x 2/3 with Black Oval Dashboard with Silver, Medium Azure and Red Gauges Pattern",
+      "brickLink": {
+        "number": "85984pb289",
+        "color": "86"
+      },
       "detail": "85984pc2.dat",
       "rendered": "85984pc2.dat",
       "color": {
-        "name": "Light Bluish Grey",
+        "name": "Light Bluish Gray",
         "hex": "#969696"
       },
       "colorCode": 71,
@@ -667,7 +831,11 @@
     },
     {
       "id": "41740.dat:272",
-      "label": "Plate  1 x  4 with Two Studs and Groove",
+      "label": "Plate, Modified 1 x 4 with 2 Studs with Groove",
+      "brickLink": {
+        "number": "41740",
+        "color": "63"
+      },
       "detail": "41740.dat",
       "rendered": "41740.dat",
       "color": {
@@ -682,7 +850,11 @@
     },
     {
       "id": "54200.dat:0",
-      "label": "Slope Brick 31  1 x  1 x  0.667",
+      "label": "Slope 30 1 x 1 x 2/3",
+      "brickLink": {
+        "number": "54200",
+        "color": "11"
+      },
       "detail": "54200.dat",
       "rendered": "54200.dat",
       "color": {
@@ -698,11 +870,15 @@
     },
     {
       "id": "54200.dat:47",
-      "label": "Slope Brick 31  1 x  1 x  0.667",
+      "label": "Slope 30 1 x 1 x 2/3",
+      "brickLink": {
+        "number": "54200",
+        "color": "12"
+      },
       "detail": "54200.dat",
       "rendered": "54200.dat",
       "color": {
-        "name": "Trans Clear",
+        "name": "Trans-Clear",
         "hex": "#FCFCFC"
       },
       "colorCode": 47,
@@ -714,7 +890,11 @@
     },
     {
       "id": "2555.dat:0",
-      "label": "Tile  1 x  1 with Clip",
+      "label": "Tile, Modified 1 x 1 with Clip",
+      "brickLink": {
+        "number": "2555",
+        "color": "11"
+      },
       "detail": "2555.dat",
       "rendered": "2555.dat",
       "color": {
@@ -732,11 +912,15 @@
     },
     {
       "id": "3070b.dat:46",
-      "label": "Tile  1 x  1 with Groove",
+      "label": "Tile 1 x 1",
+      "brickLink": {
+        "number": "3070",
+        "color": "19"
+      },
       "detail": "3070b.dat",
       "rendered": "3070b.dat",
       "color": {
-        "name": "Trans Yellow",
+        "name": "Trans-Yellow",
         "hex": "#F5CD2F"
       },
       "colorCode": 46,
@@ -748,7 +932,11 @@
     },
     {
       "id": "60897.dat:272",
-      "label": "Plate  1 x  1 with Clip Vertical (Thick C-Clip)",
+      "label": "Plate, Modified 1 x 1 with Open O Clip Thick (Vertical Grip)",
+      "brickLink": {
+        "number": "4085d",
+        "color": "63"
+      },
       "detail": "60897.dat",
       "rendered": "60897.dat",
       "color": {
@@ -764,11 +952,15 @@
     },
     {
       "id": "2362b.dat:43",
-      "label": "Panel  1 x  2 x  3 with Hollow Studs",
+      "label": "Panel 1 x 2 x 3 - Hollow Studs",
+      "brickLink": {
+        "number": "2362b",
+        "color": "15"
+      },
       "detail": "2362b.dat",
       "rendered": "2362b.dat",
       "color": {
-        "name": "Trans Light Blue",
+        "name": "Trans-Light Blue",
         "hex": "#AEE9EF"
       },
       "colorCode": 43,
@@ -779,7 +971,11 @@
     },
     {
       "id": "87087.dat:272",
-      "label": "Brick  1 x  1 with Stud on 1 Side",
+      "label": "Brick, Modified 1 x 1 with Stud on Side",
+      "brickLink": {
+        "number": "87087",
+        "color": "63"
+      },
       "detail": "87087.dat",
       "rendered": "87087.dat",
       "color": {
@@ -795,7 +991,11 @@
     },
     {
       "id": "3794b.dat:272",
-      "label": "Plate  1 x  2 with Groove with 1 Centre Stud",
+      "label": "Plate, Modified 1 x 2 with 1 Stud with Groove (Jumper)",
+      "brickLink": {
+        "number": "3794b",
+        "color": "63"
+      },
       "detail": "3794b.dat",
       "rendered": "3794b.dat",
       "color": {
@@ -810,7 +1010,11 @@
     },
     {
       "id": "54200.dat:272",
-      "label": "Slope Brick 31  1 x  1 x  0.667",
+      "label": "Slope 30 1 x 1 x 2/3",
+      "brickLink": {
+        "number": "54200",
+        "color": "63"
+      },
       "detail": "54200.dat",
       "rendered": "54200.dat",
       "color": {
@@ -828,11 +1032,15 @@
     },
     {
       "id": "3069b.dat:71",
-      "label": "Tile  1 x  2 with Groove",
+      "label": "Tile 1 x 2",
+      "brickLink": {
+        "number": "3069",
+        "color": "86"
+      },
       "detail": "3069b.dat",
       "rendered": "3069b.dat",
       "color": {
-        "name": "Light Bluish Grey",
+        "name": "Light Bluish Gray",
         "hex": "#969696"
       },
       "colorCode": 71,
@@ -843,7 +1051,11 @@
     },
     {
       "id": "35654.dat:0",
-      "label": "Bar  1 x  4 x  2.5 Grille",
+      "label": "Bar 1 x 4 x 1 2/3 (Grille Guard / Push Bumper)",
+      "brickLink": {
+        "number": "35654",
+        "color": "11"
+      },
       "detail": "35654.dat",
       "rendered": "35654.dat",
       "color": {
@@ -858,11 +1070,15 @@
     },
     {
       "id": "3823.dat:43",
-      "label": "Windscreen  2 x  4 x  2",
+      "label": "Windscreen 2 x 4 x 2",
+      "brickLink": {
+        "number": "3823",
+        "color": "15"
+      },
       "detail": "3823.dat",
       "rendered": "3823.dat",
       "color": {
-        "name": "Trans Light Blue",
+        "name": "Trans-Light Blue",
         "hex": "#AEE9EF"
       },
       "colorCode": 43,
@@ -873,7 +1089,11 @@
     },
     {
       "id": "45677.dat:272",
-      "label": "Wedge  4 x  4 x  0.667 Curved",
+      "label": "Wedge 4 x 4 x 2/3 Triple Curved",
+      "brickLink": {
+        "number": "45677",
+        "color": "63"
+      },
       "detail": "45677.dat",
       "rendered": "45677.dat",
       "color": {
@@ -889,7 +1109,11 @@
     },
     {
       "id": "2420.dat:0",
-      "label": "Plate  2 x  2 Corner",
+      "label": "Plate 2 x 2 Corner",
+      "brickLink": {
+        "number": "2420",
+        "color": "11"
+      },
       "detail": "2420.dat",
       "rendered": "2420.dat",
       "color": {
@@ -905,7 +1129,11 @@
     },
     {
       "id": "15068.dat:0",
-      "label": "Slope Brick Curved  2 x  2 x  0.667",
+      "label": "Slope, Curved 2 x 2 x 2/3",
+      "brickLink": {
+        "number": "15068",
+        "color": "11"
+      },
       "detail": "15068.dat",
       "rendered": "15068.dat",
       "color": {
@@ -920,11 +1148,15 @@
     },
     {
       "id": "3069b.dat:36",
-      "label": "Tile  1 x  2 with Groove",
+      "label": "Tile 1 x 2",
+      "brickLink": {
+        "number": "3069",
+        "color": "17"
+      },
       "detail": "3069b.dat",
       "rendered": "3069b.dat",
       "color": {
-        "name": "Trans Red",
+        "name": "Trans-Red",
         "hex": "#C91A09"
       },
       "colorCode": 36,
@@ -937,11 +1169,15 @@
     },
     {
       "id": "3069b.dat:33",
-      "label": "Tile  1 x  2 with Groove",
+      "label": "Tile 1 x 2",
+      "brickLink": {
+        "number": "3069",
+        "color": "14"
+      },
       "detail": "3069b.dat",
       "rendered": "3069b.dat",
       "color": {
-        "name": "Trans Dark Blue",
+        "name": "Trans-Dark Blue",
         "hex": "#0020A0"
       },
       "colorCode": 33,
@@ -952,7 +1188,11 @@
     },
     {
       "id": "61252.dat:272",
-      "label": "Plate  1 x  1 with Clip Horizontal (Thick C-Clip)",
+      "label": "Plate, Modified 1 x 1 with Open O Clip (Horizontal Grip)",
+      "brickLink": {
+        "number": "61252",
+        "color": "63"
+      },
       "detail": "61252.dat",
       "rendered": "61252.dat",
       "color": {
@@ -967,7 +1207,11 @@
     },
     {
       "id": "1748.dat:0",
-      "label": "Tile  1 x  2 Half Round",
+      "label": "Tile, Round 1 x 2 Half",
+      "brickLink": {
+        "number": "1748",
+        "color": "11"
+      },
       "detail": "1748.dat",
       "rendered": "1748.dat",
       "color": {
@@ -982,7 +1226,11 @@
     },
     {
       "id": "21445.dat:0",
-      "label": "Plate  1 x  2 with 1 Wheel Pin",
+      "label": "Plate, Modified 1 x 2 with Wheel Holder",
+      "brickLink": {
+        "number": "21445",
+        "color": "11"
+      },
       "detail": "21445.dat",
       "rendered": "21445.dat",
       "color": {
@@ -997,7 +1245,11 @@
     },
     {
       "id": "56890.dat:256",
-      "label": "Tyre 12/ 61 x 11 Balloon",
+      "label": "Tire 24 x 12 R Balloon",
+      "brickLink": {
+        "number": "56890",
+        "color": "11"
+      },
       "detail": "56890.dat",
       "rendered": "56890.dat",
       "color": {
@@ -1016,7 +1268,11 @@
     },
     {
       "id": "6014b.dat:0",
-      "label": "Wheel Rim 12 x 11 with Notched Hole",
+      "label": "Wheel 11mm D. x 12mm, Hole Notched for Wheels Holder Pin",
+      "brickLink": {
+        "number": "6014b",
+        "color": "11"
+      },
       "detail": "6014b.dat",
       "rendered": "6014b.dat",
       "color": {
@@ -1035,7 +1291,11 @@
     },
     {
       "id": "77845.dat:0",
-      "label": "Plate  1 x  4 Round Ends with  2 Open Studs on Ends",
+      "label": "Plate, Round 1 x 4 with 2 Open Studs",
+      "brickLink": {
+        "number": "77845",
+        "color": "11"
+      },
       "detail": "77845.dat",
       "rendered": "77845.dat",
       "color": {
@@ -1050,7 +1310,11 @@
     },
     {
       "id": "65578.dat:0",
-      "label": "Plate  1 x  1 Round with Angled Bar",
+      "label": "Bar   1L with Angled Hollow Stud",
+      "brickLink": {
+        "number": "65578",
+        "color": "11"
+      },
       "detail": "65578.dat",
       "rendered": "65578.dat",
       "color": {
@@ -1066,11 +1330,15 @@
     },
     {
       "id": "98138.dat:46",
-      "label": "Tile  1 x  1 Round with Groove",
+      "label": "Tile, Round  1 x 1",
+      "brickLink": {
+        "number": "98138",
+        "color": "19"
+      },
       "detail": "98138.dat",
       "rendered": "98138.dat",
       "color": {
-        "name": "Trans Yellow",
+        "name": "Trans-Yellow",
         "hex": "#F5CD2F"
       },
       "colorCode": 46,
@@ -1084,7 +1352,11 @@
     },
     {
       "id": "11090.dat:0",
-      "label": "Bar Tube with Clip",
+      "label": "Bar Holder with Clip",
+      "brickLink": {
+        "number": "11090",
+        "color": "11"
+      },
       "detail": "11090.dat",
       "rendered": "11090.dat",
       "color": {
@@ -1102,7 +1374,11 @@
     },
     {
       "id": "61252.dat:0",
-      "label": "Plate  1 x  1 with Clip Horizontal (Thick C-Clip)",
+      "label": "Plate, Modified 1 x 1 with Open O Clip (Horizontal Grip)",
+      "brickLink": {
+        "number": "61252",
+        "color": "11"
+      },
       "detail": "61252.dat",
       "rendered": "61252.dat",
       "color": {
@@ -1118,11 +1394,15 @@
     },
     {
       "id": "98138.dat:47",
-      "label": "Tile  1 x  1 Round with Groove",
+      "label": "Tile, Round  1 x 1",
+      "brickLink": {
+        "number": "98138",
+        "color": "12"
+      },
       "detail": "98138.dat",
       "rendered": "98138.dat",
       "color": {
-        "name": "Trans Clear",
+        "name": "Trans-Clear",
         "hex": "#FCFCFC"
       },
       "colorCode": 47,
@@ -1134,7 +1414,11 @@
     },
     {
       "id": "87994.dat:0",
-      "label": "Bar  3L",
+      "label": "Bar   3L (Bar Arrow)",
+      "brickLink": {
+        "number": "87994",
+        "color": "11"
+      },
       "detail": "87994.dat",
       "rendered": "87994.dat",
       "color": {
@@ -1150,7 +1434,11 @@
     },
     {
       "id": "73825.dat:272",
-      "label": "Bracket  1 x  1 -  2 x  1 Up",
+      "label": "Bracket 1 x 1 - 1 x 2 Inverted",
+      "brickLink": {
+        "number": "73825",
+        "color": "63"
+      },
       "detail": "73825.dat",
       "rendered": "73825.dat",
       "color": {
@@ -1166,7 +1454,11 @@
     },
     {
       "id": "6019.dat:272",
-      "label": "Plate  1 x  1 with Clip Horizontal (Thick U-Clip)",
+      "label": "Plate, Modified 1 x 1 with U Clip (Horizontal Grip)",
+      "brickLink": {
+        "number": "6019",
+        "color": "63"
+      },
       "detail": "6019.dat",
       "rendered": "6019.dat",
       "color": {
@@ -1182,7 +1474,11 @@
     },
     {
       "id": "3070a.dat:272",
-      "label": "Tile  1 x  1 without Groove",
+      "label": "Tile 1 x 1 without Groove",
+      "brickLink": {
+        "number": "3070a",
+        "color": "63"
+      },
       "detail": "3070a.dat",
       "rendered": "3070a.dat",
       "color": {
@@ -1198,7 +1494,11 @@
     },
     {
       "id": "3068b.dat:272",
-      "label": "Tile  2 x  2 with Groove",
+      "label": "Tile 2 x 2",
+      "brickLink": {
+        "number": "3068",
+        "color": "63"
+      },
       "detail": "3068b.dat",
       "rendered": "3068b.dat",
       "color": {
@@ -1213,11 +1513,15 @@
     },
     {
       "id": "61482.dat:71",
-      "label": "Minifig Handcuffs",
+      "label": "Minifigure, Utensil Handcuffs",
+      "brickLink": {
+        "number": "61482",
+        "color": "86"
+      },
       "detail": "61482.dat",
       "rendered": "61482.dat",
       "color": {
-        "name": "Light Bluish Grey",
+        "name": "Light Bluish Gray",
         "hex": "#969696"
       },
       "colorCode": 71,
@@ -1228,7 +1532,11 @@
     },
     {
       "id": "3962a.dat:0",
-      "label": "Minifig Radio with Short Handle",
+      "label": "Minifigure, Utensil Radio (Walkie-Talkie) with Compact Handle",
+      "brickLink": {
+        "number": "3962a",
+        "color": "11"
+      },
       "detail": "3962a.dat",
       "rendered": "3962a.dat",
       "color": {
@@ -1243,7 +1551,11 @@
     },
     {
       "id": "30150.dat:15",
-      "label": "Container Adventurers Chest",
+      "label": "Container, Crate 3 x 4 x 1 2/3 with Handholds",
+      "brickLink": {
+        "number": "30150",
+        "color": "1"
+      },
       "detail": "30150.dat",
       "rendered": "30150.dat",
       "color": {
@@ -1258,11 +1570,15 @@
     },
     {
       "id": "2555.dat:71",
-      "label": "Tile  1 x  1 with Clip",
+      "label": "Tile, Modified 1 x 1 with Clip",
+      "brickLink": {
+        "number": "2555",
+        "color": "86"
+      },
       "detail": "2555.dat",
       "rendered": "2555.dat",
       "color": {
-        "name": "Light Bluish Grey",
+        "name": "Light Bluish Gray",
         "hex": "#969696"
       },
       "colorCode": 71,
@@ -1273,7 +1589,11 @@
     },
     {
       "id": "62808.dat:383",
-      "label": "Minifig Key",
+      "label": "Minifigure, Utensil Key",
+      "brickLink": {
+        "number": "40359a",
+        "color": "22"
+      },
       "detail": "62808.dat",
       "rendered": "62808.dat",
       "color": {
@@ -1288,9 +1608,13 @@
     },
     {
       "id": "bl_98138pb182.dat:84",
-      "label": "Tile round 1 x 1 with original print",
+      "label": "Tile, Round 1 x 1 with Donut / Doughnut with Bright Pink Frosting and Dark Azure and Dark Pink Sprinkles Pattern",
+      "brickLink": {
+        "number": "98138pb182",
+        "color": "150"
+      },
       "detail": "bl_98138pb182.dat",
-      "rendered": "98138.dat",
+      "rendered": "98138p2w.dat",
       "color": {
         "name": "Medium Nougat",
         "hex": "#AA7D55"
@@ -1303,7 +1627,11 @@
     },
     {
       "id": "98138pd11.dat:84",
-      "label": "Tile  1 x  1 Round with Pink Doughnut Pattern",
+      "label": "Tile, Round 1 x 1 with Donut / Doughnut with Dark Pink Frosting and Sprinkles Pattern",
+      "brickLink": {
+        "number": "98138pb021",
+        "color": "150"
+      },
       "detail": "98138pd11.dat",
       "rendered": "98138pd11.dat",
       "color": {
@@ -1318,7 +1646,11 @@
     },
     {
       "id": "20398c01.dat:15",
-      "label": "Cup with dome lid",
+      "label": "Minifigure, Utensil Cup, Dome Lid Cup and Straw with Molded Trans-Clear Lid Pattern",
+      "brickLink": {
+        "number": "20398pb01",
+        "color": "1"
+      },
       "detail": "20398c01.dat",
       "rendered": "3899.dat",
       "color": {
@@ -1333,7 +1665,11 @@
     },
     {
       "id": "3068bptd.dat:15",
-      "label": "Tile 2 x 2 with original print",
+      "label": "Tile 2 x 2 with Newspaper 'The Daily Brick' and 'DONUT THIEF STILL HUNGRY' Pattern",
+      "brickLink": {
+        "number": "3068pb1488",
+        "color": "1"
+      },
       "detail": "3068bptd.dat",
       "rendered": "3068b.dat",
       "color": {
@@ -1348,7 +1684,11 @@
     },
     {
       "id": "26603.dat:15",
-      "label": "Tile  2 x  3",
+      "label": "Tile 2 x 3",
+      "brickLink": {
+        "number": "26603",
+        "color": "1"
+      },
       "detail": "26603.dat",
       "rendered": "26603.dat",
       "color": {
@@ -1364,10 +1704,10 @@
     }
   ],
   "definition": {
-    "frameRevision": "d3613f9515dffd7a2492dfb647dbd4e60a6cdada9c1309338ebe4d455831fee6",
+    "frameRevision": "5e349d9c4ad88774502513d5f3e42757782b54392308fbb8e5d3be50aadb3ece",
     "geometry": {
       "url": "/assets/inspection/brick-police-medi.bin",
-      "sha256": "2bf5c7fd4a0608ef4156a1e99aa58c9309a2f5d355808c7f8757509fa7907e5e"
+      "sha256": "c1cca6faa19320cd3044cad7fae7c3588db75f0cc272438ee396cbf0c705a5a6"
     },
     "items": [
       {
@@ -2168,7 +2508,9 @@
       [
         "brick-police-medi:118.7",
         "brick-police-medi:118.8",
-        "brick-police-medi:118.9",
+        "brick-police-medi:118.9"
+      ],
+      [
         "brick-police-medi:119",
         "brick-police-medi:120"
       ],
@@ -2860,8 +3202,10 @@
     ]
   },
   "provenance": {
-    "source": "tooling/asset-pipeline/bricks/models/Police Car Medi.ldr",
-    "sourceSha256": "e4e3aca756c0ada17f426810cde59ce50259ae3aaed31fe53a3fd4b634933cca",
+    "source": "tooling/asset-pipeline/bricks/models/Police Pickup Truck.ldr",
+    "sourceSha256": "939cc2e9c37d9de25b230143add702cd052c0b61def356f9f3a35007f7dbb6ff",
+    "lowSha256": "02faaba9cf2ddb3dc14cdbcfd3762f7f73d315153e484ab3917890e37db8448b",
+    "highSha256": "1417417fd4d24d5b46d683e737bb946ea4a133336ca71b11cd722cdcbc82fad2",
     "specification": "https://www.ldraw.org/article/218.html",
     "instances": [
       {
@@ -3917,7 +4261,7 @@
       {
         "id": "brick-police-medi:121.3",
         "original": "bl_98138pb182.dat",
-        "rendered": "98138.dat",
+        "rendered": "98138p2w.dat",
         "color": 84,
         "itemId": "bl_98138pb182.dat:84"
       },
@@ -4014,14 +4358,12 @@
       }
     ],
     "costs": {
-      "transferBytes": 1110897,
-      "vertices": 158700,
-      "triangles": 299812,
-      "decodedBytes": 5502144,
+      "transferBytes": 1110356,
+      "vertices": 159233,
+      "triangles": 300907,
+      "decodedBytes": 5521680,
       "idleDrawCalls": 0
     },
-    "note": "Library composite parts count once at the original model reference boundary. Existing replacement geometry does not change original part identity. Shared canonical surfaces serve Low and High; visible assembly GLBs retain their existing step/material batching.",
-    "lowSha256": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
-    "highSha256": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692"
+    "note": "Library composite parts count once at the original model reference boundary. Existing replacement geometry does not change original part identity. Shared canonical surfaces serve Low and High; visible assembly GLBs retain their existing step/material batching."
   }
 }

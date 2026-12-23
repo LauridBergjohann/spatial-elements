@@ -29,6 +29,7 @@ test('scroll and focus frames reuse pane geometry without rewriting unchanged st
 			set clipPath(value: string) { writes('clip-path', value); values.set('clip-path', value); } };
 	};
 	const region = (kind: string) => ({ style: style(), inert: false, classList: { contains: () => false },
+		matches: (selector: string) => selector.includes('[' + kind + ']'),
 		hasAttribute: (name: string) => name === kind, toggleAttribute() {}, removeAttribute() {} });
 	const header = region('data-spatial-detail-pane-header');
 	const submenu = region('data-spatial-detail-pane-submenu-shell');
@@ -69,14 +70,15 @@ test('scroll and focus frames reuse pane geometry without rewriting unchanged st
 	expect(header.style.getPropertyValue('--spatial-pane-fixed-compensation')).toBe('180px');
 	expect(submenu.style.getPropertyValue('--spatial-pane-fixed-compensation')).toBe('180px');
 	contentBounds.mockClear();
-	// The submenu follows the last section, while the rest of the stage stays fixed.
+	// The pane header and submenu leave together, independent of the model.
 	for (const virtual of [false, true]) {
 		enhanced = virtual;
 		for (const scrollY of [1000, 1200, 1300, 1000]) {
 			onScroll!({ scrollY } as scrollFrames.StageScrollFrame);
 			const exit = Math.min(0, 1940 - scrollY - 862);
+			expect(body.style.clipPath).toMatch(new RegExp('^inset\\(' + (scrollY + 182 + exit) + 'px '));
 			expect(submenu.style.getPropertyValue('--spatial-pane-fixed-compensation')).toBe(`${(virtual ? scrollY : 0) + exit}px`);
-			expect(header.style.getPropertyValue('--spatial-pane-fixed-compensation')).toBe(`${virtual ? scrollY : 0}px`);
+			expect(header.style.getPropertyValue('--spatial-pane-fixed-compensation')).toBe(`${(virtual ? scrollY : 0) + exit}px`);
 		}
 	}
 	expect(contentBounds).not.toHaveBeenCalled();

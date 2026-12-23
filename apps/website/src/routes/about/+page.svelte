@@ -98,9 +98,8 @@
 			</p>
 			<h3>Local preferences and search</h3>
 			<p>
-				Your light/dark choice is saved in your browser's local storage under <code>
-					spatial-elements-theme
-				</code> until you clear the site's browser data. It is used only to restore your chosen appearance.
+				The site follows your device’s colour scheme until you choose light or dark. We save that
+				choice in session storage under <code> spatial-elements-theme </code> for the current tab session.
 				Search queries are processed in your browser against the documentation index; there is no search
 				service receiving them. Playground settings are held in page memory.
 			</p>

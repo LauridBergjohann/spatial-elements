@@ -21,6 +21,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 function registration(): SpatialHeroRegistration {
 	const canvas = Object.assign(new EventTarget(), {
+		closest: () => null,
 		setAttribute: vi.fn(),
 		removeAttribute: vi.fn(),
 		width: 100,
@@ -134,6 +135,28 @@ it('reuses scene resources across a detail trip without retaining canvas listene
 		load.mockRestore();
 	}
 	expect(dispose).toHaveBeenCalledOnce();
+});
+
+it('can bind an in-flight hover load without registering any speculative input handlers', async () => {
+	const draft = registration(), destination = registration();
+	const listen = vi.spyOn(window, 'addEventListener');
+	const load = vi.fn(async () => ({ scene: new Group() }));
+	const manager = new SpatialElementAssetManager({ loader: { load } });
+	const hero = new SpatialHeroScene(draft, vi.fn(), manager, {} as EnvironmentCache,
+		undefined, false, undefined, new Set(['car']));
+	try {
+		expect(listen).not.toHaveBeenCalled();
+		expect(hero.resume(destination)).toBe(true);
+		expect(hero.canvas).toBe(destination.canvas);
+		await hero.loaded;
+		expect(hero.journeyView()?.registration).toBe(destination);
+		expect(hero.journeyView()?.models.map(model => model.id)).toEqual(['car']);
+		expect(load).toHaveBeenCalledOnce();
+		expect(listen).toHaveBeenCalled();
+	} finally {
+		hero.dispose();
+		manager.dispose();
+	}
 });
 
 it('releases a hero unmounted while its shared model is still loading', async () => {
@@ -294,7 +317,16 @@ it.each([true, false])(
 			expect(scene.suspend()).toBe(true);
 			expect(style.removeProperty).toHaveBeenCalledWith('--spatial-card-proximity');
 			expect(scene.resume(destination)).toBe(true);
-			await scene['refine'](model);
+			scene['refineAfterArrival']();
+			await vi.waitFor(() => {
+				expect(requests).toEqual(['/light.glb', '/full.glb']);
+				if (success) expect(scene['swapGeometry']).toBeTypeOf('function');
+				else expect(manager.getStats().activeLeases).toBe(1);
+			});
+			// The rendered preview stays live until the frame boundary.
+			expect(model.instance.scene.name).toBe('/light.glb');
+			scene['swapGeometry']?.();
+			scene['swapGeometry'] = undefined;
 			expect(requests).toEqual(['/light.glb', '/full.glb']);
 			expect(model.instance.scene.name).toBe(success ? '/full.glb' : '/light.glb');
 			expect(model.instance.scene.parent).toBe(parent);

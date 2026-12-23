@@ -6,6 +6,40 @@
 	syntax: '*';
 	inherits: false;
 }
+@property --spatial-zoom-alpha {
+	syntax: '*';
+	inherits: false;
+}
+
+/* The compositor keeps this small, stationary indicator responsive while
+   an unprepared destination is being decoded or compiled. */
+[data-hero-loading] {
+	position: fixed;
+	z-index: 2147483647;
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	pointer-events: none;
+	background: #fffc;
+	box-shadow: 0 1px 5px #0002;
+	animation: hero-loading-in 90ms 400ms both;
+}
+[data-hero-loading]::before {
+	content: '';
+	width: 12px;
+	height: 12px;
+	border: 2px solid #007b6033;
+	border-top-color: #007b60;
+	border-radius: 50%;
+	animation: hero-loading-turn 800ms linear 400ms infinite;
+}
+@keyframes hero-loading-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hero-loading-turn { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+	[data-hero-loading]::before { animation: none; }
+}
 
 .stage-navigation-feedback {
 	position: fixed;
@@ -67,7 +101,7 @@
 }
 
 .stage[data-catalog-transition] [data-catalog-transition-dom][data-stage-dom-content] {
-	opacity: calc(var(--stage-dom-opacity, 1) * var(--catalog-reveal-opacity, var(--catalog-content-opacity, 1)));
+	opacity: calc(var(--stage-dom-opacity, var(--spatial-zoom-alpha, 1)) * var(--catalog-reveal-opacity, var(--catalog-content-opacity, 1)));
 }
 
 /* Gate the initial paint before panel registration and renderer binding. */

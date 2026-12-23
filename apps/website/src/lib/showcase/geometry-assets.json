@@ -1409,12 +1409,12 @@
     "spatialElementId": "wurm-hks-g4",
     "pair": {
       "status": "verified-canonical-frame",
-      "revision": "hks-g4-metres-front-1",
+      "revision": "hks-g4-metres-front-3",
       "sourceUrl": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-high.glb",
       "low": {
         "url": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-low.glb",
         "format": "glb",
-        "revision": "40f56cdb3d60476cb95ed207275f1509e226e1632785412c25f153bc3ac64ff5",
+        "revision": "e1ec096dc37ce71e529fdfcbe678b61e3dad5ba9a2e0a397640dfdec8d22b11d",
         "requirements": {
           "decoders": [
             "draco"
@@ -1427,7 +1427,7 @@
       "high": {
         "url": "/assets/showcase/wurm-hks-g4/wurm-hks-g4-high.glb",
         "format": "glb",
-        "revision": "0f91c8f4ca0fc793e09285c659ca121339864d69f41472a6dd846ac88055a49f",
+        "revision": "07e58434428c6584b6455c19c30a58d802914b24383857233b923831f5d44a57",
         "requirements": {
           "decoders": [
             "draco"

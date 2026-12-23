@@ -82,10 +82,11 @@
 		}
 		(element.closest('.stage') ?? document.body).append(node);
 		const update = () => {
-			const { panel, stacked } = sectionFullscreenLayout(innerWidth, innerHeight, contentSide);
+			const { panel, stacked } = sectionFullscreenLayout(innerWidth, innerHeight, contentSide, !!inspection);
 			Object.assign(node.style, {
 				left: panel.x + 'px', top: (stacked ? panel.y : panel.y + panel.height / 2) + 'px',
 				width: panel.width + 'px', maxHeight: panel.height + 'px',
+				height: inspection && innerWidth < 840 ? panel.height + 'px' : 'auto',
 				translate: stacked ? 'none' : '0 -50%'
 			});
 		};
@@ -116,7 +117,7 @@
 		const update = () => {
 			const metrics = stage?.getLayoutMetrics?.('stable');
 			const fit = metrics ? interactiveSectionFit(resolveDetailLayout(metrics)) : undefined;
-			const full = detached ? sectionFullscreenLayout(innerWidth, innerHeight, contentSide).controls : undefined;
+			const full = detached ? sectionFullscreenLayout(innerWidth, innerHeight, contentSide, !!inspection).controls : undefined;
 			const region = modelArea?.getBoundingClientRect();
 			const section = context.sectionBounds?.(id) ?? element?.getBoundingClientRect();
 			const left = full ? full.x + full.width / 2 : split ? (fit ? fit.x + fit.width / 2 : innerWidth / 4) : (region ? region.left + region.width / 2 : innerWidth / 2);
@@ -132,10 +133,12 @@
 			// 3XL has a separate, persistent model pane. Its controls frame that
 			// stage, not the shorter reading row; section ownership still gates them.
 			const bounds = split && fit ? { top: fit.y, bottom: fit.y + fit.height } : !stacked ? section : region;
-			const start = (bounds?.top ?? readingTop) + 8;
+			// The grid centres short panels in the model track. Use the actual panel edge.
+			const beside = inspection && content && !stacked && !split && !fullscreen;
+			const start = beside ? content.getBoundingClientRect().top : (bounds?.top ?? readingTop) + 8;
 			const end = (bounds?.bottom ?? innerHeight) - 8;
 			const viewportBottom = innerHeight - Math.max(footerInset, 20);
-			const top = full ? full.y : fullscreen ? 16 : Math.max(start, Math.min(readingTop + 8, end - 100));
+			const top = full ? full.y : fullscreen ? 16 : Math.max(start, Math.min(readingTop + (beside ? 0 : 8), end - 100));
 			const bottom = full ? full.y + full.height : fullscreen ? viewportBottom : Math.min(end, Math.max(viewportBottom, start + 100));
 			const height = Math.max(0, bottom - top);
 			const layout = `position:fixed;left:${left - width / 2}px;top:${top}px;right:auto;bottom:auto;width:${width}px;height:${height}px;translate:none;--stage-dom-opacity:1;z-index:${detached ? 2147483003 : 10}`;
@@ -150,9 +153,12 @@
 		};
 		update();
 		window.addEventListener('resize', update);
+		const observer = inspection && content ? new ResizeObserver(update) : undefined;
+		if (content) observer?.observe(content);
 		const unsubscribe = subscribeStageScrollFrame(update);
 		return () => {
 			unsubscribe();
+			observer?.disconnect();
 			window.removeEventListener('resize', update);
 			marker.replaceWith(node);
 			node.removeAttribute('style'); node.removeAttribute('data-stage-fixed-region');
@@ -226,14 +232,25 @@
 	/* Inspection scrolling stays inside its table; the model slot remains stable. */
 	[data-spatial-inspection-section] { align-content: start; }
 	[data-spatial-inspection-section] .spatial-split-model-region { align-self: start; }
+	@media (width < 840px) {
+		[data-spatial-inspection-section] {
+			--spatial-split-model-height: var(--spatial-inspection-half-height, calc(50svh - 90px));
+			--spatial-split-panel-max-height: var(--spatial-split-model-height);
+		}
+		[data-spatial-inspection-section] .spatial-split-content {
+			height: var(--spatial-split-panel-max-height);
+			overflow: auto;
+		}
+	}
 	.spatial-split-content::after,
 	[data-composition='split']::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--spatial-element-accent, var(--ps-primary)); border-radius: inherit; pointer-events: none; opacity: 0; }
 	.spatial-split-content::after, [data-composition='split']::after { opacity: var(--spatial-section-emphasis, 0); }
 	.spatial-split-content :global(img), .spatial-split-content :global(video) { max-width: 100%; height: auto; }
 	@container ps-content (min-width: 720px) {
+		[data-spatial-inspection-section] { --panel-limit: 52%; --spatial-split-panel-width: var(--spatial-inspection-width); }
 		[data-composition='flow'] { width: var(--spatial-split-width, 100%); margin-inline-start: var(--spatial-split-offset, 0px); padding-inline: var(--spatial-split-padding, 16px); }
-		[data-composition='flow'] { grid-template-columns: minmax(0, 1fr) minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))); align-items: center; min-height: var(--spatial-split-model-height, 400px); }
-		[data-composition='flow'][data-content-side='left'] { grid-template-columns: minmax(260px, min(44%, var(--spatial-split-panel-width, 440px))) minmax(0, 1fr); }
+		[data-composition='flow'] { grid-template-columns: minmax(0, 1fr) minmax(260px, min(var(--panel-limit, 44%), var(--spatial-split-panel-width, 440px))); align-items: center; min-height: var(--spatial-split-model-height, 400px); }
+		[data-composition='flow'][data-content-side='left'] { grid-template-columns: minmax(260px, min(var(--panel-limit, 44%), var(--spatial-split-panel-width, 440px))) minmax(0, 1fr); }
 		[data-composition='flow'][data-content-side='left'] .spatial-split-content { grid-column: 1; grid-row: 1; }
 		[data-composition='flow'][data-content-side='left'] .spatial-split-model-region { grid-column: 2; grid-row: 1; }
 	}

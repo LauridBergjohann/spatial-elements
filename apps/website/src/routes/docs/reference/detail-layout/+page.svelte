@@ -23,10 +23,11 @@
 	<Section section={topic('flow-layouts-xs-through-2xl', 'XS to 2XL')}>
 		<div class="prose">
 			<p>
-				XS and S place the media strip below the model. From M, the strip moves to the left, the
-				summary sits beside the model and the section menu appears.
+				XS and S place the media strip below the model. The rounded summary leaves 8px of space on
+				each side and below it. A full-width section menu with square corners sits directly above
+				the first section.
 			</p>
-			<p>On phones the summary meets the following section with square bottom corners.</p>
+			<p>From M, the strip moves to the left and the summary sits beside the model.</p>
 			<p>
 				Measure the summary’s content width. At 500px, highlights use two columns. At 900px,
 				highlights take two thirds of the panel and order details take the remaining third.
@@ -188,8 +189,11 @@
 				to the safe top edge to avoid clipping.
 			</p>
 			<p>
-				One navigation element serves the overview and the docked header, preserving focus during
-				the move.
+				The same section menu docks just below the header, preserving keyboard focus. On XS and S it
+				is 44px tall. Swipe sideways to reach additional links. As you scroll through the page, the
+				highlight and underline glide to the current section and settle there even if you stop
+				between two camera positions. With reduced motion enabled, the selection changes
+				immediately.
 			</p>
 		</div>
 	</Section>

@@ -48,6 +48,8 @@ export class VirtualScrollController {
 	private navigation?: { token: object; interrupted: boolean };
 	private historyHashUrl?: string;
 	private pointerFocusTarget?: Element;
+	private hiddenPosition?: { href: string; y: number; focus: Element | null };
+	private resumeFrame = 0;
 	private pointerFocusTimer?: ReturnType<typeof setTimeout>;
 	/** The navigation bridge supplies SvelteKit's public history writers. */
 	writeHash?: (url: URL, replace: boolean) => void;
@@ -71,6 +73,7 @@ export class VirtualScrollController {
 	}
 
 	beginNavigation(token: object) {
+		this.hiddenPosition = undefined;
 		this.cancelAnchorScroll();
 		if (this.hashFrame) cancelAnimationFrame(this.hashFrame);
 		this.hashFrame = 0;
@@ -122,6 +125,7 @@ export class VirtualScrollController {
 		// on the stable stage container so anchors and focus keep working there too.
 		this.container.addEventListener('click', this.handleAnchorClick);
 		this.container.addEventListener('focusin', this.handleFocusIn);
+		window.addEventListener('visibilitychange', this.handleVisibility);
 		window.addEventListener('hashchange', this.handleHashChange);
 		window.addEventListener('popstate', this.handlePopState);
 		window.addEventListener('wheel', this.handleUserInput, { passive: true });
@@ -149,6 +153,9 @@ export class VirtualScrollController {
 		window.removeEventListener('resize', this.handleResize);
 		this.container.removeEventListener('click', this.handleAnchorClick);
 		this.container.removeEventListener('focusin', this.handleFocusIn);
+		window.removeEventListener('visibilitychange', this.handleVisibility);
+		if (this.resumeFrame) cancelAnimationFrame(this.resumeFrame);
+		this.hiddenPosition = undefined;
 		window.removeEventListener('hashchange', this.handleHashChange);
 		window.removeEventListener('popstate', this.handlePopState);
 		window.removeEventListener('wheel', this.handleUserInput);
@@ -200,7 +207,30 @@ export class VirtualScrollController {
 			this.scheduleHashNavigation();
 		}
 	};
+	// Refocusing the current tab can reveal its old focused element before
+	// the fixed stage has a chance to measure. Never override navigation,
+	// deliberate scrolling or a different history entry.
+	private readonly handleVisibility = () => {
+		if (this.resumeFrame) cancelAnimationFrame(this.resumeFrame);
+		this.resumeFrame = 0;
+		if (document.hidden) {
+			this.hiddenPosition = !this.navigation && !this.anchorScrollFrame && window.scrollY > 0
+				? { href: window.location.href, y: window.scrollY, focus: document.activeElement } : undefined;
+			return;
+		}
+		if (!this.hiddenPosition) return;
+		this.resumeFrame = requestAnimationFrame(() => {
+			this.resumeFrame = 0;
+			const saved = this.hiddenPosition;
+			this.hiddenPosition = undefined;
+			if (!saved || this.navigation || saved.href !== window.location.href || window.scrollY !== 0) return;
+			this.measureExtentNow();
+			window.scrollTo({ top: saved.y, behavior: 'instant' });
+			syncStageScrollToNative();
+		});
+	};
 	private readonly handleUserInput = () => {
+		this.hiddenPosition = undefined;
 		this.cancelAnchorScroll();
 		if (this.navigation) this.navigation.interrupted = true;
 	};
@@ -361,6 +391,7 @@ export class VirtualScrollController {
 	private readonly handleFocusIn = (event: FocusEvent) => {
 		if (this.container.hasAttribute('data-stage-fullscreen')) return;
 		if (this.navigation || !(event.target instanceof HTMLElement)) return;
+		if (this.hiddenPosition?.focus === event.target) return;
 		// A pointer has already reached this visible control. Recentering it on
 		// focus would move the document before navigation captures its history
 		// position, even when the caller used focus({ preventScroll: true }).
@@ -477,7 +508,12 @@ export class VirtualScrollController {
 
 	private measureDocumentHeight() {
 		const rect = this.content.getBoundingClientRect();
-		const height = Math.max(this.content.scrollHeight, rect.height, window.innerHeight);
+		// In split layout the pane defines the flow height. Its pinned siblings
+		// translate with scrollY and can otherwise keep the old scroll extent
+		// alive when resizing from a taller layout near the end of the page.
+		const overflow = this.content.scrollHeight;
+		const useFlow = overflow > Math.ceil(rect.height) && this.content.querySelector('[data-spatial-detail-pane]');
+		const height = Math.max(useFlow ? rect.height : Math.max(overflow, rect.height), window.innerHeight);
 		this.spacer.style.height = `${Math.ceil(height)}px`;
 	}
 }

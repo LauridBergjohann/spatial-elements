@@ -5,91 +5,103 @@
       {
         "id": "brick-police-micro-studio",
         "label": "Studio view",
-        "alt": "Police Car Micro: front three-quarter studio rendering.",
-        "src": "/assets/playground/brick-police-micro-photo-studio.webp",
+        "alt": "Small police pickup with a side-mounted radio.",
+        "view": "studio",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-micro/small-police-pickup-truck.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 56250,
+        "bytes": 214966,
         "thumbnail": {
           "src": "/assets/playground/brick-police-micro-photo-studio-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 4688
+          "bytes": 21282
         }
       },
       {
         "id": "brick-police-micro-front",
         "label": "Front view",
-        "alt": "Police Car Micro: closer front three-quarter rendering.",
-        "src": "/assets/playground/brick-police-micro-photo-front.webp",
+        "alt": "Front of the compact police pickup with four round lights.",
+        "view": "front",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-micro/small-police-pickup-front.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 67020,
+        "bytes": 124870,
         "thumbnail": {
           "src": "/assets/playground/brick-police-micro-photo-front-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 6110
+          "bytes": 13046
         }
       },
       {
-        "id": "brick-police-micro-cabin",
-        "label": "Cabin and cargo",
-        "alt": "Police Car Micro: overhead rendering showing the cabin and cargo area.",
-        "src": "/assets/playground/brick-police-micro-photo-cabin.webp",
+        "id": "brick-police-micro-side",
+        "label": "Side view",
+        "alt": "Rear view of the small pickup with the white box in the bed, handcuffs on the side and a tow hitch.",
+        "view": "side",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-micro/small-police-pickup-side.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 79340,
+        "bytes": 206040,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-micro-photo-cabin-thumb.webp",
+          "src": "/assets/playground/brick-police-micro-photo-side-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 6706
+          "bytes": 22100
         }
       },
       {
-        "id": "brick-police-micro-accessories",
-        "label": "Removable accessories",
-        "alt": "Police Car Micro: rear rendering with the cargo box open and accessories beside the car.",
-        "src": "/assets/playground/brick-police-micro-photo-accessories.webp",
+        "id": "brick-police-micro-utensils",
+        "label": "Equipment and accessories",
+        "alt": "Small pickup with its roof removed, an open white box, a pink doughnut, a radio and handcuffs.",
+        "view": "utensils",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-micro/small-police-pickup-utensils.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 69344,
+        "bytes": 239090,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-micro-photo-accessories-thumb.webp",
+          "src": "/assets/playground/brick-police-micro-photo-utensils-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 6286
+          "bytes": 25776
         }
       },
       {
-        "id": "brick-police-micro-rear",
-        "label": "Rear view",
-        "alt": "Police Car Micro: rear three-quarter studio rendering.",
-        "src": "/assets/playground/brick-police-micro-photo-rear.webp",
+        "id": "brick-police-micro-street",
+        "label": "On the street",
+        "alt": "Small pickup and a figure on a brick-built street.",
+        "view": "street",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-micro/small-police-pickup-truck_street.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 52034,
+        "bytes": 388664,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-micro-photo-rear-thumb.webp",
+          "src": "/assets/playground/brick-police-micro-photo-street-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 4572
+          "bytes": 20106
         }
       },
       {
-        "id": "brick-police-micro-diorama",
-        "label": "Diorama",
-        "alt": "Police Car Micro: rendering in a rocky brick-built landscape.",
-        "src": "/assets/playground/brick-police-micro-photo-diorama.webp",
-        "width": 1684,
-        "height": 1190,
-        "bytes": 159966,
+        "id": "brick-police-micro-mountains",
+        "label": "In the mountains",
+        "alt": "Small pickup and a figure on a brick-built mountain track.",
+        "view": "mountains",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-micro/small-police-pickup-truck_mountains.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 231814,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-micro-photo-diorama-thumb.webp",
+          "src": "/assets/playground/brick-police-micro-photo-mountains-thumb.webp",
           "width": 320,
-          "height": 226,
-          "bytes": 13736
+          "height": 240,
+          "bytes": 15304
         }
       }
     ]
@@ -100,61 +112,103 @@
       {
         "id": "brick-police-medi-studio",
         "label": "Studio view",
-        "alt": "Police Car Medi: front three-quarter studio rendering.",
-        "src": "/assets/playground/brick-police-medi-photo-studio.webp",
+        "alt": "Police pickup with a spare wheel behind the single seat.",
+        "view": "studio",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-medi/police-pickup-truck.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 74904,
+        "bytes": 217148,
         "thumbnail": {
           "src": "/assets/playground/brick-police-medi-photo-studio-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 7128
+          "bytes": 22710
         }
       },
       {
-        "id": "brick-police-medi-cabin",
-        "label": "Cabin and cargo",
-        "alt": "Police Car Medi: overhead rendering showing the cabin and cargo area.",
-        "src": "/assets/playground/brick-police-medi-photo-cabin.webp",
+        "id": "brick-police-medi-front",
+        "label": "Front view",
+        "alt": "Front of the single-seat police pickup with a protective grille.",
+        "view": "front",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-medi/police-pickup-front.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 80718,
+        "bytes": 123984,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-medi-photo-cabin-thumb.webp",
+          "src": "/assets/playground/brick-police-medi-photo-front-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 7262
+          "bytes": 13302
         }
       },
       {
-        "id": "brick-police-medi-accessories",
-        "label": "Removable accessories",
-        "alt": "Police Car Medi: rear rendering with the cargo box open and accessories beside the car.",
-        "src": "/assets/playground/brick-police-medi-photo-accessories.webp",
+        "id": "brick-police-medi-side",
+        "label": "Side view",
+        "alt": "Police pickup with the cab door open, a spare wheel behind the seat and a white box in the back.",
+        "view": "side",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-medi/police-pickup-side.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 91038,
+        "bytes": 219084,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-medi-photo-accessories-thumb.webp",
+          "src": "/assets/playground/brick-police-medi-photo-side-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 7940
+          "bytes": 22012
         }
       },
       {
-        "id": "brick-police-medi-diorama",
-        "label": "Diorama",
-        "alt": "Police Car Medi: rendering in a rocky brick-built landscape.",
-        "src": "/assets/playground/brick-police-medi-photo-diorama.webp",
-        "width": 1684,
-        "height": 1190,
-        "bytes": 170958,
+        "id": "brick-police-medi-utensils",
+        "label": "Equipment and accessories",
+        "alt": "Pickup with the roof and spare wheel removed, an open box with a silver key, newspaper, radio and handcuffs.",
+        "view": "utensils",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-medi/police-pickup-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 272218,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-medi-photo-diorama-thumb.webp",
+          "src": "/assets/playground/brick-police-medi-photo-utensils-thumb.webp",
           "width": 320,
-          "height": 226,
-          "bytes": 13992
+          "height": 240,
+          "bytes": 29480
+        }
+      },
+      {
+        "id": "brick-police-medi-street",
+        "label": "On the street",
+        "alt": "Police pickup and a figure on a brick-built street.",
+        "view": "street",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-medi/police-pickup-truck_street.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 345644,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-medi-photo-street-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 18746
+        }
+      },
+      {
+        "id": "brick-police-medi-mountains",
+        "label": "In the mountains",
+        "alt": "Police pickup and a figure on a brick-built mountain road.",
+        "view": "mountains",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-medi/police-pickup-truck_mountains.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 242930,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-medi-photo-mountains-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 15772
         }
       }
     ]
@@ -165,61 +219,492 @@
       {
         "id": "brick-police-maxi-studio",
         "label": "Studio view",
-        "alt": "Police Car Maxi: front three-quarter studio rendering.",
-        "src": "/assets/playground/brick-police-maxi-photo-studio.webp",
+        "alt": "Large police pickup with wide cab, roof spotlights and a spare wheel.",
+        "view": "studio",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-truck.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 74464,
+        "bytes": 221774,
         "thumbnail": {
           "src": "/assets/playground/brick-police-maxi-photo-studio-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 6852
+          "bytes": 22316
         }
       },
       {
-        "id": "brick-police-maxi-cabin",
-        "label": "Cabin and cargo",
-        "alt": "Police Car Maxi: overhead rendering showing the cabin and cargo area.",
-        "src": "/assets/playground/brick-police-maxi-photo-cabin.webp",
+        "id": "brick-police-maxi-front",
+        "label": "Front view",
+        "alt": "Wide front of the pickup with four round roof lights, a blue and red light bar and a protective grille.",
+        "view": "front",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-front.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 83062,
+        "bytes": 139022,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-maxi-photo-cabin-thumb.webp",
+          "src": "/assets/playground/brick-police-maxi-photo-front-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 7520
+          "bytes": 13890
         }
       },
       {
-        "id": "brick-police-maxi-accessories",
-        "label": "Removable accessories",
-        "alt": "Police Car Maxi: rear rendering with the cargo box open and accessories beside the car.",
-        "src": "/assets/playground/brick-police-maxi-photo-accessories.webp",
+        "id": "brick-police-maxi-side",
+        "label": "Side view",
+        "alt": "Rear three-quarter view showing the load bed, white storage box and upright spare wheel.",
+        "view": "side",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-side.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 100554,
+        "bytes": 205286,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-maxi-photo-accessories-thumb.webp",
+          "src": "/assets/playground/brick-police-maxi-photo-side-thumb.webp",
           "width": 320,
           "height": 240,
-          "bytes": 8538
+          "bytes": 20552
         }
       },
       {
-        "id": "brick-police-maxi-diorama",
-        "label": "Diorama",
-        "alt": "Police Car Maxi: rendering in a rocky brick-built landscape.",
-        "src": "/assets/playground/brick-police-maxi-photo-diorama.webp",
-        "width": 1684,
-        "height": 1190,
-        "bytes": 175750,
+        "id": "brick-police-maxi-utensils",
+        "label": "Equipment and accessories",
+        "alt": "Two-seat pickup with detached roof and spare wheel, two radios, handcuffs, newspaper and a box with a golden key.",
+        "view": "utensils",
+        "fit": "contain",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 265752,
         "thumbnail": {
-          "src": "/assets/playground/brick-police-maxi-photo-diorama-thumb.webp",
+          "src": "/assets/playground/brick-police-maxi-photo-utensils-thumb.webp",
           "width": 320,
-          "height": 226,
-          "bytes": 14250
+          "height": 240,
+          "bytes": 28400
+        }
+      },
+      {
+        "id": "brick-police-maxi-street",
+        "label": "On the street",
+        "alt": "Large police pickup and two figures on a brick-built street.",
+        "view": "street",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-truck_street.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 336626,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-street-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 18958
+        }
+      },
+      {
+        "id": "brick-police-maxi-driving",
+        "label": "On patrol",
+        "alt": "Large police pickup with a driver on a brick-built road.",
+        "view": "driving",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-truck_driving.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 386094,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-driving-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 19832
+        }
+      },
+      {
+        "id": "brick-police-maxi-mountains",
+        "label": "In the mountains",
+        "alt": "Two figures beside the large pickup on a brick-built mountain road.",
+        "view": "mountains",
+        "fit": "cover",
+        "src": "/assets/playground/brick-police-maxi/big-police-pickup-truck_mountains.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 232502,
+        "thumbnail": {
+          "src": "/assets/playground/brick-police-maxi-photo-mountains-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 14952
+        }
+      }
+    ]
+  },
+  {
+    "id": "brick-volcano-atv",
+    "images": [
+      {
+        "id": "brick-volcano-atv-studio",
+        "label": "Studio view",
+        "alt": "Lime-green ATV with two seats, an antenna and a grey load bed.",
+        "view": "studio",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-atv/volcano-all-terrain-vehicle.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 149208,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-atv-photo-studio-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 19228
+        }
+      },
+      {
+        "id": "brick-volcano-atv-front",
+        "label": "Front view",
+        "alt": "Front of the two-seat ATV with its tall antenna and four lights.",
+        "view": "front",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-atv/volcano-all-terrain-vehicle-front.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 84700,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-atv-photo-front-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 11052
+        }
+      },
+      {
+        "id": "brick-volcano-atv-side",
+        "label": "Side view",
+        "alt": "Rear view of the ATV with an empty load bed and two seats.",
+        "view": "side",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-atv/volcano-all-terrain-vehicle-side.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 233668,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-atv-photo-side-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 23976
+        }
+      },
+      {
+        "id": "brick-volcano-atv-utensils",
+        "label": "Equipment and accessories",
+        "alt": "Two-seat ATV with its antenna behind the seats and a grey shovel alongside.",
+        "view": "utensils",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-atv/volcano-all-terrain-vehicle-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 180870,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-atv-photo-utensils-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 23302
+        }
+      },
+      {
+        "id": "brick-volcano-atv-street",
+        "label": "On the street",
+        "alt": "All-terrain vehicle on a brick-built road.",
+        "view": "street",
+        "fit": "cover",
+        "src": "/assets/playground/brick-volcano-atv/volcano-all-terrain-vehicle_street.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 333370,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-atv-photo-street-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 18630
+        }
+      }
+    ]
+  },
+  {
+    "id": "brick-firestation",
+    "images": [
+      {
+        "id": "brick-firestation-studio",
+        "label": "Studio view",
+        "alt": "Complete four-sided station with its base, roller doors, upstairs control room and rooftop landing pad.",
+        "view": "studio",
+        "fit": "contain",
+        "src": "/assets/playground/brick-firestation/fire-station-with-heliport.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 246976,
+        "thumbnail": {
+          "src": "/assets/playground/brick-firestation-photo-studio-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 24678
+        }
+      },
+      {
+        "id": "brick-firestation-open-gates",
+        "label": "Garage doors open",
+        "alt": "The two open garage bays beneath the upper floor and its tilted solar panels.",
+        "view": "open-gates",
+        "fit": "contain",
+        "src": "/assets/playground/brick-firestation/fire-station-open-gates.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 226382,
+        "thumbnail": {
+          "src": "/assets/playground/brick-firestation-photo-open-gates-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 21436
+        }
+      },
+      {
+        "id": "brick-firestation-open-slide",
+        "label": "Fire pole and hinged wall",
+        "alt": "Station opened at the side to reveal the vertical fire pole and sliding grip.",
+        "view": "open-slide",
+        "fit": "contain",
+        "src": "/assets/playground/brick-firestation/fire-station-open-slide.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 249046,
+        "thumbnail": {
+          "src": "/assets/playground/brick-firestation-photo-open-slide-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 22484
+        }
+      },
+      {
+        "id": "brick-firestation-heliport",
+        "label": "Rooftop heliport",
+        "alt": "Roof seen from above with a white H, roof panels, an antenna and a dish.",
+        "view": "heliport",
+        "fit": "contain",
+        "src": "/assets/playground/brick-firestation/fire-station-heliport.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 205522,
+        "thumbnail": {
+          "src": "/assets/playground/brick-firestation-photo-heliport-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 22458
+        }
+      },
+      {
+        "id": "brick-firestation-command-center",
+        "label": "Command centre",
+        "alt": "Overhead view of the corner desk with screens, a keyboard and a blue chair.",
+        "view": "command-center",
+        "fit": "contain",
+        "src": "/assets/playground/brick-firestation/fire-station-command-center.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 220760,
+        "thumbnail": {
+          "src": "/assets/playground/brick-firestation-photo-command-center-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 17170
+        }
+      },
+      {
+        "id": "brick-firestation-desk",
+        "label": "Dispatch desk",
+        "alt": "The corner desk, chair and monitors inside the station.",
+        "view": "desk",
+        "fit": "contain",
+        "src": "/assets/playground/brick-firestation/fire-station-desk.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 201640,
+        "thumbnail": {
+          "src": "/assets/playground/brick-firestation-photo-desk-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 22296
+        }
+      }
+    ]
+  },
+  {
+    "id": "brick-volcano-truck",
+    "images": [
+      {
+        "id": "brick-volcano-truck-studio",
+        "label": "Studio view",
+        "alt": "Side view of the complete tractor and laboratory trailer.",
+        "view": "studio",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 174820,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-studio-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 19796
+        }
+      },
+      {
+        "id": "brick-volcano-truck-utensils",
+        "label": "Equipment and accessories",
+        "alt": "Tractor, trailer, open laboratory, cargo and small research vehicle arranged side by side.",
+        "view": "utensils",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 217718,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-utensils-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 25054
+        }
+      },
+      {
+        "id": "brick-volcano-truck-truck",
+        "label": "Tractor unit",
+        "alt": "The six-wheel tractor lifting a crate of cylinders with its yellow crane.",
+        "view": "truck",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-truck.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 266762,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-truck-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 26346
+        }
+      },
+      {
+        "id": "brick-volcano-truck-cockpit",
+        "label": "Cab interior",
+        "alt": "View down into the tractor cab with the roof removed and two blue seats.",
+        "view": "cockpit",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-cockpit.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 227864,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-cockpit-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 19244
+        }
+      },
+      {
+        "id": "brick-volcano-truck-trailer",
+        "label": "Three-axle trailer",
+        "alt": "Empty three-axle trailer beside its cargo, including cylinders and an orange rock.",
+        "view": "trailer",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-trailer.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 210406,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-trailer-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 23694
+        }
+      },
+      {
+        "id": "brick-volcano-truck-container1",
+        "label": "Inside the mobile laboratory",
+        "alt": "Open side of the lab with two yellow chairs, two desks and six screens.",
+        "view": "container1",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-container1.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 223770,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-container1-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 17778
+        }
+      },
+      {
+        "id": "brick-volcano-truck-container2",
+        "label": "Research module",
+        "alt": "Detached laboratory module with the rear ramp lowered and the side wall closed.",
+        "view": "container2",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-container2.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 201618,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-container2-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 22792
+        }
+      },
+      {
+        "id": "brick-volcano-truck-beds",
+        "label": "Sleeping quarters",
+        "alt": "View through the roof above the sleeping area of the laboratory.",
+        "view": "beds",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-beds.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 176088,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-beds-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 13604
+        }
+      },
+      {
+        "id": "brick-volcano-truck-garage",
+        "label": "Rear garage",
+        "alt": "The open rear garage with the small research vehicle ready to drive down the ramp.",
+        "view": "garage",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-garage.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 215422,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-garage-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 20120
+        }
+      },
+      {
+        "id": "brick-volcano-truck-car",
+        "label": "Tipper vehicle",
+        "alt": "Small research vehicle carrying a translucent orange volcanic boulder in its grey tipping bed.",
+        "view": "car",
+        "fit": "contain",
+        "src": "/assets/playground/brick-volcano-truck/volcano-explorer-truck-car.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 314306,
+        "thumbnail": {
+          "src": "/assets/playground/brick-volcano-truck-photo-car-thumb.webp",
+          "width": 320,
+          "height": 240,
+          "bytes": 27964
         }
       }
     ]

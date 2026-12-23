@@ -3,6 +3,7 @@ import {
 	type SpatialObject,
 	type SpatialScene
 } from '@spatial-elements/sveltekit';
+import { playgroundScene } from './playgroundHero';
 import { showcaseElements } from './collection';
 import { showcaseSegments } from './segments';
 
@@ -40,6 +41,7 @@ function metadata(name: Segment) {
 	};
 }
 import { environments, placements } from './environments';
+const pickup = playgroundScene.placements.find(({ id }) => id === 'brick-police-maxi')!;
 const photoModel = base + 'photo-frame.glb';
 const photoFrame: SpatialObject = {
 	kind: 'object',
@@ -131,6 +133,15 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 				rotation: [0, -0.38, 0],
 				restOnSurface: true,
 				portrait: { position: [0.365, 0, 0.008], rotation: [0, -0.49, 0] }
+			},
+			{
+				id: pickup.id,
+				object: pickup.object,
+				href: playgroundScene.href,
+				label: 'Big Police Pickup Truck · Explore the Playground',
+				position: [0.55, 0, 0.22],
+				rotation: [0, -0.83, 0],
+				portrait: { position: [-0.367, 0, 0.237], rotation: [0, 0.7, 0] }
 			}
 		]
 	},
@@ -154,6 +165,7 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
+		preloadScenes: segment === 'consumer' ? [playgroundScene] : undefined,
 		fallbackImage: base + segment + '.webp',
 		...(segment === 'industrial' && {
 			darkFallbackImage: base + 'industrial-dark.webp',

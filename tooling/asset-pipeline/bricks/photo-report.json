@@ -4,254 +4,722 @@
   "images": [
     {
       "id": "brick-police-micro",
-      "source": "Police Car Micro.png",
-      "sourceBytes": 578128,
-      "sourceSha256": "e6c81e4d477e1166d53fa44bcd3be88a2b0764def744b07e30d471c1d3dd8722",
+      "source": "small-police-pickup-truck.png",
+      "sourceBytes": 1389144,
+      "sourceSha256": "83e2468a77ca40018af085e2954d46ee4ba32265a05164225e08bb7c398bd4e2",
       "full": {
         "src": "/assets/playground/brick-police-micro-photo-studio.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 56250
+        "bytes": 475746
       },
       "thumbnail": {
         "src": "/assets/playground/brick-police-micro-photo-studio-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 4688
+        "bytes": 21282
       }
     },
     {
       "id": "brick-police-micro",
-      "source": "Police Car Micro_1.png",
-      "sourceBytes": 792542,
-      "sourceSha256": "2b4fa67a6c6f4fd7a7b213f62fa871930d044ad0b249ef5d57a07c5be60db312",
+      "source": "small-police-pickup-front.png",
+      "sourceBytes": 753578,
+      "sourceSha256": "29c4a205f3786e0249b1fe1b499ec4d69cbfda101667e675891433e1c6e645cc",
       "full": {
         "src": "/assets/playground/brick-police-micro-photo-front.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 67020
+        "bytes": 242128
       },
       "thumbnail": {
         "src": "/assets/playground/brick-police-micro-photo-front-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 6110
+        "bytes": 13046
       }
     },
     {
       "id": "brick-police-micro",
-      "source": "Police Car Micro_2.png",
-      "sourceBytes": 1041469,
-      "sourceSha256": "af846dcd7d68ec205671408db1ded4ba9eea7ccdf795cc13ea52195b1458e8a5",
+      "source": "small-police-pickup-side.png",
+      "sourceBytes": 1430578,
+      "sourceSha256": "f618a126c03767974be2ca05248f955b53c3085e7da4b37e51a6640a0d6eeeb4",
       "full": {
-        "src": "/assets/playground/brick-police-micro-photo-cabin.webp",
+        "src": "/assets/playground/brick-police-micro-photo-side.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 79340
+        "bytes": 404992
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-micro-photo-cabin-thumb.webp",
+        "src": "/assets/playground/brick-police-micro-photo-side-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 6706
+        "bytes": 22100
       }
     },
     {
       "id": "brick-police-micro",
-      "source": "Police Car Micro_3.png",
-      "sourceBytes": 890042,
-      "sourceSha256": "f005d288f0fa2e415adaade6f34cc415c4be795e4d9da72a5cfff9f9e3ccbeed",
+      "source": "small-police-pickup-utensils.png",
+      "sourceBytes": 1575512,
+      "sourceSha256": "3c7eaf6b433aec43fbb76ead2a29c9ee05e652de8d193eca83650f747c3dfdc9",
       "full": {
-        "src": "/assets/playground/brick-police-micro-photo-accessories.webp",
+        "src": "/assets/playground/brick-police-micro-photo-utensils.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 69344
+        "bytes": 499278
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-micro-photo-accessories-thumb.webp",
+        "src": "/assets/playground/brick-police-micro-photo-utensils-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 6286
+        "bytes": 25776
       }
     },
     {
       "id": "brick-police-micro",
-      "source": "Police Car Micro_Back.png",
-      "sourceBytes": 583786,
-      "sourceSha256": "00e6d84e599819b23d018e44fd69407f1571d54c1f0278efeb3adfb56d0fd5e2",
+      "source": "small-police-pickup-truck_street.png",
+      "sourceBytes": 2481823,
+      "sourceSha256": "8d0c3d3b1a10efa9ad20de1b31b3756cc939761412774e2466dc7f975d5214a6",
       "full": {
-        "src": "/assets/playground/brick-police-micro-photo-rear.webp",
+        "src": "/assets/playground/brick-police-micro-photo-street.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 52034
+        "bytes": 284896
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-micro-photo-rear-thumb.webp",
+        "src": "/assets/playground/brick-police-micro-photo-street-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 4572
+        "bytes": 20106
       }
     },
     {
       "id": "brick-police-micro",
-      "source": "Police Car Micro_cover.png",
-      "sourceBytes": 1914668,
-      "sourceSha256": "20567badbc47ed25348f20e0f1e6f7dfd311b0d8efce03dbc21e591c53a226b4",
+      "source": "small-police-pickup-truck_mountains.png",
+      "sourceBytes": 1932430,
+      "sourceSha256": "de6e860b67df97b0e26c23757b7a412eeb17c1d8faac8848594dab6b72a2d982",
       "full": {
-        "src": "/assets/playground/brick-police-micro-photo-diorama.webp",
-        "width": 1684,
-        "height": 1190,
-        "bytes": 159966
+        "src": "/assets/playground/brick-police-micro-photo-mountains.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 169508
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-micro-photo-diorama-thumb.webp",
+        "src": "/assets/playground/brick-police-micro-photo-mountains-thumb.webp",
         "width": 320,
-        "height": 226,
-        "bytes": 13736
+        "height": 240,
+        "bytes": 15304
       }
     },
     {
       "id": "brick-police-medi",
-      "source": "Police Car Medi.png",
-      "sourceBytes": 905722,
-      "sourceSha256": "d064b069a0504cff87a7fa6a5f744571edba6ae0ace8efff32074f9c5e4048ec",
+      "source": "police-pickup-truck.png",
+      "sourceBytes": 1411077,
+      "sourceSha256": "0ae3f30c1b366d56a7d64b898a910a0cd48c40fc5662e8f2dd7ef5826f04db02",
       "full": {
         "src": "/assets/playground/brick-police-medi-photo-studio.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 74904
+        "bytes": 509916
       },
       "thumbnail": {
         "src": "/assets/playground/brick-police-medi-photo-studio-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 7128
+        "bytes": 22710
       }
     },
     {
       "id": "brick-police-medi",
-      "source": "Police Car Medi_2.png",
-      "sourceBytes": 1031992,
-      "sourceSha256": "679c2176a71e1270ec7c5f1636b7dc4d29b7f07bdd57c5cbce40c8fecf0cb5d1",
+      "source": "police-pickup-front.png",
+      "sourceBytes": 816185,
+      "sourceSha256": "bb15b5135c7db6257240129567a8d8a827887e64c06144ea179ef8fdacb482d7",
       "full": {
-        "src": "/assets/playground/brick-police-medi-photo-cabin.webp",
+        "src": "/assets/playground/brick-police-medi-photo-front.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 80718
+        "bytes": 253700
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-medi-photo-cabin-thumb.webp",
+        "src": "/assets/playground/brick-police-medi-photo-front-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 7262
+        "bytes": 13302
       }
     },
     {
       "id": "brick-police-medi",
-      "source": "Police Car Medi_3.png",
-      "sourceBytes": 1100550,
-      "sourceSha256": "0335bb9f857a9259e2ba692768291f04df41d80022896486cc5545e87150c9c3",
+      "source": "police-pickup-side.png",
+      "sourceBytes": 1395783,
+      "sourceSha256": "2be57e0a8bcfd74a104042c2d29a8a3d1254adeedbc84ee544ef272ba2bfd24d",
       "full": {
-        "src": "/assets/playground/brick-police-medi-photo-accessories.webp",
+        "src": "/assets/playground/brick-police-medi-photo-side.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 91038
+        "bytes": 364022
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-medi-photo-accessories-thumb.webp",
+        "src": "/assets/playground/brick-police-medi-photo-side-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 7940
+        "bytes": 22012
       }
     },
     {
       "id": "brick-police-medi",
-      "source": "Police Car Medi_cover.png",
-      "sourceBytes": 1899756,
-      "sourceSha256": "1b83f0745fdb3ae2e83cbb453e90faf552e1d6616cd1da267e507f09a7f629a4",
+      "source": "police-pickup-utensils.png",
+      "sourceBytes": 1663774,
+      "sourceSha256": "a54d57502aa24035c6bf1b8009225ff08be3501f56b56c60cd7595a086052f95",
       "full": {
-        "src": "/assets/playground/brick-police-medi-photo-diorama.webp",
-        "width": 1684,
-        "height": 1190,
-        "bytes": 170958
+        "src": "/assets/playground/brick-police-medi-photo-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 487962
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-medi-photo-diorama-thumb.webp",
+        "src": "/assets/playground/brick-police-medi-photo-utensils-thumb.webp",
         "width": 320,
-        "height": 226,
-        "bytes": 13992
+        "height": 240,
+        "bytes": 29480
+      }
+    },
+    {
+      "id": "brick-police-medi",
+      "source": "police-pickup-truck_street.png",
+      "sourceBytes": 2362243,
+      "sourceSha256": "5120cf1ac864a3b2e598322b0f72444c714eee551be1dbf40f61e00724491ca2",
+      "full": {
+        "src": "/assets/playground/brick-police-medi-photo-street.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 252738
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-medi-photo-street-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 18746
+      }
+    },
+    {
+      "id": "brick-police-medi",
+      "source": "police-pickup-truck_mountains.png",
+      "sourceBytes": 1942068,
+      "sourceSha256": "413d1b3e51372c4af57da5f5bd093a1a1a834fa777ba85b23a2a4d1e606f73c0",
+      "full": {
+        "src": "/assets/playground/brick-police-medi-photo-mountains.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 184786
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-medi-photo-mountains-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 15772
       }
     },
     {
       "id": "brick-police-maxi",
-      "source": "Police Car Maxi.png",
-      "sourceBytes": 889844,
-      "sourceSha256": "d984b71bce93cd55644bedaa638772a109160f23e4eb35daf48836e52f034398",
+      "source": "big-police-pickup-truck.png",
+      "sourceBytes": 1491887,
+      "sourceSha256": "10901fcda403d343a5767c46da46bb81162155d31091e04594c987361dc7f1d0",
       "full": {
         "src": "/assets/playground/brick-police-maxi-photo-studio.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 74464
+        "bytes": 412200
       },
       "thumbnail": {
         "src": "/assets/playground/brick-police-maxi-photo-studio-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 6852
+        "bytes": 22316
       }
     },
     {
       "id": "brick-police-maxi",
-      "source": "Police Car Maxi_2.png",
-      "sourceBytes": 1073661,
-      "sourceSha256": "8469598ea3ab00fc0c0e6311ce7f3955f8f12f2718bc8837881f17b247e8157c",
+      "source": "big-police-pickup-front.png",
+      "sourceBytes": 892161,
+      "sourceSha256": "07e3eba1dce3d728482f80d5b04b8ae67ef285318466992d189579948835f2fa",
       "full": {
-        "src": "/assets/playground/brick-police-maxi-photo-cabin.webp",
+        "src": "/assets/playground/brick-police-maxi-photo-front.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 83062
+        "bytes": 240540
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-maxi-photo-cabin-thumb.webp",
+        "src": "/assets/playground/brick-police-maxi-photo-front-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 7520
+        "bytes": 13890
       }
     },
     {
       "id": "brick-police-maxi",
-      "source": "Police Car Maxi_3.png",
-      "sourceBytes": 1184984,
-      "sourceSha256": "5ed954b608db6ba56896cd3bb0af58c5e296311f33d00c9bdcfa2a23fddfb58c",
+      "source": "big-police-pickup-side.png",
+      "sourceBytes": 1258909,
+      "sourceSha256": "8da6a5c5a233b83d66b6f3e98e307ab113b01e13109b7d2da420f67253633680",
       "full": {
-        "src": "/assets/playground/brick-police-maxi-photo-accessories.webp",
+        "src": "/assets/playground/brick-police-maxi-photo-side.webp",
         "width": 1600,
         "height": 1200,
-        "bytes": 100554
+        "bytes": 448160
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-maxi-photo-accessories-thumb.webp",
+        "src": "/assets/playground/brick-police-maxi-photo-side-thumb.webp",
         "width": 320,
         "height": 240,
-        "bytes": 8538
+        "bytes": 20552
       }
     },
     {
       "id": "brick-police-maxi",
-      "source": "Police Car Maxi_cover.png",
-      "sourceBytes": 2001665,
-      "sourceSha256": "e5a6151a694311f41ed8d1ea7f704b088a89a09398dcb3daac1375db7c45503a",
+      "source": "big-police-pickup-utensils.png",
+      "sourceBytes": 1584337,
+      "sourceSha256": "d9f38f5501e240142a51c2cf8d3a15a7575c9d83af40d99039fc62c339341f96",
       "full": {
-        "src": "/assets/playground/brick-police-maxi-photo-diorama.webp",
-        "width": 1684,
-        "height": 1190,
-        "bytes": 175750
+        "src": "/assets/playground/brick-police-maxi-photo-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 500652
       },
       "thumbnail": {
-        "src": "/assets/playground/brick-police-maxi-photo-diorama-thumb.webp",
+        "src": "/assets/playground/brick-police-maxi-photo-utensils-thumb.webp",
         "width": 320,
-        "height": 226,
-        "bytes": 14250
+        "height": 240,
+        "bytes": 28400
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "big-police-pickup-truck_street.png",
+      "sourceBytes": 2349612,
+      "sourceSha256": "0bcdb70ee210f47112d86c7027f2697e209c8bac451513adf25470832cf11880",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-street.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 247522
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-street-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 18958
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "big-police-pickup-truck_driving.png",
+      "sourceBytes": 2540660,
+      "sourceSha256": "5ad0506e50fe793f9e7066538dbd8e9bf57cde40ee38be6a376c3f31a992e706",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-driving.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 309322
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-driving-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 19832
+      }
+    },
+    {
+      "id": "brick-police-maxi",
+      "source": "big-police-pickup-truck_mountains.png",
+      "sourceBytes": 1833896,
+      "sourceSha256": "d10b360201cf9e73957d7a6e4e14aba5e5878c9019ca36d0ddb2afb5e4e87f77",
+      "full": {
+        "src": "/assets/playground/brick-police-maxi-photo-mountains.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 165712
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-police-maxi-photo-mountains-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 14952
+      }
+    },
+    {
+      "id": "brick-volcano-atv",
+      "source": "volcano-all-terrain-vehicle.png",
+      "sourceBytes": 1139566,
+      "sourceSha256": "118026beb28f76d938983d8e167a1fee5d6de3e8f5238c6beaa96b90b92f6618",
+      "full": {
+        "src": "/assets/playground/brick-volcano-atv-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 492794
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-atv-photo-studio-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 19228
+      }
+    },
+    {
+      "id": "brick-volcano-atv",
+      "source": "volcano-all-terrain-vehicle-front.png",
+      "sourceBytes": 553885,
+      "sourceSha256": "e96e084f97a13295abab13913ec58ce6ed6d76d191b5378cc1f4bf985989a0eb",
+      "full": {
+        "src": "/assets/playground/brick-volcano-atv-photo-front.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 200702
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-atv-photo-front-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 11052
+      }
+    },
+    {
+      "id": "brick-volcano-atv",
+      "source": "volcano-all-terrain-vehicle-side.png",
+      "sourceBytes": 1470149,
+      "sourceSha256": "9d43a895515a63a713acb245da2d417196852dbcf5c9eeb620937bfdc7cb77dd",
+      "full": {
+        "src": "/assets/playground/brick-volcano-atv-photo-side.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 429272
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-atv-photo-side-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 23976
+      }
+    },
+    {
+      "id": "brick-volcano-atv",
+      "source": "volcano-all-terrain-vehicle-utensils.png",
+      "sourceBytes": 1378711,
+      "sourceSha256": "bd3c1336ef7839d7fa4e4895c5c26104d3da2e1525673c715c2fda35ef8ae733",
+      "full": {
+        "src": "/assets/playground/brick-volcano-atv-photo-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 464514
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-atv-photo-utensils-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 23302
+      }
+    },
+    {
+      "id": "brick-volcano-atv",
+      "source": "volcano-all-terrain-vehicle_street.png",
+      "sourceBytes": 2324986,
+      "sourceSha256": "2045b1de79b07000805cf91723b8a2282114ab84d27c44159b1a18c97f1ac763",
+      "full": {
+        "src": "/assets/playground/brick-volcano-atv-photo-street.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 257010
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-atv-photo-street-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 18630
+      }
+    },
+    {
+      "id": "brick-firestation",
+      "source": "fire-station-with-heliport.png",
+      "sourceBytes": 1674888,
+      "sourceSha256": "49b74952bbc1fc72a3f9a0b430d1a5141c9ad7133c4df35af1963d6590a492d8",
+      "full": {
+        "src": "/assets/playground/brick-firestation-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 509774
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-firestation-photo-studio-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 24678
+      }
+    },
+    {
+      "id": "brick-firestation",
+      "source": "fire-station-open-gates.png",
+      "sourceBytes": 1339245,
+      "sourceSha256": "4fb3dbb282bbeb0c6013ae1ecc337da7548c095f047e85f0626b9c42ae47dd00",
+      "full": {
+        "src": "/assets/playground/brick-firestation-photo-open-gates.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 309986
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-firestation-photo-open-gates-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 21436
+      }
+    },
+    {
+      "id": "brick-firestation",
+      "source": "fire-station-open-slide.png",
+      "sourceBytes": 1525246,
+      "sourceSha256": "91b45821844f7c7269a8fabad6caeb7f90da5afc6eb0fad93ef34a97b8cd390a",
+      "full": {
+        "src": "/assets/playground/brick-firestation-photo-open-slide.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 325522
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-firestation-photo-open-slide-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 22484
+      }
+    },
+    {
+      "id": "brick-firestation",
+      "source": "fire-station-heliport.png",
+      "sourceBytes": 1642594,
+      "sourceSha256": "41a8391414afbd97749ab8a759852f48c49f87f6c968f01a5e69839446ebc735",
+      "full": {
+        "src": "/assets/playground/brick-firestation-photo-heliport.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 426422
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-firestation-photo-heliport-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 22458
+      }
+    },
+    {
+      "id": "brick-firestation",
+      "source": "fire-station-command-center.png",
+      "sourceBytes": 1583101,
+      "sourceSha256": "7da601144a930c05f7e225a8b999563e9c43d11c5b9a9cddb15922f273f209cc",
+      "full": {
+        "src": "/assets/playground/brick-firestation-photo-command-center.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 247336
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-firestation-photo-command-center-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 17170
+      }
+    },
+    {
+      "id": "brick-firestation",
+      "source": "fire-station-desk.png",
+      "sourceBytes": 1548131,
+      "sourceSha256": "df1d4279391502a93e37ff3d52044d0a0f26bec46739802dc4499482eb94a9fc",
+      "full": {
+        "src": "/assets/playground/brick-firestation-photo-desk.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 480298
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-firestation-photo-desk-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 22296
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck.png",
+      "sourceBytes": 1049716,
+      "sourceSha256": "246704b4b1d9ee353fb738ad3567e340faa5497e48cd2b075da530ea9fdc4803",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-studio.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 469350
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-studio-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 19796
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-utensils.png",
+      "sourceBytes": 1393702,
+      "sourceSha256": "497c5bcba0eb5c41c65f076a8f1b66ef5f50be82ebfc647b8b1bbc846e9ac9dd",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-utensils.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 555934
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-utensils-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 25054
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-truck.png",
+      "sourceBytes": 1565827,
+      "sourceSha256": "7cb07f4908b1492c7882643a41d0c95b44c35dc9e4adfd0fa78cb181d22fc299",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-truck.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 471020
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-truck-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 26346
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-cockpit.png",
+      "sourceBytes": 1435286,
+      "sourceSha256": "2ef09d65a77d4cf555408f18486158e38e4bc7e2d97f76d424617a15794f5588",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-cockpit.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 441642
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-cockpit-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 19244
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-trailer.png",
+      "sourceBytes": 1219902,
+      "sourceSha256": "28b14d6da99bfdeedbf24c08e59ea619eae2fa1557eb76de5605eabf2f6c9453",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-trailer.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 543140
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-trailer-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 23694
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-container1.png",
+      "sourceBytes": 1483770,
+      "sourceSha256": "7453d26918b37979a0a88c5581dc65b06e5c7e4efd841ea488869922d7f5b662",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-container1.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 318778
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-container1-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 17778
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-container2.png",
+      "sourceBytes": 1405127,
+      "sourceSha256": "c75fb23f8baddbf84d3a2563a7a4d0421b3917c9e1423e7f4caeeb7275d45afd",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-container2.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 539612
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-container2-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 22792
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-beds.png",
+      "sourceBytes": 1478824,
+      "sourceSha256": "6e628bef80deeda028b26e366e634623b75bb5b01c38eda8a9afc53a889d17a0",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-beds.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 183568
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-beds-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 13604
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-garage.png",
+      "sourceBytes": 1416340,
+      "sourceSha256": "19ccf77e36387223c6d7963dd4def828b5fb973fa73c4d7f175b2136d5440bc6",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-garage.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 421890
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-garage-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 20120
+      }
+    },
+    {
+      "id": "brick-volcano-truck",
+      "source": "volcano-explorer-truck-car.png",
+      "sourceBytes": 1752695,
+      "sourceSha256": "e9fa838cec92503433a8fff957a2a221ba903c50685db759602118955ba70ac1",
+      "full": {
+        "src": "/assets/playground/brick-volcano-truck-photo-car.webp",
+        "width": 1600,
+        "height": 1200,
+        "bytes": 560540
+      },
+      "thumbnail": {
+        "src": "/assets/playground/brick-volcano-truck-photo-car-thumb.webp",
+        "width": 320,
+        "height": 240,
+        "bytes": 27964
       }
     }
   ]

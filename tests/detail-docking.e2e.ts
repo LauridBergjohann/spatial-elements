@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { resolveSpatialElementDockLayout } from '../packages/core/src/spatial-element/spatialElementDock';
 import { STAGE_PANEL_LAYOUT_EVENT } from '../packages/core/src/stage/panelContext';
 
-test('native submenu starts at M with an accessible overview icon and real section links', async ({ browser, baseURL }) => {
+test('native submenu spans XS through desktop with an accessible overview icon and real section links', async ({ browser, baseURL }) => {
 	const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 840, height: 900 } });
 	try {
 		const page = await context.newPage();
@@ -14,7 +14,8 @@ test('native submenu starts at M with an accessible overview icon and real secti
 		await expect(list).toHaveCSS('height', '40px');
 		await expect(list.locator('a')).toHaveCount(9);
 		await page.setViewportSize({ width: 839, height: 900 });
-		await expect(list).toBeHidden();
+		await expect(list).toBeVisible();
+		await expect(list).toHaveCSS('height', '44px');
 	} finally { await context.close(); }
 });
 
@@ -96,7 +97,9 @@ for (const gpu of [false, true]) {
 test('direct hashes and long-label keyboard navigation leave the section below the dock', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.setViewportSize({ width: 900, height: 900 });
+	await page.goto('/demo/categories/list');
 	await page.goto('/demo/layout-docking#docking-section-4');
+	const historyLength = await page.evaluate(() => history.length);
 	const header = page.locator('[data-spatial-element-sticky-header]');
 	await expect(header).toHaveAttribute('data-active', '');
 	const list = page.locator('[data-spatial-element-tab-list]');
@@ -113,24 +116,29 @@ test('direct hashes and long-label keyboard navigation leave the section below t
 		return link.right <= parent.right + 1 && link.left >= parent.left - 1;
 	})).toBe(true);
 	expect(rects.link.width).toBeGreaterThan(0);
+	// A section selection replaces the hash of the current reading position.
+	expect(await page.evaluate(() => history.length)).toBe(historyLength);
 	await page.goBack();
-	await expect(page).toHaveURL(/#docking-section-4$/);
-	await expect.poll(async () => (await page.locator('#docking-section-4').boundingBox())!.y).toBeGreaterThanOrEqual(120);
+	await expect(page).toHaveURL(/\/demo\/categories\/list$/);
+	await page.goForward();
+	await expect(page).toHaveURL(/#docking-section-8$/);
+	await expect(last).toHaveAttribute('aria-current', 'location');
 });
 
-test('hidden XS/S submenus and satellites have no DOM or GPU surface after portaling', async ({ page }) => {
+test('XS/S keep the live submenu while hidden satellites have no GPU surface after portaling', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 900 });
 	await page.goto('/demo/layout-docking?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
 	const list = page.locator('[data-spatial-element-tab-list]');
+	// Portaling culls offscreen GPU panels. Bring the submenu into the reading area.
+	await page.evaluate(() => window.scrollTo({ top: document.querySelector('.spatial-element-section-list')!.getBoundingClientRect().top + scrollY - 240, behavior: 'instant' }));
 	const identity = await list.elementHandle();
 	if (!identity) throw new Error('Missing submenu');
 	for (const width of [390, 840, 700]) {
 		await page.setViewportSize({ width, height: 900 });
 		await page.evaluate(() => window.__stageVisualTest!.settle(24));
 		expect(await identity.evaluate(node => node === document.querySelector('[data-spatial-element-tab-list]'))).toBe(true);
-		if (width < 840) await expect(list).toBeHidden();
-		else await expect(list).toBeVisible();
+		await expect(list).toBeVisible();
 		const surfaces = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('[data-stage-panel-fallback]')]
 			.filter(frame => { const rect = frame.getBoundingClientRect(); return !rect.width || !rect.height; })
 			.map(frame => ({ name: frame.className, gpu: window.__stageVisualTest!.getPanelRect(frame) })));

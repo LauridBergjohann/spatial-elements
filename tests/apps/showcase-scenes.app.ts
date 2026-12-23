@@ -98,7 +98,7 @@ test('scene posters follow the selected theme independently of WebGPU and system
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, 'gpu', { value: undefined });
-		localStorage.setItem('spatial-elements-theme', 'dark');
+		sessionStorage.setItem('spatial-elements-theme', 'dark');
 	});
 	await page.goto('/showcase/');
 	const cards = page.locator('#areas [data-scene-preview]');

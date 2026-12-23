@@ -118,24 +118,8 @@ export class SceneFlightLayers {
 		if (trail) this.captureTrail(trail);
 		const hero = source.canvas.closest<HTMLElement>('[data-spatial-hero]');
 		if (hero) {
-			const chrome = copy(hero, false);
-			chrome.removeAttribute('data-spatial-hero');
-			chrome.removeAttribute('data-catalog-transition-dom');
-			chrome.removeAttribute('data-stage-fixed-overlay');
-			chrome.dataset.sceneLayer = 'hero';
 			this.heroBox = hero.getBoundingClientRect();
-			place(chrome, this.heroBox);
-			Object.assign(chrome.style, {
-				background: 'transparent',
-				boxShadow: 'none',
-				zIndex: '4',
-				transformOrigin: '0 0'
-			});
-			for (const child of hero.querySelectorAll<HTMLElement>(
-				':scope > :is(.shade,.copy,.scan,.scroll,.brand)'
-			))
-				chrome.append(copy(child));
-			this.overlay.append(chrome);
+			const chrome = this.captureChrome(hero);
 			this.hero = chrome;
 			this.hide(hero);
 		}
@@ -175,6 +159,87 @@ export class SceneFlightLayers {
 			this.overlay.append(peers);
 		}
 	}
+	private captureChrome(hero: HTMLElement) {
+		const chrome = copy(hero, false);
+		chrome.removeAttribute('data-spatial-hero');
+		chrome.removeAttribute('data-catalog-transition-dom');
+		chrome.removeAttribute('data-stage-fixed-overlay');
+		chrome.dataset.sceneLayer = 'hero';
+		place(chrome, hero.getBoundingClientRect());
+		Object.assign(chrome.style, {
+			background: 'transparent',
+			boxShadow: 'none',
+			zIndex: '4',
+			transformOrigin: '0 0'
+		});
+		for (const child of hero.querySelectorAll<HTMLElement>(
+			':scope > :is(.shade,.copy,.scan,.scroll,.brand)'
+		))
+			chrome.append(copy(child));
+		this.overlay?.append(chrome);
+		return chrome;
+	}
+	// Keep the strip of the collection that is already visible below a
+	// shorter hero. Its models are still supplied by the old foreground.
+	holdVisibleSections(canvas: HTMLCanvasElement, bottom: number) {
+		const host = this.overlay;
+		const page = host?.parentElement?.querySelector<HTMLElement>('[data-spatial-content-page]');
+		if (!page || !host || bottom >= innerHeight) return;
+		const strip = layer('collection', 1);
+		strip.style.clipPath = 'inset(' + bottom + 'px 0 0)';
+		strip.style.background = getComputedStyle(canvas.closest('.stage') ?? page).getPropertyValue('--ps-page-background') ||
+			getComputedStyle(document.body).backgroundColor;
+		const wrapper = copy(page, false);
+		wrapper.removeAttribute('data-spatial-content-page');
+		for (const section of page.querySelectorAll<HTMLElement>('[data-ps-section]:not([data-spatial-hero-placeholder])')) {
+			const box = section.getBoundingClientRect();
+			if (box.top >= innerHeight || box.bottom <= bottom || section.parentElement?.closest('[data-ps-section]')) continue;
+			const replica = copy(section);
+			place(replica, box);
+			wrapper.append(replica);
+		}
+		strip.append(wrapper);
+		host.append(strip);
+		this.peers = strip;
+	}
+
+	private incoming?: HTMLElement;
+	private incomingTrail?: HTMLElement;
+
+	beginHero(target: SpatialHeroRegistration) {
+		const hero = target.canvas.closest<HTMLElement>('[data-spatial-hero]');
+		if (hero) {
+			this.hide(hero);
+			this.incoming = this.captureChrome(hero);
+			this.incoming.style.opacity = '0';
+		}
+		const trail = this.overlay?.parentElement?.querySelector<HTMLElement>('[data-spatial-content-page] .breadcrumbs');
+		if (trail) {
+			this.incomingTrail = copy(trail);
+			place(this.incomingTrail, trail.getBoundingClientRect());
+			this.incomingTrail.style.padding = getComputedStyle(trail).padding;
+			this.incomingTrail.style.zIndex = '5';
+			this.incomingTrail.style.opacity = '0';
+			this.overlay?.append(this.incomingTrail);
+		}
+	}
+
+	sampleHero(box: Box, progress: number) {
+		this.sample(box, progress, [0, 0, 0, 0]);
+		const enter = smooth(progress, 0.56, 0.98);
+		const leave = 1 - smooth(progress, 0.02, 0.41);
+		if (this.hero) {
+			this.hero.style.opacity = String(leave);
+			this.hero.style.transform = 'translateY(' + (-12 * (1 - leave)) + 'px)';
+		}
+		if (this.trail) this.trail.style.opacity = String(leave);
+		if (this.incoming) {
+			this.incoming.style.opacity = String(enter);
+			this.incoming.style.transform = 'translateY(' + (14 * (1 - enter)) + 'px)';
+		}
+		if (this.incomingTrail) this.incomingTrail.style.opacity = String(enter);
+	}
+
 	private hide(el: HTMLElement) {
 		this.hidden.push(el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' }));
 	}

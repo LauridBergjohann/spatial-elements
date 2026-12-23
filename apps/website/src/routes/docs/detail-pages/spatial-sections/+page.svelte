@@ -100,9 +100,11 @@
 			</p>
 			<CodeBlock wrap {...examples[1]} highlighted={data.highlights[1]} />
 			<p>
-				The slider and buttons update <code>selectedStep</code>. Use <code>setStep(step)</code> for
-				a custom control and disable it until <code>ready</code>. Check <code>started</code> to tell the
-				initial overview from the last guided step.
+				While assembly is active, use Left and Right to move through the build. From the assembled
+				overview, Right starts at step 1 and Left shows the final step. The arrow keys, slider and
+				buttons update <code>selectedStep</code>. Use <code>setStep(step)</code> for a custom
+				control and disable it until <code>ready</code>. Check <code>started</code> to tell the initial
+				overview from the last guided step.
 			</p>
 			<p>
 				To highlight parts, pass an inspection definition as <code>parts</code>. The first entry in
@@ -125,8 +127,8 @@
 				</a>
 			</p>
 			<p>
-				<a href="/showcase/playground/brick-police-micro/">Build the Micro car</a>. Include a
-				printable manual or text instructions for readers who can’t run the 3D sequence.
+				<a href="/showcase/playground/brick-police-micro/">Build the Small Police Pickup Truck</a>.
+				Include a printable manual or text instructions for readers who can’t run the 3D sequence.
 			</p>
 		</div>
 	</Section>
@@ -162,12 +164,18 @@
 				Hover previews the whole outline, including hidden edges. Select to keep the part
 				highlighted after the pointer leaves.
 			</p>
+			<p>
+				On XS and S layouts, the model and inspection panel each get half of the available height.
+				The same split applies in fullscreen. From M upwards, a side-by-side inspection gets an
+				extra grid column for the parts list. In the fixed 3XL pane it uses the full pane width.
+				Give long lists their own scroll area so the model stays in view.
+			</p>
 
 			<p>
 				<a href="/showcase/industrial/wurm-asv101/#connections">Try connection regions on ASV101</a>
 				or
 				<a href="/showcase/playground/brick-police-maxi/#parts-list">
-					inspect exact brick surfaces in the Maxi parts list
+					inspect the parts of the Big Police Pickup Truck
 				</a>.
 			</p>
 		</div>

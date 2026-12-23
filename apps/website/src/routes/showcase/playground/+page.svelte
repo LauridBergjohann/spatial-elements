@@ -6,6 +6,7 @@
 		Section
 	} from '@spatial-elements/sveltekit';
 	import { brickItems, brickHdr } from '#lib/showcase/bricks.ts';
+	import { segmentScenes } from '#lib/showcase/segmentHeroes.ts';
 	import { playgroundHero } from '#lib/showcase/playgroundHero.ts';
 </script>
 
@@ -20,6 +21,7 @@
 		section={{ id: 'page-heading', title: 'Playground', headingLevel: 1 }}
 		description="Small pieces. Big possibilities. Explore original brick builds, turn them around and discover how they come together."
 		{...playgroundHero}
+		preloadScenes={[segmentScenes.consumer]}
 		showBreadcrumbs
 		highlight
 		overlayTone="auto"
@@ -28,7 +30,7 @@
 		section={{
 			id: 'brick-builds',
 			title: 'Brick builds',
-			headline: 'Three cars. Hundreds of possibilities.'
+			headline: 'Choose your next build'
 		}}
 		list={brickItems}
 		cardSize="l"
@@ -44,11 +46,11 @@
 		}}
 	>
 		<p>
-			Choose a car, rotate it to find your favourite angle, then open its assembly instructions to
+			Choose a model, rotate it to find your favourite angle, then open its assembly instructions to
 			explore it one step at a time. Every model starts with a few bricks.
 		</p>
 		<p>
-			These original designs were created by Laurid Bergjohann. Model geometry uses the <a
+			These original designs were created by Louis and Laurid Bergjohann. Model geometry uses the <a
 				href="https://ldraw.org/"
 			>
 				LDraw Parts Library

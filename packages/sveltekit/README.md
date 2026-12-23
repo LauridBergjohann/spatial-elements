@@ -14,10 +14,10 @@ SvelteKit components for interactive 3D collections and detail pages, built on t
 ## Installation
 
 ```sh
-npm install @spatial-elements/sveltekit@beta three@^0.187.0
+npm install @spatial-elements/sveltekit@1.0.0 three@^0.187.0
 ```
 
-Requires Node >=22.17 for tooling, Svelte ^5.59.1 and SvelteKit ^3.4.0. This is a beta package. Models and environments belong to your application and are not bundled.
+Requires Node >=22.17 for tooling, Svelte ^5.59.1 and SvelteKit ^3.4.0. Models and environments belong to your application and are not bundled.
 
 ## Documentation and examples
 

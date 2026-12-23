@@ -18,6 +18,7 @@
 	import { navigating, page } from '$app/state';
 	import type { BeforeNavigate, OnNavigate } from '$app/navigation';
 	import { getContext, onDestroy, onMount, tick } from 'svelte';
+	import { on } from 'svelte/events';
 	import { CATALOG_ENDPOINTS, type CatalogEndpointRegistry } from '@spatial-elements/core/catalog/CatalogEndpointRegistry';
 	import {
 		CATALOG_SECTIONS,
@@ -38,10 +39,11 @@
 	}
 
 	interface Props {
+		getStage: () => HTMLElement;
 		controller?: VirtualScrollController;
 		onStart?: (navigation?: BeforeNavigate, anchor?: HTMLAnchorElement) => void;
 		/** Starts only a source-only transition whose destination is already known. */
-		onEarlyStart?: (navigation: BeforeNavigate) => EarlyNavigationHandle | undefined;
+		onEarlyStart?: (source: URL, target: URL, clickTime: number) => EarlyNavigationHandle | undefined;
 		/** Secure ownership synchronously. An already moving model may need one paint opportunity. */
 		onCapture?: (navigation: OnNavigate, anchor?: HTMLAnchorElement) => Promise<void> | undefined;
 		onInterrupt?: () => void;
@@ -52,7 +54,7 @@
 		handlesNavigation?: (navigation: OnNavigate) => boolean;
 	}
 
-	let { controller, onStart, onEarlyStart, onCapture, onInterrupt, onInterruptCommitted, onSupersede, onRestored, handlesNavigation }: Props =
+	let { getStage, controller, onStart, onEarlyStart, onCapture, onInterrupt, onInterruptCommitted, onSupersede, onRestored, handlesNavigation }: Props =
 		$props();
 	const endpoints = getContext<CatalogEndpointRegistry | undefined>(CATALOG_ENDPOINTS);
 	const sections = getContext<CatalogSections | undefined>(CATALOG_SECTIONS);
@@ -87,6 +89,10 @@
 	const earlyAnchors = new WeakMap<Event, HTMLAnchorElement>();
 	const earlyNavigation = new EarlyNavigationCoordinator({
 		preload: async (destination, signal) => {
+			// Give the just-submitted frame a paint opportunity before route
+			// resolution and module loading compete for the same main thread.
+			await new Promise<void>((resolve) => setTimeout(resolve, 0));
+			signal.throwIfAborted();
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			let abort: (() => void) | undefined;
 			try {
@@ -172,22 +178,46 @@
 		} else interruptVisuals();
 	}
 
-	function supportsEarlyStart(navigation: BeforeNavigate): boolean {
-		if (!onEarlyStart || navigation.type !== 'link' || navigation.willUnload ||
-			!navigation.from || !navigation.to?.route.id ||
-			navigation.to.url.origin !== navigation.from.url.origin ||
-			(navigation.to.url.pathname === navigation.from.url.pathname && navigation.to.url.search === navigation.from.url.search)) return false;
-		// Kit's BeforeNavigate does not expose the resolved link options. Keep
-		// explicitly authored focus/scroll/history policies on the ordinary path.
-		const anchor = earlyAnchors.get(navigation.event);
+	function supportsEarlyStart(anchor: HTMLAnchorElement | undefined, target: URL, source: URL): boolean {
+		if (!onEarlyStart || target.origin !== source.origin ||
+			(target.pathname === source.pathname && target.search === source.search)) return false;
 		// An author can declare a complete Dock endpoint. Arbitrary hashes still
 		// need destination DOM, including short pages where native scrolling clamps.
-		if (navigation.to.url.hash && navigation.to.url.hash !== '#overview' &&
-			readCatalogLinkContext(anchor, navigation.to.url).targetPresentation !== 'dock') return false;
+		if (target.hash && target.hash !== '#overview' &&
+			readCatalogLinkContext(anchor, target).targetPresentation !== 'dock') return false;
 		return anchor instanceof HTMLAnchorElement && !anchor.closest(
 			'[data-sveltekit-keepfocus], [data-sveltekit-noscroll], [data-sveltekit-replacestate], [data-sveltekit-reload]'
 		);
 	}
+
+	// An eligible source can start moving in the activation task. Claim the
+	// click only after the stage accepts the live source. Kit still owns the
+	// one real navigation (including guards, errors and history) after preload.
+	$effect(() => {
+		if (!controller?.active || !page.url.searchParams.has('stagedNavigation')) return;
+		return on(getStage(), 'click', (event) => {
+			if (event.defaultPrevented || !event.cancelable || event.button !== 0 ||
+				event.ctrlKey || event.shiftKey || event.altKey || event.metaKey ||
+				pendingNavigation || navigating.to || active) return;
+			const link = earlyAnchors.get(event);
+			if (!link?.matches('a.primary-link[href], a.spatial-element-target[href], a[data-catalog-view][href]') ||
+				link.matches('[role="button"], [download], [target], [rel~="external"], [data-scene-source], [data-hero-link]')) return;
+			const target = new URL(link.href), source = new URL(page.url.href);
+			if (!supportsEarlyStart(link, target, source)) return;
+			let handle: EarlyNavigationHandle | undefined;
+			try { handle = onEarlyStart?.(source, target, event.timeStamp); }
+			catch { interruptVisuals(); }
+			if (!handle) return;
+			event.preventDefault();
+			initial = undefined;
+			rememberPosition();
+			pendingNavigation = true;
+			const epoch = ++generation;
+			void earlyNavigation.start(target.href, handle).finally(() => {
+				if (epoch === generation && !active) pendingNavigation = false;
+			});
+		});
+	});
 
 	function interruptInput(reason: EarlyNavigationCancelReason) {
 		const binding = active;
@@ -285,6 +315,7 @@
 	}
 
 	beforeNavigate((navigation) => {
+		if (endpoints) endpoints.navigation.historyDelta = navigation.type === 'popstate' ? navigation.delta ?? 0 : 0;
 		// A history entry can carry shallow metadata while restoring another page.
 		// Kit calls these hooks for that full popstate navigation; keep its capture.
 		if (navigation.shallow && navigation.type !== 'popstate') return;
@@ -301,22 +332,6 @@
 		stopActive(navigation.to?.url, navigation.type === 'popstate' ? 'history' : navigation.willUnload ? 'leave' : 'superseded');
 		pendingNavigation = true;
 		const anchor = navigation.type === 'link' ? earlyAnchors.get(navigation.event) : undefined;
-		if (!anchor?.hasAttribute('data-hero-link') && supportsEarlyStart(navigation)) {
-			let handle: EarlyNavigationHandle | undefined;
-			try { handle = onEarlyStart?.(navigation); }
-			catch { interruptVisuals(); }
-			if (handle) {
-				navigation.cancel();
-				// Rejecting the original navigation is intentional. Its completion
-				// must never cancel the independently owned source movement.
-				void navigation.complete.catch(() => {});
-				const epoch = generation;
-				void earlyNavigation.start(navigation.to!.url.href, handle).finally(() => {
-					if (epoch === generation && !active) pendingNavigation = false;
-				});
-				return;
-			}
-		}
 		if (controller?.active && !navigation.willUnload && navigation.to && navigation.from &&
 			navigation.from.url.pathname !== navigation.to.url.pathname &&
 			navigation.from.url.origin === navigation.to.url.origin) onStart?.(navigation, anchor);

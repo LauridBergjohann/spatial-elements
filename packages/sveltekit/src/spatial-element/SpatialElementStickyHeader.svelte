@@ -390,7 +390,6 @@
 			padding-right: 8px;
 		}
 		.sticky-header-title { font-size: 18px; line-height: 24px; }
-		.spatial-element-sticky-tabs { display: none; }
 	}
 	@container spatial-header (max-width: 479px) {
 		.sticky-header-details :global([data-spatial-element-header-field='quantity']) { display: none; }

@@ -30,7 +30,7 @@
 	{#if failed || media.kind === 'drawing' || (media.kind === 'youtube' && !embedUrl)}
 		<p role="status">{media.label}: media unavailable.</p>
 	{:else if media.kind === 'image'}
-		<img src={media.src} alt={media.alt} onerror={() => (failed = true)} />
+		<img srcset={media.srcset} sizes={media.sizes} src={media.src} alt={media.alt} onerror={() => (failed = true)} />
 	{:else if media.kind === 'video'}
 		<!-- Captions are supplied through the typed media track collection below. -->
 		<!-- svelte-ignore a11y_media_has_caption -->

@@ -41,7 +41,7 @@ test('Static feature pages expose the catalogue, actions, comparisons and native
 			const examples = path.endsWith('foundations/')
 				? 12
 				: path.endsWith('content-pages/')
-					? 7
+					? 8
 					: path.endsWith('detail-pages/')
 						? 13
 						: 0;
@@ -152,6 +152,7 @@ test('The content chapter separates the hero and card types and continues the re
 	);
 	await expect(page.locator('#spatial-hero-section h3')).toHaveText([
 		'Explore the scene from different angles',
+		'Move between two scenes',
 		'Discover interactive products',
 		'Compact scroll header'
 	]);
@@ -159,6 +160,10 @@ test('The content chapter separates the hero and card types and continues the re
 		'src',
 		'/assets/features/hover.mp4'
 	);
+	const flight = page.locator('#move-between-two-scenes');
+	await expect(flight.locator('video')).toHaveAttribute('src', '/assets/features/hero-journey.mp4');
+	await expect(flight.locator('a[href="/showcase/consumer/"]')).toHaveCount(1);
+	await expect(flight.locator('a[href="/docs/sections/hero/#reusable-scenes"]')).toHaveCount(1);
 	await expect(page.locator('#discover-interactive-products video')).toHaveAccessibleName(
 		/Chronograph and Nocturne Reserve/
 	);
@@ -548,7 +553,7 @@ test('Every recorded example has a playable video, a poster and an accessible na
 			expect(v.poster).toBe(v.src.replace('.mp4', '.webp'));
 		}
 	}
-	expect(movies.size).toBe(27);
+	expect(movies.size).toBe(28);
 });
 
 test('Explicit video start, offscreen pause and keyboard comparisons without GPU', async ({
@@ -582,7 +587,7 @@ test('Explicit video start, offscreen pause and keyboard comparisons without GPU
 test('Compact navigation reaches the last chapter and search focuses a deep link', async ({
 	page
 }) => {
-	await page.addInitScript(() => localStorage.setItem('spatial-elements-theme', 'dark'));
+	await page.addInitScript(() => sessionStorage.setItem('spatial-elements-theme', 'dark'));
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/features/foundations/');
 	await page.locator('.ps-comparison.enhanced').first().waitFor();

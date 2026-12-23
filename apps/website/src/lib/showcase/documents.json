@@ -49,7 +49,7 @@
     ]
   },
   "police-car-micro": {
-    "title": "Police Car Micro",
+    "title": "Small Police Pickup Truck",
     "href": "/assets/assembly/police-car-micro.pdf",
     "count": 22,
     "pages": [
@@ -98,7 +98,7 @@
     ]
   },
   "police-car-medi": {
-    "title": "Police Car Medi",
+    "title": "Police Pickup Truck",
     "href": "/assets/assembly/police-car-medi.pdf",
     "count": 36,
     "pages": [
@@ -147,7 +147,7 @@
     ]
   },
   "police-car-maxi": {
-    "title": "Police Car Maxi",
+    "title": "Big Police Pickup Truck",
     "href": "/assets/assembly/police-car-maxi.pdf",
     "count": 43,
     "pages": [
@@ -192,6 +192,153 @@
         "width": 1300,
         "height": 921,
         "number": 40
+      }
+    ]
+  },
+  "brick-volcano-atv": {
+    "title": "All Terrain Vehicle",
+    "href": "/assets/assembly/brick-volcano-atv.pdf",
+    "count": 15,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-1.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-3.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 3
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-5.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 5
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-8.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 8
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-10.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 10
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-12.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 12
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-atv-15.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 15
+      }
+    ]
+  },
+  "brick-firestation": {
+    "title": "Fire Station with Heliport",
+    "href": "/assets/assembly/brick-firestation.pdf",
+    "count": 113,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/brick-firestation-1.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/brick-firestation-21.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 21
+      },
+      {
+        "src": "/assets/assembly/previews/brick-firestation-40.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 40
+      },
+      {
+        "src": "/assets/assembly/previews/brick-firestation-61.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 61
+      },
+      {
+        "src": "/assets/assembly/previews/brick-firestation-79.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 79
+      },
+      {
+        "src": "/assets/assembly/previews/brick-firestation-95.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 95
+      },
+      {
+        "src": "/assets/assembly/previews/brick-firestation-113.webp",
+        "width": 1300,
+        "height": 921,
+        "number": 113
+      }
+    ]
+  },
+  "brick-volcano-truck": {
+    "title": "Mobile Operations Center",
+    "href": "/assets/assembly/brick-volcano-truck.pdf",
+    "count": 196,
+    "pages": [
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-1.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 1
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-29.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 29
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-59.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 59
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-85.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 85
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-120.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 120
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-166.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 166
+      },
+      {
+        "src": "/assets/assembly/previews/brick-volcano-truck-196.webp",
+        "width": 1300,
+        "height": 919,
+        "number": 196
       }
     ]
   }

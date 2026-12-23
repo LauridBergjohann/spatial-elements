@@ -9,10 +9,10 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@page-sections/core": "0.10.0",
-    "@page-sections/svelte": "0.10.0",
-    "@spatial-elements/core": "1.0.0-beta.28",
-    "@spatial-elements/sveltekit": "1.0.0-beta.28"
+    "@page-sections/core": "0.13.0",
+    "@page-sections/svelte": "0.13.0",
+    "@spatial-elements/core": "1.0.0",
+    "@spatial-elements/sveltekit": "1.0.0"
   },
   "devDependencies": {
     "@lucide/svelte": "1.77.0",

@@ -1,10 +1,8 @@
 // Offline orthographic renders of reviewed inspection surfaces. Run from the
 // repository root with the same product sources used by generate-wera.mjs.
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { MeshoptDecoder } from 'meshoptimizer';
 import { Color, Matrix4, Vector3 } from 'three';
 import sharp from 'sharp';
 import { createIO, hash } from '../showcase-io.mjs';
@@ -18,36 +16,6 @@ const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
 const assets = await json('apps/website/src/lib/showcase/geometry-assets.json');
 const io = await createIO();
 const generated = new Set();
-const rgb = (hex) =>
-	new Color(hex)
-		.convertLinearToSRGB()
-		.toArray()
-		.map((c) => c * 255);
-
-// Use one representative instance, without the cost of loading an assembly.
-async function bricks(definition) {
-	await MeshoptDecoder.ready;
-	const bytes = gunzipSync(await readFile(root + definition.geometry.url));
-	let offset = 4 + bytes.readUInt32LE(0);
-	const { targets } = JSON.parse(bytes.subarray(4, offset));
-	const entries = new Map();
-	for (const entry of targets) {
-		const vertices = bytes.subarray(offset, (offset += entry.vertexBytes));
-		const indices = bytes.subarray(offset, (offset += entry.indexBytes));
-		entries.set(entry.id, () => {
-			const p = new Float32Array(3 * entry.vertices),
-				index = new Uint32Array(entry.indices);
-			MeshoptDecoder.decodeVertexBuffer(new Uint8Array(p.buffer), entry.vertices, 12, vertices);
-			MeshoptDecoder.decodeIndexBuffer(new Uint8Array(index.buffer), entry.indices, 4, indices);
-			return Float32Array.from(
-				{ length: 3 * index.length },
-				(_, i) => p[3 * index[Math.floor(i / 3)] + (i % 3)]
-			);
-		});
-	}
-	return (row) => [{ positions: entries.get(row.targetIds[0])(), color: rgb(row.color.hex) }];
-}
-
 async function tools(id, frame) {
 	const recipe = await json('tooling/asset-pipeline/inspection/' + id + '.json');
 	const source = path.join(process.argv[2] ?? '../assets/products', recipe.source);
@@ -145,15 +113,12 @@ function accessory(id) {
 }
 
 for (const id of inspectionIds) {
+	if (id.startsWith('brick-')) continue; // Canonical LDraw poses in brick-thumbnails.mjs.
 	if (id === 'item-workstation') continue; // Generated with the CAD source in convert-workstation.mjs.
 	const { rows, definition } = await json(root + '/assets/inspection/' + id + '.json');
 	const pair = assets.find((a) => a.spatialElementId === id)?.pair;
 	const housing = id.startsWith('wurm-') && render(await moduleView(pair), true);
-	const parts = housing
-		? null
-		: id.startsWith('brick-')
-			? await bricks(definition)
-			: await tools(id, pair.assetToFrame);
+	const parts = housing ? null : await tools(id, pair.assetToFrame);
 	for (const row of rows) {
 		const file = root + inspectionThumbnail(id, row.id);
 		if (generated.has(file)) continue;

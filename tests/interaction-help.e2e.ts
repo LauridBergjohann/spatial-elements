@@ -155,11 +155,11 @@ test('help cleans up without errors on repeated client-side detail navigation', 
 	for (const showHelp of [false, true, false, true]) {
 		await page.locator('[data-catalog-card][data-spatial-element-id="cube"]').click();
 		await expect(page).toHaveURL(/elements\/cube/);
+		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 		await expect(button(page)).toBeVisible();
 		await expect(help(page)).toHaveCount(1);
 		if (showHelp) {
-			await button(page).focus();
-			await page.keyboard.press('Enter');
+			await button(page).press('Enter');
 			await expect(page.getByRole('button', { name: 'Close help' })).toBeFocused();
 		}
 		// Navigate without first clicking outside or explicitly closing the focused popover.
@@ -213,7 +213,11 @@ test('help surfaces match their DOM in each zoom frame and stay clear of the scr
 				const inset = document.documentElement.clientWidth - rect.right;
 				minRightInset = Math.min(minRightInset, inset);
 				minTopInset = Math.min(minTopInset, rect.top);
-				if (step === 40) finalInset = inset;
+				if (step === 40) {
+					// The DOM projection above is checked on frame one. Measure the endpoint after damping.
+					await api.settle(40);
+					finalInset = document.documentElement.clientWidth - control.getBoundingClientRect().right;
+				}
 			}
 			return { maxError, minRightInset, minTopInset, finalInset, extraControlWidth: spaceMouseControl.getBoundingClientRect().width + 8, gutter: innerWidth - document.documentElement.clientWidth };
 		});

@@ -24,6 +24,7 @@ export function paneRules(tokens) {
 		--spatial-detail-summary-max-height: none;
 		--spatial-detail-submenu-height: ${pane.submenuHeight}px;
 		--spatial-element-section-scroll-offset: var(--spatial-pane-body-top);
+		--ps-scroll-offset: 0px; /* The pane already sets scroll-padding on the viewport. */
 		margin-top: 0;
 	}
 	.stage:has([data-spatial-element-root]:not([data-spatial-detail-flow])) .spatial-shell-track { height: 0; margin-bottom: 0; }
@@ -55,7 +56,9 @@ export function paneRules(tokens) {
 	${root} .ps-section { --spatial-pane-section-color: var(--spatial-pane-tint); }
 	${root} .ps-section[data-background-color='standard'] { --spatial-pane-section-color: var(--ps-section-standard); }
 	${root} .ps-section[data-background-color='muted'] { --spatial-pane-section-color: var(--ps-section-muted); }
-	${root} .ps-section > .ps-section-surface {
+	/* Only the outer reading block adds glass. Nested image and card sections
+	 * retain their own background settings, including transparent. */
+	${root} .ps-section:not(.ps-section .ps-section) > .ps-section-surface {
 		background: color-mix(in srgb, var(--spatial-pane-section-color) var(--spatial-pane-tint-opacity), transparent) !important;
 		-webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; box-shadow: none;
 	}
@@ -101,7 +104,7 @@ export function paneRules(tokens) {
 	${root} .spatial-element-pane-cover-bottom { top: calc(100svh - var(--spatial-pane-bottom)); height: var(--spatial-pane-bottom); }
 	${root}[data-spatial-detail-pane-clipped] .spatial-element-pane-cover { display: none; }
 	${root} .spatial-element-pane-submenu-shell { display: flex; justify-content: center; position: fixed; z-index: 4; left: var(--spatial-pane-left); top: calc(100svh - var(--spatial-pane-bottom) - ${pane.submenuHeight / 2}px); width: var(--spatial-pane-width); height: ${pane.submenuHeight}px; pointer-events: none; transform: translateY(var(--spatial-pane-fixed-compensation, 0px)); }
-	${root} .spatial-element-pane-submenu { display: none; box-sizing: border-box; width: min(var(--spatial-detail-submenu-natural-width, 100%), 100%); height: 100%; border-radius: var(--spatial-element-control-radius); background: color-mix(in srgb, var(--spatial-pane-tint) var(--spatial-pane-tint-opacity), transparent); backdrop-filter: blur(var(--spatial-pane-blur)); box-shadow: var(--spatial-element-docked-panel-box-shadow); overflow: hidden; pointer-events: auto; }
+	${root} .spatial-element-pane-submenu { display: none; box-sizing: border-box; width: max-content; max-width: 100%; height: 100%; border-radius: var(--spatial-element-control-radius); background: color-mix(in srgb, var(--spatial-pane-tint) var(--spatial-pane-tint-opacity), transparent); backdrop-filter: blur(var(--spatial-pane-blur)); box-shadow: var(--spatial-element-docked-panel-box-shadow); overflow: hidden; pointer-events: auto; }
 	${root} .spatial-element-pane-submenu[data-active] { display: block; }
 	${root}[data-spatial-detail-pane-clipped] .spatial-element-pane-body,
 	${root}[data-spatial-detail-pane-clipped] .spatial-element-pane-surface,
@@ -125,6 +128,32 @@ export function paneRules(tokens) {
 		transform: translate(var(--spatial-pane-focus-x, 0px), calc(var(--spatial-pane-fixed-compensation, 0px) + var(--spatial-pane-focus-y, 0px))) scale(var(--spatial-pane-focus-scale, 1));
 	}
 	${root} .spatial-element-content .spatial-element-tabs-anchor { position: fixed; top: calc(100svh - var(--spatial-pane-bottom) - ${pane.submenuHeight / 2}px); left: calc(var(--spatial-pane-left) + var(--spatial-pane-width) / 2); width: max-content; max-width: var(--spatial-pane-width); height: ${pane.submenuHeight}px; margin: 0; transform: translate(-50%, var(--spatial-pane-fixed-compensation, 0px)); }
+	/* Keep the document itself as the scroll container before enhancement.
+	 * The left hero already supplies the model poster. */
+	@media (scripting: none) {
+		${root} .spatial-split-section[data-composition] {
+			display: block; min-height: 0; margin: 0; padding: 16px 0;
+			background: color-mix(in srgb, var(--ps-section-standard) var(--spatial-pane-tint-opacity), transparent);
+		}
+		${root} .spatial-split-model-region,
+		${root} .spatial-element-pane-surface,
+		${root} .spatial-element-pane-cover-bottom { display: none; }
+		${root} .spatial-split-section .spatial-split-content {
+			max-height: none; padding: 16px var(--ps-grid-gap, 24px); border-radius: 0;
+			background: transparent; backdrop-filter: none;
+		}
+		${root} .spatial-split-section .spatial-split-panel-body { max-height: none; overflow: visible; }
+		${root} .spatial-element-pane-heading {
+			position: sticky; left: auto; margin-left: var(--spatial-pane-left);
+			margin-bottom: -${pane.headerHeight}px;
+		}
+		${root} .spatial-element-content .spatial-element-tabs-anchor {
+			order: 3; position: sticky; top: auto; left: auto; bottom: 12px;
+			align-self: center; max-width: 100%; transform: none; z-index: 4;
+			margin-block: -${pane.submenuHeight / 2}px; background: var(--ps-section-standard);
+			border-radius: var(--spatial-element-control-radius);
+		}
+	}
 	${root}[data-spatial-detail-pane-tabs] .spatial-element-tabs-anchor { visibility: hidden; pointer-events: none; }
 	${root}[data-spatial-detail-pane-hidden] .spatial-element-pane-body,
 	${root}[data-spatial-detail-pane-hidden] .spatial-element-pane-surface,

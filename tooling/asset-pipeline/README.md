@@ -101,8 +101,11 @@ node tooling/asset-pipeline/render-showcase.mjs --only=wurm-asv101,wurm-hks-g4,w
 
 `BRAND_EXAMPLES_ROOT` and `BRAND_ASSETS_ROOT` override the sibling checkout and
 `../assets/brands` locations. The import retains source-manifest provenance and
-the existing low/high hashes, transforms and bounds. It merges into the shared
-geometry report, so running the main optimizer does not discard these imports.
+checks the original hashes before writing the geometry report. For the HKS-G4,
+`hks-display.mjs` keeps the grey-green LCD, separates it from the bezel and uses
+the intact printed membrane in both resolutions. The two corrected files have
+their own hashes and retain the original coordinate frame. The main optimizer
+preserves these imports.
 The poster renderer uses the website camera and shared studio lighting. Runtime
 and production builds use only committed assets and do not need those directories.
 
@@ -246,3 +249,37 @@ Keep the openings aligned with the CAD targets for inspection and assembly.
 Run `npm test` to check the frame, inventories, geometry budgets and media.
 The browser tests in `tests/apps/workstation.app.ts` also exercise the grid
 handoff, assembly controls and fullscreen inspection.
+
+## Playground brick builds
+
+Keep the six Studio exports in their original subdirectories alongside
+`references/`. Each directory supplies an LDraw MPD, a Studio CSV, photos,
+building instructions and, where available, a BrickLink wanted list. Run the
+following from the repository root with Node 24 and Blender 4.5.3 LTS.
+
+```sh
+node tooling/asset-pipeline/fetch-brick-sources.mjs --source=path/to/Bricks --library=path/to/ldraw
+npm run assets:bricks:media -- --source=path/to/Bricks
+npm run assets:bricks
+node tooling/asset-pipeline/render-showcase.mjs --bricks --compare
+node tooling/features/documents.mjs
+```
+
+The optional LDraw directory provides a local mirror of the official library.
+The first command records the library files and their licences, copies the
+MPDs and CSVs, and keeps the original part numbers for the downloads. The
+media command generates a wanted list from the CSV if the export lacks XML.
+The geometry command reuses a local Blender cache keyed by the model surfaces,
+script and Blender version. The larger builds require several GB of temporary
+space. Shared part thumbnails use canonical LDraw coordinates, independent
+of how each piece is rotated in the finished build.
+
+Each 3D step adds at least one physical piece in its final location. Repeated
+subassemblies within one step are built together. PDF steps that only attach
+a completed subassembly do not add another 3D step. Compare the inventory,
+assembly coverage and poster reports with the tests in this directory.
+
+The detail route loads serializable content at `/api/bricks/{id}.json`.
+Geometry, photos, downloads and the detailed inspection inventory use separate
+asset URLs. Edit the English descriptions and relationships in
+`apps/website/src/lib/showcase/brickStories.ts`.

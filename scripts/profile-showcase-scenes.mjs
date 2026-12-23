@@ -100,7 +100,7 @@ try {
 		await shot('wide');
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.emulateMedia({ colorScheme: 'dark' });
-		await page.evaluate(() => localStorage.setItem('spatial-elements-theme', 'dark'));
+		await page.evaluate(() => sessionStorage.setItem('spatial-elements-theme', 'dark'));
 		await page.reload();
 		await ready();
 		await shot('mobile');

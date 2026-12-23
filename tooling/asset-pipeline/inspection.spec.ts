@@ -34,21 +34,44 @@ const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('he
 
 test('assembly guides cover every physical brick exactly once and match the PDF parts trays', async () => {
 	const models = await read('apps/website/src/lib/showcase/brick-assets.json');
-	const fourth: Record<string, number[]> = { micro: [1, 1, 2, 2], medi: [1, 2, 2], maxi: [2, 4, 4] };
+	const fourth: Record<string, number[]> = {
+		micro: [1, 1, 2, 2],
+		medi: [1, 2, 2],
+		maxi: [2, 4, 4]
+	};
 	for (const { id, steps, bricks } of models) {
 		const size = id.slice('brick-police-'.length);
 		const base = 'apps/website/static/assets/';
 		const { definition, rows } = await read(base + 'inspection/' + id + '.json');
 		const additions: string[][] = definition.assemblySteps;
 		expect(additions).toHaveLength(steps);
-		expect(additions.every(group => group.length > 0)).toBe(true);
+		expect(additions.every((group) => group.length > 0)).toBe(true);
 		expect(additions.flat()).toHaveLength(bricks);
-		expect(additions.flat().sort()).toEqual(definition.targets.map((t: { id: string }) => t.id).sort());
-		expect(rows.map((row: { targetIds: string[] }) =>
-			row.targetIds.filter(target => additions[3].includes(target)).length
-		).filter(Boolean).sort()).toEqual(fourth[size]);
-		const pdf = await fs.readFile(new URL(base + 'assembly/police-car-' + size + '.pdf', root));
+		expect(additions.flat().sort()).toEqual(
+			definition.targets.map((t: { id: string }) => t.id).sort()
+		);
+		if (fourth[size])
+			expect(
+				rows
+					.map(
+						(row: { targetIds: string[] }) =>
+							row.targetIds.filter((target) => additions[3].includes(target)).length
+					)
+					.filter(Boolean)
+					.sort()
+			).toEqual(fourth[size]);
+		const pdf = await fs.readFile(
+			new URL(base + 'assembly/' + id.replace('brick-police-', 'police-car-') + '.pdf', root)
+		);
 		expect(pdf.toString('ascii', 0, 5)).toBe('%PDF-');
+		const xml = (
+			await fs.readFile(new URL(base + 'assembly/' + id + '.xml', root), 'utf8')
+		).replace(/\s+/g, '');
+		for (const { brickLink, quantity } of rows) {
+			expect(xml).toContain(
+				`<ITEMID>${brickLink.number}</ITEMID><COLOR>${brickLink.color}</COLOR><MINQTY>${quantity}</MINQTY>`
+			);
+		}
 	}
 });
 
@@ -61,21 +84,27 @@ test('workstation frame, both assembly models and all inspection instances agree
 	expect(definition.frameRevision).toBe(pair.revision);
 	expect(index.targets.size).toBe(72);
 	expect(rows).toHaveLength(44);
-	expect(rows.flatMap((row: any) => row.targetIds).sort()).toEqual([...index.targets.keys()].sort());
+	expect(rows.flatMap((row: any) => row.targetIds).sort()).toEqual(
+		[...index.targets.keys()].sort()
+	);
 	expect(definition.assemblySteps).toHaveLength(35);
 	expect(definition.assemblySteps.every((s: string[]) => s.length)).toBe(true);
 	expect(definition.assemblySteps[26]).toEqual(['vesa-1', 'monitor-1']);
 	const bytes = await fs.readFile(new URL(base + definition.geometry.url, root));
 	expect(sha(bytes)).toBe(definition.geometry.sha256);
-	const surfaces = decodeInspectionSurfaces(await unpackInspectionSurfaces(gunzipSync(bytes)), pair.revision);
+	const surfaces = decodeInspectionSurfaces(
+		await unpackInspectionSurfaces(gunzipSync(bytes)),
+		pair.revision
+	);
 	expect([...surfaces.keys()].sort()).toEqual([...index.targets.keys()].sort());
 	for (const surface of surfaces.values()) surface.dispose();
 	for (const model of [pair.sequenceLow, pair.high]) {
 		const glb = await fs.readFile(new URL(base + model.url, root));
 		expect(sha(glb)).toBe(model.revision);
 		const json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString());
-		expect(json.nodes.map((node: any) => node.extras.spatialSequenceStep))
-			.toEqual(Array.from({ length: 35 }, (_, i) => i + 1));
+		expect(json.nodes.map((node: any) => node.extras.spatialSequenceStep)).toEqual(
+			Array.from({ length: 35 }, (_, i) => i + 1)
+		);
 	}
 });
 
@@ -97,10 +126,12 @@ test('photo-based inspection entries have thumbnails and matching brick colours 
 	}
 	const files = [...paths];
 	for (let i = 0; i < files.length; i += 8) {
-		await Promise.all(files.slice(i, i + 8).map(async (src) => {
-			const bytes = await fs.readFile(new URL('apps/website/static' + src, root));
-			expect(bytes.toString('ascii', 8, 12), src).toBe('WEBP');
-		}));
+		await Promise.all(
+			files.slice(i, i + 8).map(async (src) => {
+				const bytes = await fs.readFile(new URL('apps/website/static' + src, root));
+				expect(bytes.toString('ascii', 8, 12), src).toBe('WEBP');
+			})
+		);
 	}
 });
 
@@ -263,6 +294,9 @@ const ids = [
 	'brick-police-micro',
 	'brick-police-medi',
 	'brick-police-maxi',
+	'brick-volcano-atv',
+	'brick-firestation',
+	'brick-volcano-truck',
 	'tool-check-plus',
 	'kraftform-xxl',
 	'kraftform-kompakt',
@@ -290,9 +324,15 @@ for (const id of ids)
 			expect([...decoded.keys()].sort()).toEqual([...index.targets.keys()].sort());
 			expect(bytes.length).toBe(config.provenance.costs.transferBytes);
 			expect(config.provenance.costs.idleDrawCalls).toBe(0);
-			// Explicit sidecar budgets, separate from unchanged visible-asset budgets.
-			expect(bytes.length).toBeLessThan(2_100_000);
-			expect(config.provenance.costs.decodedBytes).toBeLessThan(9_000_000);
+			// Bound the selection data separately from the visible geometry.
+			const budget =
+				id === 'brick-firestation'
+					? { transfer: 10_000_000, decoded: 62_000_000 }
+					: id === 'brick-volcano-truck'
+						? { transfer: 9_600_000, decoded: 58_000_000 }
+						: { transfer: 2_100_000, decoded: 9_000_000 };
+			expect(bytes.length).toBeLessThan(budget.transfer);
+			expect(config.provenance.costs.decodedBytes).toBeLessThan(budget.decoded);
 			for (const [targetId, geometry] of decoded) {
 				// A collapsed source fragment is not a separate physical tool/part.
 				expect(geometry.boundingBox!.getSize(new Vector3()).length(), targetId).toBeGreaterThan(
@@ -305,7 +345,10 @@ for (const id of ids)
 			const expected = {
 				'brick-police-micro': 114,
 				'brick-police-medi': 164,
-				'brick-police-maxi': 254
+				'brick-police-maxi': 254,
+				'brick-volcano-atv': 74,
+				'brick-firestation': 1087,
+				'brick-volcano-truck': 1493
 			}[id];
 			expect(config.rows.reduce((n: number, r: any) => n + r.quantity, 0)).toBe(expected);
 			expect(config.provenance.instances).toHaveLength(expected!);

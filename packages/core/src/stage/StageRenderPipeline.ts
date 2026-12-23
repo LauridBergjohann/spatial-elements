@@ -203,10 +203,12 @@ export class StageRenderPipeline {
 		}
 		if (!owner.resize()) this.fallbackBackgroundOutput();
 	}
-	private backgroundCleared = false;
+	private backgroundCleared?: THREE.CanvasTarget;
+	private readonly clearedSize = new THREE.Vector2();
+	private readonly currentSize = new THREE.Vector2();
 	private renderBackgroundOutput(publish = true) {
 		if (!this._stageDisplayQuad || (publish && this.backgroundOutputHeld)) return;
-		this.backgroundCleared = false;
+		this.backgroundCleared = undefined;
 		const owner = this.backgroundOutput;
 		if (owner?.getStats().mode === 'explicit') {
 			try {
@@ -231,7 +233,9 @@ export class StageRenderPipeline {
 	private clearBackgroundOutput() {
 		// In a grid the detail canvas stays transparent while the products
 		// move on the foreground canvas. Avoid a full-screen clear per sample.
-		if (this.backgroundOutputHeld || this.backgroundCleared) return;
+		if (this.backgroundOutputHeld) return;
+		const canvas = this.ports.backgroundCanvasTarget;
+		if (this.backgroundCleared === canvas && canvas.getDrawingBufferSize(this.currentSize).equals(this.clearedSize)) return;
 		if (this.backgroundOutput?.getStats().mode === 'explicit') {
 			try { if (this.backgroundOutput.clearTransparent()) return; }
 			catch { /* Terminal fallback, as for complete composition. */ }
@@ -239,7 +243,8 @@ export class StageRenderPipeline {
 		}
 		this.ports.renderer.setCanvasTarget(this.ports.backgroundCanvasTarget);
 		this.ports.renderer.setRenderTarget(null); this.ports.renderer.setClearColor(0, 0); this.ports.renderer.clear();
-		this.backgroundCleared = true;
+		this.backgroundCleared = canvas;
+		canvas.getDrawingBufferSize(this.clearedSize);
 	}
 	/** Retain the last DETAIL background while its geometry is owned by a transition. */
 	freezeBackground() {
@@ -689,6 +694,10 @@ export class StageRenderPipeline {
 	}
 	setScrollRenderQuality(active: boolean) {
 		this.ports.container.toggleAttribute('data-stage-scroll-rendering', active);
+		this.setMotionRenderQuality(active);
+	}
+	/** Reuse the already prepared smaller scene capture during camera gestures. */
+	setMotionRenderQuality(active: boolean) {
 		const nextTargets = active ? this.scrollQualityTargets : this.fullQualityTargets;
 		if (!nextTargets || this._activeRenderTargets === nextTargets) return;
 		this.activateRenderTargetSet(nextTargets);
@@ -896,7 +905,7 @@ export class StageRenderPipeline {
 		height: number,
 		pixelRatio: number
 	) {
-		if (target === this.ports.backgroundCanvasTarget) this.backgroundCleared = false;
+		if (target === this.ports.backgroundCanvasTarget) this.backgroundCleared = undefined;
 		this.ports.renderer.setCanvasTarget(target);
 		this.ports.renderer.setPixelRatio(pixelRatio);
 		// The CSS display rectangle must match the camera/buffer even while mobile
@@ -1351,8 +1360,8 @@ export class StageRenderPipeline {
 				this.measuredBackdropSeeds.get(target) === size
 			)
 				return;
+			// The opaque full-screen quad replaces the entire depthless backdrop.
 			this.ports.renderer.setRenderTarget(target);
-			this.ports.renderer.clear();
 			quad.render(this.ports.renderer);
 			if (this.renderMeasurement === 'frozen-backdrop')
 				this.measuredBackdropSeeds.set(target, size);
@@ -1361,6 +1370,8 @@ export class StageRenderPipeline {
 	}
 	renderStageDisplay() {
 		if (!this._stageDisplayQuad) return;
+		// Direct display passes also write the canvas outside renderBackgroundOutput.
+		this.backgroundCleared = undefined;
 		const { renderer, backgroundCanvasTarget } = this.ports;
 		renderer.setRenderTarget(null);
 		renderer.setCanvasTarget(backgroundCanvasTarget);

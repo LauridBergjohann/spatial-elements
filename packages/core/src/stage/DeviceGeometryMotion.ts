@@ -8,6 +8,10 @@ export class DeviceGeometryMotion {
 	private readonly world = new Quaternion();
 	private readonly inverseCamera = new Quaternion();
 	private readonly base = new WeakMap<Object3D, { rotation: Quaternion; position: Vector3 }>();
+	reset() {
+		this.angles.set(0, 0, 0);
+		this.rotation.identity();
+	}
 	update(yaw: number, pitch: number, roll: number, delta: number) {
 		const targets = [-pitch, -yaw, -roll];
 		let animating = false;

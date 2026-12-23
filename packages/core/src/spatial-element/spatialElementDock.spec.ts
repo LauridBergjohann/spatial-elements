@@ -22,7 +22,7 @@ const source: SpatialElementDockRect = { left: 40, top: 150, width: 120, height:
 
 describe('spatialElement dock geometry', () => {
 	it.each([
-		[430, 76, 80, 0], [600, 76, 80, 0], [840, 80, 80, 40],
+		[430, 76, 80, 44], [600, 76, 80, 44], [840, 80, 80, 40],
 		[1200, 86, 80, 44], [1600, 86, 112, 44], [2100, 86, 138, 44]
 	])('uses canonical dock and submenu dimensions at %ipx', (width, height, minimapWidth, tabsHeight) => {
 		const result = resolveSpatialElementDockLayout({ width, height: 900 }, 400)!;
@@ -32,7 +32,8 @@ describe('spatialElement dock geometry', () => {
 		expect(result.minimap.top + result.minimap.height / 2).toBe(height / 2);
 		expect(result.submenu?.height ?? 0).toBe(tabsHeight);
 		if (result.submenu) {
-			expect(result.submenu.width).toBe(400);
+			expect(result.submenu.width).toBe(width < 840 ? width : 400);
+			if (width < 840) expect(result.submenu.left).toBe(0);
 			expect(result.submenu.top).toBe(height);
 		}
 	});

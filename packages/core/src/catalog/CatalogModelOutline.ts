@@ -16,6 +16,7 @@ interface HeroMask {
 	height: number;
 	occluders: readonly THREE.Object3D[];
 	phase?: number;
+	pressed?: boolean;
 }
 
 function maskExtent(size: number, current: number) {
@@ -136,7 +137,8 @@ export class CatalogModelOutline {
 			this.source = model;
 		}
 		this.strength.value = opacity;
-		this.texel.value.set(1 / width, 1 / height);
+		const stroke = hero?.pressed ? 1.45 : 1;
+		this.texel.value.set(stroke / width, stroke / height);
 		const destination = renderer.getRenderTarget();
 		const viewport = destination ? this.previousView.copy(destination.viewport) : renderer.getViewport(this.previousView);
 		const clearColor = renderer.getClearColor(this.clear), clearAlpha = renderer.getClearAlpha();

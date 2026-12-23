@@ -177,7 +177,10 @@ export type SpatialElementMediaItem =
 	| { id: string; kind: 'drawing'; label: string }
 	| {
 		id: string; kind: 'image'; label: string; src: string; alt: string;
-		/** Smaller image for the media selector. The full view always uses src. */
+		/** Responsive candidates and slot sizes for the full gallery view. */
+		srcset?: string;
+		sizes?: string;
+		/** Smaller image for the media selector. */
 		thumbnail?: string;
 		/** Image framing in the selector and stage. Defaults to contain. */
 		fit?: 'contain' | 'cover';
