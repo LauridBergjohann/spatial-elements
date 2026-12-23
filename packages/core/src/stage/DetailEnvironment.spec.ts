@@ -309,6 +309,7 @@ it('keeps the complete and step shadows independent throughout an assembly wipe 
 	const camera = new THREE.PerspectiveCamera(), model = new THREE.Group();
 	camera.position.set(0, 2, 4);
 	const shadows = new Map<THREE.LightShadow, number>();
+	const scenes = new Map<THREE.Scene, THREE.LightShadow>();
 	const captured: number[] = [];
 	let state = 0;
 	const renderer = {
@@ -316,6 +317,9 @@ it('keeps the complete and step shadows independent throughout an assembly wipe 
 		render(scene: THREE.Scene, eye: THREE.PerspectiveCamera) {
 			expect(eye.position.x).toBeCloseTo(1);
 			const light = scene.children.find(node => node instanceof THREE.DirectionalLight && node.visible) as THREE.DirectionalLight;
+			expect(scene.getObjectById(model.id)).toBe(model);
+			if (scenes.has(scene)) expect(scenes.get(scene)).toBe(light.shadow);
+			scenes.set(scene, light.shadow);
 			if (light.shadow.needsUpdate) {
 				shadows.set(light.shadow, state);
 				light.shadow.needsUpdate = false;
@@ -334,6 +338,7 @@ it('keeps the complete and step shadows independent throughout an assembly wipe 
 		}
 		expect(captured).toEqual(builds);
 		expect(shadows.size).toBe(2);
+		expect(scenes.size).toBe(2);
 		expect(detail.stats.shadows).toBe(3);
 	} finally {
 		detail.dispose();
