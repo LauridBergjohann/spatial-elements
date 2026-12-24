@@ -100,14 +100,13 @@ export class MinimapBlurPipeline {
 	) {
 		this.updateDirection(sourcePixelsPerCssPixelX, sourcePixelsPerCssPixelY);
 
+		// All of these passes overwrite every pixel with NoBlending, without depth.
 		this.downsamplePasses.forEach((pass) => {
 			renderer.setRenderTarget(pass.target);
-			renderer.clear();
 			pass.quad.render(renderer);
 		});
 
 		renderer.setRenderTarget(this.outputTarget);
-		renderer.clear();
 		this.resolveQuad.render(renderer);
 	}
 

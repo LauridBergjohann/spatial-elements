@@ -41,10 +41,16 @@ for (const surface of ['frosted', 'glass']) test(`carousel ${surface}: model hov
 	await page.mouse.move(point.x, point.y);
 	await expect.poll(() => page.evaluate(id => window.__stageVisualTest!.getCarouselStats()!.actors.find(a => a.spatialElementId === id)?.hover, id)).toBe(1);
 	await waitForCatalogIdle(page, info);
-	const hovered = await page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!);
-	expect(hovered.outline).toMatchObject({ targets: 1, size: 512 });
-	expect(hovered.outline.captures).toBeGreaterThan(0);
+	// Wait for the focused model and any idle preparation triggered by the screenshot.
 	await page.screenshot({ path: info.outputPath('selected-model-glow.png') });
+	await waitForCatalogIdle(page, info);
+	const hovered = await page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!);
+	expect(hovered.outline.targets).toBe(1);
+	// The mask follows the projection in 64-pixel buckets, capped at 1024.
+	expect(hovered.outline.size).toBeGreaterThan(0);
+	expect(hovered.outline.size).toBeLessThanOrEqual(1024);
+	expect(hovered.outline.size % 64).toBe(0);
+	expect(hovered.outline.captures).toBeGreaterThan(0);
 	await page.waitForTimeout(300);
 	expect((await page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!)).outline).toEqual(hovered.outline);
 	// Neighbours expose selection; the same DOM node becomes a native detail link afterwards.
@@ -54,7 +60,6 @@ for (const surface of ['frosted', 'glass']) test(`carousel ${surface}: model hov
 	expect(initialBlur).toBeGreaterThan(0);
 	// Authoring contract: identify geometry with its complete title, without the eyebrow.
 	const title = (await neighbour.locator('[data-shared-role="title"]').textContent())!;
-	await expect(neighbour.locator('.spatial-element-target')).toHaveAttribute('title', title);
 	await expect(neighbour.locator('.spatial-element-target')).toHaveAccessibleName(`Select ${title}`);
 	await page.evaluate(id => {
 		const samples: number[] = [];
@@ -67,6 +72,7 @@ for (const surface of ['frosted', 'glass']) test(`carousel ${surface}: model hov
 	}, neighbourId);
 	point = await exposedPoint(neighbour.locator('.spatial-element-target'));
 	await page.mouse.move(point.x, point.y);
+	await expect(page.getByRole('tooltip').filter({ hasText: title })).toHaveText(title);
 	await expect.poll(() => page.evaluate(id => window.__stageVisualTest!.getCarouselStats()!.actors.find(a => a.spatialElementId === id)?.hover, neighbourId)).toBe(1);
 	expect(await page.evaluate(id => window.__stageVisualTest!.getCarouselStats()!.actors.find(a => a.spatialElementId === id)!.blur, neighbourId)).toBe(0);
 	expect(await page.evaluate(initial => (window as unknown as { carouselHoverBlurSamples: number[] }).carouselHoverBlurSamples.some(value => value > 0 && value < initial), initialBlur)).toBe(true);

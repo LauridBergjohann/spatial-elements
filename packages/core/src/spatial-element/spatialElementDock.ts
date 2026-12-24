@@ -11,7 +11,7 @@ const MIN_CONFIGURED_DOCKED_MINIMAP_MODEL_SCALE = 0.2;
 const MAX_CONFIGURED_DOCKED_MINIMAP_MODEL_SCALE = 2;
 export const SPATIAL_ELEMENT_TABS_DOCK_SEAM_OVERLAP = 1;
 
-/** Shared endpoint geometry. Intrinsic submenu width is bounded, never stretched. */
+/** Shared endpoint geometry. The compact strip spans the header. Other strips use their intrinsic width. */
 export function resolveSpatialElementDockLayout(input: ResponsiveLayoutInput, submenuWidth = 0) {
 	const detail = resolveDetailLayout(input);
 	if (!detail.dock) return undefined;
@@ -19,17 +19,17 @@ export function resolveSpatialElementDockLayout(input: ResponsiveLayoutInput, su
 		({ left: x, top: y, width, height });
 	const header = asRect(detail.dock.surface);
 	const minimap = asRect(detail.dock.minimap);
-	const submenu = detail.submenu && {
+	const submenu = {
 		left: detail.submenu.x,
 		top: header.top + header.height,
-		width: Math.min(Math.max(Number.isFinite(submenuWidth) ? submenuWidth : 0, 0), detail.submenu.maxWidth),
+		width: detail.summary.placement === 'flow' ? header.width : Math.min(Math.max(Number.isFinite(submenuWidth) ? submenuWidth : 0, 0), detail.submenu.maxWidth),
 		height: detail.submenu.height
 	};
-	const gap = submenu ? spatialLayoutTokens.hero[detail.layout].submenuAfterGap : 8;
+	const gap = spatialLayoutTokens.hero[detail.layout].submenuAfterGap;
 	return {
 		layout: detail.layout, header, minimap, submenu,
 		titleReserve: detail.dock.titleLeft - header.left,
-		sectionOffset: header.top + header.height + (submenu?.height ?? 0) + gap
+		sectionOffset: header.top + header.height + submenu.height + gap
 	};
 }
 

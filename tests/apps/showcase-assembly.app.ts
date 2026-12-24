@@ -10,7 +10,7 @@ async function open(page: Page, id = 'micro', fragment = '') {
   await expect.poll(async () => (await read(page))?.effective?.ready).toBe(true);
 }
 async function enter(page: Page) {
-  await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+  await page.getByRole('link', { name: /building steps$/ }).click();
   await expect(slider(page)).toBeEnabled();
   await expect.poll(async () => (await read(page)).assembly?.id).toBe('assembly-instructions');
   await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute('data-spatial-element-tab-navigation-active', '');
@@ -273,24 +273,28 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 2754, height: 15
   await expect(slider(page)).toHaveValue('3');
  });
 }
-for (const id of ['micro', 'medi', 'maxi']) test(`direct assembly fragment and native navigation for ${id}`, async ({ page }) => {
+for (const id of ['micro', 'medi', 'maxi']) test(`direct assembly fragment and section navigation for ${id}`, async ({ page }) => {
  test.skip(!process.env.SPATIAL_GPU); test.slow();
  await page.setViewportSize({ width: 1440, height: 1000 });
  await open(page, id, '#assembly-instructions');
  await expect(slider(page)).toBeEnabled();
  await expect.poll(async () => (await read(page)).effective?.step).toBe((await read(page)).effective!.steps);
  await step(page, 2);
- await page.getByRole('link', { name: 'Design notes', exact: true }).first().click();
+ // Section tabs replace the current hash. Only route changes need browser Back.
+ const length = await page.evaluate(() => history.length);
+ await page.getByRole('link', { name: 'Related builds', exact: true }).first().click();
+ await expect(page).toHaveURL(/#related$/);
  await expect.poll(async () => (await read(page)).assembly).toBeUndefined();
- await page.goBack();
+ await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute('data-spatial-element-tab-navigation-active', '');
+ await page.getByRole('link', { name: 'Assembly instructions', exact: true }).first().click();
+ await expect(page).toHaveURL(/#assembly-instructions$/);
  await expect.poll(async () => (await read(page)).effective?.step).toBe(2);
- await page.goForward();
- await expect.poll(async () => (await read(page)).assembly).toBeUndefined();
+ expect(await page.evaluate(() => history.length)).toBe(length);
 });
 for (const viewport of [{ width: 390, height: 844 }, { width: 820, height: 1000 }, { width: 2456, height: 480 }]) test(`assembly fallback at ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
  await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
  await page.setViewportSize(viewport); await page.goto(path());
- await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+ await page.getByRole('link', { name: /building steps$/ }).click();
  await expect(page.getByRole('heading', { name: 'Assembly instructions' })).toBeVisible();
  await expect(slider(page)).toBeDisabled();
  expect(await slider(page).evaluate(node => Boolean(node.closest('[aria-hidden=true]')))).toBe(false);
@@ -319,7 +323,7 @@ test('interrupting an assembly anchor cannot reapply an obsolete partial state',
  const total = (await read(page)).effective!.steps;
  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
  await expect.poll(async () => (await read(page)).effective?.step).toBe(total);
- await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+ await page.getByRole('link', { name: /building steps$/ }).click();
  await page.mouse.move(400, 450); await page.mouse.wheel(0, -2500);
  // Playwright wheel delivery is asynchronous; wait for its cancellation before leaving.
  await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute('data-spatial-element-tab-navigation-active', '');
@@ -335,7 +339,7 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await page.setViewportSize({ width, height: width < 840 ? 844 : 1000 });
  await open(page, 'maxi');
  // On short tablet screens the product link sits below the initial viewport.
- const link = page.getByRole('link', { name: 'View Assembly Instructions', exact: true });
+ const link = page.getByRole('link', { name: /building steps$/ });
  const linkBox = await link.boundingBox();
  if (linkBox && linkBox.y + linkBox.height > page.viewportSize()!.height) {
   await page.mouse.wheel(0, linkBox.y - page.viewportSize()!.height / 2);
@@ -346,12 +350,26 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  const view = () => page.evaluate(() => window.__stageVisualTest!.getInspection()!);
  const pdf = page.getByRole('link', { name: 'Download PDF' });
  await expect(pdf).toHaveAttribute('href', '/assets/assembly/police-car-maxi.pdf');
+ await expect(slider(page)).toHaveValue('46');
+ await page.keyboard.press('ArrowLeft');
  await expect(slider(page)).toHaveValue('45');
+ await page.keyboard.press('ArrowRight');
+ await expect(slider(page)).toHaveValue('46');
  await page.getByRole('button', { name: 'Start interactive build' }).click();
  await expect(slider(page)).toHaveValue('1');
  await expect.poll(async () => (await view())?.ready).toBe(true);
+ await page.keyboard.press('ArrowRight');
+ await expect(slider(page)).toHaveValue('2');
+ await page.keyboard.press('Shift+ArrowRight');
+ await expect(slider(page)).toHaveValue('2');
+ await page.keyboard.press('ArrowLeft');
+ await expect(slider(page)).toHaveValue('1');
+ // The range keeps native arrow handling and advances exactly once.
+ await slider(page).focus();
+ await page.keyboard.press('ArrowRight');
+ await expect(slider(page)).toHaveValue('2');
  await slider(page).fill('4');
- await expect(page.getByRole('heading', { name: 'Step 4/44' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'Step 4/45' })).toBeVisible();
  const tray = page.locator('[data-build-part]');
  await expect(tray).toHaveCount(3);
  await expect.poll(async () => (await view()).targets.filter(t => t.outline).length).toBe(0);
@@ -380,7 +398,11 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await page.screenshot({path: test.info().outputPath('assembly-fullscreen.png')});
  await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().visibleMinimaps)).toBe(0);
  await page.getByRole('button', { name: 'Next building step' }).click();
- await expect(panel.getByRole('heading', { name: 'Step 5/44' })).toBeVisible();
+ await expect(panel.getByRole('heading', { name: 'Step 5/45' })).toBeVisible();
+ await page.keyboard.press('ArrowLeft');
+ await expect(panel.getByRole('heading', { name: 'Step 4/45' })).toBeVisible();
+ await page.keyboard.press('ArrowRight');
+ await expect(panel.getByRole('heading', { name: 'Step 5/45' })).toBeVisible();
  await expect.poll(async () => (await read(page)).effective?.step).toBe(5);
  const box = (await panel.boundingBox())!, range = (await slider(page).boundingBox())!;
  if (width < 840) expect(box.y).toBeGreaterThan(range.y + range.height);
@@ -389,13 +411,13 @@ for (const width of [390, 768, 1440, 2754]) test('guided assembly links the part
  await expect(panel).toHaveCount(0);
  await expect(slider(page)).toHaveValue('5');
  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(scroll, 0);
- await slider(page).fill('44');
- await expect(page.getByRole('heading', { name: 'Step 44/44' })).toBeVisible();
+ await slider(page).fill('45');
+ await expect(page.getByRole('heading', { name: 'Step 45/45' })).toBeVisible();
  await page.getByRole('button', { name: 'Next building step' }).click();
- await expect(slider(page)).toHaveValue('45');
+ await expect(slider(page)).toHaveValue('46');
  await expect(page.getByRole('button', { name: 'Start interactive build' })).toBeVisible();
  await page.getByRole('button', { name: 'Previous building step' }).click();
- await expect(page.getByRole('heading', { name: 'Step 44/44' })).toBeVisible();
+ await expect(page.getByRole('heading', { name: 'Step 45/45' })).toBeVisible();
  await page.getByRole('button', { name: 'Back to overview' }).click();
  await expect(slider(page)).toHaveAttribute('aria-valuetext','Assembly overview');
  await expect(page.getByRole('link',{name:'Download PDF'})).toBeVisible();

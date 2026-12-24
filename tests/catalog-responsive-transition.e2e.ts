@@ -11,7 +11,7 @@ for (const width of [430, 2456]) test.describe(`${width}px actual navigation mot
 			await page.goto(url);
 			await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
 			const link = view === 'list' ? page.locator('[data-catalog-card][data-spatial-element-id="column"]').first().locator('a.primary-link')
-				: page.locator('[data-carousel-item="column"] .information').first();
+				: page.locator('[data-carousel-item="column"] .spatial-element-target').first();
 			await expect(page.locator('[data-catalog-model-ready]').first()).toBeAttached();
 			if (staged) await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getCarouselStats()?.actors.some(actor => actor.spatialElementId === 'column' && actor.stagedReady))).toBe(true);
 			await page.evaluate(() => {

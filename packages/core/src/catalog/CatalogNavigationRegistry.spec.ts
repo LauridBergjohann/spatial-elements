@@ -6,6 +6,20 @@ import { resolveCatalogJourney } from './catalogJourney.js';
 const url = (path: string) => new URL(path, 'https://example.test');
 const identity = { brandId: 'collection identity', spatialElementId: 'tool:42' };
 
+it('keeps the selected card as the shared object across reciprocal detail links and history', () => {
+	const registry = new CatalogNavigationRegistry();
+	const first = url('/first'), second = url('/second');
+	const other = { ...identity, spatialElementId: 'tool:7' };
+	registry.record(first, { kind:'detail', ...identity }, [{...other,href:second.href}]);
+	expect(resolveCatalogIntent(first,second,'link',registry)).toMatchObject({identity:other,direction:'list-to-detail'});
+	registry.record(second, { kind:'detail', ...other }, [{...identity,href:first.href}]);
+	expect(resolveCatalogIntent(second,first,'link',registry)).toMatchObject({identity,direction:'list-to-detail'});
+	registry.historyDelta = -1;
+	expect(resolveCatalogIntent(second,first,'popstate',registry)).toMatchObject({identity:other,direction:'detail-to-list'});
+	registry.historyDelta = 1;
+	expect(resolveCatalogIntent(first,second,'popstate',registry)).toMatchObject({identity:other,direction:'list-to-detail'});
+});
+
 it('uses registered identities for arbitrary collection and detail paths, including query parameters', () => {
 	const navigation = new CatalogNavigationRegistry();
 	const source = url('/showcase/?filter=tools');

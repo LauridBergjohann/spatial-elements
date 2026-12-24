@@ -1,10 +1,90 @@
 [
   {
+    "id": "brick-firestation",
+    "browser": "159.0.8154.110",
+    "source": "4ebc091b6e0230b5f661707901eb0c2cb248d0ec92798b03c05535d7e74ca0c5",
+    "low": "90ed87ce9debf63b0e127496cd0278efc22f3d948980bb5ee9e75b39f179ef3d",
+    "high": "ab2d17f803855de014c2025dbd85b6ebba3dcf477669b2e3410d38b4203d4ed6",
+    "frame": {
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.19572223171848147,
+          0,
+          -0.19572261488478393
+        ],
+        "max": [
+          0.19572223171848147,
+          0.28,
+          0.19572261488478393
+        ]
+      }
+    },
+    "pose": {
+      "camera": {
+        "azimuth": 125,
+        "elevation": 25
+      }
+    },
+    "width": 1024,
+    "height": 1024,
+    "posterBytes": 65908,
+    "sha256": "3daddfbbcc3b39ee3296542f913014e8f6b50e4a5beea63874ada52bd164097c",
+    "environment": "88d09e139d8e6145fdbaf52d80d28ce8b9ed28e7869b227680995095e0cabde5",
+    "comparisons": [
+      {
+        "view": "detail-pose",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9998707602717075,
+        "meanRgbError": 0.0020993928043284427
+      },
+      {
+        "view": "back",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9998447815932628,
+        "meanRgbError": 0.0023421818206097534
+      },
+      {
+        "view": "side",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9973045284586622,
+        "meanRgbError": 0.003013519935047832
+      },
+      {
+        "view": "minimap",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9995822323414832,
+        "meanRgbError": 0.0030654634867084466
+      }
+    ]
+  },
+  {
     "id": "brick-police-maxi",
-    "browser": "158.0.8127.88",
-    "source": "9cbb15a0361adad58c63e3ec44500a909b846c283b1f79015d438093ba4f1bc1",
-    "low": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
-    "high": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
+    "browser": "159.0.8154.110",
+    "source": "36ed1f8bcb52085279b94321cdbdbd7971235d31ba676283f970780715d3b8b6",
+    "low": "9c839df4e17c99d1ae972ef94a5fee898f7f1e5edd6289c0104be564e87658ab",
+    "high": "6404a720355eb3590ba7b8385c1f263da8e40f4aa252d54f21587222f6577f9d",
     "frame": {
       "assetToFrame": [
         1,
@@ -45,46 +125,46 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 38212,
-    "sha256": "016220af389c3483e5f8b3f3813c5cde65e5dfb0d97878c5e1af9e81cd535006",
+    "posterBytes": 36734,
+    "sha256": "c8643e442563eabe367c2e7d3ae911b05ffc5e7af17b0cb7e6295c63110ee3d8",
     "environment": "88d09e139d8e6145fdbaf52d80d28ce8b9ed28e7869b227680995095e0cabde5",
     "comparisons": [
       {
         "view": "detail-pose",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9997956064681263,
-        "meanRgbError": 0.0018560766527966285
+        "silhouetteIoU": 0.9997909087107432,
+        "meanRgbError": 0.0017703609134310132
       },
       {
         "view": "back",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9996507638361233,
-        "meanRgbError": 0.0018096244637804434
+        "silhouetteIoU": 0.9996600807308265,
+        "meanRgbError": 0.0018015165842556837
       },
       {
         "view": "side",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9999126978656926,
-        "meanRgbError": 0.0016160775274185611
+        "silhouetteIoU": 0.9999126962611025,
+        "meanRgbError": 0.0015655269219113253
       },
       {
         "view": "minimap",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9998632379275417,
-        "meanRgbError": 0.002737101815591932
+        "silhouetteIoU": 0.9999700702494003,
+        "meanRgbError": 0.00279313598756845
       }
     ]
   },
   {
     "id": "brick-police-medi",
-    "browser": "158.0.8127.88",
-    "source": "e4e3aca756c0ada17f426810cde59ce50259ae3aaed31fe53a3fd4b634933cca",
-    "low": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
-    "high": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
+    "browser": "159.0.8154.110",
+    "source": "939cc2e9c37d9de25b230143add702cd052c0b61def356f9f3a35007f7dbb6ff",
+    "low": "02faaba9cf2ddb3dc14cdbcfd3762f7f73d315153e484ab3917890e37db8448b",
+    "high": "1417417fd4d24d5b46d683e737bb946ea4a133336ca71b11cd722cdcbc82fad2",
     "frame": {
       "assetToFrame": [
         1,
@@ -106,12 +186,12 @@
       ],
       "bounds": {
         "min": [
-          -0.02420029120000003,
+          -0.02420012000000002,
           0,
           -0.068000158400004
         ],
         "max": [
-          0.02420029120000003,
+          0.02420012000000002,
           0.07485694362941453,
           0.068000158400004
         ]
@@ -125,46 +205,46 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 36808,
-    "sha256": "f78b0704c3661e6dd694a1a0b2689e4945b16df72ae8945415491c7edfb9faed",
+    "posterBytes": 35862,
+    "sha256": "44dbc411f014292a2c0f13a362378101b56edc175b70de1ea71eb3fdaa0213f2",
     "environment": "88d09e139d8e6145fdbaf52d80d28ce8b9ed28e7869b227680995095e0cabde5",
     "comparisons": [
       {
         "view": "detail-pose",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9995835766458295,
-        "meanRgbError": 0.0020728754321983883
+        "silhouetteIoU": 0.9997079005712699,
+        "meanRgbError": 0.001945144960405395
       },
       {
         "view": "back",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9996708482842387,
-        "meanRgbError": 0.00198815756789273
+        "silhouetteIoU": 0.9996985744891997,
+        "meanRgbError": 0.002027470729900738
       },
       {
         "view": "side",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9997224978556652,
-        "meanRgbError": 0.0021097362965659754
+        "silhouetteIoU": 0.9997179386790268,
+        "meanRgbError": 0.002111423384443637
       },
       {
         "view": "minimap",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.999886133215379,
-        "meanRgbError": 0.0032536131307580834
+        "silhouetteIoU": 0.999929899888278,
+        "meanRgbError": 0.0031474721077869396
       }
     ]
   },
   {
     "id": "brick-police-micro",
-    "browser": "158.0.8127.88",
-    "source": "81ee0dd1ccd0d7465acd4ec5226743417c6adf587feda7bc8590f042d52f07e5",
-    "low": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
-    "high": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
+    "browser": "159.0.8154.110",
+    "source": "df0b1be4517f02c3790e9a9626795c1079db5c7151067694fe63caedc5da4b75",
+    "low": "22dea1c7e1fe95a3e450be225352bb242b13e550fab710026338a2b5308f1e1d",
+    "high": "66a53e4645148c4f78ccbbf3a7644a71543d2415e44faa6451f665d29fc34bee",
     "frame": {
       "assetToFrame": [
         1,
@@ -186,12 +266,12 @@
       ],
       "bounds": {
         "min": [
-          -0.024200301600000012,
+          -0.024200000000000017,
           0,
           -0.056493555429695655
         ],
         "max": [
-          0.024200301600000012,
+          0.024200000000000017,
           0.06678404762939452,
           0.056493555429695655
         ]
@@ -205,37 +285,197 @@
     },
     "width": 1024,
     "height": 1024,
-    "posterBytes": 33170,
-    "sha256": "c7d6d9f547d04d961bbb81ad123269713001f6823d3089fb93140c2d4bee40e9",
+    "posterBytes": 31956,
+    "sha256": "43b148eed358c03a3e0d66f56b86f50621639e653307a9247e550e62f64fda54",
     "environment": "88d09e139d8e6145fdbaf52d80d28ce8b9ed28e7869b227680995095e0cabde5",
     "comparisons": [
       {
         "view": "detail-pose",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9995753923537961,
-        "meanRgbError": 0.002322697043440664
+        "silhouetteIoU": 0.9996788329114613,
+        "meanRgbError": 0.0021034647585207386
       },
       {
         "view": "back",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9995252345821264,
-        "meanRgbError": 0.00213020691746149
+        "silhouetteIoU": 0.9995572081708429,
+        "meanRgbError": 0.0020735238066945006
       },
       {
         "view": "side",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9997618233972267,
-        "meanRgbError": 0.0023567368411149536
+        "silhouetteIoU": 0.9997876219878582,
+        "meanRgbError": 0.0024595560896661117
       },
       {
         "view": "minimap",
         "from": "high",
         "to": "low",
-        "silhouetteIoU": 0.9999159485209412,
-        "meanRgbError": 0.0034360865088457152
+        "silhouetteIoU": 0.999490875299049,
+        "meanRgbError": 0.0036496219250761247
+      }
+    ]
+  },
+  {
+    "id": "brick-volcano-atv",
+    "browser": "159.0.8154.110",
+    "source": "aa540c2b28da26b1a052a238e1dfa1935bb239b84be8c9af430f85bcbc68b830",
+    "low": "1e5b60c4da2b72277a8d1ec5979b6e3397bb8cac68ef877456866369cdf704f4",
+    "high": "b9e44da24a5b8b49f895619011d039a44b768f6f8639a23b021258f4e100c9ac",
+    "frame": {
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.0242,
+          0,
+          -0.05240025440000001
+        ],
+        "max": [
+          0.0242,
+          0.09400000762939453,
+          0.05240025440000001
+        ]
+      }
+    },
+    "pose": {
+      "camera": {
+        "azimuth": 35,
+        "elevation": 25
+      }
+    },
+    "width": 1024,
+    "height": 1024,
+    "posterBytes": 24972,
+    "sha256": "3b185cb9d72996a03bcae9685e93a4a1dc06f90f52074f2c57dc89009c2ba957",
+    "environment": "88d09e139d8e6145fdbaf52d80d28ce8b9ed28e7869b227680995095e0cabde5",
+    "comparisons": [
+      {
+        "view": "detail-pose",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9995125233439526,
+        "meanRgbError": 0.001898085024042207
+      },
+      {
+        "view": "back",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9994543530138779,
+        "meanRgbError": 0.001965515058915824
+      },
+      {
+        "view": "side",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9997858855772525,
+        "meanRgbError": 0.0016513000084126376
+      },
+      {
+        "view": "minimap",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.999951897638174,
+        "meanRgbError": 0.002086400644886043
+      }
+    ]
+  },
+  {
+    "id": "brick-volcano-truck",
+    "browser": "159.0.8154.110",
+    "source": "63e66ad944c8c4f9bd2dbed3c86e7f99e2ab55777ea3165ef136f4e25f1804da",
+    "low": "14f4b801e026490d72712f8e660c6b7e077941d43089963766fb6baceb74fa93",
+    "high": "626dd7f5b348bde60f33d1f8d4a6a2d9bd240a9f994f8d811e57495b52763eed",
+    "frame": {
+      "assetToFrame": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "bounds": {
+        "min": [
+          -0.03715249266898277,
+          0,
+          -0.29529516755096585
+        ],
+        "max": [
+          0.03715249266898277,
+          0.20000106000000004,
+          0.29529516755096585
+        ]
+      }
+    },
+    "pose": {
+      "camera": {
+        "azimuth": 65,
+        "elevation": 25
+      }
+    },
+    "width": 1024,
+    "height": 1024,
+    "posterBytes": 37638,
+    "sha256": "ad987e694de51952ae6d3163235dbca8d6b2b2f8cf11a091c575b096ccccf84c",
+    "environment": "88d09e139d8e6145fdbaf52d80d28ce8b9ed28e7869b227680995095e0cabde5",
+    "comparisons": [
+      {
+        "view": "detail-pose",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9998530987522035,
+        "meanRgbError": 0.0021764879836925497
+      },
+      {
+        "view": "back",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9999006441570485,
+        "meanRgbError": 0.002213676320959202
+      },
+      {
+        "view": "side",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 0.9999613383129586,
+        "meanRgbError": 0.002192951534770426
+      },
+      {
+        "view": "minimap",
+        "from": "high",
+        "to": "low",
+        "silhouetteIoU": 1,
+        "meanRgbError": 0.0021388464845705107
       }
     ]
   }

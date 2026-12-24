@@ -3,7 +3,7 @@
 	import { getContext, onMount } from 'svelte';
 	import { dev } from '$app/env';
 	import './layout.generated.css';
-	import { createSectionBackgroundNormalizer } from '@spatial-elements/core/spatial-element/sectionBackground';
+	import { createSectionBackgroundNormalizer, SECTION_SURFACE_KIND } from '@spatial-elements/core/spatial-element/sectionBackground';
 	import type { Snippet } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 	import { getSpatialElementSectionStyle } from '@spatial-elements/core/spatial-element/spatialElement';
@@ -31,8 +31,9 @@
 	let sectionElement: HTMLElement;
 
 	const contentPage = getContext(SECTION_PAGE_KIND) === 'content';
+	const surfaceKind = getContext<(() => 'content' | 'detail') | undefined>(SECTION_SURFACE_KIND);
 	const normalizeBackground = createSectionBackgroundNormalizer(dev ? (diagnostic) => console.warn(diagnostic.message) : undefined);
-	const background = $derived(normalizeBackground(section.background, { pageKind: contentPage ? 'content' : 'detail' }));
+	const background = $derived(normalizeBackground(section.background, { pageKind: surfaceKind?.() ?? (contentPage ? 'content' : 'detail') }));
 	const legacyMaterial = $derived(!section.background && Boolean(section.style &&
 		(section.style.tint !== undefined || section.style.tintOpacity !== undefined || section.style.backdropBlur !== undefined)));
 	const surface = $derived(legacyMaterial ? { ...background, color: 'standard' as const } : background);

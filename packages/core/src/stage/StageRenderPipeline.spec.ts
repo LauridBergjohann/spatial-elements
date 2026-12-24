@@ -496,6 +496,11 @@ test('moving a grid product clears the background once and a detail draw invalid
 	pipeline['renderBackgroundOutput']();
 	pipeline.renderFrame(true, false);
 	expect(f.renderer.clear).toHaveBeenCalledTimes(5);
+	// A resize invalidates the previously cleared drawing buffer even on the same CanvasTarget.
+	f.originalCanvas.getDrawingBufferSize = (target: THREE.Vector2) => target.set(1200, 900);
+	pipeline.renderFrame(true, false);
+	pipeline.renderFrame(true, false);
+	expect(f.renderer.clear).toHaveBeenCalledTimes(8);
 	f.originalTarget.dispose();
 });
 
@@ -569,7 +574,7 @@ test('nested renderer scopes reuse independent snapshots and recover after faile
 });
 
 function rendererFixture() {
-	const originalCanvas = {} as THREE.CanvasTarget;
+	const originalCanvas = { getDrawingBufferSize: (target: THREE.Vector2) => target.set(1440, 900) } as THREE.CanvasTarget;
 	const originalTarget = new THREE.RenderTarget(5, 7);
 	let canvas = originalCanvas,
 		target: THREE.RenderTarget | null = originalTarget;

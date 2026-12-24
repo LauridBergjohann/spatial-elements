@@ -26,6 +26,7 @@ test.each(['mouse', 'touch', 'pen'])('pointer %s activation preserves document p
 		style = { removeProperty() {}, setProperty() {}, transform: '', height: '' };
 		classList = { add() {}, remove() {} };
 		scrollHeight = 1600;
+		querySelector() { return null; }
 		addEventListener = add;
 		removeEventListener = remove;
 		contains(other: MockElement): boolean { return other === this || Boolean(other.parent && this.contains(other.parent)); }
@@ -76,6 +77,28 @@ test.each(['mouse', 'touch', 'pen'])('pointer %s activation preserves document p
 		emit('focusin', { target });
 		expect(scrollTo, `keyboard focus inside ${fixedRegion}`).not.toHaveBeenCalled();
 	}
+	scrollTo.mockClear();
+	target.closest = () => null;
+	const visibility = (hidden: boolean) => {
+		Object.assign(document, { hidden, activeElement: target });
+		emit('visibilitychange', {});
+	};
+	const resume = () => {
+		Object.assign(window, { scrollY: 0 });
+		visibility(false);
+		emit('focusin', { target });
+		vi.mocked(requestAnimationFrame).mock.lastCall![0](1);
+	};
+	Object.assign(window, { scrollY: 410 });
+	visibility(true);
+	resume();
+	expect(scrollTo.mock.calls).toEqual([[{ top: 410, behavior: 'instant' }]]);
+	scrollTo.mockClear();
+	Object.assign(window, { scrollY: 384 });
+	visibility(true);
+	Object.assign(window.location, { href: '/a-different-page/' });
+	resume();
+	expect(scrollTo).not.toHaveBeenCalled();
 	controller.destroy();
 	expect([...listeners.values()].every(group => group.size === 0)).toBe(true);
 });

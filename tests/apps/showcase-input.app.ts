@@ -89,6 +89,9 @@ if (process.env.SPATIAL_GPU)
 			});
 			await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 			await page.mouse.move(1800, 50);
+			// The Z407 room uses 21% of the filtered pitch. A 20° tilt caps
+			// quaternion distance at 0.0136. Use 25° to cross 0.015 in both views.
+			const pitch = 25;
 			const emit = (tilt: number) =>
 				page.evaluate(async (target) => {
 					for (let index = 0; index < 36; index++) {
@@ -102,7 +105,7 @@ if (process.env.SPATIAL_GPU)
 				}, tilt);
 			await emit(0);
 			const neutral = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!);
-			await emit(20);
+			await emit(pitch);
 			const tilted = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!);
 			const distance = (a: number[], b: number[]) =>
 				Math.min(
@@ -116,7 +119,7 @@ if (process.env.SPATIAL_GPU)
 			await page.mouse.move(1800, 50);
 			await emit(0);
 			const imageNeutral = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.display);
-			await emit(20);
+			await emit(pitch);
 			const imageTilted = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.display);
 			expect(distance(imageNeutral, imageTilted)).toBeGreaterThan(0.015);
 		}

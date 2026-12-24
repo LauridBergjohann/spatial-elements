@@ -89,6 +89,8 @@ test('the virtual document uses one shell compensation and keeps menu content al
 	}
 	await page.locator('.ps-navigation .header').getByRole('link', { name: 'List', exact: true }).click();
 	await expect(page).toHaveURL(/\/demo\/categories\/list$/);
+	// Wait for the outgoing navigation projection to be released.
+	await expect(page.locator('.ps-navigation .header')).toHaveCount(1);
 	await expect(page.locator('.ps-navigation .header')).toHaveAttribute('data-lifetime-probe', 'persistent');
 	await expect(page.locator('.ps-navigation .header')).toBeVisible();
 });

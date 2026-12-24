@@ -301,3 +301,47 @@ it('reuses both shadow maps through repeated group dissolves and frees the extra
 		vi.unstubAllGlobals();
 	}
 });
+
+it('keeps the complete and step shadows independent throughout an assembly wipe in either direction', async () => {
+	const world = acquireWorld({ lights: [{ position: [1, 1, 1], castShadow: true }] }, {} as never, {} as never);
+	const bounds = new THREE.Box3(new THREE.Vector3(-1, -1, -1), new THREE.Vector3(1, 1, 1));
+	const detail = new DetailEnvironment(world, { placement: { position: [1, 0, 0] } }, 'test', {}, bounds, () => {});
+	const camera = new THREE.PerspectiveCamera(), model = new THREE.Group();
+	camera.position.set(0, 2, 4);
+	const shadows = new Map<THREE.LightShadow, number>();
+	const scenes = new Map<THREE.Scene, THREE.LightShadow>();
+	const captured: number[] = [];
+	let state = 0;
+	const renderer = {
+		shadowMap: { enabled: false }, toneMappingExposure: 1,
+		render(scene: THREE.Scene, eye: THREE.PerspectiveCamera) {
+			expect(eye.position.x).toBeCloseTo(1);
+			const light = scene.children.find(node => node instanceof THREE.DirectionalLight && node.visible) as THREE.DirectionalLight;
+			expect(scene.getObjectById(model.id)).toBe(model);
+			if (scenes.has(scene)) expect(scenes.get(scene)).toBe(light.shadow);
+			scenes.set(scene, light.shadow);
+			if (light.shadow.needsUpdate) {
+				shadows.set(light.shadow, state);
+				light.shadow.needsUpdate = false;
+			}
+			captured.push(shadows.get(light.shadow)!);
+		}
+	} as unknown as THREE.WebGPURenderer;
+	try {
+		await detail.loaded;
+		vi.stubGlobal('innerWidth', 1200);
+		vi.stubGlobal('innerHeight', 700);
+		const builds = [22, 22, 8, 22, 8, 8, 9, 22, 9, 22];
+		for (state of builds) {
+			detail.draw(renderer, model, camera, true, 'high', new THREE.Vector3(), 0, () => {},
+				undefined, 1, state === 22 ? undefined : state);
+		}
+		expect(captured).toEqual(builds);
+		expect(shadows.size).toBe(2);
+		expect(scenes.size).toBe(2);
+		expect(detail.stats.shadows).toBe(3);
+	} finally {
+		detail.dispose();
+		vi.unstubAllGlobals();
+	}
+});

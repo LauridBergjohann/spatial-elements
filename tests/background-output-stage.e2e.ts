@@ -178,6 +178,7 @@ test('a Low-only detail prepares Full and Scroll targets, scrolls, zooms and res
 		await expect(page.locator('[data-spatial-element-sticky-header]')).toHaveAttribute('data-active', '');
 		await snapshot(page, evidence, 'low-only-scrolled', source.id);
 		await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+		await expect(page.locator('[data-spatial-element-sticky-header]')).not.toHaveAttribute('data-active', '');
 		const minimapPasses = await page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().minimapSceneRenderPasses);
 		await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.6, azimuth: 25 }, 60));
 		await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getState().focus)).toBeGreaterThan(0.3);

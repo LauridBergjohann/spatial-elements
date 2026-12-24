@@ -19,7 +19,7 @@ test('classic scrollbar gutters do not change viewport breakpoint selection', as
 		const actual = await page.evaluate(() => ({
 			width: innerWidth,
 			scrollbarWidth: innerWidth - document.documentElement.clientWidth,
-			content: document.querySelector('.content-page')!.getBoundingClientRect().toJSON(),
+			content: document.querySelector('.content-page .ps-page-content')!.getBoundingClientRect().toJSON(),
 			xl: matchMedia('(min-width: 1600px)').matches
 		}));
 		expect(actual.scrollbarWidth).toBeGreaterThan(0);

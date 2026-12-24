@@ -61,16 +61,17 @@ test('3XL content surfaces share theme opacity and one unclipped backdrop', asyn
 });
 
 for (const width of [430, 700]) {
-	test(`compact summary joins the sections at ${width}px`, async ({ page }, info) => {
+	test(`compact summary clears the full-width submenu at ${width}px`, async ({ page }, info) => {
 		await page.setViewportSize({ width, height: 900 });
 		await open(page);
-		await expect(page.locator('.spatial-element-panel')).toHaveCSS('border-bottom-left-radius', '0px');
+		await expect(page.locator('.spatial-element-panel')).not.toHaveCSS('border-bottom-left-radius', '0px');
 		const gap = await page.evaluate(() => {
-			const summary = document.querySelector('[data-spatial-summary-aside]')!.getBoundingClientRect();
+			const summary = document.querySelector('[data-spatial-summary-aside] .spatial-element-panel')!.getBoundingClientRect();
+			const menu = document.querySelector('[data-spatial-element-tabs-panel-anchor]')!.getBoundingClientRect();
 			const sections = document.querySelector('.spatial-element-section-list')!.getBoundingClientRect();
-			return sections.top - summary.bottom;
+			return [menu.left, menu.width, menu.height, Math.round(menu.top - summary.bottom), Math.round(sections.top - menu.bottom)];
 		});
-		expect(Math.abs(gap)).toBeLessThan(1);
+		expect(gap).toEqual([0, width, 44, 8, 0]);
 		await page.screenshot({ path: info.outputPath('joined-summary.png') });
 	});
 }

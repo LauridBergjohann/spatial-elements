@@ -22,12 +22,27 @@ export function resolveCatalogIntent(
 	navigation?: CatalogNavigationRegistry
 ): CatalogNavigationIntent | undefined {
 	const pages = navigation?.resolve(from, to);
-	if (!pages || pages.source.kind === pages.target.kind) return;
+	if (!pages) return;
 	const { source, target } = pages;
+	const history = type === 'popstate';
+	if (source.kind === 'detail' && target.kind === 'detail') {
+		if (source.spatialElementId === target.spatialElementId) return;
+		// A detail page can also own a grid. Back restores that grid even when
+		// the new page offers a reciprocal card for the previous model.
+		const back = history && (navigation?.historyDelta ?? 0) <= 0;
+		const card = back ? target : source;
+		const model = back ? source : target;
+		if (!card.related?.includes(model.spatialElementId)) return;
+		return {
+			identity: { brandId: model.brandId, spatialElementId: model.spatialElementId },
+			direction: back ? 'detail-to-list' : 'list-to-detail',
+			history,
+			target: history ? 'restored' : to.hash ? 'section' : 'hero'
+		};
+	}
 	const detail = source.kind === 'detail' ? source : target.kind === 'detail' ? target : undefined;
 	const content = source.kind === 'content' ? source : target.kind === 'content' ? target : undefined;
 	if (!detail || !content || (content.elements && !content.elements.includes(detail.spatialElementId))) return;
-	const history = type === 'popstate';
 	return {
 		identity: { brandId: detail.brandId, spatialElementId: detail.spatialElementId },
 		direction: target.kind === 'detail' ? 'list-to-detail' : 'detail-to-list',

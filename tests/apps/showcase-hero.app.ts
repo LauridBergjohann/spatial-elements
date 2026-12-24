@@ -11,7 +11,7 @@ for (const viewport of [
 			await page.setViewportSize(viewport);
 			await page.emulateMedia({ colorScheme });
 			await page.addInitScript(
-				(mode) => localStorage.setItem('spatial-elements-theme', mode),
+				(mode) => sessionStorage.setItem('spatial-elements-theme', mode),
 				colorScheme
 			);
 			if (!process.env.SPATIAL_GPU)
@@ -105,14 +105,16 @@ test('hero fallback has native navigation, history, restoration and reduced moti
 				.evaluate((image) => (image as HTMLImageElement).naturalWidth)
 		)
 		.toBeGreaterThan(0);
+	// The static heading is visible before hydration has applied the reduced-motion size.
+	await expect(title).toHaveCSS('font-size', '28px');
 	const font = await title.evaluate((node) => getComputedStyle(node).fontSize);
 	await expect(
-		page.locator('[data-spatial-hero]').getByRole('link', { name: 'Police Car Micro', exact: true })
+		page.locator('[data-spatial-hero]').getByRole('link', { name: 'Small Police Pickup Truck', exact: true })
 	).toHaveCount(0);
 	await page.evaluate(() => scrollTo(0, innerHeight - 66));
 	await expect(hero).toHaveAttribute('data-progress', '1.000');
 	expect(await title.evaluate((node) => getComputedStyle(node).fontSize)).toBe(font);
-	await page.getByRole('link', { name: 'Police Car Micro', exact: true }).click();
+	await page.getByRole('link', { name: 'Small Police Pickup Truck', exact: true }).click();
 	await expect(page).toHaveURL(/brick-police-micro/);
 	await page.goBack();
 	await expect(hero).toHaveAttribute('data-progress', '1.000');
@@ -132,7 +134,7 @@ test('hero scan replays once, respects focus, cancels and returns to idle', asyn
 	await expect.poll(async () => (await stats()).highlight.starts).toBe(1);
 	await expect.poll(async () => (await stats()).highlight.active).toBe(false);
 	const idle = await stats();
-	expect(idle.outline.captures).toBe(3);
+	expect(idle.outline.captures).toBe(6);
 	await page.waitForTimeout(300);
 	expect((await stats()).renderPasses).toBe(idle.renderPasses);
 	await expect(hero.locator('h1')).toHaveCSS('text-shadow', 'none');
@@ -159,7 +161,7 @@ test('hero scan replays once, respects focus, cancels and returns to idle', asyn
 	await link.focus();
 	await expect.poll(async () => (await stats()).focused).toBe(0);
 	await button.evaluate((el) => (el as HTMLButtonElement).click());
-	await expect.poll(async () => (await stats()).highlight.visible).toBe(2);
+	await expect.poll(async () => (await stats()).highlight.visible).toBe(5);
 	await page.evaluate(() => scrollTo(0, 100));
 	await expect.poll(async () => (await stats()).highlight.active).toBe(false);
 	await page.evaluate(() => scrollTo(0, 400));
@@ -182,10 +184,10 @@ test('manual scan stays static with reduced motion and yields to hover', async (
 	await page.waitForTimeout(650);
 	expect((await stats()).highlight.starts).toBe(0);
 	const anchor = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
-	await page.mouse.move(anchor.x, anchor.y + 87);
+	await page.mouse.move(anchor.x, anchor.y + 55);
 	await expect.poll(async () => (await stats()).hovered).toBe(0);
 	await hero.locator('.scan').evaluate((el) => (el as HTMLButtonElement).click());
-	await expect.poll(async () => (await stats()).highlight.visible).toBe(2);
+	await expect.poll(async () => (await stats()).highlight.visible).toBe(5);
 	const still = await stats();
 	await page.waitForTimeout(200);
 	expect((await stats()).renderPasses).toBe(still.renderPasses);
@@ -322,9 +324,9 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	const canvas = hero.locator('canvas');
 	const stats = () => page.evaluate(() => window.__stageVisualTest!.getVisibilityStats().hero!);
 	const anchor = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
-	const point = { x: anchor.x, y: anchor.y + 87 };
+	const point = { x: anchor.x, y: anchor.y + 55 };
 	await page.mouse.move(point.x, point.y);
-	await expect(page.getByRole('tooltip')).toHaveText('Police Car Micro');
+	await expect(page.getByRole('tooltip')).toHaveText('Small Police Pickup Truck');
 	expect((await stats()).outline.captures).toBeGreaterThan(0);
 	expect((await stats()).motion[0]).toBeLessThan(0);
 	// On a busy GPU the camera can still be damping between two Playwright
@@ -396,7 +398,7 @@ test('hero geometry shows the model tooltip, respects gestures and moves in both
 	// Use the projected link after orbit and dolly, not the original screenshot position.
 	await page.waitForTimeout(400);
 	const moved = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
-	await page.mouse.click(moved.x, moved.y + 104);
+	await page.mouse.click(moved.x, moved.y + 66);
 	await expect(page).toHaveURL(/brick-police-micro/);
 	await expect(hero).toHaveCount(0);
 	await flightEnded('forward');
@@ -521,11 +523,11 @@ test('history follows the large split model and falls back to the dock behind re
 		await expect(page.locator('[data-spatial-motion]')).toHaveCount(0);
 	};
 	const pos = (await hero.locator('[data-hero-link="0"]').boundingBox())!;
-	await page.mouse.click(pos.x, pos.y + 87);
+	await page.mouse.click(pos.x, pos.y + 55);
 	await arrived(detail, 'list-to-hero');
 	for (const [section, endpoint] of [
 		['assembly-instructions', 'hero'],
-		['design-notes', 'dock']
+		['related', 'dock']
 	]) {
 		await expect
 			.poll(() => page.evaluate(() => window.__stageVisualTest?.getSequence()?.effective?.ready))

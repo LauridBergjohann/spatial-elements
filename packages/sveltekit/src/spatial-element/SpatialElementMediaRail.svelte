@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { arrowShortcut } from './arrowShortcut.js';
 	import { getContext, onMount } from 'svelte';
 	import { Tween, prefersReducedMotion } from 'svelte/motion';
 	import { cubicInOut } from 'svelte/easing';
@@ -18,15 +19,30 @@
 	let {
 		spatialElement,
 		selectedId,
+		overview,
 		sectionMode = false,
 		onselect
 	}: {
 		spatialElement: SpatialElementData;
 		selectedId?: string;
+		overview: boolean;
 		sectionMode?: boolean;
 		onselect?: (media: SpatialElementMediaItem) => void;
 	} = $props();
 	let rail = $state<HTMLElement>();
+	function moveMedia(event: KeyboardEvent) {
+		if (!overview || !rail || rail.inert || focused || sectionMode || spatialElement.media.length < 2) return;
+		const direction = arrowShortcut(event, true);
+		if (!direction) return;
+		const target = event.target;
+		const next = spatialElement.media.findIndex(item => item.id === selectedId) + direction;
+		const item = spatialElement.media[next];
+		if (!item) return;
+		event.preventDefault();
+		onselect?.(item);
+		if (target instanceof Node && rail.contains(target))
+			rail.querySelectorAll<HTMLButtonElement>('button.thumb')[next]?.focus({ preventScroll: true });
+	}
 	const stage = getContext<StageContext>(STAGE_CONTEXT_KEY);
 	// Keep the measured rail and live minimap registered across mode changes.
 	// The panel surface, portaled content and model share this one fade.
@@ -106,6 +122,7 @@
 	});
 </script>
 
+<svelte:window onkeydown={moveMedia} />
 <div class="rail-frame" class:quiet={sectionMode} style:--rail-opacity={railOpacity}>
 	<aside
 		bind:this={rail}

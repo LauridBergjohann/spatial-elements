@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { arrowShortcut } from './arrowShortcut.js';
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext, tick } from 'svelte';
 	import { useSpatialMessages } from './messagesContext.js';
@@ -64,6 +65,15 @@
 		if (align) stage.revealSection?.(frame.id, false);
 		return true;
 	}
+	function moveStep(event: KeyboardEvent) {
+		if (!active || !ready || zoomOpacity * presentationOpacity < 0.12) return;
+		const direction = arrowShortcut(event);
+		if (!direction) return;
+		// The range places the assembled overview after the last step. Right
+		// from there starts the build, left returns to the last step.
+		const next = !started && direction === 1 ? 1 : position + direction;
+		if (setStep(next)) event.preventDefault();
+	}
 	const contentState = $derived.by(() => {
 		revision;
 		return { selectedStep, steps: sequence?.steps ?? 0, started, active, ready, setStep,
@@ -87,6 +97,8 @@
 		return () => { alive = false; };
 	});
 </script>
+
+<svelte:window onkeydown={moveStep} />
 
 <SpatialSectionFrame {...frame} assembly={{ selectedStep, stepFocus: started && stepFocus, overview: !started, parts: session }}>
 	{#snippet controls()}
@@ -123,7 +135,7 @@
 						<AssemblyControlPanel radius={3} {visible} opacity={presentationOpacity}><div class="slider-rail"><div class="slider-progress"></div></div></AssemblyControlPanel>
 					</div>
 					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} opacity={presentationOpacity} /></div>
-					<input id={`${frame.id}-step`} type="range" min="1" max={overview} step="1" value={position}
+					<input id={`${frame.id}-step`} type="range" aria-keyshortcuts="ArrowLeft ArrowRight" min="1" max={overview} step="1" value={position}
 						disabled={!active || !ready} aria-label="Building step" aria-valuetext={started ? `Step ${selectedStep} of ${contentState.steps}` : 'Assembly overview'}
 						oninput={event => { setStep(event.currentTarget.valueAsNumber, false); event.currentTarget.value = String(position); }} />
 				</div>

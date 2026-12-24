@@ -2,13 +2,15 @@ import type { CatalogIdentity } from './CatalogEndpointRegistry.js';
 
 export type CatalogPageRegistration =
 	| { kind: 'content'; brandId: string; elements: readonly string[] }
-	| ({ kind: 'detail' } & CatalogIdentity)
+	| ({ kind: 'detail'; related?: readonly string[] } & CatalogIdentity)
 	| { kind: 'ordinary' };
 
 /** Per-stage inventory of mounted pages and the detail links authored by spatial sections.
  * URLs are resource keys, never a convention for deriving an element's identity.
  */
 export class CatalogNavigationRegistry {
+	/** Back and Forward can share the same two mutually linked detail URLs. */
+	historyDelta = 0;
 	private pages = new Map<string, CatalogPageRegistration>();
 	private links = new Map<string, CatalogIdentity | null>();
 
@@ -26,7 +28,10 @@ export class CatalogNavigationRegistry {
 		this.pages.delete(key);
 		this.pages.set(
 			key,
-			page.kind === 'content' ? { ...page, elements: [...page.elements] } : { ...page }
+			page.kind === 'content' ? { ...page, elements: [...page.elements] } :
+				page.kind === 'detail' && links.length
+					? { ...page, related: links.filter(link => link.brandId === page.brandId).map(link => link.spatialElementId) }
+					: { ...page }
 		);
 		while (this.pages.size > 100) this.pages.delete(this.pages.keys().next().value!);
 		// Only the currently mounted collection can advertise destinations. No stale product aliases.

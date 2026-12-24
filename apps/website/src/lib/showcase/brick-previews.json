@@ -1,14 +1,26 @@
 {
 	"brick-police-micro": {
 		"url": "/assets/playground/brick-police-micro-scene.glb",
-		"revision": "3f099845e208543b1f08dbc48c353b8b054fc247e3abb20f580cb0a40aa498f4"
+		"revision": "16abcd3bbcac3c60e2c27af9a46245a2508d5130f0170b94e87bd2568c3ec71d"
 	},
 	"brick-police-medi": {
 		"url": "/assets/playground/brick-police-medi-scene.glb",
-		"revision": "dcd8c2f4aef157fb4340bac1c413dd55902913c1472dc5f13b725e9bc6afd152"
+		"revision": "d32dc364947740ce92e9f4d81d586debe4a47c9c5be8bf0aeb515de6103bbfa1"
 	},
 	"brick-police-maxi": {
 		"url": "/assets/playground/brick-police-maxi-scene.glb",
-		"revision": "1f71eaf367c5b6f3ab20a632d612898619d3130b9a44ad2cdee9c89cce37e217"
+		"revision": "fa6da49ead11ead78fe12f67a1ba40891422641eb872b2cc22dc99509bcaed2e"
+	},
+	"brick-volcano-atv": {
+		"url": "/assets/playground/brick-volcano-atv-scene.glb",
+		"revision": "e392b28434e6d567824d35bb336c2edeb60f342eed7123493537ce4564b5a18b"
+	},
+	"brick-firestation": {
+		"url": "/assets/playground/brick-firestation-scene.glb",
+		"revision": "1441687ff57d9060ee98956c1e333c94b76af9e278de30fabcb8aef05c22e912"
+	},
+	"brick-volcano-truck": {
+		"url": "/assets/playground/brick-volcano-truck-scene.glb",
+		"revision": "7fed8b3fe6a99ca623f4aac37bc53eb1f63ae16e386a1c7efebd39fee02d1a46"
 	}
 }

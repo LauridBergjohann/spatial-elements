@@ -715,11 +715,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
+			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'preloadScenes',
+						id: 'spatial-hero-section-options-preload-scenes',
+						type: 'readonly SpatialScene[]',
+						optional: true,
+						description:
+							'Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene.'
+					},
 					{
 						name: 'section',
 						id: 'spatial-hero-section-options-section',
@@ -1311,42 +1319,103 @@ export const reference: ReferenceEntry[] = [
 				label: 'Alternative 1',
 				fields: [
 					{
+						name: 'kind',
+						id: 'spatial-element-kind',
+						type: "'scene'",
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-element-fallback-image',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-element-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
+						name: 'overlayShift',
+						id: 'spatial-element-overlay-shift',
+						type: 'number',
+						optional: true,
+						description:
+							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
+					},
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-element-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-element-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-element-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-element-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-element-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'placements',
+						id: 'spatial-element-placements',
+						type: 'readonly SpatialScenePlacement[]',
+						optional: false,
+						description: ''
+					},
+					{
 						name: 'id',
 						id: 'spatial-element-id',
 						type: 'string',
 						optional: false,
-						description:
-							"Stable element identity within the shell's theme namespace; also used by findSpatialElement."
+						description: ''
 					},
 					{
 						name: 'title',
 						id: 'field-spatial-element-title',
 						type: 'string',
 						optional: false,
-						description: 'Visible element name.'
+						description: ''
 					},
 					{
 						name: 'eyebrow',
 						id: 'spatial-element-eyebrow',
 						type: 'string',
 						optional: true,
-						description:
-							'Short category/series label displayed above the title. Defaults to an empty string.'
+						description: ''
 					},
 					{
 						name: 'description',
 						id: 'spatial-element-description',
 						type: 'string',
 						optional: true,
-						description: 'Optional description used by the category card.'
-					},
-					{
-						name: 'fallbackImage',
-						id: 'spatial-element-fallback-image',
-						type: 'string',
-						optional: true,
-						description:
-							'Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable.'
+						description: ''
 					},
 					{
 						name: 'href',
@@ -1361,10 +1430,55 @@ export const reference: ReferenceEntry[] = [
 						type: "CardItem['actions']",
 						optional: true,
 						description: ''
+					}
+				]
+			},
+			{
+				label: 'Alternative 2',
+				fields: [
+					{
+						name: 'id',
+						id: '',
+						type: 'string',
+						optional: false,
+						description:
+							"Stable element identity within the shell's theme namespace; also used by findSpatialElement."
 					},
 					{
+						name: 'title',
+						id: '',
+						type: 'string',
+						optional: false,
+						description: 'Visible element name.'
+					},
+					{
+						name: 'eyebrow',
+						id: '',
+						type: 'string',
+						optional: true,
+						description:
+							'Short category/series label displayed above the title. Defaults to an empty string.'
+					},
+					{
+						name: 'description',
+						id: '',
+						type: 'string',
+						optional: true,
+						description: 'Optional description used by the category card.'
+					},
+					{
+						name: 'fallbackImage',
+						id: '',
+						type: 'string',
+						optional: true,
+						description:
+							'Poster URL displayed during loading, without JavaScript, or when WebGPU is unavailable.'
+					},
+					{ name: 'href', id: '', type: 'string', optional: true, description: '' },
+					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' },
+					{
 						name: 'environment',
-						id: 'spatial-element-environment',
+						id: '',
 						type: "import('./spatialHero.js').SpatialEnvironment",
 						optional: true,
 						description: 'Optional authored scene for the detail view.'
@@ -1446,7 +1560,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'camera',
-						id: 'spatial-element-camera',
+						id: '',
 						type: 'StageCameraSettings',
 						optional: true,
 						description:
@@ -1508,77 +1622,7 @@ export const reference: ReferenceEntry[] = [
 						description:
 							'Element-specific minimap fit/hover/docked pose. Colors come from the theme.'
 					},
-					{
-						name: 'kind',
-						id: 'spatial-element-kind',
-						type: "'object'",
-						optional: false,
-						description: ''
-					}
-				]
-			},
-			{
-				label: 'Alternative 2',
-				fields: [
-					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
-					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
-					{
-						name: 'darkFallbackImage',
-						id: 'spatial-element-dark-fallback-image',
-						type: 'string',
-						optional: true,
-						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
-					},
-					{
-						name: 'overlayShift',
-						id: 'spatial-element-overlay-shift',
-						type: 'number',
-						optional: true,
-						description:
-							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
-					},
-					{
-						name: 'portraitFallbackImage',
-						id: 'spatial-element-portrait-fallback-image',
-						type: 'string',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'environment',
-						id: '',
-						type: 'SpatialEnvironment',
-						optional: false,
-						description: ''
-					},
-					{ name: 'camera', id: '', type: 'SpatialHeroCamera', optional: false, description: '' },
-					{
-						name: 'portraitCamera',
-						id: 'spatial-element-portrait-camera',
-						type: 'SpatialHeroCamera',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'compactCamera',
-						id: 'spatial-element-compact-camera',
-						type: 'SpatialHeroCamera',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'placements',
-						id: 'spatial-element-placements',
-						type: 'readonly SpatialScenePlacement[]',
-						optional: false,
-						description: ''
-					},
-					{ name: 'id', id: '', type: 'string', optional: false, description: '' },
-					{ name: 'title', id: '', type: 'string', optional: false, description: '' },
-					{ name: 'eyebrow', id: '', type: 'string', optional: true, description: '' },
-					{ name: 'description', id: '', type: 'string', optional: true, description: '' },
-					{ name: 'href', id: '', type: 'string', optional: true, description: '' },
-					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' }
+					{ name: 'kind', id: '', type: "'object'", optional: false, description: '' }
 				]
 			}
 		]
@@ -2150,6 +2194,124 @@ export const reference: ReferenceEntry[] = [
 				label: 'Alternative 1',
 				fields: [
 					{
+						name: 'kind',
+						id: 'spatial-collection-entry-kind',
+						type: "'scene'",
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-collection-entry-fallback-image',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-collection-entry-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
+					},
+					{
+						name: 'overlayShift',
+						id: 'spatial-collection-entry-overlay-shift',
+						type: 'number',
+						optional: true,
+						description:
+							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
+					},
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-collection-entry-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'environment',
+						id: 'spatial-collection-entry-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-collection-entry-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-collection-entry-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-collection-entry-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'placements',
+						id: 'spatial-collection-entry-placements',
+						type: 'readonly SpatialScenePlacement[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'id',
+						id: 'spatial-collection-entry-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'title',
+						id: 'field-spatial-collection-entry-title',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-collection-entry-eyebrow',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'description',
+						id: 'spatial-collection-entry-description',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'href',
+						id: 'spatial-collection-entry-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'actions',
+						id: 'spatial-collection-entry-actions',
+						type: "CardItem['actions']",
+						optional: true,
+						description: ''
+					}
+				]
+			},
+			{
+				label: 'Alternative 2',
+				fields: [
+					{
 						name: 'summary',
 						id: 'spatial-collection-entry-summary',
 						type: "{ features: SpatialElementFeature[]; action?: SpatialElementAction; sectionLink?: { href: string; label: string; targetPresentation?: 'dock' }; }",
@@ -2202,7 +2364,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'actions',
-						id: 'spatial-collection-entry-actions',
+						id: '',
 						type: "import('@page-sections/core').CardItem['actions']",
 						optional: true,
 						description: ''
@@ -2216,14 +2378,14 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'id',
-						id: 'spatial-collection-entry-id',
+						id: '',
 						type: 'string',
 						optional: false,
 						description: 'Stable element identity, shared with the detail document.'
 					},
 					{
 						name: 'href',
-						id: 'spatial-collection-entry-href',
+						id: '',
 						type: 'string',
 						optional: false,
 						description: 'Ordinary link to the detail page.'
@@ -2238,7 +2400,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'eyebrow',
-						id: 'spatial-collection-entry-eyebrow',
+						id: '',
 						type: 'string',
 						optional: false,
 						description:
@@ -2246,14 +2408,14 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'title',
-						id: 'field-spatial-collection-entry-title',
+						id: '',
 						type: 'string',
 						optional: false,
 						description: 'Visible card title.'
 					},
 					{
 						name: 'description',
-						id: 'spatial-collection-entry-description',
+						id: '',
 						type: 'string',
 						optional: true,
 						description: 'Optional description shown below the card title.'
@@ -2291,7 +2453,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'environment',
-						id: 'spatial-collection-entry-environment',
+						id: '',
 						type: "import('./spatialHero.js').SpatialEnvironment",
 						optional: true,
 						description: 'Optional authored scene for the detail view.'
@@ -2313,7 +2475,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'camera',
-						id: 'spatial-collection-entry-camera',
+						id: '',
 						type: 'StageCameraSettings',
 						optional: true,
 						description:
@@ -2353,7 +2515,7 @@ export const reference: ReferenceEntry[] = [
 					},
 					{
 						name: 'fallbackImage',
-						id: 'spatial-collection-entry-fallback-image',
+						id: '',
 						type: 'string',
 						optional: true,
 						description:
@@ -2370,7 +2532,7 @@ export const reference: ReferenceEntry[] = [
 				]
 			},
 			{
-				label: 'Alternative 2',
+				label: 'Alternative 3',
 				fields: [
 					{
 						name: 'id',
@@ -2558,77 +2720,7 @@ export const reference: ReferenceEntry[] = [
 						description:
 							'Element-specific minimap fit/hover/docked pose. Colors come from the theme.'
 					},
-					{
-						name: 'kind',
-						id: 'spatial-collection-entry-kind',
-						type: "'object'",
-						optional: false,
-						description: ''
-					}
-				]
-			},
-			{
-				label: 'Alternative 3',
-				fields: [
-					{ name: 'kind', id: '', type: "'scene'", optional: false, description: '' },
-					{ name: 'fallbackImage', id: '', type: 'string', optional: false, description: '' },
-					{
-						name: 'darkFallbackImage',
-						id: 'spatial-collection-entry-dark-fallback-image',
-						type: 'string',
-						optional: true,
-						description: 'Card poster captured in the dark theme. Defaults to fallbackImage.'
-					},
-					{
-						name: 'overlayShift',
-						id: 'spatial-collection-entry-overlay-shift',
-						type: 'number',
-						optional: true,
-						description:
-							'Extra vertical crop as a fraction of overlay card height. Omit to measure the caption.'
-					},
-					{
-						name: 'portraitFallbackImage',
-						id: 'spatial-collection-entry-portrait-fallback-image',
-						type: 'string',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'environment',
-						id: '',
-						type: 'SpatialEnvironment',
-						optional: false,
-						description: ''
-					},
-					{ name: 'camera', id: '', type: 'SpatialHeroCamera', optional: false, description: '' },
-					{
-						name: 'portraitCamera',
-						id: 'spatial-collection-entry-portrait-camera',
-						type: 'SpatialHeroCamera',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'compactCamera',
-						id: 'spatial-collection-entry-compact-camera',
-						type: 'SpatialHeroCamera',
-						optional: true,
-						description: ''
-					},
-					{
-						name: 'placements',
-						id: 'spatial-collection-entry-placements',
-						type: 'readonly SpatialScenePlacement[]',
-						optional: false,
-						description: ''
-					},
-					{ name: 'id', id: '', type: 'string', optional: false, description: '' },
-					{ name: 'title', id: '', type: 'string', optional: false, description: '' },
-					{ name: 'eyebrow', id: '', type: 'string', optional: true, description: '' },
-					{ name: 'description', id: '', type: 'string', optional: true, description: '' },
-					{ name: 'href', id: '', type: 'string', optional: true, description: '' },
-					{ name: 'actions', id: '', type: "CardItem['actions']", optional: true, description: '' }
+					{ name: 'kind', id: '', type: "'object'", optional: false, description: '' }
 				]
 			},
 			{
@@ -3449,7 +3541,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Media entries rendered in the element rail.',
 		declaration:
-			"type SpatialElementMediaItem =\n\t| { id: string; kind: 'minimap'; label: string }\n\t/** @deprecated A drawing needs a real source. Use kind: 'image' instead. */\n\t| { id: string; kind: 'drawing'; label: string }\n\t| {\n\t\tid: string; kind: 'image'; label: string; src: string; alt: string;\n\t\t/** Smaller image for the media selector. The full view always uses src. */\n\t\tthumbnail?: string;\n\t\t/** Image framing in the selector and stage. Defaults to contain. */\n\t\tfit?: 'contain' | 'cover';\n\t}\n\t| {\n\t\tid: string; kind: 'video'; label: string; src: string; poster?: string;\n\t\t/** Optional WebVTT caption tracks. Native controls remain available. */\n\t\tcaptions?: { src: string; language: string; label: string; default?: boolean }[];\n\t}\n\t| { id: string; kind: 'youtube'; label: string; videoId: string; poster?: string };",
+			"type SpatialElementMediaItem =\n\t| { id: string; kind: 'minimap'; label: string }\n\t/** @deprecated A drawing needs a real source. Use kind: 'image' instead. */\n\t| { id: string; kind: 'drawing'; label: string }\n\t| {\n\t\tid: string; kind: 'image'; label: string; src: string; alt: string;\n\t\t/** Responsive candidates and slot sizes for the full gallery view. */\n\t\tsrcset?: string;\n\t\tsizes?: string;\n\t\t/** Smaller image for the media selector. */\n\t\tthumbnail?: string;\n\t\t/** Image framing in the selector and stage. Defaults to contain. */\n\t\tfit?: 'contain' | 'cover';\n\t}\n\t| {\n\t\tid: string; kind: 'video'; label: string; src: string; poster?: string;\n\t\t/** Optional WebVTT caption tracks. Native controls remain available. */\n\t\tcaptions?: { src: string; language: string; label: string; default?: boolean }[];\n\t}\n\t| { id: string; kind: 'youtube'; label: string; videoId: string; poster?: string };",
 		variants: [
 			{
 				label: 'Alternative 1',
@@ -3506,11 +3598,25 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'srcset',
+						id: 'spatial-element-media-item-srcset',
+						type: 'string',
+						optional: true,
+						description: 'Responsive candidates and slot sizes for the full gallery view.'
+					},
+					{
+						name: 'sizes',
+						id: 'spatial-element-media-item-sizes',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
 						name: 'thumbnail',
 						id: 'spatial-element-media-item-thumbnail',
 						type: 'string',
 						optional: true,
-						description: 'Smaller image for the media selector. The full view always uses src.'
+						description: 'Smaller image for the media selector.'
 					},
 					{
 						name: 'fit',
@@ -7097,6 +7203,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'Snippet',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'preloadScenes',
+						id: 'spatial-hero-section-preload-scenes',
+						type: 'readonly SpatialScene[]',
+						optional: true,
+						description:
+							'Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene.'
 					},
 					{
 						name: 'section',

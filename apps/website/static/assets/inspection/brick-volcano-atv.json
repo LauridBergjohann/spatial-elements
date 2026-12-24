@@ -1,0 +1,2191 @@
+{
+  "id": "brick-volcano-atv",
+  "title": "Parts list",
+  "anchor": "parts-list",
+  "view": {
+    "azimuth": 25,
+    "elevation": 32
+  },
+  "introduction": "Every part in the complete build, grouped by original LDraw part and colour.",
+  "rows": [
+    {
+      "id": "3023.dat:36",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "17"
+      },
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Trans-Red",
+        "hex": "#C91A09"
+      },
+      "colorCode": 36,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:0"
+      ]
+    },
+    {
+      "id": "63082.dat:0",
+      "label": "Plate, Modified 2 x 2 with Tow Ball Socket, Short, Flattened with Holes and Axle Hole in Center",
+      "brickLink": {
+        "number": "63082",
+        "color": "11"
+      },
+      "detail": "63082.dat",
+      "rendered": "63082.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:1"
+      ]
+    },
+    {
+      "id": "3034.dat:0",
+      "label": "Plate 2 x 8",
+      "brickLink": {
+        "number": "3034",
+        "color": "11"
+      },
+      "detail": "3034.dat",
+      "rendered": "3034.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:2"
+      ]
+    },
+    {
+      "id": "3023.dat:0",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "11"
+      },
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:3",
+        "brick-volcano-atv:27"
+      ]
+    },
+    {
+      "id": "3022.dat:0",
+      "label": "Plate 2 x 2",
+      "brickLink": {
+        "number": "3022",
+        "color": "11"
+      },
+      "detail": "3022.dat",
+      "rendered": "3022.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:4",
+        "brick-volcano-atv:13"
+      ]
+    },
+    {
+      "id": "99781.dat:0",
+      "label": "Bracket 1 x 2 - 1 x 2",
+      "brickLink": {
+        "number": "99781",
+        "color": "11"
+      },
+      "detail": "99781.dat",
+      "rendered": "99781.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:5"
+      ]
+    },
+    {
+      "id": "2555.dat:0",
+      "label": "Tile, Modified 1 x 1 with Clip",
+      "brickLink": {
+        "number": "2555",
+        "color": "11"
+      },
+      "detail": "2555.dat",
+      "rendered": "2555.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:6",
+        "brick-volcano-atv:7"
+      ]
+    },
+    {
+      "id": "4531.dat:0",
+      "label": "Hinge Tile 1 x 2 1/2 with 2 Fingers on Top",
+      "brickLink": {
+        "number": "4531",
+        "color": "11"
+      },
+      "detail": "4531.dat",
+      "rendered": "4531.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:8",
+        "brick-volcano-atv:9"
+      ]
+    },
+    {
+      "id": "4735.dat:0",
+      "label": "Bar 1 x 3 with Clip and Stud Holder (Robot Arm)",
+      "brickLink": {
+        "number": "4735",
+        "color": "11"
+      },
+      "detail": "4735.dat",
+      "rendered": "4735.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:10",
+        "brick-volcano-atv:11"
+      ]
+    },
+    {
+      "id": "3021.dat:0",
+      "label": "Plate 2 x 3",
+      "brickLink": {
+        "number": "3021",
+        "color": "11"
+      },
+      "detail": "3021.dat",
+      "rendered": "3021.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:12"
+      ]
+    },
+    {
+      "id": "3795.dat:72",
+      "label": "Plate 2 x 6",
+      "brickLink": {
+        "number": "3795",
+        "color": "85"
+      },
+      "detail": "3795.dat",
+      "rendered": "3795.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:14"
+      ]
+    },
+    {
+      "id": "4275a.dat:0",
+      "label": "Hinge Plate 1 x 2 with 3 Fingers on End - Solid Studs",
+      "brickLink": {
+        "number": "4275a",
+        "color": "11"
+      },
+      "detail": "4275a.dat",
+      "rendered": "4275a.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:15",
+        "brick-volcano-atv:16"
+      ]
+    },
+    {
+      "id": "3023.dat:71",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "86"
+      },
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Light Bluish Gray",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:17"
+      ]
+    },
+    {
+      "id": "24307.dat:71",
+      "label": "Wedge, Plate 2 x 2  Right",
+      "brickLink": {
+        "number": "24307",
+        "color": "86"
+      },
+      "detail": "24307.dat",
+      "rendered": "24307.dat",
+      "color": {
+        "name": "Light Bluish Gray",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:18"
+      ]
+    },
+    {
+      "id": "24299.dat:71",
+      "label": "Wedge, Plate 2 x 2  Left",
+      "brickLink": {
+        "number": "24299",
+        "color": "86"
+      },
+      "detail": "24299.dat",
+      "rendered": "24299.dat",
+      "color": {
+        "name": "Light Bluish Gray",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:19"
+      ]
+    },
+    {
+      "id": "2512.dat:71",
+      "label": "Vehicle, Tipper Bed Small",
+      "brickLink": {
+        "number": "2512",
+        "color": "86"
+      },
+      "detail": "2512.dat",
+      "rendered": "2512.dat",
+      "color": {
+        "name": "Light Bluish Gray",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:20"
+      ]
+    },
+    {
+      "id": "30149.dat:27",
+      "label": "Vehicle, Base 6 x 5 x 2 with 2 Seats",
+      "brickLink": {
+        "number": "30149",
+        "color": "34"
+      },
+      "detail": "30149.dat",
+      "rendered": "30149.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:21"
+      ]
+    },
+    {
+      "id": "3788.dat:27",
+      "label": "Vehicle, Mudguard 2 x 4 with Arch Studded",
+      "brickLink": {
+        "number": "3788",
+        "color": "34"
+      },
+      "detail": "3788.dat",
+      "rendered": "3788.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:22"
+      ]
+    },
+    {
+      "id": "2436a.dat:72",
+      "label": "Bracket 1 x 2 - 1 x 4",
+      "brickLink": {
+        "number": "2436",
+        "color": "85"
+      },
+      "detail": "2436a.dat",
+      "rendered": "2436a.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:23"
+      ]
+    },
+    {
+      "id": "3069bpc3.dat:71",
+      "label": "Tile 1 x 2 with Red 82, Yellow and White Gauges Pattern",
+      "brickLink": {
+        "number": "3069px19",
+        "color": "86"
+      },
+      "detail": "3069bpc3.dat",
+      "rendered": "3069bpc3.dat",
+      "color": {
+        "name": "Light Bluish Gray",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:24"
+      ]
+    },
+    {
+      "id": "85984pb100.dat:72",
+      "label": "Slope 30 1 x 2 x 2/3 with 2 Gauges and Silver Outline Pattern",
+      "brickLink": {
+        "number": "85984pb100",
+        "color": "85"
+      },
+      "detail": "85984pb100.dat",
+      "rendered": "85984pc1.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:25"
+      ]
+    },
+    {
+      "id": "3829c01.dat:1",
+      "label": "Vehicle, Steering Stand 1 x 2 with Black Steering Wheel",
+      "brickLink": {
+        "number": "3829c01",
+        "color": "7"
+      },
+      "detail": "3829c01.dat",
+      "rendered": "3829c01.dat",
+      "color": {
+        "name": "Blue",
+        "hex": "#1E5AA8"
+      },
+      "colorCode": 1,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:26"
+      ]
+    },
+    {
+      "id": "3023.dat:72",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "85"
+      },
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:28"
+      ]
+    },
+    {
+      "id": "54200.dat:47",
+      "label": "Slope 30 1 x 1 x 2/3",
+      "brickLink": {
+        "number": "54200",
+        "color": "12"
+      },
+      "detail": "54200.dat",
+      "rendered": "54200.dat",
+      "color": {
+        "name": "Trans-Clear",
+        "hex": "#FCFCFC"
+      },
+      "colorCode": 47,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:29",
+        "brick-volcano-atv:30"
+      ]
+    },
+    {
+      "id": "2420.dat:27",
+      "label": "Plate 2 x 2 Corner",
+      "brickLink": {
+        "number": "2420",
+        "color": "34"
+      },
+      "detail": "2420.dat",
+      "rendered": "2420.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:31",
+        "brick-volcano-atv:33"
+      ]
+    },
+    {
+      "id": "2412b.dat:80",
+      "label": "Tile, Modified 1 x 2 Grille with Bottom Groove",
+      "brickLink": {
+        "number": "2412b",
+        "color": "67"
+      },
+      "detail": "2412b.dat",
+      "rendered": "2412b.dat",
+      "color": {
+        "name": "Metallic Silver",
+        "hex": "#767676"
+      },
+      "colorCode": 80,
+      "quantity": 3,
+      "targetIds": [
+        "brick-volcano-atv:32",
+        "brick-volcano-atv:43",
+        "brick-volcano-atv:45"
+      ]
+    },
+    {
+      "id": "29120.dat:27",
+      "label": "Wedge 2 x 1 x 2/3 Left",
+      "brickLink": {
+        "number": "29120",
+        "color": "34"
+      },
+      "detail": "29120.dat",
+      "rendered": "29120.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:34"
+      ]
+    },
+    {
+      "id": "29119.dat:27",
+      "label": "Wedge 2 x 1 x 2/3 Right",
+      "brickLink": {
+        "number": "29119",
+        "color": "34"
+      },
+      "detail": "29119.dat",
+      "rendered": "29119.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:35"
+      ]
+    },
+    {
+      "id": "30602.dat:27",
+      "label": "Slope, Curved 2 x 2 Lip",
+      "brickLink": {
+        "number": "30602",
+        "color": "34"
+      },
+      "detail": "30602.dat",
+      "rendered": "30602.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:36"
+      ]
+    },
+    {
+      "id": "3070b.dat:27",
+      "label": "Tile 1 x 1",
+      "brickLink": {
+        "number": "3070",
+        "color": "34"
+      },
+      "detail": "3070b.dat",
+      "rendered": "3070b.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:37",
+        "brick-volcano-atv:38"
+      ]
+    },
+    {
+      "id": "3023.dat:27",
+      "label": "Plate 1 x 2",
+      "brickLink": {
+        "number": "3023",
+        "color": "34"
+      },
+      "detail": "3023.dat",
+      "rendered": "3023.dat",
+      "color": {
+        "name": "Lime",
+        "hex": "#A5CA18"
+      },
+      "colorCode": 27,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:39"
+      ]
+    },
+    {
+      "id": "35654.dat:0",
+      "label": "Bar 1 x 4 x 1 2/3 (Grille Guard / Push Bumper)",
+      "brickLink": {
+        "number": "35654",
+        "color": "11"
+      },
+      "detail": "35654.dat",
+      "rendered": "35654.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:40"
+      ]
+    },
+    {
+      "id": "81911.dat:100040",
+      "label": "Windscreen 2 x 4 x 1 Curved",
+      "brickLink": {
+        "number": "81911",
+        "color": "251"
+      },
+      "detail": "81911.dat",
+      "rendered": "81911.dat",
+      "color": {
+        "name": "Trans-Black",
+        "hex": "#212121"
+      },
+      "colorCode": 100040,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:41"
+      ]
+    },
+    {
+      "id": "99781.dat:72",
+      "label": "Bracket 1 x 2 - 1 x 2",
+      "brickLink": {
+        "number": "99781",
+        "color": "85"
+      },
+      "detail": "99781.dat",
+      "rendered": "99781.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:42",
+        "brick-volcano-atv:44"
+      ]
+    },
+    {
+      "id": "24201.dat:72",
+      "label": "Slope, Curved, Inverted 2 x 1 x 2/3",
+      "brickLink": {
+        "number": "24201",
+        "color": "85"
+      },
+      "detail": "24201.dat",
+      "rendered": "24201.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:46",
+        "brick-volcano-atv:47"
+      ]
+    },
+    {
+      "id": "3024.dat:72",
+      "label": "Plate 1 x 1",
+      "brickLink": {
+        "number": "3024",
+        "color": "85"
+      },
+      "detail": "3024.dat",
+      "rendered": "3024.dat",
+      "color": {
+        "name": "Dark Bluish Gray",
+        "hex": "#646464"
+      },
+      "colorCode": 72,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:48",
+        "brick-volcano-atv:49"
+      ]
+    },
+    {
+      "id": "6157.dat:0",
+      "label": "Plate, Modified 2 x 2 with Wheels Holder Wide and Hole",
+      "brickLink": {
+        "number": "6157",
+        "color": "11"
+      },
+      "detail": "6157.dat",
+      "rendered": "6157.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:50",
+        "brick-volcano-atv:51"
+      ]
+    },
+    {
+      "id": "56890.dat:256",
+      "label": "Tire 24 x 12 R Balloon",
+      "brickLink": {
+        "number": "56890",
+        "color": "11"
+      },
+      "detail": "56890.dat",
+      "rendered": "56890.dat",
+      "color": {
+        "name": "Rubber Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 256,
+      "quantity": 4,
+      "targetIds": [
+        "brick-volcano-atv:52",
+        "brick-volcano-atv:54",
+        "brick-volcano-atv:56",
+        "brick-volcano-atv:58"
+      ]
+    },
+    {
+      "id": "6014b.dat:71",
+      "label": "Wheel 11mm D. x 12mm, Hole Notched for Wheels Holder Pin",
+      "brickLink": {
+        "number": "6014b",
+        "color": "86"
+      },
+      "detail": "6014b.dat",
+      "rendered": "6014b.dat",
+      "color": {
+        "name": "Light Bluish Gray",
+        "hex": "#969696"
+      },
+      "colorCode": 71,
+      "quantity": 4,
+      "targetIds": [
+        "brick-volcano-atv:53",
+        "brick-volcano-atv:55",
+        "brick-volcano-atv:57",
+        "brick-volcano-atv:59"
+      ]
+    },
+    {
+      "id": "32828.dat:0",
+      "label": "Bar   1L with 1 x 1 Round Plate with Hollow Stud",
+      "brickLink": {
+        "number": "32828",
+        "color": "11"
+      },
+      "detail": "32828.dat",
+      "rendered": "32828.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 3,
+      "targetIds": [
+        "brick-volcano-atv:60.0",
+        "brick-volcano-atv:60.1",
+        "brick-volcano-atv:60.2"
+      ]
+    },
+    {
+      "id": "77850.dat:0",
+      "label": "Plate, Round 1 x 3 with Open Studs",
+      "brickLink": {
+        "number": "77850",
+        "color": "11"
+      },
+      "detail": "77850.dat",
+      "rendered": "77850.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:60.3"
+      ]
+    },
+    {
+      "id": "77845.dat:0",
+      "label": "Plate, Round 1 x 4 with 2 Open Studs",
+      "brickLink": {
+        "number": "77845",
+        "color": "11"
+      },
+      "detail": "77845.dat",
+      "rendered": "77845.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:60.4"
+      ]
+    },
+    {
+      "id": "98138.dat:46",
+      "label": "Tile, Round  1 x 1",
+      "brickLink": {
+        "number": "98138",
+        "color": "19"
+      },
+      "detail": "98138.dat",
+      "rendered": "98138.dat",
+      "color": {
+        "name": "Trans-Yellow",
+        "hex": "#F5CD2F"
+      },
+      "colorCode": 46,
+      "quantity": 4,
+      "targetIds": [
+        "brick-volcano-atv:60.5",
+        "brick-volcano-atv:60.6",
+        "brick-volcano-atv:60.7",
+        "brick-volcano-atv:60.8"
+      ]
+    },
+    {
+      "id": "85861.dat:0",
+      "label": "Plate, Round 1 x 1 with Open Stud",
+      "brickLink": {
+        "number": "85861",
+        "color": "11"
+      },
+      "detail": "85861.dat",
+      "rendered": "85861.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:60.9"
+      ]
+    },
+    {
+      "id": "3661.dat:0",
+      "label": "Plate, Round 1 x 1 Open Stud with Bar Arm Down",
+      "brickLink": {
+        "number": "3661",
+        "color": "11"
+      },
+      "detail": "3661.dat",
+      "rendered": "3661.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 2,
+      "targetIds": [
+        "brick-volcano-atv:60.10",
+        "brick-volcano-atv:60.11"
+      ]
+    },
+    {
+      "id": "2569.dat:0",
+      "label": "Antenna Whip 8H",
+      "brickLink": {
+        "number": "2569",
+        "color": "11"
+      },
+      "detail": "2569.dat",
+      "rendered": "2569.dat",
+      "color": {
+        "name": "Black",
+        "hex": "#1B2A34"
+      },
+      "colorCode": 0,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:61"
+      ]
+    },
+    {
+      "id": "3837.dat:179",
+      "label": "Minifigure, Utensil Shovel / Spade - Handle with Round End",
+      "brickLink": {
+        "number": "3837",
+        "color": "95"
+      },
+      "detail": "3837.dat",
+      "rendered": "3837.dat",
+      "color": {
+        "name": "Flat Silver",
+        "hex": "#898788"
+      },
+      "colorCode": 179,
+      "quantity": 1,
+      "targetIds": [
+        "brick-volcano-atv:62"
+      ]
+    }
+  ],
+  "definition": {
+    "frameRevision": "2bfeba0c1dd33526b0b11429aa3a6d1325096591736807bb61ac95e7e8c79195",
+    "geometry": {
+      "url": "/assets/inspection/brick-volcano-atv.bin",
+      "sha256": "523c5e1cfd9540d442903eb47b077b45cbe8fa2da3f45c5ac298be1169d2befe"
+    },
+    "items": [
+      {
+        "id": "3023.dat:36",
+        "targetIds": [
+          "brick-volcano-atv:0"
+        ]
+      },
+      {
+        "id": "63082.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:1"
+        ]
+      },
+      {
+        "id": "3034.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:2"
+        ]
+      },
+      {
+        "id": "3023.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:3",
+          "brick-volcano-atv:27"
+        ]
+      },
+      {
+        "id": "3022.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:4",
+          "brick-volcano-atv:13"
+        ]
+      },
+      {
+        "id": "99781.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:5"
+        ]
+      },
+      {
+        "id": "2555.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:6",
+          "brick-volcano-atv:7"
+        ]
+      },
+      {
+        "id": "4531.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:8",
+          "brick-volcano-atv:9"
+        ]
+      },
+      {
+        "id": "4735.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:10",
+          "brick-volcano-atv:11"
+        ]
+      },
+      {
+        "id": "3021.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:12"
+        ]
+      },
+      {
+        "id": "3795.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:14"
+        ]
+      },
+      {
+        "id": "4275a.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:15",
+          "brick-volcano-atv:16"
+        ]
+      },
+      {
+        "id": "3023.dat:71",
+        "targetIds": [
+          "brick-volcano-atv:17"
+        ]
+      },
+      {
+        "id": "24307.dat:71",
+        "targetIds": [
+          "brick-volcano-atv:18"
+        ]
+      },
+      {
+        "id": "24299.dat:71",
+        "targetIds": [
+          "brick-volcano-atv:19"
+        ]
+      },
+      {
+        "id": "2512.dat:71",
+        "targetIds": [
+          "brick-volcano-atv:20"
+        ]
+      },
+      {
+        "id": "30149.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:21"
+        ]
+      },
+      {
+        "id": "3788.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:22"
+        ]
+      },
+      {
+        "id": "2436a.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:23"
+        ]
+      },
+      {
+        "id": "3069bpc3.dat:71",
+        "targetIds": [
+          "brick-volcano-atv:24"
+        ]
+      },
+      {
+        "id": "85984pb100.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:25"
+        ]
+      },
+      {
+        "id": "3829c01.dat:1",
+        "targetIds": [
+          "brick-volcano-atv:26"
+        ]
+      },
+      {
+        "id": "3023.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:28"
+        ]
+      },
+      {
+        "id": "54200.dat:47",
+        "targetIds": [
+          "brick-volcano-atv:29",
+          "brick-volcano-atv:30"
+        ]
+      },
+      {
+        "id": "2420.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:31",
+          "brick-volcano-atv:33"
+        ]
+      },
+      {
+        "id": "2412b.dat:80",
+        "targetIds": [
+          "brick-volcano-atv:32",
+          "brick-volcano-atv:43",
+          "brick-volcano-atv:45"
+        ]
+      },
+      {
+        "id": "29120.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:34"
+        ]
+      },
+      {
+        "id": "29119.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:35"
+        ]
+      },
+      {
+        "id": "30602.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:36"
+        ]
+      },
+      {
+        "id": "3070b.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:37",
+          "brick-volcano-atv:38"
+        ]
+      },
+      {
+        "id": "3023.dat:27",
+        "targetIds": [
+          "brick-volcano-atv:39"
+        ]
+      },
+      {
+        "id": "35654.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:40"
+        ]
+      },
+      {
+        "id": "81911.dat:100040",
+        "targetIds": [
+          "brick-volcano-atv:41"
+        ]
+      },
+      {
+        "id": "99781.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:42",
+          "brick-volcano-atv:44"
+        ]
+      },
+      {
+        "id": "24201.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:46",
+          "brick-volcano-atv:47"
+        ]
+      },
+      {
+        "id": "3024.dat:72",
+        "targetIds": [
+          "brick-volcano-atv:48",
+          "brick-volcano-atv:49"
+        ]
+      },
+      {
+        "id": "6157.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:50",
+          "brick-volcano-atv:51"
+        ]
+      },
+      {
+        "id": "56890.dat:256",
+        "targetIds": [
+          "brick-volcano-atv:52",
+          "brick-volcano-atv:54",
+          "brick-volcano-atv:56",
+          "brick-volcano-atv:58"
+        ]
+      },
+      {
+        "id": "6014b.dat:71",
+        "targetIds": [
+          "brick-volcano-atv:53",
+          "brick-volcano-atv:55",
+          "brick-volcano-atv:57",
+          "brick-volcano-atv:59"
+        ]
+      },
+      {
+        "id": "32828.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:60.0",
+          "brick-volcano-atv:60.1",
+          "brick-volcano-atv:60.2"
+        ]
+      },
+      {
+        "id": "77850.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:60.3"
+        ]
+      },
+      {
+        "id": "77845.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:60.4"
+        ]
+      },
+      {
+        "id": "98138.dat:46",
+        "targetIds": [
+          "brick-volcano-atv:60.5",
+          "brick-volcano-atv:60.6",
+          "brick-volcano-atv:60.7",
+          "brick-volcano-atv:60.8"
+        ]
+      },
+      {
+        "id": "85861.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:60.9"
+        ]
+      },
+      {
+        "id": "3661.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:60.10",
+          "brick-volcano-atv:60.11"
+        ]
+      },
+      {
+        "id": "2569.dat:0",
+        "targetIds": [
+          "brick-volcano-atv:61"
+        ]
+      },
+      {
+        "id": "3837.dat:179",
+        "targetIds": [
+          "brick-volcano-atv:62"
+        ]
+      }
+    ],
+    "assemblySteps": [
+      [
+        "brick-volcano-atv:0",
+        "brick-volcano-atv:1",
+        "brick-volcano-atv:2",
+        "brick-volcano-atv:3",
+        "brick-volcano-atv:4"
+      ],
+      [
+        "brick-volcano-atv:5",
+        "brick-volcano-atv:6",
+        "brick-volcano-atv:7",
+        "brick-volcano-atv:8",
+        "brick-volcano-atv:9",
+        "brick-volcano-atv:10",
+        "brick-volcano-atv:11",
+        "brick-volcano-atv:12",
+        "brick-volcano-atv:13"
+      ],
+      [
+        "brick-volcano-atv:14",
+        "brick-volcano-atv:15",
+        "brick-volcano-atv:16"
+      ],
+      [
+        "brick-volcano-atv:17",
+        "brick-volcano-atv:18",
+        "brick-volcano-atv:19"
+      ],
+      [
+        "brick-volcano-atv:20",
+        "brick-volcano-atv:21",
+        "brick-volcano-atv:22"
+      ],
+      [
+        "brick-volcano-atv:23",
+        "brick-volcano-atv:24",
+        "brick-volcano-atv:25",
+        "brick-volcano-atv:26",
+        "brick-volcano-atv:27"
+      ],
+      [
+        "brick-volcano-atv:28",
+        "brick-volcano-atv:29",
+        "brick-volcano-atv:30",
+        "brick-volcano-atv:31",
+        "brick-volcano-atv:32",
+        "brick-volcano-atv:33"
+      ],
+      [
+        "brick-volcano-atv:34",
+        "brick-volcano-atv:35",
+        "brick-volcano-atv:36",
+        "brick-volcano-atv:37",
+        "brick-volcano-atv:38",
+        "brick-volcano-atv:39"
+      ],
+      [
+        "brick-volcano-atv:40",
+        "brick-volcano-atv:41"
+      ],
+      [
+        "brick-volcano-atv:42",
+        "brick-volcano-atv:43",
+        "brick-volcano-atv:44",
+        "brick-volcano-atv:45"
+      ],
+      [
+        "brick-volcano-atv:46",
+        "brick-volcano-atv:47",
+        "brick-volcano-atv:48",
+        "brick-volcano-atv:49"
+      ],
+      [
+        "brick-volcano-atv:50",
+        "brick-volcano-atv:51",
+        "brick-volcano-atv:52",
+        "brick-volcano-atv:53",
+        "brick-volcano-atv:54",
+        "brick-volcano-atv:55",
+        "brick-volcano-atv:56",
+        "brick-volcano-atv:57",
+        "brick-volcano-atv:58",
+        "brick-volcano-atv:59"
+      ],
+      [
+        "brick-volcano-atv:60.0",
+        "brick-volcano-atv:60.1",
+        "brick-volcano-atv:60.2",
+        "brick-volcano-atv:60.3"
+      ],
+      [
+        "brick-volcano-atv:60.4",
+        "brick-volcano-atv:60.5",
+        "brick-volcano-atv:60.6",
+        "brick-volcano-atv:60.7",
+        "brick-volcano-atv:60.8"
+      ],
+      [
+        "brick-volcano-atv:60.9",
+        "brick-volcano-atv:60.10",
+        "brick-volcano-atv:60.11"
+      ],
+      [
+        "brick-volcano-atv:61",
+        "brick-volcano-atv:62"
+      ]
+    ],
+    "targets": [
+      {
+        "id": "brick-volcano-atv:0",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:1",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:2",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:3",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:4",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:5",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:6",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:7",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:8",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:9",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:10",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:11",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:12",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:13",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:14",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:15",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:16",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:17",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:18",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:19",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:20",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:21",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:22",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:23",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:24",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:25",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:26",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:27",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:28",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:29",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:30",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:31",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:32",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:33",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:34",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:35",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:36",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:37",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:38",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:39",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:40",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:41",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:42",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:43",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:44",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:45",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:46",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:47",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:48",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:49",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:50",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:51",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:52",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:53",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:54",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:55",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:56",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:57",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:58",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:59",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.0",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.1",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.2",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.3",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.4",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.5",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.6",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.7",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.8",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.9",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.10",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:60.11",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:61",
+        "surface": true
+      },
+      {
+        "id": "brick-volcano-atv:62",
+        "surface": true
+      }
+    ]
+  },
+  "provenance": {
+    "source": "tooling/asset-pipeline/bricks/models/All Terrain Vehicle.ldr",
+    "sourceSha256": "aa540c2b28da26b1a052a238e1dfa1935bb239b84be8c9af430f85bcbc68b830",
+    "lowSha256": "1e5b60c4da2b72277a8d1ec5979b6e3397bb8cac68ef877456866369cdf704f4",
+    "highSha256": "b9e44da24a5b8b49f895619011d039a44b768f6f8639a23b021258f4e100c9ac",
+    "specification": "https://www.ldraw.org/article/218.html",
+    "instances": [
+      {
+        "id": "brick-volcano-atv:0",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 36,
+        "itemId": "3023.dat:36"
+      },
+      {
+        "id": "brick-volcano-atv:1",
+        "original": "63082.dat",
+        "rendered": "63082.dat",
+        "color": 0,
+        "itemId": "63082.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:2",
+        "original": "3034.dat",
+        "rendered": "3034.dat",
+        "color": 0,
+        "itemId": "3034.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:3",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 0,
+        "itemId": "3023.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:4",
+        "original": "3022.dat",
+        "rendered": "3022.dat",
+        "color": 0,
+        "itemId": "3022.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:5",
+        "original": "99781.dat",
+        "rendered": "99781.dat",
+        "color": 0,
+        "itemId": "99781.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:6",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 0,
+        "itemId": "2555.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:7",
+        "original": "2555.dat",
+        "rendered": "2555.dat",
+        "color": 0,
+        "itemId": "2555.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:8",
+        "original": "4531.dat",
+        "rendered": "4531.dat",
+        "color": 0,
+        "itemId": "4531.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:9",
+        "original": "4531.dat",
+        "rendered": "4531.dat",
+        "color": 0,
+        "itemId": "4531.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:10",
+        "original": "4735.dat",
+        "rendered": "4735.dat",
+        "color": 0,
+        "itemId": "4735.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:11",
+        "original": "4735.dat",
+        "rendered": "4735.dat",
+        "color": 0,
+        "itemId": "4735.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:12",
+        "original": "3021.dat",
+        "rendered": "3021.dat",
+        "color": 0,
+        "itemId": "3021.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:13",
+        "original": "3022.dat",
+        "rendered": "3022.dat",
+        "color": 0,
+        "itemId": "3022.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:14",
+        "original": "3795.dat",
+        "rendered": "3795.dat",
+        "color": 72,
+        "itemId": "3795.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:15",
+        "original": "4275a.dat",
+        "rendered": "4275a.dat",
+        "color": 0,
+        "itemId": "4275a.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:16",
+        "original": "4275a.dat",
+        "rendered": "4275a.dat",
+        "color": 0,
+        "itemId": "4275a.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:17",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 71,
+        "itemId": "3023.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:18",
+        "original": "24307.dat",
+        "rendered": "24307.dat",
+        "color": 71,
+        "itemId": "24307.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:19",
+        "original": "24299.dat",
+        "rendered": "24299.dat",
+        "color": 71,
+        "itemId": "24299.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:20",
+        "original": "2512.dat",
+        "rendered": "2512.dat",
+        "color": 71,
+        "itemId": "2512.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:21",
+        "original": "30149.dat",
+        "rendered": "30149.dat",
+        "color": 27,
+        "itemId": "30149.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:22",
+        "original": "3788.dat",
+        "rendered": "3788.dat",
+        "color": 27,
+        "itemId": "3788.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:23",
+        "original": "2436a.dat",
+        "rendered": "2436a.dat",
+        "color": 72,
+        "itemId": "2436a.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:24",
+        "original": "3069bpc3.dat",
+        "rendered": "3069bpc3.dat",
+        "color": 71,
+        "itemId": "3069bpc3.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:25",
+        "original": "85984pb100.dat",
+        "rendered": "85984pc1.dat",
+        "color": 72,
+        "itemId": "85984pb100.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:26",
+        "original": "3829c01.dat",
+        "rendered": "3829c01.dat",
+        "color": 1,
+        "itemId": "3829c01.dat:1"
+      },
+      {
+        "id": "brick-volcano-atv:27",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 0,
+        "itemId": "3023.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:28",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 72,
+        "itemId": "3023.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:29",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 47,
+        "itemId": "54200.dat:47"
+      },
+      {
+        "id": "brick-volcano-atv:30",
+        "original": "54200.dat",
+        "rendered": "54200.dat",
+        "color": 47,
+        "itemId": "54200.dat:47"
+      },
+      {
+        "id": "brick-volcano-atv:31",
+        "original": "2420.dat",
+        "rendered": "2420.dat",
+        "color": 27,
+        "itemId": "2420.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:32",
+        "original": "2412b.dat",
+        "rendered": "2412b.dat",
+        "color": 80,
+        "itemId": "2412b.dat:80"
+      },
+      {
+        "id": "brick-volcano-atv:33",
+        "original": "2420.dat",
+        "rendered": "2420.dat",
+        "color": 27,
+        "itemId": "2420.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:34",
+        "original": "29120.dat",
+        "rendered": "29120.dat",
+        "color": 27,
+        "itemId": "29120.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:35",
+        "original": "29119.dat",
+        "rendered": "29119.dat",
+        "color": 27,
+        "itemId": "29119.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:36",
+        "original": "30602.dat",
+        "rendered": "30602.dat",
+        "color": 27,
+        "itemId": "30602.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:37",
+        "original": "3070b.dat",
+        "rendered": "3070b.dat",
+        "color": 27,
+        "itemId": "3070b.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:38",
+        "original": "3070b.dat",
+        "rendered": "3070b.dat",
+        "color": 27,
+        "itemId": "3070b.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:39",
+        "original": "3023.dat",
+        "rendered": "3023.dat",
+        "color": 27,
+        "itemId": "3023.dat:27"
+      },
+      {
+        "id": "brick-volcano-atv:40",
+        "original": "35654.dat",
+        "rendered": "35654.dat",
+        "color": 0,
+        "itemId": "35654.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:41",
+        "original": "81911.dat",
+        "rendered": "81911.dat",
+        "color": 100040,
+        "itemId": "81911.dat:100040"
+      },
+      {
+        "id": "brick-volcano-atv:42",
+        "original": "99781.dat",
+        "rendered": "99781.dat",
+        "color": 72,
+        "itemId": "99781.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:43",
+        "original": "2412b.dat",
+        "rendered": "2412b.dat",
+        "color": 80,
+        "itemId": "2412b.dat:80"
+      },
+      {
+        "id": "brick-volcano-atv:44",
+        "original": "99781.dat",
+        "rendered": "99781.dat",
+        "color": 72,
+        "itemId": "99781.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:45",
+        "original": "2412b.dat",
+        "rendered": "2412b.dat",
+        "color": 80,
+        "itemId": "2412b.dat:80"
+      },
+      {
+        "id": "brick-volcano-atv:46",
+        "original": "24201.dat",
+        "rendered": "24201.dat",
+        "color": 72,
+        "itemId": "24201.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:47",
+        "original": "24201.dat",
+        "rendered": "24201.dat",
+        "color": 72,
+        "itemId": "24201.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:48",
+        "original": "3024.dat",
+        "rendered": "3024.dat",
+        "color": 72,
+        "itemId": "3024.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:49",
+        "original": "3024.dat",
+        "rendered": "3024.dat",
+        "color": 72,
+        "itemId": "3024.dat:72"
+      },
+      {
+        "id": "brick-volcano-atv:50",
+        "original": "6157.dat",
+        "rendered": "6157.dat",
+        "color": 0,
+        "itemId": "6157.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:51",
+        "original": "6157.dat",
+        "rendered": "6157.dat",
+        "color": 0,
+        "itemId": "6157.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:52",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-volcano-atv:53",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 71,
+        "itemId": "6014b.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:54",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-volcano-atv:55",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 71,
+        "itemId": "6014b.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:56",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-volcano-atv:57",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 71,
+        "itemId": "6014b.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:58",
+        "original": "56890.dat",
+        "rendered": "56890.dat",
+        "color": 256,
+        "itemId": "56890.dat:256"
+      },
+      {
+        "id": "brick-volcano-atv:59",
+        "original": "6014b.dat",
+        "rendered": "6014b.dat",
+        "color": 71,
+        "itemId": "6014b.dat:71"
+      },
+      {
+        "id": "brick-volcano-atv:60.0",
+        "original": "32828.dat",
+        "rendered": "32828.dat",
+        "color": 0,
+        "itemId": "32828.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.1",
+        "original": "32828.dat",
+        "rendered": "32828.dat",
+        "color": 0,
+        "itemId": "32828.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.2",
+        "original": "32828.dat",
+        "rendered": "32828.dat",
+        "color": 0,
+        "itemId": "32828.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.3",
+        "original": "77850.dat",
+        "rendered": "77850.dat",
+        "color": 0,
+        "itemId": "77850.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.4",
+        "original": "77845.dat",
+        "rendered": "77845.dat",
+        "color": 0,
+        "itemId": "77845.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.5",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-volcano-atv:60.6",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-volcano-atv:60.7",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-volcano-atv:60.8",
+        "original": "98138.dat",
+        "rendered": "98138.dat",
+        "color": 46,
+        "itemId": "98138.dat:46"
+      },
+      {
+        "id": "brick-volcano-atv:60.9",
+        "original": "85861.dat",
+        "rendered": "85861.dat",
+        "color": 0,
+        "itemId": "85861.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.10",
+        "original": "3661.dat",
+        "rendered": "3661.dat",
+        "color": 0,
+        "itemId": "3661.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:60.11",
+        "original": "3661.dat",
+        "rendered": "3661.dat",
+        "color": 0,
+        "itemId": "3661.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:61",
+        "original": "2569.dat",
+        "rendered": "2569.dat",
+        "color": 0,
+        "itemId": "2569.dat:0"
+      },
+      {
+        "id": "brick-volcano-atv:62",
+        "original": "3837.dat",
+        "rendered": "3837.dat",
+        "color": 179,
+        "itemId": "3837.dat:179"
+      }
+    ],
+    "costs": {
+      "transferBytes": 720142,
+      "vertices": 99611,
+      "triangles": 188673,
+      "decodedBytes": 3459408,
+      "idleDrawCalls": 0
+    },
+    "note": "Library composite parts count once at the original model reference boundary. Existing replacement geometry does not change original part identity. Shared canonical surfaces serve Low and High; visible assembly GLBs retain their existing step/material batching."
+  }
+}

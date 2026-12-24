@@ -1163,8 +1163,8 @@ export class MinimapController {
 			} else draw();
 
 			this.renderer.setClearColor(0x000000, 0);
+			// displayQuad writes premultiplied RGBA over the entire depthless target.
 			this.renderer.setRenderTarget(minimap.displayTarget);
-			this.renderer.clear();
 			minimap.displayQuad.render(this.renderer);
 
 			if (this.measurementMode !== 'no-blur')

@@ -165,7 +165,7 @@ test('early assembly step survives complete inspection and return', async ({ pag
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', {
 		timeout: 60000
 	});
-	await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+	await page.getByRole('link', { name: /building steps$/ }).click();
 	const slider = page.locator('#assembly-instructions-step');
 	await expect(slider).toBeEnabled();
 	await slider.evaluate((node) => {

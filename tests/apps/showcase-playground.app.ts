@@ -5,8 +5,8 @@ import models from '../../apps/website/src/lib/showcase/brick-assets.json' with 
 test('Brick studio and transmission survive media selection, mobile layout and collection navigation', async ({
 	page
 }, info) => {
-	// Three cold detail pipelines, return captures and one mobile resize in one flow.
-	test.setTimeout(180_000);
+	// Six cold detail pipelines, return captures and one mobile resize in one flow.
+	test.setTimeout(480_000);
 	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
 	const errors: string[] = [],
 		external: string[] = [];
@@ -21,7 +21,8 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 	});
 	const openAssembly = async () => {
 		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
-		await page.getByRole('link', { name: 'View Assembly Instructions', exact: true }).click();
+		await page.getByRole('button', { name: 'Build now', exact: true }).click();
+		await page.getByRole('button', { name: 'Go to building instructions' }).click();
 		const slider = page.getByRole('slider', { name: 'Building step', exact: true });
 		await expect(slider).toBeEnabled({ timeout: 60_000 });
 		await expect(page.locator('[data-spatial-assembly-controls]')).toHaveAttribute(
@@ -59,7 +60,7 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 			.first()
 			.getByRole('link', { name: 'Playground', exact: true })
 			.click();
-		await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(3);
+		await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(models.length);
 		await expect(page.locator('[data-catalog-transition]')).toHaveCount(0);
 	}
 	await page.screenshot({ path: info.outputPath('studio-collection.png') });
@@ -69,8 +70,10 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 	const maxi = page.locator('[data-catalog-card][data-spatial-element-id="brick-police-maxi"]');
 	await maxi.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 120));
 	await expect(maxi).toHaveAttribute('data-catalog-model-ready', '');
-	await expect(page.getByRole('link', { name: 'Police Car Maxi', exact: true })).toBeInViewport();
-	await page.getByRole('link', { name: 'Police Car Maxi', exact: true }).click();
+	await expect(
+		maxi.getByRole('link', { name: 'Big Police Pickup Truck', exact: true })
+	).toBeInViewport();
+	await maxi.getByRole('link', { name: 'Big Police Pickup Truck', exact: true }).click();
 	await expect(page).toHaveURL(/brick-police-maxi/);
 	await openAssembly();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -79,33 +82,50 @@ test('Brick studio and transmission survive media selection, mobile layout and c
 	expect(external).toEqual([]);
 });
 
-test('Brick Playground has three local models, detail metadata and an accessible poster fallback', async ({
+test('Brick Playground has six local models, detail metadata and an accessible poster fallback', async ({
 	page
 }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 	await page.goto('/showcase/playground/');
-	await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(3);
+	await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(6);
 	await expect(page.getByRole('link', { name: 'Asset credits and licenses' })).toHaveAttribute(
 		'href',
 		'/assets/playground/credits.txt'
 	);
 	for (const model of models) {
-		await page.getByRole('link', { name: model.title, exact: true }).click();
+		await page
+			.locator('#brick-builds')
+			.getByRole('link', { name: model.title, exact: true })
+			.click();
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText(model.title);
 		const slider = page.locator('#assembly-instructions-step');
 		await expect(slider).toBeDisabled();
 		await expect(slider).toHaveValue(String(model.steps + 1));
 		await expect(slider).toHaveAttribute('aria-valuetext', 'Assembly overview');
 		const guide = page.locator('#assembly-instructions');
-		await expect(guide).toContainText(`Build the car in ${model.steps} steps`);
+		await expect(guide).toContainText(`Build the model in ${model.steps} interactive steps`);
 		await expect(guide.getByRole('button', { name: 'Start interactive build' })).toBeDisabled();
+		const related = page.locator('#related');
+		await expect(related.locator('#more-designs .catalog')).toHaveAttribute('data-card-size', 'm');
+		const headings = related.locator('.ps-heading').filter({ has: page.locator('h3') });
+		expect(await headings.count()).toBeGreaterThan(1);
+		for (const heading of await headings.all()) {
+			await expect(heading.locator('.introduction')).toHaveText(/\S/);
+		}
+		if (model.id.startsWith('brick-volcano-')) {
+			await expect(related.locator('#collection-1')).toContainText('collect them. (available on bricklink.com)');
+			await expect(related.locator('#collection-1 [data-ps-card-size="s"] .reference')).toHaveCount(6);
+			await expect(related.locator('#collection-1 .reference').first()).toContainText('cty0693');
+		}
 		const download = guide.getByRole('link', { name: 'Download PDF' });
 		await expect(download).toBeVisible();
 		await expect(download).toHaveAttribute(
 			'href',
 			`/assets/assembly/${model.id.replace('brick-police-', 'police-car-')}.pdf`
 		);
-		await expect(page.locator('.feature-list')).toContainText(`${model.bricks} bricks`);
+		await expect(page.locator('.feature-list')).toContainText(
+			`${model.bricks.toLocaleString('en-US')} bricks`
+		);
 		const poster = page.locator('.stage-viewport-fallback-image');
 		await expect(poster).toHaveAttribute('src', `/assets/playground/${model.id}-poster.webp`);
 		await expect(poster).toBeVisible();
@@ -129,19 +149,24 @@ for (const viewport of [
 		test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
 		await page.setViewportSize(viewport);
 		await page.goto('/showcase/playground/brick-police-maxi/');
-		const slider = page.getByRole('slider', { name: 'Building steps' });
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+		await expect(page.getByRole('heading', { level: 1, name: 'Big Police Pickup Truck' })).toBeVisible();
+		await page.getByRole('link', { name: /building steps$/ }).click();
+		const slider = page.locator('#assembly-instructions-step');
 		await expect(slider).toBeEnabled({ timeout: 60_000 });
+		await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute('data-spatial-element-tab-navigation-active', '');
+		await expect(page.locator('#assembly-instructions')).toHaveAttribute('data-active', 'true');
 		await slider.focus();
 		await slider.press('Home');
 		await expect(slider).toHaveValue('1');
 		await slider.press('ArrowRight');
 		await expect(slider).toHaveValue('2');
-		await page.getByRole('button', { name: 'Show complete model' }).click();
-		await expect(slider).toHaveValue('44');
+		await slider.press('End');
+		await expect(slider).toHaveValue('46');
 		await expect(page.getByRole('button', { name: 'Next building step' })).toBeDisabled();
 		await page.getByRole('button', { name: 'Previous building step' }).click();
-		await expect(slider).toHaveValue('43');
-		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		await expect(slider).toHaveValue('45');
+		await expect(page.getByRole('heading', { name: 'Step 45/45' })).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
@@ -162,7 +187,8 @@ test('building steps change the main view and minimap and reset on catalog navig
 	});
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto('/showcase/playground/brick-police-micro/?stage-test=1');
-	const slider = page.getByRole('slider', { name: 'Building steps' });
+	await page.getByRole('link', { name: /building steps$/ }).click();
+	const slider = page.locator('#assembly-instructions-step');
 	await expect(slider).toBeEnabled({ timeout: 60_000 });
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest?.getMinimapRect()))
@@ -195,10 +221,14 @@ test('building steps change the main view and minimap and reset on catalog navig
 		.first()
 		.getByRole('link', { name: 'Playground', exact: true })
 		.click();
-	await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(3);
-	await page.getByRole('link', { name: 'Police Car Medi', exact: true }).click();
+	await expect(page.locator('#brick-builds [data-catalog-card]')).toHaveCount(models.length);
+	await page
+		.locator('#brick-builds')
+		.getByRole('link', { name: 'Police Pickup Truck', exact: true })
+		.click();
+	await page.getByRole('link', { name: /building steps$/ }).click();
 	await expect(slider).toBeEnabled({ timeout: 60_000 });
-	await expect(slider).toHaveValue('37');
+	await expect(slider).toHaveValue('39');
 	expect(external).toEqual([]);
 	expect(errors).toEqual([]);
 });
@@ -215,7 +245,8 @@ test('a late detail LOD preserves the selected building step', async ({ page }) 
 	});
 	try {
 		await page.goto('/showcase/playground/brick-police-micro/');
-		const slider = page.getByRole('slider', { name: 'Building steps' });
+		await page.getByRole('link', { name: /building steps$/ }).click();
+		const slider = page.locator('#assembly-instructions-step');
 		await expect(slider).toBeEnabled({ timeout: 60_000 });
 		await slider.fill('3');
 		const loaded = page.waitForResponse('**/brick-police-micro-high.glb');
@@ -223,10 +254,109 @@ test('a late detail LOD preserves the selected building step', async ({ page }) 
 		await loaded;
 		await page.waitForTimeout(1500);
 		await expect(slider).toHaveValue('3');
-		await expect(page.locator('[data-building-controls] output')).toHaveText('3 / 20');
-		await page.getByRole('button', { name: 'Show complete model' }).click();
-		await expect(slider).toHaveValue('20');
+		await expect(slider).toHaveAttribute('aria-valuetext', 'Step 3 of 22');
+		await slider.press('End');
+		await expect(slider).toHaveValue('23');
 	} finally {
 		release();
 	}
+});
+
+test('overview arrows follow the media rail and leave dialog controls alone', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.goto('/showcase/playground/brick-police-maxi/');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'fallback');
+	const active = page.locator('button.thumb[aria-pressed=true]');
+	for (const [key, label] of [
+		['ArrowRight', 'Studio view'],
+		['ArrowDown', 'Front view'],
+		['ArrowLeft', 'Studio view'],
+		['ArrowUp', 'Interactive 3D view']
+	]) {
+		await page.keyboard.press(key);
+		await expect(active).toHaveAccessibleName(label);
+	}
+	await active.focus();
+	await page.keyboard.press('ArrowDown');
+	await expect(active).toHaveAccessibleName('Studio view');
+	await expect(active).toBeFocused();
+	await page.getByRole('button', { name: 'Build now', exact: true }).click();
+	await expect(page.getByRole('dialog')).toBeVisible();
+	await page.keyboard.press('ArrowRight');
+	await expect(active).toHaveAttribute('aria-label', 'Studio view');
+	await page.getByRole('button', { name: 'Go to parts list' }).click();
+	await expect(page).toHaveURL(/#parts-list$/);
+	const table = page.locator('#parts-list');
+	await expect(table.getByRole('columnheader', { name: 'BrickLink' })).toBeVisible();
+	await expect(table.locator('td.bricklink a').first()).toHaveAttribute('target', '_blank');
+	await expect(table.locator('td.bricklink a').first()).toHaveAttribute(
+		'href',
+		/^https:\/\/www\.bricklink\.com\/v2\/catalog/
+	);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await expect(table.getByRole('columnheader', { name: 'BrickLink' })).toHaveCount(0);
+	const [csv, xml] = await table
+		.locator('a[download]')
+		.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().top));
+	expect(csv).toBe(xml);
+	await expect(page.locator('#related a.reference').first()).toHaveAttribute('target', '_blank');
+});
+
+test('a related 3D card animates into the detail and returns on Back', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	test.slow();
+	await page.goto('/showcase/playground/brick-police-maxi/?stage-test=1');
+	const stage = page.locator('.stage');
+	await expect(stage).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const card = page.locator(
+		'#more-designs [data-catalog-card][data-spatial-element-id="brick-police-micro"]'
+	);
+	await card.evaluate((node) => scrollBy(0, node.getBoundingClientRect().top - 190));
+	await expect(card).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
+	const motions = await page.evaluateHandle(() => {
+		const seen: string[] = [];
+		const stage = document.querySelector<HTMLElement>('.stage')!;
+		new MutationObserver(() => {
+			if (stage.dataset.catalogTransition === 'animating') seen.push(stage.dataset.catalogRecipe!);
+		}).observe(stage, { attributes: true, attributeFilter: ['data-catalog-transition'] });
+		return seen;
+	});
+	await card.getByRole('link', { name: 'Small Police Pickup Truck', exact: true }).click();
+	await expect(page).toHaveURL(/brick-police-micro\/$/);
+	await expect.poll(() => motions.jsonValue()).toContain('list-to-hero');
+	await expect(stage).not.toHaveAttribute('data-catalog-transition', /.+/);
+	await page.goBack();
+	await expect(page).toHaveURL(/brick-police-maxi/);
+	await expect.poll(() => motions.jsonValue()).toContain('hero-to-list');
+	await expect(stage).not.toHaveAttribute('data-catalog-transition', /.+/);
+	await expect(card).toBeInViewport();
+	await page.goForward();
+	await expect(page).toHaveURL(/brick-police-micro\/$/);
+	await expect
+		.poll(() => motions.jsonValue())
+		.toEqual(['list-to-hero', 'hero-to-list', 'list-to-hero']);
+});
+
+test('related card meshes stay behind the docked detail header and tabs', async ({page}) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	test.slow();
+	await page.setViewportSize({width: 1905, height: 940});
+	await page.goto('/showcase/playground/brick-volcano-atv/?stage-test=1');
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+	const card = page.locator('#more-designs [data-catalog-card]').first();
+	await card.evaluate(node => scrollBy(0, node.getBoundingClientRect().top + 8));
+	await expect(card).toHaveAttribute('data-catalog-model-ready', '', {timeout: 60000});
+	await page.evaluate(() => window.__stageVisualTest!.settle(45));
+	const tabs = await page.locator('[data-spatial-element-sticky-tabs][data-active]').boundingBox();
+	const box = (await card.boundingBox())!;
+	const bottom = Math.floor(tabs!.y + tabs!.height);
+	expect(box.y).toBeLessThan(10);
+	// The docked minimap lives in this same canvas but outside the first card.
+	const clip = {x:Math.ceil(box.x + 12),y:0,width:Math.floor(box.width - 24),height:bottom};
+	const foreground = page.locator('canvas.stage-webgpu-foreground');
+	const before = await page.screenshot({clip});
+	await foreground.evaluate(node => node.style.visibility = 'hidden');
+	const behind = await page.screenshot({clip});
+	await foreground.evaluate(node => node.style.removeProperty('visibility'));
+	expect(before.equals(behind)).toBe(true);
 });

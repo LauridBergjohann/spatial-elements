@@ -31,7 +31,7 @@ try {
 		if (name === 'desktop') {
 			const anchor = await page.locator('[data-hero-link="0"]').boundingBox();
 			await page.mouse.move(anchor.x, anchor.y + 87);
-			await page.getByRole('tooltip', { name: 'Police Car Micro' }).waitFor();
+			await page.getByRole('tooltip', { name: 'Small Police Pickup Truck' }).waitFor();
 			await page.waitForTimeout(800);
 			const settled = await page.evaluate(() => window.__stageVisualTest.getVisibilityStats().hero);
 			await page.waitForTimeout(1000);

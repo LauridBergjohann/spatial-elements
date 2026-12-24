@@ -1,15 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
 import type {} from '@spatial-elements/core/stage/stageVisualTest';
 
-async function open(page: Page) {
-	await page.goto('/demo/elements/torus-knot?stage-test=1');
+async function open(page: Page, path = '/demo/elements/torus-knot') {
+	await page.goto(path + '?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
 	await page.mouse.move(1, 890);
 	await page.evaluate(() => window.__stageVisualTest!.settle(60));
 }
 
 test('summary content follows its surface and the complete panel leaves with the hero', async ({ page }, info) => {
-	await open(page);
+	await open(page, '/demo/layout-pane');
+	const originalPanelY = await page.evaluate(() => window.__stageVisualTest!.getPanelRect(document.querySelector<HTMLElement>('.spatial-element-panel')!)!.y);
 	const originalTitle = await page.locator('[data-spatial-element-hero-panel-content] h1').boundingBox();
 	const heroBottom = await page.locator('.spatial-element-hero').evaluate((hero) => hero.getBoundingClientRect().bottom + scrollY);
 	for (const scroll of [100, 200, 350, 500, 850, 0]) {
@@ -19,7 +20,7 @@ test('summary content follows its surface and the complete panel leaves with the
 		await page.evaluate(() => window.__stageVisualTest!.settle(60));
 		const state = await page.evaluate(() => {
 			const frame = document.querySelector<HTMLElement>('.spatial-element-panel')!;
-			const panel = window.__stageVisualTest!.getPanelRect(frame)!;
+			const panel = window.__stageVisualTest!.getPanelRect(frame);
 			const content = document.querySelector<HTMLElement>('[data-spatial-element-hero-panel-content]')!;
 			const title = content.querySelector('h1')!.getBoundingClientRect();
 			const inset = Number.parseFloat(getComputedStyle(frame).getPropertyValue('--stage-panel-content-inset'));
@@ -27,9 +28,15 @@ test('summary content follows its surface and the complete panel leaves with the
 			return { panel, inset, clip, title: title.toJSON(), content: content.getBoundingClientRect().toJSON(),
 				heroBottom: document.querySelector('.spatial-element-hero')!.getBoundingClientRect().bottom };
 		});
+		if (!state.panel) {
+			// Offscreen panels release their GPU surface while the DOM keeps scrolling.
+			expect(state.content.bottom).toBeLessThanOrEqual(0);
+			expect(scroll).toBeGreaterThanOrEqual(350);
+			continue;
+		}
 		expect(state.panel.y + state.panel.height).toBeLessThanOrEqual(state.heroBottom + 1);
 		if (scroll === 100) {
-			expect(state.panel.y).toBeCloseTo(104, 0);
+			expect(state.panel.y).toBeCloseTo(originalPanelY - scroll, 0);
 			expect(state.clip).toBe(0);
 		}
 		if (scroll < 500) {

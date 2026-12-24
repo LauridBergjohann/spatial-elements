@@ -201,7 +201,7 @@ for (const failure of ['missing', 'denied'] as const) {
 
 test.describe('touch fullscreen', () => {
 	test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 812 } });
-	test('fallback scrolls from empty background and can return to detail', async ({ page }, info) => {
+	test('fallback rotates from empty background and can return to detail', async ({ page }, info) => {
 		await page.addInitScript(() => Object.defineProperty(navigator, 'userAgentData', { value: { platform: 'Android', mobile: true } }));
 		await page.addInitScript(() => Object.defineProperty(Element.prototype, 'requestFullscreen', { value: undefined, configurable: true }));
 		await open(page);
@@ -217,13 +217,14 @@ test.describe('touch fullscreen', () => {
 		}
 		const cdp = await page.context().newCDPSession(page);
 		const before = await orientation(page);
+		const initialScroll = await page.evaluate(() => scrollY);
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 8, y: 650, id: 1 }] });
 		for (let step = 1; step <= 10; step++) {
 			await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 8 + step * 5, y: 650 - step * 12, id: 1 }] });
 		}
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-		expect(difference(before, await orientation(page))).toBeLessThan(0.001);
-		await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+		expect(difference(before, await orientation(page))).toBeGreaterThan(0.02);
+		expect(await page.evaluate(() => scrollY)).toBe(initialScroll);
 		await page.screenshot({ path: info.outputPath('fullscreen-mobile.png') });
 		await detail(page).tap();
 		await expect(detail(page)).toHaveAttribute('aria-pressed', 'true');

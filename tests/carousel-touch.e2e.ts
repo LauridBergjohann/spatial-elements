@@ -103,7 +103,8 @@ test('a horizontal swipe selects smoothly on release and a subsequent tap select
 	await expect(nextItem).toHaveAttribute('data-carousel-item', destination!);
 	const index = Number(await nextItem.getAttribute('data-catalog-order'));
 	const neighbour = page.locator('[data-carousel-item]').nth(index === 4 ? 3 : index + 1);
-	const tap = await exposedPoint(neighbour.locator('.spatial-element-target'));
+	// At phone widths the neighbouring seat is off-screen. Tap the exposed arrow.
+	const tap = await exposedPoint(page.getByRole('button', { name: index === 4 ? 'Previous product' : 'Next product' }));
 	await page.touchscreen.tap(tap.x, tap.y);
 	await expect(neighbour).toHaveClass(/selected/);
 });
@@ -146,7 +147,7 @@ test('a stationary tap on the selected geometry opens its detail', async ({ page
 test('mouse clicks and dragging still select carousel items on a hybrid device', async ({ page }) => {
 	await prepare(page);
 	const second = page.locator('[data-carousel-item]').nth(1);
-	const click = await exposedPoint(second.locator('.spatial-element-target'));
+	const click = await exposedPoint(page.getByRole('button', { name: 'Next product' }));
 	await page.mouse.click(click.x, click.y);
 	await expect(second).toHaveClass(/selected/);
 	await expect.poll(() => opacity(second.locator('.spatial-element-target'))).toBeCloseTo(1, 3);

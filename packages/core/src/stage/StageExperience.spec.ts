@@ -133,6 +133,7 @@ vi.mock('./StageRenderPipeline.js', () => ({
 	StageRenderPipeline: class {
 		activeRenderTargets = {};
 		stageDisplayQuad = {};
+		setMotionRenderQuality() {}
 		setPageBackground() {}
 		updateInteractionTheme() {}
 		renderFrame() {}

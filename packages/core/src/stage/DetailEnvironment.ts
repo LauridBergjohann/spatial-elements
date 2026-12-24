@@ -85,9 +85,10 @@ export class DetailEnvironment {
 	private groupCaster = '';
 	private groupLights?: THREE.DirectionalLight[];
 	private groupEye?: THREE.PerspectiveCamera;
+	private groupScene?: THREE.Scene;
 
 	/** Each stable caster set needs only one shadow image during a dissolve.
-	 * Scope the second rig to this flight and share all meshes and materials. */
+	 * Assembly wipes and sibling flights reuse one extra rig and share the meshes. */
 	private lightsFor(group: boolean) {
 		const world = this.lease.value;
 		if (!group) return world.lights;
@@ -101,12 +102,16 @@ export class DetailEnvironment {
 			this.groupLights = undefined;
 		}
 		if (!this.groupLights) {
+			// Three caches the lighting graph per scene. Alternating lights on one
+			// scene would rebuild material bindings for every mesh on every wipe frame.
+			// The outer scene references the same model, room and support through its child.
+			this.groupScene ??= new THREE.Scene().add(this.scene);
 			this.groupEye = new THREE.PerspectiveCamera();
 			this.groupLights = world.lights.map((light) => {
 				const copy = light.clone();
 				copy.shadow.needsUpdate = true;
 				this.owned.push(copy.shadow);
-				this.scene.add(copy);
+				this.groupScene!.add(copy);
 				return copy;
 			});
 		}
@@ -197,6 +202,7 @@ export class DetailEnvironment {
 		this.ready = false;
 		this.owned.splice(0).forEach((item) => item.dispose());
 		this.blend?.dispose();
+		this.groupScene?.clear();
 		this.scene.clear();
 		this.lease.release();
 	}
@@ -229,7 +235,7 @@ export class DetailEnvironment {
 			}
 			if (this.contact)
 				placeContact(this.contact, placement, resolvePlacement(placement, portrait));
-			this.lastCaster = '';
+			this.groupCaster = this.lastCaster = '';
 		}
 		return this.placed;
 	}
@@ -248,7 +254,8 @@ export class DetailEnvironment {
 			shift: THREE.Vector3;
 			visibility: { support: number; background: number; validity: number };
 		},
-		reveal = 1
+		reveal = 1,
+		assemblyStep?: number
 	) {
 		const world = this.lease.value;
 		world.mount(this.scene, this.isDark());
@@ -270,16 +277,15 @@ export class DetailEnvironment {
 		}
 		model.updateWorldMatrix(true, false);
 		camera.updateMatrixWorld();
-		// Only dynamic shadow maps need a second camera and light rig for the
-		// sibling dissolve. Baked shadows travel with their product meshes.
+		// Both renders of the wipe must sample their own caster set. Three
+		// can coalesce shadow updates for the same camera in one frame.
 		const dynamicShadows = world.lights.some((l) => l.castShadow);
-		const group = flight?.siblings === true && dynamicShadows;
+		const group = dynamicShadows && (flight?.siblings === true || assemblyStep !== undefined);
 		const lights = this.lightsFor(group);
-		const eye = group
-			? this.groupEye!.copy(camera)
-			: flight
-				? camera
-				: worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const scene = group ? this.groupScene! : this.scene;
+		if (group) world.applyEnvironment(scene);
+		const view = flight ? camera : worldCamera(camera, model.matrixWorld, placed, this.eye);
+		const eye = group ? this.groupEye!.copy(view) : view;
 		// Flight cameras and their focus already share the room coordinate system.
 		const focusPoint = flight ? focus : focus
 			.clone()
@@ -303,11 +309,11 @@ export class DetailEnvironment {
 		const softness = this.options.softBackgroundBelow && background > 0
 			? underViewSoftness(eye.position, focusPoint) : 0;
 		if (this.options.softBackgroundBelow && background > support && !world.focus) {
-			this.scene.background ??= world.underView ?? null;
+			scene.background ??= world.underView ?? null;
 			// The PMREM roughness curve spreads bright windows across the whole
 			// panorama at high values. Preserve the authored exposure and room detail.
-			const blur = this.scene.backgroundBlurriness;
-			this.scene.backgroundBlurriness = blur + 0.065 * (1 - blur) * softness;
+			const blur = scene.backgroundBlurriness;
+			scene.backgroundBlurriness = blur + 0.065 * (1 - blur) * softness;
 		}
 		const parent = model.parent,
 			auto = model.matrixAutoUpdate,
@@ -317,14 +323,11 @@ export class DetailEnvironment {
 			type = renderer.shadowMap.type,
 			exposure = renderer.toneMappingExposure;
 		const caster = visible
-			? `${model.id}/${step}/${model.children.length}/${support > 0}`
+			? `${model.id}/${step}/${assemblyStep ?? 'all'}/${model.children.length}/${support > 0}`
 			: 'hidden';
 		const changed = dynamicShadows && caster !== (group ? this.groupCaster : this.lastCaster);
 		try {
-			if (this.groupLights) {
-				for (const light of world.lights) light.visible = !group;
-				for (const light of this.groupLights) light.visible = group;
-			}
+			if (group) for (const light of world.lights) light.visible = false;
 			for (const [object, owner] of world.accessories)
 				object.visible = !!flight?.siblings || owner === this.id;
 			if (visible) {
@@ -356,7 +359,7 @@ export class DetailEnvironment {
 					world.env.surface?.kind === 'floor' ? support / background : 1
 				);
 			const draw = () => {
-				renderer.render(this.scene, eye);
+				renderer.render(scene, eye);
 				this.passes++;
 			};
 			if (support === 1 || (support === 0 && background === 1 && !world.groundRoom && !world.focus)) {
@@ -365,7 +368,7 @@ export class DetailEnvironment {
 				// The shadow camera still sees the model while this pass draws only
 				// the support. All layers share a single depth buffer until composited.
 				if (background > 0) {
-					this.passes += drawSupport(renderer, world, this.scene, eye, support / background,
+					this.passes += drawSupport(renderer, world, scene, eye, support / background,
 						() => this.blend ??= new EnvironmentBlend());
 				}
 				if (background < 1) cover(1 - background);
@@ -373,13 +376,13 @@ export class DetailEnvironment {
 					renderer.clearDepth();
 					world.support.visible = false;
 					if (this.contact) this.contact.visible = false;
-					this.scene.background = null;
-					this.scene.backgroundNode = null;
+					scene.background = null;
+					scene.backgroundNode = null;
 					draw();
 				}
 			}
 		} finally {
-			if (this.groupLights) for (const light of world.lights) light.visible = true;
+			if (group) for (const light of world.lights) light.visible = true;
 			for (const object of world.accessories.keys()) object.visible = true;
 			world.support.visible = true;
 			eye.layers.mask = layers;

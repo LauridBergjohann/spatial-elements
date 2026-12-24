@@ -12,6 +12,7 @@
 		shouldReconnectSpaceMouse,
 		type SpaceMousePermission
 	} from '@spatial-elements/core/stage/spaceMousePermission';
+	import { linkedHero } from '@spatial-elements/core/spatial-element/spatialHero';
 	import { ResponsiveViewportMetrics } from '@spatial-elements/core/spatial-element/ResponsiveViewportMetrics';
 	import { SPATIAL_PRESENTATION_OWNER, type SpatialPresentationOwner } from '../spatial-element/spatialPresentationOwner.js';
 	import type { SpatialSummaryHostController } from '../spatial-element/spatialSummaryHost.svelte.js';
@@ -64,7 +65,7 @@
 		hasSpatialElementScene
 	} from '@spatial-elements/core/spatial-element/spatialElementScene';
 	import { SPATIAL_PAGE } from '../spatial-element/spatialPageContext.js';
-	import type { BeforeNavigate, OnNavigate } from '$app/navigation';
+	import type { OnNavigate } from '$app/navigation';
 	import {
 		STAGE_CONTEXT_KEY,
 		STAGE_PANEL_LAYOUT_EVENT,
@@ -280,6 +281,7 @@
 			heroRegistration = registration;
 			return () => { if (heroRegistration === registration) heroRegistration = undefined; };
 		},
+		prefetchHero: (scene) => experience?.prefetchHero(scene),
 		refreshHero: () => experience?.refreshHero(),
 		getModelSequence: (key) => modelSequenceState.key === key ? modelSequenceState.state : undefined,
 		setModelSequenceStep: (key, step) => experience?.setModelSequenceStep(key, step) ?? false,
@@ -600,8 +602,26 @@
 	}
 
 	let sceneLink: HTMLAnchorElement | undefined;
+	let heroPair: { from: string; to: string; id: string; inward: boolean } | undefined;
+	function heroRoute(from: URL, to: URL, type: string, anchor?: HTMLAnchorElement) {
+		if (!heroRegistration || to.hash || from.origin !== to.origin || from.pathname === to.pathname) return;
+		if (anchor?.hasAttribute('data-hero-custom')) {
+			return { index: Number(anchor.dataset.heroLink), destination: anchor.dataset.heroTarget, inward: false };
+		}
+		// Retrace the actual picked placement even if the return page has no
+		// corresponding link. Forward repeats the original direction.
+		if (type === 'popstate' && heroPair) {
+			if (heroPair.from === to.href && heroPair.to === from.href)
+				return { id: heroPair.id, inward: !heroPair.inward };
+			if (heroPair.to === to.href && heroPair.from === from.href)
+				return { id: heroPair.id, inward: heroPair.inward };
+		}
+		const target = linkedHero(heroRegistration.read(), heroRegistration.destinations?.(), from, to);
+		if (target) return { id: target.id, destination: target.scene.id, inward: target.inward };
+	}
 	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
+		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
 		sceneLink = undefined;
 		earlyTransition?.cancel('cancelled');
@@ -624,6 +644,7 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
 		sceneLink = undefined;
 		if (earlyTransition?.destination !== destination.href) earlyTransition?.cancel('superseded');
@@ -636,15 +657,15 @@
 	}
 
 	let navigationTimings = { dataReady: 0, captured: 0, restoring: 0, bound: 0 };
-	function startEarlyNavigation(navigation: BeforeNavigate) {
-		if (navigation.from) recordNavigationPage(navigation.from.url);
+	function startEarlyNavigation(source: URL, target: URL, clickTime: number) {
+		recordNavigationPage(source);
 		// The opt-in is temporary while production frame/ownership gates are verified.
 		if (visualTestController) stage.dataset.catalogStagedDecision = `gate:${isEnhanced}:${Boolean(experience)}:${Boolean(presentationHost)}`;
 		if (!new URL(location.href).searchParams.has('stagedNavigation') || !isEnhanced || !experience || !presentationHost) return;
 		const metrics = layoutMetrics?.read();
 		if (!metrics) return;
 		earlyTransition?.cancel('superseded');
-		const candidate = startStagedCatalogNavigation?.({ root: stage, navigation, endpoints: catalogEndpoints,
+		const candidate = startStagedCatalogNavigation?.({ root: stage, source, target, clickTime, endpoints: catalogEndpoints,
 			host: presentationHost, experience, metrics, items: catalogSpatialElements, diagnostics: Boolean(visualTestController),
 			onFinish() {
 				if (earlyTransition) lastEarlyTimings = earlyTransition.timings;
@@ -692,9 +713,17 @@
 			const forward = occurrence && from && to && source?.href === to.href && navigation.type === 'link'
 				? { listing: from.href, hero: to.href, occurrence }
 				: history && sceneOrigin?.listing === from?.href && sceneOrigin?.hero === to?.href ? sceneOrigin : undefined;
-			// A custom hero link may target a product or listing also present on this page.
-			// Leave it to Kit without selecting a catalog or scene endpoint.
-			if (anchor?.hasAttribute('data-hero-custom') ||
+			// A placement override still belongs to the native link. Only retain
+			// an open hero for a local route change, never for a fragment.
+			const custom = anchor?.hasAttribute('data-hero-custom');
+			const route = from && to && heroRoute(from, to, navigation.type, anchor);
+			let travelling: string | undefined;
+			if (from && to && route) {
+				travelling = experience?.captureHeroJourney(route.index, route.id, route.destination, route.inward);
+				if (!travelling) experience?.cancelHeroJourney();
+				else if (!history) heroPair = { from: from.href, to: to.href, id: travelling, inward: route.inward };
+			}
+			if (custom || travelling ||
 				(experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
 				((back || shellReturn) && experience.captureSceneReturn(history ? back?.occurrence : undefined))))) {
 				if (forward) sceneOrigin = forward;
@@ -703,7 +732,7 @@
 				experience?.releasePage();
 				setZoomFocusState(restingZoomFocus);
 				navigationTimings.captured = performance.now();
-				return;
+				return experience?.firstJourneyPaint;
 			}
 			const hero = Boolean(navigation.from && navigation.to &&
 				transition?.isHeroJourney(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link')));
@@ -759,7 +788,10 @@
 		await tick();
 		if (destroyed || generation !== navigationGeneration) return;
 		recordNavigationPage(new URL(location.href));
-		if (!heroRegistration) experience?.cancelScenePreview(true);
+		if (!heroRegistration) {
+			experience?.cancelScenePreview(true);
+			experience?.cancelHeroJourney();
+		}
 		// Preserve the real Svelte instance before page binding measures the new
 		// summary. This also applies when GPU motion is disabled or declined.
 		const transferredSlot = summaryTransfer?.adopt(); summaryTransfer = undefined;
@@ -817,7 +849,8 @@
 			if (destroyed || generation !== navigationGeneration) return;
 			if (interruptedPresentation) await settleInterruptedPresentation(generation, true);
 			if (destroyed || generation !== navigationGeneration) return;
-			if (experience.getSpatialCapture() && !catalog?.spatialElementId) {
+			// Related cards need their destination projection even on a detail page.
+			if (experience.getSpatialCapture() && (!catalog?.spatialElementId || experience.returnDestinationReady)) {
 				await Promise.race([
 					// A warm hero says nothing about readiness of a card on the same page.
 					experience.returnDestinationReady ?? catalogReady,
@@ -873,6 +906,17 @@
 		// Focus diagnostics remain in data attributes. Do not publish unused inherited
 		// CSS variables here: updating them invalidates styles throughout the page.
 	}
+
+	// Keep the changing zoom alpha local to its surfaces. Inheriting it from
+	// the Stage invalidates styles throughout the document on every zoom step.
+	$effect(() => {
+		const opacity = domLayerOpacity;
+		if (!stage) return;
+		for (const surface of stage.querySelectorAll<HTMLElement>('[data-stage-dom-content]')) {
+			if (opacity === 1) surface.style.removeProperty('--spatial-zoom-alpha');
+			else surface.style.setProperty('--spatial-zoom-alpha', String(opacity));
+		}
+	});
 
 	function createVisualTestController(): StageVisualTestController {
 		const settle = async (frames = 12) => {
@@ -1033,18 +1077,28 @@
 {#if catalog}
 	<!-- Activate history/focus subscriptions once the controller has started. -->
 	<ScrollNavigationBridge
+		getStage={() => stage}
 		controller={isEnhanced ? virtualScroll : undefined}
 		onEarlyStart={startEarlyNavigation}
 		onStart={(navigation, anchor) => {
 			if (!isEnhanced) return;
 			if (navigation) sceneLink = anchor?.hasAttribute('data-scene-source') ? anchor : undefined;
 			experience?.cancelHeroHighlight();
-			navigationFeedback?.begin();
 			if (navigation?.from && navigation.to) {
-				recordNavigationPage(navigation.from.url);
-				if (!anchor?.hasAttribute('data-hero-custom'))
-					transition?.startHero(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link'));
+				const { from, to, type } = navigation;
+				const custom = anchor?.hasAttribute('data-hero-custom');
+				const route = heroRoute(from.url, to.url, type, anchor);
+				if (route && experience?.rememberHeroPick(route.index, route.id)) {
+					const generation = navigationGeneration;
+					void navigation.complete.catch(() => {
+						if (generation === navigationGeneration) experience?.cancelHeroJourney();
+					});
+					return;
+				}
+				recordNavigationPage(from.url);
+				if (!custom) transition?.startHero(from.url, to.url, type, anchor?.hasAttribute('data-hero-link'));
 			}
+			navigationFeedback?.begin();
 		}}
 		onCapture={captureNavigation}
 		onSupersede={supersedeNavigation}
@@ -1060,7 +1114,6 @@
 	class="stage"
 	class:stage-enhanced={isEnhanced}
 	class:stage-fallback={isFallback}
-	style:--stage-dom-opacity={domLayerOpacity}
 	data-stage-state={stageState}
 	data-stage-page-ready={isEnhanced && isPageReady ? '' : undefined}
 	data-stage-focus={zoomFocusState.focus.toFixed(3)}
@@ -1243,7 +1296,7 @@
 	 * ancestor lets nested backdrop filters sample the WebGPU canvas at z-index 0.
 	 */
 	.stage :global([data-stage-dom-content]) {
-		opacity: var(--stage-dom-opacity, 1);
+		opacity: var(--stage-dom-opacity, var(--spatial-zoom-alpha, 1));
 	}
 
 	.stage-dom-layer.stage-dom-hidden :global([data-stage-dom-content]) {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tooltip as pageTooltip } from '@page-sections/svelte';
 	import { catalogViewLink } from '@spatial-elements/core/catalog/catalogViewLink';
-	import { focusCatalogLink } from '@spatial-elements/core/catalog/catalogActivationFocus';
+	import { focusCatalogLink, isCatalogActivationFocus } from '@spatial-elements/core/catalog/catalogActivationFocus';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
 	import SpatialSummarySlot from './SpatialSummarySlot.svelte';
 	import { getContext } from 'svelte';
@@ -163,7 +163,11 @@
 			aria-busy={selected && busy || undefined}
 			data-catalog-focus-key={`catalog-geometry:${occurrence}`}
 			onpointerenter={() => { if (selected && spatialElement.href) prepare(spatialElement); }}
-			onfocus={() => { if (selected && spatialElement.href) prepare(spatialElement); }}
+			onfocusin={(event) => {
+				// A click can assign focus itself. The router already owns that load.
+				if (selected && spatialElement.href && !isCatalogActivationFocus(event) &&
+					!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) prepare(spatialElement);
+			}}
 			onpointerdown={() => { if (selected && spatialElement.href) prepare(spatialElement); }}
 			onkeydown={(event) => {
 				if (interactive && !selected && event.key === ' ') {

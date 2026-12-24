@@ -8,6 +8,7 @@ import type { FadeReuseProof } from '../apps/tests/src/routes/proof/catalog-warm
 interface ProofResult { error?: string; stack?: string; gpuErrors: string[]; fadeReuse?: FadeReuseProof }
 type ProofWindow = Window & { __catalogWarmOutputCheckpoints?: BackgroundCheckpointApi; __catalogWarmOutputProof?: ProofResult };
 test.describe.configure({ mode: 'serial' });
+test.use({ viewport: { width: 960, height: 640 }, deviceScaleFactor: 1 });
 
 for (const mode of ['control', 'candidate'] as const) test(`frozen catalog fade ${mode} preserves live Glass and geometry`, async ({ page }, info) => {
 	const pageErrors: string[] = [];

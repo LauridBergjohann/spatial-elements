@@ -163,3 +163,26 @@ if (process.env.SPATIAL_GPU) test('Exclusive header glass and satellites follow 
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.45 }));
 	await page.screenshot({ path: info.outputPath('exclusive-header-zoom.png') });
 });
+
+test('appearance follows the system until a choice is made for this tab', async ({ page, context }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
+	await page.goto('/showcase/consumer/');
+	const shell = page.locator('.brand-stage-shell');
+	await expect(shell).toHaveAttribute('data-color-scheme', 'dark');
+	await page.emulateMedia({ colorScheme: 'light' });
+	await expect(shell).toHaveAttribute('data-color-scheme', 'light');
+	await page.locator('summary[aria-label="Settings"], summary[title="Settings"]').filter({ visible: true }).click();
+	await page.getByRole('button', { name: 'Dark', exact: true }).filter({ visible: true }).click();
+	await page.emulateMedia({ colorScheme: 'dark' });
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.reload();
+	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'fallback');
+	await expect(shell).toHaveAttribute('data-color-scheme', 'dark');
+	const fresh = await context.newPage();
+	await fresh.emulateMedia({ colorScheme: 'light' });
+	await fresh.goto('/about/');
+	await expect(fresh.locator('.brand-stage-shell')).toHaveAttribute('data-color-scheme', 'light');
+	await fresh.close();
+});

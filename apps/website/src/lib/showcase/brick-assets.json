@@ -1,20 +1,21 @@
 [
   {
     "id": "brick-police-micro",
-    "title": "Police Car Micro",
+    "title": "Small Police Pickup Truck",
+    "slug": "small-police-pickup-truck",
     "bricks": 114,
-    "steps": 20,
+    "steps": 22,
     "dimensions": [
-      0.048400603200000024,
+      0.04840000000000003,
       0.06678404762939452,
       0.11298711085939131
     ],
-    "sourceSha256": "81ee0dd1ccd0d7465acd4ec5226743417c6adf587feda7bc8590f042d52f07e5",
+    "sourceSha256": "df0b1be4517f02c3790e9a9626795c1079db5c7151067694fe63caedc5da4b75",
     "geometry": {
       "low": {
         "url": "/assets/playground/brick-police-micro-low.glb",
         "format": "glb",
-        "revision": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
+        "revision": "22dea1c7e1fe95a3e450be225352bb242b13e550fab710026338a2b5308f1e1d",
         "requirements": {
           "decoders": [
             "draco"
@@ -24,13 +25,13 @@
           ]
         },
         "costs": {
-          "sha256": "22adb366a34a0d363accbe0f559e2a3b1afc222f5ff2895af85d93bc1a237d4f",
-          "transferBytes": 451304,
-          "triangleCount": 87479,
-          "vertexCount": 100572,
-          "drawCalls": 52,
-          "materialCount": 16,
-          "decodedGeometryBytes": 3743178,
+          "sha256": "22dea1c7e1fe95a3e450be225352bb242b13e550fab710026338a2b5308f1e1d",
+          "transferBytes": 460844,
+          "triangleCount": 88228,
+          "vertexCount": 101597,
+          "drawCalls": 57,
+          "materialCount": 20,
+          "decodedGeometryBytes": 3780472,
           "estimatedTextureBytes": 1366,
           "textures": [
             {
@@ -51,7 +52,7 @@
               -0.05647357180714607
             ],
             "max": [
-              0.02418014407157898,
+              0.024189580231904984,
               0.06676417589187622,
               0.05595800280570984
             ]
@@ -68,7 +69,7 @@
       "high": {
         "url": "/assets/playground/brick-police-micro-high.glb",
         "format": "glb",
-        "revision": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
+        "revision": "66a53e4645148c4f78ccbbf3a7644a71543d2415e44faa6451f665d29fc34bee",
         "requirements": {
           "decoders": [
             "draco"
@@ -78,13 +79,13 @@
           ]
         },
         "costs": {
-          "sha256": "42670868a757e620628ebadd788ab8221cc4cfbd56943cd7503f2a913e0945e5",
-          "transferBytes": 990028,
-          "triangleCount": 219307,
-          "vertexCount": 210841,
-          "drawCalls": 52,
-          "materialCount": 16,
-          "decodedGeometryBytes": 8062754,
+          "sha256": "66a53e4645148c4f78ccbbf3a7644a71543d2415e44faa6451f665d29fc34bee",
+          "transferBytes": 998212,
+          "triangleCount": 219992,
+          "vertexCount": 211315,
+          "drawCalls": 57,
+          "materialCount": 20,
+          "decodedGeometryBytes": 8082032,
           "estimatedTextureBytes": 1366,
           "textures": [
             {
@@ -105,7 +106,7 @@
               -0.05647357180714607
             ],
             "max": [
-              0.02418014407157898,
+              0.024189580231904984,
               0.06676417589187622,
               0.05595800280570984
             ]
@@ -121,36 +122,37 @@
       },
       "bounds": {
         "min": [
-          -0.024200301600000012,
+          -0.024200000000000017,
           0,
           -0.056493555429695655
         ],
         "max": [
-          0.024200301600000012,
+          0.024200000000000017,
           0.06678404762939452,
           0.056493555429695655
         ]
       },
-      "revision": "e6d63d3c0c5ff59fd0c13766f93f22a714ceef0dc4e0b0bcdeb8f00e0f21dfab",
+      "revision": "c3e706995adfbf46128d71aa78890d2eea03b92ab44b286b1850fa6909b543f5",
       "status": "provisional-shared-frame"
     }
   },
   {
     "id": "brick-police-medi",
-    "title": "Police Car Medi",
+    "title": "Police Pickup Truck",
+    "slug": "police-pickup-truck",
     "bricks": 164,
-    "steps": 37,
+    "steps": 38,
     "dimensions": [
-      0.04840058240000006,
+      0.04840024000000004,
       0.07485694362941453,
       0.136000316800008
     ],
-    "sourceSha256": "e4e3aca756c0ada17f426810cde59ce50259ae3aaed31fe53a3fd4b634933cca",
+    "sourceSha256": "939cc2e9c37d9de25b230143add702cd052c0b61def356f9f3a35007f7dbb6ff",
     "geometry": {
       "low": {
         "url": "/assets/playground/brick-police-medi-low.glb",
         "format": "glb",
-        "revision": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
+        "revision": "02faaba9cf2ddb3dc14cdbcfd3762f7f73d315153e484ab3917890e37db8448b",
         "requirements": {
           "decoders": [
             "draco"
@@ -160,13 +162,13 @@
           ]
         },
         "costs": {
-          "sha256": "8f612c55c6dcafc80d909540f5dbb83e6ec2ce748b1f11ead6b21bc6cb453db0",
-          "transferBytes": 630684,
-          "triangleCount": 123893,
-          "vertexCount": 143724,
-          "drawCalls": 72,
-          "materialCount": 20,
-          "decodedGeometryBytes": 5342526,
+          "sha256": "02faaba9cf2ddb3dc14cdbcfd3762f7f73d315153e484ab3917890e37db8448b",
+          "transferBytes": 639024,
+          "triangleCount": 124444,
+          "vertexCount": 144757,
+          "drawCalls": 75,
+          "materialCount": 23,
+          "decodedGeometryBytes": 5378888,
           "estimatedTextureBytes": 1366,
           "textures": [
             {
@@ -204,7 +206,7 @@
       "high": {
         "url": "/assets/playground/brick-police-medi-high.glb",
         "format": "glb",
-        "revision": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
+        "revision": "1417417fd4d24d5b46d683e737bb946ea4a133336ca71b11cd722cdcbc82fad2",
         "requirements": {
           "decoders": [
             "draco"
@@ -214,13 +216,13 @@
           ]
         },
         "costs": {
-          "sha256": "e275cde74d3258cbf61daf6f799916a4934ff3564c6011a3c0fcf8f8b5497692",
-          "transferBytes": 1361808,
-          "triangleCount": 299812,
-          "vertexCount": 302004,
-          "drawCalls": 72,
-          "materialCount": 20,
-          "decodedGeometryBytes": 11463000,
+          "sha256": "1417417fd4d24d5b46d683e737bb946ea4a133336ca71b11cd722cdcbc82fad2",
+          "transferBytes": 1371200,
+          "triangleCount": 300907,
+          "vertexCount": 302534,
+          "drawCalls": 75,
+          "materialCount": 23,
+          "decodedGeometryBytes": 11486530,
           "estimatedTextureBytes": 1366,
           "textures": [
             {
@@ -257,36 +259,37 @@
       },
       "bounds": {
         "min": [
-          -0.02420029120000003,
+          -0.02420012000000002,
           0,
           -0.068000158400004
         ],
         "max": [
-          0.02420029120000003,
+          0.02420012000000002,
           0.07485694362941453,
           0.068000158400004
         ]
       },
-      "revision": "d3613f9515dffd7a2492dfb647dbd4e60a6cdada9c1309338ebe4d455831fee6",
+      "revision": "5e349d9c4ad88774502513d5f3e42757782b54392308fbb8e5d3be50aadb3ece",
       "status": "provisional-shared-frame"
     }
   },
   {
     "id": "brick-police-maxi",
-    "title": "Police Car Maxi",
+    "title": "Big Police Pickup Truck",
+    "slug": "big-police-pickup-truck",
     "bricks": 254,
-    "steps": 44,
+    "steps": 45,
     "dimensions": [
       0.06367950750517275,
       0.08533926720002341,
       0.169599984
     ],
-    "sourceSha256": "9cbb15a0361adad58c63e3ec44500a909b846c283b1f79015d438093ba4f1bc1",
+    "sourceSha256": "36ed1f8bcb52085279b94321cdbdbd7971235d31ba676283f970780715d3b8b6",
     "geometry": {
       "low": {
         "url": "/assets/playground/brick-police-maxi-low.glb",
         "format": "glb",
-        "revision": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
+        "revision": "9c839df4e17c99d1ae972ef94a5fee898f7f1e5edd6289c0104be564e87658ab",
         "requirements": {
           "decoders": [
             "draco"
@@ -296,13 +299,13 @@
           ]
         },
         "costs": {
-          "sha256": "d8d71c6730690e388bf22835231e11b07d94465db03ac462e4cdd5c08797b0bf",
-          "transferBytes": 955608,
-          "triangleCount": 199553,
-          "vertexCount": 234396,
-          "drawCalls": 98,
-          "materialCount": 20,
-          "decodedGeometryBytes": 8697990,
+          "sha256": "9c839df4e17c99d1ae972ef94a5fee898f7f1e5edd6289c0104be564e87658ab",
+          "transferBytes": 962632,
+          "triangleCount": 200107,
+          "vertexCount": 234965,
+          "drawCalls": 102,
+          "materialCount": 23,
+          "decodedGeometryBytes": 8719522,
           "estimatedTextureBytes": 1366,
           "textures": [
             {
@@ -340,7 +343,7 @@
       "high": {
         "url": "/assets/playground/brick-police-maxi-high.glb",
         "format": "glb",
-        "revision": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
+        "revision": "6404a720355eb3590ba7b8385c1f263da8e40f4aa252d54f21587222f6577f9d",
         "requirements": {
           "decoders": [
             "draco"
@@ -350,13 +353,13 @@
           ]
         },
         "costs": {
-          "sha256": "44dd4d7a7d07b5c985d470c88b325a4fc5c8331cc2a85c2332bdb253dc054d88",
-          "transferBytes": 2045636,
-          "triangleCount": 444461,
-          "vertexCount": 502266,
-          "drawCalls": 98,
-          "materialCount": 20,
-          "decodedGeometryBytes": 18739278,
+          "sha256": "6404a720355eb3590ba7b8385c1f263da8e40f4aa252d54f21587222f6577f9d",
+          "transferBytes": 2053964,
+          "triangleCount": 445136,
+          "vertexCount": 502960,
+          "drawCalls": 102,
+          "materialCount": 23,
+          "decodedGeometryBytes": 18765536,
           "estimatedTextureBytes": 1366,
           "textures": [
             {
@@ -403,7 +406,418 @@
           0.084799992
         ]
       },
-      "revision": "4358261c3cac5540a399c6be5743234a9c58d01499300dab37d6fb28fff6bc82",
+      "revision": "b1a4a56969d75a29c2e13047f213e6f6feea6e9cbe665b24d0f9fdfb2c0771dd",
+      "status": "provisional-shared-frame"
+    }
+  },
+  {
+    "id": "brick-volcano-atv",
+    "title": "All Terrain Vehicle",
+    "slug": "volcano-all-terrain-vehicle",
+    "bricks": 74,
+    "steps": 16,
+    "dimensions": [
+      0.0484,
+      0.09400000762939453,
+      0.10480050880000003
+    ],
+    "sourceSha256": "aa540c2b28da26b1a052a238e1dfa1935bb239b84be8c9af430f85bcbc68b830",
+    "geometry": {
+      "low": {
+        "url": "/assets/playground/brick-volcano-atv-low.glb",
+        "format": "glb",
+        "revision": "1e5b60c4da2b72277a8d1ec5979b6e3397bb8cac68ef877456866369cdf704f4",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "1e5b60c4da2b72277a8d1ec5979b6e3397bb8cac68ef877456866369cdf704f4",
+          "transferBytes": 401580,
+          "triangleCount": 77967,
+          "vertexCount": 89380,
+          "drawCalls": 37,
+          "materialCount": 17,
+          "decodedGeometryBytes": 3327962,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.02418939769268036,
+              0.000018999999156221747,
+              -0.05234440043568611
+            ],
+            "max": [
+              0.024189531803131104,
+              0.09397999197244644,
+              0.05238020420074463
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-volcano-atv-high.glb",
+        "format": "glb",
+        "revision": "b9e44da24a5b8b49f895619011d039a44b768f6f8639a23b021258f4e100c9ac",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "b9e44da24a5b8b49f895619011d039a44b768f6f8639a23b021258f4e100c9ac",
+          "transferBytes": 849264,
+          "triangleCount": 188673,
+          "vertexCount": 180190,
+          "drawCalls": 37,
+          "materialCount": 17,
+          "decodedGeometryBytes": 6898118,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.024189399555325508,
+              0.000018999999156221747,
+              -0.05235639959573746
+            ],
+            "max": [
+              0.024189479649066925,
+              0.09397996962070465,
+              0.05238020047545433
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.0242,
+          0,
+          -0.05240025440000001
+        ],
+        "max": [
+          0.0242,
+          0.09400000762939453,
+          0.05240025440000001
+        ]
+      },
+      "revision": "2bfeba0c1dd33526b0b11429aa3a6d1325096591736807bb61ac95e7e8c79195",
+      "status": "provisional-shared-frame"
+    }
+  },
+  {
+    "id": "brick-firestation",
+    "title": "Fire Station with Heliport",
+    "slug": "firestation-with-heliport",
+    "bricks": 1087,
+    "steps": 117,
+    "dimensions": [
+      0.39144446343696293,
+      0.28,
+      0.39144522976956786
+    ],
+    "sourceSha256": "4ebc091b6e0230b5f661707901eb0c2cb248d0ec92798b03c05535d7e74ca0c5",
+    "geometry": {
+      "low": {
+        "url": "/assets/playground/brick-firestation-low.glb",
+        "format": "glb",
+        "revision": "90ed87ce9debf63b0e127496cd0278efc22f3d948980bb5ee9e75b39f179ef3d",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "90ed87ce9debf63b0e127496cd0278efc22f3d948980bb5ee9e75b39f179ef3d",
+          "transferBytes": 5454872,
+          "triangleCount": 1417717,
+          "vertexCount": 1630931,
+          "drawCalls": 234,
+          "materialCount": 23,
+          "decodedGeometryBytes": 62985844,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.19570200145244598,
+              0.000019999999494757503,
+              -0.19570299983024597
+            ],
+            "max": [
+              0.19568149745464325,
+              0.2799793481826782,
+              0.19568198919296265
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-firestation-high.glb",
+        "format": "glb",
+        "revision": "ab2d17f803855de014c2025dbd85b6ebba3dcf477669b2e3410d38b4203d4ed6",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "ab2d17f803855de014c2025dbd85b6ebba3dcf477669b2e3410d38b4203d4ed6",
+          "transferBytes": 12161640,
+          "triangleCount": 3162916,
+          "vertexCount": 3639497,
+          "drawCalls": 234,
+          "materialCount": 23,
+          "decodedGeometryBytes": 142364950,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.19570200145244598,
+              0.000019999999494757503,
+              -0.19570299983024597
+            ],
+            "max": [
+              0.19568149745464325,
+              0.2799793481826782,
+              0.19568198919296265
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.19572223171848147,
+          0,
+          -0.19572261488478393
+        ],
+        "max": [
+          0.19572223171848147,
+          0.28,
+          0.19572261488478393
+        ]
+      },
+      "revision": "332c1c626366c6b23c197452f5e2280f9c4a17f61d6e86e9ebc5e44181c03c1f",
+      "status": "provisional-shared-frame"
+    }
+  },
+  {
+    "id": "brick-volcano-truck",
+    "title": "Mobile Operations Center",
+    "slug": "volcano-explorer-truck",
+    "bricks": 1493,
+    "steps": 244,
+    "dimensions": [
+      0.07430498533796553,
+      0.20000106000000004,
+      0.5905903351019317
+    ],
+    "sourceSha256": "63e66ad944c8c4f9bd2dbed3c86e7f99e2ab55777ea3165ef136f4e25f1804da",
+    "geometry": {
+      "low": {
+        "url": "/assets/playground/brick-volcano-truck-low.glb",
+        "format": "glb",
+        "revision": "14f4b801e026490d72712f8e660c6b7e077941d43089963766fb6baceb74fa93",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "14f4b801e026490d72712f8e660c6b7e077941d43089963766fb6baceb74fa93",
+          "transferBytes": 5203528,
+          "triangleCount": 1249031,
+          "vertexCount": 1477489,
+          "drawCalls": 450,
+          "materialCount": 29,
+          "decodedGeometryBytes": 55153802,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.03713199868798256,
+              -0.000004999999873689376,
+              -0.2952750027179718
+            ],
+            "max": [
+              0.03533608838915825,
+              0.199982151389122,
+              0.2946939766407013
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "high": {
+        "url": "/assets/playground/brick-volcano-truck-high.glb",
+        "format": "glb",
+        "revision": "626dd7f5b348bde60f33d1f8d4a6a2d9bd240a9f994f8d811e57495b52763eed",
+        "requirements": {
+          "decoders": [
+            "draco"
+          ],
+          "extensions": [
+            "KHR_draco_mesh_compression"
+          ]
+        },
+        "costs": {
+          "sha256": "626dd7f5b348bde60f33d1f8d4a6a2d9bd240a9f994f8d811e57495b52763eed",
+          "transferBytes": 11298180,
+          "triangleCount": 2822714,
+          "vertexCount": 3247802,
+          "drawCalls": 450,
+          "materialCount": 29,
+          "decodedGeometryBytes": 121934284,
+          "estimatedTextureBytes": 1366,
+          "textures": [
+            {
+              "width": 256,
+              "height": 1,
+              "bytes": 858,
+              "mimeType": "image/png",
+              "slots": [
+                "occlusionTexture"
+              ],
+              "estimatedGpuBytes": 1366
+            }
+          ],
+          "bounds": {
+            "min": [
+              -0.03713199868798256,
+              -0.000004999999873689376,
+              -0.2952750027179718
+            ],
+            "max": [
+              0.03533608838915825,
+              0.199982151389122,
+              0.2946939766407013
+            ]
+          },
+          "extensions": [
+            "KHR_draco_mesh_compression",
+            "KHR_materials_ior",
+            "KHR_materials_transmission",
+            "KHR_materials_volume"
+          ],
+          "method": "Scene triangles, vertices and draw calls include instances. Texture GPU bytes estimate RGBA8 plus mipmaps; they are not device measurements."
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.03715249266898277,
+          0,
+          -0.29529516755096585
+        ],
+        "max": [
+          0.03715249266898277,
+          0.20000106000000004,
+          0.29529516755096585
+        ]
+      },
+      "revision": "daaba5f6915811f17aa39758c103898a9757fa9bce3a6f8065a3863d8dfd030b",
       "status": "provisional-shared-frame"
     }
   }

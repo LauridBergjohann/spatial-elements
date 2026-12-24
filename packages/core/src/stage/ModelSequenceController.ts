@@ -137,6 +137,13 @@ export class ModelSequenceController {
 		}
 		return changed;
 	}
+	/** The stored step can outlive the wipe. Only a drawn partial endpoint
+	 * needs a different shadow from the complete product. */
+	shadowStep(root: Object3D | undefined, complete: boolean) {
+		const binding = root && this.bindings.get(root);
+		if (complete || !binding?.valid || binding.blend <= 0 || binding.applied >= (this.value?.steps ?? 0)) return;
+		return binding.applied;
+	}
 	transition(root?: Object3D, finishChanges = false): SequenceTransition | undefined {
 		const binding = root && this.bindings.get(root);
 		return binding?.valid && (finishChanges || binding.applied < (this.value?.steps ?? 0)) && binding.blend > 0 && binding.blend < 1

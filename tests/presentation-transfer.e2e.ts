@@ -143,7 +143,9 @@ test('the production card remains the same complete island until the destination
  expect(await card!.evaluate(node => node.isConnected && node === document.querySelector('[data-transfer-projection] [data-catalog-card]'))).toBe(true);
  expect(await surface!.evaluate(node => node.isConnected)).toBe(true);
  expect(await title!.evaluate(node => node.isConnected)).toBe(true);
- expect(await card!.evaluate(node => getComputedStyle(node).transformStyle)).toBe('preserve-3d');
+ // The flat card surface and its live content must transfer as one island.
+ expect(await card!.evaluate(node => getComputedStyle(node).transformStyle)).toBe('flat');
+ expect(await surface!.evaluate(node => node.closest('[data-catalog-card]')?.contains(node))).toBe(true);
  await card!.evaluate(node => (node as HTMLElement).click());
  await expect(page).toHaveURL(/presentation-transfer\/detail$/);
  await page.getByRole('button', {name:'Finish content reveal'}).click();

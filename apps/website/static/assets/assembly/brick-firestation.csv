@@ -1,0 +1,256 @@
+BLItemNo,ElementId,LdrawId,PartName,BLColorId,LDrawColorId,ColorName,ColorCategory,Qty,Weight
+10202,6014617,10202.dat,"Tile 6 x 6 with Bottom Tubes, Textured Surface ",86,71,Light Bluish Gray,Solid Colors,14,4
+11211,6015344,11211.dat,"Brick, Modified 1 x 2 with Studs on 1 Side ",86,71,Light Bluish Gray,Solid Colors,1,0.86
+1126,6507792,1126.dat,"Tile, Round 1 x 2 Oval ",11,0,Black,Solid Colors,1,
+14716,6061702,14716.dat,Brick 1 x 1 x 3,86,71,Light Bluish Gray,Solid Colors,2,1.24
+14719,6065824,14719.dat,Tile 2 x 2 Corner,86,71,Light Bluish Gray,Solid Colors,7,0.43
+14719,6247784,14719.dat,Tile 2 x 2 Corner,85,72,Dark Bluish Gray,Solid Colors,2,0.43
+14719,6133722,14719.dat,Tile 2 x 2 Corner,11,0,Black,Solid Colors,13,0.43
+14769,6056296,14769.dat,"Tile, Round 2 x 2 with Bottom Stud Holder ",85,72,Dark Bluish Gray,Solid Colors,1,0.33
+15068,6053077,15068.dat,"Slope, Curved 2 x 2 x 2/3 ",11,0,Black,Solid Colors,2,0.57
+15210pb002,6064043,15210pc0.dat,Road Sign 2 x 2 Square with Open O Clip with Curved Blue Lines and Small Black Squares Pattern (Computer Screen),11,0,Black,Solid Colors,1,0.5
+22886,6170387,22886.dat,Brick 1 x 2 x 3,86,71,Light Bluish Gray,Solid Colors,6,2.1
+22961,6167939,22961.dat,"Technic, Axle and Pin Connector Hub with 1L Axle ",5,4,Red,Solid Colors,1,0.34
+2357,4211349,2357.dat,Brick 2 x 2 Corner,86,71,Light Bluish Gray,Solid Colors,5,1.25
+2357,235721,2357.dat,Brick 2 x 2 Corner,5,4,Red,Solid Colors,1,1.25
+2420,4211353,2420.dat,Plate 2 x 2 Corner,86,71,Light Bluish Gray,Solid Colors,1,0.54
+2420,242021,2420.dat,Plate 2 x 2 Corner,5,4,Red,Solid Colors,4,0.54
+2429,4219254,2429.dat,Hinge Plate 1 x 4 Swivel Base,86,71,Light Bluish Gray,Solid Colors,2,
+2429,242921,2429.dat,Hinge Plate 1 x 4 Swivel Base,5,4,Red,Solid Colors,1,
+2430,4211355,2430.dat,Hinge Plate 1 x 4 Swivel Top,86,71,Light Bluish Gray,Solid Colors,2,
+2430,243021,2430.dat,Hinge Plate 1 x 4 Swivel Top,5,4,Red,Solid Colors,1,
+2431,4211356,2431.dat,Tile 1 x 4,86,71,Light Bluish Gray,Solid Colors,12,0.54
+2431,4211053,2431.dat,Tile 1 x 4,85,72,Dark Bluish Gray,Solid Colors,3,0.54
+2431,243126,2431.dat,Tile 1 x 4,11,0,Black,Solid Colors,2,0.54
+2431pb0499,6215341,2431p70.dat,Tile 1 x 4 with Solar Panels Pattern,63,272,Dark Blue,Solid Colors,24,0.5
+2445,4211067,2445.dat,Plate 2 x 12,85,72,Dark Bluish Gray,Solid Colors,2,3.5
+2445,244526,2445.dat,Plate 2 x 12,11,0,Black,Solid Colors,1,3.5
+2453a,4211362,2453a.dat,Brick 1 x 1 x 5 - Hollow Stud,86,71,Light Bluish Gray,Solid Colors,2,
+2453a,4212410,2453a.dat,Brick 1 x 1 x 5 - Hollow Stud,5,4,Red,Solid Colors,5,
+2453b,4212410,2453b.dat,Brick 1 x 1 x 5 - Solid Stud,5,4,Red,Solid Colors,2,2.13
+2454,4211075,2454.dat,Brick 1 x 2 x 5,85,72,Dark Bluish Gray,Solid Colors,5,3.49
+2454,4212414,2454.dat,Brick 1 x 2 x 5,5,4,Red,Solid Colors,8,3.49
+2454,4211363,2454.dat,Brick 1 x 2 x 5,86,71,Light Bluish Gray,Solid Colors,3,3.49
+2460,6313189,2460.dat,"Tile, Modified 2 x 2 with Pin ",85,72,Dark Bluish Gray,Solid Colors,1,0.98
+2465,6378410,2465.dat,Brick 1 x 16,5,4,Red,Solid Colors,5,
+2465,4210783,2465.dat,Brick 1 x 16,85,72,Dark Bluish Gray,Solid Colors,4,6.2
+2465,4211366,2465.dat,Brick 1 x 16,86,71,Light Bluish Gray,Solid Colors,17,6.2
+24866,6446790,24866.dat,"Plate, Round 1 x 1 with Flower Edge (5 Petals) ",80,288,Dark Green,Solid Colors,10,
+2493a,,2493a.dat,Window 1 x 4 x 5 with Solid Studs,11,0,Black,Solid Colors,2,2.34
+2494,249440,2494.dat,Glass for Window 1 x 4 x 5,12,47,Trans-Clear,Transparent Colors,2,
+25269,6172383,25269.dat,"Tile, Round  1 x 1 Quarter ",11,0,Black,Solid Colors,1,0.1
+25269,6145570,25269.dat,"Tile, Round  1 x 1 Quarter ",2,19,Tan,Solid Colors,1,0.1
+25269,6176433,25269.dat,"Tile, Round  1 x 1 Quarter ",86,71,Light Bluish Gray,Solid Colors,2,0.1
+2569,6265157,2569.dat,Antenna Whip 8H,86,71,Light Bluish Gray,Solid Colors,2,0.41
+26287,6476011,26287.dat,"Technic, Axle Connector 3L ",236,368,Neon Yellow,Solid Colors,2,
+26603,6162892,26603.dat,Tile 2 x 3,11,0,Black,Solid Colors,6,0.68
+26603,6171894,26603.dat,Tile 2 x 3,86,71,Light Bluish Gray,Solid Colors,1,0.68
+26603,6175367,26603.dat,Tile 2 x 3,2,19,Tan,Solid Colors,2,0.68
+26603,6187008,26603.dat,Tile 2 x 3,85,72,Dark Bluish Gray,Solid Colors,7,0.68
+27263,6177079,27263.dat,"Tile, Modified Facet 2 x 2 ",85,72,Dark Bluish Gray,Solid Colors,1,0.33
+27507,6458177,27507.dat,"Tile, Round Corner 4 x 4 Macaroni ",5,4,Red,Solid Colors,1,
+27507,6458164,27507.dat,"Tile, Round Corner 4 x 4 Macaroni ",86,71,Light Bluish Gray,Solid Colors,4,
+27925,6265306,27925.dat,"Tile, Round Corner 2 x 2 Macaroni ",85,72,Dark Bluish Gray,Solid Colors,4,
+27925,6191630,27925.dat,"Tile, Round Corner 2 x 2 Macaroni ",11,0,Black,Solid Colors,1,0.3
+27925,6226565,27925.dat,"Tile, Round Corner 2 x 2 Macaroni ",2,19,Tan,Solid Colors,1,0.3
+27925,6163990,27925.dat,"Tile, Round Corner 2 x 2 Macaroni ",86,71,Light Bluish Gray,Solid Colors,1,0.3
+3003,4211060,3003.dat,Brick 2 x 2,85,72,Dark Bluish Gray,Solid Colors,1,1.35
+3004,4211388,3004.dat,Brick 1 x 2,86,71,Light Bluish Gray,Solid Colors,2,0.8
+3004,4211088,3004.dat,Brick 1 x 2,85,72,Dark Bluish Gray,Solid Colors,8,0.8
+3004,300421,3004.dat,Brick 1 x 2,5,4,Red,Solid Colors,3,0.8
+3005,4211098,3005.dat,Brick 1 x 1,85,72,Dark Bluish Gray,Solid Colors,2,0.44
+3005,300521,3005.dat,Brick 1 x 1,5,4,Red,Solid Colors,8,0.44
+3005,4211389,3005.dat,Brick 1 x 1,86,71,Light Bluish Gray,Solid Colors,8,0.44
+3008,300821,3008.dat,Brick 1 x 8,5,4,Red,Solid Colors,1,3.21
+3008,4211392,3008.dat,Brick 1 x 8,86,71,Light Bluish Gray,Solid Colors,11,3.21
+3009,300921,3009.dat,Brick 1 x 6,5,4,Red,Solid Colors,2,2.42
+3009,4211393,3009.dat,Brick 1 x 6,86,71,Light Bluish Gray,Solid Colors,7,2.42
+3010,301021,3010.dat,Brick 1 x 4,5,4,Red,Solid Colors,1,1.64
+3010,4211394,3010.dat,Brick 1 x 4,86,71,Light Bluish Gray,Solid Colors,9,1.64
+3020,302026,3020.dat,Plate 2 x 4,11,0,Black,Solid Colors,3,1.2
+3020,302021,3020.dat,Plate 2 x 4,5,4,Red,Solid Colors,1,1.2
+3021,302126,3021.dat,Plate 2 x 3,11,0,Black,Solid Colors,3,0.93
+3022,4211094,3022.dat,Plate 2 x 2,85,72,Dark Bluish Gray,Solid Colors,2,0.64
+3023,4211398,3023.dat,Plate 1 x 2,86,71,Light Bluish Gray,Solid Colors,10,0.36
+3023,302326,3023.dat,Plate 1 x 2,11,0,Black,Solid Colors,9,0.36
+3023,4211063,3023.dat,Plate 1 x 2,85,72,Dark Bluish Gray,Solid Colors,5,0.36
+3023,302321,3023.dat,Plate 1 x 2,5,4,Red,Solid Colors,9,0.36
+3024,4211399,3024.dat,Plate 1 x 1,86,71,Light Bluish Gray,Solid Colors,2,0.2
+3024,6513961,3024.dat,Plate 1 x 1,98,57,Trans-Orange,Transparent Colors,4,0.2
+3024,302421,3024.dat,Plate 1 x 1,5,4,Red,Solid Colors,8,0.2
+3028,302826,3028.dat,Plate 6 x 12,11,0,Black,Solid Colors,7,9.47
+3029,302926,3029.dat,Plate 4 x 12,11,0,Black,Solid Colors,1,6.76
+3030,303026,3030.dat,Plate 4 x 10,11,0,Black,Solid Colors,2,5.55
+3031,4243819,3031.dat,Plate 4 x 4,11,0,Black,Solid Colors,1,2.22
+3032,303226,3032.dat,Plate 4 x 6,11,0,Black,Solid Colors,2,3.3
+3033,303326,3033.dat,Plate 6 x 10,11,0,Black,Solid Colors,4,7.95
+3034,303426,3034.dat,Plate 2 x 8,11,0,Black,Solid Colors,4,2.27
+3034,303421,3034.dat,Plate 2 x 8,5,4,Red,Solid Colors,2,2.27
+3034,4210997,3034.dat,Plate 2 x 8,85,72,Dark Bluish Gray,Solid Colors,1,2.27
+3035,303501,3035.dat,Plate 4 x 8,1,15,White,Solid Colors,1,4.7
+30357,4543858,30357.dat,"Plate, Round Corner 3 x 3 ",2,19,Tan,Solid Colors,1,1.18
+3036,303601,3036.dat,Plate 6 x 8,1,15,White,Solid Colors,1,6.4
+30377,6330086,30377.dat,"Arm Mechanical, Battle Droid ",11,0,Black,Solid Colors,2,0.15
+3039,303926,3039.dat,Slope 45 2 x 2,11,0,Black,Solid Colors,1,1.15
+3039px14,81893,3039px14.dat,"Slope 45 2 x 2 with Black Phone, Light Gray Buttons, and Minifigure on Blue Screen Pattern ",1,15,White,Solid Colors,1,
+30562,6236111,30562.dat,Cylinder Quarter 4 x 4 x 6,12,47,Trans-Clear,Transparent Colors,5,5.62
+3062,4211412,3062b.dat,"Brick, Round  1 x 1 ",86,71,Light Bluish Gray,Solid Colors,6,0.28
+3067,,3067.dat,Brick 1 x 6 without Bottom Tubes,86,71,Light Bluish Gray,Solid Colors,1,2.5
+3068,4211413,3068b.dat,Tile 2 x 2,86,71,Light Bluish Gray,Solid Colors,1,0.48
+3068,4211055,3068b.dat,Tile 2 x 2,85,72,Dark Bluish Gray,Solid Colors,1,0.48
+3069,4211052,3069b.dat,Tile 1 x 2,85,72,Dark Bluish Gray,Solid Colors,5,0.26
+3069,306926,3069b.dat,Tile 1 x 2,11,0,Black,Solid Colors,8,0.26
+3069,4211414,3069b.dat,Tile 1 x 2,86,71,Light Bluish Gray,Solid Colors,11,0.26
+3069,306921,3069b.dat,Tile 1 x 2,5,4,Red,Solid Colors,2,0.26
+3069,4114026,3069b.dat,Tile 1 x 2,2,19,Tan,Solid Colors,2,0.26
+3069pb0856,6329575,3069bpb856.dat,Tile 1 x 2 with Computer Keyboard Blank Keys Pattern,1,15,White,Solid Colors,1,
+3070,307001,3070b.dat,Tile 1 x 1,1,15,White,Solid Colors,2,0.16
+3070,4210848,3070b.dat,Tile 1 x 1,85,72,Dark Bluish Gray,Solid Colors,5,0.16
+3070,307021,3070b.dat,Tile 1 x 1,5,4,Red,Solid Colors,1,0.16
+3070,4211415,3070b.dat,Tile 1 x 1,86,71,Light Bluish Gray,Solid Colors,8,0.16
+3070,307026,3070b.dat,Tile 1 x 1,11,0,Black,Solid Colors,7,0.16
+32013,6284699,32013.dat,"Technic, Axle and Pin Connector Angled #1 ",11,0,Black,Solid Colors,1,0.46
+32039,6331716,32039.dat,"Technic, Axle Connector with Axle Hole ",11,0,Black,Solid Colors,1,0.3
+32062,4109810,32062.dat,"Technic, Axle  2L Notched ",11,0,Black,Solid Colors,2,0.26
+3245b,4210978,3245b.dat,Brick 1 x 2 x 2 with Inside Axle Holder,85,72,Dark Bluish Gray,Solid Colors,3,1.47
+3245b,4211564,3245b.dat,Brick 1 x 2 x 2 with Inside Axle Holder,86,71,Light Bluish Gray,Solid Colors,5,1.47
+32474,6052864,32474.dat,Technic Ball Joint,1,15,White,Solid Colors,3,0.42
+3460,346026,3460.dat,Plate 1 x 8,11,0,Black,Solid Colors,2,1.36
+3460,346021,3460.dat,Plate 1 x 8,5,4,Red,Solid Colors,4,1.36
+3460,4210998,3460.dat,Plate 1 x 8,85,72,Dark Bluish Gray,Solid Colors,1,1.36
+35044,6208787,35044.dat,"Plate, Modified 4 x 4 with 3 x 3 Curved Cutout ",11,0,Black,Solid Colors,4,1.26
+35480,6210270,35480.dat,"Plate, Round 1 x 2 with Open Studs ",11,0,Black,Solid Colors,1,0.26
+35787,6425975,35787.dat,"Tile, Modified 2 x 2 Wedge Triangular ",236,368,Neon Yellow,Solid Colors,12,
+35787,6262025,35787.dat,"Tile, Modified 2 x 2 Wedge Triangular ",85,72,Dark Bluish Gray,Solid Colors,33,
+35787,6214807,35787.dat,"Tile, Modified 2 x 2 Wedge Triangular ",11,0,Black,Solid Colors,41,0.24
+3622,362221,3622.dat,Brick 1 x 3,5,4,Red,Solid Colors,4,1.24
+3622,4211428,3622.dat,Brick 1 x 3,86,71,Light Bluish Gray,Solid Colors,20,1.24
+3623,362321,3623.dat,Plate 1 x 3,5,4,Red,Solid Colors,4,0.53
+3623,362301,3623.dat,Plate 1 x 3,1,15,White,Solid Colors,1,
+3623,362326,3623.dat,Plate 1 x 3,11,0,Black,Solid Colors,2,0.53
+3623,4211429,3623.dat,Plate 1 x 3,86,71,Light Bluish Gray,Solid Colors,6,0.53
+3665,4211437,3665.dat,"Slope, Inverted 45 2 x 1 ",86,71,Light Bluish Gray,Solid Colors,3,0.66
+3666,4124067,3666.dat,Plate 1 x 6,2,19,Tan,Solid Colors,2,1.06
+3666,366601,3666.dat,Plate 1 x 6,1,15,White,Solid Colors,2,1.06
+3666,4211056,3666.dat,Plate 1 x 6,85,72,Dark Bluish Gray,Solid Colors,2,1.06
+3666,4211438,3666.dat,Plate 1 x 6,86,71,Light Bluish Gray,Solid Colors,1,1.06
+3666,366621,3666.dat,Plate 1 x 6,5,4,Red,Solid Colors,5,1.06
+3680c02,4258480,3680c02.dat,Turntable 2 x 2 Plate with Light Bluish Gray Top (3680 / 3679),86,71,Light Bluish Gray,Solid Colors,1,
+3680c02,4221774,3680c02.dat,Turntable 2 x 2 Plate with Light Bluish Gray Top (3680 / 3679),11,0,Black,Solid Colors,1,0.66
+3700,370021,3700.dat,"Technic, Brick 1 x 2 with Hole ",5,4,Red,Solid Colors,3,0.82
+3705,370526,3705.dat,"Technic, Axle  4L ",11,0,Black,Solid Colors,1,0.6
+3710,371001,3710.dat,Plate 1 x 4,1,15,White,Solid Colors,1,0.71
+3710,371026,3710.dat,Plate 1 x 4,11,0,Black,Solid Colors,2,0.71
+3710,4211001,3710.dat,Plate 1 x 4,85,72,Dark Bluish Gray,Solid Colors,1,0.71
+3710,371021,3710.dat,Plate 1 x 4,5,4,Red,Solid Colors,4,0.71
+3794b,6092572,3794b.dat,"Plate, Modified 1 x 2 with 1 Stud with Groove (Jumper) ",85,72,Dark Bluish Gray,Solid Colors,5,0.3
+3794b,6051511,3794b.dat,"Plate, Modified 1 x 2 with 1 Stud with Groove (Jumper) ",1,15,White,Solid Colors,6,0.3
+3794b,6092585,3794b.dat,"Plate, Modified 1 x 2 with 1 Stud with Groove (Jumper) ",11,0,Black,Solid Colors,1,0.3
+3795,4113993,3795.dat,Plate 2 x 6,2,19,Tan,Solid Colors,2,1.74
+3795,4211452,3795.dat,Plate 2 x 6,86,71,Light Bluish Gray,Solid Colors,1,1.74
+3830,6011464,3830.dat,Hinge Brick 1 x 4 Swivel Top,5,4,Red,Solid Colors,1,1
+3831,4612582,3831.dat,Hinge Brick 1 x 4 Swivel Base,5,4,Red,Solid Colors,1,0.75
+3958,395826,3958.dat,Plate 6 x 6,11,0,Black,Solid Colors,1,4.71
+3960,4211664,3960.dat,Dish 4 x 4 Inverted (Radar) with Solid Stud,86,71,Light Bluish Gray,Solid Colors,1,
+39802pb01,6248542,39802pb01.dat,"Minifigure, Utensil Axe, Pick End with Molded Red Head Pattern ",95,179,Flat Silver,Pearl Colors,1,
+4032,4211475,4032a.dat,"Plate, Round 2 x 2 with Axle Hole ",86,71,Light Bluish Gray,Solid Colors,2,0.37
+4079,407923,4079.dat,"Minifigure, Utensil Seat / Chair 2 x 2 ",7,1,Blue,Solid Colors,1,1.13
+4162,416221,4162.dat,Tile 1 x 8,5,4,Red,Solid Colors,4,1.06
+4162,416226,4162.dat,Tile 1 x 8,11,0,Black,Solid Colors,2,1.06
+4162,4211008,4162.dat,Tile 1 x 8,85,72,Dark Bluish Gray,Solid Colors,16,1.06
+4162,4211481,4162.dat,Tile 1 x 8,86,71,Light Bluish Gray,Solid Colors,13,1.06
+41740,6257592,41740.dat,"Plate, Modified 1 x 4 with 2 Studs with Groove ",85,72,Dark Bluish Gray,Solid Colors,4,
+41740,6256923,41740.dat,"Plate, Modified 1 x 4 with 2 Studs with Groove ",5,4,Red,Solid Colors,1,
+4186,6142894,4186.dat,Baseplate 48 x 48,6,2,Green,Solid Colors,1,
+4217,4492255,4217.dat,"Brick, Modified 1 x 14 with Channel ",85,72,Dark Bluish Gray,Solid Colors,4,5.38
+4218,4582536,4218b.dat,Garage Roller Door Section without Handle,11,0,Black,Solid Colors,2,1
+4218,6510049,4218b.dat,Garage Roller Door Section without Handle,12,47,Trans-Clear,Transparent Colors,22,1
+4219,4667008,4219b.dat,Garage Roller Door End Section with Handle,11,0,Black,Solid Colors,2,0.99
+42205,6391342,42205.dat,Window 1 x 6 x 6 Flat Front,11,0,Black,Solid Colors,14,
+42509,6511024,42509.dat,Glass for Window 1 x 6 x 6 Flat Front,12,47,Trans-Clear,Transparent Colors,12,
+4282,4210796,4282.dat,Plate 2 x 16,85,72,Dark Bluish Gray,Solid Colors,2,4.5
+4282,,4282.dat,Plate 2 x 16,120,308,Dark Brown,Solid Colors,2,4.5
+4282,428221,4282.dat,Plate 2 x 16,5,4,Red,Solid Colors,8,4.5
+4285b,4224253,4285b.dat,Dish 6 x 6 Inverted (Radar) Webbed - Type 2 (Underside Attachment Positions at 90 degrees),85,72,Dark Bluish Gray,Solid Colors,1,1.73
+44300,6265712,44300.dat,Hinge Tile 1 x 3 Locking with 1 Finger on Top,11,0,Black,Solid Colors,6,0.58
+4477,447726,4477.dat,Plate 1 x 10,11,0,Black,Solid Colors,1,1.61
+4477,447721,4477.dat,Plate 1 x 10,5,4,Red,Solid Colors,1,1.61
+4533,4210811,4533.dat,"Container, Cupboard 2 x 3 x 2 Door ",85,72,Dark Bluish Gray,Solid Colors,2,0.43
+4697b,6104209,4697b.dat,Pneumatic T Piece Second Version (T Bar with Ball in Center),11,0,Black,Solid Colors,2,0.15
+48092,6368331,48092.dat,"Brick, Round Corner 4 x 4 Macaroni with 3 Studs ",5,4,Red,Solid Colors,1,
+48288,4287474,48288.dat,Tile 8 x 16 with Bottom Tubes on Edges,85,72,Dark Bluish Gray,Solid Colors,4,12.68
+48336,4225201,48336.dat,"Plate, Modified 1 x 2 with Bar Handle on Side - Closed Ends ",11,0,Black,Solid Colors,1,0.54
+50451,6317564,50451.dat,"Technic, Axle 16L ",11,0,Black,Solid Colors,1,2.37
+54200,4504382,54200.dat,Slope 30 1 x 1 x 2/3,11,0,Black,Solid Colors,2,0.21
+54657,6267045,54657.dat,Hinge Plate 1 x 2 Locking with 2 Fingers on End and 7 Teeth without Bottom Groove,11,0,Black,Solid Colors,6,
+58176,6507868,58176.dat,Bar with Light Cover (Bulb) / Bionicle Barraki Eye,98,57,Trans-Orange,Transparent Colors,3,
+6003,6137779,6003.dat,"Plate, Round Corner 6 x 6 ",11,0,Black,Solid Colors,1,4.25
+60470b,6310268,60470b.dat,"Plate, Modified 1 x 2 with 2 Open O Clips (Horizontal Grip) ",11,0,Black,Solid Colors,1,0.55
+60475a,4533772,60475a.dat,"Brick, Modified 1 x 1 with U Clip (Vertical Grip) - Solid Stud ",86,71,Light Bluish Gray,Solid Colors,8,0.59
+60479,4514842,60479.dat,Plate 1 x 12,1,15,White,Solid Colors,2,1.95
+60479,4514843,60479.dat,Plate 1 x 12,5,4,Red,Solid Colors,9,1.95
+60594,4530589,60594.dat,Window 1 x 4 x 3 - No Shutter Tabs,11,0,Black,Solid Colors,3,1.85
+60596,6337273,60596.dat,"Door, Frame 1 x 4 x 6 with 2 Holes on Top and Bottom ",11,0,Black,Solid Colors,1,3.2
+60616,6514119,60616a.dat,Door 1 x 4 x 6 with Stud Handle,12,47,Trans-Clear,Transparent Colors,1,2.8
+6064,6331498,6064.dat,Plant Prickly Bush 2 x 2 x 4,80,288,Dark Green,Solid Colors,30,
+6091,6411327,6091.dat,"Slope, Curved 2 x 1 x 1 1/3 with Recessed Stud ",85,72,Dark Bluish Gray,Solid Colors,6,0.65
+6091,6184782,6091.dat,"Slope, Curved 2 x 1 x 1 1/3 with Recessed Stud ",5,4,Red,Solid Colors,2,0.65
+6111,4211521,6111.dat,Brick 1 x 10,86,71,Light Bluish Gray,Solid Colors,1,3.8
+6111,611121,6111.dat,Brick 1 x 10,5,4,Red,Solid Colors,3,3.8
+6111,4211107,6111.dat,Brick 1 x 10,85,72,Dark Bluish Gray,Solid Colors,1,3.8
+6112,611221,6112.dat,Brick 1 x 12,5,4,Red,Solid Colors,2,4.8
+6112,4211522,6112.dat,Brick 1 x 12,86,71,Light Bluish Gray,Solid Colors,1,4.8
+61184,6347715,61184.dat,"Technic, Pin 1/2 with 2L Bar Extension (Flick Missile) ",86,71,Light Bluish Gray,Solid Colors,1,0.3
+4073,614121,6141.dat,"Plate, Round 1 x 1 ",5,4,Red,Solid Colors,3,0.12
+6190,6151289,6190.dat,Bar 1 x 3 with 2 Stud Receptacles (Radio Handle / Telephone Handset),11,0,Black,Solid Colors,1,0.38
+63864,6131896,63864.dat,Tile 1 x 3,2,19,Tan,Solid Colors,1,0.39
+63864,4558168,63864.dat,Tile 1 x 3,1,15,White,Solid Colors,5,0.39
+63864,4558170,63864.dat,Tile 1 x 3,11,0,Black,Solid Colors,6,0.39
+63864,4568734,63864.dat,Tile 1 x 3,85,72,Dark Bluish Gray,Solid Colors,4,0.39
+63864,4558169,63864.dat,Tile 1 x 3,86,71,Light Bluish Gray,Solid Colors,4,0.39
+6636,663626,6636.dat,Tile 1 x 6,11,0,Black,Solid Colors,5,0.83
+6636,4157277,6636.dat,Tile 1 x 6,2,19,Tan,Solid Colors,1,0.83
+6636,663601,6636.dat,Tile 1 x 6,1,15,White,Solid Colors,1,0.83
+6636,4210651,6636.dat,Tile 1 x 6,85,72,Dark Bluish Gray,Solid Colors,2,0.83
+6636,4113858,6636.dat,Tile 1 x 6,5,4,Red,Solid Colors,3,0.83
+69729,6318584,69729.dat,Tile 2 x 6,86,71,Light Bluish Gray,Solid Colors,2,
+69729,6321746,69729.dat,Tile 2 x 6,85,72,Dark Bluish Gray,Solid Colors,17,
+69729,6318582,69729.dat,Tile 2 x 6,11,0,Black,Solid Colors,32,
+712,,712a.dat,"Plate, Round Curved 4 x 8 Left ",1,15,White,Solid Colors,1,4.25
+74611,6393938,74611.dat,"Plate, Round 8 x 8 with Hole ",11,0,Black,Solid Colors,1,
+76959,6435857,76959.dat,"Slope, Inverted 45 2 x 2 with Hollow Round Bottom Tube ",86,71,Light Bluish Gray,Solid Colors,24,
+77844,6439175,77844.dat,Plate 3 x 3 Corner,11,0,Black,Solid Colors,2,
+78329,6350415,78329.dat,Plate 1 x 5,11,0,Black,Solid Colors,3,
+78329,6372029,78329.dat,Plate 1 x 5,86,71,Light Bluish Gray,Solid Colors,1,
+78329,6350399,78329.dat,Plate 1 x 5,1,15,White,Solid Colors,1,
+78329,6371582,78329.dat,Plate 1 x 5,5,4,Red,Solid Colors,2,
+79393,6393306,79393.dat,"Tile, Round Corner 3 x 3 Macaroni ",85,72,Dark Bluish Gray,Solid Colors,4,
+79393,6434275,79393.dat,"Tile, Round Corner 3 x 3 Macaroni ",11,0,Black,Solid Colors,1,
+79393,6385740,79393.dat,"Tile, Round Corner 3 x 3 Macaroni ",86,71,Light Bluish Gray,Solid Colors,1,
+80015,6432012,80015.dat,"Plate, Round Corner 5 x 5 Macaroni ",5,4,Red,Solid Colors,2,
+80683,6510227,80683.dat,Door 1 x 3 x 6 with Stud Handle,12,47,Trans-Clear,Transparent Colors,4,
+60603,6514142,86210.dat,Glass for Window 1 x 4 x 3 - Opening,12,47,Trans-Clear,Transparent Colors,3,1.2
+87079,4560183,87079.dat,Tile 2 x 4,86,71,Light Bluish Gray,Solid Colors,26,0.9
+87079,4560182,87079.dat,Tile 2 x 4,11,0,Black,Solid Colors,22,0.9
+87079,4560184,87079.dat,Tile 2 x 4,85,72,Dark Bluish Gray,Solid Colors,11,0.9
+87994,6093525,87994.dat,Bar   3L (Bar Arrow),11,0,Black,Solid Colors,1,0.2
+88393,6030224,88393.dat,"Brick, Modified 1 x 2 x 5 with Channel ",85,72,Dark Bluish Gray,Solid Colors,8,3.32
+89678,6395635,89678.dat,"Technic, Pin 1/2 with Friction Ridges ",85,72,Dark Bluish Gray,Solid Colors,3,
+90258,6236949,90258.dat,"Brick, Modified 2 x 2 with Channels and Axle Hole ",85,72,Dark Bluish Gray,Solid Colors,3,1.31
+91988,6308885,91988.dat,Plate 2 x 14,5,4,Red,Solid Colors,1,
+4532b,4619665,92410.dat,"Container, Cupboard 2 x 3 x 2 - Hollow Studs ",1,15,White,Solid Colors,2,2.5
+92438,4598523,92438.dat,Plate 8 x 16,1,15,White,Solid Colors,1,17
+30237b,6320297,95820.dat,"Brick, Modified 1 x 2 with Open O Clip Thick (Vertical Grip) ",86,71,Light Bluish Gray,Solid Colors,1,1
+98138,6514197,98138.dat,"Tile, Round  1 x 1 ",98,57,Trans-Orange,Transparent Colors,4,0.11
+98138,,98138.dat,"Tile, Round  1 x 1 ",67,80,Metallic Silver,Metallic Colors,10,0.11
+98138,6284071,98138.dat,"Tile, Round  1 x 1 ",86,71,Light Bluish Gray,Solid Colors,3,0.11
+98138,6514189,98138.dat,"Tile, Round  1 x 1 ",17,36,Trans-Red,Transparent Colors,1,0.11
+98138,6376825,98138.dat,"Tile, Round  1 x 1 ",236,368,Neon Yellow,Solid Colors,2,
+99021,6265669,99021.dat,Pneumatic Hose Connector with Axle Connector,85,72,Dark Bluish Gray,Solid Colors,1,0.35
+15210pb085,6329579,bl_15210pb085.dat,Road Sign 2 x 2 Square with Open O Clip with 2 Open Windows on Computer Screen Pattern,11,0,Black,Solid Colors,2,
+3039pb132,6309297,bl_3039pb132.dat,Slope 45 2 x 2 with Dark Blue Sonar Screen Pattern,1,15,White,Solid Colors,1,
+3039pb140,6329580,bl_3039pb140.dat,"Slope 45 2 x 2 with Control Panel with Medium Azure and Dark Blue Buttons, Crosshairs, Bar Chart and Slot Pattern ",1,15,White,Solid Colors,1,
+,,,,,,,,,
+Total qty,Total Weight,,,,,,,,
+1087,1188.85 +a
+,,,,,,,,

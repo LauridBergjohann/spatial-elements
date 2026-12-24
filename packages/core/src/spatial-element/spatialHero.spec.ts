@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sampleSpatialHero, spatialHeroHeightCSS } from './spatialHero.js';
+import { spatialHeroFrom, type SpatialScene } from './spatialContent.js';
+import { linkedHero, sampleSpatialHero, spatialHeroHeightCSS } from './spatialHero.js';
 
 describe('spatial hero document range', () => {
 	it.each([
@@ -56,5 +57,32 @@ describe('spatial hero document range', () => {
 		expect(sampleSpatialHero(250, 350, 100).height).toBe(100);
 		expect(sampleSpatialHero(100, 60, 80).height).toBe(80);
 		expect(sampleSpatialHero(1000, 400, 0).height).toBe(48);
+	});
+});
+
+describe('links between open heroes', () => {
+	const desk = new URL('https://example.test/desk/?mode=light');
+	const room = new URL('/room/', desk);
+	const target = (href?: string): SpatialScene => ({
+		kind: 'scene', id: 'other', title: 'Room', href: room.pathname,
+		camera: { position: [1, 2, 3], target: [0, 0, 0] },
+		environment: {}, fallbackImage: '/room.webp',
+		placements: ['cabinet', 'truck'].map(id => ({
+			id, href: id === 'truck' ? href : undefined,
+			object: { id, kind: 'object', title: id, href: '/' + id, hdr: '/room.hdr', geometry: { low: '/a.glb', high: '/b.glb' } }
+		}))
+	});
+	const source = (href?: string) => spatialHeroFrom({ ...target(href), id: 'desk', href: desk.pathname });
+
+	it('prefers the linked placement to another shared model in both directions', () => {
+		expect(linkedHero(source('/room/'), [target()], desk, room)).toMatchObject({ id: 'truck', inward: false });
+		expect(linkedHero(source(), [target('/desk/')], desk, room)).toMatchObject({ id: 'truck', inward: true });
+	});
+	it('requires the same site, an open destination and at least one shared model', () => {
+		const link = (url: URL) => linkedHero(source(), [target()], desk, url);
+		expect(link(new URL('https://elsewhere.test/room/'))).toBeUndefined();
+		expect(link(new URL('#products', room))).toBeUndefined();
+		expect(link(new URL('/unknown/', desk))).toBeUndefined();
+		expect(linkedHero(source(), [{ ...target(), placements: [] }], desk, room)).toBeUndefined();
 	});
 });

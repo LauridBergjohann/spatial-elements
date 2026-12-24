@@ -1,13 +1,11 @@
 # One pull request per release
 
-## Prepared beta.28 release
+## Spatial Elements 1.0
 
-Both public packages are prepared as `1.0.0-beta.28`. A hero placement can inherit a product link, set its own destination and label, or remain decorative. Only links to the product itself start the shared camera move. The website adds chapter videos, a hands-on starter, a new workstation guide and a two-column assembly panel on ultrawide displays.
-
-The pending changesets have been consumed with `npm run release:version`; package versions, exact workspace dependencies, lockfile and changelogs are aligned. Do not run versioning again for this prepared release unless new changesets are added. Commit the prepared files, review the PR, and let the existing release workflow publish after merging. No publication is performed by version preparation. The npm tag remains **beta**, not **latest**:
+Both public packages ship together as `1.0.0` on npm's `latest` channel. The website and tutorial use Page Sections 0.13.0. The sample models and their instructions belong to the showcase and are excluded from the runtime packages.
 
 ```sh
-npm install @spatial-elements/core@beta @spatial-elements/sveltekit@beta
+npm install @spatial-elements/sveltekit@1.0.0 three@0.187.0
 ```
 
 Before the first merge with the new publishing workflow:
@@ -48,7 +46,7 @@ Commit the implementation, generated package versions, changelogs, exact interna
 
 Merging to main runs release.yml: verification, builds, browser checks, publication of missing exact versions with provenance, then independent registry consumer verification. It creates no second PR and does not bump versions. Already published versions are skipped, so retries after partial publication are safe. Registry visibility is retried every 15 seconds for up to 15 minutes per package before the consumer installation, with progress logged. npm can acknowledge an upload several minutes before the version becomes readable. If only `verify:published` fails, check the exact versions on npm and rerun the Release job once they are available; do not bump versions just to repeat verification.
 
-The repository remains in Changesets beta mode. New prereleases use the beta npm tag unless explicitly promoted in release-channels.json. Historical latest promotions remain untouched. To leave prerelease mode, run npm exec changeset pre exit and npm run release:version in a reviewed PR; do not manually edit pre.json.
+Stable versions publish to latest. Historical beta promotions in release-channels.json only apply to the listed versions. To start another prerelease series, use Changesets pre mode on a feature branch.
 
 Configure a trusted publisher for each npm package: owner LauridBergjohann, repository spatial-elements, workflow release.yml, environment npm, direct npm publish. Set NPM_TRUSTED_PUBLISHING_ENABLED=true once configured. OIDC requires no committed token. Environment review rules may still require approval. RELEASE_PR_TOKEN and permission for Actions to create PRs are no longer needed.
 

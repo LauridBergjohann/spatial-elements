@@ -1,0 +1,52 @@
+BLItemNo,ElementId,LdrawId,PartName,BLColorId,LDrawColorId,ColorName,ColorCategory,Qty,Weight
+2412b,6051422,2412b.dat,"Tile, Modified 1 x 2 Grille with Bottom Groove ",67,80,Metallic Silver,Metallic Colors,3,0.23
+2420,4633822,2420.dat,Plate 2 x 2 Corner,34,27,Lime,Solid Colors,2,0.54
+24201,6215212,24201.dat,"Slope, Curved, Inverted 2 x 1 x 2/3 ",85,72,Dark Bluish Gray,Solid Colors,2,0.36
+24299,6163478,24299.dat,"Wedge, Plate 2 x 2  Left ",86,71,Light Bluish Gray,Solid Colors,1,0.44
+24307,6163477,24307.dat,"Wedge, Plate 2 x 2  Right ",86,71,Light Bluish Gray,Solid Colors,1,0.44
+2436,4541228,2436a.dat,Bracket 1 x 2 - 1 x 4,85,72,Dark Bluish Gray,Solid Colors,1,0.93
+2512,4520296,2512.dat,"Vehicle, Tipper Bed Small ",86,71,Light Bluish Gray,Solid Colors,1,3.8
+2555,6030718,2555.dat,"Tile, Modified 1 x 1 with Clip ",11,0,Black,Solid Colors,2,0.22
+2569,6265148,2569.dat,Antenna Whip 8H,11,0,Black,Solid Colors,1,0.41
+29119,6296104,29119.dat,Wedge 2 x 1 x 2/3 Right,34,27,Lime,Solid Colors,1,
+29120,6296103,29120.dat,Wedge 2 x 1 x 2/3 Left,34,27,Lime,Solid Colors,1,
+30149,6345818,30149.dat,"Vehicle, Base 6 x 5 x 2 with 2 Seats ",34,27,Lime,Solid Colors,1,
+3021,302126,3021.dat,Plate 2 x 3,11,0,Black,Solid Colors,1,0.93
+3022,302226,3022.dat,Plate 2 x 2,11,0,Black,Solid Colors,2,0.64
+3023,6514003,3023.dat,Plate 1 x 2,17,36,Trans-Red,Transparent Colors,1,0.36
+3023,4164037,3023.dat,Plate 1 x 2,34,27,Lime,Solid Colors,1,0.36
+3023,302326,3023.dat,Plate 1 x 2,11,0,Black,Solid Colors,2,0.36
+3023,4211398,3023.dat,Plate 1 x 2,86,71,Light Bluish Gray,Solid Colors,1,0.36
+3023,4211063,3023.dat,Plate 1 x 2,85,72,Dark Bluish Gray,Solid Colors,1,0.36
+3024,4210719,3024.dat,Plate 1 x 1,85,72,Dark Bluish Gray,Solid Colors,2,0.2
+3034,303426,3034.dat,Plate 2 x 8,11,0,Black,Solid Colors,1,2.27
+30602,6129278,30602.dat,"Slope, Curved 2 x 2 Lip ",34,27,Lime,Solid Colors,1,1
+3069px19,4227776,3069bpc3.dat,"Tile 1 x 2 with Red 82, Yellow and White Gauges Pattern ",86,71,Light Bluish Gray,Solid Colors,1,0.26
+3070,4537251,3070b.dat,Tile 1 x 1,34,27,Lime,Solid Colors,2,0.16
+32828,6196548,32828.dat,Bar   1L with 1 x 1 Round Plate with Hollow Stud,11,0,Black,Solid Colors,3,0.16
+35654,6359942,35654.dat,Bar 1 x 4 x 1 2/3 (Grille Guard / Push Bumper),11,0,Black,Solid Colors,1,
+3661,6508269,3661.dat,"Plate, Round 1 x 1 Open Stud with Bar Arm Down ",11,0,Black,Solid Colors,2,
+3788,4298013,3788.dat,"Vehicle, Mudguard 2 x 4 with Arch Studded ",34,27,Lime,Solid Colors,1,1.41
+3795,4211002,3795.dat,Plate 2 x 6,85,72,Dark Bluish Gray,Solid Colors,1,1.74
+3829c01,9566,3829c01.dat,"Vehicle, Steering Stand 1 x 2 with Black Steering Wheel ",7,1,Blue,Solid Colors,1,0.6
+3837,6210601,3837.dat,"Minifigure, Utensil Shovel / Spade - Handle with Round End ",95,179,Flat Silver,Pearl Colors,1,0.33
+4275a,,4275a.dat,Hinge Plate 1 x 2 with 3 Fingers on End - Solid Studs,11,0,Black,Solid Colors,2,0.42
+4531,453126,4531.dat,Hinge Tile 1 x 2 1/2 with 2 Fingers on Top,11,0,Black,Solid Colors,2,
+4735,4141580,4735.dat,Bar 1 x 3 with Clip and Stud Holder (Robot Arm),11,0,Black,Solid Colors,2,0.28
+54200,6245250,54200.dat,Slope 30 1 x 1 x 2/3,12,47,Trans-Clear,Transparent Colors,2,0.21
+56890,6162541,56890.dat,Tire 24 x 12 R Balloon,11,256,Rubber Black,Rubber Colors,4,3.3
+6014b,4211764,6014b.dat,"Wheel 11mm D. x 12mm, Hole Notched for Wheels Holder Pin ",86,71,Light Bluish Gray,Solid Colors,4,0.57
+6157,6387246,6157.dat,"Plate, Modified 2 x 2 with Wheels Holder Wide and Hole ",11,0,Black,Solid Colors,2,1.12
+63082,6273226,63082.dat,"Plate, Modified 2 x 2 with Tow Ball Socket, Short, Flattened with Holes and Axle Hole in Center ",11,0,Black,Solid Colors,1,0.88
+77845,6428167,77845.dat,"Plate, Round 1 x 4 with 2 Open Studs ",11,0,Black,Solid Colors,1,
+77850,6428168,77850.dat,"Plate, Round 1 x 3 with Open Studs ",11,0,Black,Solid Colors,1,
+81911,6445335,81911.dat,Windscreen 2 x 4 x 1 Curved,251,100040,Trans-Black,Transparent Colors,1,
+85861,6168646,85861.dat,"Plate, Round 1 x 1 with Open Stud ",11,0,Black,Solid Colors,1,0.1
+85984pb100,6134910,85984pb100.dat,Slope 30 1 x 2 x 2/3 with 2 Gauges and Silver Outline Pattern,85,72,Dark Bluish Gray,Solid Colors,1,0.34
+98138,6514193,98138.dat,"Tile, Round  1 x 1 ",19,46,Trans-Yellow,Transparent Colors,4,0.11
+99781,6016172,99781.dat,Bracket 1 x 2 - 1 x 2,11,0,Black,Solid Colors,1,0.55
+99781,6214341,99781.dat,Bracket 1 x 2 - 1 x 2,85,72,Dark Bluish Gray,Solid Colors,2,0.55
+,,,,,,,,,
+Total qty,Total Weight,,,,,,,,
+74,45.07999 +a
+,,,,,,,,

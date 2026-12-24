@@ -16,7 +16,7 @@ test('minimal page-owned configuration works on entry, navigation and history', 
 	await expect(card).toHaveAttribute('data-catalog-model-ready', '');
 	expect(hdrRequests).toEqual(['?category=starter']);
 	// Keep the diagnostic controller enabled on the fresh document after reload.
-	await card.evaluate((link) =>
+	await card.locator('a.primary-link').evaluate((link) =>
 		link.setAttribute('href', `${link.getAttribute('href')}?stage-test=1`)
 	);
 	await card.click();

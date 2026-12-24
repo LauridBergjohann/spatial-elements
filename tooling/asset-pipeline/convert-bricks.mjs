@@ -1,5 +1,6 @@
+import { brickView } from '../../apps/website/src/lib/showcase/brickView.ts';
 import fs from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -13,13 +14,14 @@ import {
 } from '@gltf-transform/extensions';
 import { dedup, weld, compactPrimitive, draco } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { FileLoader, Box3, Vector3, Matrix4, BufferGeometry, BufferAttribute } from 'three';
-import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
-import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
+import { Box3, Vector3, Matrix4, BufferGeometry, BufferAttribute } from 'three';
+import { readModel } from './brick-loader.mjs';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createIO, costs, hash } from './showcase-io.mjs';
 import { brickInventory, bindBrickInstances, ldrawColors } from './inspection/brick-inventory.mjs';
 import { writeSurfaces } from './inspection/write-surfaces.mjs';
+
+import { builds, readParts } from './brick-sources.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const sources = fileURLToPath(new URL('./bricks/', import.meta.url));
@@ -49,34 +51,18 @@ assert.match(
 	/^Blender 4\.5\.3 LTS/m,
 	'Use the pinned Blender 4.5.3 LTS for reproducible bevel geometry.'
 );
+const inspectionDirectory = path.join(root, 'apps/website/static/assets/inspection');
+await fs.mkdir(inspectionDirectory, { recursive: true });
 const scratch = path.join(root, '.artifacts/brick-surfaces');
 await fs.mkdir(scratch, { recursive: true });
 await MeshoptSimplifier.ready;
-// Node-only local loader: conversion cannot silently fall back to external resources.
-FileLoader.prototype.load = function (url, onLoad, _progress, onError) {
-	const file = path.resolve(this.path || '', url);
-	queueMicrotask(() => {
-		if (!file.startsWith(library + path.sep))
-			return onError?.(new Error('Outside the pinned library: ' + file));
-		if (!existsSync(file)) return onError?.(new Error('Missing local dependency: ' + file));
-		onLoad(readFileSync(file, 'utf8'));
-	});
-};
 const results = [];
-async function partName(file, seen = new Set()) {
-	assert.ok(!seen.has(file), 'Cyclic LDraw title redirect: ' + file);
-	seen.add(file);
-	const text = await fs.readFile(path.join(library, 'parts', file), 'utf8');
-	const title = text.split(/\r?\n/, 1)[0].replace(/^0\s+/, '');
-	const destination = /^~Moved to ([\w-]+)$/i.exec(title);
-	if (destination) return partName(destination[1] + '.dat', seen);
-	return title.replace(/^~/, '').replace(/ \(Obsolete\)$/i, '');
-}
-
 const colors = ldrawColors(await fs.readFile(path.join(library, 'LDConfig.ldr'), 'utf8'));
-for (const size of ['Micro', 'Medi', 'Maxi']) {
-	const id = 'brick-police-' + size.toLowerCase();
-	const source = await fs.readFile(path.join(sources, 'models', `Police Car ${size}.ldr`), 'utf8');
+colors.set(100040, colors.get(10375));
+for (const { id, slug, title, yaw } of builds) {
+	console.log('Converting', id);
+	const parts = new Map(readParts(id).map((row) => [row.id, row]));
+	const source = await fs.readFile(path.join(sources, 'models', title + '.ldr'), 'utf8');
 	const inventory = brickInventory(source, id, provenance.replacements);
 	const text = source
 		.split(/\r?\n/)
@@ -90,21 +76,19 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 			].join(' ');
 		})
 		.join('\n');
-	const loader = new LDrawLoader();
-	loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-	loader.setPartsLibraryPath(library.replaceAll('\\', '/') + '/');
-	await loader.preloadMaterials(path.join(library, 'LDConfig.ldr'));
-	const model = await new Promise((resolve, reject) => loader.parse(text, resolve, reject));
+	const model = await readModel(text);
 	bindBrickInstances(model, inventory.tree);
 	// LDraw units are 0.4 mm, with Y pointing down. Orient the cars along Z.
 	model.rotation.set(Math.PI, 0, 0);
-	model.rotateY(-Math.PI / 2);
+	model.rotateY(yaw);
 	model.scale.setScalar(0.0004);
 	model.updateMatrixWorld(true);
 	const box = new Box3().setFromObject(model),
 		center = box.getCenter(new Vector3());
 	const translation = new Matrix4().makeTranslation(-center.x, -box.min.y, -center.z);
-	const instanceSteps = new Map();
+	const instanceSteps = new Map(
+		inventory.steps.flatMap((ids, step) => ids.map((id) => [id, step]))
+	);
 	const buckets = new Map(),
 		materials = new Map();
 	const surfaceInputs = [],
@@ -117,11 +101,13 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 			rubber = false;
 		while (node) {
 			instanceId = node.userData.inspectionInstance ?? instanceId;
-			step = Math.max(step, node.userData.buildingStep ?? 0);
-			// These two pinned tyre parts also occur in the same colour as ABS.
-			rubber ||= /(?:^|\/)(56890|92402)\.dat$/i.test(node.userData.fileName ?? '');
+			// Distinguish tyre rubber from plastic of the same colour.
+			rubber ||= /(?:^|\/)(56890|92402|56891|30648|87697)\.dat$/i.test(
+				node.userData.fileName ?? ''
+			);
 			node = node.parent;
 		}
+		step = instanceSteps.get(instanceId);
 		let geometry = object.geometry
 			.clone()
 			.applyMatrix4(new Matrix4().multiplyMatrices(translation, object.matrixWorld));
@@ -168,7 +154,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		}
 	});
 	const inputFile = path.join(scratch, `${id}-input.json`);
-	const outputFile = path.join(scratch, `${id}-output.json`);
+	const outputFile = path.join(scratch, `${id}-output.bin`);
 	const stampFile = path.join(scratch, `${id}-sha256.txt`);
 	const inputJSON = JSON.stringify(surfaceInputs);
 	const script = path.join(root, 'tooling/asset-pipeline/bevel-bricks.py');
@@ -196,34 +182,36 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		);
 		await fs.writeFile(stampFile, surfaceKey);
 	}
-	const surfaces = JSON.parse(await fs.readFile(outputFile, 'utf8'));
-	assert.equal(surfaces.length, surfaceSlices.length);
-	for (const [index, surface] of surfaces.entries()) {
+	const bytes = await fs.readFile(outputFile);
+	let cursor = 0;
+	function floats(count) {
+		const values = new Float32Array(bytes.buffer, bytes.byteOffset + cursor, count);
+		cursor += 4 * count;
+		return values;
+	}
+	for (const slice of surfaceSlices) {
 		for (const lod of ['low', 'high']) {
+			const count = bytes.readUInt32LE(cursor);
+			cursor += 4;
 			const geometry = new BufferGeometry();
 			geometry.setAttribute(
 				'position',
 				new BufferAttribute(
-					new Float32Array(surface[lod].positions.map((value) => value / 1000)),
+					floats(count * 3).map((v) => v / 1000),
 					3
 				)
 			);
-			geometry.setAttribute(
-				'normal',
-				new BufferAttribute(new Float32Array(surface[lod].normals), 3)
-			);
-			geometry.setAttribute(
-				'uv',
-				new BufferAttribute(
-					new Float32Array(
-						surface[lod].occlusion.flatMap((visibility) => [(visibility * 255 + 0.5) / 256, 0.5])
-					),
-					2
-				)
-			);
-			surfaceSlices[index].userData[lod] = geometry;
+			geometry.setAttribute('normal', new BufferAttribute(floats(count * 3), 3));
+			const uv = new Float32Array(count * 2);
+			floats(count).forEach((v, i) => {
+				uv[2 * i] = (v * 255 + 0.5) / 256;
+				uv[2 * i + 1] = 0.5;
+			});
+			geometry.setAttribute('uv', new BufferAttribute(uv, 2));
+			slice.userData[lod] = geometry;
 		}
 	}
+	assert.equal(cursor, bytes.length);
 	const steps = [...new Set([...buckets.values()].map((b) => b.step))].sort((a, b) => a - b);
 	const assemblySteps = steps.map((step) =>
 		inventory.instances.filter(({ id }) => instanceSteps.get(id) === step).map(({ id }) => id)
@@ -257,12 +245,12 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 				// clear lamps/windows milky. Use one pass in both representations.
 				.setDoubleSided(false);
 			if (transparent) {
-				const window = /Trans_(Light_Blue|Clear)/.test(source.name);
+				const window = /Trans_(Light_Blue|Clear|Black)/.test(source.name);
 				// Lightly tinted moulded transparent plastic. Keep opacity at one so
 				// reflection remains visible; transmission owns the transparent portion.
 				material.setBaseColorFactor([
 					...colour.map((c) =>
-						/Trans_Light_Blue/.test(source.name) ? c : window ? 0.6 + 0.4 * c : 0.18 + 0.82 * c
+						/Trans_Light_Blue/.test(source.name) ? c : window && !/Trans_Black/.test(source.name) ? 0.6 + 0.4 * c : 0.18 + 0.82 * c
 					),
 					1
 				]);
@@ -272,14 +260,17 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 					// clear plastic. Fresnel reflections still come from the physical IOR.
 					transmission.createTransmission().setTransmissionFactor(1)
 				);
-				material.setExtension('KHR_materials_ior', ior.createIOR().setIOR(1.49));
+				// Three applies a minimum roughness even to polished surfaces. Its
+				// transmission mip level also depends on IOR. Use a smaller effective
+				// index for thin panes to keep the interior legible through two walls.
+				material.setExtension('KHR_materials_ior', ior.createIOR().setIOR(window ? 1.16 : 1.49));
 				material.setExtension(
 					'KHR_materials_volume',
 					// Catalog placement scales models into CSS-pixel world units. Three's
 					// volume absorption measures world distance, so a millimetre extinction
 					// length would black out those previews. Use a scale-independent base
 					// tint while retaining physical thickness for refraction in every view.
-					volume.createVolume().setThicknessFactor(0.0008)
+					volume.createVolume().setThicknessFactor(window ? 0.00055 : 0.0008)
 				);
 			} else {
 				material.setOcclusionTexture(occlusion);
@@ -387,7 +378,8 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 	const dimensions = box.getSize(new Vector3()).toArray();
 	const entry = {
 		id,
-		title: `Police Car ${size}`,
+		title,
+		slug,
 		bricks: Number(source.match(/^0 NumOfBricks (\d+)/m)[1]),
 		steps: steps.length,
 		dimensions,
@@ -410,8 +402,6 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		const destination = instanceSurfaces.get(slice.userData.inspectionInstance);
 		for (const value of positions) destination.push(value);
 	}
-	const inspectionDirectory = path.join(root, 'apps/website/static/assets/inspection');
-	await fs.mkdir(inspectionDirectory, { recursive: true });
 	const exported = await writeSurfaces(
 		path.join(inspectionDirectory, id + '.bin'),
 		'/assets/inspection/' + id + '.bin',
@@ -421,20 +411,15 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 	const rows = new Map();
 	for (const instance of inventory.instances) {
 		if (!rows.has(instance.itemId)) {
-			// Old LDraw references can contain a relocation notice as their title.
-			// Resolve the display name only. The inventory retains the original ID.
-			const header = await partName(instance.rendered);
-			const special = {
-				'bl_98138pb182.dat': 'Tile round 1 x 1 with original print',
-				'3068bptd.dat': 'Tile 2 x 2 with original print',
-				'20398c01.dat': 'Cup with dome lid'
-			};
+			const part = parts.get(instance.itemId);
+			assert.ok(part, 'Missing Studio row ' + instance.itemId);
 			rows.set(instance.itemId, {
 				id: instance.itemId,
-				label: special[instance.original] ?? header,
+				label: part.label,
+				brickLink: { number: part.number, color: part.color },
 				detail: instance.original,
 				rendered: instance.rendered,
-				color: colors.get(instance.color),
+				color: { ...colors.get(instance.color), name: part.colorName },
 				colorCode: instance.color,
 				quantity: 0,
 				targetIds: []
@@ -444,6 +429,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 		row.quantity++;
 		row.targetIds.push(instance.id);
 	}
+	for (const part of parts.values()) assert.equal(rows.get(part.id)?.quantity, part.count, part.id);
 	assert.equal(
 		inventory.instances.length,
 		entry.bricks,
@@ -456,7 +442,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 				id,
 				title: 'Parts list',
 				anchor: 'parts-list',
-				view: { azimuth: 25, elevation: 32 },
+				view: brickView(id, 25, 32),
 				introduction:
 					'Every part in the complete build, grouped by original LDraw part and colour.',
 				rows: [...rows.values()],
@@ -468,7 +454,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 					targets: exported.targets
 				},
 				provenance: {
-					source: `tooling/asset-pipeline/bricks/models/Police Car ${size}.ldr`,
+					source: `tooling/asset-pipeline/bricks/models/${title}.ldr`,
 					sourceSha256: entry.sourceSha256,
 					lowSha256: entry.geometry.low.revision,
 					highSha256: entry.geometry.high.revision,
@@ -490,8 +476,26 @@ await fs.writeFile(
 	path.join(root, 'apps/website/src/lib/showcase/brick-assets.json'),
 	JSON.stringify(results, null, 2) + '\n'
 );
+const pathToFrames = path.join(sources, '../inspection/inventory.json');
+const frames = JSON.parse(await fs.readFile(pathToFrames, 'utf8'));
+const brickFrames = results.map(({ id, title, geometry }) => ({
+	id,
+	section: 'Parts list',
+	source: 'tooling/asset-pipeline/bricks/models/' + title + '.ldr',
+	frame: geometry,
+	review: 'Checked against the Studio CSV at the original part boundary before bevel and batching.',
+	status: 'prepared'
+}));
+const firstBrick = frames.findIndex((entry) => entry.id.startsWith('brick-'));
+const inventory = frames.filter((entry) => !entry.id.startsWith('brick-'));
+inventory.splice(firstBrick < 0 ? inventory.length : firstBrick, 0, ...brickFrames);
+await fs.writeFile(pathToFrames, JSON.stringify(inventory, null, 2) + '\n');
 const authors = [...new Set(provenance.files.map((f) => f.author).filter(Boolean))].sort();
 await fs.writeFile(
+	path.join(root, 'apps/website/src/lib/showcase/brick-authors.json'),
+	JSON.stringify(authors, null, '\t') + '\n'
+);
+await fs.writeFile(
 	path.join(output, 'credits.txt'),
-	`Brick models designed by Laurid Bergjohann.\nPlayground hero environment credits: hero/credits.txt\n\nGeometry derived from the LDraw.org Parts Library: https://ldraw.org/\nConverted to GLB, materials adapted, meshes merged within building steps; Low geometry simplified.\nParts receive small geometric bevels and clearances in Blender 4.5.3 LTS; broad-face normals remain planar. Local contact occlusion is baked into bevels between opaque neighbours. Transparent shells use volume transmission and scale-independent colour tint.\nStudio-specific prints replaced with plain tiles; dome-lid cup replaced with standard cup.\nThe local brick-studio.hdr is procedurally authored by this project's asset pipeline; it contains no third-party imagery.\n\nIndividual sources, authors, licenses and SHA-256 hashes:\n${JSON.stringify(provenance, null, 2)}\n\nAuthors:\n${authors.join('\n')}\n\nLicense texts: https://creativecommons.org/licenses/by/2.0/ and https://creativecommons.org/licenses/by/4.0/\n`
+	`Brick models designed by Louis and Laurid Bergjohann.\nPlayground hero environment credits: hero/credits.txt\n\nGeometry derived from the LDraw.org Parts Library: https://ldraw.org/\nConverted to GLB, materials adapted, meshes merged within building steps; Low geometry simplified.\nParts receive small geometric bevels and clearances in Blender 4.5.3 LTS; broad-face normals remain planar. Local contact occlusion is baked into bevels between opaque neighbours. Transparent shells use volume transmission and scale-independent colour tint.\nStudio decorations mapped to available LDraw prints or plain tiles; dome-lid cup replaced with standard cup.\nThe local brick-studio.hdr is procedurally authored by this project's asset pipeline; it contains no third-party imagery.\n\nIndividual sources, authors, licenses and SHA-256 hashes:\n${JSON.stringify(provenance, null, 2)}\n\nAuthors:\n${authors.join('\n')}\n\nLicense texts: https://creativecommons.org/licenses/by/2.0/ and https://creativecommons.org/licenses/by/4.0/\n`
 );

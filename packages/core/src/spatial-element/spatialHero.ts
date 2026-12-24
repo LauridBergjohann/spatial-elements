@@ -1,3 +1,4 @@
+import type { SpatialScene } from './spatialContent.js';
 import type { SpatialElementSectionDefinition, SpatialListItem } from './types.js';
 import type { SpatialElementAssetResource } from '../catalog/spatialElementAssets.js';
 
@@ -254,6 +255,8 @@ export interface SpatialHeroScrollHeader {
 	backToTopLabel?: string;
 }
 export interface SpatialHeroSectionOptions extends SpatialHeroScene {
+	/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */
+	preloadScenes?: readonly SpatialScene[];
 	section: SpatialElementSectionDefinition;
 	title?: string;
 	eyebrow?: string;
@@ -309,12 +312,38 @@ export function sampleSpatialHero(
 	};
 }
 
+/** Resolve only explicitly connected local scenes. A placement pointing
+ * back to this page makes the destination the closing end of the dissolve. */
+export function linkedHero(
+	source: SpatialHeroScene,
+	destinations: readonly SpatialScene[] | undefined,
+	from: URL,
+	to: URL
+) {
+	if (!destinations?.length || to.hash || from.origin !== to.origin || from.pathname === to.pathname) return;
+	const matches = (href: string | null | undefined, base: URL, page: URL) => {
+		if (!href || !URL.canParse(href, base)) return false;
+		const url = new URL(href, base);
+		return !url.hash && url.origin === page.origin && url.pathname === page.pathname;
+	};
+	const scene = destinations.find(item => matches(item.href, from, to));
+	if (!scene || scene.id === source.sceneId) return;
+	const shared = source.elements.filter(item =>
+		scene.placements.some(placement => placement.object.id === item.element.id));
+	const outgoing = shared.find(item => matches(item.href, from, to));
+	const returning = scene.placements.find(item => matches(item.href, to, from) &&
+		shared.some(candidate => candidate.element.id === item.object.id));
+	const id = outgoing?.element.id ?? returning?.object.id ?? shared[0]?.element.id;
+	if (id) return { scene, id, inward: !outgoing && !!returning };
+}
+
 /** Runtime registration contains only DOM and authoring data, never a renderer. */
 export interface SpatialHeroRegistration {
 	canvas: HTMLCanvasElement;
 	/** A preview shares world resources but does not bind product interaction. */
 	preview?: { occurrence: string; hitArea: HTMLElement };
 	read(): SpatialHeroScene;
+	destinations?(): readonly SpatialScene[] | undefined;
 	frame(): {
 		width: number;
 		height: number;

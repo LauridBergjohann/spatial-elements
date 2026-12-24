@@ -31,6 +31,10 @@
 		{
 			language: 'ts',
 			code: "const placement = {\n  restOnSurface: true,\n  position: [0.27, 0, 0.065],\n  rotation: [Math.PI / 2, 0, -0.36]\n} satisfies SpatialPlacement\n\nconst detail = {\n  ...tool,\n  environment: workbench,\n  environmentOptions: {\n    placement,\n    surfaceVisibility: 'auto',\n    splitSections: 'isolate'\n  }\n} satisfies SpatialElementData"
+		},
+		{
+			language: 'svelte',
+			code: "\u003cSpatialHeroSection\n  section={{ id: 'desk', title: desk.title }}\n  {...spatialHeroFrom(desk)}\n  preloadScenes={[playground]}\n/>"
 		}
 	];
 </script>
@@ -201,8 +205,45 @@
 			<p>
 				The same options work on direct hero elements. In the
 				<a href="/showcase/consumer/">desk scene</a>, a picture frame links to an external site. Its
-				<code>label</code> supplies the tooltip and link text. A blank label uses the object title. Only
-				the object’s own route starts the shared camera move.
+				<code>label</code> supplies the tooltip and link text. A blank label uses the object title.
+			</p>
+			<p>
+				To link two heroes, give a shared object a placement link to the second scene. The Big
+				Police Pickup Truck on the desk uses <code>href: '/showcase/playground/'</code>. In the
+				<a href="/showcase/playground/">Playground</a>, the same truck links to its detail page.
+			</p>
+			<p>
+				Pass the destination scene in <code>preloadScenes</code> and use its <code>href</code> on the
+				truck’s placement. Hovering over the truck or focusing its link prepares the route, models and
+				lighting. A prepared scene can start moving before the new page mounts. Clicking early continues
+				the same load. The outline responds immediately and a small loading indicator appears if the wait
+				exceeds 400 ms.
+			</p>
+			<p>
+				For new objects with a <code>geometry.preview</code>, the stage shows the preview during the
+				transition. Once the page is ready and the camera settles, the stage loads the detailed hero
+				meshes and fades them in together. It can keep the previous scene for up to a minute for
+				Back and Forward. Only one destination is retained. The stage skips speculative downloads
+				when the browser requests data saving.
+			</p>
+			{@render source(8)}
+			<p>
+				To support either route as a starting point, list the other scene in
+				<code>preloadScenes</code> on each hero. A menu link, breadcrumb or regular link to the same route
+				uses the shared object’s centre. The room opens from the object on the way out and closes around
+				its destination on the way back. A direct click starts at the point you picked. Links to a section
+				on the destination page keep their anchor behaviour.
+			</p>
+			<p>
+				Keep object IDs consistent across both heroes. Give repeated copies matching placement IDs
+				to pair them individually. With both scenes open at the top of the page, the camera and
+				shared objects ease into position as the new room appears around the selected object. Back
+				reverses the trip. Reduced motion skips the transition. Keep the destination accessible
+				through ordinary navigation for visitors who see the poster instead of the interactive
+				scene.
+				<a href="/features/content-pages/#move-between-two-scenes">
+					Watch the truck move between scenes →
+				</a>
 			</p>
 			{@render source(5)}
 			<p>

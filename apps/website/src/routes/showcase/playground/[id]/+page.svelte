@@ -1,136 +1,237 @@
 <script lang="ts">
-	import { SpatialElementPage, SpatialAssemblySection, Section } from '@spatial-elements/sveltekit';
+	import {
+		SpatialElementPage,
+		SpatialAssemblySection,
+		SpatialCardGridSection,
+		Section
+	} from '@spatial-elements/sveltekit';
+	import {
+		Card,
+		CardGridSection,
+		ContentBlock,
+		ContentGrid,
+		Heading,
+		Image,
+		MediaGridSection,
+		MediaTextSection,
+		Section as PageSection
+	} from '@page-sections/svelte';
+	import authors from '#lib/showcase/brick-authors.json';
 	import type { PageData } from './$types';
 	import AssemblyGuide from '#lib/showcase/AssemblyGuide.svelte';
 	import ShowcaseInspection from '#lib/showcase/ShowcaseInspection.svelte';
+
 	let { data }: { data: PageData } = $props();
-	import photos from '#lib/showcase/brick-photo-assets.json';
-	const patrols: Record<string, [string, string, string]> = {
-		'brick-police-micro': [
-			'The missing doughnut',
-			'Hide the pink doughnut in the little white box and load it onto the truck. Can your patrol keep it safe on the bumpy road?',
-			'Build a narrow pass between two cliffs. Take turns guiding the truck through the gap and checking the cargo at the other end.'
-		],
-		'brick-police-medi': [
-			'A delivery on the lookout route',
-			'Pack the doughnuts into two crates. Leave one at the station and put the other in the back of the patrol car.',
-			'Set up a rendezvous in the canyon. One player can hide the lookout while the driver follows clues to deliver a snack.'
-		],
-		'brick-police-maxi': [
-			'The key to the canyon',
-			'Stow the golden key in the cargo box and bring the spare wheel. Decide who will drive and who will guard the key.',
-			'Block the canyon road with a rock and stage a tyre change. Can the crew clear the route and get the key to the waiting officer?'
-		]
-	};
-	const story = $derived(patrols[data.model.id]);
-	const pictures = $derived(photos.find((entry) => entry.id === data.model.id)?.images ?? []);
+	const background = { color: 'standard', size: 'standard' } as const;
+	const story = $derived(data.editorial);
 </script>
 
 <SpatialElementPage spatialElement={data.element}>
-	<Section
-		section={{
-			id: 'the-build',
-			title: 'The build',
-			headline: 'Made for a little adventure',
-			background: { color: 'standard', size: 'standard' }
-		}}
-	>
-		<p>{data.model.description}</p>
-		<p>
-			Built from {data.model.bricks} bricks across {data.model.steps} steps. Explore the assembly instructions
-			below to see the model after each building step.
-		</p>
-	</Section>
-	{#if story}
-		<Section
+	<div class="brick-editorial" data-stage-dom-content>
+		<PageSection
 			section={{
-				id: 'play-ideas',
-				title: 'Play ideas',
-				headline: story[0],
-				background: { color: 'standard', size: 'standard' }
+				id: 'description',
+				title: 'Description',
+				headline: story.headline,
+				headingLevel: 2,
+				background
 			}}
+			renderHeader={false}
 		>
-			<div class="patrol">
-				{#each ['accessories', 'diorama'] as view, i}
-					{@const photo = pictures.find((p) => p.id.endsWith('-' + view))}
-					{#if photo}
-						<figure>
-							<img
-								src={photo.src}
-								width={photo.width}
-								height={photo.height}
-								alt={photo.alt}
-								loading="lazy"
-								class:scenery={view === 'diorama'}
-							/>
-							<figcaption>{story[i + 1]}</figcaption>
-						</figure>
-					{/if}
-				{/each}
+			<div class="story">
+				{#if story.panorama}
+					<Image image={story.panorama} />
+				{/if}
+				<Heading id="description-title" level={2} size="l" text={story.headline} />
+				{#if story.paragraphs}
+					<ContentGrid>
+						{#each story.paragraphs as paragraph}
+							<ContentBlock span={{ m: 4, l: 6 }}><p>{paragraph}</p></ContentBlock>
+						{/each}
+					</ContentGrid>
+				{/if}
+				{#if story.articles.length}
+					<MediaGridSection
+						section={{
+							id: 'features',
+							title: 'Features',
+							headingLevel: 3,
+							itemSpan: { m: 4, l: 6 },
+							mediaAspect: '4/3',
+							mediaFit: 'contain',
+							items: story.articles
+						}}
+					/>
+				{/if}
 			</div>
-		</Section>
-	{/if}
+		</PageSection>
+		<MediaTextSection
+			section={{
+				id: 'included',
+				title: 'What’s included',
+				headline: 'What’s included',
+				headingLevel: 2,
+				headingSize: 'l',
+				mediaSide: 'left',
+				mediaWidth: 50,
+				align: 'center',
+				divider: 'top',
+				background,
+				media: { kind: 'image', image: story.included.image },
+				content: story.included.content
+			}}
+		/>
+	</div>
+
 	<SpatialAssemblySection
 		id="assembly-instructions"
 		title="Assembly instructions"
 		contentSide="left"
-		parts={data.inspection?.definition}
-		view={{ azimuth: 45, elevation: 30 }}
+		parts={data.inspection.definition}
+		view={data.assemblyView}
 	>
 		{#snippet children(state)}
-			{#if data.inspection}
-				<AssemblyGuide {state} inventory={data.inspection} />
-			{/if}
+			<AssemblyGuide {state} inventory={data.inspection} />
 		{/snippet}
 	</SpatialAssemblySection>
-	{#if data.inspection}<ShowcaseInspection data={data.inspection} />{/if}
+	<ShowcaseInspection data={data.inspection} />
+
 	<Section
 		section={{
-			id: 'design-notes',
-			title: 'Design notes',
-			headline: 'An original brick build',
-			background: { color: 'muted', size: 'standard' }
+			id: 'related',
+			title: 'Related builds',
+			headline: 'Related builds',
+			headingLevel: 2,
+			background: { color: 'muted', size: 'full' }
 		}}
 	>
-		<p>
-			Designed by Laurid Bergjohann in BrickLink Studio. The three patrol cars share a playful
-			colour palette, with a different scale and character for each build.
-		</p>
-		<p>
-			Geometry is derived from the <a href="https://ldraw.org/">LDraw Parts Library</a>. Selected
-			printed tiles are shown without decoration, and the dome-lid cup is represented by a standard
-			cup.
-		</p>
-		<p>
-			<a href="/assets/playground/credits.txt">Model credits, sources and licenses</a> ·
-			<a href="/showcase/playground/">Explore all brick builds</a>
-		</p>
+		<SpatialCardGridSection
+			section={{
+				id: 'more-designs',
+				title: 'More of our designs',
+				headline: 'More of our designs',
+				introduction: data.relatedIntroduction,
+				headingLevel: 3,
+				headingSize: 'm'
+			}}
+			list={data.related}
+			cardSize="m"
+			mediaAspect="3/2"
+		/>
+		{#each data.collections as collection, index}
+			<div class="collection">
+				<CardGridSection
+					section={{
+						id: 'collection-' + (index + 1),
+						title: collection.title,
+						headline: collection.title,
+						introduction: collection.introduction,
+						headingLevel: 3,
+						headingSize: 'm'
+					}}
+					list={collection.list}
+					cardSize={collection.cardSize}
+					mediaFit="contain"
+				>
+					{#snippet card(item, options)}
+						<a
+							class="reference"
+							class:figure={collection.cardSize === 's'}
+							href={item.href}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							<Card
+								{...options}
+								item={{
+									...item,
+									title: collection.cardSize === 's' ? item.id + ' · ' + item.title : item.title,
+									href: undefined
+								}}
+								headingLevel={4}
+							/>
+						</a>
+					{/snippet}
+				</CardGridSection>
+			</div>
+		{/each}
+	</Section>
+
+	<Section
+		section={{
+			id: 'credits',
+			title: 'Credits and licences',
+			background: { color: 'muted', size: 'full' },
+			spacing: 'tight'
+		}}
+	>
+		<details class="credits">
+			<summary>3D parts adapted from the LDraw.org Parts Library · CC BY 2.0 and 4.0</summary>
+			<p>{authors.join(', ')}</p>
+			<p>
+				Source — https://library.ldraw.org/library/official/ <br />
+				Converted to GLB with adjusted meshes, materials and decorations.
+			</p>
+			<p>
+				https://creativecommons.org/licenses/by/2.0/ · https://creativecommons.org/licenses/by/4.0/
+			</p>
+		</details>
 	</Section>
 </SpatialElementPage>
 
 <style>
-	.patrol {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-		gap: clamp(1rem, 3vw, 2.5rem);
+	.brick-editorial {
+		pointer-events: auto;
 	}
-	figure {
+	.story {
+		display: grid;
+		gap: var(--ps-grid-headline-gap);
+		grid-template-columns: minmax(0, 1fr);
+	}
+	/* Reserve the full composition before the lazy panorama has decoded. */
+	.story > :global(picture) {
+		--image-ratio: 1962 / 801;
+	}
+	.story :global(.ps-section-content) {
+		padding: 0;
+	}
+	.collection {
+		margin-top: var(--ps-grid-gap);
+	}
+	.collection :global(.ps-section-content) {
+		padding-inline: 0;
+	}
+	p {
 		margin: 0;
 	}
-	img {
-		display: block;
-		width: 100%;
-		height: auto;
-		aspect-ratio: 4 / 3;
-		object-fit: contain;
-		border-radius: var(--ps-radius, 12px);
+	.credits {
+		font-size: 0.875rem;
+		overflow-wrap: anywhere;
 	}
-	.scenery {
-		object-fit: cover;
+	@media (min-width: 2300px) {
+		/* The 3XL submenu straddles the bottom edge of the reading pane. */
+		.credits {
+			padding-bottom: calc(var(--spatial-detail-submenu-height) / 2);
+		}
 	}
-	figcaption {
-		margin-top: 1rem;
-		line-height: 1.55;
-		max-width: 48ch;
+	.credits summary {
+		cursor: pointer;
+	}
+	.credits p {
+		margin-top: 0.75rem;
+	}
+	.reference {
+		display: grid;
+		text-decoration: none;
+		color: inherit;
+		border-radius: var(--ps-radius);
+	}
+	.figure :global([data-ps-card-part='title']) {
+		--ps-card-text-rows: 4;
+	}
+	.reference:hover,
+	.reference:focus-visible {
+		outline: 2px solid var(--ps-accent);
+		outline-offset: 2px;
 	}
 </style>

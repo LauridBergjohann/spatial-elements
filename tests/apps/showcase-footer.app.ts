@@ -1,19 +1,22 @@
 import { expect, test } from '@playwright/test';
 
 for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
-	test(`3XL footer overlays a stationary detail and restores it on reverse scroll (enhanced: ${enhanced})`, async ({ page }, info) => {
+	test(`3XL pane moves with the footer while the model remains fixed (enhanced: ${enhanced})`, async ({ page }, info) => {
 		if (!enhanced) await page.addInitScript(() => Object.defineProperty(navigator, 'gpu', { value: undefined }));
 		await page.setViewportSize({ width: 2456, height: 1000 });
 		await page.goto('/showcase/consumer/logitech-z407/');
 		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', enhanced ? 'enhanced' : 'fallback', { timeout: 60000 });
-		const fixed = page.locator('.ps-navigation .header, [data-spatial-detail-pane-header], .spatial-element-hero');
+		const fixed = page.locator('.ps-navigation .header, .spatial-element-hero');
 		const submenu = page.locator('[data-spatial-detail-pane-submenu-shell]');
 		const submenuTop = (await submenu.boundingBox())!.y;
 		const expectSubmenuAtContentEnd = async () => {
 			await expect.poll(() => page.evaluate(() => {
 				const menu = document.querySelector('[data-spatial-detail-pane-submenu-shell]')!.getBoundingClientRect();
 				const content = document.querySelector('.spatial-element-section-list')!.getBoundingClientRect();
-				return Math.abs(menu.top + menu.height / 2 - content.bottom);
+				const surface = document.querySelector('[data-spatial-detail-pane-surface]')!.getBoundingClientRect();
+				const header = document.querySelector('[data-spatial-detail-pane-header]')!.getBoundingClientRect();
+				return Math.max(Math.abs(menu.top + menu.height / 2 - content.bottom),
+					Math.abs(surface.bottom - content.bottom), Math.abs(surface.top - header.top));
 			})).toBeLessThan(1);
 		};
 		const initial = await fixed.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
@@ -52,13 +55,13 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 		await scroll(0);
 		await expect.poll(async () => fixed.evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)))).toEqual(initial.map(Math.round));
 		await expect.poll(async () => (await submenu.boundingBox())!.y).toBeCloseTo(submenuTop, 0);
-		// Fixed geometry also survives a theme change and resize while the footer is entering.
+		// The pane still follows the footer after a theme change and a resize.
 		await page.getByRole('button', { name: 'Dark', exact: true }).filter({ visible: true }).click();
 		await scroll(end + 160);
 		await page.setViewportSize({ width: 2600, height: 1000 });
 		await expect.poll(async () => page.locator('[data-spatial-detail-pane-header]').evaluate(node => {
 			return Math.round(node.getBoundingClientRect().top);
-		})).toBe(Math.round(paneTop));
+		})).toBeLessThan(Math.round(paneTop));
 		await expectSubmenuAtContentEnd();
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await expect(page.locator('.stage')).toHaveCSS('--stage-exit-y', '');
@@ -104,5 +107,48 @@ for (const width of [390, 1440, 2456]) {
 			expect(await links.count()).toBeGreaterThan(0);
 			for (const link of await links.all()) await expect(link.locator('svg')).toHaveCount(1);
 		}
+	});
+}
+
+if (process.env.SPATIAL_GPU) {
+	test('full detail background stays joined to the footer between native and virtual scroll frames', async ({ page }) => {
+		await page.setViewportSize({ width: 1914, height: 906 });
+		await page.emulateMedia({ colorScheme: 'dark' });
+		await page.goto('/showcase/playground/brick-volcano-atv/');
+		await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
+		const footer = page.locator('.spatial-footer');
+		const bottom = () => page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+		for (const width of [1914, 390]) {
+			await page.setViewportSize({ width, height: 906 });
+			await bottom();
+			await expect(footer).toBeInViewport();
+			await expect.poll(() => footer.evaluate(node => Math.abs(node.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(2);
+			// A browser can move the native scroll layer before delivering the next
+			// scroll event. Sample that interval as well as both sides of each paint.
+			const result = await page.evaluate(async () => {
+				const end = document.querySelector('#credits > .ps-section-surface')!;
+				const bar = document.querySelector('.ps-footer')!;
+				const overlap = parseFloat(getComputedStyle(end, '::after').height);
+				const maxY = document.documentElement.scrollHeight - innerHeight;
+				const gaps: number[] = [];
+				const sample = () => gaps.push(bar.getBoundingClientRect().top + 40 - end.getBoundingClientRect().bottom - overlap);
+				for (const retreat of [0, 130, 270, 80, 205, 0]) {
+					window.scrollTo({ top: maxY - retreat, behavior: 'instant' });
+					sample();
+					await new Promise(requestAnimationFrame);
+					sample();
+					await new Promise(requestAnimationFrame);
+					sample();
+				}
+				return { max: Math.max(...gaps), min: Math.min(...gaps) };
+			});
+			expect(result.max).toBeLessThan(1);
+			expect(result.min).toBeGreaterThan(-2);
+		}
+		await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+		await expect(footer).not.toBeInViewport();
+		const imprint = footer.getByRole('link', { name: 'Imprint' });
+		await imprint.focus();
+		await expect(imprint).toBeInViewport();
 	});
 }

@@ -250,8 +250,7 @@ export class SpatialEnvironmentWorld {
 	mount(scene: THREE.Scene, dark = false) {
 		const lighting = this.variants[dark ? 1 : 0];
 		this.setLighting(lighting);
-		scene.backgroundIntensity = lighting.backgroundIntensity;
-		scene.backgroundNode = this.scene.backgroundNode;
+		this.applyEnvironment(scene);
 		if (this.support.parent !== scene) {
 			scene.add(this.support);
 			// Layer 30 isolates the support pass during a fade. Keep the product
@@ -260,6 +259,12 @@ export class SpatialEnvironmentWorld {
 			this.invalidateShadows();
 		}
 		for (const light of this.lights) if (light.parent !== scene) scene.add(light);
+	}
+	/** Also used by a second light rig without reparenting the shared support. */
+	applyEnvironment(scene: THREE.Scene) {
+		const lighting = this.lighting;
+		scene.backgroundIntensity = lighting.backgroundIntensity;
+		scene.backgroundNode = this.scene.backgroundNode;
 		scene.environment = this.scene.environment;
 		scene.environmentRotation.copy(this.scene.environmentRotation);
 		scene.environmentIntensity = lighting.intensity;

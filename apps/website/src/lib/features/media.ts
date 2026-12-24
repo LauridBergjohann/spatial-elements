@@ -6,6 +6,11 @@ const movies = {
 		900,
 		'From the Workbench collection card to the tool case, its sockets and back to the catalogue'
 	],
+	'hero-journey': [
+		1440,
+		834,
+		'The police pickup moves from the home office desk to the Playground and back'
+	],
 	hover: [1200, 580, 'The camera follows the pointer across the home office desk'],
 	trackpad: [1440, 820, 'Two fingers spread and pinch on a trackpad to zoom in and out'],
 	wheel: [1440, 820, 'Holding Ctrl while turning the mouse wheel to zoom toward the ratchet head'],

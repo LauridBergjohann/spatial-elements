@@ -6,11 +6,10 @@
     <meta name="theme-color" content="#151d27" />
     <script>
       // Select the initial poster before the static PageShell hydrates.
-      try {
-        const choice = localStorage.getItem('spatial-elements-theme');
-        if (choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
-          document.documentElement.dataset.initialDark = '';
-      } catch {}
+      let choice;
+      try { choice = sessionStorage.getItem('spatial-elements-theme'); } catch {}
+      if (choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
+        document.documentElement.dataset.initialDark = '';
     </script>
     <link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/spatial-elements-logo.svg" />
     %sveltekit.head%

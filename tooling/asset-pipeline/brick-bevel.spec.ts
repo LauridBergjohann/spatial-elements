@@ -8,6 +8,23 @@ const blender =
 	process.env.BLENDER_BIN ??
 	path.resolve('.artifacts/blender-tool/blender-4.5.3-windows-x64/blender.exe');
 
+// Blender emits two little-endian records per part, low followed by high.
+function firstPart(file: string) {
+	const bytes = readFileSync(file);
+	let offset = 0;
+	function floats(count: number) {
+		const values = Array.from(new Float32Array(bytes.buffer, bytes.byteOffset + offset, count));
+		offset += count * 4;
+		return values;
+	}
+	function geometry() {
+		const count = bytes.readUInt32LE(offset);
+		offset += 4;
+		return { positions: floats(3 * count), normals: floats(3 * count), occlusion: floats(count) };
+	}
+	return { low: geometry(), high: geometry() };
+}
+
 // Offline conversion integration test. Runtime/CI asset checks do not require Blender.
 it.skipIf(!existsSync(blender))(
 	'bevels actual edges in both LODs, preserves planar normals and closes the shell',
@@ -20,7 +37,7 @@ it.skipIf(!existsSync(blender))(
 		geometry.attributes.normal.setXYZ(0, 0.6, 0.8, 0);
 		geometry.attributes.normal.setXYZ(1, 0.6, 0, 0.8);
 		const input = path.join(directory, 'input.json'),
-			output = path.join(directory, 'output.json');
+			output = path.join(directory, 'output.bin');
 		writeFileSync(
 			input,
 			JSON.stringify([
@@ -44,8 +61,8 @@ it.skipIf(!existsSync(blender))(
 			input,
 			output
 		]);
-		const [lods] = JSON.parse(readFileSync(output, 'utf8'));
-		for (const lod of ['low', 'high']) {
+		const lods = firstPart(output);
+		for (const lod of ['low', 'high'] as const) {
 			expect(lods[lod].occlusion.every((value: number) => value === 1)).toBe(true);
 			const { positions, normals } = lods[lod] as { positions: number[]; normals: number[] };
 			expect(Math.min(...positions)).toBeCloseTo(-4.98, 5);
@@ -106,10 +123,10 @@ it.skipIf(!existsSync(blender))(
 				input,
 				output
 			]);
-			const [contact] = JSON.parse(readFileSync(output, 'utf8'));
-			for (const lod of ['low', 'high']) {
+			const contact = firstPart(output);
+			for (const lod of ['low', 'high'] as const) {
 				const { positions, occlusion } = contact[lod];
-				expect(occlusion.every((value: number) => value >= 0.06 && value <= 1)).toBe(true);
+				expect(occlusion.every((value: number) => value >= Math.fround(0.06) && value <= 1)).toBe(true);
 				if (transparent) expect(occlusion.every((value: number) => value === 1)).toBe(true);
 				else {
 					expect(Math.min(...occlusion)).toBeLessThan(0.5);

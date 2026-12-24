@@ -31,7 +31,7 @@ try {
 					console.log(e.text().slice(0, 200));
 			});
 			await p.addInitScript((theme) => {
-				localStorage.setItem('spatial-elements-theme', theme);
+				sessionStorage.setItem('spatial-elements-theme', theme);
 				window.m = { draws: 0, passes: 0, depthOnly: 0, tex: 0, rt: 0, created: 0 };
 				const seen = new WeakSet(),
 					views = new WeakMap(),

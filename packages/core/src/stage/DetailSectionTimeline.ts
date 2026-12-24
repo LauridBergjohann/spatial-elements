@@ -35,6 +35,13 @@ export class DetailSectionTimeline {
 	get isManual() { return this.manual; }
 	takeManual(intent: number) { this.manual = true; this.intent = intent; this.pivot = undefined; this.navigation = undefined; this.zoomRelease = undefined; }
 	reset() { this.manual = false; this.pivot = undefined; this.navigation = undefined; this.intent = -1; this.lastScrollY = undefined; this.zoomRelease = undefined; this.documentY = this.previousDocumentY = undefined; }
+	holdManualPose(frame: DetailSectionFrame) {
+		if (!this.manual || frame.navigation || frame.scrollIntent !== this.intent) return false;
+		this.previousDocumentY = this.documentY;
+		this.documentY = frame.documentScrollY ?? frame.scrollY;
+		this.lastScrollY = frame.scrollY;
+		return true;
+	}
 	sample(frame: DetailSectionFrame, anchors: Anchor[], visible: DetailCameraPose, ui: number, zoomReference = visible.distance * Math.pow(2, ui)) {
 		this.previousDocumentY = this.documentY;
 		this.documentY = frame.documentScrollY ?? frame.scrollY;

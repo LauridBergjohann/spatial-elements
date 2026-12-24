@@ -90,7 +90,13 @@ export class InspectionListLayout {
 				: viewportBudget;
 		// scrollHeight preserves the intrinsic chrome when an ancestor already caps
 		// its border box. Reading offset sizes avoids zoom transforms changing the budget.
-		const overhead = Math.max(0, panel.scrollHeight - this.list.offsetHeight);
+		const compact = layout.layout === 'xs' || layout.layout === 's';
+		const overhead = compact
+			? this.root.offsetHeight -
+				this.list.offsetHeight +
+				parseFloat(style.paddingTop) +
+				parseFloat(style.paddingBottom)
+			: Math.max(0, panel.scrollHeight - this.list.offsetHeight);
 		const available = Math.max(48, maximum - overhead);
 		// Remember measured rows when the preview contracts. Otherwise a taller
 		// newly exposed row can oscillate between fitting and being removed.
@@ -107,6 +113,12 @@ export class InspectionListLayout {
 			? ids.map((id) => this.rowHeights.get(id))
 			: [this.table.tBodies[0]?.rows[0]?.offsetHeight ?? 56];
 		const fitted = inspectionListSize(layout.layout, available, this.head.offsetHeight, heights);
+		// In the fixed half-screen slot the list can use every remaining pixel.
+		// Keep the next row reachable even when only part of it fits.
+		if (compact) {
+			fitted.height = available;
+			fitted.rows = Math.max(1, Math.ceil((available - this.head.offsetHeight) / 52));
+		}
 		const value = `${fitted.rows}:${fitted.height}`;
 		if (value === this.values) return;
 		this.values = value;

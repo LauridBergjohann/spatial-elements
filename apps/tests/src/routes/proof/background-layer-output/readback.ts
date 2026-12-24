@@ -1,10 +1,11 @@
-/** Proof-only decoder for Three r186's WebGPU RGBA16F readback, which retains row padding. */
+/** Proof-only decoder for WebGPU RGBA16F rows, packed since Three r187 or padded in r186. */
 export function unpackHalfFloatRgbaRows(raw: Uint16Array, width: number, height: number) {
 	if (!Number.isInteger(width) || !Number.isInteger(height) || width <= 0 || height <= 0)
 		throw new Error('Readback dimensions must be positive integers');
 	const rowValues = width * 4,
 		rowBytes = rowValues * Uint16Array.BYTES_PER_ELEMENT;
-	const bytesPerRow = Math.ceil(rowBytes / 256) * 256;
+	const bytesPerRow =
+		raw.length === rowValues * height ? rowBytes : Math.ceil(rowBytes / 256) * 256;
 	const rowStride = bytesPerRow / Uint16Array.BYTES_PER_ELEMENT;
 	const expectedLength = (height - 1) * rowStride + rowValues;
 	if (raw.length !== expectedLength)

@@ -233,13 +233,19 @@ test('inspection fallback keeps descriptions accessible without pretending to of
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto(path);
 	await expect(page.getByRole('heading', { name: 'Connections', exact: true })).toBeVisible();
-	// The responsive preview deliberately shows only the first entries. Expanding
-	// must remain available even when 3D selection cannot be initialized.
-	await page.getByRole('button', { name: 'Show all', exact: true }).click();
-	for (const id of ['control-outputs', 'operation-feedback', 'control-input']) {
+	// The compact panel has room for all four connections at this height.
+	await expect(page.locator('[data-inspection-item]')).toHaveCount(4);
+	for (const id of ['power-supply', 'control-outputs', 'operation-feedback', 'control-input']) {
 		await expect(row(page, id)).toBeVisible();
 		await expect(row(page, id).getByRole('button')).toBeDisabled();
 	}
+
+	// A longer list still needs to expand even without a GPU.
+	await page.goto('/showcase/industrial/wurm-fkl003/?stage-test=1');
+	await expect(page.getByRole('button', { name: 'Show all', exact: true })).toBeVisible();
+	await page.getByRole('button', { name: 'Show all', exact: true }).click();
+	await expect(page.locator('[data-inspection-item]')).toHaveCount(14);
+	await expect(row(page, 'display-one').getByRole('button')).toBeDisabled();
 });
 
 test('inspection identity and selection survive the actual low/high model swap', async ({

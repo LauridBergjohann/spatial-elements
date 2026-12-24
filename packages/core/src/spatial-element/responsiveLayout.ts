@@ -148,12 +148,13 @@ export function resolveDetailLayout(input: ResponsiveLayoutInput) {
 		height: horizontal || split ? { kind: 'natural' } : { kind: 'natural', maxHeight: fitHeight },
 		placement: split ? 'pane' : horizontal ? 'flow' : 'floating'
 	};
-	const submenu: SubmenuLayoutConstraint | undefined = horizontal ? undefined : split ? {
+	const submenu: SubmenuLayoutConstraint = split ? {
 		x: base.paneSubmenu.x, y: base.paneSubmenu.y, maxWidth: base.paneSubmenu.width,
 		height: base.paneSubmenu.height, inlineAlignment: 'center', position: 'fixed'
 	} : {
 		x: wide ? content.x : insetL ? Math.max(available.x + 12, content.x) : available.x + hero.submenuLeft,
-		y: top + fitHeight + hero.submenuGap,
+		// In flow the natural height of the summary is added by the document.
+		y: (horizontal ? summary.anchor.y : top + fitHeight) + hero.submenuGap,
 		maxWidth: wide ? content.width : insetL ? Math.min(content.width, Math.max(0, available.width - 24))
 			: Math.max(0, available.width - hero.submenuLeft - hero.submenuRight),
 		height: hero.submenuHeight, inlineAlignment: 'start', position: 'document'
@@ -165,9 +166,9 @@ export function resolveDetailLayout(input: ResponsiveLayoutInput) {
 			width: railSize, height: railSize },
 		titleLeft: available.x + railInset + railSize + hero.railStageGap
 	};
-	const contentStart = horizontal ? { kind: 'after-summary' as const, gap: 0 }
+	const contentStart = horizontal ? { kind: 'after-summary' as const, gap: hero.submenuGap + hero.submenuHeight + hero.submenuAfterGap }
 		: split ? { kind: 'pane-body' as const, y: base.paneBody.y }
-			: { kind: 'fixed' as const, y: submenu!.y + submenu!.height + hero.submenuAfterGap };
+			: { kind: 'fixed' as const, y: submenu.y + submenu.height + hero.submenuAfterGap };
 	return {
 		base, layout, composition: split ? 'split' as const : 'flow' as const,
 		shortHeightFallback: base.layout === '3xl' && !split,
@@ -189,16 +190,23 @@ export function interactiveSectionFit(layout: ReturnType<typeof resolveDetailLay
 	return { ...mediaFit, x: rail.rect.x, width: mediaFit.x + mediaFit.width - rail.rect.x };
 }
 
+function inspectionExtraWidth(layout: ReturnType<typeof resolveResponsiveLayout>) {
+	return tokens.layoutMinWidths[layout.layout] >= tokens.layoutMinWidths.m
+		? layout.grid.columnWidth + layout.grid.gap : 0;
+}
+
 /** One geometry contract for the camera, controls and detached reading panel. */
-export function sectionFullscreenLayout(width: number, height: number, side: 'left' | 'right') {
+export function sectionFullscreenLayout(width: number, height: number, side: 'left' | 'right', inspection = false) {
 	const stacked = width < 840 || height > width;
 	const pad = stacked ? 12 : 24;
 	const gap = stacked ? 12 : 24;
 	const w = Math.max(1, width - pad * 2), h = Math.max(1, height - pad * 2);
-	const panelWidth = stacked ? w : Math.min(480, Math.round(w * 0.38));
+	const extra = inspection && !stacked ? inspectionExtraWidth(resolveResponsiveLayout({ width, height })) : 0;
+	const panelWidth = stacked ? w : Math.min(480, Math.round(w * 0.38)) + extra;
 	// Leave space for the 40px view switch and its gutter above a right-hand panel.
 	const clearance = !stacked && side === 'right' ? 56 : 0;
-	const panelHeight = stacked ? Math.min(width < 840 ? 290 : 520, Math.round(h * 0.39)) : Math.max(1, h - clearance);
+	const panelHeight = inspection && width < 840 ? Math.max(1, (h - gap) / 2)
+		: stacked ? Math.min(width < 840 ? 290 : 520, Math.round(h * 0.39)) : Math.max(1, h - clearance);
 	const panelLeft = !stacked && side === 'left';
 	const panel = { x: panelLeft ? pad : width - pad - panelWidth,
 		y: stacked ? height - pad - panelHeight : pad + clearance, width: panelWidth, height: panelHeight };
@@ -220,6 +228,8 @@ export function resolveDetailSectionLayout(layout: ReturnType<typeof resolveDeta
 	const summaryMax = layout.summary.height.kind === 'natural' ? layout.summary.height.maxHeight : layout.summary.height.value;
 	return {
 		compact, modelHeight,
+		inspectionWidth: layout.summary.width + (layout.pane || compact ? 0 : inspectionExtraWidth(layout.base)),
+		inspectionHalfHeight: layout.layout === 'xs' || layout.layout === 's' ? Math.max(1, (availableHeight - 16) / 2) : undefined,
 		panelMaxHeight: compact ? Math.max(1, availableHeight - modelHeight - 16)
 			: layout.pane ? readingHeight : Math.min(summaryMax ?? availableHeight, availableHeight),
 		paneSectionHeight: Math.max(240, Math.min(480, readingHeight * 0.45))

@@ -1,0 +1,63 @@
+BLItemNo,ElementId,LdrawId,PartName,BLColorId,LDrawColorId,ColorName,ColorCategory,Qty,Weight
+11477,6094143,11477.dat,"Slope, Curved 2 x 1 x 2/3 ",63,272,Dark Blue,Solid Colors,2,0.31
+14520,6066119,14520.dat,"Brick, Modified 2 x 4 - 1 x 4 with 2 Recessed Studs and Thin Side Arches ",85,72,Dark Bluish Gray,Solid Colors,2,1.7
+15068,6053077,15068.dat,"Slope, Curved 2 x 2 x 2/3 ",11,0,Black,Solid Colors,1,0.57
+2310,6470262,2310.dat,"Slope, Inverted 45 2 x 1 with 2/3 Cutout ",63,272,Dark Blue,Solid Colors,4,
+2362b,,2362b.dat,Panel 1 x 2 x 3 - Hollow Studs,15,43,Trans-Light Blue,Transparent Colors,1,1.3
+2412b,6051422,2412b.dat,"Tile, Modified 1 x 2 Grille with Bottom Groove ",67,80,Metallic Silver,Metallic Colors,1,0.23
+2420,4528482,2420.dat,Plate 2 x 2 Corner,63,272,Dark Blue,Solid Colors,4,0.54
+2420,242026,2420.dat,Plate 2 x 2 Corner,11,0,Black,Solid Colors,2,0.54
+2555,6030718,2555.dat,"Tile, Modified 1 x 1 with Clip ",11,0,Black,Solid Colors,1,0.22
+3004,4211088,3004.dat,Brick 1 x 2,85,72,Dark Bluish Gray,Solid Colors,2,0.8
+3005,4255413,3005.dat,Brick 1 x 1,63,272,Dark Blue,Solid Colors,4,0.44
+3020,4211065,3020.dat,Plate 2 x 4,85,72,Dark Bluish Gray,Solid Colors,1,1.2
+3021,4211043,3021.dat,Plate 2 x 3,85,72,Dark Bluish Gray,Solid Colors,1,0.93
+3021,4530028,3021.dat,Plate 2 x 3,63,272,Dark Blue,Solid Colors,2,0.93
+3023,302301,3023.dat,Plate 1 x 2,1,15,White,Solid Colors,2,0.36
+3023,4528981,3023.dat,Plate 1 x 2,63,272,Dark Blue,Solid Colors,7,0.36
+3024,6513962,3024.dat,Plate 1 x 1,12,47,Trans-Clear,Transparent Colors,1,0.2
+3024,4184108,3024.dat,Plate 1 x 1,63,272,Dark Blue,Solid Colors,6,0.2
+3031,4243831,3031.dat,Plate 4 x 4,85,72,Dark Bluish Gray,Solid Colors,1,2.22
+30602,6441154,30602.dat,"Slope, Curved 2 x 2 Lip ",63,272,Dark Blue,Solid Colors,1,
+3068,306801,3068b.dat,Tile 2 x 2,1,15,White,Solid Colors,1,0.48
+3069,6514219,3069b.dat,Tile 1 x 2,14,33,Trans-Dark Blue,Transparent Colors,1,0.26
+3069,6514220,3069b.dat,Tile 1 x 2,17,36,Trans-Red,Transparent Colors,1,0.26
+3069,4211052,3069b.dat,Tile 1 x 2,85,72,Dark Bluish Gray,Solid Colors,1,0.26
+3069,4211414,3069b.dat,Tile 1 x 2,86,71,Light Bluish Gray,Solid Colors,1,0.26
+3070,3003944,3070b.dat,Tile 1 x 1,19,46,Trans-Yellow,Transparent Colors,2,0.16
+3070,4210848,3070b.dat,Tile 1 x 1,85,72,Dark Bluish Gray,Solid Colors,2,0.16
+32828,6196548,32828.dat,Bar   1L with 1 x 1 Round Plate with Hollow Stud,11,0,Black,Solid Colors,2,0.16
+33909,6218822,33909.dat,"Tile, Modified 2 x 2 with Studs on Edge ",1,15,White,Solid Colors,1,0.57
+35654,6359942,35654.dat,Bar 1 x 4 x 1 2/3 (Grille Guard / Push Bumper),11,0,Black,Solid Colors,1,
+35700,,35700.dat,"Container, Box 2 x 2 x 1 - Top Opening with Flat Inner Bottom ",1,15,White,Solid Colors,1,1.13
+3623,4177735,3623.dat,Plate 1 x 3,63,272,Dark Blue,Solid Colors,2,0.53
+3710,6380691,3710.dat,Plate 1 x 4,236,368,Neon Yellow,Solid Colors,2,
+3829c01,4226995,3829c01.dat,"Vehicle, Steering Stand 1 x 2 with Black Steering Wheel ",86,71,Light Bluish Gray,Solid Colors,1,0.6
+3832,383226,3832.dat,Plate 2 x 10,11,0,Black,Solid Colors,1,2.91
+3962a,396226,3962a.dat,"Minifigure, Utensil Radio (Walkie-Talkie) with Compact Handle ",11,0,Black,Solid Colors,1,0.44
+4083,408326,4083.dat,Bar 1 x 4 x 2 with Open Studs,11,0,Black,Solid Colors,1,0.74
+44301b,6266224,44301b.dat,Hinge Plate 1 x 2 Locking with 1 Finger on End without Bottom Groove,11,0,Black,Solid Colors,2,0.5
+45677,6097451,45677.dat,Wedge 4 x 4 x 2/3 Triple Curved,63,272,Dark Blue,Solid Colors,1,2.67
+4865,4587845,4865a.dat,Panel 1 x 2 x 1,63,272,Dark Blue,Solid Colors,5,0.46
+54200,6245252,54200.dat,Slope 30 1 x 1 x 2/3,17,36,Trans-Red,Transparent Colors,2,0.21
+54200,6245250,54200.dat,Slope 30 1 x 1 x 2/3,12,47,Trans-Clear,Transparent Colors,2,0.21
+56890,6162541,56890.dat,Tire 24 x 12 R Balloon,11,256,Rubber Black,Rubber Colors,4,3.3
+57783,6247360,57783.dat,Windscreen 3 x 4 x 1 1/3 Large Glass Surface,15,43,Trans-Light Blue,Transparent Colors,1,2
+6014b,6286850,6014b.dat,"Wheel 11mm D. x 12mm, Hole Notched for Wheels Holder Pin ",11,0,Black,Solid Colors,4,0.57
+60470b,6310268,60470b.dat,"Plate, Modified 1 x 2 with 2 Open O Clips (Horizontal Grip) ",11,0,Black,Solid Colors,1,0.55
+4085d,,60897.dat,"Plate, Modified 1 x 1 with Open O Clip Thick (Vertical Grip) ",63,272,Dark Blue,Solid Colors,2,0.29
+4073,614126,6141.dat,"Plate, Round 1 x 1 ",11,0,Black,Solid Colors,2,0.12
+61482,4641048,61482.dat,"Minifigure, Utensil Handcuffs ",86,71,Light Bluish Gray,Solid Colors,1,0.16
+6157,6387246,6157.dat,"Plate, Modified 2 x 2 with Wheels Holder Wide and Hole ",11,0,Black,Solid Colors,2,1.12
+6231,6247781,6231.dat,Panel 1 x 1 x 1 Corner,63,272,Dark Blue,Solid Colors,4,0.3
+63082,6273226,63082.dat,"Plate, Modified 2 x 2 with Tow Ball Socket, Short, Flattened with Holes and Axle Hole in Center ",11,0,Black,Solid Colors,1,0.88
+77845,6428167,77845.dat,"Plate, Round 1 x 4 with 2 Open Studs ",11,0,Black,Solid Colors,1,
+85984pb289,6329152,85984pc2.dat,"Slope 30 1 x 2 x 2/3 with Black Oval Dashboard with Silver, Medium Azure and Red Gauges Pattern ",86,71,Light Bluish Gray,Solid Colors,1,
+87580,6126083,87580.dat,"Plate, Modified 2 x 2 with Groove and 1 Stud in Center (Jumper) ",85,72,Dark Bluish Gray,Solid Colors,1,0.5
+98138,6514193,98138.dat,"Tile, Round  1 x 1 ",19,46,Trans-Yellow,Transparent Colors,4,0.11
+98282,6195160,98282.dat,"Vehicle, Mudguard 4 x 2 1/2 x 1 with Arch Round ",63,272,Dark Blue,Solid Colors,4,
+98138pb182,6329593,bl_98138pb182.dat,"Tile, Round 1 x 1 with Donut / Doughnut with Bright Pink Frosting and Dark Azure and Dark Pink Sprinkles Pattern ",150,84,Medium Nougat,Solid Colors,1,
+,,,,,,,,,
+Total qty,Total Weight,,,,,,,,
+114,64.8 +a
+,,,,,,,,

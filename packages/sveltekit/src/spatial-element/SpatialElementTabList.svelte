@@ -19,6 +19,7 @@
 	let { activeSectionId, sections, variant, element = $bindable() }: Props = $props();
 	let linksElement = $state<HTMLDivElement>(null!);
 	let presentationFrame = 0;
+	let selectionFrame = 0;
 	let position = 0;
 	let rtl = false;
 	let viewportWidth = 0;
@@ -48,6 +49,12 @@
 		linksElement.style.setProperty('--spatial-element-tab-active-width', `${width}px`);
 		linksElement.toggleAttribute('data-spatial-element-tab-indicator-ready', true);
 
+		// offsetLeft and offsetWidth round independently. The transformed
+		// marker can extend a pixel past a strip whose links fit exactly.
+		if (linksElement.scrollWidth - viewportWidth <= 2) {
+			if (scrollLeft) linksElement.scrollLeft = 0;
+			return;
+		}
 		const leftOverflow = left - scrollLeft;
 		const rightOverflow = left + width - scrollLeft - viewportWidth;
 		if (leftOverflow >= 0 && rightOverflow <= 0) return;
@@ -82,9 +89,25 @@
 	});
 
 	onMount(() => {
-		const unsubscribe = presentation?.subscribe(value => {
-			position = value;
-			updateActivePresentation();
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		const unsubscribe = presentation?.subscribe((target, animate) => {
+			cancelAnimationFrame(selectionFrame);
+			if (!animate || reducedMotion.matches || !linkMetrics.length || position === target) {
+				position = target;
+				updateActivePresentation();
+				return;
+			}
+			// A second crossing reverses from the visible position. Keep the
+			// background, underline, corner radii and overflow on the same clock.
+			const from = position;
+			const start = performance.now();
+			function step(now: number) {
+				const t = reducedMotion.matches ? 1 : Math.min(1, Math.max(0, now - start) / 180);
+				position = target + (from - target) * (1 - t) ** 3;
+				updateActivePresentation();
+				selectionFrame = t < 1 ? requestAnimationFrame(step) : 0;
+			}
+			selectionFrame = requestAnimationFrame(step);
 		});
 		const resizeObserver =
 			'ResizeObserver' in window ? new ResizeObserver(scheduleActivePresentation) : undefined;
@@ -98,6 +121,7 @@
 
 		return () => {
 			unsubscribe?.();
+			cancelAnimationFrame(selectionFrame);
 			resizeObserver?.disconnect();
 			window.removeEventListener('resize', scheduleActivePresentation);
 			if (presentationFrame) cancelAnimationFrame(presentationFrame);
@@ -294,9 +318,13 @@
 		outline-offset: -2px;
 	}
 
-	/* This node keeps its own visibility contract after leaving the source panel. */
 	@media (width < 840px) {
-		.spatial-element-tab-list { display: none; }
+		.spatial-element-tab-list {
+			--spatial-element-tab-highlight-top-radius: 0px;
+			--spatial-element-tab-highlight-bottom-radius: 0px;
+			width: 100%;
+		}
+		.spatial-element-tab-links { flex: 1; }
 	}
 
 	@media (max-width: 620px) {

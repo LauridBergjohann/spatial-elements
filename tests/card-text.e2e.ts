@@ -51,7 +51,7 @@ for (const width of [1440, 768, 430, 320]) {
 	});
 }
 
-test('raised, clipped card text crossfades into full detail text and back', async ({ page }, info) => {
+test('stationary, clipped card text crossfades into full detail text and back', async ({ page }, info) => {
 	await longText(page);
 	await page.goto('/demo/categories/list?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
@@ -59,10 +59,14 @@ test('raised, clipped card text crossfades into full detail text and back', asyn
 	await card.scrollIntoViewIfNeeded();
 	await expect(card).toHaveAttribute('data-catalog-model-ready');
 	const media = await card.locator('[data-catalog-geometry]').boundingBox();
-	await page.mouse.move(media!.x + media!.width / 2, media!.y + media!.height / 2);
-	await expect.poll(() => card.locator('.title-label').evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m43)).toBe(64);
-	await expect.poll(() => card.locator('[data-shared-role="eyebrow"]').evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m43)).toBe(40);
-	await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getCarouselStats()!.actors.find(actor => actor.spatialElementId === 'column')?.modelDepth)).toBe(96);
+	await page.mouse.move(media!.x + media!.width * 0.65, media!.y + media!.height / 2);
+	await expect(card.locator('.title-label')).toHaveCSS('transform', 'none');
+	await expect(card.locator('[data-shared-role="eyebrow"]')).toHaveCSS('transform', 'none');
+	// Only the model follows the pointer. The text plane stays at rest.
+	await expect.poll(() => page.evaluate(() => {
+		const actor = window.__stageVisualTest!.getCarouselStats()!.actors.find(actor => actor.spatialElementId === 'column')!;
+		return actor.modelDepth === 0 && Math.abs(actor.proximityTilt.y) > 0.1;
+	})).toBe(true);
 	await expect.poll(() => card.locator('.spatial-element-card-surface').evaluate(node => getComputedStyle(node, '::after').opacity)).toBe('1');
 	await page.screenshot({ path: info.outputPath('cards-hover.png') });
 	await page.evaluate(() => {

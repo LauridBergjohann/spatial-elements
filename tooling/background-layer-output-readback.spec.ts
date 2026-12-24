@@ -21,8 +21,15 @@ describe('experimental Background RGBA16F readback', () => {
 		expect(unpackHalfFloatRgbaRows(aligned, 160, 2).pixels).toEqual(aligned);
 		expect(unpackHalfFloatRgbaRows(new Uint16Array(300 * 4), 300, 1).layout.paddingValues).toBe(0);
 	});
+	it('accepts packed rows from Three r187 for unaligned widths', () => {
+		const packed = Uint16Array.from({ length: 300 * 2 * 4 }, (_, i) => i);
+		const result = unpackHalfFloatRgbaRows(packed, 300, 2);
+		expect(result.pixels).toEqual(packed);
+		expect(result.layout.bytesPerRow).toBe(2400);
+		expect(result.layout.paddingValues).toBe(0);
+	});
 	it('rejects unknown/truncated layouts instead of comparing incomplete images', () => {
-		expect(() => unpackHalfFloatRgbaRows(new Uint16Array(300 * 2 * 4), 300, 2)).toThrow('Unexpected RGBA16F readback length');
+		expect(() => unpackHalfFloatRgbaRows(new Uint16Array(300 * 2 * 4 - 1), 300, 2)).toThrow('Unexpected RGBA16F readback length');
 		expect(() => unpackHalfFloatRgbaRows(new Uint16Array(1280 * 2), 300, 2)).toThrow('Unexpected RGBA16F readback length');
 		expect(() => unpackHalfFloatRgbaRows(new Uint16Array(), 0, 2)).toThrow('positive integers');
 	});

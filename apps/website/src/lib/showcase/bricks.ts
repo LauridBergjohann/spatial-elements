@@ -1,17 +1,15 @@
+import { brickView } from './brickView';
 import { getSpatialListItems, type SpatialElementData } from '@spatial-elements/sveltekit';
 import assets from './brick-assets.json';
 import photos from './brick-photo-assets.json';
+import { brickStories } from './brickStories';
 import { brickHdr, detailEnvironment } from './environments';
 export { brickHdr };
 
-export const brickModels = assets.map((model, index) => ({
+export const brickModels = assets.map((model) => ({
 	...model,
 	href: `/showcase/playground/${model.id}/`,
-	description: [
-		'A compact patrol car packed with personality. Start with the chassis and build your way up.',
-		'A little more room for adventure. Explore the bodywork, cabin and finishing touches.',
-		'The biggest build in the collection. Discover how small pieces become a detailed patrol car.'
-	][index]
+	...brickStories[model.slug]
 }));
 
 export const brickElements: SpatialElementData[] = brickModels.map((model) => ({
@@ -19,19 +17,26 @@ export const brickElements: SpatialElementData[] = brickModels.map((model) => ({
 	brandId: 'showcase',
 	title: model.title,
 	pageTitle: `${model.title} · Playground | Spatial Elements`,
-	eyebrow: 'BRICK BUILDS · ORIGINAL DESIGN',
+	eyebrow: model.series ?? 'Brick builds · Original design',
 	description: model.description,
 	features: [
-		{ label: `${model.bricks} bricks`, marker: '▦' },
-		{ label: `${model.steps} building steps`, marker: '↗' },
-		{ label: 'Designed by Laurid Bergjohann', marker: '✳' }
+		{ label: `${model.steps} building steps`, href: '#assembly-instructions', marker: '↗' },
+		{ label: `${model.bricks.toLocaleString('en-US')} bricks`, href: '#parts-list', marker: '↗' },
+		{
+			label: 'Designed by ' + model.designer,
+			iconPath: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'
+		},
+		{
+			label: `Recommended age ${model.age}+`,
+			iconPath: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 14q4 5 8 0 M9 9h.01 M15 9h.01'
+		}
 	],
 	geometry: model.geometry as unknown as SpatialElementData['geometry'],
 	modelSequence: { steps: model.steps },
 	hdr: brickHdr,
 	...detailEnvironment(model.id, 'playground'),
-	camera: { azimuth: 35, elevation: 25 },
-	carouselView: { azimuth: 35, elevation: 0 },
+	camera: brickView(model.id),
+	carouselView: brickView(model.id, 35, 0),
 	fallbackImage: `/assets/playground/${model.id}-poster.webp`,
 	fallbackImageSize: [1024, 1024],
 	media: [
@@ -43,7 +48,7 @@ export const brickElements: SpatialElementData[] = brickModels.map((model) => ({
 			src: photo.src,
 			thumbnail: photo.thumbnail.src,
 			alt: photo.alt,
-			fit: photo.id.endsWith('-diorama') ? ('cover' as const) : ('contain' as const)
+			fit: photo.fit === 'cover' ? ('cover' as const) : ('contain' as const)
 		}))
 	],
 	breadcrumbs: [

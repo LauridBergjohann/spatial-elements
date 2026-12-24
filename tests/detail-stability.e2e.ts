@@ -30,10 +30,19 @@ for (const mode of ['immersive', 'fullscreen', '3XL'] as const) test(`ordinary t
  await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced');
  if (mode === 'fullscreen') await page.getByRole('button', { name: 'Fullscreen', exact: true }).click();
  if (mode === 'immersive') await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 1 }));
- const before = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.live);
+ // Isolate wheel input from the pointer's own camera parallax.
  await page.mouse.move(2, 450);
+ await page.evaluate(() => window.__stageVisualTest!.settle(60));
+ const before = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.live);
  await page.mouse.wheel(32, 120);
  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+ // Scroll parallax pitches the camera in flow. Return to the same scroll
+ // coordinate before checking for rotation caused by the horizontal delta.
+ if (mode === 'immersive') {
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(() => page.evaluate(() => window.__stageVisualTest!.getDetailPose()?.scrollY)).toBe(0);
+  await page.evaluate(() => window.__stageVisualTest!.settle(40));
+ }
  const after = await page.evaluate(() => window.__stageVisualTest!.getMinimapOrientation()!.live);
  expect(Math.max(...after.map((n, i) => Math.abs(n - before[i])))).toBeLessThan(0.001);
  if (mode === 'fullscreen') await expect(page.locator('.stage')).toHaveAttribute('data-stage-fullscreen', '');

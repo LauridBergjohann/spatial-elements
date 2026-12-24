@@ -53,6 +53,13 @@ export function batchHeroAssembly(root: THREE.Object3D) {
 		if (geometries.some((geometry) => signature(geometry) !== layout)) continue;
 		const combined = mergeGeometries(geometries);
 		if (!combined) continue;
+		// GLTFLoader already supplied bounds in this common local frame.
+		// Avoid rescanning millions of positions on the first full-detail draw.
+		if (geometries.every(geometry => geometry.boundingBox)) {
+			const bounds = combined.boundingBox = new THREE.Box3();
+			for (const geometry of geometries) bounds.union(geometry.boundingBox!);
+			combined.boundingSphere = bounds.getBoundingSphere(new THREE.Sphere());
+		}
 		owned.push(combined);
 		meshes[0].geometry = combined;
 		for (const mesh of meshes.slice(1)) mesh.removeFromParent();

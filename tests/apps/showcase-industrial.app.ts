@@ -87,7 +87,7 @@ for (const enhanced of process.env.SPATIAL_GPU ? [false, true] : [false]) {
 }
 
 if (process.env.SPATIAL_GPU) for (const mode of ['light', 'dark']) test(`Industrial retains its branded summary through a carousel transition (${mode})`, async ({ page }, info) => {
-	await page.addInitScript(mode => localStorage.setItem('spatial-elements-theme', mode), mode);
+	await page.addInitScript(mode => sessionStorage.setItem('spatial-elements-theme', mode), mode);
 	await page.goto('/showcase/industrial/?stage-test=1');
 	await expect(page.locator('.stage')).toHaveAttribute('data-stage-state', 'enhanced', { timeout: 60000 });
 	const card = page.locator('#top-wurm-products .carousel-spatial-element.selected');

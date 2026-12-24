@@ -8,6 +8,15 @@ export const easeOutQuad = (t: number) => 1 - (1 - t) ** 2;
 export const easeOutQuadCss = 'cubic-bezier(0.3333333333,0.6666666667,0.6666666667,1)';
 export const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
+/** Allow a submitted hero frame to reach the compositor before Kit replaces
+ * the page. A hidden tab must never hold up navigation. */
+export function firstHeroPaint() {
+	return new Promise<void>(resolve => {
+		const timeout = setTimeout(resolve, 64);
+		requestAnimationFrame(() => setTimeout(() => { clearTimeout(timeout); resolve(); }, 0));
+	});
+}
+
 /** Times are relative to prepared destination binding, never pointer activation. */
 export function transitionTiming(
 	elapsed: number,

@@ -8,7 +8,7 @@ let add: ReturnType<typeof vi.spyOn>;
 let remove: ReturnType<typeof vi.spyOn>;
 let cleanup: (() => void)[];
 
-it('holds a staged destination neutral across route owners and recalibrates after the last lease', async () => {
+it('holds the detail destination neutral across route owners and recalibrates after the last lease', async () => {
 	let now = 0;
 	vi.spyOn(performance, 'now').mockImplementation(() => now);
 	const api = await import('./listDeviceOrientation.js');

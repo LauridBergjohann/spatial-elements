@@ -10,6 +10,7 @@
 		STAGE_SCROLL_PRIORITY
 	} from '@spatial-elements/core/stage/scrollFrame';
 	import {
+		linkedHero,
 		resolveHeroLink,
 		heroScanEnabled,
 		spatialHeroCompactHeight,
@@ -42,6 +43,7 @@
 	}
 	let {
 		sceneId,
+		preloadScenes,
 		section,
 		title,
 		eyebrow,
@@ -65,10 +67,14 @@
 		brand
 	}: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
-	const { prepare } = useCatalogNavigation();
+	const { prepare, prepareScene } = useCatalogNavigation();
 	const links = $derived(elements.map(resolveHeroLink));
 	function prepareModel(index: number) {
-		if (links[index]?.detail) prepare(elements[index].element);
+		const link = links[index];
+		if (!link) return;
+		if (link.detail) return prepare(elements[index].element);
+		const destination = preloadScenes?.find(scene => scene.href === link.href);
+		if (destination && ready && progress === 0) prepareScene(destination);
 	}
 	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
 	let ready = $state(false),
@@ -239,8 +245,22 @@
 			visualScroll = frame.scrollY;
 			update();
 		}, STAGE_SCROLL_PRIORITY.dock);
+		// Menu links can live outside the hero, including in a header portal.
+		function prepareLinkedHero(event: Event) {
+			if (!ready || progress !== 0 || reducedMotion || !preloadScenes?.length) return;
+			const link = event.target instanceof Element ? event.target.closest('a') : null;
+			if (!(link instanceof HTMLAnchorElement) || !link.href || link.hasAttribute('data-hero-link') ||
+				link.hasAttribute('download') || (link.target && link.target !== '_self') ||
+				(event instanceof PointerEvent && event.pointerType === 'touch') ||
+				(event instanceof MouseEvent && event.relatedTarget instanceof Node && link.contains(event.relatedTarget))) return;
+			const target = linkedHero({ sceneId, environment, elements, camera }, preloadScenes, new URL(location.href), new URL(link.href));
+			if (target) prepareScene(target.scene);
+		}
+		document.addEventListener('pointerover', prepareLinkedHero);
+		document.addEventListener('focusin', prepareLinkedHero);
 		const release = stage?.registerHero?.({
 			canvas,
+			destinations: () => preloadScenes,
 			read: () => ({ sceneId, environment, elements, camera, portraitCamera, compactCamera, highlight }),
 			onHighlightControls: (value) => {
 				controls = value;
@@ -264,6 +284,8 @@
 		});
 		return () => {
 			stop();
+			document.removeEventListener('pointerover', prepareLinkedHero);
+			document.removeEventListener('focusin', prepareLinkedHero);
 			visual.removeEventListener('click', activateTitle);
 			release?.();
 			resize.disconnect();
@@ -344,6 +366,7 @@
 					<a
 						href={link.href}
 						data-hero-custom={!link.detail || undefined}
+						data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
 						data-hero-link={index}
 						onpointerenter={() => prepareModel(index)}
 						onfocusin={(event) => {

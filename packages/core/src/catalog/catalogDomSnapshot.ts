@@ -29,7 +29,7 @@ export interface CatalogDomSnapshotElement {
  * makes Chrome resolve their otherwise-lazy styles and can block navigation.
  * A display:none placeholder preserves the original lack of a layout box.
  */
-export function snapshotCatalogDom(source: HTMLElement, scoped = false) {
+export function snapshotCatalogDom(source: HTMLElement, scoped = false, viewportHeight?: number) {
 	const copy = source.cloneNode(true) as HTMLElement;
 	const elements: CatalogDomSnapshotElement[] = [];
 	const visit = (original: SnapshotElement, cloned: SnapshotElement) => {
@@ -60,6 +60,16 @@ export function snapshotCatalogDom(source: HTMLElement, scoped = false) {
 			let css = '';
 			for (const property of style) css += property + ':' + style.getPropertyValue(property) + ';';
 			cloned.style.cssText = css;
+		}
+		// During an exit fade the outgoing page is stationary. Keep each section's
+		// computed box, but skip the styles of offscreen galleries and part tables.
+		if (!scoped && viewportHeight !== undefined && original !== source &&
+			original.tagName === 'SECTION' && style.display !== 'contents') {
+			const rect = original.getBoundingClientRect();
+			if (rect.bottom <= 0 || rect.top >= viewportHeight) {
+				cloned.replaceChildren();
+				return;
+			}
 		}
 		const children = original.children;
 		const copies = cloned.children;

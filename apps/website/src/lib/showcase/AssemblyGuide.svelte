@@ -90,7 +90,7 @@
 		{#if !build.started}
 			<p>
 				{introduction ??
-					`Build the car in ${build.steps} steps. Download the instructions or follow along in 3D.`}
+					`Build the model in ${build.steps} interactive steps. In 3D, each part goes straight into its final position. The PDF also numbers some steps for joining subassemblies.`}
 			</p>
 			<a
 				href={pdf}

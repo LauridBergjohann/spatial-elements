@@ -75,10 +75,10 @@ The min/max/offset numbers are the explicit green/blue height annotations. Do no
 | Rail, M–2XL | `(R,Y,T,F)` | Local vertical scrolling, no wrapping | MediaRail |
 | Summary, XS/S | `(8,Y+F+96,W-16,naturalHeight)` | Document flow, no height cap | Persistent summary host; detail layout slot |
 | Summary, M–2XL | Left `PR-P`, top `Y`, width `P`, `maxHeight=F` | Local vertical scrolling only when natural height exceeds `F` | Persistent summary host; detail layout slot |
-| Detail content, XS/S | After the natural summary and its section spacing | Document scrolling | SpatialElementPage/Section |
+| Detail content, XS/S | 52px after the natural summary, including the submenu | Document scrolling | SpatialElementPage/Section |
 | Detail content, M–2XL | After the hero and submenu region below | Document scrolling | SpatialElementPage/Section |
 
-For XS/S the `96` is `8 + 80 + 8`: stage-to-rail gap, rail, rail-to-summary gap. No fabricated summary height may be used to calculate subsequent section positions. The following section begins after the natural summary and supplies its own top padding. The illustration's 12px below-summary label matches XS section padding; in S the authoritative grid padding is 16px. Do not add a second 12px spacer to the section padding.
+For XS/S the `96` is `8 + 80 + 8`: stage-to-rail gap, rail, rail-to-summary gap. No fabricated summary height may be used to calculate subsequent section positions. The rounded summary leaves an 8px gap before a full-width 44px submenu. The first section starts immediately below the submenu.
 
 The rail always starts with the first 3D view, which is also the minimap. Images preserve their own aspect ratio within square thumbnail boxes. Native and YouTube video entries retain their native player controls on the main stage. Local rail overflow does not establish a second page-scrolling root. Keep the selected thumbnail visible when selection changes.
 
@@ -100,7 +100,7 @@ The scroll header uses the first 3D view, title, optional eyebrow and a CTA icon
 
 | Layout | Dock height | Minimap fit width / left | Submenu height | Submenu left / maximum width | Initial submenu top |
 | --- | --- | --- | --- | --- | --- |
-| XS, S | 76 | `80 / 8` | none | none | none |
+| XS, S | 76 | `80 / 8` | 44 | `0 / W` | Summary bottom + 8 |
 | M | 80 | `80 / 8` | 40 | `8 / W-16` | `Y+F+8` |
 | L | 86 | `80 / 8` | 44 | `8 / W-32` | `Y+F+8` |
 | XL | 86 | `112 / 12` | 44 | `L / C` | `Y+F+12` |
@@ -113,7 +113,7 @@ The dock surface spans the available viewport width at top 0 in XS–L. In XL/2X
 
 **Engineering normalization for compact content:** use one-line 18/24px title typography in XS/S and 24/32px in M+, plus a one-line 14/20px eyebrow when present. Keep the fixed dock heights when eyebrow is absent and center the title block. Extra host actions must fit their declared slot; long/free summary snippets belong in the summary. Tests must include title translations and text zoom.
 
-The submenu starts with the supplied overview icon, followed by the section navigation titles. Width is `min(intrinsicMenuWidth,maxWidth)`; it grows to the right in M–2XL and scrolls horizontally if necessary. It does not stretch short contents to its maximum. M–2XL move with document content until they touch the dock's lower edge:
+The submenu starts with the supplied overview icon, followed by the section navigation titles. XS/S use the available width. M–2XL use `min(intrinsicMenuWidth,maxWidth)`. Overflow scrolls horizontally. The menu moves with document content until it reaches the lower edge of the dock.
 
 ```text
 submenuViewportY = max(dockBottom, submenuDocumentY - scrollY)
@@ -181,7 +181,7 @@ At `W=2300`, `paneWidth=1122`, so the pane uses grid M. At `W=2456`, `paneWidth=
 | Sections | Pane's content grid; below summary | Document scrolling; no local vertical pane scroller | Section/document owner |
 | Submenu | Natural width capped to `paneWidth`, centered horizontally; top `H-60`, height 44 | Local horizontal overflow only | Detail submenu |
 
-The pane header contains breadcrumb then title followed by optional eyebrow, with a subtle divider and shadow. The 44px submenu overlaps the surface by 22px; anchor and keyboard-focus bounds retain the full 60px bottom clearance. It shows the CTA icon once the summary's CTA region has scrolled out of view; it does not displace the fixed header box. The surface uses the panel background, so transparent sections first reveal this surface rather than directly revealing the scene. Sections inside it do not acquire freestanding section corner radii.
+The pane header contains breadcrumb then title followed by optional eyebrow, with a subtle divider and shadow. The 44px submenu overlaps the surface by 22px; anchor and keyboard-focus bounds retain the full 60px bottom clearance. It shows the CTA icon once the summary's CTA region has scrolled out of view; it does not displace the fixed header box. Only the outer reading blocks receive the pane tint. Nested transparent image and card sections show their parent surface. Sections inside it do not acquire freestanding section corner radii.
 
 For a body content height `B`, the document must provide at least `max(0,B+242-H)` of useful scroll travel. A simple normalized mapping is `bodyViewportY = bodyTop + bodyDocumentOffset - scrollY`, with the body clipped to `[bodyTop,bodyBottom]`. Any native/sticky or document-proxy implementation must retain this mapping for anchors, scrollspy, browser find, history, keyboard scrolling and focused elements. Do not multiply or apply document scroll twice. The shell, stage and header remain fixed.
 
@@ -191,7 +191,7 @@ Detail wheel routing depends on `event.ctrlKey` or `event.metaKey`: ordinary whe
 
 Mouse drags starting outside visible UI rotate with the left button and pan with the right button, including empty background. Ownership stays fixed until release/cancel. One touch on geometry rotates; a touch on background scrolls. HTML retains its normal single-touch behavior. Two or more touches pan/pinch the model with references rebased on membership changes. Cross-origin YouTube controls own their internal events; the host cannot intercept those events reliably.
 
-Split sections use the shared renderer, with camera anchors at the centres of sections and the reading region. Cubic ease-in-out transitions occupy the entire distance between successive split anchors; ordinary sections retain the pose. Before the first split enters the reading region, the current hero view holds, including manual rotation, pan and zoom. Its approach then starts directly from that view. Only h2 sections appear in the submenu, while subfeature anchors remain individually addressable. Authored closeups preserve the normal panel/minimap presentation; additional manual zoom clears UI without changing document height. Actual subsequent document movement resumes from the visible manual pose toward the next directional section anchor. Layout and media measurement updates alone do not resume the scroll timeline. See [development](../../development.md#detail-split-sections) for the public view contract and implementation.
+Split sections use the shared renderer, with camera anchors at the centres of sections and the reading region. Cubic ease-in-out transitions occupy the entire distance between successive split anchors; ordinary sections retain the pose. Before the first split enters the reading region, the current hero view holds, including manual rotation, pan and zoom. Its approach then starts directly from that view. Only h2 sections appear in the submenu, while subfeature anchors remain individually addressable. In 3XL the rail fades as the first split transition starts and stays hidden until the reader scrolls back above it. Without split sections, scrolling leaves the rail visible. Manual zoom clears the interface without changing document height. Actual subsequent document movement resumes from the visible manual pose toward the next directional section anchor. Layout and media measurement updates alone do not resume the scroll timeline. See [development](../../development.md#detail-split-sections) for the public view contract and implementation.
 
 Split content in the 3XL reading pane uses the same standard section color and opacity as normal sections. Split sections interrupt the shared page-sections surface registry, so normal sections before and after them receive closing corners, borders and shadows. Corners appear only when the section column is inset from the viewport (above 1536px), including the 3XL pane and its short-height flow fallback; adjacent normal sections remain joined.
 

@@ -4,6 +4,8 @@
 	import { partHighlight } from './partHighlight';
 	import { getContext, onMount, tick, untrack } from 'svelte';
 	import Search from '@lucide/svelte/icons/search';
+	import Download from '@lucide/svelte/icons/download';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import X from '@lucide/svelte/icons/x';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import ArrowDown from '@lucide/svelte/icons/arrow-down';
@@ -62,6 +64,7 @@
 		return row && shortPartName(row.label);
 	});
 	const quantities = $derived(parts || rows.some((row) => row.quantity !== undefined));
+	const bricks = $derived(rows.some((row) => row.brickLink));
 	const ordered = $derived(sortInspectionRows(rows, sort));
 	const filtered = $derived.by(() => {
 		const term = query.toLowerCase().trim();
@@ -183,6 +186,7 @@
 	data-preview-count={pageSize}
 	class:quantities
 	class:parts
+	class:bricks
 	class:searching={searchOpen || !!query}
 >
 	<div class="heading">
@@ -229,6 +233,15 @@
 			</div>
 		{/if}
 	</div>
+	{#if bricks}
+		<div class="downloads">
+			{#each ['csv', 'xml'] as format}
+				<a download href={`/assets/assembly/${product}.${format}`}>
+					<Download size={15} aria-hidden="true" /> Download {format.toUpperCase()}
+				</a>
+			{/each}
+		</div>
+	{/if}
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex (The expanded native list scroller needs keyboard scrolling.) -->
 	<div
 		class="table-space"
@@ -247,6 +260,7 @@
 					{@render heading('label', parts ? 'Part' : 'Component')}
 					{@render heading('detail', parts ? 'Color' : 'Function / size')}
 					{#if quantities}{@render heading('quantity', 'Quantity')}{/if}
+					{#if bricks}<th class="bricklink" scope="col">BrickLink</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
@@ -289,7 +303,7 @@
 									/>{/if}
 								<span>
 									<strong>{row.label}</strong>
-									{#if parts}<small>{row.detail}</small>{/if}
+									{#if parts}<small>{row.brickLink?.number ?? row.detail}</small>{/if}
 									{#if descriptions && row.description}<small>{row.description}</small>{/if}
 									{#if !row.targetIds.length}<small>
 											{row.coverage ?? 'Not represented in this model'}
@@ -303,10 +317,24 @@
 							{:else}{row.detail ?? row.description}{/if}
 						</td>
 						{#if quantities}<td>{row.quantity ?? 1}</td>{/if}
+						{#if bricks}
+							<td class="bricklink">
+								{#if row.brickLink}
+									<a
+										href={`https://www.bricklink.com/v2/catalog/catalogitem.page?P=${encodeURIComponent(row.brickLink.number)}#T=C&C=${row.brickLink.color}`}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={`Open ${row.label} on BrickLink (new tab)`}
+									>
+										Open <ExternalLink size={12} aria-hidden="true" />
+									</a>
+								{/if}
+							</td>
+						{/if}
 					</tr>
 				{/each}
 				{#if !visible.length}<tr>
-						<td colspan={quantities ? 3 : 2}>No matching entries.</td>
+						<td colspan={bricks ? 4 : quantities ? 3 : 2}>No matching entries.</td>
 					</tr>{/if}
 			</tbody>
 		</table>
@@ -320,6 +348,7 @@
 
 <style>
 	.inspection-table {
+		container: inventory / inline-size;
 		font-size: 0.85rem;
 		color: var(--ps-body);
 		overflow-anchor: none;
@@ -358,6 +387,78 @@
 		height: var(--inspection-list-height, auto);
 		overflow: clip;
 		touch-action: pan-y;
+	}
+	.downloads {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+		margin-bottom: 8px;
+	}
+	.downloads a,
+	.bricklink a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 5px;
+		color: var(--ps-heading);
+	}
+	.downloads a {
+		font-size: clamp(0.74rem, 3.2vw, 0.875rem);
+		min-height: 40px;
+		border-radius: 8px;
+		border: 1px solid var(--ps-border);
+		text-decoration: none;
+	}
+	.downloads a:hover {
+		background: var(--ps-section-muted);
+	}
+	.bricklink a {
+		position: relative;
+		z-index: 1;
+	}
+	@media (width < 840px) {
+		.bricklink {
+			display: none;
+		}
+		.downloads a {
+			min-height: 32px;
+		}
+		.table-space {
+			overflow: hidden auto;
+			overscroll-behavior-y: contain;
+		}
+	}
+	@media (width >= 840px) {
+		.bricks th:first-child {
+			width: 42%;
+		}
+		.bricks th:nth-child(3) {
+			width: 5rem;
+		}
+		.bricks .bricklink {
+			width: 4.5rem;
+			padding-inline: 3px;
+		}
+	}
+	@media (width >= 840px) {
+		@container inventory (width < 425px) {
+			.bricks thead th:nth-child(3) {
+				width: 4.25rem;
+			}
+			.bricks .bricklink {
+				width: 3.8rem;
+			}
+			.bricks :is(td, button) {
+				padding-inline: 3px;
+			}
+			.bricks tbody button {
+				gap: 5px;
+			}
+			.bricks tbody img {
+				width: 34px;
+				height: 34px;
+			}
+		}
 	}
 	[data-expanded='true'] .table-space {
 		overflow: hidden auto;

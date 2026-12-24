@@ -185,8 +185,12 @@ export class SpatialElementPaneController {
 			const anchor = this.restoreAnchor;
 			this.restoreAnchor = undefined;
 			this.resizeAnchor = undefined;
-			const y = Math.max(0, this.neutralY(anchor.element.getBoundingClientRect().top) + this.scrollY + anchor.offset - this.readingTop);
-			window.scrollTo({ top: y, behavior: 'instant' });
+			// A reader may already have scrolled to the footer while the new
+			// layout was settling. A stale section anchor must not pull them back.
+			if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 1) {
+				const y = Math.max(0, this.neutralY(anchor.element.getBoundingClientRect().top) + this.scrollY + anchor.offset - this.readingTop);
+				window.scrollTo({ top: y, behavior: 'instant' });
+			}
 			syncStageScrollToNative();
 			this.scrollY = getStageVisualScrollPosition().scrollY;
 		}
@@ -206,12 +210,12 @@ export class SpatialElementPaneController {
 		const enhanced = this.stage?.classList.contains('stage-virtual-scroll-active');
 		// Keep the submenu centred on the pane's lower edge until the last section
 		// passes it. Cached document bounds avoid layout reads on scroll frames.
-		const submenuExit = Math.min(0, this.contentBottom - this.scrollY - (pane.body.y + pane.body.height));
+		const paneExit = Math.min(0, this.contentBottom - this.scrollY - (pane.body.y + pane.body.height));
 		for (const region of this.scrollRegions) {
-			const followsContent = region.hasAttribute('data-spatial-detail-pane-submenu-shell') || region.classList.contains('spatial-element-tabs-anchor');
-			this.setStyle(region, '--spatial-pane-fixed-compensation', `${(enhanced ? this.scrollY : 0) + (followsContent ? submenuExit : 0)}px`);
+			const followsContent = region.matches('[data-spatial-detail-pane-header], [data-spatial-detail-pane-surface], [data-spatial-detail-pane-submenu-shell], .spatial-element-tabs-anchor');
+			this.setStyle(region, '--spatial-pane-fixed-compensation', `${(enhanced ? this.scrollY : 0) + (followsContent ? paneExit : 0)}px`);
 		}
-		const clip = resolvePaneScrollClip(this.bodyTop, this.bodyHeight, pane.body.y, pane.body.y + pane.body.height, this.scrollY);
+		const clip = resolvePaneScrollClip(this.bodyTop, this.bodyHeight, pane.body.y + paneExit, pane.body.y + pane.body.height + paneExit, this.scrollY);
 		const clipPath = `inset(${clip.top}px 0 ${clip.bottom}px 0 round 0 0 var(--spatial-element-panel-radius) var(--spatial-element-panel-radius))`;
 		if (this.body.style.clipPath !== clipPath) this.body.style.clipPath = clipPath;
 		this.root.toggleAttribute('data-spatial-detail-pane-clipped', true);

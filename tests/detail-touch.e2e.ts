@@ -77,13 +77,17 @@ async function expectTwoFingerPan(page: Page, spreadRatio: number, scrolled = fa
 		await touch(cdp, 'touchMove', points(step / 12));
 		await page.waitForTimeout(30);
 	}
-	// Keep both fingers down while the existing dolly damping settles. The
-	// grabbed model point must follow their midpoint even as page reveal
-	// changes the camera projection; pan must not turn into orbit rotation.
+	// The hit is on the cube surface. Its origin is farther away and
+	// therefore travels fewer pixels than the point under the fingers.
 	await page.evaluate(() => window.__stageVisualTest!.settle(45));
 	const moved = await projectedModelOrigin(page);
-	expect(moved.x - center.x).toBeCloseTo(48, 0);
-	expect(moved.y - center.y).toBeCloseTo(30, 0);
+	const hit = await page.evaluate(() => window.__stageVisualTest!.getDetailPose()!.zoomAnchor!);
+	expect(hit.x - center.x).toBeCloseTo(48, 0);
+	expect(hit.y - center.y).toBeCloseTo(30, 0);
+	expect(moved.x).toBeGreaterThan(center.x);
+	expect(moved.y).toBeGreaterThan(center.y);
+	// A paused gesture has no release inertia.
+	await page.waitForTimeout(200);
 	await touch(cdp, 'touchEnd', []);
 	await page.evaluate(() => window.__stageVisualTest!.settle(30));
 	const released = await projectedModelOrigin(page);
@@ -98,8 +102,7 @@ async function expectTwoFingerPan(page: Page, spreadRatio: number, scrolled = fa
 	else if (spreadRatio < 1) expect(ratio).toBeLessThan(0.9);
 	else expect(ratio).toBeCloseTo(1, 1);
 	expect(Math.max(...final.orientation.map((value, index) => Math.abs(value - initial.orientation[index])))).toBeLessThan(0.001);
-	if (scrolled) expect(final.y).toBeLessThan(initial.y - 40);
-	else expect(final.y).toBeLessThan(3);
+	expect(final.y).toBe(initial.y);
 	expect(final.scale).toBe(1);
 	await cdp.detach();
 }
@@ -211,7 +214,7 @@ test('touch and pen never leave CSS hover while a real mouse still works', async
 	await expect(page.locator('[data-mouse-hover]')).toHaveCount(0);
 });
 
-test('a scrolled pinch starts revealing immediately without duplicate dolly or projection jumps', async ({ page }) => {
+test('a scrolled pinch clears panels in place without duplicate dolly or projection jumps', async ({ page }) => {
 	await openDetail(page);
 	await page.evaluate(() => scrollTo(0, 140));
 	await page.evaluate(() => window.__stageVisualTest!.settle(30));
@@ -226,12 +229,10 @@ test('a scrolled pinch starts revealing immediately without duplicate dolly or p
 		await page.waitForTimeout(40);
 		const sample = await page.evaluate(() => ({ y: scrollY, state: window.__stageVisualTest!.getState(), width: window.__stageVisualTest!.getModelRect()!.width }));
 		if (step === 3) {
-			expect(sample.y).toBeLessThan(initial.y - 2);
-			expect(sample.state.uiOpacity).toBeLessThan(0.99);
+			expect(sample.state.uiFocus).toBeGreaterThan(0);
 		}
-		// Page reveal and surface fade share one progress value, rather than
-		// first restoring the main header and then hiding it again.
-		expect(Math.abs(sample.state.uiOpacity - sample.y / initial.y)).toBeLessThan(0.06);
+		// Preserve the current reading position during a manual pinch.
+		expect(sample.y).toBe(initial.y);
 		expect(sample.width / previousWidth).toBeGreaterThan(0.97);
 		expect(sample.width / previousWidth).toBeLessThan(1.09);
 		previousWidth = sample.width;
@@ -239,7 +240,7 @@ test('a scrolled pinch starts revealing immediately without duplicate dolly or p
 	await touch(cdp, 'touchEnd', []);
 	await page.evaluate(() => window.__stageVisualTest!.settle(60));
 	const final = await page.evaluate(() => ({ y: scrollY, width: window.__stageVisualTest!.getModelRect()!.width }));
-	expect(final.y).toBeLessThan(initial.y - 40);
+	expect(final.y).toBe(initial.y);
 	expect(final.width / initial.width).toBeGreaterThan(1.1);
 	expect(final.width / initial.width).toBeLessThan(1.4);
 	expect(await page.evaluate(() => visualViewport!.scale)).toBe(1);

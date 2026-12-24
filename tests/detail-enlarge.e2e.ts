@@ -118,15 +118,16 @@ test('ordinary wheel after a click reset continues scrolling without zooming', a
 });
 
 test('sections keep their gap to the projected submenu and nearby sections blur', async ({ page }) => {
-	await page.setViewportSize({ width: 1700, height: 900 });
+	await page.setViewportSize({ width: 1700, height: 1100 });
 	await open(page);
 	const read = () => page.evaluate(() => {
 		const frame = document.querySelector('[data-spatial-element-tabs-panel-anchor] [data-stage-panel-fallback]') as HTMLElement;
 		const panel = window.__stageVisualTest!.getPanelRect(frame)!;
 		const list = document.querySelector('.spatial-element-section-list')!;
-		const section = list.querySelector('[data-spatial-element-section-near-viewport]')!;
+		const section = list.querySelector('.content-section')!;
 		return { gap: list.getBoundingClientRect().top - panel.y - panel.height, blur: getComputedStyle(section).filter };
 	});
+	await expect(page.locator('.spatial-element-section-list .content-section').first()).toHaveAttribute('data-spatial-element-section-near-viewport');
 	const initial = await read();
 	await page.evaluate(() => window.__stageVisualTest!.setView({ zoom: 0.45 }));
 	const zoomed = await read();

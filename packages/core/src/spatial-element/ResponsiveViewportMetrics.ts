@@ -7,7 +7,7 @@ export class ResponsiveViewportMetrics {
 	private observer?: ResizeObserver;
 	private frame = 0;
 	private snapshot?: ResponsiveLayoutInput;
-	private visibleHeight = 0;
+	private visibleSnapshot?: ResponsiveLayoutInput;
 	constructor(private readonly container: HTMLElement) {}
 	start() {
 		if (this.probe) return;
@@ -27,7 +27,7 @@ export class ResponsiveViewportMetrics {
 	/** Cached reads never force layout during animation. */
 	read(mode: 'stable' | 'visible' = 'stable'): ResponsiveLayoutInput | undefined {
 		if (!this.snapshot) return;
-		return mode === 'stable' ? this.snapshot : { ...this.snapshot, height: this.visibleHeight };
+		return mode === 'stable' ? this.snapshot : this.visibleSnapshot;
 	}
 	destroy() {
 		cancelAnimationFrame(this.frame);
@@ -38,7 +38,7 @@ export class ResponsiveViewportMetrics {
 		window.removeEventListener('orientationchange', this.schedule);
 		this.probe?.remove();
 		this.probe = undefined;
-		this.snapshot = undefined;
+		this.snapshot = this.visibleSnapshot = undefined;
 	}
 	private readonly schedule = () => {
 		if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; this.measure(); });
@@ -48,15 +48,15 @@ export class ResponsiveViewportMetrics {
 		const style = getComputedStyle(this.probe);
 		const px = (value: string) => Number.parseFloat(value) || 0;
 		const previous = JSON.stringify(this.snapshot);
-		const previousVisibleHeight = this.visibleHeight;
-		this.visibleHeight = window.innerHeight;
+		const previousVisibleHeight = this.visibleSnapshot?.height;
 		this.snapshot = {
 			width: window.innerWidth,
 			height: this.probe.getBoundingClientRect().height,
 			scrollbarWidth: Math.max(0, window.innerWidth - document.documentElement.getBoundingClientRect().width),
 			safeArea: { top: px(style.paddingTop), right: px(style.paddingRight), bottom: px(style.paddingBottom), left: px(style.paddingLeft) }
 		};
-		if (previous !== JSON.stringify(this.snapshot) || previousVisibleHeight !== this.visibleHeight)
+		this.visibleSnapshot = { ...this.snapshot, height: window.innerHeight };
+		if (previous !== JSON.stringify(this.snapshot) || previousVisibleHeight !== this.visibleSnapshot.height)
 			window.dispatchEvent(new Event(STAGE_PANEL_LAYOUT_EVENT));
 	}
 }

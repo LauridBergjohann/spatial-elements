@@ -19,6 +19,9 @@ test('acceleration agrees with mesh picking without changing shared indices, gro
 	mesh.position.set(1, 2, 3);
 	mesh.updateMatrixWorld();
 	const index = new InspectionRaycast();
+	expect(index.ready(mesh)).toBe(false);
+	index.prepare(mesh);
+	expect(index.ready(mesh)).toBe(true);
 	for (let x = -3; x <= 3; x += 0.5) {
 		const ray = new Raycaster(new Vector3(x, 2, 10), new Vector3(0, 0, -1));
 		const actual = index.distance(mesh, ray),
@@ -30,5 +33,6 @@ test('acceleration agrees with mesh picking without changing shared indices, gro
 	expect(geometry.groups).toEqual(groups);
 	expect(geometry.boundingBox).toBeNull();
 	index.clear();
+	expect(index.ready(mesh)).toBe(false);
 	expect(geometry.index!.array).toEqual(original);
 });

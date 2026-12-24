@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
 import ts from 'typescript';
+import { linkedHero } from '../packages/core/src/spatial-element/spatialHero.js';
 
 // Execute the actual Svelte-script functions with their existing ports. This
 // checks the commit boundary without reproducing either implementation or Kit.
@@ -11,11 +12,12 @@ function script(path: string) {
 	return ts.createSourceFile(path, body, ts.ScriptTarget.ESNext, true, ts.ScriptKind.TS);
 }
 const stage = script('../packages/sveltekit/src/stage/Stage.svelte');
+const route = stage.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'heroRoute');
 const capture = stage.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'captureNavigation');
 const bridge = script('../packages/sveltekit/src/catalog/ScrollNavigationBridge.svelte');
 const registration = bridge.statements.find(node => ts.isExpressionStatement(node) &&
 	ts.isCallExpression(node.expression) && node.expression.expression.getText(bridge) === 'onNavigate');
-if (!capture || !registration || !ts.isExpressionStatement(registration) || !ts.isCallExpression(registration.expression))
+if (!route || !capture || !registration || !ts.isExpressionStatement(registration) || !ts.isCallExpression(registration.expression))
 	throw new Error('Missing production navigation hooks');
 const navigateCallback = registration.expression.arguments[0].getText(bridge);
 function compile(body: string) {
@@ -23,15 +25,17 @@ function compile(body: string) {
 		compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None }
 	}).outputText);
 }
-const captureFactory = compile(`
- const { heroRegistration, fullscreenController, navigationFeedback, transition, experience, pageSignature,
+const createCapture = compile(`
+ const { linkedHero, heroRegistration, fullscreenController, navigationFeedback, transition, experience, pageSignature,
    setZoomFocusState, restingZoomFocus, earlyTransition, destroyed = false,
    presentationHost, catalogEndpoints, recordNavigationPage = () => {}, prepareCatalogSummaryTransfer = () => undefined } = ports;
  let navigationTimings, navigationGeneration = 0, reuseCatalogPage = false, retainedPageSignature, isPageReady = true,
-   sceneLink = ports.sceneLink, sceneOrigin = ports.sceneOrigin, summaryTransfer = ports.summaryTransfer;
+   heroPair = ports.heroPair, sceneLink = ports.sceneLink, sceneOrigin = ports.sceneOrigin, summaryTransfer = ports.summaryTransfer;
+ ${route.getText(stage)}
  ${capture.getText(stage)}
  return { captureNavigation, state: () => ({ navigationTimings, reuseCatalogPage, retainedPageSignature, isPageReady }) };
 `);
+const captureFactory = (ports: object) => createCapture({ linkedHero, ...ports });
 const bridgeFactory = compile(`
  const { controller, onCapture, interruptVisuals, onRestored, disableScrollHandling,
    sections, endpoints, focusDestination, rememberPosition } = ports;
@@ -250,15 +254,39 @@ test('a custom hero destination leaves the route to Kit even when a product endp
 	const source = sourceFixture(), nav = navigation(), cancel = vi.fn(), releasePage = vi.fn();
 	const capture = captureFactory({
 		...source.ports,
-		experience: { releasePage },
+		experience: { releasePage, captureHeroJourney: vi.fn(() => undefined) },
 		transition: { ...source.ports.transition, cancel }
 	});
 	capture.captureNavigation(nav.value, {
+		dataset: { heroLink: '3' },
 		hasAttribute: (name: string) => ['data-hero-link', 'data-hero-custom'].includes(name)
 	});
 	expect(source.snapshot).not.toHaveBeenCalled();
 	expect(cancel).toHaveBeenCalledOnce();
 	expect(releasePage).toHaveBeenCalledOnce();
+});
+
+test('a shared hero link keeps its object ID for Back and Forward on the same pair of routes', () => {
+	const source = sourceFixture(), nav = navigation(), captureHeroJourney = vi.fn(() => 'pickup');
+	const capture = captureFactory({
+		...source.ports,
+		heroRegistration: { read: () => ({}) },
+		experience: { releasePage: vi.fn(), captureHeroJourney },
+		transition: { ...source.ports.transition, cancel: vi.fn() }
+	});
+	capture.captureNavigation(nav.value, {
+		dataset: { heroLink: '5' },
+		hasAttribute: (name: string) => ['data-hero-link', 'data-hero-custom'].includes(name)
+	});
+	expect(captureHeroJourney).toHaveBeenNthCalledWith(1, 5, undefined, undefined, false);
+	const { from, to } = nav.value;
+	capture.captureNavigation({ ...nav.value, type: 'popstate', from: to, to: from });
+	capture.captureNavigation({ ...nav.value, type: 'popstate' });
+	expect(captureHeroJourney.mock.calls.slice(1)).toEqual([[undefined, 'pickup', undefined, true], [undefined, 'pickup', undefined, false]]);
+	expect(source.snapshot).not.toHaveBeenCalled();
+	capture.captureNavigation({ ...nav.value, type: 'popstate', to: { url: new URL('/other', from.url) } });
+	expect(captureHeroJourney).toHaveBeenCalledTimes(3);
+	expect(source.snapshot).toHaveBeenCalledOnce();
 });
 
 test('a shell link from a registered hero resolves a visible scene without a history occurrence', () => {

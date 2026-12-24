@@ -28,7 +28,7 @@
 	let { children }: { children: Snippet } = $props();
 	let mode = $state<'light' | 'dark'>('light');
 	let ready = $state(false);
-	let system = false;
+	let system = true;
 	onMount(() => {
 		ready = true;
 		const preference = matchMedia('(prefers-color-scheme: dark)');
@@ -36,8 +36,8 @@
 			if (system) mode = preference.matches ? 'dark' : 'light';
 		};
 		try {
-			const stored = localStorage.getItem('spatial-elements-theme');
-			system = stored === 'system';
+			const stored = sessionStorage.getItem('spatial-elements-theme');
+			system = stored !== 'light' && stored !== 'dark';
 			if (stored === 'light' || stored === 'dark') mode = stored;
 		} catch {
 			/* Storage is optional. */
@@ -54,7 +54,7 @@
 		system = false;
 		mode = value;
 		try {
-			localStorage.setItem('spatial-elements-theme', value);
+			sessionStorage.setItem('spatial-elements-theme', value);
 		} catch {
 			/* The choice still applies in memory. */
 		}

@@ -18,7 +18,7 @@ for (const width of [1440, 430]) for (const javaScriptEnabled of [false, true]) 
 			await carousel.locator('.controls a').nth(2).click();
 			await expect.poll(() => rail.evaluate(el => el.scrollLeft / el.clientWidth)).toBeCloseTo(2, 1);
 			expect(await rail.evaluate(el => el.clientHeight)).toBe(before);
-			await carousel.locator('[data-carousel-item="ring"] .information').first().click();
+			await carousel.locator('[data-carousel-item="ring"] .spatial-element-target').first().click();
 			await expect(page).toHaveURL(/elements\/ring/);
 		} finally { await context.close(); }
 	});

@@ -18,7 +18,7 @@ function fixture() {
 		catalogLayer: layer, renderer: { coordinateSystem: 2001 }, renderRequestId: 41,
 		pipeline: { backgroundOutputHeld: false, ensureCatalogWarmOutputContext: vi.fn(() => undefined) },
 		renderInvalidated: false, stagedAwaitingFirstFrame: false, render: vi.fn(),
-		renderFrame: vi.fn(), deviceMotion: { update: vi.fn() },
+		renderFrame: vi.fn(), deviceMotion: { reset: vi.fn(), update: vi.fn() },
 		preparationGate: { setPaused: vi.fn() }, detailPreparationGate: { setPaused: vi.fn() },
 		catalogPresentation: { active: true }, releaseSpatialCapture: vi.fn(),
 		backgroundCanvas: { style: { removeProperty: vi.fn() } },

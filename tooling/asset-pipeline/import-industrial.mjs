@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { createIO, readAsset } from './showcase-io.mjs';
+import { buildHksPair } from './hks-display.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const examples = path.resolve(process.env.BRAND_EXAMPLES_ROOT ?? path.join(root, '../spatial-elements-brand-examples'));
 const brands = path.resolve(process.env.BRAND_ASSETS_ROOT ?? path.join(root, '../assets/brands'));
@@ -30,9 +31,17 @@ for (const name of ['asv101', 'hks-g4', 'atv230', 'dsp-lcd', 'dsp002', 'fkl003',
 	const directory = path.join(staticRoot, 'assets/showcase', id);
 	await fs.mkdir(directory, { recursive: true });
 	const representations = {};
+	const repaired = id === 'wurm-hks-g4' ? await buildHksPair(io, pair, {
+		low: await fs.readFile(path.join(examples, 'static', pair.low.url)),
+		high: await fs.readFile(path.join(examples, 'static', pair.high.url))
+	}) : undefined;
+	if (repaired) pair.revision = 'hks-g4-metres-front-3';
 	for (const lod of ['low', 'high']) {
 		const url = `/assets/showcase/${id}/${id}-${lod}.glb`;
-		await fs.copyFile(path.join(examples, 'static', pair[lod].url), path.join(staticRoot, url));
+		if (repaired) {
+			await fs.writeFile(path.join(staticRoot, url), repaired[lod].bytes);
+			pair[lod].revision = repaired[lod].costs.sha256;
+		} else await fs.copyFile(path.join(examples, 'static', pair[lod].url), path.join(staticRoot, url));
 		pair[lod].url = url;
 		const { document, costs } = await readAsset(io, path.join(staticRoot, url));
 		if (costs.sha256 !== pair[lod].revision) throw new Error(`Changed reviewed model: ${url}`);
@@ -46,7 +55,9 @@ for (const name of ['asv101', 'hks-g4', 'atv230', 'dsp-lcd', 'dsp002', 'fkl003',
 		await sharp(path.join(examples, 'static', source.poster.src)).resize(1024, 1024, { fit: 'contain', background: '#00000000' }).webp({ quality: 90 }).toFile(path.join(staticRoot, poster.src));
 	}
 	const entry = {
-		...source, brandId: 'wurm', spatialElementId: id, pair, poster,
+		...source,
+		...(repaired ? { deviations: ['Both LODs use the intact control membrane and one LCD surface. Low omits buried carrier faces.'] } : {}),
+		brandId: 'wurm', spatialElementId: id, pair, poster,
 		source: { origin: 'website-static', file: pair.high.url.slice(1), sha256: pair.high.revision, costs: representations.high.costs },
 		provenance: { repository: 'spatial-elements-brand-examples', manifest: `src/lib/catalog/assets/generated/optimized/${id}.json`, source: source.source },
 		representations

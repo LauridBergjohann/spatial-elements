@@ -4,9 +4,19 @@ import { createHash } from 'node:crypto';
 
 const root = new URL('./bricks/', import.meta.url);
 const base = 'https://library.ldraw.org/library/official/';
-// Studio-specific decorations have no redistributable license in the supplied library.
+import { builds, sourceFile } from './brick-sources.mjs';
+// Map Studio names to licensed LDraw geometry, keeping the original inventory keys.
 export const replacements = {
-	'bl_98138pb182.dat': '98138.dat',
+	'bl_98138pb182.dat': '98138p2w.dat',
+	'3069bpb436.dat': '3069bp0i.dat',
+	'87079pb404.dat': '87079p09.dat',
+	'3069bpb856.dat': '3069bpcc.dat',
+	'bl_3039pb140.dat': '3039pcl.dat',
+	'bl_3039pb132.dat': '3039pcm.dat',
+	'bl_15210pb085.dat': '15210pc0.dat',
+	'85984pb100.dat': '85984pc1.dat',
+	'39802pb01.dat': '39802p01.dat',
+	'3039px14.dat': '3039p14.dat',
 	'3068bptd.dat': '3068b.dat',
 	'20398c01.dat': '3899.dat'
 };
@@ -76,12 +86,16 @@ async function part(name) {
 	pending.set(name, task);
 	return task;
 }
-for (const size of ['Micro', 'Medi', 'Maxi']) {
-	const name = `Police Car ${size}.ldr`;
+for (const { title, slug, id } of builds) {
+	const name = title + '.ldr';
 	const input =
 		process.argv.find((a) => a.startsWith('--source='))?.slice(9) ??
 		path.resolve('../assets/playground');
-	const text = await fs.readFile(path.join(input, name), 'utf8');
+	const text = await fs.readFile(sourceFile(input, slug, 'ldr'), 'utf8');
+	await fs.copyFile(
+		sourceFile(input, slug, 'csv'),
+		new URL('../../../apps/website/static/assets/assembly/' + id + '.csv', root)
+	);
 	await fs.writeFile(new URL('models/' + name, root), text);
 	const embedded = new Set(
 		text
@@ -90,7 +104,7 @@ for (const size of ['Micro', 'Medi', 'Maxi']) {
 			.map((l) => l.slice(7).toLowerCase())
 	);
 	for (const ref of references(text)) if (!embedded.has(ref)) await part(ref);
-	console.log(`${size}: ${records.size} licensed dependencies`);
+	console.log(`${id}: ${records.size} licensed dependencies`);
 }
 const configuration = await download('LDConfig.ldr');
 if (!configuration) throw new Error('Missing LDConfig.ldr');

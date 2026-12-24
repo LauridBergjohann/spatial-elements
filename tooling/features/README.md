@@ -13,7 +13,7 @@ Leave the preview running and use a second terminal.
 
 ```sh
 node tooling/features/capture.mjs room-flight
-node tooling/features/capture.mjs art journey lighting context hover wheel trackpad gestures tilt controller scan compact-header cards scenes rail-switch fullscreen
+node tooling/features/capture.mjs art journey lighting context hover hero-journey wheel trackpad gestures tilt controller scan compact-header cards scenes rail-switch fullscreen
 node tooling/features/capture.mjs material-surfaces part-focus properties watch-map docking linked-inventory part-outlines
 node tooling/features/capture.mjs
 node tooling/features/documents.mjs item-workstation
@@ -30,24 +30,25 @@ The subpage MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a s
 
 | Scene | Showcase path | Action and result | Pixels | Seconds | kB |
 | --- | --- | --- | --- | ---: | ---: |
-| room-flight | consumer | Hover M750, open it and use Back | 1440 × 716 | 8.20 | 1284 |
+| room-flight | consumer | Hover M750, open it and use Back | 1440 × 716 | 8.20 | 1353 |
 | adaptive-minimap | workbench/zyklop-speed | Ctrl-wheel over head, select map to reset | 1440 × 820 | 6.97 | 3319 |
 | comparison-rail | industrial | Focus dot, right to workstation, left to shelving | 1440 × 712 | 5.73 | 326 |
-| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2410 |
-| part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.43 | 267 |
-| linked-inventory | Kraftform Kompakt, workstation and FKP003 | Select in 3D and in the list, then turn the controller towards the selected inputs | 1440 × 650 | 15.40 | 989 |
+| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2395 |
+| part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.43 | 259 |
+| linked-inventory | Kraftform Kompakt, workstation and FKP003 | Select in 3D and in the list, then turn the controller towards the selected inputs | 1440 × 650 | 15.40 | 1022 |
 | properties | workbench | Increase the quantity in the carousel, open the tool set and reduce the quantity before returning | 1440 × 796 | 10.50 | 1451 |
 | watch-map | exclusive/chronograph | Zoom towards the crown, pan and hover the minimap before resetting | 1440 × 900 | 10.30 | 4203 |
-| docking | exclusive/chronograph | Follow the product controls into the header as the submenu docks | 1440 × 792 | 7.57 | 1051 |
-| part-outlines | playground/brick-police-maxi | Select the hidden hitch, turn the car and clear the selection from the rear | 1440 × 650 | 12.70 | 4099 |
+| docking | exclusive/chronograph | Follow the controls into the header as the submenu docks and highlights the current section | 1440 × 792 | 7.57 | 1052 |
+| part-outlines | playground/brick-police-maxi | Select the hidden hitch, turn the car and clear the selection from the rear | 1440 × 650 | 12.70 | 3715 |
 | guided-features | workbench/zyklop-speed | Scroll between lock and sleeve, return | 1440 × 762 | 5.67 | 851 |
-| guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.90 | 445 |
+| guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.90 | 458 |
 
 ### Additional recordings
 
 | Scene | Showcase path | Action and result | Pixels | Seconds |
 | --- | --- | --- | --- | ---: |
 | journey | showcase to workbench/kraftform-kompakt | Open collection and case, rotate, zoom to sockets and return via minimap and Back | 1600 × 900 | 25.03 |
+| hero-journey | consumer | Open Playground from the pickup and close the scene around it with Back | 1440 × 834 | 7.93 |
 | hover | consumer | Point across the desk and return | 1200 × 580 | 7.53 |
 | wheel | workbench/zyklop-speed | Hold Ctrl and use the mouse wheel to zoom in and out | 1440 × 820 | 5.50 |
 | trackpad | workbench/zyklop-speed | Precision pinch around the pointer, then reverse | 1440 × 820 | 6.10 |
@@ -71,12 +72,12 @@ The compact header recording checks the return request and drives that scroll on
 | --- | --- | --- | ---: |
 | material-surfaces | Exclusive chronograph, same corner enlarged in both themes | frosted, glass | 11, 11 |
 | accessible-baseline | Hex keys with and without JavaScript | enabled, fallback | 72, 68 |
-| part-focus | Police Car Maxi, step 19 with part focus switched on and off | focus-on, focus-off | 160, 153 |
+| part-focus | Big Police Pickup Truck, step 19 with part focus switched on and off | focus-on, focus-off | 158, 163 |
 | adaptive-layout | K860 at 390 × 844, 1024 × 768, 1650 × 1040 and 2400 × 1040 | keyboard-xs, keyboard-m, keyboard-xl, keyboard-3xl | varies |
 | lighting | Workstation in light and dark themes | station-light, station-dark | varies |
 | context | Carousel product link and illustrated native link menu | context | varies |
 | art | Four input diagrams and three SpaceMouse models, generated by inputs.mjs | gestures, trackpad, wheel, controller, family (SVG) | varies |
-| navigation | Chronograph, Consumer desk and Police Car Maxi | foundations, content-pages, detail-pages | 20, 21, 74 |
+| navigation | Chronograph, Consumer desk and Big Police Pickup Truck | foundations, content-pages, detail-pages | 20, 24, 68 |
 
 The browser context menu sits outside the page capture. The recorder checks the link reached by a real right-click and draws an illustrative menu over that location. The stylised controller family follows the [3Dconnexion model range](https://3dconnexion.com/us/spacemouse/).
 
@@ -90,6 +91,9 @@ Use the PDFs under apps/website/static/assets/assembly. After replacing a source
 | police-car-micro | 22 | Landscape | 1, 4, 8, 13, 15, 17, 20 |
 | police-car-medi | 36 | Landscape | 1, 8, 14, 21, 25, 31, 36 |
 | police-car-maxi | 43 | Landscape | 1, 8, 14, 19, 24, 30, 40 |
+| brick-volcano-atv | 15 | Landscape | 1, 3, 5, 8, 10, 12, 15 |
+| brick-firestation | 113 | Landscape | 1, 21, 40, 61, 79, 95, 113 |
+| brick-volcano-truck | 196 | Landscape | 1, 29, 59, 85, 120, 166, 196 |
 
 ## Feature overview
 

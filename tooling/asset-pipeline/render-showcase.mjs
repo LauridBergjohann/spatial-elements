@@ -41,9 +41,10 @@ let poses = JSON.parse(
 	await readFile(path.join(root, 'apps/website/src/lib/showcase/presentation.json'), 'utf8')
 );
 if (bricks) {
+ const { brickView } = await import('../../apps/website/src/lib/showcase/brickView.ts');
  const models = JSON.parse(await readFile(path.join(root, 'apps/website/src/lib/showcase/brick-assets.json'), 'utf8'));
  assets = models.map(model => ({ spatialElementId: model.id, source: { sha256: model.sourceSha256 }, pair: { ...model.geometry, assetToFrame: [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1] } }));
- poses = Object.fromEntries(models.map(model => [model.id, { camera: { azimuth: 35, elevation: 25 } }]));
+ poses = Object.fromEntries(models.map(model => [model.id, { camera: brickView(model.id) }]));
 }
 const selection = process.argv
 	.find((value) => value.startsWith('--only='))

@@ -1,12 +1,15 @@
 import { AssemblyFocus } from './AssemblyFocus.js';
 import { DetailInspection, assemblyOverview } from './DetailInspection.js';
 import { ScenePreviews } from './ScenePreviews.js';
+import { HeroJourney } from './HeroJourney.js';
+import { HeroPreload } from './HeroPreload.js';
 import { SpatialHeroScene } from './SpatialHeroScene.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 import { DetailSectionTimeline, type DetailCameraPose } from './DetailSectionTimeline.js';
 import { DetailSectionCallouts } from './DetailSectionCallouts.js';
 import { DetailHeroParallax, sampleDetailHeroParallax } from './DetailHeroParallax.js';
 import type { DetailSectionFrame, SpatialSectionView } from '../spatial-element/spatialSplitSection.js';
+import { ZoomFilterPreparation } from './ZoomFilterPreparation.js';
 import { initializeDeviceOrientationMath } from '../catalog/listDeviceOrientation.js';
 import { DeviceYawFilter, screenOrientation } from '../catalog/deviceYaw.js';
 import type {
@@ -164,6 +167,82 @@ export class StageExperience {
 		return true;
 	}
 	cancelScenePreview(keepReturn = false) { this.previews.cancel(keepReturn); }
+	private readonly heroPreload = new HeroPreload();
+	prefetchHero(config: ReturnType<SpatialHeroRegistration['read']>, parked?: NonNullable<ReturnType<HeroJourney['close']>>) {
+		if (this.disposed || !this.spatialHero || this.journey) return parked?.hero.dispose();
+		this.heroPreload.start(config, this.spatialHero, (registration, shared) =>
+			new SpatialHeroScene(registration, () => this.scheduleRender(), this.assets, this.environments,
+				this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom, shared),
+			this.renderer, this.isDarkRoom, parked);
+	}
+	private journey?: HeroJourney;
+	private journeyReady = false;
+	get firstJourneyPaint() { return this.journey?.firstPaint; }
+	private pickedHero?: ReturnType<SpatialHeroScene['heroPick']>;
+	private heroFeedback?: HTMLElement;
+	private endHeroFeedback() {
+		this.heroFeedback?.remove();
+		this.heroFeedback = undefined;
+	}
+	rememberHeroPick(index?: number, id?: string) {
+		const source = this.spatialHero;
+		const registration = source?.activeRegistration;
+		if (!source || !registration || !source.presented || registration.frame().reducedMotion ||
+			registration.frame().progress !== 0) return false;
+		const position = index ?? registration.read().elements.findIndex(item => item.element.id === id);
+		if (position < 0) return false;
+		const pick = this.pickedHero = source.heroPick(position);
+		if (!pick) return false;
+		this.endHeroFeedback();
+		const box = registration.canvas.getBoundingClientRect();
+		const spinner = this.heroFeedback = document.createElement('span');
+		spinner.dataset.heroLoading = '';
+		spinner.setAttribute('role', 'status');
+		spinner.setAttribute('aria-label', 'Loading scene');
+		spinner.style.left = Math.max(12, Math.min(innerWidth - 36, box.left + pick.origin.x * box.width + 22)) + 'px';
+		spinner.style.top = Math.max(12, Math.min(innerHeight - 36, box.top + pick.origin.y * box.height - 32)) + 'px';
+		document.body.append(spinner);
+		if (index !== undefined) source.press(position, this.renderer);
+		return true;
+	}
+	captureHeroJourney(index?: number, id?: string, destination?: string, inward = false) {
+		const source = this.spatialHero;
+		const pick = this.pickedHero;
+		this.pickedHero = undefined;
+		if (!source || this.journey) return;
+		const position = index ?? source.activeRegistration?.read().elements.findIndex(item => item.element.id === id);
+		if (position == null || position < 0) return;
+		const origin = pick?.index === position && index !== undefined ? pick : source.heroPick(position);
+		if (!origin) return;
+		const journey = HeroJourney.capture(source, origin, () => this.cancelHeroJourney(), inward, this.isDarkRoom());
+		if (!journey) return;
+		this.journey = journey;
+		this.journeyReady = false;
+		this.spatialHero = undefined;
+		journey.onMotion(() => this.endHeroFeedback());
+		const target = destination ?? (index === undefined ? this.heroPreload.retained?.id : undefined);
+		if (target) {
+			try {
+				this.heroPreload.startMotion(target, journey, this.renderer, this.isDarkRoom());
+			} catch (error) {
+				console.warn('Unable to start the prepared hero. Presenting the destination.', error);
+				this.cancelHeroJourney();
+			}
+		}
+		return origin.id;
+	}
+	cancelHeroJourney(finished = false) {
+		this.endHeroFeedback();
+		this.pickedHero = undefined;
+		const journey = this.journey;
+		this.journey = undefined;
+		if (!journey) return;
+		const parked = journey.close(finished);
+		if (finished) this.spatialHero?.render(this.renderer);
+		if (parked) this.prefetchHero(parked.config, parked);
+		this.requestRender();
+	}
+
 	private suspendedHero?: SpatialHeroScene;
 	setSpatialHero(registration?: SpatialHeroRegistration) {
 		const current = this.spatialHero;
@@ -174,8 +253,11 @@ export class StageExperience {
 			if (this.adoptedForward && current.suspend()) this.suspendedHero = current;
 			else current.dispose();
 		}
+		if (!registration && !this.journey) this.heroPreload.clear();
 		if (registration && this.environments) {
-			const adopted = this.previews.adopt(registration);
+			const preview = this.previews.adopt(registration);
+			if (preview) this.heroPreload.clear();
+			const adopted = preview ?? this.heroPreload.adopt(registration, this.journey, this.isDarkRoom());
 			if (adopted) {
 				this.suspendedHero?.dispose();
 				this.spatialHero = adopted;
@@ -183,9 +265,15 @@ export class StageExperience {
 			else {
 				this.suspendedHero?.dispose();
 				this.spatialHero = new SpatialHeroScene(registration, () => this.scheduleRender(), this.assets,
-					this.environments, this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom);
+					this.environments, this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom, undefined, this.journey?.sharedIds);
 			}
 			this.suspendedHero = undefined;
+			const journey = this.journey;
+			if (journey) void this.spatialHero.loaded.then(() => {
+				if (this.journey !== journey) return;
+				this.journeyReady = true;
+				this.requestRender();
+			});
 		}
 		this.requestRender();
 	}
@@ -259,7 +347,9 @@ export class StageExperience {
 					this.requestRender();
 					return true;
 				}
-				return this.captureCatalogGeometry(source.spatialElementId);
+				if (!this.captureCatalogGeometry(source.spatialElementId)) return false;
+				this.holdDetailOrientation();
+				return true;
 		}
 	}
 	prepareGeometryDestination(destination: CatalogGeometryDestination) {
@@ -321,7 +411,14 @@ export class StageExperience {
 	private stagedAwaitingFirstFrame = false;
 	private stagedSceneCacheOwner?: object;
 	private stagedRevealPreparing?: object;
-	private releaseStagedSensorHold?: () => void;
+	private releaseDetailSensorHold?: () => void;
+	/** Capture the tilted card first. The destination must start at its authored
+	 * pose, even if the previous detail view ended with a non-zero tilt. */
+	private holdDetailOrientation() {
+		this.releaseDetailSensorHold ??= holdDeviceOrientationForTransition();
+		this.deviceMotion.reset();
+	}
+
 	/** Use only already submitted source resources during the pre-route movement. */
 	beginStagedDetailMotion(source: CatalogGeometryEndpoint, fit: LayoutRect, targetOptions?: StagedDockTargetOptions) {
 		if (!this.catalogLayer || this.spatialCapture || this.catalogHandoff) return false;
@@ -338,8 +435,7 @@ export class StageExperience {
 		cancelAnimationFrame(this.renderRequestId);
 		this.renderRequestId = 0;
 		this.catalogLayer.freezeStagedSource();
-		this.releaseStagedSensorHold = holdDeviceOrientationForTransition();
-		this.deviceMotion.update(0, 0, 0, 1);
+		this.holdDetailOrientation();
 		this.catalogHandoff = true; this.catalogMotionComplete = false;
 		this.preparationGate.setPaused(true); this.detailPreparationGate.setPaused(true);
 		this.setStagedDetailProgress(0);
@@ -365,6 +461,14 @@ export class StageExperience {
 	private deferredZoomPreparation = false;
 	private deferredScrollWarmup?: DeferredScrollWarmup;
 	private zoomPreparationFrame = 0;
+	private readonly zoomFilters = new ZoomFilterPreparation(() =>
+		!this.disposed && this.pageModelReady && !!this.viewportTarget && this.detailMediaActive &&
+		this.stageViewportVisible && !this.catalogHandoff && !this.catalogPresentation.active &&
+		!this.deferredZoomPreparation && !this.spatialCapture && !this.refinement &&
+		(this.refinementState === 'high' || this.refinementState === 'unavailable' || this.refinementState === 'failed') &&
+		!this.scrollActive && !this.modelInteractionActive && !this.animationActive && !this.renderInvalidated &&
+		!this.panelUiFocus && !this.detailReducedMotion?.matches
+	);
 	private catalogLayerAnimating = false;
 	private stagedPreparationIdle = 0;
 	private stagedPreparationFallback = false;
@@ -694,6 +798,9 @@ export class StageExperience {
 	private updateDetailSectionPose(binding = false) {
 		const frame = this.readDetailSections?.();
 		if (!frame || !this.controls || !this.initialViewCaptured || (!binding && (this.catalogHandoff || this.spatialCapture))) return;
+		// Manual input normally spans many frames with the same scroll intent.
+		// Keep the scroll pivot current without serializing and rebuilding every pose.
+		if (this.detailTimeline.holdManualPose(frame)) return;
 		const reference = this.controls.maxDistance;
 		const key = JSON.stringify([frame.scrollY, frame.documentScrollY, frame.scrollIntent, frame.anchors, frame.navigation, reference]);
 		if (!this.detailTimeline.isManual && key === this.sectionSampleKey) return;
@@ -725,10 +832,20 @@ export class StageExperience {
 		}
 		this.requestRender();
 	}
+	// Metrics publishes new snapshots on resize. Pointer, panel and camera reads
+	// can share one layout for the lifetime of each immutable snapshot.
+	private interactionMetrics?: Parameters<typeof resolveDetailLayout>[0];
+	private interactionLayout?: ReturnType<typeof resolveDetailLayout>;
+	private zoomMetrics?: Parameters<typeof resolveZoomLayout>[0];
+	private zoomLayout?: ReturnType<typeof resolveZoomLayout>;
 	private readDetailInteractionLayout() {
 		const input = this.catalog ? this.readLayoutMetrics?.('stable') : undefined;
 		if (!input) return;
-		const layout = resolveDetailLayout(input);
+		if (this.interactionMetrics !== input) {
+			this.interactionMetrics = input;
+			this.interactionLayout = resolveDetailLayout(input);
+		}
+		const layout = this.interactionLayout!;
 		const split = layout.composition === 'split';
 		const container = this.container;
 		return { media: this.detailMedia, split,
@@ -892,7 +1009,11 @@ export class StageExperience {
 		this.panels = new PanelPresentationController({
 			zoomLayout: () => {
 				const input = this.catalog ? this.readLayoutMetrics?.('visible') : undefined;
-				return input ? resolveZoomLayout(input) : undefined;
+				if (this.zoomMetrics !== input) {
+					this.zoomMetrics = input;
+					this.zoomLayout = input && resolveZoomLayout(input);
+				}
+				return this.zoomLayout;
 			},
 			camera: this.panelCamera,
 			contentScene: this.panelContentScene,
@@ -1029,12 +1150,13 @@ export class StageExperience {
 					this.model,
 					this.camera,
 					visible,
-					`${this.refinementState}/${this.completeSequenceEndpoint ? 'all' : this.modelSequence.state?.step}`,
+					this.refinementState,
 					this.controls?.target ?? this.initialControlsTarget,
 					splitAmount(this.readDetailSections?.()),
 					cover,
 					undefined,
-					reveal
+					reveal,
+					this.modelSequence.shadowStep(this.assetInstance?.scene, this.completeSequenceEndpoint)
 				);
 				if (!visible) cover(1 - this.catalogBackgroundReveal.value);
 				return true;
@@ -1155,7 +1277,9 @@ export class StageExperience {
 
 	/** Releases listeners, DOM layers, scene resources, controls, and GPU allocations. */
 	dispose() {
+		this.heroPreload?.clear();
 		this.previews?.dispose();
+		this.cancelHeroJourney();
 		this.spatialHero?.dispose(); this.spatialHero = undefined;
 		this.suspendedHero?.dispose(); this.suspendedHero = undefined;
 		if (this.disposed) return;
@@ -1167,8 +1291,8 @@ export class StageExperience {
 		}
 		this.releaseDeviceOrientation?.();
 		this.unsubscribeDeviceOrientation?.();
-		this.releaseStagedSensorHold?.();
-		this.releaseStagedSensorHold = undefined;
+		this.releaseDetailSensorHold?.();
+		this.releaseDetailSensorHold = undefined;
 		this.releaseSpatialCapture();
 		this.container.removeAttribute('data-stage-scroll-rendering');
 
@@ -1235,6 +1359,7 @@ export class StageExperience {
 		this.pipeline.releaseSequenceTransition();
 		// Window-level driver focus belongs only to the mounted detail viewer.
 		this.interaction.disconnectSpaceMouse();
+		this.zoomFilters.cancel();
 		cancelAnimationFrame(this.zoomPreparationFrame);
 		this.zoomPreparationFrame = 0;
 		this.deferredZoomPreparation = false;
@@ -2355,8 +2480,8 @@ export class StageExperience {
 		this.presentation.invalidateSceneEndpoints();
 		this.stagedAwaitingFirstFrame = false;
 		this.stagedDetailTarget = undefined;
-		this.releaseStagedSensorHold?.();
-		this.releaseStagedSensorHold = undefined;
+		this.releaseDetailSensorHold?.();
+		this.releaseDetailSensorHold = undefined;
 		this.catalogLayer?.finishStagedPanel();
 		this.releaseSpatialCapture();
 		this.spatialHero?.reveal();
@@ -2419,6 +2544,10 @@ export class StageExperience {
 			throw new Error('The stage camera is not ready for visual testing');
 		}
 
+		// A test camera move takes ownership just like a real orbit or dolly.
+		this.detailStory.takeManual();
+		const frame = this.readDetailSections?.();
+		if (frame) this.detailTimeline.takeManual(frame.scrollIntent);
 		this.clearZoomReset();
 		this.heroParallax.reset();
 		this.clearWheelZoom();
@@ -2582,6 +2711,7 @@ export class StageExperience {
 	getVisualTestDetailPose() {
 		return { position: this.camera.position.toArray(), target: this.controls?.target.toArray(),
 			fov: this.camera.fov, activeId: this.readDetailSections?.()?.activeId,
+			zoomAnchor: this.interaction.getProjectedZoomAnchor(),
 			manual: this.detailTimeline.isManual, scrollY: this.currentScrollY, story: this.detailStory.value?.story,
 			contentPresentation: this.detailStory.value?.contentPresentation,
 			modelFrame: this.detailStory.value?.modelFrame, anchors: this.detailStory.value?.anchors };
@@ -2769,6 +2899,8 @@ export class StageExperience {
 	getVisualTestVisibilityStats() {
 		return {
 			hero: this.spatialHero?.getStats() ?? null,
+			heroPreload: this.heroPreload?.stats,
+			heroRetained: this.heroPreload?.retained,
 			scenePreviews: this.previews?.stats,
 			environment: this.detailWorld?.stats,
 			stageViewportVisible: this.stageViewportVisible,
@@ -3532,8 +3664,9 @@ export class StageExperience {
 		const height = window.innerHeight;
 		const sectionFrame = this.readDetailSections?.()?.modelFrame;
 		if (this.fullscreenSection) {
-			const side = this.fullscreenSection.callouts?.find(s => s.id === this.sectionFullscreenId)?.element.dataset.contentSide;
-			const fit = sectionFullscreenLayout(width, height, side === 'left' ? 'left' : 'right').model;
+			const section = this.fullscreenSection.callouts?.find(s => s.id === this.sectionFullscreenId)?.element;
+			const fit = sectionFullscreenLayout(width, height, section?.dataset.contentSide === 'left' ? 'left' : 'right',
+				section?.hasAttribute('data-spatial-inspection-section')).model;
 			this.stageViewportVisible = true;
 			this.viewportFrame.set(fit.x, fit.y, fit.width, fit.height);
 			this.viewportLayoutSize.set(fit.width, fit.height);
@@ -3843,6 +3976,19 @@ export class StageExperience {
 		}
 		if (this.disposed || (!listOnly && (!renderTargets || !this.pipeline.stageDisplayQuad))) return;
 		if (!force && document.hidden) return;
+		if (listOnly && !document.hidden && this.journey) {
+			if (!this.journeyReady || !this.spatialHero) return;
+			try {
+				if (this.journey.render(this.renderer, this.spatialHero)) {
+					this.scheduleRender();
+					return;
+				}
+			} catch (error) {
+				console.warn('Unable to complete hero transition. Presenting the destination.', error);
+			}
+			this.cancelHeroJourney(true);
+			return;
+		}
 		if (listOnly && !document.hidden && this.spatialHero?.entering) {
 			this.spatialHero.render(this.renderer);
 			if (!this.spatialHero?.entering) this.requestRender();
@@ -3915,7 +4061,7 @@ export class StageExperience {
 		);
 		let deviceAnimating = false;
 		if (this.deviceOrientationEnabled && this.model?.parent === this.scene && !this.catalogHandoff && !this.spatialCapture) {
-			if (this.detailReducedMotion?.matches) this.deviceMotion.update(0, 0, 0, 1);
+			if (this.detailReducedMotion?.matches) this.deviceMotion.reset();
 			else if (!isDeviceOrientationPaused()) {
 				// Inverting the model frame moves the whole room as well. Limit this
 				// to a small screen-relative orbit and keep the horizon level.
@@ -3976,6 +4122,15 @@ export class StageExperience {
 		const fadingHighlight = this.inspection.animate(now, reduced);
 		this.sectionCallouts.update(this.readDetailSections?.(), this.model ?? undefined, this.camera,
 			this.detailMediaActive && !this.catalogHandoff && !this.spatialCapture && !this.fullscreen ? getPanelFocusOpacity(this.panelUiFocus) : 0);
+		// The DOM and overlay canvases remain at native resolution. Reuse the
+		// scroll capture only while the camera is moving, never during a handoff.
+		// The damping loop schedules a final still frame at full resolution.
+		if (!this.scrollActive) {
+			const moving = this.modelInteractionActive || controlsAnimating || wheelZoomAnimating ||
+				this.spaceMouseMoving || this.viewResetActive || this.zoomResetTargetDistance !== undefined;
+			this.pipeline.setMotionRenderQuality(moving && !force && !this.catalogHandoff &&
+				!this.spatialCapture && !this.refinement && !this.deferredZoomPreparation);
+		}
 		this.pipeline.renderFrame(false, !this.scrollActive && !this.catalogHandoff);
 		this.scheduleStagedPreparation();
 
@@ -3996,6 +4151,7 @@ export class StageExperience {
 			panelsAnimating ||
 			panelDomModeAnimating;
 
+		if (!this.animationActive && !this.renderInvalidated) this.zoomFilters.schedule();
 		if (!force && (this.animationActive || this.renderInvalidated)) this.scheduleRender();
 	}
 

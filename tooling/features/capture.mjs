@@ -658,6 +658,36 @@ const demos = {
 		await tick(16);
 		await finish(poster);
 	},
+	'hero-journey': async () => {
+		await open('desk', 1440, 900);
+		await sleep(1600);
+		const link = page.locator('[data-hero-custom][href="/showcase/playground/"]');
+		const [x, y] = await box(link);
+		await start('hero-journey', { x: 0, y: 66, width: 1440, height: 834 });
+		await move(815, 562);
+		await tick(12);
+		await move(x, y + 36, 34);
+		await tick(22);
+		const flight = async () => {
+			await until(() => !!document.querySelector('[data-hero-journey]'), 320, false);
+			await until(() => !!document.querySelector('[data-hero-journey][data-progress]'), 640, false);
+			await tick(15);
+			const midway = n - 1;
+			await until(() => !document.querySelector('[data-hero-journey]'));
+			await until(() => !!document.querySelector('[data-spatial-hero][data-ready=true]'));
+			return midway;
+		};
+		await click();
+		const poster = await flight();
+		assert(page.url().includes('/playground/'));
+		await move(1190, 583, 20);
+		await tick(46);
+		await evaluate(() => history.back());
+		await flight();
+		await move(815, 562, 30);
+		await tick(24);
+		await finish(poster);
+	},
 	hover: async () => {
 		await open('desk', 1200, 1000);
 		await sleep(1600);
@@ -1236,7 +1266,13 @@ const demos = {
 			await tick(14);
 		};
 		await take('set', 'set-contents');
-		await move(448, 413, 25);
+		const pointAt = async (itemId, frames) => {
+			const target = await page.evaluate((id) =>
+				window.__stageVisualTest.getInspection().targets.find((t) => t.itemId === id && t.pickable), itemId);
+			assert(target, 'Missing inspection target ' + itemId);
+			await move(target.x, target.y, frames);
+		};
+		await pointAt('ratchet', 25);
 		await tick(10);
 		await click();
 		await tick(24);
@@ -1252,7 +1288,7 @@ const demos = {
 		await click();
 		await tick(23);
 		await check('lift');
-		await move(442, 591, 30);
+		await pointAt('top', 30);
 		await tick(10);
 		await click();
 		await tick(15);

@@ -1,3 +1,4 @@
+import { HeroGeometryFade } from './HeroGeometryFade.js';
 import { HighlightMotion } from './highlightMotion.js';
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
@@ -131,7 +132,36 @@ export class SpatialHeroScene {
 	private shadowPortrait?: number;
 	private entrance?: { flight: SceneEntrance; destination: SpatialHeroRegistration };
 	private frozen = false;
+	private geometryFade?: HeroGeometryFade;
+	private refining?: SpatialHeroRegistration;
+	private revealGeometry = false;
+	private refinementReady?: MutationObserver;
+
+	private stopFade() {
+		this.geometryFade?.dispose();
+		this.geometryFade = undefined;
+		this.revealGeometry = false;
+	}
+
+	private pressed?: number;
+
+	press(index: number, renderer: THREE.WebGPURenderer) {
+		if (!this.presented || !this.binding || this.binding.frame().reducedMotion) return;
+		this.pressed = index;
+		this.interactionInk.update(index, performance.now(), true);
+		this.dirty = true;
+		// The existing mask is still valid. Submit a single heavier stroke
+		// before the router replaces the page and freezes the source.
+		try {
+			this.render(renderer);
+		} finally {
+			this.pressed = undefined;
+			this.dirty = true;
+			this.invalidate();
+		}
+	}
 	private activated?: number;
+	private clicked?: { index: number; x: number; y: number };
 	get presented() {
 		return this.ready && this.renderPasses > 0 && !this.dead;
 	}
@@ -147,6 +177,7 @@ export class SpatialHeroScene {
 	}
 
 	freezePreview() {
+		this.stopFade();
 		this.cancelHighlight();
 		this.leave();
 		this.frozen = true;
@@ -232,6 +263,7 @@ export class SpatialHeroScene {
 	private pointer?: { x: number; y: number; scroll: number; id: number };
 	private moved = false;
 	private renderPasses = 0;
+	private roomRevision = 0;
 	/** Deterministic poses for the stage-test camera sweep. */
 	setVisualTestOrbit(yaw: number, pitch: number, distance: number, x: number, y: number) {
 		this.orbit.reset();
@@ -264,6 +296,7 @@ export class SpatialHeroScene {
 			orbit: { ...this.orbit.pose },
 			support: this.support,
 			instances: this.instances.length,
+			previewModels: this.models.filter(model => model.previewRelease).length,
 			bufferWidth: this.binding?.canvas.width ?? 0,
 			bufferHeight: this.binding?.canvas.height ?? 0
 		};
@@ -275,14 +308,16 @@ export class SpatialHeroScene {
 		private environments: EnvironmentCache,
 		private theme?: StageInteractionTheme,
 		private sensor = false,
-		private readonly isDark: () => boolean = () => false
+		private readonly isDark: () => boolean = () => false,
+		private preloadSharedIds?: ReadonlySet<string>,
+		private readonly journeySharedIds = preloadSharedIds
 	) {
 		const { environment, elements } = registration.read();
 		this.configuration = { environment, elements };
 		this.bind(registration);
 		this.loaded = this.load().catch((error) => {
 			if (!this.dead) {
-				registration.onReady(false);
+				this.binding?.onReady(false);
 				this.loadFailed = true;
 				this.releaseResources();
 				console.warn('Spatial hero could not load; retaining the HTML fallback.', error);
@@ -292,6 +327,9 @@ export class SpatialHeroScene {
 
 	private bind(registration: SpatialHeroRegistration) {
 		this.binding = registration;
+		this.target = new THREE.CanvasTarget(registration.canvas);
+		// A speculative scene has no live controls, sensors or DOM anchors.
+		if (this.preloadSharedIds) return;
 		if (heroScanEnabled(registration.read()) && this.theme) {
 			this.highlight ??= new HeroHighlight(
 				() => this.registration.frame(),
@@ -326,7 +364,6 @@ export class SpatialHeroScene {
 				}
 			});
 		}
-		this.target = new THREE.CanvasTarget(registration.canvas);
 		if (registration.preview) return this.bindPreview();
 		const canvas = registration.canvas;
 		if (registration.read().camera.orbit !== false) {
@@ -395,15 +432,21 @@ export class SpatialHeroScene {
 		return true;
 	}
 
-	resume(registration: SpatialHeroRegistration) {
+	resume(registration: SpatialHeroRegistration, parked = false) {
 		const { environment, elements } = registration.read();
 		if (
-			this.dead ||
-			this.binding ||
+			this.cancelled ||
+			(this.binding && !this.preloadSharedIds) ||
 			signature(environment) !== signature(this.configuration.environment) ||
 			signature(elements) !== signature(this.configuration.elements)
 		)
 			return false;
+		if (this.preloadSharedIds) {
+			this.unbind();
+			this.preloadSharedIds = undefined;
+		}
+		this.frozen = false;
+		if (parked) this.preloadSharedIds = new Set();
 		this.bind(registration);
 		for (const model of this.models)
 			model.anchor =
@@ -431,7 +474,7 @@ export class SpatialHeroScene {
 				object.receiveShadow = true;
 			}
 		});
-		const batches = element.geometry?.heroLod === 'low' && !instance.animations.length
+		const batches = element.geometry?.heroLod && !instance.animations.length
 			? batchHeroAssembly(instance.scene) : [];
 		if (overrides.size || batches.length) {
 			const dispose = instance.dispose.bind(instance);
@@ -443,44 +486,78 @@ export class SpatialHeroScene {
 		}
 	}
 
-	// Keep navigation independent of downloads and parsing. Swap only the
-	// meshes below the shared pose, never an instance borrowed by a flight.
-	private async refine(model: HeroModel) {
-		if (!model.previewRelease) return;
-		const { element } = this.configuration.elements[model.index];
-		const lease = this.assets.acquire(heroResource(element.geometry!));
-		this.releases.add(lease.release);
-		let replacement: SpatialElementAssetInstance | undefined;
-		try {
-			replacement = await lease.createInstance();
-			const previous = model.instance;
-			const slot = this.instances.indexOf(previous);
-			if (
-				slot < 0 ||
-				this.cancelled ||
-				this.frozen ||
-				this.binding?.preview ||
-				!previous.scene.parent
-			)
-				return;
-			this.prepareModel(replacement, model.index);
-			previous.scene.parent.add(replacement.scene);
-			previous.scene.removeFromParent();
-			this.instances[slot] = model.instance = replacement;
-			replacement = undefined;
-			previous.dispose();
-			this.releases.delete(model.previewRelease);
-			model.previewRelease();
-			model.previewRelease = undefined;
-			for (const light of this.lights) light.shadow.needsUpdate = true;
-			this.dirty = true;
-			this.invalidate();
-		} catch {
-			// A failed detail download must leave the working preview intact.
-		} finally {
-			replacement?.dispose();
-			if (model.previewRelease && this.releases.delete(lease.release)) lease.release();
+	// Queue heavy GLBs only after the actual route is ready and the flight is
+	// over. Prepare each instance independently but replace the whole set at
+	// one frame boundary, so glass, shadows and the outline agree throughout.
+	private swapGeometry?: () => void;
+
+	private refineAfterArrival() {
+		const registration = this.binding;
+		if (this.refining || !registration || registration.preview || this.frozen || this.held) return;
+		const previews = this.models.filter(model => model.previewRelease);
+		if (!previews.length) return;
+		const stage = registration.canvas.closest('.stage');
+		if (stage && !stage.hasAttribute('data-stage-page-ready')) {
+			this.refinementReady ??= new MutationObserver(() => this.refineAfterArrival());
+			this.refinementReady.observe(stage, { attributes: true, attributeFilter: ['data-stage-page-ready'] });
+			return;
 		}
+		this.refinementReady?.disconnect();
+		this.refinementReady = undefined;
+		this.refining = registration;
+		const valid = () => !this.cancelled && this.binding === registration && !this.frozen && !this.held;
+		const prepare = async (model: HeroModel) => {
+			const { element } = this.configuration.elements[model.index];
+			const lease = this.assets.acquire(heroResource(element.geometry!));
+			this.releases.add(lease.release);
+			let next: SpatialElementAssetInstance | undefined;
+			try {
+				next = await lease.createInstance();
+				if (valid()) {
+					this.prepareModel(next, model.index);
+					return { model, next, release: lease.release };
+				}
+			} catch {
+				// A failed upgrade leaves the corresponding preview interactive.
+			}
+			next?.dispose();
+			if (this.releases.delete(lease.release)) lease.release();
+		};
+		void Promise.all(previews.map(prepare)).then(results => {
+			const commit = () => {
+				const apply = valid();
+				for (const result of results) {
+					if (!result) continue;
+					const { model, next, release } = result;
+					const previous = model.instance;
+					const slot = this.instances.indexOf(previous);
+					if (!apply || slot < 0 || !previous.scene.parent || !model.previewRelease) {
+						next.dispose();
+						if (this.releases.delete(release)) release();
+						continue;
+					}
+					// Slots are allocated lazily by placement index, so the first
+					// hover may have left unallocated slots before it.
+					this.outlines.forEach(outline => outline.release(model.root));
+					previous.scene.parent.add(next.scene);
+					previous.scene.removeFromParent();
+					this.instances[slot] = model.instance = next;
+					previous.dispose();
+					this.releases.delete(model.previewRelease);
+					model.previewRelease();
+					model.previewRelease = undefined;
+					this.roomRevision++;
+				}
+				if (apply) for (const light of this.lights) light.shadow.needsUpdate = true;
+				else if (this.refining === registration) this.refining = undefined;
+			};
+			if (valid() && results.some(Boolean)) this.swapGeometry = commit;
+			else commit();
+			if (!this.dead && this.binding && !this.frozen) {
+				this.dirty = true;
+				this.invalidate();
+			}
+		});
 	}
 
 	private async load() {
@@ -491,8 +568,12 @@ export class SpatialHeroScene {
 		for (const [index, placement] of config.elements.entries()) {
 			if (!placement.element.geometry) continue;
 			const geometry = placement.element.geometry;
-			const resource = heroResource(geometry, !!this.registration.preview);
-			const preview = !!this.registration.preview && resource.url !== heroResource(geometry).url;
+			// Shared models already have live geometry. Borrow the lighter card mesh
+			// for new objects when available, then refine after the first real frame.
+			const usePreview = !!this.registration.preview ||
+				(!!this.journeySharedIds && !!geometry.preview && !this.journeySharedIds.has(placement.element.id));
+			const resource = heroResource(geometry, usePreview);
+			const preview = usePreview && resource.url !== heroResource(geometry).url;
 			const lease = this.assets.acquire(resource);
 			this.releases.add(lease.release);
 			jobs.push(
@@ -557,10 +638,10 @@ export class SpatialHeroScene {
 		}
 		await Promise.all(jobs);
 		if (!this.cancelled) {
-			world.mount(this.scene, this.isDark());
+			if (!this.preloadSharedIds) world.mount(this.scene, this.isDark());
 			this.ready = true;
 			this.dirty = true;
-			this.invalidate();
+			if (!this.preloadSharedIds) this.invalidate();
 		}
 	}
 	get contentTop() {
@@ -569,6 +650,41 @@ export class SpatialHeroScene {
 	get canvas() {
 		return this.registration.canvas;
 	}
+	/** Read the real pick before the anchor's async route import loses the pointer. */
+	heroPick(index: number) {
+		const item = this.configuration.elements[index];
+		const model = this.models.find(model => model.index === index);
+		if (!item || !model) return;
+		const point = this.clicked?.index === index ? this.clicked : undefined;
+		const rect = this.canvas.getBoundingClientRect();
+		const centre = model.projected.getCenter(new THREE.Vector3());
+		return { id: item.element.id, index, origin: new THREE.Vector2(
+			point ? (point.x - rect.left) / rect.width : (1 + centre.x) / 2,
+			point ? (point.y - rect.top) / rect.height : (1 - centre.y) / 2
+		).clampScalar(0, 1) };
+	}
+
+	journeyView() {
+		if (!this.ready || this.cancelled || !this.binding || !this.target || !this.world || this.entrance) return;
+		const world = this.world.value;
+		return {
+			camera: this.camera, scene: this.scene, target: this.target, registration: this.binding,
+			exposure: world.lighting.exposure, lights: world.lights, roomRevision: this.roomRevision,
+			models: this.models.map(({ root, contact, index }) => {
+				const item = this.configuration.elements[index];
+				return { root, contact, index, id: item.element.id, placement: item.placementId };
+			}),
+			draw: (renderer: THREE.WebGPURenderer) => {
+				world.mount(this.scene, this.isDark());
+				world.invalidateShadows();
+				this.drawScene(renderer, this.lookAtPoint, false);
+				world.invalidateShadows();
+				this.dirty = true;
+			}
+		};
+	}
+	private readonly lookAtPoint = new THREE.Vector3();
+
 	getEndpoint(id: string) {
 		if (!this.ready || this.dead || this.entrance || this.registration.frame().progress >= 0.4)
 			return;
@@ -678,6 +794,7 @@ export class SpatialHeroScene {
 	}
 
 	private hold(model: HeroModel) {
+		this.stopFade();
 		this.highlight?.cancel();
 		this.focused = undefined;
 		this.held = model;
@@ -779,7 +896,7 @@ export class SpatialHeroScene {
 			this.frozen = false;
 			this.bind(destination);
 			if (!destination.preview) {
-				for (const model of this.models) void this.refine(model);
+				this.refineAfterArrival();
 				void this.world?.value.refineSurface().then(() => {
 					if (this.dead) return;
 					this.dirty = true;
@@ -852,8 +969,15 @@ export class SpatialHeroScene {
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
 		if (!changed && !this.pendingPointer) return;
+		// An outline repaint does not change the cached background.
+		if (this.lastFrame !== key) {
+			this.roomRevision++;
+			if (this.geometryFade && !this.revealGeometry)
+				this.stopFade();
+		}
 		this.lastFrame = key;
-		this.dirty = false;
+		// Projecting a pre-rendered destination does not paint its live canvas.
+		this.dirty = projectionOnly;
 		const a = config.camera,
 			b = config.portraitCamera ?? a;
 		const lerp = (x: number, y: number) => THREE.MathUtils.lerp(x, y, portraitMix);
@@ -896,6 +1020,7 @@ export class SpatialHeroScene {
 				2 * Math.atan((Math.tan(half) * pose.minAspect) / this.camera.aspect)
 			);
 		}
+		this.lookAtPoint.copy(look);
 		this.camera.lookAt(look);
 		const baseGain = pose.parallax ?? 1;
 		const gain = THREE.MathUtils.lerp(baseGain, config.camera.previewParallax ?? baseGain, previewWeight);
@@ -998,10 +1123,26 @@ export class SpatialHeroScene {
 				renderer.toneMappingExposure = this.world!.value.lighting.exposure;
 				renderer.shadowMap.enabled = true;
 				if (this.world?.value.wideShadows) renderer.shadowMap.type = THREE.PCFShadowMap;
+				if (this.swapGeometry && !this.held && !this.frozen && !preview && !flightFrame) {
+					if (!frame.reducedMotion && frame.progress < 0.4) {
+						this.stopFade();
+						const fade = this.geometryFade = new HeroGeometryFade(this.canvas);
+						withRendererState(renderer, () => {
+							renderer.setCanvasTarget(fade.target);
+							renderer.setPixelRatio(ratio);
+							renderer.setSize(w, h, false);
+							renderer.setViewport(0, 0, w, h);
+							this.drawScene(renderer, look, false, anchored ? this.roomCamera : undefined);
+						});
+						this.revealGeometry = true;
+					}
+					this.swapGeometry();
+					this.swapGeometry = undefined;
+				}
 				this.drawScene(renderer, look, preview, anchored ? this.roomCamera : undefined);
 				this.highlighted = 0;
 				if (frame.flight || this.held || frame.progress >= .4) this.interactionInk.reset();
-				else if (this.interactionInk.update(this.hovered ?? this.focused, time, frame.reducedMotion)) {
+				else if (this.interactionInk.update(this.pressed ?? this.hovered ?? this.focused, time, frame.reducedMotion)) {
 					this.dirty = true;
 					this.invalidate();
 				}
@@ -1033,9 +1174,10 @@ export class SpatialHeroScene {
 							height: ((max.y - min.y) * height) / 2
 						};
 						if (bounds.width <= 0 || bounds.height <= 0) continue;
-						// One reusable crop per simultaneous actor in the showcases. Bound
-						// GPU allocations even for larger, author-defined collections.
-						const slot = config.highlight ? model.index % 4 : 0;
+						// A six-model scan can overlap on every model. Reusing an active
+						// crop would force its silhouette to be rendered again each frame.
+						// Keep the pool bounded for larger collections.
+						const slot = config.highlight ? model.index % 6 : 0;
 						const outline = (this.outlines[slot] ??= new CatalogModelOutline());
 						const occluders = this.support === 1 ? [...this.solids] : [];
 						for (const other of this.models) {
@@ -1059,7 +1201,7 @@ export class SpatialHeroScene {
 							light?.opacity ?? this.interactionInk.value,
 							theme,
 							undefined,
-							{ width, height, occluders, phase: light?.phase }
+							{ width, height, occluders, phase: light?.phase, pressed: this.pressed === model.index }
 						);
 						if (light) this.highlighted++;
 					}
@@ -1075,6 +1217,15 @@ export class SpatialHeroScene {
 		}
 		if (!flightFrame) {
 			this.registration.onReady(true);
+			if (this.revealGeometry) {
+				this.revealGeometry = false;
+				const fade = this.geometryFade;
+				fade?.reveal(renderer, () => {
+					if (this.geometryFade === fade) this.stopFade();
+				});
+			}
+			if (!this.registration.preview && !this.frozen && this.journeySharedIds && !this.refining)
+				this.refineAfterArrival();
 			this.scheduleFlightWarmup(renderer);
 		}
 	}
@@ -1266,6 +1417,10 @@ export class SpatialHeroScene {
 		const link = this.registration.canvas.parentElement?.querySelector<HTMLAnchorElement>(
 			`[data-hero-link="${index}"]`
 		);
+		if (link?.hasAttribute('data-hero-custom')) {
+			this.clicked = { index, x: event.clientX, y: event.clientY };
+			queueMicrotask(() => { this.clicked = undefined; });
+		}
 		link?.dispatchEvent(
 			new MouseEvent('click', {
 				bubbles: true,
@@ -1277,6 +1432,10 @@ export class SpatialHeroScene {
 		);
 	};
 	private unbind() {
+		this.stopFade();
+		this.refining = undefined;
+		this.refinementReady?.disconnect();
+		this.refinementReady = undefined;
 		if (this.warmup !== undefined) window.cancelIdleCallback(this.warmup);
 		this.warmup = undefined;
 		if (!this.binding) return;
@@ -1304,6 +1463,8 @@ export class SpatialHeroScene {
 		this.target?.dispose();
 		this.target = undefined;
 		this.binding = undefined;
+		this.swapGeometry?.();
+		this.swapGeometry = undefined;
 	}
 
 	dispose() {

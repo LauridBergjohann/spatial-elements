@@ -51,8 +51,8 @@ export const playgroundEnvironment: SpatialEnvironment = {
 		}
 	],
 	rotation: Math.PI,
-	intensity: 0.5,
-	exposure: 1,
+	intensity: 0.46,
+	exposure: 0.86,
 	depthOfField: { near: 1.4, far: 2.4, radius: 0.0125 },
 	darkLightIntensity: 0.81,
 	darkBackgroundIntensity: 0.38,
@@ -71,30 +71,44 @@ export const playgroundEnvironment: SpatialEnvironment = {
 		bevel: 0.003
 	},
 	lights: [
-		{ position: [-1, 1.15, 0.65], intensity: 3.8, color: '#e5efff', castShadow: true },
+		{ position: [-1, 1.15, 0.65], intensity: 3.15, color: '#e5efff', castShadow: true },
 		{ position: [1, 0.7, -0.5], intensity: 0.85, color: '#e3eeff' }
 	]
 };
-const brickPlacements: Record<string, SpatialPlacement> = Object.fromEntries(
-	['brick-police-micro', 'brick-police-medi', 'brick-police-maxi'].map((id, index) => [
-		id,
-		{
-			position: [
-				[-0.21, 0, 0.015],
-				[0.21, 0, 0.005],
-				[0, 0, -0.025]
-			][index] as [number, number, number],
-			rotation: [0, [-0.65, -0.45, -0.65][index], 0],
-			portrait: {
-				position: [
-					[-0.066, 0, 0.23],
-					[0.105, 0, 0.02],
-					[-0.094, 0, -0.18]
-				][index] as [number, number, number]
-			}
-		}
-	])
-);
+// Positions are in metres. Leave a clear lane in front of the garage doors
+// and turn the truck down the right edge on narrow screens.
+const brickPlacements: Record<string, SpatialPlacement> = {
+	'brick-firestation': {
+		position: [-0.317, 0, -0.184],
+		rotation: [0, -2.39, 0],
+		portrait: { position: [-0.046, 0, -0.31], rotation: [0, -2.55, 0] }
+	},
+	'brick-volcano-truck': {
+		position: [0.287, 0, -0.12],
+		rotation: [0, -1.24, 0],
+		portrait: { position: [0.163, 0, 0.205], rotation: [0, -0.29, 0] }
+	},
+	'brick-police-micro': {
+		position: [-0.355, 0, 0.205],
+		rotation: [0, 0.49, 0],
+		portrait: { position: [-0.17, 0, 0.052] }
+	},
+	'brick-police-medi': {
+		position: [-0.153, 0, 0.23],
+		rotation: [0, 0.57, 0],
+		portrait: { position: [-0.006, 0, 0.106], rotation: [0, -0.42, 0] }
+	},
+	'brick-police-maxi': {
+		position: [0.084, 0, 0.219],
+		rotation: [0, -0.57, 0],
+		portrait: { position: [-0.145, 0, 0.243], rotation: [0, 0.58, 0] }
+	},
+	'brick-volcano-atv': {
+		position: [0.324, 0, 0.163],
+		rotation: [0, -0.64, 0],
+		portrait: { position: [-0.055, 0, 0.42], rotation: [0, -0.45, 0] }
+	}
+};
 // One bake defines both the light projection and its placement in every view.
 function cast(id: keyof typeof shadows.tiles): SpatialPlacement {
 	const { index, yaw } = shadows.tiles[id];
