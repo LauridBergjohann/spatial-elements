@@ -9,3 +9,6 @@ export { default as ButtonGroup } from './stage/ButtonGroup.svelte';
 export type { ButtonGroupItem } from './stage/buttonGroup.js';
 
 export { getSpatialThemeStyle } from './spatial-element/spatialThemeStyle.js';
+
+export type { HeroResolver, HeroTransitionEvent } from './stage/heroNavigation.js';
+export type { StageDiagnostics } from '@spatial-elements/core';

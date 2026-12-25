@@ -155,3 +155,58 @@ it('uses the original map if an optional preview is missing', async () => {
 		loader.mockRestore();
 	}
 });
+
+it('fits only the room to an orbit and isolates baked materials from shared instances', async () => {
+	const { BoxGeometry, Group, MeshStandardMaterial, PerspectiveCamera, Vector3 } = await import('three/webgpu');
+	const material = new MeshStandardMaterial();
+	const geometry = new BoxGeometry(6, 6, 6);
+	const meshes: Mesh[] = [];
+	const assets = { acquire: () => ({ release() {}, async createInstance() {
+		const scene = new Group();
+		const mesh = new Mesh(geometry, material);
+		meshes.push(mesh);
+		scene.add(mesh);
+		return { scene, dispose() {} };
+	} }) } as unknown as SpatialElementAssetManager;
+	const resource = { url: '/room.glb', revision: 'v1', format: 'glb' as const };
+	const lease = acquireWorld({ fit: 'camera-orbit', padding: 0.25, objects: [
+		{ resource, layer: 'room', baked: true }, { resource, layer: 'support' }
+	] }, assets, {} as EnvironmentCache);
+	try {
+		await lease.value.loaded;
+		const camera = new PerspectiveCamera(55, 1.5, 0.05, 100);
+		camera.position.z = 6;
+		lease.value.fitCamera(camera, new Vector3());
+		expect(meshes[0].getWorldScale(new Vector3()).x).toBeGreaterThan(2);
+		expect(meshes[1].getWorldScale(new Vector3()).x).toBe(1);
+		expect(meshes[0].castShadow).toBe(false);
+		expect(meshes[0].material).not.toBe(material);
+		expect(meshes[1].material).toBe(material);
+		camera.position.z = 1;
+		lease.value.fitCamera(camera, new Vector3());
+		expect(meshes[0].getWorldScale(new Vector3()).x).toBe(1);
+	} finally { lease.release(); material.dispose(); geometry.dispose(); }
+});
+
+it('installs a linear light map on an owned material and releases it with the world', async () => {
+	const { BoxGeometry, Group, MeshStandardMaterial } = await import('three/webgpu');
+	const mesh = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+	const original = mesh.material;
+	const map = new Texture();
+	const load = vi.spyOn(TextureLoader.prototype, 'loadAsync').mockResolvedValue(map);
+	const disposed = vi.spyOn(map, 'dispose');
+	const assets = { acquire: () => ({ release() {}, async createInstance() {
+		return { scene: new Group().add(mesh), dispose() {} };
+	} }) } as unknown as SpatialElementAssetManager;
+	const lease = acquireWorld({ objects: [{ resource: { url: '/shelf.glb', revision: 'v1', format: 'glb' },
+		lightMap: { texture: '/light.webp', intensity: 1.5 } }] }, assets, {} as EnvironmentCache);
+	try {
+		await lease.value.loaded;
+		expect(mesh.material.lightMap).toBe(map);
+		expect(mesh.material.lightMapIntensity).toBe(1.5);
+		expect(map.channel).toBe(1);
+		expect(map.flipY).toBe(false);
+		expect(original.lightMap).toBeNull();
+	} finally { lease.release(); load.mockRestore(); mesh.geometry.dispose(); original.dispose(); }
+	expect(disposed).toHaveBeenCalledOnce();
+});

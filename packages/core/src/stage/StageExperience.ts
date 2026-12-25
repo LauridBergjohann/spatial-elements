@@ -1,6 +1,7 @@
 import { AssemblyFocus } from './AssemblyFocus.js';
 import { DetailInspection, assemblyOverview } from './DetailInspection.js';
 import { ScenePreviews } from './ScenePreviews.js';
+import { FrameMeter, type StageDiagnostics } from './stageDiagnostics.js';
 import { HeroJourney } from './HeroJourney.js';
 import { HeroPreload } from './HeroPreload.js';
 import { SpatialHeroScene } from './SpatialHeroScene.js';
@@ -175,6 +176,8 @@ export class StageExperience {
 				this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom, shared),
 			this.renderer, this.isDarkRoom, parked);
 	}
+	/** @internal The shell observes actual flight ownership, including cancellation. */
+	onHeroJourney?: (id?: string, finished?: boolean) => void;
 	private journey?: HeroJourney;
 	private journeyReady = false;
 	get firstJourneyPaint() { return this.journey?.firstPaint; }
@@ -217,6 +220,7 @@ export class StageExperience {
 		const journey = HeroJourney.capture(source, origin, () => this.cancelHeroJourney(), inward, this.isDarkRoom());
 		if (!journey) return;
 		this.journey = journey;
+		this.onHeroJourney?.(origin.id);
 		this.journeyReady = false;
 		this.spatialHero = undefined;
 		journey.onMotion(() => this.endHeroFeedback());
@@ -238,6 +242,7 @@ export class StageExperience {
 		this.journey = undefined;
 		if (!journey) return;
 		const parked = journey.close(finished);
+		this.onHeroJourney?.(undefined, finished);
 		if (finished) this.spatialHero?.render(this.renderer);
 		if (parked) this.prefetchHero(parked.config, parked);
 		this.requestRender();
@@ -1277,6 +1282,8 @@ export class StageExperience {
 
 	/** Releases listeners, DOM layers, scene resources, controls, and GPU allocations. */
 	dispose() {
+		this.meter?.dispose();
+		this.meter = undefined;
 		this.heroPreload?.clear();
 		this.previews?.dispose();
 		this.cancelHeroJourney();
@@ -3958,7 +3965,27 @@ export class StageExperience {
 		return this.panels.renderFlatPanelSurfaces();
 	}
 
+	private meter?: FrameMeter;
+	/** Subscribe to live submissions after init. Removing the observer stops timing. */
+	observeFrames(listener: (sample: StageDiagnostics) => void) {
+		this.meter?.dispose();
+		const meter = this.meter = new FrameMeter(this.renderer, this.assets, listener);
+		return () => {
+			if (this.meter === meter) {
+				meter.dispose();
+				this.meter = undefined;
+			}
+		};
+	}
+
 	private renderFrame(force = false) {
+		if (!this.meter) return this.submitFrame(force);
+		const end = this.meter.begin(this.journey ? 'journey' : this.scrollActive ? 'scroll' :
+			this.viewportTarget ? 'detail' : this.spatialHero ? 'hero' : 'page', this.spatialHero?.diagnostics);
+		try { this.submitFrame(force); } finally { end(); }
+	}
+
+	private submitFrame(force = false) {
 		// Theme/navigation changes can request a list-only frame while init() is
 		// still awaiting the GPU backend. init() requests a fresh frame when ready.
 		if (this.disposed || !this.renderer.initialized) return;

@@ -122,6 +122,7 @@ export function sampleFlight(
 }
 
 export interface FlightSource {
+	drawsHigh?: boolean;
 	heroSupport?: number;
 	/** Optional shared hero instance for a complete assembly returning from overview. */
 	returnModel?: THREE.Object3D;
@@ -178,7 +179,7 @@ export class LiveEnvironmentFlight {
 			'position:fixed;top:0;left:0;max-width:none;max-height:none;pointer-events:none;z-index:1;';
 	}
 	get drawsHigh() {
-		return this.source.item.element.geometry?.heroLod !== 'low';
+		return this.source.drawsHigh ?? (this.source.item.element.geometry?.heroLod !== 'low');
 	}
 
 	matches(profile: Profile) {

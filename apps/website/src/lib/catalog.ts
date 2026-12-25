@@ -20,7 +20,7 @@ export const documents = [
 	{
 		title: 'Spatial Hero',
 		href: '/docs/sections/hero/',
-		description: 'Compose an immersive scene with a persistent centered page title.',
+		description: 'Position a scene’s text and move its title into the compact header.',
 		group: 'Content pages'
 	},
 	{
@@ -86,7 +86,7 @@ export const documents = [
 	{
 		title: 'Spatial collection playground',
 		href: '/docs/sections/playground/',
-		description: 'Compare collection layouts with synchronized preview and code.',
+		description: 'Position hero text and compare collection layouts with live examples.',
 		group: 'Content pages'
 	},
 	{

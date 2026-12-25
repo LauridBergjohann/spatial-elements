@@ -2,6 +2,11 @@ name: Release packages
 on:
   push:
     branches: [main]
+    # Site updates have their own Vercel deployment. Only versioned
+    # manifests can trigger npm publication. Keep manual retries available.
+    paths:
+      - packages/core/package.json
+      - packages/sveltekit/package.json
   workflow_dispatch:
 permissions:
   contents: read

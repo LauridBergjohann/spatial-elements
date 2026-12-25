@@ -17,10 +17,10 @@ Spatial Elements brings interactive 3D models into content-driven SvelteKit webs
 In a SvelteKit application:
 
 ```sh
-npm install @spatial-elements/sveltekit@1.0.0 three@^0.187.0
+npm install @spatial-elements/sveltekit@1.1.0 three@^0.187.0
 ```
 
-For a custom renderer integration, install `@spatial-elements/core@1.0.0` instead. Three.js is a shared peer dependency.
+For a custom renderer integration, install `@spatial-elements/core@1.1.0` instead. Three.js is a shared peer dependency.
 
 ## Documentation and examples
 

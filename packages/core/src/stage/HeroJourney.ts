@@ -67,6 +67,53 @@ function track(node: THREE.Group, end: THREE.Group) {
 	};
 }
 
+type Traveller = { root: THREE.Group; contact?: THREE.Group };
+
+/** A changing lens can turn even a straight world-space path into an arc.
+ * Follow the same point on the model in viewport Y, retaining the authored
+ * depth, horizontal travel and rotation. Both groups live at scene level. */
+export function trackHeroPair(
+	from: Traveller,
+	to: Traveller,
+	camera: THREE.PerspectiveCamera,
+	start: Box
+) {
+	const move = track(from.root, to.root);
+	const contact = from.contact && to.contact ? track(from.contact, to.contact) : undefined;
+	const bounds = new THREE.Box3().setFromObject(from.root);
+	const centre = from.root.worldToLocal(bounds.getCenter(new THREE.Vector3()));
+	const point = new THREE.Vector3();
+	const projected = new THREE.Vector3();
+	function screenY(node: THREE.Group, lens: THREE.PerspectiveCamera, box: Box) {
+		node.localToWorld(point.copy(centre)).applyMatrix4(lens.matrixWorldInverse);
+		if (point.z >= -lens.near) return NaN;
+		const y = projected.copy(point).applyMatrix4(lens.projectionMatrix).y;
+		return box.top + (1 - y) * box.height / 2;
+	}
+	const y0 = bounds.isEmpty() || !from.root.matrixWorld.determinant()
+		? NaN : screenY(from.root, camera, start);
+	return {
+		reset() {
+			move(0);
+			contact?.(0);
+		},
+		sample(t: number, eye: THREE.PerspectiveCamera, box: Box, target: THREE.PerspectiveCamera, end: Box) {
+			move(t);
+			contact?.(t);
+			if (t === 0 || t === 1 || !Number.isFinite(y0) || box.height <= 0) return;
+			const y1 = screenY(to.root, target, end);
+			const y = screenY(from.root, eye, box);
+			// Shift parallel to camera up at the current view-space depth.
+			const distance = (y - THREE.MathUtils.lerp(y0, y1, t)) * 2 / box.height;
+			const offset = distance * -point.z / eye.projectionMatrix.elements[5];
+			if (!Number.isFinite(offset)) return;
+			const delta = point.set(0, offset, 0).applyQuaternion(eye.quaternion);
+			from.root.position.add(delta);
+			if (contact) from.contact!.position.add(delta);
+		}
+	};
+}
+
 function cacheRoom(
 	renderer: THREE.WebGPURenderer,
 	view: View,
@@ -226,7 +273,7 @@ export class HeroJourney {
 	private readonly canvas: HTMLCanvasElement;
 	private readonly eye = new THREE.PerspectiveCamera();
 	private composite?: ReturnType<typeof createComposite>;
-	private readonly tracks: ((t: number) => void)[] = [];
+	private readonly tracks: ReturnType<typeof trackHeroPair>[] = [];
 	private readonly timeout: ReturnType<typeof setTimeout>;
 	private readonly abort = new AbortController();
 	private readonly resolution = new THREE.Vector2();
@@ -374,11 +421,10 @@ export class HeroJourney {
 		}
 		if (!reuse) cacheRoom(renderer, to, dissolve.to, hidden);
 		for (const { from, to: dest } of pairs) {
-			this.tracks.push(track(from.root, dest.root));
+			this.tracks.push(trackHeroPair(from, dest, this.from.camera, this.start));
 			this.borrowed.push(from.root);
 			scene.add(from.root);
 			if (from.contact && dest.contact) {
-				this.tracks.push(track(from.contact, dest.contact));
 				this.borrowed.push(from.contact);
 				scene.add(from.contact);
 			}
@@ -466,7 +512,7 @@ export class HeroJourney {
 			THREE.MathUtils.lerp(this.from.exposure, endpoint.exposure, t)
 		);
 		interpolateLens(this.eye, this.from.camera, endpoint.camera, t, box.width / box.height);
-		for (const move of this.tracks) move(t);
+		for (const move of this.tracks) move.sample(t, this.eye, box, endpoint.camera, this.end!);
 		const { scene, dissolve } = this.composite!;
 		scene.environmentIntensity = THREE.MathUtils.lerp(
 			this.from.scene.environmentIntensity,
@@ -529,7 +575,7 @@ export class HeroJourney {
 		this.composite?.dispose();
 		if (finished && this.attached && this.elapsed >= 1100 && this.config.sceneId) {
 			// Restore both the object and its contact patch before parking the source.
-			for (const move of this.tracks) move(0);
+			for (const move of this.tracks) move.reset();
 			this.from.scene.add(...this.borrowed);
 			if (this.source.suspend())
 				return { hero: this.source, config: this.config, frame: this.originalFrame };

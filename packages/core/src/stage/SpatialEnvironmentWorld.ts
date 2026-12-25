@@ -204,6 +204,30 @@ export class SpatialEnvironmentWorld {
 	shadowTexture?: THREE.Texture;
 	shadowAtlas?: { map: THREE.Texture; columns: number };
 	focus?: RoomFocus;
+	private readonly roomNodes: THREE.Group[] = [];
+	private readonly roomBounds = new THREE.Box3();
+	private roomScale = 1;
+
+	/** The model and support stay in their authored frame. Use a single scale for
+	 * all architecture, including objects in the separate room blur pass. */
+	fitCamera(camera: THREE.PerspectiveCamera, target: THREE.Vector3, distance?: number) {
+		if (!this.roomNodes.length) return;
+		const { min, max } = this.roomBounds;
+		const radius = this.env.roomRadius ?? Math.min(-min.x, max.x, -min.z, max.z);
+		if (!(radius > 0) || !Number.isFinite(radius)) return;
+		const half = Math.tan(THREE.MathUtils.degToRad(camera.getEffectiveFOV()) / 2);
+		const guard = camera.near * Math.hypot(1, half, half * camera.aspect) + Math.max(0, this.env.padding ?? 0);
+		const horizontal = Math.max(Math.hypot(camera.position.x, camera.position.z),
+			Math.hypot(target.x, target.z) + (distance ?? camera.position.distanceTo(target)));
+		const ceiling = max.y > 0 ? (camera.position.y + guard) / max.y : 1;
+		const scale = Math.max(1, Math.ceil(100 * Math.max((horizontal + guard) / radius, ceiling)) / 100);
+		if (!Number.isFinite(scale) || this.roomScale === scale) return;
+		this.roomScale = scale;
+		for (const node of this.roomNodes) node.scale.setScalar(scale);
+		this.focus?.invalidate();
+		this.invalidateShadows();
+	}
+
 	private instances: SpatialElementAssetInstance[] = [];
 	private releases: (() => void)[] = [];
 	private owned: { dispose(): void }[] = [];
@@ -657,37 +681,72 @@ export class SpatialEnvironmentWorld {
 		for (const object of env.objects ?? []) {
 			const lease = this.assets.acquire(object.resource);
 			this.releases.push(lease.release);
+			const map = object.lightMap;
 			jobs.push(
-				lease.createInstance().then((instance) => {
+				lease.createInstance().then(async (instance) => {
 					if (this.cancelled) {
 						instance.dispose();
 						return;
 					}
 					this.instances.push(instance);
+					const lightMap = map && !object.baked ? await this.texture(map.texture, false) : undefined;
+					if (this.cancelled) return;
+					if (lightMap) {
+						lightMap.flipY = false;
+						lightMap.channel = map?.channel ?? 1;
+					}
+					const copies = new Map<THREE.Material, THREE.Material>();
+					const finish = (material: THREE.Material) => {
+						const existing = copies.get(material);
+						if (existing) return existing;
+						let copy: THREE.Material = material;
+						if (material instanceof THREE.MeshStandardMaterial && object.baked) {
+							copy = new THREE.MeshBasicMaterial({
+								name: material.name, color: material.color, map: material.map,
+								side: material.side, vertexColors: material.vertexColors,
+								transparent: material.transparent, opacity: material.opacity,
+								alphaMap: material.alphaMap, alphaTest: material.alphaTest,
+								depthWrite: material.depthWrite, toneMapped: false
+							});
+						} else if (material instanceof THREE.MeshStandardMaterial && lightMap) {
+							const lit = material.clone();
+							lit.lightMap = lightMap;
+							lit.lightMapIntensity = map?.intensity ?? 1;
+							copy = lit;
+						}
+						if (copy instanceof THREE.MeshBasicMaterial &&
+							this.variants.some(v => Object.hasOwn(v.roomMaterials, material.name))) {
+							const tint = copy === material ? copy.clone() : copy;
+							this.finishes.set(tint, tint.color.clone());
+							copy = tint;
+						}
+						if (copy !== material) this.owned.push(copy);
+						copies.set(material, copy);
+						return copy;
+					};
 					pose(instance.scene, object);
 					instance.scene.traverse((node) => {
-						if (isMesh(node)) {
-							node.castShadow = object.castShadow ?? true;
-							const finish = node.material;
-							if (finish instanceof THREE.MeshBasicMaterial &&
-								this.variants.some(v => Object.hasOwn(v.roomMaterials, finish.name))) {
-								const copy = finish.clone();
-								this.finishes.set(copy, finish.color);
-								this.owned.push(copy);
-								node.material = copy;
-							}
-							node.receiveShadow = object.receiveShadow ?? true;
-						}
+						if (!isMesh(node)) return;
+						node.castShadow = object.castShadow ?? !object.baked;
+						node.receiveShadow = object.receiveShadow ?? !object.baked;
+						node.material = Array.isArray(node.material) ? node.material.map(finish) : finish(node.material);
 					});
 					const architecture = object.layer ? object.layer === 'room' : env.surface?.kind === 'floor';
+					let root: THREE.Object3D = instance.scene;
+					if (this.env.fit === 'camera-orbit' && architecture && !object.spatialElementId) {
+						const group = new THREE.Group();
+						group.add(root);
+						this.roomNodes.push(group);
+						this.roomBounds.expandByObject(group);
+						root = group;
+					}
 					if (this.focus && architecture && !object.spatialElementId) {
-						this.focus.scene.add(instance.scene);
+						this.focus.scene.add(root);
 						return;
 					}
-					if (object.spatialElementId)
-						this.accessories.set(instance.scene, object.spatialElementId);
-					this.support.add(instance.scene);
-					this.solids.push(instance.scene);
+					if (object.spatialElementId) this.accessories.set(root, object.spatialElementId);
+					this.support.add(root);
+					this.solids.push(root);
 				})
 			);
 		}

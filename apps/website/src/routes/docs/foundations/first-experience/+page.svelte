@@ -2,7 +2,7 @@
 	export const examples = [
 		{
 			language: 'sh',
-			code: 'npm install @spatial-elements/sveltekit@1.0.0 @page-sections/svelte@0.13.0 three@0.187.0'
+			code: 'npm install @spatial-elements/sveltekit@1.1.0 @page-sections/svelte@0.13.0 three@0.187.0'
 		},
 		{
 			language: 'svelte',

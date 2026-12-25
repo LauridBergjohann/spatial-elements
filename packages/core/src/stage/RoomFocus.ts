@@ -68,6 +68,7 @@ export class RoomFocus {
 	private readonly background = new THREE.MeshBasicNodeMaterial();
 	private readonly screen = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.background);
 	private ready = false;
+	invalidate() { this.ready = false; }
 	private floor?: THREE.MeshStandardNodeMaterial;
 	private readonly fillLights: THREE.DirectionalLight[] = [];
 

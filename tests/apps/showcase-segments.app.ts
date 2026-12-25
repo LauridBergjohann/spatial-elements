@@ -41,11 +41,13 @@ for (const [segment, title, next, count] of scenes) {
 		});
 		await expect(page.locator('h1')).toHaveText(title);
 		await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeInViewport();
-		await expect(hero.locator('[data-hero-link]')).toHaveCount(count);
+		await expect(hero.locator('[data-hero-link]')).toHaveCount(process.env.SPATIAL_GPU ? count : 0);
 		if (segment === 'workbench') {
 			await expect(hero).toHaveAttribute('data-overlay-tone', 'dark');
 			const text = await hero.locator('h1').evaluate((node) => getComputedStyle(node).color);
 			await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toHaveCSS('color', text);
+		}
+		if (segment === 'workbench' && process.env.SPATIAL_GPU) {
 			const urls = await hero
 				.locator('[data-hero-link]')
 				.evaluateAll((nodes) => nodes.map((link) => link.getAttribute('href')?.split('/').at(-2)));
@@ -85,7 +87,7 @@ for (const [segment, title, next, count] of scenes) {
 		await expect(hero.locator('.scan')).toHaveCount(process.env.SPATIAL_GPU ? 1 : 0);
 		if (!process.env.SPATIAL_GPU) {
 			await expectPoster(hero);
-			await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
+			await expect(hero.locator('.model-links')).toHaveCount(0);
 		}
 		const open = segment === 'exclusive' ? 900 : 600;
 		await expect
@@ -156,6 +158,10 @@ test('client navigation replaces the scene and shared section registrations', as
 		}, segment);
 		await expect(page.locator('h1')).toHaveText([title]);
 		await expect(page.locator('[data-spatial-hero]')).toHaveCount(1);
+		if (!process.env.SPATIAL_GPU) {
+			await expect(page.locator('[data-hero-link]')).toHaveCount(0);
+			continue;
+		}
 		await expect(page.locator('[data-hero-link]')).toHaveCount(count);
 		await expect(page.locator('[data-hero-link]').first()).toHaveAttribute(
 			'href',
@@ -192,7 +198,7 @@ test('a failed hall model leaves an accessible poster and a live carousel', asyn
 	});
 	await expect(selected).toBeInViewport();
 	await expect(selected).toHaveAttribute('data-catalog-model-ready', '', { timeout: 60000 });
-	await expect(hero.locator('[data-hero-link]').first()).toBeHidden();
+	await expect(hero.locator('.model-links')).toHaveCount(0);
 	const card = page.locator(
 		'#item-products [data-catalog-card][data-spatial-element-id="item-profile"]'
 	);
@@ -464,7 +470,7 @@ for (const javaScriptEnabled of [true, false]) {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await page.goto('/showcase/consumer/');
 			await expect(page.locator('h1')).toHaveText('Everyday Tech');
-			await expect(page.getByText('Explore the pickup in the Playground')).toHaveCount(0);
+			await expect(page.locator('[data-spatial-hero] :is(nav, details, [data-hero-link])')).toHaveCount(0);
 		});
 	});
 }
@@ -609,5 +615,22 @@ test('main menu and ordinary links including breadcrumbs connect the open heroes
 	await crumb.evaluate(node => node.setAttribute('href', '/showcase/consumer/'));
 	await crumb.click();
 	await cross('in', 'Everyday Tech');
+	expect(errors).toEqual([]);
+});
+
+test('optional frame diagnostics observe the live desk and keep the links usable', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	test.slow();
+	const errors: string[] = [];
+	page.on('pageerror', error => errors.push(error.message));
+	await page.goto('/showcase/consumer/?diagnostics=1');
+	await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
+	const meter = page.locator('[data-stage-diagnostics]');
+	await page.mouse.move(700, 400);
+	await page.mouse.move(900, 450, { steps: 12 });
+	await expect(meter).toContainText('draws');
+	await expect(meter).toContainText('brick-police-maxi');
+	await expect(meter).toHaveCSS('pointer-events', 'none');
+	await expect(page.locator('[data-hero-custom][href="/showcase/playground/"]')).toBeVisible();
 	expect(errors).toEqual([]);
 });

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { HeroResolver, HeroTransitionEvent } from '../stage/heroNavigation.js';
 	import type { MenuItem } from '@page-sections/core';
 	import type { Snippet } from 'svelte';
 	import { getStageVisualScrollPosition, STAGE_SCROLL_PRIORITY, subscribeStageScrollFrame, syncStageScrollToNative } from '@spatial-elements/core/stage/scrollFrame';
@@ -18,6 +19,12 @@
 	import type { SpatialTheme } from '@spatial-elements/core/spatial-element/types';
 
 	interface Props {
+		/** Resolve a local hero lazily on intent or during a cold navigation. */
+		resolveHero?: HeroResolver;
+		/** Observe resolution and the lifetime of a shared-object flight. */
+		onHeroTransition?: (event: HeroTransitionEvent) => void;
+		/** Show frame statistics and explain skipped hero transitions in the console. */
+		diagnostics?: boolean;
 		/** Enable sensor motion on detail geometry and minimaps. Lists opt in independently. */
 		deviceOrientation?: boolean;
 		/** Shared appearance and namespace. Use createSpatialTheme for defaults. */
@@ -49,7 +56,7 @@
 		right?: Snippet;
 	}
 
-	let { theme, colorScheme, messages, renderSettings, dracoDecoderPath, children, footer, menu, navigation, items, brand, tools, summary, left, right, deviceOrientation = false }: Props = $props();
+	let { theme, colorScheme, messages, renderSettings, resolveHero, onHeroTransition, diagnostics, dracoDecoderPath, children, footer, menu, navigation, items, brand, tools, summary, left, right, deviceOrientation = false }: Props = $props();
 	let shell = $state<HTMLDivElement>();
 	let footerHost = $state<HTMLDivElement>();
 	let footerSpace = $state<HTMLDivElement>();
@@ -132,6 +139,9 @@
 		{deviceOrientation}
 		brandId={theme.id}
 		{renderSettings}
+		{resolveHero}
+		{onHeroTransition}
+		{diagnostics}
 		{dracoDecoderPath}
 		pageBackground={theme.background}
 		sceneBackground={theme.sceneBackground}

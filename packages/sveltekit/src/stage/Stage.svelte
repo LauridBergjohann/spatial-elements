@@ -1,4 +1,6 @@
 <script lang="ts">
+	import type { HeroResolver, HeroTransitionEvent } from './heroNavigation.js';
+	import { HeroNavigation } from './heroNavigation.js';
 	import { withSharedPanelShadow, observePanelShadowStyles } from './panelShadowStyle.js';
 	import { isSpaceMouseDesktop, type SpaceMouseState } from '@spatial-elements/core/stage/spaceMousePlatform';
 	import { hasUsableWebGPU } from '@spatial-elements/core/stage/webgpuSupport';
@@ -65,7 +67,7 @@
 		hasSpatialElementScene
 	} from '@spatial-elements/core/spatial-element/spatialElementScene';
 	import { SPATIAL_PAGE } from '../spatial-element/spatialPageContext.js';
-	import type { OnNavigate } from '$app/navigation';
+	import { preloadData, type OnNavigate } from '$app/navigation';
 	import {
 		STAGE_CONTEXT_KEY,
 		STAGE_PANEL_LAYOUT_EVENT,
@@ -75,6 +77,12 @@
 	} from '@spatial-elements/core/stage/panelContext';
 
 	interface Props {
+		/** Resolve a local hero lazily on intent or during a cold navigation. */
+		resolveHero?: HeroResolver;
+		/** Observe resolution and the lifetime of a shared-object flight. */
+		onHeroTransition?: (event: HeroTransitionEvent) => void;
+		/** Show frame statistics and explain skipped hero transitions in the console. */
+		diagnostics?: boolean;
 		deviceOrientation?: boolean;
 		/** Namespace for automatic ContentPage/SpatialElementPage registration. Supplied by BrandStageShell. */
 		brandId?: string;
@@ -100,7 +108,7 @@
 		deviceOrientation = false,
 		brandId,
 		ariaLabel = 'WebGPU 3D stage',
-		renderSettings,
+		renderSettings, resolveHero, onHeroTransition, diagnostics,
 		dracoDecoderPath,
 		pageBackground = '#ffffff',
 		background: standaloneBackground,
@@ -182,7 +190,48 @@
 	let isFallback = $state(true);
 	let domLayerHidden = $state(false);
 	let domLayerOpacity = $state(1);
+	let sample = $state.raw<import('@spatial-elements/core').StageDiagnostics>();
+	let idle = $state(false);
+	$effect(() => {
+		if (!diagnostics || !isEnhanced || !experience) return;
+		let timer: ReturnType<typeof setTimeout>;
+		const stop = experience.observeFrames(value => {
+			sample = value;
+			idle = false;
+			clearTimeout(timer);
+			timer = setTimeout(() => { idle = true; }, 650);
+		});
+		experience.refreshHero();
+		return () => { clearTimeout(timer); stop(); sample = undefined; };
+	});
 	let experience = $state<StageExperience | null>(null);
+	function canWarmHero() {
+		return !document.hidden && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+	}
+	const heroNavigation = new HeroNavigation(
+		() => ({ resolveHero, onHeroTransition, diagnostics }),
+		(scene, url) => {
+			if (!canWarmHero()) return;
+			void preloadData(url.href).catch(() => {});
+			experience?.prefetchHero(scene);
+		}
+	);
+	onMount(() => {
+		const intent = (event: Event) => {
+			if (!resolveHero || !isEnhanced || !heroRegistration || !canWarmHero() || !(event.target instanceof Element)) return;
+			const a = event.target.closest('a');
+			if (!(a instanceof HTMLAnchorElement) || !a.href || a.download || a.hasAttribute('download') ||
+				(a.target && a.target !== '_self') || (event instanceof MouseEvent && event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) return;
+			heroNavigation.prepare(new URL(location.href), new URL(a.href));
+		};
+		const events = ['pointerover', 'pointerdown', 'focusin'];
+		for (const type of events) document.addEventListener(type, intent);
+		return () => {
+			for (const type of events) document.removeEventListener(type, intent);
+			heroNavigation.register();
+			heroNavigation.end(false);
+		};
+	});
 	let heroRegistration = $state.raw<import('@spatial-elements/core/spatial-element/spatialHero').SpatialHeroRegistration>();
 	$effect(() => {
 		if (!experience || !isEnhanced) return;
@@ -278,8 +327,13 @@
 			return experience?.registerScenePreview(registration) ?? (() => {});
 		},
 		registerHero(registration) {
-			heroRegistration = registration;
-			return () => { if (heroRegistration === registration) heroRegistration = undefined; };
+			const bound = heroNavigation.register(registration);
+			heroRegistration = bound;
+			return () => { if (heroRegistration === bound) heroRegistration = heroNavigation.register(); };
+		},
+		prepareHeroLink(href) {
+			if (resolveHero && canWarmHero() && URL.canParse(href, location.href))
+				heroNavigation.prepare(new URL(location.href), new URL(href, location.href));
 		},
 		prefetchHero: (scene) => experience?.prefetchHero(scene),
 		refreshHero: () => experience?.refreshHero(),
@@ -486,6 +540,7 @@
 				},
 				onModelSequenceChange: (key, state) => { modelSequenceState = { key, state }; }
 			});
+			instance.onHeroJourney = (id, finished) => id ? heroNavigation.start(id) : heroNavigation.end(!!finished);
 			experience = instance;
 			await instance.init();
 
@@ -606,7 +661,8 @@
 	function heroRoute(from: URL, to: URL, type: string, anchor?: HTMLAnchorElement) {
 		if (!heroRegistration || to.hash || from.origin !== to.origin || from.pathname === to.pathname) return;
 		if (anchor?.hasAttribute('data-hero-custom')) {
-			return { index: Number(anchor.dataset.heroLink), destination: anchor.dataset.heroTarget, inward: false };
+			const target = linkedHero(heroRegistration.read(), heroRegistration.destinations?.(), from, to);
+			return { index: Number(anchor.dataset.heroLink), destination: anchor.dataset.heroTarget ?? target?.scene.id, inward: false };
 		}
 		// Retrace the actual picked placement even if the return page has no
 		// corresponding link. Forward repeats the original direction.
@@ -621,6 +677,7 @@
 	}
 	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
+		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
 		sceneLink = undefined;
@@ -644,6 +701,7 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
 		sceneLink = undefined;
@@ -1087,6 +1145,7 @@
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
 				const custom = anchor?.hasAttribute('data-hero-custom');
+				heroNavigation.begin(from.url, to.url, !!heroRoute(from.url, to.url, type, anchor));
 				const route = heroRoute(from.url, to.url, type, anchor);
 				if (route && experience?.rememberHeroPick(route.index, route.id)) {
 					const generation = navigationGeneration;
@@ -1100,12 +1159,30 @@
 			}
 			navigationFeedback?.begin();
 		}}
-		onCapture={captureNavigation}
+		onCapture={(navigation, anchor) => {
+			const { from, to, type } = navigation;
+			if (!from || !to) return captureNavigation(navigation, anchor);
+			return heroNavigation.capture(to.url, !!heroRoute(from.url, to.url, type, anchor),
+				() => captureNavigation(navigation, anchor));
+		}}
 		onSupersede={supersedeNavigation}
 		onInterrupt={interruptNavigation}
 		onInterruptCommitted={interruptCommittedNavigation}
 		onRestored={restoreNavigation}
 	/>
+{/if}
+
+{#if diagnostics && sample}
+	<aside class="stage-meter" aria-label="Spatial Elements diagnostics" data-stage-diagnostics>
+		<strong>{idle ? 'Idle' : sample.reason}{sample.frameMs && !idle ? ' · ' + (1000 / sample.frameMs).toFixed(0) + ' fps · ' + sample.frameMs.toFixed(1) + ' ms' : ''}</strong>
+		<span>CPU {sample.cpuMs.toFixed(1)} ms · GPU {sample.gpuMs == null ? '—' : sample.gpuMs.toFixed(1) + ' ms'}</span>
+		<span>{sample.drawCalls} draws · {sample.triangles.toLocaleString('en')} triangles</span>
+		<span>Assets ≈ {(sample.residentBytes / 1048576).toFixed(1)} MiB · {sample.cached} cached · {sample.pending} loading</span>
+		<span>First draw {sample.firstFrameMs.toFixed(0)} ms{sample.lastLoadMs == null ? '' : ' · Last asset ' + sample.lastLoadMs.toFixed(0) + ' ms'}</span>
+		{#if sample.levels.length}
+			<span>{sample.shadows} shadow lights · {sample.levels.join(' · ')}</span>
+		{/if}
+	</aside>
 {/if}
 
 <div
@@ -1141,6 +1218,14 @@
 </div>
 
 <style>
+	.stage-meter {
+		position: fixed; bottom: 1rem; left: 1rem; z-index: 2147483646;
+		display: grid; gap: .15rem; max-width: min(27rem, 90vw);
+		padding: .75rem 1rem; border-radius: .5rem; pointer-events: none;
+		color: #f5fafc; background: #10191ef0; font: 12px/1.45 ui-monospace, monospace;
+		overflow-wrap: anywhere;
+	}
+	.stage-meter strong { color: #87e9cd; }
 	/* Apply the same document metrics before hydration; the class remains useful
 	 * to hosts that do not support :has(). */
 	:global(html:has(.stage)),

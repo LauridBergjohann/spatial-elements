@@ -2,7 +2,7 @@
 	import BookText from '@lucide/svelte/icons/book-text';
 	import { Section, CodeBlock, PrimaryButton } from '@page-sections/svelte';
 	const command =
-		'npm install @spatial-elements/sveltekit@1.0.0 @page-sections/svelte@0.13.0 three@0.187.0';
+		'npm install @spatial-elements/sveltekit@1.1.0 @page-sections/svelte@0.13.0 three@0.187.0';
 </script>
 
 <Section

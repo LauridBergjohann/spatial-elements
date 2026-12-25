@@ -3,7 +3,7 @@
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
-	import { getContext, onMount, untrack, type Snippet } from 'svelte';
+	import { getContext, onMount, tick, untrack, type Snippet } from 'svelte';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		subscribeStageScrollFrame,
@@ -48,6 +48,8 @@
 		title,
 		eyebrow,
 		description,
+		contentAlignment,
+		contentVerticalAlignment,
 		height,
 		showBreadcrumbs = false,
 		highlight = false,
@@ -61,6 +63,8 @@
 		darkFallbackImage,
 		darkPortraitFallbackImage,
 		overlayTone = 'dark',
+		titleVisibility = 'always',
+		overlay = 'gradient',
 		scrollHeader = true,
 		scrollIndicatorLabel = 'Explore the examples',
 		actions,
@@ -74,7 +78,10 @@
 		if (!link) return;
 		if (link.detail) return prepare(elements[index].element);
 		const destination = preloadScenes?.find(scene => scene.href === link.href);
-		if (destination && ready && progress === 0) prepareScene(destination);
+		if (ready && progress === 0) {
+			if (destination) prepareScene(destination);
+			else stage?.prepareHeroLink?.(link.href);
+		}
 	}
 	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
 	let ready = $state(false),
@@ -97,6 +104,8 @@
 				: (visual.querySelector<HTMLAnchorElement>(`[data-hero-link="${index}"]`) ?? undefined);
 		hovered?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
 	}
+	const aligned = $derived(contentAlignment !== undefined || contentVerticalAlignment !== undefined);
+	let copy: HTMLDivElement, block: HTMLDivElement, titleBox: HTMLDivElement, heading: HTMLHeadingElement;
 	let contentTop = 0,
 		start = 0,
 		width = 0,
@@ -150,6 +159,7 @@
 		const origin = visual.parentNode!,
 			sibling = visual.nextSibling;
 		const stageElement = host.closest<HTMLElement>('.stage');
+		const grid = placeholder.closest<HTMLElement>('.ps-page-frame');
 		visual.addEventListener('click', activateTitle);
 		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
 		let lastScroll = window.scrollY,
@@ -177,6 +187,10 @@
 			visual.style.transform = enhanced ? `translateY(${visualScroll}px)` : '';
 			visual.style.height = `${sample.height}px`;
 			visual.style.top = `${top}px`;
+			visual.style.setProperty('--hero-full-height', `${fullHeight}px`);
+			visual.style.setProperty('--hero-crop', `${-(fullHeight - sample.height) * 0.48}px`);
+			stage?.refreshHero?.();
+			if (aligned) return;
 			// Keep the title above the products on short landscape screens.
 			const shortLandscape = showBreadcrumbs && fullHeight < 460 && width > fullHeight;
 			const titleY = shortLandscape
@@ -186,7 +200,6 @@
 						Math.max(Math.min(fullHeight * 0.38, showBreadcrumbs ? 136 : 106), fullHeight * 0.19)
 					);
 			visual.toggleAttribute('data-short', fullHeight < 460);
-			visual.style.setProperty('--hero-full-height', `${fullHeight}px`);
 			visual.style.setProperty(
 				'--hero-title-y',
 				docked ? '50%' : `${titleY * (1 - progress) + (compactHeight / 2) * progress}px`
@@ -195,22 +208,77 @@
 				'--hero-font-size',
 				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - progress) + 24 * progress}px`
 			);
-			visual.style.setProperty('--hero-crop', `${-(fullHeight - sample.height) * 0.48}px`);
-			stage?.refreshHero?.();
 		}
 		function measure() {
 			width = host!.clientWidth;
 			const rect = placeholder.getBoundingClientRect();
-			const nav =
-				parseFloat(getComputedStyle(placeholder).getPropertyValue('--ps-nav-height')) || 0;
-			start = Math.max(0, rect.top - host!.getBoundingClientRect().top - nav);
-			fullHeight = rect.height + nav;
+			const frame = host!.getBoundingClientRect();
+			const style = getComputedStyle(placeholder);
+			const nav = parseFloat(style.getPropertyValue('--ps-nav-height')) || 0;
+			start = Math.max(0, rect.top - frame.top - nav);
 			reducedMotion = query.matches;
+			if (aligned) {
+				// The portal leaves the page grid. Carry the actual column and gutter
+				// with it, including asymmetric sidebars and the flight overlay.
+				visual.style.setProperty('--hero-inset', `${rect.left - frame.left}px`);
+				visual.style.setProperty('--hero-column', `${rect.width}px`);
+				visual.style.setProperty('--hero-gap', style.getPropertyValue('--ps-grid-gap'));
+				// Measure the open layout, never the transformed heading. Neither
+				// the column nor the title box changes size while the hero collapses.
+				const area = copy.getBoundingClientRect();
+				const title = titleBox.getBoundingClientRect();
+				fullHeight = area.height;
+				placeholder.style.height = `${fullHeight - nav}px`;
+				const x = rect.left - frame.left + title.left - area.left + title.width / 2;
+				const y = title.top - area.top + title.height / 2;
+				const size = parseFloat(getComputedStyle(titleBox).fontSize);
+				// Balanced lines can occupy less than the column. Centre the
+				// visible text too, without rewrapping or switching text-align.
+				const ink = heading.firstElementChild!.getBoundingClientRect();
+				const rendered = heading.getBoundingClientRect();
+				const slack = title.width * (1 - ink.width / Math.max(1, rendered.width));
+				const direction = contentAlignment === 'left' ? 1 : contentAlignment === 'right' ? -1 : 0;
+				visual.style.setProperty('--hero-indent', `${direction * slack / 2}px`);
+				const scale = Math.min(
+					reducedMotion ? 1 : 24 / size,
+					(compactHeight - 8) / Math.max(1, title.height),
+					Math.max(1, width - 96) / Math.max(1, title.width)
+				);
+				visual.style.setProperty('--hero-dx', `${width / 2 - x}px`);
+				visual.style.setProperty('--hero-dy', `${compactHeight / 2 - y}px`);
+				visual.style.setProperty('--hero-shrink', String(1 - scale));
+			} else {
+				fullHeight = rect.height + nav;
+			}
+			grid?.style.setProperty('--hero-sidebar-start', `${fullHeight - nav}px`);
 			update(true);
 		}
-		const resize = new ResizeObserver(measure);
+		// Expanding a short hero can resize its host. Coalesce only actual
+		// layout changes and keep writes out of ResizeObserver delivery.
+		let resizeFrame = 0;
+		const resize = new ResizeObserver(() => {
+			if (!aligned) return measure();
+			if (!resizeFrame) resizeFrame = requestAnimationFrame(() => {
+				resizeFrame = 0;
+				measure();
+			});
+		});
+		function observeLayout() {
+			for (const box of [copy, block, titleBox]) {
+				if (aligned) resize.observe(box);
+				else resize.unobserve(box);
+			}
+			measure();
+		}
+
 		resize.observe(placeholder);
 		resize.observe(host);
+		const layout = new MutationObserver(observeLayout);
+		layout.observe(visual, {
+			attributes: true,
+			attributeFilter: ['data-align', 'data-vertical', 'data-trail']
+		});
+		observeLayout();
 		let firstPaint = 0;
 		function present() {
 			if (!controls || !ready || !stageElement) return;
@@ -239,7 +307,6 @@
 				attributeFilter: ['class', 'data-stage-page-ready', 'data-catalog-transition']
 			});
 		query.addEventListener('change', measure);
-		measure();
 		const stop = subscribeStageScrollFrame((frame) => {
 			lastScroll = frame.targetScrollY;
 			visualScroll = frame.scrollY;
@@ -268,7 +335,8 @@
 				if (document.hidden || untrack(() => progress) > 0) controls?.cancel();
 			},
 			frame: () => ({ width, height: fullHeight, contentTop, progress, reducedMotion }),
-			onReady: (value) => {
+			onReady: (value, syncLinks) => {
+				if (value && !ready && syncLinks) void tick().then(syncLinks);
 				if (value !== ready && controls) {
 					cancelAnimationFrame(firstPaint);
 					firstPaint = value
@@ -288,7 +356,10 @@
 			document.removeEventListener('focusin', prepareLinkedHero);
 			visual.removeEventListener('click', activateTitle);
 			release?.();
+			cancelAnimationFrame(resizeFrame);
 			resize.disconnect();
+			layout.disconnect();
+			grid?.style.removeProperty('--hero-sidebar-start');
 			mode.disconnect();
 			cancelAnimationFrame(firstPaint);
 			document.removeEventListener('visibilitychange', visibility);
@@ -315,7 +386,7 @@
 	data-hero-trail-tone={showBreadcrumbs ? overlayTone : undefined}
 	data-ps-section
 	aria-labelledby={headingId}
-	style:height={`calc(${openHeight} - var(--ps-nav-height, 0px))`}
+	style:height={aligned ? undefined : `calc(${openHeight} - var(--ps-nav-height, 0px))`}
 >
 	<div
 		bind:this={visual}
@@ -324,8 +395,14 @@
 		data-stage-fixed-overlay={progress === 1 ? '' : undefined}
 		data-overlay-tone={overlayTone}
 		class:withTrail={showBreadcrumbs}
+		class:aligned
+		data-align={aligned ? contentAlignment ?? 'center' : undefined}
+		data-vertical={aligned ? contentVerticalAlignment ?? 'center' : undefined}
+		data-trail={showBreadcrumbs || undefined}
 		class:compact={progress >= 0.95}
 		class:returning
+		class:compactTitle={titleVisibility === 'compact'}
+		class:noGradient={overlay === 'none'}
 		data-catalog-transition-dom="exit"
 		data-progress={progress.toFixed(3)}
 		data-ready={ready}
@@ -353,36 +430,37 @@
 				</picture>
 			{/if}
 			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
-			<nav
-				aria-label="Models in the scene"
-				class="model-links"
-				style:opacity={contentOpacity}
-				inert={!ready || returning}
-				hidden={!ready}
-			>
-				{#each elements as placement, index (placement.placementId ?? index)}
-					{@const link = links[index]}
-					{#if link}
-					<a
-						href={link.href}
-						data-hero-custom={!link.detail || undefined}
-						data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
-						data-hero-link={index}
-						onpointerenter={() => prepareModel(index)}
-						onfocusin={(event) => {
-							if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
-								prepareModel(index);
-								if (event.currentTarget.matches(':focus-visible')) controls?.focus(index);
-							}
-						}}
-						onfocusout={() => controls?.focus()}
-						use:tooltip={link.label}
-					>
-						{link.label}
-					</a>
-					{/if}
-				{/each}
-			</nav>
+			{#if ready}
+				<nav
+					aria-label="Models in the scene"
+					class="model-links"
+					style:opacity={contentOpacity}
+					inert={returning}
+				>
+					{#each elements as placement, index (placement.placementId ?? index)}
+						{@const link = links[index]}
+						{#if link}
+							<a
+								href={link.href}
+								data-hero-custom={!link.detail || undefined}
+								data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
+								data-hero-link={index}
+								onpointerenter={() => prepareModel(index)}
+								onfocusin={(event) => {
+									if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
+										prepareModel(index);
+										if (event.currentTarget.matches(':focus-visible')) controls?.focus(index);
+									}
+								}}
+								onfocusout={() => controls?.focus()}
+								use:tooltip={link.label}
+							>
+								{link.label}
+							</a>
+						{/if}
+					{/each}
+				</nav>
+			{/if}
 		</div>
 		<div class="shade"></div>
 		{#if returning}
@@ -391,12 +469,19 @@
 				<ChevronUp size={24} aria-hidden="true" />
 			</button>
 		{/if}
-		<div class="copy">
-			<h1 id={headingId}>{title ?? section.title}</h1>
-			<div class="support" style:opacity={contentOpacity} inert={contentOpacity === 0}>
-				{#if eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
-				{#if description}<p>{description}</p>{/if}
-				{#if actions}<div class="actions">{@render actions()}</div>{/if}
+		<div class="copy" bind:this={copy}>
+			<div class="block" bind:this={block}>
+				{#if aligned && eyebrow}
+					<p class="eyebrow" style:opacity={contentOpacity} inert={contentOpacity === 0}>{eyebrow}</p>
+				{/if}
+				<div class="title" bind:this={titleBox}>
+					<h1 bind:this={heading} id={headingId}><span>{title ?? section.title}</span></h1>
+				</div>
+				<div class="support" style:opacity={contentOpacity} inert={contentOpacity === 0}>
+					{#if !aligned && eyebrow}<p class="eyebrow">{eyebrow}</p>{/if}
+					{#if description}<p>{description}</p>{/if}
+					{#if actions}<div class="actions">{@render actions()}</div>{/if}
+				</div>
 			</div>
 		</div>
 		{#if brand}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
@@ -539,6 +624,13 @@
 	.spatial-hero:global(:not(.returning)) canvas.loaded:global([data-spatial-rotatable]) {
 		cursor: grab;
 	}
+	.noGradient .shade::before {
+		display: none;
+	}
+	.compactTitle:not(.returning) .copy h1 {
+		clip-path: inset(50%);
+		pointer-events: none;
+	}
 	.shade {
 		position: absolute;
 		inset: 0;
@@ -588,7 +680,7 @@
 		background: var(--hero-shade);
 	}
 	.copy h1,
-	.support p {
+	.copy p {
 		touch-action: pan-y;
 		pointer-events: auto;
 		user-select: text;
@@ -647,6 +739,144 @@
 	.actions {
 		margin-top: 20px;
 		pointer-events: auto;
+	}
+	.block,
+	.title {
+		display: contents;
+	}
+
+	/* Before the portal mounts, let the same open layout size the section
+	   around the poster. The page grid already accounts for navigation. */
+	section:has(> .aligned) {
+		display: flow-root;
+	}
+	section > .aligned {
+		position: relative;
+		height: auto;
+		width: auto;
+		margin: calc(-1 * var(--ps-nav-height, 0px)) calc(-1 * var(--ps-frame-right, 0px))
+			0 calc(-1 * var(--ps-frame-left, 0px));
+	}
+	section > .aligned .scene {
+		height: 100%;
+	}
+	.aligned .copy {
+		--trail: 0px;
+		--bottom: max(76px, calc(env(safe-area-inset-bottom) + 56px));
+		position: relative;
+		inset: auto;
+		transform: none;
+		box-sizing: border-box;
+		width: var(--hero-column, auto);
+		max-width: none;
+		margin-left: var(--hero-inset, var(--ps-frame-left, 0px));
+		margin-right: var(--ps-frame-right, 0px);
+		padding: calc(var(--ps-nav-height, 0px) + var(--trail) + 16px)
+			var(--hero-gap, var(--ps-grid-gap, 24px)) var(--bottom);
+		min-height: var(--hero-open-height);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.aligned.withTrail .copy {
+		--trail: var(--ps-breadcrumb-height, 40px);
+	}
+	[data-vertical='top'] .copy {
+		justify-content: flex-start;
+	}
+	[data-vertical='bottom'] .copy {
+		justify-content: flex-end;
+	}
+	[data-align='left'] .copy {
+		text-align: left;
+		align-items: flex-start;
+	}
+	[data-align='right'] .copy {
+		text-align: right;
+		align-items: flex-end;
+	}
+	.aligned .block {
+		display: block;
+		isolation: isolate;
+		position: relative;
+		width: min(100%, 1050px);
+		overflow-wrap: anywhere;
+	}
+	@media (min-width: 840px) {
+		:is([data-align='left'], [data-align='right']) .block {
+			width: 44%;
+		}
+	}
+	.aligned .title {
+		display: block;
+		width: fit-content;
+		max-width: 100%;
+		font-size: clamp(32px, min(4.5vw, var(--hero-open-height) * 0.093), 64px);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.aligned .title {
+			font-size: 28px;
+		}
+	}
+	.aligned h1 {
+		font-size: inherit;
+		transform: translate(
+			calc(var(--hero-dx, 0px) * var(--hero-progress)),
+			calc(var(--hero-dy, 0px) * var(--hero-progress))
+		) scale(calc(1 - var(--hero-shrink, 0) * var(--hero-progress)));
+	}
+	.aligned h1 span {
+		position: relative;
+		left: calc(var(--hero-indent, 0px) * var(--hero-progress));
+	}
+	.aligned .support {
+		position: static;
+		padding: 0;
+	}
+	.aligned .support p {
+		margin-top: 16px;
+		text-wrap: pretty;
+	}
+	.aligned p {
+		width: fit-content;
+		max-width: min(100%, 740px);
+	}
+	.aligned :is(p, .title, .actions) {
+		margin-inline: auto;
+	}
+	[data-align='left'] :is(p, .title, .actions) {
+		margin-left: 0;
+	}
+	[data-align='right'] :is(p, .title, .actions) {
+		margin-right: 0;
+	}
+	.aligned .actions {
+		width: fit-content;
+		max-width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+		pointer-events: none;
+	}
+	.aligned .actions > :global(*) {
+		pointer-events: auto;
+	}
+	[data-align='left'] .actions {
+		justify-content: flex-start;
+	}
+	[data-align='right'] .actions {
+		justify-content: flex-end;
+	}
+	/* Keep the contrast wash behind the actual copy, clear of the subject. */
+	.aligned .block::before {
+		content: '';
+		position: absolute;
+		inset: -70% -40%;
+		background: radial-gradient(ellipse, var(--hero-shade) 32%, transparent 72%);
+		opacity: calc(0.7 * (1 - var(--hero-progress)));
+		z-index: -1;
 	}
 	button {
 		padding: 0;
@@ -762,8 +992,17 @@
 			padding-top: 16px;
 		}
 	}
-	.spatial-hero:global([data-short]) .support {
+	.spatial-hero:not(.aligned):global([data-short]) .support {
 		display: none;
+	}
+	/* Both navigation rails share the hero's grid row. Start them below
+	   the full-width scene and leave the compact bar clear when sticky. */
+	:global(.content-page .ps-page-frame:has([data-spatial-hero-placeholder]) > aside) {
+		margin-top: var(--hero-sidebar-start, 0px);
+		--ps-sidebar-header-offset: var(--ps-scroll-offset, 0px);
+	}
+	:global(.content-page .ps-page-frame:has([data-spatial-hero-placeholder]) .ps-content-menu-slot > .mobile) {
+		top: calc(var(--ps-sidebar-header-offset) + 12px);
 	}
 	:global(.content-page:has([data-hero-breadcrumbs])) {
 		isolation: auto;

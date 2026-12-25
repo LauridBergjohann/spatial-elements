@@ -27,7 +27,7 @@ const host = ts.createCompilerHost(options);
 const originalRead = host.readFile, originalExists = host.fileExists;
 host.readFile = path => (virtual.get(path.replaceAll('\\', '/')) ?? originalRead(path))?.replaceAll('\r\n', '\n');
 host.fileExists = path => virtual.has(path.replaceAll('\\', '/')) || originalExists(path);
-const program = ts.createProgram([resolve(root, 'packages/core/src/index.ts'), ...virtual.keys()], options, host);
+const program = ts.createProgram([resolve(root, 'packages/core/src/index.ts'), resolve(root, 'packages/core/src/assets.ts'), ...virtual.keys()], options, host);
 const checker = program.getTypeChecker();
 const definitions = new Map();
 for (const file of program.getSourceFiles()) {
@@ -36,7 +36,8 @@ for (const file of program.getSourceFiles()) {
  for (const node of file.statements) if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) definitions.set(node.name.text, node);
 }
 const names = [
- 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
+ 'HeroResolver', 'HeroTransitionEvent', 'StageDiagnostics', 'SpatialAsset',
+ 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
  'SpatialElement', 'SpatialObject', 'SpatialScene', 'SpatialScenePlacement', 'SpatialListing', 'SpatialCollectionEntry',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',

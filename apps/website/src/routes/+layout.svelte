@@ -28,9 +28,21 @@
 	let { children }: { children: Snippet } = $props();
 	let mode = $state<'light' | 'dark'>('light');
 	let ready = $state(false);
+	let diagnostics = $state(false);
+	// Resolve only routes with a shared pickup. The stage owns warming and history.
+	function resolveHero(url: URL) {
+		if (url.pathname === '/showcase/consumer/')
+			return import('#lib/showcase/segmentHeroes.ts').then((m) => m.segmentScenes.consumer);
+		if (url.pathname === '/showcase/playground/')
+			return import('#lib/showcase/playgroundHero.ts').then((m) => m.playgroundScene);
+	}
+	const paired = $derived(
+		['/showcase/consumer/', '/showcase/playground/'].includes(page.url.pathname)
+	);
 	let system = true;
 	onMount(() => {
 		ready = true;
+		diagnostics = new URLSearchParams(location.search).get('diagnostics') === '1';
 		const preference = matchMedia('(prefers-color-scheme: dark)');
 		const sync = () => {
 			if (system) mode = preference.matches ? 'dark' : 'light';
@@ -199,6 +211,8 @@
 	<PageShell mode={surfaceScheme} theme={pageTheme}>
 		<BrandStageShell
 			theme={stageTheme}
+			resolveHero={paired ? resolveHero : undefined}
+			{diagnostics}
 			colorScheme={surfaceScheme}
 			navigation={siteNavigation}
 			deviceOrientation

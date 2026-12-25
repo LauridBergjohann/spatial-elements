@@ -1,7 +1,15 @@
 import { expect, it, vi } from 'vitest';
-import { PerspectiveCamera, Scene, Group, type WebGPURenderer } from 'three/webgpu';
+import {
+	BoxGeometry,
+	Mesh,
+	PerspectiveCamera,
+	Scene,
+	Group,
+	Vector3,
+	type WebGPURenderer
+} from 'three/webgpu';
 import type { SpatialHeroScene } from './SpatialHeroScene.js';
-import { interpolateLens, pairHeroObjects, prepareHeroRoom } from './HeroJourney.js';
+import { interpolateLens, pairHeroObjects, prepareHeroRoom, trackHeroPair } from './HeroJourney.js';
 
 it('pairs all shared objects once, reserving exact repeated placements before matching by object id', () => {
 	const old = [
@@ -117,3 +125,57 @@ it('reuses each room only while its frame, shared models and lens are current', 
 		result.composite.dispose();
 	}
 });
+
+it.each([true, false])(
+	'keeps projected centres on course with the contact patch (returning %s)',
+	(back) => {
+		function endpoint(height: number, top: number, scale: number) {
+			const root = new Group();
+			const contact = new Group();
+			const mesh = new Mesh(new BoxGeometry());
+			mesh.position.set(0.35, 0.6, 0);
+			root.add(mesh);
+			root.position.set(0.5 - scale, 0, scale / 3);
+			root.rotation.y = scale;
+			root.scale.setScalar(scale);
+			contact.position.copy(root.position).y -= 0.2;
+			const camera = new PerspectiveCamera(38 + scale * 10, 1200 / height, 0.01, 100);
+			camera.position.set(-scale, 1.8, 2 + 3 * scale);
+			camera.lookAt(0, 0.35, 0);
+			camera.setViewOffset(1200, height, 25, top, 1200, height);
+			camera.updateMatrixWorld();
+			return { root, contact, camera, box: { left: 0, top, width: 1200, height } };
+		}
+		const ends = [endpoint(560, 32, 0.08), endpoint(900, 0, 1.4)];
+		const [a, b] = back ? ends.reverse() : ends;
+		const centre = new Vector3(0.35, 0.6, 0);
+		const y = ({ root, camera, box }: typeof a) =>
+			box.top + ((1 - root.localToWorld(centre.clone()).project(camera).y) * box.height) / 2;
+		const start = y(a),
+			end = y(b);
+		const path = trackHeroPair(a, b, a.camera, a.box);
+		const camera = new PerspectiveCamera();
+		const position = a.root.position.clone();
+		for (const t of [0, 0.1, 0.4, 0.6, 0.95, 1]) {
+			const box = {
+				...a.box,
+				top: a.box.top + (b.box.top - a.box.top) * t,
+				height: a.box.height + (b.box.height - a.box.height) * t
+			};
+			interpolateLens(camera, a.camera, b.camera, t, box.width / box.height);
+			path.sample(t, camera, box, b.camera, b.box);
+			expect(y({ ...a, camera, box })).toBeCloseTo(start + (end - start) * t, 6);
+			expect(a.root.position.y - a.contact.position.y).toBeCloseTo(0.2, 8);
+			const original = position.clone().lerp(b.root.position, t * (1.45 - 0.45 * t));
+			const offset = a.root.position
+				.clone()
+				.sub(original)
+				.applyQuaternion(camera.quaternion.clone().invert());
+			expect(offset.x).toBeCloseTo(0, 8);
+			expect(offset.z).toBeCloseTo(0, 8);
+		}
+		path.reset();
+		expect(a.root.position).toEqual(position);
+		expect(y(a)).toBeCloseTo(start, 6);
+	}
+);
