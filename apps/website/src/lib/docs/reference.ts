@@ -715,7 +715,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
+			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\t/** Align the open text block, text and actions. Either axis opts into block layout.\n\t * An omitted axis centres the block. Omit both to keep the original high title. */\n\tcontentAlignment?: SpatialHeroContentAlignment;\n\t/** Position the entire block between the navigation and the bottom controls. */\n\tcontentVerticalAlignment?: SpatialHeroContentVerticalAlignment;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -755,6 +755,21 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'contentAlignment',
+						id: 'spatial-hero-section-options-content-alignment',
+						type: 'SpatialHeroContentAlignment',
+						optional: true,
+						description:
+							'Align the open text block, text and actions. Either axis opts into block layout.\nAn omitted axis centres the block. Omit both to keep the original high title.'
+					},
+					{
+						name: 'contentVerticalAlignment',
+						id: 'spatial-hero-section-options-content-vertical-alignment',
+						type: 'SpatialHeroContentVerticalAlignment',
+						optional: true,
+						description: 'Position the entire block between the navigation and the bottom controls.'
 					},
 					{
 						name: 'height',
@@ -1197,6 +1212,22 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration: 'type SpatialHeroVector = readonly [number, number, number];',
+		variants: [{ label: 'Fields', fields: [] }]
+	},
+	{
+		name: 'SpatialHeroContentAlignment',
+		id: 'spatial-hero-content-alignment',
+		kind: 'type',
+		description: '',
+		declaration: "type SpatialHeroContentAlignment = 'left' | 'center' | 'right';",
+		variants: [{ label: 'Fields', fields: [] }]
+	},
+	{
+		name: 'SpatialHeroContentVerticalAlignment',
+		id: 'spatial-hero-content-vertical-alignment',
+		kind: 'type',
+		description: '',
+		declaration: "type SpatialHeroContentVerticalAlignment = 'top' | 'center' | 'bottom';",
 		variants: [{ label: 'Fields', fields: [] }]
 	},
 	{
@@ -7239,6 +7270,21 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'contentAlignment',
+						id: 'spatial-hero-section-content-alignment',
+						type: 'SpatialHeroContentAlignment',
+						optional: true,
+						description:
+							'Align the open text block, text and actions. Either axis opts into block layout.\nAn omitted axis centres the block. Omit both to keep the original high title.'
+					},
+					{
+						name: 'contentVerticalAlignment',
+						id: 'spatial-hero-section-content-vertical-alignment',
+						type: 'SpatialHeroContentVerticalAlignment',
+						optional: true,
+						description: 'Position the entire block between the navigation and the bottom controls.'
 					},
 					{
 						name: 'height',

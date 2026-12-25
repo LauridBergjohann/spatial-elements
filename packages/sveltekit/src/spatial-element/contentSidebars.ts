@@ -23,19 +23,21 @@ export function attachContentSidebars(host: HTMLElement) {
 		const nodes = new Set(enhanced ? host.querySelectorAll<HTMLElement>(selector) : []);
 		for (const node of offsets.keys()) if (!nodes.has(node)) reset(node);
 		if (!nodes.size) return;
+		const dock = parseFloat(host.style.getPropertyValue('--ps-scroll-offset')) || 0;
 		const boundary = host.querySelector('.ps-page-frame')?.getBoundingClientRect().bottom ?? Infinity;
 		const contentBottom = body?.getBoundingClientRect().bottom ?? boundary;
 		for (const node of nodes) {
 			node.setAttribute('data-spatial-sticky-sidebar', '');
 			const rect = node.getBoundingClientRect();
 			const top = rect.top - (offsets.get(node) ?? 0);
-			const inset = desktop ? parseFloat(getComputedStyle(node).getPropertyValue('--ps-sidebar-sticky-top')) || 16 : 12;
+			const gap = desktop ? parseFloat(getComputedStyle(node).getPropertyValue('--ps-sidebar-sticky-top')) || 16 : 12;
+			const inset = dock + gap;
 			const isContentMenu = menu?.contains(node);
 			const bottom = isContentMenu ? contentBottom - (desktop ? parseFloat(getComputedStyle(menu!).paddingBottom) || 0 : 0) : boundary;
 			const offset = Math.max(0, Math.min(inset - top, bottom - top - rect.height));
 			if (offsets.get(node) !== offset) node.style.translate = `0 ${offset}px`;
 			offsets.set(node, offset);
-			if (desktop) node.style.setProperty('--ps-sidebar-available-height', `${Math.max(0, innerHeight - Math.max(inset, top + offset) - inset)}px`);
+			if (desktop) node.style.setProperty('--ps-sidebar-available-height', `${Math.max(0, innerHeight - Math.max(inset, top + offset) - gap)}px`);
 		}
 	};
 	const stop = subscribeStageScrollFrame(update, STAGE_SCROLL_PRIORITY.virtualDocument + 2);

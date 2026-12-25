@@ -254,6 +254,9 @@ export interface SpatialHeroScrollHeader {
 	height?: number;
 	backToTopLabel?: string;
 }
+export type SpatialHeroContentAlignment = 'left' | 'center' | 'right';
+export type SpatialHeroContentVerticalAlignment = 'top' | 'center' | 'bottom';
+
 export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */
 	preloadScenes?: readonly SpatialScene[];
@@ -261,6 +264,11 @@ export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	title?: string;
 	eyebrow?: string;
 	description?: string;
+	/** Align the open text block, text and actions. Either axis opts into block layout.
+	 * An omitted axis centres the block. Omit both to keep the original high title. */
+	contentAlignment?: SpatialHeroContentAlignment;
+	/** Position the entire block between the navigation and the bottom controls. */
+	contentVerticalAlignment?: SpatialHeroContentVerticalAlignment;
 	height?: string | SpatialHeroHeight;
 	/** Keep the enclosing page's breadcrumb trail over the open hero. */
 	showBreadcrumbs?: boolean;

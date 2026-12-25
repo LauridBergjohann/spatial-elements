@@ -11,6 +11,9 @@ export const referenceTargets: Record<string, string> = {
 	SpatialHeroCamera: '/docs/reference/types/#spatial-hero-camera',
 	SpatialHeroScrollHeader: '/docs/reference/types/#spatial-hero-scroll-header',
 	SpatialHeroVector: '/docs/reference/types/#spatial-hero-vector',
+	SpatialHeroContentAlignment: '/docs/reference/types/#spatial-hero-content-alignment',
+	SpatialHeroContentVerticalAlignment:
+		'/docs/reference/types/#spatial-hero-content-vertical-alignment',
 	SpatialHeroHeight: '/docs/reference/types/#spatial-hero-height',
 	SpatialHeroHighlightOptions: '/docs/reference/types/#spatial-hero-highlight-options',
 	SpatialGroundProjection: '/docs/reference/types/#spatial-ground-projection',
@@ -176,6 +179,18 @@ export const referenceDocuments = [
 		title: 'SpatialHeroVector',
 		href: '/docs/reference/types/#spatial-hero-vector',
 		description: 'Fields and declaration of SpatialHeroVector',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialHeroContentAlignment',
+		href: '/docs/reference/types/#spatial-hero-content-alignment',
+		description: 'Fields and declaration of SpatialHeroContentAlignment',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialHeroContentVerticalAlignment',
+		href: '/docs/reference/types/#spatial-hero-content-vertical-alignment',
+		description: 'Fields and declaration of SpatialHeroContentVerticalAlignment',
 		group: 'Reference'
 	},
 	{

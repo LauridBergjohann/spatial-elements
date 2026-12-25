@@ -36,7 +36,7 @@ for (const file of program.getSourceFiles()) {
  for (const node of file.statements) if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) definitions.set(node.name.text, node);
 }
 const names = [
- 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
+ 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
  'SpatialElement', 'SpatialObject', 'SpatialScene', 'SpatialScenePlacement', 'SpatialListing', 'SpatialCollectionEntry',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',
