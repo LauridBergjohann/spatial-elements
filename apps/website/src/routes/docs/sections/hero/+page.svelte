@@ -35,6 +35,10 @@
 		{
 			language: 'svelte',
 			code: "\u003cSpatialHeroSection\n  section={{ id: 'desk', title: desk.title }}\n  {...spatialHeroFrom(desk)}\n  preloadScenes={[playground]}\n/>"
+		},
+		{
+			language: 'svelte',
+			code: '\u003cSpatialHeroSection\n  {...spatialHeroFrom(desk)}\n  section={{ id: \'intro\', title: \'Workspace\' }}\n  eyebrow="DESIGN STUDIO"\n  description="Explore the desk. Select a product to see how it works."\n  contentAlignment="left"\n  contentVerticalAlignment="center"\n/>'
 		}
 	];
 </script>
@@ -83,6 +87,30 @@
 			<p>
 				Omit the option to disable scanning. Hover and focus take priority. Reduced motion skips the
 				automatic sweep and uses a static outline for manual replay.
+			</p>
+		</div>
+	</Section>
+	<Section section={topic('alignment', 'Text position')}>
+		<div class="prose">
+			<p>
+				Open the <a href="/docs/sections/playground/">collection playground</a> to try all nine
+				positions on the same desk. Choose <code>contentAlignment</code> (left, center or right) and
+				<code>contentVerticalAlignment</code>
+				(top, center or bottom) on the section. They also work with direct <code>elements</code> and
+				<code>camera</code> props.
+			</p>
+			{@render source(9)}
+			<p>
+				Setting either axis centres the other by default. The eyebrow, heading, description and
+				actions move together within the space between navigation and controls. Side columns use 44%
+				of the page grid on wide screens. Below 840px they can use the full row. The hero grows
+				beyond the requested height if the copy needs room.
+			</p>
+			<p>
+				Scroll to move the heading to the centre of the compact header. The other content fades out.
+				Set <code>scrollHeader=&#123;false&#125;</code> to scroll the whole scene away. Omit both alignment
+				props to keep the original high, centred heading and the compact landscape layout that hides supporting
+				text below 460px of hero height.
 			</p>
 		</div>
 	</Section>
@@ -237,10 +265,11 @@
 			<p>
 				Keep object IDs consistent across both heroes. Give repeated copies matching placement IDs
 				to pair them individually. With both scenes open at the top of the page, the camera and
-				shared objects ease into position as the new room appears around the selected object. Back
-				reverses the trip. Reduced motion skips the transition. Keep the destination accessible
-				through ordinary navigation for visitors who see the poster instead of the interactive
-				scene.
+				shared objects ease into position as the new room appears around the selected object. Each
+				shared model moves steadily between its two heights on screen, even as the lens or hero
+				height changes. Back reverses the trip. Reduced motion skips the transition. Keep the
+				destination accessible through ordinary navigation for visitors who see the poster instead
+				of the interactive scene.
 				<a href="/features/content-pages/#move-between-two-scenes">
 					Watch the truck move between scenes →
 				</a>
@@ -257,8 +286,9 @@
 		<div class="prose">
 			<p>
 				Supply <code>fallbackImage</code> and optionally <code>portraitFallbackImage</code>. Match
-				the opening angle and leave room for the HTML title. Check the links below the poster with
-				JavaScript off.
+				the opening angle and leave room for the HTML title. The poster has no model link menu.
+				Keyboard links and the optional scan appear when the live scene is ready. Keep a second
+				route to each destination below the hero or in the main navigation.
 			</p>
 			<p>
 				<code>overlayTone="light"</code> puts dark text on a light shade. <code>"dark"</code>

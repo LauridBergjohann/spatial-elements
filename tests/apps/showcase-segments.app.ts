@@ -470,7 +470,7 @@ for (const javaScriptEnabled of [true, false]) {
 			await page.setViewportSize({ width: 390, height: 844 });
 			await page.goto('/showcase/consumer/');
 			await expect(page.locator('h1')).toHaveText('Everyday Tech');
-			await expect(page.getByText('Explore the pickup in the Playground')).toHaveCount(0);
+			await expect(page.locator('[data-spatial-hero] :is(nav, details, [data-hero-link])')).toHaveCount(0);
 		});
 	});
 }

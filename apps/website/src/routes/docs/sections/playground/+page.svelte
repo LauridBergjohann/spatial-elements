@@ -2,6 +2,9 @@
 	import {
 		SpatialCardGridSection,
 		SpatialCarouselSection,
+		SpatialHeroSection,
+		type SpatialHeroContentAlignment,
+		type SpatialHeroContentVerticalAlignment,
 		type SpatialCardSize,
 		type CardMediaAspect,
 		type SurfaceTone
@@ -11,6 +14,13 @@
 	import DocPage from '#lib/SpatialDocumentationPage.svelte';
 	import LiveCode from '#lib/LiveCode.svelte';
 	import { overview } from '#lib/forms.ts';
+	import { segmentHero } from '#lib/showcase/segmentHeroes.ts';
+
+	const desk = segmentHero('consumer');
+	let horizontal = $state<SpatialHeroContentAlignment | ''>('left');
+	let vertical = $state<SpatialHeroContentVerticalAlignment | ''>('center');
+	let showBreadcrumbs = $state(true);
+	let scrollHeader = $state(true);
 	let view = $state('grid');
 	let cardSize = $state<SpatialCardSize>('m');
 	let cardTone = $state<SurfaceTone>('muted');
@@ -37,6 +47,10 @@
 					'" } }}\n  list={items}\n/>'
 	);
 	function reset() {
+		horizontal = 'left';
+		vertical = 'center';
+		showBreadcrumbs = true;
+		scrollHeader = true;
 		view = 'grid';
 		cardSize = 'm';
 		cardTone = 'muted';
@@ -46,8 +60,57 @@
 	}
 </script>
 
-<DocPage path="/docs/sections/playground/" showContentMenu>
+<DocPage path="/docs/sections/playground/" showContentMenu hdr={desk.environment.hdr!}>
+	{#snippet heading(id, title)}
+		<SpatialHeroSection
+			{...desk}
+			section={{ id, title, headingLevel: 1 }}
+			eyebrow="INTERACTIVE EXAMPLE"
+			description="Choose where the text sits on the desk. Scroll to follow the title into the header and try a different layout for the collection below."
+			contentAlignment={horizontal || undefined}
+			contentVerticalAlignment={vertical || undefined}
+			{showBreadcrumbs}
+			{scrollHeader}
+			scrollIndicatorLabel="Explore the settings"
+			highlight
+		>
+			{#snippet actions()}
+				<a class="settings-link" href="#settings">Try the controls ↓</a>
+			{/snippet}
+		</SpatialHeroSection>
+	{/snippet}
 	<Section section={topic('settings', 'Settings')}>
+		<div class="controls">
+			<label>
+				Horizontal
+				<select bind:value={horizontal}>
+					<option value="">Unset</option>
+					<option value="left">Left</option>
+					<option value="center">Center</option>
+					<option value="right">Right</option>
+				</select>
+			</label>
+			<label>
+				Vertical
+				<select bind:value={vertical}>
+					<option value="">Unset</option>
+					<option value="top">Top</option>
+					<option value="center">Center</option>
+					<option value="bottom">Bottom</option>
+				</select>
+			</label>
+			<label class="toggle">
+				<input type="checkbox" bind:checked={showBreadcrumbs} /> Breadcrumbs
+			</label>
+			<label class="toggle">
+				<input type="checkbox" bind:checked={scrollHeader} /> Scroll header
+			</label>
+			<a href="#page-heading">View hero ↑</a>
+		</div>
+		<p>
+			Leave both axes unset to see the original title placement.
+			<a href="/docs/sections/hero/#alignment">Read about hero alignment</a>.
+		</p>
 		<p>
 			Set the cards to Large, then switch to Carousel. The four objects stay the same. Copy the code
 			below the preview to use that layout in your page.
@@ -108,6 +171,28 @@
 </DocPage>
 
 <style>
+	/* Reserve the desk height for the navigation rails on the static poster.
+	   After mounting the hero supplies its measured height, including wrapped copy. */
+	:global(.ps-page-frame:has(#page-heading[data-spatial-hero-placeholder])) {
+		--hero-sidebar-start: calc(min(100svh * 2 / 3, 720px) - var(--ps-nav-height));
+	}
+	.settings-link {
+		display: inline-block;
+		padding: 0.6em 1em;
+		border: 1px solid currentColor;
+		border-radius: var(--ps-radius, 8px);
+		color: inherit;
+		font-weight: 600;
+		text-decoration: none;
+		background: #14141466;
+	}
+	.settings-link:hover {
+		background: #141414aa;
+	}
+	.toggle {
+		display: flex;
+		align-items: center;
+	}
 	.controls {
 		display: flex;
 		flex-wrap: wrap;

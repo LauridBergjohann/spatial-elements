@@ -149,7 +149,7 @@ test('tutorial downloads, linked examples and searchable props work together', a
 		expect((await response.body()).length).toBeGreaterThan(1000);
 	}
 	await page.goto('/docs/sections/hero/');
-	await expect(page.locator('main .ps-code-block')).toHaveCount(9);
+	await expect(page.locator('main .ps-code-block')).toHaveCount(10);
 	await expect(page.locator('main .ps-code-block').filter({ hasText: 'preloadScenes' })).toHaveCount(1);
 	await page.goto('/docs/reference/components/');
 	const index = page.locator('#index');
