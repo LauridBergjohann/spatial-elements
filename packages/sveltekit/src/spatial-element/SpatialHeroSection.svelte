@@ -3,7 +3,7 @@
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
-	import { getContext, onMount, untrack, type Snippet } from 'svelte';
+	import { getContext, onMount, tick, untrack, type Snippet } from 'svelte';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		subscribeStageScrollFrame,
@@ -268,7 +268,8 @@
 				if (document.hidden || untrack(() => progress) > 0) controls?.cancel();
 			},
 			frame: () => ({ width, height: fullHeight, contentTop, progress, reducedMotion }),
-			onReady: (value) => {
+			onReady: (value, syncLinks) => {
+				if (value && !ready && syncLinks) void tick().then(syncLinks);
 				if (value !== ready && controls) {
 					cancelAnimationFrame(firstPaint);
 					firstPaint = value
@@ -353,36 +354,37 @@
 				</picture>
 			{/if}
 			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
-			<nav
-				aria-label="Models in the scene"
-				class="model-links"
-				style:opacity={contentOpacity}
-				inert={!ready || returning}
-				hidden={!ready}
-			>
-				{#each elements as placement, index (placement.placementId ?? index)}
-					{@const link = links[index]}
-					{#if link}
-					<a
-						href={link.href}
-						data-hero-custom={!link.detail || undefined}
-						data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
-						data-hero-link={index}
-						onpointerenter={() => prepareModel(index)}
-						onfocusin={(event) => {
-							if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
-								prepareModel(index);
-								if (event.currentTarget.matches(':focus-visible')) controls?.focus(index);
-							}
-						}}
-						onfocusout={() => controls?.focus()}
-						use:tooltip={link.label}
-					>
-						{link.label}
-					</a>
-					{/if}
-				{/each}
-			</nav>
+			{#if ready}
+				<nav
+					aria-label="Models in the scene"
+					class="model-links"
+					style:opacity={contentOpacity}
+					inert={returning}
+				>
+					{#each elements as placement, index (placement.placementId ?? index)}
+						{@const link = links[index]}
+						{#if link}
+						<a
+							href={link.href}
+							data-hero-custom={!link.detail || undefined}
+							data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
+							data-hero-link={index}
+							onpointerenter={() => prepareModel(index)}
+							onfocusin={(event) => {
+								if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
+									prepareModel(index);
+									if (event.currentTarget.matches(':focus-visible')) controls?.focus(index);
+								}
+							}}
+							onfocusout={() => controls?.focus()}
+							use:tooltip={link.label}
+						>
+							{link.label}
+						</a>
+						{/if}
+					{/each}
+				</nav>
+			{/if}
 		</div>
 		<div class="shade"></div>
 		{#if returning}

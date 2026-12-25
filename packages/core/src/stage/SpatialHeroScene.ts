@@ -448,11 +448,6 @@ export class SpatialHeroScene {
 		this.frozen = false;
 		if (parked) this.preloadSharedIds = new Set();
 		this.bind(registration);
-		for (const model of this.models)
-			model.anchor =
-				registration.canvas.parentElement?.querySelector<HTMLAnchorElement>(
-					`[data-hero-link="${model.index}"]`
-				) ?? undefined;
 		this.size = '';
 		this.dirty = true;
 		return true;
@@ -608,11 +603,7 @@ export class SpatialHeroScene {
 						instance,
 						previewRelease: preview ? lease.release : undefined,
 						bounds,
-						projected: new THREE.Box3(),
-						anchor:
-							this.registration.canvas.parentElement?.querySelector<HTMLAnchorElement>(
-								`[data-hero-link="${index}"]`
-							) ?? undefined
+						projected: new THREE.Box3()
 					};
 					model.contact = createContact(
 						world.shadowTexture,
@@ -865,6 +856,19 @@ export class SpatialHeroScene {
 		this.invalidate();
 	}
 
+	// The HTML poster has no model links. Bind the live links once the
+	// component has mounted them, including when restoring a parked scene.
+	private readonly syncLinks = () => {
+		if (!this.binding || this.dead) return;
+		const parent = this.binding.canvas.parentElement;
+		for (const model of this.models) {
+			model.anchor = parent?.querySelector<HTMLAnchorElement>(
+				`[data-hero-link="${model.index}"]`
+			) ?? undefined;
+		}
+		this.updateModelAnchors(true, this.binding.frame().progress);
+	};
+
 	private updateModelAnchors(changed: boolean, progress: number) {
 		// Bounds are local to the placement. Camera motion never invalidates
 		// every descendant of every product and the entire room.
@@ -905,11 +909,6 @@ export class SpatialHeroScene {
 			}
 			this.size = '';
 			this.dirty = true;
-			for (const model of this.models)
-				model.anchor =
-					destination.canvas.parentElement?.querySelector<HTMLAnchorElement>(
-						`[data-hero-link="${model.index}"]`
-					) ?? undefined;
 		} else if (flightFrame) this.invalidate();
 		const frame = flightFrame ?? this.registration.frame(),
 			config = this.registration.read();
@@ -1216,7 +1215,7 @@ export class SpatialHeroScene {
 			renderer.setOutputRenderTarget(output);
 		}
 		if (!flightFrame) {
-			this.registration.onReady(true);
+			this.registration.onReady(true, this.syncLinks);
 			if (this.revealGeometry) {
 				this.revealGeometry = false;
 				const fade = this.geometryFade;

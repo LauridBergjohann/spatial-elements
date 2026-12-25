@@ -356,7 +356,8 @@ export interface SpatialHeroRegistration {
 		progress: number;
 		reducedMotion: boolean;
 	};
-	onReady(ready: boolean): void;
+	/** Mount model links only for the live scene, then sync their projected positions. */
+	onReady(ready: boolean, syncLinks?: () => void): void;
 	/** The scene binds these controls only while its canvas is attached. */
 	onHighlightControls?(controls?: {
 		present(): void;
