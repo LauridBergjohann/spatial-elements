@@ -88,6 +88,12 @@ export interface SpatialSurfaceLight {
 
 /** A reusable environment, independent of the interactive elements. */
 export interface SpatialEnvironment {
+	/** Expand unowned room geometry around the world origin to contain the camera orbit. */
+	fit?: 'camera-orbit';
+	/** Clearance beyond the near plane, in world units. */
+	padding?: number;
+	/** Optional inner wall radius for irregular shells. Defaults to the nearest X/Z bound. */
+	roomRadius?: number;
 	/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */
 	themes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;
 	roomMaterials?: SpatialEnvironmentVariant['roomMaterials'];
@@ -128,6 +134,10 @@ export interface SpatialEnvironment {
 	}[];
 	objects?: readonly (SpatialHeroPose & {
 		resource: SpatialElementAssetResource;
+		/** A complete baked colour pass. Skip dynamic BRDF and shadows for static opaque props. */
+		baked?: boolean;
+		/** Linear irradiance for standard materials with a separate UV set. GLB orientation. */
+		lightMap?: { texture: string; channel?: 0 | 1 | 2 | 3; intensity?: number };
 		/** Render architecture in the depth-of-field pass, independently of a fading
 		 * tabletop. Defaults to room for unowned floor props and support otherwise. */
 		layer?: 'room' | 'support';
@@ -274,6 +284,10 @@ export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	showBreadcrumbs?: boolean;
 	/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */
 	overlayTone?: 'dark' | 'light' | 'auto';
+	/** Keep the accessible heading but show it visually only in the compact header. */
+	titleVisibility?: 'always' | 'compact';
+	/** Omit the open hero's gradient without affecting the compact header. */
+	overlay?: 'gradient' | 'none';
 	scrollHeader?: boolean | SpatialHeroScrollHeader;
 	fallbackImage: string;
 	/** Alternative composition for the static portrait fallback. */

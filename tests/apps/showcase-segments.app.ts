@@ -617,3 +617,20 @@ test('main menu and ordinary links including breadcrumbs connect the open heroes
 	await cross('in', 'Everyday Tech');
 	expect(errors).toEqual([]);
 });
+
+test('optional frame diagnostics observe the live desk and keep the links usable', async ({ page }) => {
+	test.skip(!process.env.SPATIAL_GPU, 'Requires WebGPU');
+	test.slow();
+	const errors: string[] = [];
+	page.on('pageerror', error => errors.push(error.message));
+	await page.goto('/showcase/consumer/?diagnostics=1');
+	await expect(page.locator('[data-spatial-hero]')).toHaveAttribute('data-ready', 'true', { timeout: 90000 });
+	const meter = page.locator('[data-stage-diagnostics]');
+	await page.mouse.move(700, 400);
+	await page.mouse.move(900, 450, { steps: 12 });
+	await expect(meter).toContainText('draws');
+	await expect(meter).toContainText('brick-police-maxi');
+	await expect(meter).toHaveCSS('pointer-events', 'none');
+	await expect(page.locator('[data-hero-custom][href="/showcase/playground/"]')).toBeVisible();
+	expect(errors).toEqual([]);
+});

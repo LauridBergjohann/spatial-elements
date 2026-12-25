@@ -7,6 +7,10 @@
 		{
 			language: 'svelte',
 			code: '\u003cBrandStageShell {theme}\n  renderSettings={{ maxPixelRatio: 1, maxPixels: 2_073_600 }}>\n  {@render children()}\n\u003c/BrandStageShell>\n'
+		},
+		{
+			language: 'ts',
+			code: "// scripts/models.mjs\nimport { defineSpatialAsset } from '@spatial-elements/core/assets'\nimport { writeFile } from 'node:fs/promises'\n\nconst low = await defineSpatialAsset('static/truck-low.glb', '/truck-low.glb')\nconst high = await defineSpatialAsset('static/truck.glb', '/truck.glb')\nconst geometry = { low, high, heroLod: 'auto', heroLodPixels: 320 }\nawait writeFile('src/lib/truck.json', JSON.stringify(geometry))"
 		}
 	];
 </script>
@@ -22,6 +26,21 @@
 
 <DocPage path="/docs/advanced/performance/" showContentMenu>
 	<Section section={topic('optional-loading', 'Model loading')}>
+		<div class="prose">
+			<p>
+				Run <code>node scripts/models.mjs</code> before building. The Node-only helper reads GLB 2.0 files
+				and generates a revision from their contents, decoder requirements, byte size, material and triangle
+				counts and rest-pose bounds when available. It leaves mesh simplification to your modelling tools.
+				Use the same origin and axes for both exports.
+			</p>
+			<CodeBlock wrap {...examples[2]} highlighted={data.highlights[2]} />
+			<p>
+				Use the generated pair as the object’s geometry. With <code>heroLod: 'auto'</code>, the hero
+				starts with the low mesh and requests high when the projected bounds reach 320 CSS pixels on
+				their longest edge. It returns to low below 256 pixels. Set
+				<code>heroLodPixels</code> to tune this threshold. Cards and detail pages keep their own policies.
+			</p>
+		</div>
 		<div class="prose">
 			<p>
 				Load the page with an empty browser cache and watch the network panel. The title, link and
@@ -50,6 +69,17 @@
 		</p>
 	</Section>
 	<Section section={topic('measurement-conditions', 'Profile a scene')}>
+		<div class="prose">
+			<p>
+				Set <code>diagnostics</code> on <code>BrandStageShell</code> during development or open
+				<a href="/showcase/consumer/?diagnostics=1" data-sveltekit-reload>
+					the desk with diagnostics
+				</a>. Move the pointer to compare active frame intervals, draw calls, rendered triangles,
+				shadow lights, loaded levels and the estimated asset cache size. Idle scenes stop submitting
+				frames. CPU time covers stage submission. GPU query time appears on supported devices. The
+				first draw is measured from the start of observation. Profiling adds overhead.
+			</p>
+		</div>
 		<div class="prose">
 			<p>
 				Use a production build on the target device. Record the browser, viewport, display scale and

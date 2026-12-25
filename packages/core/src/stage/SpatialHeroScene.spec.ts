@@ -381,3 +381,47 @@ it('keeps opaque decoration in the hit test without offering it as a target', as
 		assets.dispose();
 	}
 });
+
+it('refines and shrinks an auto mesh only after crossing its hysteresis band', async () => {
+	const source = registration();
+	const config = source.read();
+	config.elements[0].element.geometry = { low: '/low.glb', high: '/high.glb', heroLod: 'auto', heroLodPixels: 60 };
+	source.read = () => config;
+	const requests: string[] = [];
+	const manager = new SpatialElementAssetManager({
+		maxIdleEntries: 0,
+		loader: { load: async ({ url }) => {
+			requests.push(url);
+			const scene = new Group();
+			scene.name = url;
+			return { scene };
+		} }
+	});
+	const scene = new SpatialHeroScene(source, vi.fn(), manager, {} as EnvironmentCache);
+	try {
+		await scene.loaded;
+		const model = scene.getEndpoint('car')!;
+		const resize = (width: number) => {
+			model.projected.min.set(0, 0, 0);
+			model.projected.max.set(width / 50, 0.1, 0.1);
+			scene['refineAfterArrival']();
+		};
+		const commit = async () => {
+			await vi.waitFor(() => expect(scene['swapGeometry']).toBeTypeOf('function'));
+			scene['swapGeometry']!();
+			scene['swapGeometry'] = undefined;
+		};
+		resize(40);
+		expect(requests).toEqual(['/low.glb']);
+		resize(80);
+		await commit();
+		expect(model.instance.scene.name).toBe('/high.glb');
+		resize(54);
+		expect(scene['refining']).toBeUndefined();
+		resize(42);
+		await commit();
+		expect(model.instance.scene.name).toBe('/low.glb');
+		expect(manager.getStats()).toMatchObject({ activeInstances: 1, activeLeases: 1 });
+	} finally { scene.dispose(); manager.dispose(); }
+	expect(manager.getStats().activeLeases).toBe(0);
+});

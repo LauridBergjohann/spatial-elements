@@ -91,6 +91,7 @@ export interface StageViewportRegistration {
 export interface StageContext {
 	registerScenePreview?(registration: import('../spatial-element/spatialHero.js').SpatialHeroRegistration): () => void;
 	registerHero?(registration: import('../spatial-element/spatialHero.js').SpatialHeroRegistration): () => void;
+	prepareHeroLink?(href: string): void;
 	prefetchHero?(scene: import('../spatial-element/spatialHero.js').SpatialHeroScene): void;
 	refreshHero?(): void;
 	refreshDetailSections?(): void;

@@ -165,7 +165,6 @@ export const segmentScenes: Record<Segment, SpatialScene> = {
 export function segmentHero(segment: Segment) {
 	return {
 		...spatialHeroFrom(segmentScenes[segment]),
-		preloadScenes: segment === 'consumer' ? [playgroundScene] : undefined,
 		fallbackImage: base + segment + '.webp',
 		...(segment === 'industrial' && {
 			darkFallbackImage: base + 'industrial-dark.webp',

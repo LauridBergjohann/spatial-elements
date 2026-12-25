@@ -6,7 +6,6 @@
 		Section
 	} from '@spatial-elements/sveltekit';
 	import { brickItems, brickHdr } from '#lib/showcase/bricks.ts';
-	import { segmentScenes } from '#lib/showcase/segmentHeroes.ts';
 	import { playgroundHero } from '#lib/showcase/playgroundHero.ts';
 </script>
 
@@ -21,7 +20,6 @@
 		section={{ id: 'page-heading', title: 'Playground', headingLevel: 1 }}
 		description="Small pieces. Big possibilities. Explore original brick builds, turn them around and discover how they come together."
 		{...playgroundHero}
-		preloadScenes={[segmentScenes.consumer]}
 		showBreadcrumbs
 		highlight
 		overlayTone="auto"

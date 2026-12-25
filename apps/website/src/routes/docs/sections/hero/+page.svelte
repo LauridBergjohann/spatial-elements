@@ -39,6 +39,14 @@
 		{
 			language: 'svelte',
 			code: '\u003cSpatialHeroSection\n  {...spatialHeroFrom(desk)}\n  section={{ id: \'intro\', title: \'Workspace\' }}\n  eyebrow="DESIGN STUDIO"\n  description="Explore the desk. Select a product to see how it works."\n  contentAlignment="left"\n  contentVerticalAlignment="center"\n/>'
+		},
+		{
+			language: 'svelte',
+			code: "\u003c!-- src/routes/+layout.svelte -->\n\u003cscript lang=\"ts\">\n  import { BrandStageShell, type HeroResolver } from '@spatial-elements/sveltekit'\n  import { theme } from '$lib/theme'\n  let { children } = $props()\n  const resolveHero: HeroResolver = (url) => {\n    if (url.pathname === '/desk/')\n      return import('$lib/desk').then(m => m.desk)\n    if (url.pathname === '/playground/')\n      return import('$lib/playground').then(m => m.playground)\n  }\n\u003c/script>\n\n\u003cBrandStageShell {theme} {resolveHero}\n  onHeroTransition={({ phase, reason }) => console.debug(phase, reason)}>\n  {@render children()}\n\u003c/BrandStageShell>"
+		},
+		{
+			language: 'ts',
+			code: "const environment: SpatialEnvironment = {\n  fit: 'camera-orbit', padding: 0.25,\n  objects: [\n    { layer: 'room', resource: walls, baked: true },\n    { layer: 'room', resource: shelves,\n      lightMap: { texture: '/shelves-light.webp', channel: 1 } }\n  ]\n}"
 		}
 	];
 </script>
@@ -134,6 +142,20 @@
 		</div>
 	</Section>
 	<Section section={topic('environment', 'Lighting')}>
+		<div class="prose">
+			<p>
+				Use <code>baked</code> on opaque scenery whose base colour already includes the lighting. For
+				standard materials that also need live reflections, supply a linear light map. The default channel
+				1 reads TEXCOORD_1. Each mesh needs matching UVs.
+			</p>
+			{@render source(11)}
+			<p>
+				For rooms centred on the world origin, <code>fit: 'camera-orbit'</code> expands the room
+				layer around the camera while the model, support and accessories keep their scale. The stage
+				measures the nearest horizontal wall from the combined bounds. Supply
+				<code>roomRadius</code> for an irregular room or thick walls. Padding is in scene units.
+			</p>
+		</div>
 		<div class="prose">
 			<p>
 				Use a local HDR for reflections. For a visible room, set <code>background</code> to
@@ -241,11 +263,13 @@
 				<a href="/showcase/playground/">Playground</a>, the same truck links to its detail page.
 			</p>
 			<p>
-				Pass the destination scene in <code>preloadScenes</code> and use its <code>href</code> on the
-				truck’s placement. Hovering over the truck or focusing its link prepares the route, models and
-				lighting. A prepared scene can start moving before the new page mounts. Clicking early continues
-				the same load. The outline responds immediately and a small loading indicator appears if the wait
-				exceeds 400 ms.
+				Use one persistent shell in the shared layout. The desk and Playground each export a
+				<code>SpatialScene</code> with a unique scene ID, a route and a placement of the same
+				object. Render each page with <code>spatialHeroFrom</code>. Use the Playground URL on the
+				truck’s placement. Hovering over the truck or focusing its link prepares the route, models
+				and lighting. A prepared scene can start moving before the new page mounts. Clicking early
+				continues the same load. The outline responds immediately and a small loading indicator
+				appears if the wait exceeds 400 ms.
 			</p>
 			<p>
 				For new objects with a <code>geometry.preview</code>, the stage shows the preview during the
@@ -254,9 +278,25 @@
 				Back and Forward. Only one destination is retained. The stage skips speculative downloads
 				when the browser requests data saving.
 			</p>
+			{@render source(10)}
+			<p>
+				The shell calls <code>resolveHero(url, signal)</code> on pointer intent, focus or
+				navigation. Return a scene, a promise for one, or <code>undefined</code> for a regular page. For
+				a CMS, pass the abort signal to fetch. Match the local path including its trailing slash. Cold
+				navigation waits up to 120 ms at commit for unresolved data. A failed lookup leaves the ordinary
+				link usable.
+			</p>
+			<p>
+				Use <code>onHeroTransition</code> to coordinate page effects. Reserve the transition on
+				<code>resolving</code>, watch <code>start</code> for the shared object ID and release on
+				<code>finish</code>, <code>cancel</code> or <code>skip</code>. A skip includes a reason. The
+				shell’s <code>diagnostics</code> option logs skipped transitions. A collapsed hero and reduced
+				motion keep ordinary navigation.
+			</p>
+			<p>For a small static pair you can still supply the destinations directly.</p>
 			{@render source(8)}
 			<p>
-				To support either route as a starting point, list the other scene in
+				For this alternative, list the other scene in
 				<code>preloadScenes</code> on each hero. A menu link, breadcrumb or regular link to the same route
 				uses the shared object’s centre. The room opens from the object on the way out and closes around
 				its destination on the way back. A direct click starts at the point you picked. Links to a section
@@ -292,7 +332,9 @@
 			</p>
 			<p>
 				<code>overlayTone="light"</code> puts dark text on a light shade. <code>"dark"</code>
-				reverses it. <code>"auto"</code> follows the theme.
+				reverses it. <code>"auto"</code> follows the theme. Choose <code>overlay="none"</code> to
+				omit the open gradient. <code>titleVisibility="compact"</code> keeps the heading available to
+				assistive technology and shows it visually in the collapsed header.
 			</p>
 		</div>
 	</Section>

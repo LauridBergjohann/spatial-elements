@@ -21,3 +21,5 @@ export type { SpatialInspectionDefinition, SpatialInspectionItem, SpatialInspect
 export type { SpatialHeroContentAlignment, SpatialHeroContentVerticalAlignment, SpatialHeroHeight, SpatialHeroHighlightOptions, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment, SpatialEnvironmentVariant, SpatialSurfaceLight, SpatialEnvironmentOptions, SpatialPlacement, SpatialDetailEnvironment } from './spatial-element/spatialHero.js';
 
 export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type SpatialObject, type SpatialScene, type SpatialScenePlacement, type SpatialListing, type SpatialCollectionEntry } from './spatial-element/spatialContent.js';
+
+export type { StageDiagnostics } from './stage/stageDiagnostics.js';

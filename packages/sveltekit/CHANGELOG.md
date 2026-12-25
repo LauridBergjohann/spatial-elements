@@ -1,5 +1,24 @@
 # @spatial-elements/sveltekit
 
+## 1.1.0
+
+### Minor Changes
+
+- 74abedd: Position the open SpatialHeroSection text with contentAlignment and contentVerticalAlignment. The heading moves from the chosen position to the centre of the compact header. Omitting both options preserves the previous layout.
+
+  Shared hero models and their contact shadows now follow a steady vertical path across different cameras and hero heights. Model links mount only when the interactive scene is ready. Keep essential destinations accessible outside the hero.
+
+- Resolve linked hero scenes from a shared shell with resolveHero and observe flights with onHeroTransition. Enable diagnostics to inspect rendering costs and skipped routes. A compact-only heading and an optional overlay keep full-bleed heroes accessible.
+
+  Select hero geometry by projected size with heroLod: 'auto'. Generate GLB resource metadata with defineSpatialAsset from @spatial-elements/core/assets in a Node build script. Fit rooms to the camera orbit and reuse baked colours or UV light maps for static surroundings.
+
+### Patch Changes
+
+- 6333d2b: Allow compatible Core updates without requiring a new SvelteKit release. If you also install Core directly, keep its version within the adapter's supported range so both use the same runtime.
+- Updated dependencies [74abedd]
+- Updated dependencies
+  - @spatial-elements/core@1.1.0
+
 ## 1.0.0
 
 Assembly transitions now blend the shadows of the complete model and the selected building step together with the geometry.

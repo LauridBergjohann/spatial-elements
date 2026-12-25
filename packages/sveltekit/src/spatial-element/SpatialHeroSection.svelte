@@ -63,6 +63,8 @@
 		darkFallbackImage,
 		darkPortraitFallbackImage,
 		overlayTone = 'dark',
+		titleVisibility = 'always',
+		overlay = 'gradient',
 		scrollHeader = true,
 		scrollIndicatorLabel = 'Explore the examples',
 		actions,
@@ -76,7 +78,10 @@
 		if (!link) return;
 		if (link.detail) return prepare(elements[index].element);
 		const destination = preloadScenes?.find(scene => scene.href === link.href);
-		if (destination && ready && progress === 0) prepareScene(destination);
+		if (ready && progress === 0) {
+			if (destination) prepareScene(destination);
+			else stage?.prepareHeroLink?.(link.href);
+		}
 	}
 	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
 	let ready = $state(false),
@@ -396,6 +401,8 @@
 		data-trail={showBreadcrumbs || undefined}
 		class:compact={progress >= 0.95}
 		class:returning
+		class:compactTitle={titleVisibility === 'compact'}
+		class:noGradient={overlay === 'none'}
 		data-catalog-transition-dom="exit"
 		data-progress={progress.toFixed(3)}
 		data-ready={ready}
@@ -616,6 +623,13 @@
 	}
 	.spatial-hero:global(:not(.returning)) canvas.loaded:global([data-spatial-rotatable]) {
 		cursor: grab;
+	}
+	.noGradient .shade::before {
+		display: none;
+	}
+	.compactTitle:not(.returning) .copy h1 {
+		clip-path: inset(50%);
+		pointer-events: none;
 	}
 	.shade {
 		position: absolute;

@@ -16,16 +16,297 @@ export interface ReferenceEntry {
 }
 export const reference: ReferenceEntry[] = [
 	{
+		name: 'HeroResolver',
+		id: 'hero-resolver',
+		kind: 'type',
+		description: '',
+		declaration:
+			'type HeroResolver = (url: URL, signal: AbortSignal) =>\n\tSpatialScene | null | undefined | Promise<SpatialScene | null | undefined>;',
+		variants: [{ label: 'Fields', fields: [] }]
+	},
+	{
+		name: 'HeroTransitionEvent',
+		id: 'hero-transition-event',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface HeroTransitionEvent {\n\tphase: 'resolving' | 'start' | 'finish' | 'cancel' | 'skip';\n\tfrom: URL;\n\tto: URL;\n\tobjectId?: string;\n\treason?: 'no-destination' | 'different-path' | 'same-scene' | 'no-shared-object' |\n\t\t'resolver-failed' | 'timeout' | 'reduced-motion' | 'collapsed' | 'unavailable';\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'phase',
+						id: 'hero-transition-event-phase',
+						type: "'resolving' | 'start' | 'finish' | 'cancel' | 'skip'",
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'from',
+						id: 'hero-transition-event-from',
+						type: 'URL',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'to',
+						id: 'hero-transition-event-to',
+						type: 'URL',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'objectId',
+						id: 'hero-transition-event-object-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'reason',
+						id: 'hero-transition-event-reason',
+						type: "'no-destination' | 'different-path' | 'same-scene' | 'no-shared-object' | 'resolver-failed' | 'timeout' | 'reduced-motion' | 'collapsed' | 'unavailable'",
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'StageDiagnostics',
+		id: 'stage-diagnostics',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface StageDiagnostics {\n\tframeMs?: number;\n\tcpuMs: number;\n\tgpuMs?: number;\n\tdrawCalls: number;\n\ttriangles: number;\n\tresidentBytes: number;\n\tcached: number;\n\tpending: number;\n\tlastLoadMs?: number;\n\tfirstFrameMs: number;\n\treason: 'journey' | 'hero' | 'page' | 'detail' | 'scroll';\n\tlevels: readonly string[];\n\tshadows: number;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'frameMs',
+						id: 'stage-diagnostics-frame-ms',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'cpuMs',
+						id: 'stage-diagnostics-cpu-ms',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'gpuMs',
+						id: 'stage-diagnostics-gpu-ms',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'drawCalls',
+						id: 'stage-diagnostics-draw-calls',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'triangles',
+						id: 'stage-diagnostics-triangles',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'residentBytes',
+						id: 'stage-diagnostics-resident-bytes',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'cached',
+						id: 'stage-diagnostics-cached',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'pending',
+						id: 'stage-diagnostics-pending',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'lastLoadMs',
+						id: 'stage-diagnostics-last-load-ms',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'firstFrameMs',
+						id: 'stage-diagnostics-first-frame-ms',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'reason',
+						id: 'stage-diagnostics-reason',
+						type: "'journey' | 'hero' | 'page' | 'detail' | 'scroll'",
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'levels',
+						id: 'stage-diagnostics-levels',
+						type: 'readonly string[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'shadows',
+						id: 'stage-diagnostics-shadows',
+						type: 'number',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialAsset',
+		id: 'spatial-asset',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialAsset extends SpatialElementAssetResource {\n\tmetadata: {\n\t\tbytes: number;\n\t\ttriangles: number;\n\t\tmaterials: number;\n\t\t/** Conservative rest-pose bounds in scene axes, absent for incomplete accessor bounds. */\n\t\tbounds?: { min: [number, number, number]; max: [number, number, number] };\n\t};\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'metadata',
+						id: 'spatial-asset-metadata',
+						type: '{ bytes: number; triangles: number; materials: number; bounds?: { min: [number, number, number]; max: [number, number, number] }; }',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'metadata.bytes',
+						id: 'spatial-asset-metadata-bytes',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'metadata.triangles',
+						id: 'spatial-asset-metadata-triangles',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'metadata.materials',
+						id: 'spatial-asset-metadata-materials',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'metadata.bounds',
+						id: 'spatial-asset-metadata-bounds',
+						type: '{ min: [number, number, number]; max: [number, number, number] }',
+						optional: true,
+						description:
+							'Conservative rest-pose bounds in scene axes, absent for incomplete accessor bounds.'
+					},
+					{
+						name: 'metadata.bounds.min',
+						id: 'spatial-asset-metadata-bounds-min',
+						type: '[number, number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'metadata.bounds.max',
+						id: 'spatial-asset-metadata-bounds-max',
+						type: '[number, number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'revision',
+						id: 'spatial-asset-revision',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'requirements',
+						id: 'spatial-asset-requirements',
+						type: 'SpatialElementAssetRequirements',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'url',
+						id: 'spatial-asset-url',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'format',
+						id: 'spatial-asset-format',
+						type: "'glb' | 'gltf'",
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialEnvironment',
 		id: 'spatial-environment',
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\t/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\t/** Expand unowned room geometry around the world origin to contain the camera orbit. */\n\tfit?: 'camera-orbit';\n\t/** Clearance beyond the near plane, in world units. */\n\tpadding?: number;\n\t/** Optional inner wall radius for irregular shells. Defaults to the nearest X/Z bound. */\n\troomRadius?: number;\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\t/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** A complete baked colour pass. Skip dynamic BRDF and shadows for static opaque props. */\n\t\tbaked?: boolean;\n\t\t/** Linear irradiance for standard materials with a separate UV set. GLB orientation. */\n\t\tlightMap?: { texture: string; channel?: 0 | 1 | 2 | 3; intensity?: number };\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'fit',
+						id: 'spatial-environment-fit',
+						type: "'camera-orbit'",
+						optional: true,
+						description:
+							'Expand unowned room geometry around the world origin to contain the camera orbit.'
+					},
+					{
+						name: 'padding',
+						id: 'spatial-environment-padding',
+						type: 'number',
+						optional: true,
+						description: 'Clearance beyond the near plane, in world units.'
+					},
+					{
+						name: 'roomRadius',
+						id: 'spatial-environment-room-radius',
+						type: 'number',
+						optional: true,
+						description:
+							'Optional inner wall radius for irregular shells. Defaults to the nearest X/Z bound.'
+					},
 					{
 						name: 'themes',
 						id: 'spatial-environment-themes',
@@ -195,7 +476,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'objects',
 						id: 'spatial-environment-objects',
-						type: "readonly (SpatialHeroPose & { resource: SpatialElementAssetResource; layer?: 'room' | 'support'; spatialElementId?: string; castShadow?: boolean; receiveShadow?: boolean; })[]",
+						type: "readonly (SpatialHeroPose & { resource: SpatialElementAssetResource; baked?: boolean; lightMap?: { texture: string; channel?: 0 | 1 | 2 | 3; intensity?: number }; layer?: 'room' | 'support'; spatialElementId?: string; castShadow?: boolean; receiveShadow?: boolean; })[]",
 						optional: true,
 						description: ''
 					},
@@ -715,7 +996,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\t/** Align the open text block, text and actions. Either axis opts into block layout.\n\t * An omitted axis centres the block. Omit both to keep the original high title. */\n\tcontentAlignment?: SpatialHeroContentAlignment;\n\t/** Position the entire block between the navigation and the bottom controls. */\n\tcontentVerticalAlignment?: SpatialHeroContentVerticalAlignment;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
+			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\t/** Align the open text block, text and actions. Either axis opts into block layout.\n\t * An omitted axis centres the block. Omit both to keep the original high title. */\n\tcontentAlignment?: SpatialHeroContentAlignment;\n\t/** Position the entire block between the navigation and the bottom controls. */\n\tcontentVerticalAlignment?: SpatialHeroContentVerticalAlignment;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\t/** Keep the accessible heading but show it visually only in the compact header. */\n\ttitleVisibility?: 'always' | 'compact';\n\t/** Omit the open hero's gradient without affecting the compact header. */\n\toverlay?: 'gradient' | 'none';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -792,6 +1073,21 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Shade and text contrast. Auto follows the shell color scheme. Defaults to dark.'
+					},
+					{
+						name: 'titleVisibility',
+						id: 'spatial-hero-section-options-title-visibility',
+						type: "'always' | 'compact'",
+						optional: true,
+						description:
+							'Keep the accessible heading but show it visually only in the compact header.'
+					},
+					{
+						name: 'overlay',
+						id: 'spatial-hero-section-options-overlay',
+						type: "'gradient' | 'none'",
+						optional: true,
+						description: "Omit the open hero's gradient without affecting the compact header."
 					},
 					{
 						name: 'scrollHeader',
@@ -3281,7 +3577,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Two required representations in the same authored coordinate frame.',
 		declaration:
-			"interface SpatialElementGeometry {\n\t/** Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity. */\n\theroLod?: 'low' | 'high';\n\t/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */\n\tpreview?: string | SpatialElementAssetResource;\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
+			"interface SpatialElementGeometry {\n\t/** Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity. */\n\theroLod?: 'low' | 'high' | 'auto';\n\t/** Longest projected edge (CSS pixels) at which an auto hero requests high. Default 320. */\n\theroLodPixels?: number;\n\t/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */\n\tpreview?: string | SpatialElementAssetResource;\n\t/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */\n\tlow: string | SpatialElementAssetResource;\n\t/** Detailed GLB used on the detail page. The same URL as low shares one cached load. */\n\thigh: string | SpatialElementAssetResource;\n\t/** Optional generated coordinate transform, column-major. Defaults to identity. */\n\tassetToFrame?: SpatialElementLodPair['assetToFrame'];\n\t/** Optional shared frame bounds. Without these, the Low model determines the fit. */\n\tbounds?: SpatialElementLodPair['bounds'];\n\t/** Optional generated frame revision, independent of each resource's revision. */\n\trevision?: string;\n\t/** Optional provenance; declaring a shared frame does not verify physical dimensions. */\n\tstatus?: SpatialElementLodPair['status'];\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -3289,10 +3585,18 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'heroLod',
 						id: 'spatial-element-geometry-hero-lod',
-						type: "'low' | 'high'",
+						type: "'low' | 'high' | 'auto'",
 						optional: true,
 						description:
 							"Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity."
+					},
+					{
+						name: 'heroLodPixels',
+						id: 'spatial-element-geometry-hero-lod-pixels',
+						type: 'number',
+						optional: true,
+						description:
+							'Longest projected edge (CSS pixels) at which an auto hero requests high. Default 320.'
 					},
 					{
 						name: 'preview',
@@ -6790,6 +7094,28 @@ export const reference: ReferenceEntry[] = [
 				label: 'Fields',
 				fields: [
 					{
+						name: 'resolveHero',
+						id: 'brand-stage-shell-resolve-hero',
+						type: 'HeroResolver',
+						optional: true,
+						description: 'Resolve a local hero lazily on intent or during a cold navigation.'
+					},
+					{
+						name: 'onHeroTransition',
+						id: 'brand-stage-shell-on-hero-transition',
+						type: '(event: HeroTransitionEvent) => void',
+						optional: true,
+						description: 'Observe resolution and the lifetime of a shared-object flight.'
+					},
+					{
+						name: 'diagnostics',
+						id: 'brand-stage-shell-diagnostics',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Show frame statistics and explain skipped hero transitions in the console.'
+					},
+					{
 						name: 'deviceOrientation',
 						id: 'brand-stage-shell-device-orientation',
 						type: 'boolean',
@@ -7307,6 +7633,21 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Shade and text contrast. Auto follows the shell color scheme. Defaults to dark.'
+					},
+					{
+						name: 'titleVisibility',
+						id: 'spatial-hero-section-title-visibility',
+						type: "'always' | 'compact'",
+						optional: true,
+						description:
+							'Keep the accessible heading but show it visually only in the compact header.'
+					},
+					{
+						name: 'overlay',
+						id: 'spatial-hero-section-overlay',
+						type: "'gradient' | 'none'",
+						optional: true,
+						description: "Omit the open hero's gradient without affecting the compact header."
 					},
 					{
 						name: 'scrollHeader',

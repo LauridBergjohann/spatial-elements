@@ -4,7 +4,9 @@ import type { SpatialElementLodPair } from '../catalog/spatialElementLodPair.js'
 /** Two required representations in the same authored coordinate frame. */
 export interface SpatialElementGeometry {
 	/** Representation to draw in a live hero. Defaults to high. Does not change the product's navigation identity. */
-	heroLod?: 'low' | 'high';
+	heroLod?: 'low' | 'high' | 'auto';
+	/** Longest projected edge (CSS pixels) at which an auto hero requests high. Default 320. */
+	heroLodPixels?: number;
 	/** Optional scene-card mesh in the same frame. Does not replace either navigation LOD. */
 	preview?: string | SpatialElementAssetResource;
 	/** Lightweight GLB used in categories and during navigation. A URL is sufficient. */
@@ -24,7 +26,7 @@ export interface SpatialElementGeometry {
 /** @internal Select a render resource without rewriting the shared pair used by camera flights. */
 export function heroResource(geometry: SpatialElementGeometry, preview = false) {
 	const pair = resolveSpatialElementGeometry(geometry, preview);
-	return preview || geometry.heroLod === 'low' ? pair.low : pair.high;
+	return preview || geometry.heroLod === 'low' || geometry.heroLod === 'auto' ? pair.low : pair.high;
 }
 
 /** Adapt an existing asset-pipeline LOD pair without exposing its redundant sourceUrl. */
@@ -75,4 +77,10 @@ export function resolveSpatialElementGeometry(
 		assetToFrame: geometry.assetToFrame ?? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
 		bounds: geometry.bounds
 	};
+}
+
+/** Hysteresis avoids repeatedly decoding the other mesh on small pointer motions. */
+export function projectedLevel(pixels: number, current: 'low' | 'high', threshold = 320) {
+	const high = Number.isFinite(threshold) && threshold > 0 ? threshold : 320;
+	return pixels >= high * (current === 'high' ? 0.8 : 1) ? 'high' : 'low';
 }

@@ -292,6 +292,7 @@ export class DetailEnvironment {
 			.applyMatrix4(model.matrixWorld.clone().invert())
 			.applyMatrix4(placed);
 
+		if (world.env.fit) world.fitCamera(eye, focusPoint);
 		this.visibility =
 			flight?.visibility ??
 			environmentVisibility(
