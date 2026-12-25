@@ -1,8 +1,12 @@
 <img src="../apps/website/static/spatial-elements-logo.svg" alt="Spatial Elements logo" width="64" />
 
-﻿# Changesets
+# Changesets
 
-Run npm run changeset for user-facing package changes and commit the generated release note.
-Use patch for fixes, minor for compatible additions, major for breaking changes.
-The two public packages version together. Run npm run release:version on the feature branch and commit its output in the same PR. Merging to main publishes missing versions automatically; no second release PR is created.
-See [the release guide](../docs/release.md) for release checks and one-time GitHub/npm setup.
+Run `npm run changeset` and select the public packages affected by the change.
+Use a patch for fixes, a minor for compatible additions and a major for breaking changes.
+Choose the bump separately for Core and SvelteKit. A website-only change needs no changeset.
+
+Run `npm run release:version` once on the release branch before merging.
+Review the generated versions, dependency ranges, changelogs and installation examples.
+Commit them with the updated lockfile in the same PR.
+See the [release guide](../docs/release.md) for compatibility rules and checks.

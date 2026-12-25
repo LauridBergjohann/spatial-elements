@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, realpathSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -48,6 +49,17 @@ console.log(npm(['install','--no-audit','--no-fund'],consumer));
 assert(!dependencies.three, 'Consumer must exercise automatic peer installation');
 assert(JSON.parse(readFileSync(join(consumer,'node_modules/three/package.json'),'utf8')).version.startsWith('0.187.'), 'Compatible Three.js peer was not installed');
 for(const name of ['core','sveltekit'])assert(realpathSync(join(consumer,'node_modules/@spatial-elements',name)).startsWith(resolve(consumer)),'Workspace link escaped isolation');
+// An incompatible adapter pin can silently install a second copy of the
+// runtime. Resolve Core independently from both sides of the public API.
+const fromApp = createRequire(join(consumer, 'package.json'));
+const fromAdapter = createRequire(fromApp.resolve('@spatial-elements/sveltekit'));
+assert.equal(fromAdapter.resolve('@spatial-elements/core'), fromApp.resolve('@spatial-elements/core'),
+  'The application and SvelteKit adapter must share one Core installation');
+for (const name of ['core', 'sveltekit']) {
+  const installed = JSON.parse(readFileSync(join(consumer, 'node_modules/@spatial-elements', name, 'package.json'), 'utf8'));
+  const expected = JSON.parse(readFileSync(join(root, 'packages', name, 'package.json'), 'utf8'));
+  assert.equal(installed.version, expected.version, 'Unexpected installed version of ' + installed.name);
+}
 writeFileSync(join(consumer,'check.mjs'),"import { StageExperience, SpatialElementAssetManager } from '@spatial-elements/core';\nif(typeof StageExperience !== 'function' || typeof SpatialElementAssetManager !== 'function') throw Error('Missing runtime exports');\nconsole.log('Core imports without a DOM/GPU');\n");
 console.log(execFileSync(process.execPath,['check.mjs'],{cwd:consumer,encoding:'utf8'}));
 for(const script of ['check','build']) {

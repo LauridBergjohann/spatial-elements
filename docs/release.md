@@ -1,21 +1,42 @@
-# One pull request per release
+# Independent package and website releases
 
-## Spatial Elements 1.0
+Core and SvelteKit each have a version, changelog and npm distribution tag. The website, demo and test app are private workspaces. Vercel deploys the [website](hosting.md) independently from `main`.
 
-Both public packages ship together as `1.0.0` on npm's `latest` channel. The website and tutorial use Page Sections 0.13.0. The sample models and their instructions belong to the showcase and are excluded from the runtime packages.
+| Change | Changeset | Result |
+| --- | --- | --- |
+| Website, guides or showcase only | None | CI and site deployment. No npm release. |
+| SvelteKit component using existing Core APIs | SvelteKit | Only the adapter version changes. |
+| Compatible Core fix or feature | Core | Only Core changes while the adapter's range accepts it. |
+| New component relying on a new Core API | Both | Choose each bump separately. Check the new minimum Core version. |
+| Breaking Core API | Core major and a reviewed adapter change | Changesets updates an incompatible range and schedules at least a patch for the dependent adapter. Review the adapter API and choose a larger bump when needed. |
+
+The SvelteKit package depends on a caret range of Core. A compatible Core update can therefore ship independently. The three private apps pin the exact version of each workspace. The isolated consumer test checks that the app and adapter resolve the same Core installation. Consumers with an existing lockfile need to update the resolved Core version to receive a Core-only fix.
+
+## Prepare a package release
+
+1. Run `npm run changeset` for changes to a public package, including its npm README. Select the affected packages and write a user-facing note. For a website-only PR, skip version preparation entirely.
+2. On the release branch run `npm run release:version` once for all pending notes. Review the resulting package versions, changelogs, Core range, private app pins, installation examples, starter archive, prerelease state and lockfile. When both packages ship, check that the adapter's minimum Core version provides its new imports.
+3. Run the checks below. Commit the generated changes in the same PR as the implementation. Check the Vercel preview before merging.
 
 ```sh
-npm install @spatial-elements/sveltekit@1.0.0 three@0.187.0
+npm run verify
+npm run build:apps
+npm run check:docs
+npm run check:tutorial -- --candidate
+npm run test:apps
 ```
 
-Before the first merge with the new publishing workflow:
+`npm run check:release` rejects unconsumed notes in a release candidate. `npm run test:release` exercises independent, joint and incompatible version changes in temporary workspaces.
 
-1. Configure an npm trusted publisher on **both** `@spatial-elements/core` and `@spatial-elements/sveltekit`: GitHub owner `LauridBergjohann`, repository `spatial-elements`, workflow filename `release.yml`, environment `npm`, direct npm publication.
-2. Create/check the GitHub Actions environment `npm`. Set the repository or environment **variable** `NPM_TRUSTED_PUBLISHING_ENABLED` to `true` after configuring both publishers. No npm token secret is needed. If the environment has reviewers, approve the release job when requested.
-3. Push the feature branch and create one pull request targeting `main`. Wait for the Verify workflow and inspect the Vercel preview before merging.
-4. After merging, check the Release workflow, including its final registry consumer verification, and the separate Vercel production deployment. A failed partial publication can be retried by rerunning Release on `main`.
+## Publication
 
-See [npm trusted publishers](https://docs.npmjs.com/trusted-publishers/) for account-side setup and [website hosting](hosting.md) for Vercel configuration.
+A push to `main` touching a public package manifest triggers `release.yml`. A website-only change skips the npm workflow. CI still runs for every PR and push. The release job verifies the workspace, builds and tests the candidates, then publishes missing versions with provenance in dependency order. It checks each package against its own version and tag. A manual run on `main` can retry a partial release. Already published versions are skipped.
+
+Registry visibility is checked every 15 seconds for up to 15 minutes. If only `verify:published` fails, check the exact versions on npm and rerun the Release job once available. The final consumer check uses registry packages and the starter's public installation command. The workflow leaves Git tags and GitHub releases to maintainers.
+
+Stable versions publish to `latest`. Historical beta promotions in `release-channels.json` only apply to the listed versions. Use Changesets pre mode for another prerelease series.
+
+Configure a trusted publisher for each package with owner `LauridBergjohann`, repository `spatial-elements`, workflow `release.yml`, environment `npm` and direct npm publication. Set the GitHub variable `NPM_TRUSTED_PUBLISHING_ENABLED=true` after setup. Environment reviewers may need to approve the job.
 
 ## Documentation and features
 
@@ -24,30 +45,6 @@ Before a release, review the diff from the last published revision. Include thes
 1. For each changed public component, prop, default or interaction, locate the relevant guide, showcase and feature in `apps/website/src/lib/features/catalog.ts`. Check the example at phone and desktop sizes and with WebGPU disabled. Give one reason for leaving a related page unchanged.
 2. Run `npm run docs:types` after API changes. Keep one name for a heading and its menu entry. Run `node scripts/tutorial.mjs --write` after editing the starter. Check the text and all four downloads against the sample. A change to this example needs a fresh install and a visit to both routes.
 3. Compare visible behaviour with the clip, poster, comparison, feature overview and home trailer. Check the action, label, order and chapter timing. Replace affected media using [the recording guide](../tooling/features/README.md). For workstation changes regenerate the [print guide and previews](../tooling/asset-pipeline/README.md#ergonomic-workstation-item-a1002006243).
-4. Run the checks below. Record the pages, tests and media actually reviewed and any gaps. Fix failures before publishing. Automation checks links, types, assets, examples and playback. A person still needs to judge whether each clip and explanation match the current interaction.
+4. Run the release preparation checks above. Record the pages, tests and media actually reviewed and any gaps. Fix failures before publishing. Automation checks links, types, assets, examples and playback. A person still needs to judge whether each clip and explanation match the current interaction.
 
 `npm run check:tutorial -- --candidate` uses the pair just packed by `npm run verify`. The unflagged command exercises the published installation instructions in a temporary directory. Both start with the Svelte CLI and check the production responses for both pages and all four assets.
-
-## Subsequent releases
-
-Prepare versions on the feature branch before merging:
-
-```sh
-npm run changeset
-npm run release:version
-npm run verify
-npm run build:apps
-npm run check:docs
-npm run check:tutorial -- --candidate
-npm run test:apps
-```
-
-Commit the implementation, generated package versions, changelogs, exact internal/app dependencies, prerelease state and lockfile in the same PR. Both public packages form a fixed version group. Package README changes need a release to update npm; website-only changes do not.
-
-Merging to main runs release.yml: verification, builds, browser checks, publication of missing exact versions with provenance, then independent registry consumer verification. It creates no second PR and does not bump versions. Already published versions are skipped, so retries after partial publication are safe. Registry visibility is retried every 15 seconds for up to 15 minutes per package before the consumer installation, with progress logged. npm can acknowledge an upload several minutes before the version becomes readable. If only `verify:published` fails, check the exact versions on npm and rerun the Release job once they are available; do not bump versions just to repeat verification.
-
-Stable versions publish to latest. Historical beta promotions in release-channels.json only apply to the listed versions. To start another prerelease series, use Changesets pre mode on a feature branch.
-
-Configure a trusted publisher for each npm package: owner LauridBergjohann, repository spatial-elements, workflow release.yml, environment npm, direct npm publish. Set NPM_TRUSTED_PUBLISHING_ENABLED=true once configured. OIDC requires no committed token. Environment review rules may still require approval. RELEASE_PR_TOKEN and permission for Actions to create PRs are no longer needed.
-
-Vercel deploys the website independently from main. The workflow does not create a GitHub release or tag. Check both jobs before declaring the whole release complete.

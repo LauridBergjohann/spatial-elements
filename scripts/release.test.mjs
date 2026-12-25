@@ -1,4 +1,8 @@
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import { missingPackages, releaseTag } from './release-lib.mjs';
 import { waitForRegistryVersion } from './registry-visibility.mjs';
@@ -74,3 +78,71 @@ test('network, authorization and invalid responses cannot be treated as missing 
   await assert.rejects(missingPackages(packages, async () => ({status:200,body:{}})));
   await assert.rejects(missingPackages(packages, async () => { throw Error('offline'); }));
 });
+
+test('registry retries compare each package to its own release', async () => {
+  const versions = [{ name: packages[0].name, version: '1.4.0' }, { name: packages[1].name, version: '1.2.1' }];
+  for (const published of versions) {
+    const pending = await missingPackages(versions, async () => ({
+      status: 200, body: { versions: { [published.version]: {} } }
+    }));
+    assert.deepEqual(pending, versions.filter(pkg => pkg !== published));
+  }
+});
+
+// Run the locked CLI on real workspace metadata in isolation. Starting with
+// unequal versions catches scripts that silently copy Core's version.
+const root = resolve(import.meta.dirname, '..');
+const core = '@spatial-elements/core';
+const adapter = '@spatial-elements/sveltekit';
+for (const [label, notes, expectedCore, expectedAdapter, range] of [
+  ['website only', {}, '1.4.0', '1.2.0', '^1.3.0'],
+  ['adapter only', { [adapter]: 'minor' }, '1.4.0', '1.3.0', '^1.3.0'],
+  ['compatible Core only', { [core]: 'minor' }, '1.5.0', '1.2.0', '^1.3.0'],
+  ['joint release', { [core]: 'minor', [adapter]: 'patch' }, '1.5.0', '1.2.1', '^1.5.0'],
+  ['incompatible Core requires a new adapter range', { [core]: 'major' }, '2.0.0', '1.2.1', '^2.0.0']
+]) {
+  test('release versioning: ' + label, t => {
+    const cwd = mkdtempSync(join(tmpdir(), 'spatial-versions-'));
+    t.after(() => rmSync(cwd, { recursive: true, force: true }));
+    const put = (path, content) => {
+      mkdirSync(dirname(join(cwd, path)), { recursive: true });
+      writeFileSync(join(cwd, path), typeof content === 'string' ? content : JSON.stringify(content));
+    };
+    const get = path => JSON.parse(readFileSync(join(cwd, path), 'utf8'));
+    const config = JSON.parse(readFileSync(join(root, '.changeset/config.json'), 'utf8'));
+    put('.changeset/config.json', { ...config, changelog: false });
+    put('package-lock.json', { lockfileVersion: 3 });
+    put('package.json', { private: true, name: 'release-fixture', workspaces: ['apps/*', 'packages/*'] });
+    const publishConfig = { tag: 'latest' };
+    put('packages/core/package.json', { name: core, version: '1.4.0', publishConfig });
+    put('packages/sveltekit/package.json', { name: adapter, version: '1.2.0', publishConfig,
+      dependencies: { [core]: '^1.3.0' } });
+    const apps = ['demo', 'tests', 'website'];
+    for (const name of apps) put('apps/' + name + '/package.json', {
+      name, private: true, dependencies: { [core]: '1.4.0', [adapter]: '1.2.0' }
+    });
+    for (const path of ['README.md', 'packages/core/README.md', 'packages/sveltekit/README.md',
+      'apps/website/src/lib/GettingStarted.svelte',
+      'apps/website/src/routes/docs/foundations/first-experience/+page.svelte',
+      'apps/website/src/routes/docs/getting-started/diy/+page.svelte']) {
+      put(path, readFileSync(join(root, path), 'utf8'));
+    }
+    const changes = Object.entries(notes).map(([name, type]) => '"' + name + '": ' + type);
+    put('.changeset/update.md', ['---', ...changes, '---', '', changes.length ? 'Update the scene.' : '', ''].join('\n'));
+    const node = (...args) => execFileSync(process.execPath, args, { cwd, encoding: 'utf8' });
+    node(join(root, 'node_modules/@changesets/cli/bin.js'), 'version');
+    node(join(root, 'scripts/sync-release.mjs'));
+    assert.equal(get('packages/core/package.json').version, expectedCore);
+    const svelte = get('packages/sveltekit/package.json');
+    assert.equal(svelte.version, expectedAdapter);
+    assert.equal(svelte.dependencies[core], range);
+    for (const app of apps) {
+      const manifest = get('apps/' + app + '/package.json');
+      assert.equal(manifest.version, undefined);
+      assert.deepEqual(manifest.dependencies, { [core]: expectedCore, [adapter]: expectedAdapter });
+    }
+    const readme = readFileSync(join(cwd, 'README.md'), 'utf8');
+    assert(readme.includes(core + '@' + expectedCore));
+    assert(readme.includes(adapter + '@' + expectedAdapter));
+  });
+}
