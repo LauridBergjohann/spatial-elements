@@ -209,7 +209,7 @@ export const features = {
 	'hero-journey': topic(
 		'Move between two scenes',
 		[
-			'Follow the police pickup from the desk into the Playground. The camera moves with the truck as the new room spreads out from the spot you picked.',
+			'Follow the police pickup from the desk into the Playground. The truck moves directly to its new height on screen as the room spreads out from the spot you picked.',
 			'Hover over the pickup or focus its link to start loading the Playground. Finer details appear once the camera settles. Use Back to watch the room close around the truck on the desk. A menu link between the two scenes follows the same path.'
 		],
 		'hero-journey',
@@ -230,11 +230,11 @@ export const features = {
 		'Compact scroll header',
 		[
 			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products.',
-			'The compact header can use the scene’s poster when live rendering is unavailable. Without JavaScript the poster scrolls away with the page.'
+			'Place the text above, beside or below the subject. As you scroll, the title moves to the centre of the header. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',
 		demo(hall, 'Scroll through the industrial collection'),
-		doc('sections/hero/#fallback', 'Plan a fallback for the hero')
+		doc('sections/hero/#alignment', 'Position the hero text')
 	),
 	'comparison-rail': topic(
 		'Spatial Carousel Section',
