@@ -9,7 +9,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@spatial-elements/core": "1.1.0",
+    "@spatial-elements/core": "1.1.1",
     "@spatial-elements/sveltekit": "1.1.0"
   },
   "devDependencies": {

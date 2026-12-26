@@ -11,7 +11,7 @@
   "dependencies": {
     "@page-sections/core": "0.13.0",
     "@page-sections/svelte": "0.13.0",
-    "@spatial-elements/core": "1.1.0",
+    "@spatial-elements/core": "1.1.1",
     "@spatial-elements/sveltekit": "1.1.0"
   },
   "devDependencies": {

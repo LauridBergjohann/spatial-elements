@@ -12,7 +12,7 @@ The framework-independent runtime behind Spatial Elements: rendering, asset load
 ## Installation
 
 ```sh
-npm install @spatial-elements/core@1.1.0 three@^0.187.0
+npm install @spatial-elements/core@1.1.1 three@^0.187.0
 ```
 
 Requires Node >=22.12 for tooling. Models and environments belong to your application and are not bundled.

@@ -671,7 +671,7 @@ const demos = {
 		const flight = async () => {
 			await until(() => !!document.querySelector('[data-hero-journey]'), 320, false);
 			await until(() => !!document.querySelector('[data-hero-journey][data-progress]'), 640, false);
-			await tick(15);
+			await until(() => Number(document.querySelector('[data-hero-journey]')?.dataset.progress) >= 0.5);
 			const midway = n - 1;
 			await until(() => !document.querySelector('[data-hero-journey]'));
 			await until(() => !!document.querySelector('[data-spatial-hero][data-ready=true]'));

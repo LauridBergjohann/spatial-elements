@@ -1,6 +1,6 @@
 {
   "name": "@spatial-elements/core",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Framework-independent rendering and catalog runtime for Spatial Elements.",
   "license": "MPL-2.0",
   "type": "module",

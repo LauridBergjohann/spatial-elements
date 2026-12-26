@@ -209,7 +209,7 @@ export const features = {
 	'hero-journey': topic(
 		'Move between two scenes',
 		[
-			'Follow the police pickup from the desk into the Playground. The truck moves directly to its new height on screen as the room spreads out from the spot you picked.',
+			'Follow the police pickup from the desk into the Playground. The truck picks up speed, then slows as it reaches its new position. The room opens out from the spot you picked.',
 			'Hover over the pickup or focus its link to start loading the Playground. Finer details appear once the camera settles. Use Back to watch the room close around the truck on the desk. A menu link between the two scenes follows the same path.'
 		],
 		'hero-journey',

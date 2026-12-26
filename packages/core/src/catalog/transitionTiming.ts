@@ -8,6 +8,22 @@ export const easeOutQuad = (t: number) => 1 - (1 - t) ** 2;
 export const easeOutQuadCss = 'cubic-bezier(0.3333333333,0.6666666667,0.6666666667,1)';
 export const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
+/** Hero-to-hero only. A prepared first paint already shows a hint of motion. */
+export function heroJourneyTiming(elapsed: number, prewarmed = false) {
+	const time = clampProgress(elapsed / 900);
+	const progress = prewarmed ? 0.05 + 0.95 * time : time;
+	// cubic-bezier(.5, 0, .5, 1). Invert x(u) with three Newton steps.
+	// Its derivative is at least 0.75, even in the fast middle of the flight.
+	let u = progress;
+	for (let i = 0; i < 3; i++) {
+		const x = u * (1.5 + u * (u - 1.5));
+		u -= (x - progress) / (1.5 - 3 * u * (1 - u));
+	}
+	const motion = u * u * (3 - 2 * u);
+	// Let the reveal start immediately at the pick while it follows the acceleration.
+	return { progress, motion, reveal: (progress + motion) / 2 };
+}
+
 /** Allow a submitted hero frame to reach the compositor before Kit replaces
  * the page. A hidden tab must never hold up navigation. */
 export function firstHeroPaint() {

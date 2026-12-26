@@ -48,7 +48,7 @@ The subpage MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a s
 | Scene | Showcase path | Action and result | Pixels | Seconds |
 | --- | --- | --- | --- | ---: |
 | journey | showcase to workbench/kraftform-kompakt | Open collection and case, rotate, zoom to sockets and return via minimap and Back | 1600 × 900 | 25.03 |
-| hero-journey | consumer | Open Playground from the pickup and close the scene around it with Back | 1440 × 834 | 8.27 |
+| hero-journey | consumer | Open Playground from the pickup and close the scene around it with Back | 1440 × 834 | 8.17 |
 | hover | consumer | Point across the desk and return | 1200 × 580 | 7.53 |
 | wheel | workbench/zyklop-speed | Hold Ctrl and use the mouse wheel to zoom in and out | 1440 × 820 | 5.50 |
 | trackpad | workbench/zyklop-speed | Precision pinch around the pointer, then reverse | 1440 × 820 | 6.10 |
