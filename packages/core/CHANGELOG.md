@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.1.1
+
+### Patch Changes
+
+- Make transitions between two heroes quicker and more responsive. Shared objects accelerate through the middle and settle smoothly over 900 ms. Slow frames no longer stretch the animation.
+
 ## 1.1.0
 
 ### Minor Changes

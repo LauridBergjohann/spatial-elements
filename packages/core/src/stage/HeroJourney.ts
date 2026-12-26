@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { easeInOutSine, firstHeroPaint } from '../catalog/transitionTiming.js';
+import { firstHeroPaint, heroJourneyTiming } from '../catalog/transitionTiming.js';
 import { HeroDissolve } from './HeroDissolve.js';
 import { SceneFlightLayers } from './SceneFlightLayers.js';
 import type { SpatialHeroScene } from './SpatialHeroScene.js';
@@ -277,8 +277,8 @@ export class HeroJourney {
 	private readonly timeout: ReturnType<typeof setTimeout>;
 	private readonly abort = new AbortController();
 	private readonly resolution = new THREE.Vector2();
-	private elapsed = 0;
-	private previous?: number;
+	private startedAt?: number;
+	private arrived = false;
 	private end?: Box;
 	private to?: View;
 	private prepared?: ReturnType<typeof prepareHeroRoom>;
@@ -490,6 +490,7 @@ export class HeroJourney {
 			this.to = endpoint;
 			this.layers.beginHero(endpoint.registration);
 			this.attached = true;
+			this.startedAt = performance.now();
 		}
 		if (!this.to) {
 			const ready = withHeroOutput(renderer, this.from, () =>
@@ -498,15 +499,18 @@ export class HeroJourney {
 			if (!ready) return false;
 		}
 		if (this.warming || this.queued >= 2) return true;
+		// Exclude route binding and first-frame GPU warmup. Once in motion,
+		// sample real elapsed time so a missed frame never extends the flight.
 		const now = performance.now();
-		this.elapsed +=
-			this.previous === undefined && this.prewarmed
-				? 45
-				: Math.min(50, Math.max(0, now - (this.previous ?? now)));
-		const p = Math.min(1, this.elapsed / 1100);
-		if (p === 1) return false;
-		const t = easeInOutSine(p),
-			box = this.position(t);
+		const { progress: p, motion: t, reveal } = heroJourneyTiming(
+			now - (this.startedAt ?? now),
+			this.prewarmed
+		);
+		if (p === 1) {
+			this.arrived = true;
+			return false;
+		}
+		const box = this.position(t);
 		const exposure = Math.max(
 			0.001,
 			THREE.MathUtils.lerp(this.from.exposure, endpoint.exposure, t)
@@ -524,7 +528,7 @@ export class HeroJourney {
 			box.width,
 			box.height,
 			t,
-			p,
+			reveal,
 			this.from.exposure,
 			endpoint.exposure,
 			exposure,
@@ -549,7 +553,7 @@ export class HeroJourney {
 				this.queued--;
 				if (this.warming) {
 					this.warming = false;
-					this.previous = performance.now();
+					this.startedAt = performance.now();
 				}
 			};
 			void queue.onSubmittedWorkDone().then(complete, complete);
@@ -559,7 +563,7 @@ export class HeroJourney {
 			this.firstMotion?.();
 			this.firstMotion = undefined;
 		}
-		this.previous = this.primed ? now : performance.now();
+		if (!this.primed && !early) this.startedAt = performance.now();
 		this.primed = true;
 		return true;
 	}
@@ -573,7 +577,7 @@ export class HeroJourney {
 		this.canvas.remove();
 		this.prepared?.composite.dispose();
 		this.composite?.dispose();
-		if (finished && this.attached && this.elapsed >= 1100 && this.config.sceneId) {
+		if (finished && this.attached && this.arrived && this.config.sceneId) {
 			// Restore both the object and its contact patch before parking the source.
 			for (const move of this.tracks) move.reset();
 			this.from.scene.add(...this.borrowed);

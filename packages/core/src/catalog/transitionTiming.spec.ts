@@ -1,6 +1,34 @@
 import { expect, it } from 'vitest';
-import { transitionTiming } from './transitionTiming.js';
+import { heroJourneyTiming, transitionTiming } from './transitionTiming.js';
 import { PreparationGate } from './PreparationGate.js';
+
+it('accelerates shared heroes through the middle and settles symmetrically in 900 ms', () => {
+	expect(heroJourneyTiming(0)).toEqual({ progress: 0, motion: 0, reveal: 0 });
+	expect(heroJourneyTiming(450)).toEqual({ progress: 0.5, motion: 0.5, reveal: 0.5 });
+	// At Bézier parameter 1/4 the time coordinate is 19/64 and the pose is 5/32.
+	expect(heroJourneyTiming(900 * 19 / 64).motion).toBeCloseTo(5 / 32, 7);
+	for (let ms = 0; ms <= 900; ms += 15) {
+		const { motion, reveal } = heroJourneyTiming(ms);
+		const reverse = heroJourneyTiming(900 - ms);
+		expect(motion + reverse.motion).toBeCloseTo(1, 8);
+		expect(reveal + reverse.reveal).toBeCloseTo(1, 8);
+	}
+});
+
+it('keeps the reveal and motion monotonic across missed frames and a prepared first paint', () => {
+	expect(heroJourneyTiming(0, true).motion).toBeGreaterThan(0);
+	for (const prepared of [false, true]) {
+		let last = heroJourneyTiming(0, prepared);
+		for (const ms of [16, 120, 346, 603, 822, 899, 900]) {
+			const sample = heroJourneyTiming(ms, prepared);
+			expect(sample.motion).toBeGreaterThan(last.motion);
+			expect(sample.reveal).toBeGreaterThan(last.reveal);
+			last = sample;
+		}
+		expect(last).toEqual({ progress: 1, motion: 1, reveal: 1 });
+		expect(heroJourneyTiming(1150, prepared)).toEqual(last);
+	}
+});
 
 it('reveals a prepared background during motion even while High is unavailable', () => {
 	let previous = 0;

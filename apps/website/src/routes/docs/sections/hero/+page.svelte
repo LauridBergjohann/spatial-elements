@@ -272,6 +272,11 @@
 				appears if the wait exceeds 400 ms.
 			</p>
 			<p>
+				Once both scenes are ready, the camera and shared objects move together for 900 ms. They
+				accelerate through the middle and slow down as they arrive. Back uses the same timing. A
+				slow frame catches up to the current position on the next render.
+			</p>
+			<p>
 				For new objects with a <code>geometry.preview</code>, the stage shows the preview during the
 				transition. Once the page is ready and the camera settles, the stage loads the detailed hero
 				meshes and fades them in together. It can keep the previous scene for up to a minute for
