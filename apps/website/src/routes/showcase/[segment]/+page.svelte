@@ -10,6 +10,7 @@
 	import SquareArrowRightExit from '@lucide/svelte/icons/square-arrow-right-exit';
 	import { industrialHdr, showcaseHdr } from '#lib/showcase/environments.ts';
 	import { segmentHero } from '#lib/showcase/segmentHeroes.ts';
+	import DeskDisplay from '#lib/showcase/DeskDisplay.svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	const hero = $derived(segmentHero(data.segment.id));
@@ -51,7 +52,11 @@
 				highlight
 				showBreadcrumbs
 				overlayTone={data.segment.id === 'workbench' ? 'dark' : 'auto'}
-			/>
+			>
+				{#snippet surfaces()}
+					{#if data.segment.id === 'consumer'}<DeskDisplay items={data.items} />{/if}
+				{/snippet}
+			</SpatialHeroSection>
 		{:else}
 			<HeadingSection
 				section={{

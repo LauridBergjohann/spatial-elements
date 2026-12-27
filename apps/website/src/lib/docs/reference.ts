@@ -274,6 +274,109 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialSurfaceOptions',
+		id: 'spatial-surface-options',
+		kind: 'type',
+		description:
+			'A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer.',
+		declaration:
+			'interface SpatialSurfaceOptions {\n\tid: string;\n\t/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */\n\ttarget?: string | { material: string };\n\tplacementId?: string;\n\t/** Left, top, width and height as fractions of the display. */\n\tregion?: readonly [number, number, number, number];\n\t/** Offset from the region centre, placement origin or world origin, respectively. */\n\tposition?: SpatialHeroVector;\n\t/** Local XYZ Euler angles in radians. */\n\trotation?: SpatialHeroVector;\n\t/** Physical dimensions. Defaults to the target region. Required without a target. */\n\tsize?: readonly [number, number];\n\tresolution: readonly [number, number];\n\tvisible?: boolean;\n\topacity?: number;\n\tinteractive?: boolean;\n\t/** Hide the surface below this projected width in CSS pixels. */\n\tminWidth?: number;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-surface-options-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'target',
+						id: 'spatial-surface-options-target',
+						type: 'string | { material: string }',
+						optional: true,
+						description:
+							'Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId.'
+					},
+					{
+						name: 'placementId',
+						id: 'spatial-surface-options-placement-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'region',
+						id: 'spatial-surface-options-region',
+						type: 'readonly [number, number, number, number]',
+						optional: true,
+						description: 'Left, top, width and height as fractions of the display.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-surface-options-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description:
+							'Offset from the region centre, placement origin or world origin, respectively.'
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-surface-options-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local XYZ Euler angles in radians.'
+					},
+					{
+						name: 'size',
+						id: 'spatial-surface-options-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Physical dimensions. Defaults to the target region. Required without a target.'
+					},
+					{
+						name: 'resolution',
+						id: 'spatial-surface-options-resolution',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'visible',
+						id: 'spatial-surface-options-visible',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'opacity',
+						id: 'spatial-surface-options-opacity',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'interactive',
+						id: 'spatial-surface-options-interactive',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'minWidth',
+						id: 'spatial-surface-options-min-width',
+						type: 'number',
+						optional: true,
+						description: 'Hide the surface below this projected width in CSS pixels.'
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialEnvironment',
 		id: 'spatial-environment',
 		kind: 'type',
@@ -7548,6 +7651,13 @@ export const reference: ReferenceEntry[] = [
 				label: 'Fields',
 				fields: [
 					{
+						name: 'surfaces',
+						id: 'spatial-hero-section-surfaces',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
 						name: 'actions',
 						id: 'spatial-hero-section-actions',
 						type: 'Snippet',
@@ -7740,6 +7850,114 @@ export const reference: ReferenceEntry[] = [
 						type: 'SpatialHeroCamera',
 						optional: true,
 						description: 'Optional subtle camera movement; ignored with reduced motion.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialSurface',
+		id: 'spatial-surface',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialSurface component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-surface-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'target',
+						id: 'spatial-surface-target',
+						type: 'string | { material: string }',
+						optional: true,
+						description:
+							'Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId.'
+					},
+					{
+						name: 'placementId',
+						id: 'spatial-surface-placement-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'region',
+						id: 'spatial-surface-region',
+						type: 'readonly [number, number, number, number]',
+						optional: true,
+						description: 'Left, top, width and height as fractions of the display.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-surface-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description:
+							'Offset from the region centre, placement origin or world origin, respectively.'
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-surface-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local XYZ Euler angles in radians.'
+					},
+					{
+						name: 'size',
+						id: 'spatial-surface-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Physical dimensions. Defaults to the target region. Required without a target.'
+					},
+					{
+						name: 'resolution',
+						id: 'spatial-surface-resolution',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'visible',
+						id: 'spatial-surface-visible',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'opacity',
+						id: 'spatial-surface-opacity',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'interactive',
+						id: 'spatial-surface-interactive',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'minWidth',
+						id: 'spatial-surface-min-width',
+						type: 'number',
+						optional: true,
+						description: 'Hide the surface below this projected width in CSS pixels.'
+					},
+					{
+						name: 'children',
+						id: 'spatial-surface-children',
+						type: 'Snippet',
+						optional: false,
+						description: ''
 					}
 				]
 			}

@@ -47,6 +47,14 @@
 		{
 			language: 'ts',
 			code: "const environment: SpatialEnvironment = {\n  fit: 'camera-orbit', padding: 0.25,\n  objects: [\n    { layer: 'room', resource: walls, baked: true },\n    { layer: 'room', resource: shelves,\n      lightMap: { texture: '/shelves-light.webp', channel: 1 } }\n  ]\n}"
+		},
+		{
+			language: 'svelte',
+			code: "\u003cscript lang=\"ts\">\n  import { SpatialHeroSection, SpatialSurface, spatialHeroFrom } from '@spatial-elements/sveltekit'\n  import { desk } from '$lib/desk'\n  let count = $state(0)\n\u003c/script>\n\n\u003cSpatialHeroSection section={{ id: 'hero', title: desk.title }} {...spatialHeroFrom(desk)}>\n  {#snippet surfaces()}\n    \u003cSpatialSurface id=\"counter\" target={{ material: 'Dusk' }}\n      region={[0.2, 0.3, 0.6, 0.4]} resolution={[720, 200]} minWidth={180} interactive>\n      \u003cbutton style=\"width:100%;height:100%;font-size:56px\"\n        onclick={() => count++}>Count {count}\u003c/button>\n    \u003c/SpatialSurface>\n  {/snippet}\n\u003c/SpatialHeroSection>"
+		},
+		{
+			language: 'svelte',
+			code: '\u003cSpatialSurface id="sign" position={[0, 1.2, 0]} rotation={[0, 0.2, 0]}\n  size={[1.2, 0.6]} resolution={[1200, 600]}>\n  \u003cp style="font-size:80px">Welcome\u003c/p>\n\u003c/SpatialSurface>'
 		}
 	];
 </script>
@@ -77,6 +85,52 @@
 				cars at their relative sizes.
 			</p>
 			{@render source(0)}
+		</div>
+	</Section>
+	<Section section={topic('spatial-surfaces', 'Spatial Surfaces')}>
+		<div class="prose">
+			<p>
+				Put live HTML or a Svelte component on a display. Open the
+				<a href="/showcase/consumer/">home office</a> on a wide screen and use the monitor arrow to change
+				the product. A native link opens the selection. Keep the same destinations in the page below for
+				visitors who only see the poster.
+			</p>
+			<p>
+				In a <code>ContentPage</code>, pass a <code>surfaces</code> snippet to the hero. This
+				counter uses the desk scene’s display material. Give each
+				<a href="/docs/reference/components/#spatial-surface">SpatialSurface</a> a unique
+				<code>id</code> and a logical width and height in CSS pixels.
+			</p>
+			{@render source(12)}
+			<p>
+				Use a mesh name for <code>target</code> or select a primitive by material. The first match
+				wins. Set <code>placementId</code> to select a particular copy. The display must span its
+				local X and Y axes and face positive Z.
+				<code>region</code> gives left, top, width and height as fractions of its bounds. Parent transforms
+				apply to the whole rectangle.
+			</p>
+			<p>
+				For a free sign, omit the target and specify <code>size</code> in scene units. Position the centre
+				in world space, relative to a placement, or as an offset from the selected region. Rotations use
+				XYZ radians.
+			</p>
+			{@render source(13)}
+			<p>
+				Add <code>interactive</code> to enable native focus, touch and pointer events. Provide
+				visible focus styles. Use <code>minWidth</code> to hide controls that project too small to
+				use. Hidden, transparent and back-facing displays leave the tab order. See
+				<a href="/docs/reference/types/#spatial-surface-options">all display options</a>. A
+				component reference exposes <code>getWorldMatrix()</code> for the current transform from DOM pixels
+				to world coordinates.
+			</p>
+			<p>
+				The stage reuses its camera matrices and updates a CSS transform on render. HTML stays live
+				without a texture upload or a second animation loop. Each rectangle is flat. On a
+				horizontally curved monitor, use a separate region for each window so its edges follow the
+				mesh profile. Leave margins around frames and foreground objects. The DOM has no access to
+				the GPU depth buffer. Check both the visible and clickable area at the limits of the camera
+				orbit.
+			</p>
 		</div>
 	</Section>
 	<Section section={topic('highlight', 'Product highlights')}>

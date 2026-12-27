@@ -199,10 +199,12 @@ export const features = {
 		'Explore the scene from different angles',
 		[
 			'Light, shadows and the surrounding space help visitors judge scale and distance. A keyboard in front of a monitor, for example, gives a sense of how much desk space is left.',
-			'Move the pointer across the scene or tilt a phone with motion access enabled to see a subtle change in perspective. Drag with a mouse or start a horizontal swipe on a touchscreen to turn the view.'
+			'Move the pointer across the scene or tilt a phone with motion access enabled to see a subtle change in perspective. Drag with a mouse or start a horizontal swipe on a touchscreen to turn the view.',
+			'On a wide screen, use the arrow on the desk monitor to browse the collection. The product link and button are HTML controls on a Spatial Surface, so you can also reach them with Tab.'
 		],
 		'hover',
 		demo(desk, 'Look around the home office'),
+		doc('sections/hero/#spatial-surfaces', 'Add a Spatial Surface'),
 		demo(hall, 'Explore the industrial hall'),
 		doc('sections/hero/#environment', 'Set up lighting and surroundings')
 	),

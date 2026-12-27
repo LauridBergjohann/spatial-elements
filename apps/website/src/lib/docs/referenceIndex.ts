@@ -4,6 +4,7 @@ export const referenceTargets: Record<string, string> = {
 	HeroTransitionEvent: '/docs/reference/types/#hero-transition-event',
 	StageDiagnostics: '/docs/reference/types/#stage-diagnostics',
 	SpatialAsset: '/docs/reference/types/#spatial-asset',
+	SpatialSurfaceOptions: '/docs/reference/types/#spatial-surface-options',
 	SpatialEnvironment: '/docs/reference/types/#spatial-environment',
 	SpatialEnvironmentOptions: '/docs/reference/types/#spatial-environment-options',
 	SpatialPlacement: '/docs/reference/types/#spatial-placement',
@@ -93,6 +94,7 @@ export const referenceTargets: Record<string, string> = {
 	SpatialCardGridSection: '/docs/reference/components/#spatial-card-grid-section',
 	SpatialCarouselSection: '/docs/reference/components/#spatial-carousel-section',
 	SpatialHeroSection: '/docs/reference/components/#spatial-hero-section',
+	SpatialSurface: '/docs/reference/components/#spatial-surface',
 	SpatialFeatureSection: '/docs/reference/components/#spatial-feature-section',
 	SpatialAssemblySection: '/docs/reference/components/#spatial-assembly-section',
 	SpatialInspectionSection: '/docs/reference/components/#spatial-inspection-section',
@@ -141,6 +143,13 @@ export const referenceDocuments = [
 		title: 'SpatialAsset',
 		href: '/docs/reference/types/#spatial-asset',
 		description: 'Fields and declaration of SpatialAsset',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialSurfaceOptions',
+		href: '/docs/reference/types/#spatial-surface-options',
+		description:
+			'A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer.',
 		group: 'Reference'
 	},
 	{
@@ -672,6 +681,12 @@ export const referenceDocuments = [
 		title: 'SpatialHeroSection',
 		href: '/docs/reference/components/#spatial-hero-section',
 		description: 'Fields and declaration of SpatialHeroSection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialSurface',
+		href: '/docs/reference/components/#spatial-surface',
+		description: 'Fields and declaration of SpatialSurface',
 		group: 'Reference'
 	},
 	{
