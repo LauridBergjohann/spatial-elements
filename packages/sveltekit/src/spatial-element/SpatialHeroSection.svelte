@@ -39,6 +39,7 @@
 	);
 
 	interface Props extends SpatialHeroSectionOptions {
+		backdrop?: Snippet;
 		surfaces?: Snippet;
 		actions?: Snippet;
 		brand?: Snippet;
@@ -69,6 +70,7 @@
 		overlay = 'gradient',
 		scrollHeader = true,
 		scrollIndicatorLabel = 'Explore the examples',
+		backdrop,
 		surfaces,
 		actions,
 		brand
@@ -99,7 +101,7 @@
 			else stage?.prepareHeroLink?.(link.href);
 		}
 	}
-	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
+	let placeholder: HTMLElement, visual: HTMLDivElement, canvas = $state<HTMLCanvasElement>()!;
 	let ready = $state(false),
 		progress = $state(0);
 	let controls: Parameters<NonNullable<SpatialHeroRegistration['onHighlightControls']>>[0];
@@ -341,7 +343,7 @@
 		}
 		document.addEventListener('pointerover', prepareLinkedHero);
 		document.addEventListener('focusin', prepareLinkedHero);
-		const release = stage?.registerHero?.({
+		const release = backdrop ? undefined : stage?.registerHero?.({
 			canvas,
 			surfaces: displays,
 			destinations: () => preloadScenes,
@@ -428,7 +430,9 @@
 		style:--spatial-docked-default-shadow={shadow}
 	>
 		<div class="scene" style:filter={`blur(${progress * 5}px)`}>
-			{#if darkFallbackImage}
+			{#if backdrop}
+				{@render backdrop()}
+			{:else if darkFallbackImage}
 				<!-- CSS selects just one resource, including during server-rendered startup. -->
 				<div
 					class="poster"
@@ -446,7 +450,7 @@
 					<img src={fallbackImage} alt="" fetchpriority="high" />
 				</picture>
 			{/if}
-			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
+			{#if !backdrop}<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>{/if}
 			{#if surfaces}
 				<div class="surfaces" style:opacity={contentOpacity} inert={!ready || contentOpacity === 0}>
 					{@render surfaces()}

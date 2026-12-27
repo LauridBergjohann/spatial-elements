@@ -1,0 +1,99 @@
+<script lang="ts">
+	import { getContext, onMount, type Snippet } from 'svelte';
+	import type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
+	import { backdropPose, backdropTransform, type BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
+	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
+
+	interface Props {
+		id: string;
+		layout: BackdropLayout;
+		surface?: Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>;
+		segments?: number;
+		children: Snippet;
+	}
+
+	let { id, layout, surface, segments = 1, children }: Props = $props();
+	const register = getContext<RegisterSurface>(surfaceContext);
+	const uid = $props.id();
+	const symbol = 'art-' + uid;
+	const count = $derived(Math.min(48, Math.max(1, Math.floor(segments))));
+	const [width, height] = $derived(layout.resolution);
+	const span = $derived(width / count);
+	let host: HTMLDivElement, frame: HTMLDivElement;
+
+	$effect(() => {
+		if (!surface) return;
+		const releases = Array.from(host.querySelectorAll<HTMLElement>('[data-backdrop-strip]'), (element, i) =>
+			register({ element, options: {
+				...surface, id: id + ':' + i, resolution: [span, height],
+				region: [i / count, 0, 1 / count, 1]
+			} }));
+		return () => releases.forEach(release => release());
+	});
+
+	$effect(() => {
+		if (surface) return;
+		const config = layout;
+		const resize = () => {
+			const { width, height } = host.getBoundingClientRect();
+			if (width && height) frame.style.transform = backdropTransform(backdropPose(config, width, height));
+		};
+		resize();
+		const observer = new ResizeObserver(resize);
+		observer.observe(host);
+		return () => observer.disconnect();
+	});
+
+	onMount(() => {
+		if (surface) return;
+		const media = matchMedia('(prefers-reduced-motion: reduce)');
+		const move = (event?: PointerEvent) => {
+			if (document.documentElement.hasAttribute('data-spatial-portal')) return;
+			const active = !media.matches && event?.pointerType === 'mouse';
+			host.style.setProperty('--backdrop-x', String(active ? event.clientX / innerWidth * 2 - 1 : 0));
+			host.style.setProperty('--backdrop-y', String(active ? event.clientY / innerHeight * 2 - 1 : 0));
+		};
+		const reset = () => move();
+		window.addEventListener('pointermove', move, { passive: true });
+		document.addEventListener('pointerleave', reset);
+		media.addEventListener('change', reset);
+		return () => {
+			window.removeEventListener('pointermove', move);
+			document.removeEventListener('pointerleave', reset);
+			media.removeEventListener('change', reset);
+		};
+	});
+</script>
+
+<div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)}
+	data-display={surface ? '' : undefined} aria-hidden="true">
+	<div bind:this={frame} data-backdrop-frame style:width={width + 'px'} style:height={height + 'px'}
+		style:visibility={surface ? 'hidden' : undefined}>
+		<svg {width} {height} overflow="visible" aria-hidden="true">
+			<g id={symbol}>{@render children()}</g>
+		</svg>
+	</div>
+	{#if surface}
+		{#each Array(count) as _, i (i)}
+			<div data-backdrop-strip={i} style:width={span + 'px'} style:height={height + 'px'} hidden inert>
+				<!-- The overlap is inside the bezel and covers anti-aliasing along shared edges. -->
+				<svg width={span + 1.5} height={height} viewBox={i * span + ' 0 ' + (span + 1.5) + ' ' + height}
+					overflow="hidden" aria-hidden="true">
+					<use href={'#' + symbol} visibility="visible" />
+				</svg>
+			</div>
+		{/each}
+	{/if}
+</div>
+
+<style>
+	div {
+		position: absolute;
+		inset: 0;
+		transform-origin: 0 0;
+		pointer-events: none;
+	}
+	[data-spatial-backdrop] { overflow: clip; }
+	svg { display: block; }
+	[data-backdrop-frame] { will-change: transform; }
+</style>

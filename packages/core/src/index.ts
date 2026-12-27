@@ -24,3 +24,4 @@ export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type Sp
 
 export type { StageDiagnostics } from './stage/stageDiagnostics.js';
 export type { SpatialSurfaceOptions } from './spatial-element/spatialHero.js';
+export { backdropPose, type BackdropLayout } from './spatial-element/backdrop.js';
