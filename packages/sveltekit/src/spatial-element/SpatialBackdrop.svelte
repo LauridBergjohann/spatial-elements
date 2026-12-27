@@ -19,6 +19,13 @@
 	const count = $derived(Math.min(48, Math.max(1, Math.floor(segments))));
 	const [width, height] = $derived(layout.resolution);
 	const span = $derived(width / count);
+	// Match backdropPose on the server-rendered page, before the first
+	// ResizeObserver delivery. Older engines use the measured transform.
+	const initial = $derived(
+		`translate(var(--initial-anchor-x, ${layout.anchor[0]*100}cqw), var(--initial-anchor-y, ${layout.anchor[1]*100}cqh)) ` +
+		`scale(calc(max(100cqw / ${width}px, 100cqh / ${height}px) * ${layout.scale ?? 1})) ` +
+		`translate(${-layout.focus[0]}px, ${-layout.focus[1]}px)`
+	);
 	let host: HTMLDivElement, frame: HTMLDivElement;
 
 	$effect(() => {
@@ -71,6 +78,7 @@
 <div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)}
 	data-display={surface ? '' : undefined} aria-hidden="true">
 	<div bind:this={frame} data-backdrop-frame style:width={width + 'px'} style:height={height + 'px'}
+		style:--initial-crop={surface ? undefined : initial}
 		style:visibility={surface ? 'hidden' : undefined}>
 		<svg {width} {height} overflow="visible" aria-hidden="true">
 			<g id={symbol}>{@render children()}</g>
@@ -97,6 +105,8 @@
 		pointer-events: none;
 	}
 	[data-spatial-backdrop] { overflow: clip; }
+	[data-spatial-backdrop]:not([data-display]) { container-type: size; }
+	[data-spatial-backdrop]:not([data-display]) [data-backdrop-frame] { transform: var(--initial-crop); }
 	svg { display: block; }
 	[data-backdrop-frame] { will-change: transform; }
 </style>
