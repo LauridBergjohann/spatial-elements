@@ -331,6 +331,7 @@ export class HeroJourney {
 		this.canvas = from.registration.canvas;
 		this.start = this.canvas.getBoundingClientRect();
 		this.layers = new SceneFlightLayers(from.registration);
+		this.layers.holdSurfaces(from.registration);
 		this.layers.holdVisibleSections(this.canvas, this.start.top + this.start.height);
 		this.canvas.dataset.heroJourney = pick.id;
 		this.canvas.dataset.heroDirection = inward ? 'in' : 'out';
@@ -381,6 +382,7 @@ export class HeroJourney {
 			height: box.height + 'px'
 		});
 		this.layers.sampleHero(box, t);
+		this.layers.sampleSurfaces(box, t, this.inward, this.pick.origin);
 		return box;
 	}
 

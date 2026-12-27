@@ -3,6 +3,34 @@ import type { SpatialElementSectionDefinition, SpatialListItem } from './types.j
 import type { SpatialElementAssetResource } from '../catalog/spatialElementAssets.js';
 
 export type SpatialHeroVector = readonly [number, number, number];
+/** A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer. */
+export interface SpatialSurfaceOptions {
+	id: string;
+	/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */
+	target?: string | { material: string };
+	placementId?: string;
+	/** Left, top, width and height as fractions of the display. */
+	region?: readonly [number, number, number, number];
+	/** Offset from the region centre, placement origin or world origin, respectively. */
+	position?: SpatialHeroVector;
+	/** Local XYZ Euler angles in radians. */
+	rotation?: SpatialHeroVector;
+	/** Physical dimensions. Defaults to the target region. Required without a target. */
+	size?: readonly [number, number];
+	resolution: readonly [number, number];
+	visible?: boolean;
+	opacity?: number;
+	interactive?: boolean;
+	/** Hide the surface below this projected width in CSS pixels. */
+	minWidth?: number;
+}
+
+export interface SpatialSurfaceBinding {
+	element: HTMLElement;
+	options: SpatialSurfaceOptions;
+	/** Column-major transform from logical CSS pixels to world space. */
+	worldMatrix?: readonly number[];
+}
 /** Positions use the authored model units; rotations are radians. */
 export interface SpatialHeroPose {
 	position?: SpatialHeroVector;
@@ -362,6 +390,7 @@ export function linkedHero(
 /** Runtime registration contains only DOM and authoring data, never a renderer. */
 export interface SpatialHeroRegistration {
 	canvas: HTMLCanvasElement;
+	surfaces?: { entries: Map<string, SpatialSurfaceBinding>; revision: number };
 	/** A preview shares world resources but does not bind product interaction. */
 	preview?: { occurrence: string; hitArea: HTMLElement };
 	read(): SpatialHeroScene;

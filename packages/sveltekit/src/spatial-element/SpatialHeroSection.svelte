@@ -3,7 +3,8 @@
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
-	import { getContext, onMount, tick, untrack, type Snippet } from 'svelte';
+	import { getContext, setContext, onMount, tick, untrack, type Snippet } from 'svelte';
+	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		subscribeStageScrollFrame,
@@ -38,6 +39,7 @@
 	);
 
 	interface Props extends SpatialHeroSectionOptions {
+		surfaces?: Snippet;
 		actions?: Snippet;
 		brand?: Snippet;
 	}
@@ -67,10 +69,24 @@
 		overlay = 'gradient',
 		scrollHeader = true,
 		scrollIndicatorLabel = 'Explore the examples',
+		surfaces,
 		actions,
 		brand
 	}: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	const displays: NonNullable<SpatialHeroRegistration['surfaces']> = { entries: new Map(), revision: 0 };
+	setContext<RegisterSurface>(surfaceContext, (binding) => {
+		const { id } = binding.options;
+		if (!id || displays.entries.has(id)) throw new Error('Expected a unique SpatialSurface id: ' + id);
+		displays.entries.set(id, binding);
+		displays.revision++;
+		stage?.refreshHero?.();
+		return () => {
+			displays.entries.delete(id);
+			displays.revision++;
+			stage?.refreshHero?.();
+		};
+	});
 	const { prepare, prepareScene } = useCatalogNavigation();
 	const links = $derived(elements.map(resolveHeroLink));
 	function prepareModel(index: number) {
@@ -327,6 +343,7 @@
 		document.addEventListener('focusin', prepareLinkedHero);
 		const release = stage?.registerHero?.({
 			canvas,
+			surfaces: displays,
 			destinations: () => preloadScenes,
 			read: () => ({ sceneId, environment, elements, camera, portraitCamera, compactCamera, highlight }),
 			onHighlightControls: (value) => {
@@ -430,6 +447,11 @@
 				</picture>
 			{/if}
 			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
+			{#if surfaces}
+				<div class="surfaces" style:opacity={contentOpacity} inert={!ready || contentOpacity === 0}>
+					{@render surfaces()}
+				</div>
+			{/if}
 			{#if ready}
 				<nav
 					aria-label="Models in the scene"
@@ -578,6 +600,14 @@
 		inset: 0 0 auto;
 		height: var(--hero-full-height, var(--hero-open-height, 100svh));
 		transform: translateY(var(--hero-crop, 0px));
+	}
+	.surfaces {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	.surfaces[inert] {
+		visibility: hidden;
 	}
 	picture,
 	img,

@@ -23,3 +23,4 @@ export type { SpatialHeroContentAlignment, SpatialHeroContentVerticalAlignment, 
 export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type SpatialObject, type SpatialScene, type SpatialScenePlacement, type SpatialListing, type SpatialCollectionEntry } from './spatial-element/spatialContent.js';
 
 export type { StageDiagnostics } from './stage/stageDiagnostics.js';
+export type { SpatialSurfaceOptions } from './spatial-element/spatialHero.js';

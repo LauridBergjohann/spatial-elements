@@ -1,4 +1,5 @@
 import { HeroGeometryFade } from './HeroGeometryFade.js';
+import { SurfaceProjector } from './SurfaceProjector.js';
 import { HighlightMotion } from './highlightMotion.js';
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
@@ -79,6 +80,7 @@ const previewOrbits = new WeakMap<SpatialHeroRegistration, SceneOrbit>();
 /** An on-demand output of the persistent stage. No renderer or animation loop of its own. */
 export class SpatialHeroScene {
 	private scene = new THREE.Scene();
+	private surfaces = new SurfaceProjector();
 	private camera = new THREE.PerspectiveCamera(36, 1, 0.001, 1000);
 	private readonly roomCamera = new THREE.PerspectiveCamera();
 	private target?: THREE.CanvasTarget;
@@ -388,6 +390,8 @@ export class SpatialHeroScene {
 			if (link && !link.hasAttribute('data-hero-custom')) this.activated = Number(link.dataset.heroLink);
 		};
 		const parent = canvas.parentElement;
+		parent?.addEventListener('pointermove', this.moveOnSurface);
+		this.inputReleases.push(() => parent?.removeEventListener('pointermove', this.moveOnSurface));
 		parent?.addEventListener('click', activate, true);
 		this.inputReleases.push(() => parent?.removeEventListener('click', activate, true));
 		canvas.addEventListener('pointermove', this.move);
@@ -902,6 +906,16 @@ export class SpatialHeroScene {
 			this.camera.matrixWorldInverse
 		);
 		const transform = new THREE.Matrix4();
+		const surfaces = this.registration.surfaces;
+		if (surfaces?.entries.size && changed && progress < 0.4) {
+			const { width, height } = this.registration.frame();
+			for (const binding of surfaces.entries.values()) {
+				const placement = binding.options.placementId;
+				const root = placement === undefined ? this.scene : this.models.find(({ index }) =>
+					this.configuration.elements[index].placementId === placement)?.root;
+				this.surfaces.project(binding, root, view, width, height);
+			}
+		}
 		for (const model of this.models) {
 			if (model === this.held) continue;
 			const { min, max } = model.projected
@@ -988,7 +1002,9 @@ export class SpatialHeroScene {
 		const dark = this.isDark();
 		const { yaw, pitch, distance: dolly, x, y } = this.orbit.pose;
 		const manualKey = this.orbit.adjusted ? `/${manualWeight}/${yaw}/${pitch}/${dolly}/${x}/${y}` : '';
-		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}${manualKey}`;
+		const surfaces = this.registration.surfaces;
+		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${frame.progress < 0.4}` : '';
+		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}${manualKey}${surfaceKey}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
@@ -1390,6 +1406,17 @@ export class SpatialHeroScene {
 		this.trackHero(point.x, point.y);
 		this.invalidate();
 	};
+	// DOM controls own activation and hover. Only passive camera motion is shared.
+	private moveOnSurface = (event: PointerEvent) => {
+		if (event.target === this.canvas || event.pointerType !== 'mouse' || this.held || this.frozen ||
+			this.controls?.active || this.orbit.zoomed || !(event.target instanceof Element) ||
+			!event.target.closest('[data-spatial-surface]')) return;
+		const { reducedMotion, progress, width, height } = this.registration.frame();
+		if (reducedMotion || progress >= 0.4) return;
+		const rect = this.canvas.getBoundingClientRect();
+		this.trackHero(2 * (event.clientX - rect.left) / width - 1, 1 - 2 * (event.clientY - rect.top) / height);
+		this.invalidate();
+	};
 	private move = (event: PointerEvent) => {
 		if (
 			this.pointer &&
@@ -1469,6 +1496,7 @@ export class SpatialHeroScene {
 		this.focused = undefined;
 		this.interactionInk.reset();
 		this.registration.onHighlightControls?.(undefined);
+		this.surfaces.reset(this.registration.surfaces?.entries);
 		this.leave();
 		this.cancel();
 		this.registration.onReady(false);

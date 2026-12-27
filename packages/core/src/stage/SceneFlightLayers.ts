@@ -205,8 +205,50 @@ export class SceneFlightLayers {
 
 	private incoming?: HTMLElement;
 	private incomingTrail?: HTMLElement;
+	private displays: { node: HTMLElement; width: number; height: number; incoming: boolean }[] = [];
+	private disabledDisplays: HTMLElement[] = [];
+
+	/** Freeze only the DOM on the cached room. The original component can now unmount. */
+	holdSurfaces(registration: SpatialHeroRegistration, incoming = false) {
+		if (!this.overlay || !registration.surfaces?.entries.size) return;
+		const { width, height } = registration.frame();
+		const group = layer('surfaces', 3);
+		group.style.position = 'absolute';
+		group.style.transformOrigin = '0 0';
+		group.style.width = width + 'px';
+		group.style.height = height + 'px';
+		group.style.opacity = incoming ? '0' : '1';
+		for (const { element } of registration.surfaces.entries.values()) {
+			if (element.hidden) continue;
+			const clone = copy(element);
+			clone.removeAttribute('data-spatial-surface');
+			group.append(clone);
+			if (!element.inert) {
+				element.inert = true;
+				this.disabledDisplays.push(element);
+			}
+		}
+		this.overlay.append(group);
+		this.displays.push({ node: group, width, height, incoming });
+	}
+
+	// Invert the crop and zoom in HeroDissolve.background for each frozen room.
+	sampleSurfaces(box: Box, t: number, inward: boolean, origin: { x: number; y: number }) {
+		for (const { node, width, height, incoming } of this.displays) {
+			const amount = (incoming ? 1 - t : t) * 0.06;
+			const centre = incoming === inward ? origin : { x: 0.5, y: 0.5 };
+			const scale = Math.max(box.width / width, box.height / height) / (1 - amount);
+			const left = box.left + (box.width - width * scale) / 2 +
+				(0.5 - centre.x) * box.width * amount / (1 - amount);
+			const top = box.top + (box.height - height * scale) / 2 +
+				(0.5 - centre.y) * box.height * amount / (1 - amount);
+			node.style.transform = `translate3d(${left}px,${top}px,0) scale(${scale})`;
+			node.style.opacity = String(incoming ? smooth(t, 0.8, 1) : 1 - smooth(t, 0, 0.2));
+		}
+	}
 
 	beginHero(target: SpatialHeroRegistration) {
+		this.holdSurfaces(target, true);
 		const hero = target.canvas.closest<HTMLElement>('[data-spatial-hero]');
 		if (hero) {
 			this.hide(hero);
@@ -413,6 +455,7 @@ export class SceneFlightLayers {
 		}
 	}
 	close(finished: boolean) {
+		for (const element of this.disabledDisplays) if (element.isConnected && !element.hidden) element.inert = false;
 		for (const { canvas, parent } of this.moved) if (parent.isConnected) parent.append(canvas);
 		this.scrollObserver?.disconnect();
 		this.overlay?.remove();
