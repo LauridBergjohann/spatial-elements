@@ -617,6 +617,11 @@
 	.spatial-hero:global([data-portal-room]) .scene {
 		height: var(--portal-height, var(--hero-full-height)) !important;
 	}
+	/* The portal lens already uses the expanding CSS aspect. Cover would crop
+	   the fixed-size drawing buffer again and separate the bezel from the SVG. */
+	.spatial-hero:global([data-portal-room]) canvas {
+		object-fit: fill;
+	}
 	.spatial-hero:global([data-portal-room]) :is(.copy, .scroll, .scan) {
 		opacity: var(--portal-copy, 1) !important;
 	}
