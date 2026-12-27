@@ -55,6 +55,10 @@
 		{
 			language: 'svelte',
 			code: '\u003cSpatialSurface id="sign" position={[0, 1.2, 0]} rotation={[0, 0.2, 0]}\n  size={[1.2, 0.6]} resolution={[1200, 600]}>\n  \u003cp style="font-size:80px">Welcome\u003c/p>\n\u003c/SpatialSurface>'
+		},
+		{
+			language: 'svelte',
+			code: "\u003cscript lang=\"ts\">\n  import { SpatialHeroSection, SpatialSurface, SpatialBackdrop, spatialHeroFrom } from '@spatial-elements/sveltekit'\n  import { desk } from '$lib/desk'\n  let { detail = false } = $props()\n  const layout = { resolution: [1200, 500], focus: [740, 160], anchor: [0.55, 0.32] } as const\n  const screen = { target: { material: 'Dusk' } }\n\u003c/script>\n\n{#snippet sky()}\n  \u003csvg width=\"1200\" height=\"500\" overflow=\"visible\">\n    \u003crect x=\"-600\" y=\"-300\" width=\"2400\" height=\"1200\" fill=\"#435372\" />\n    \u003ccircle cx=\"740\" cy=\"160\" r=\"52\" fill=\"#ffe1a0\" />\n  \u003c/svg>\n{/snippet}\n{#snippet card()}\n  \u003cdiv data-portal-item=\"map\" style=\"width:300px;height:180px;background:white;color:black\">Trail map\u003c/div>\n{/snippet}\n{#snippet backdrop()}\n  \u003cSpatialBackdrop id=\"lake\" {layout} children={sky} />\n  \u003cdiv style=\"position:absolute;right:6%;top:48%\">{@render card()}\u003c/div>\n{/snippet}\n{#snippet surfaces()}\n  \u003cSpatialBackdrop id=\"lake\" {layout} surface={screen} segments={12} children={sky} />\n  \u003cSpatialSurface id=\"trail\" {...screen} region={[0.06,0.2,0.4,0.58]} resolution={[300,180]} interactive>\n    \u003ca href=\"/trails/\" data-portal-trigger=\"lake\">{@render card()}\u003c/a>\n  \u003c/SpatialSurface>\n{/snippet}\n\u003cSpatialHeroSection {...spatialHeroFrom(desk)} section={{ id: 'hero', title: detail ? 'Trails' : 'Desk' }}\n  backdrop={detail ? backdrop : undefined} surfaces={detail ? undefined : surfaces}\n  contentAlignment=\"left\" overlay=\"none\" />"
 		}
 	];
 </script>
@@ -130,6 +134,34 @@
 				mesh profile. Leave margins around frames and foreground objects. The DOM has no access to
 				the GPU depth buffer. Check both the visible and clickable area at the limits of the camera
 				orbit.
+			</p>
+			<h3>Moving through a display</h3>
+			<p>
+				Use the same <a href="/docs/reference/components/#spatial-backdrop">SpatialBackdrop</a>
+				on both pages inside one stage shell. The first page projects SVG artwork onto a display.
+				The second renders the same layers in the hero’s <code>backdrop</code> snippet. Set
+				<code>detail</code> on the destination page. Keep the regular link elsewhere on the page too.
+			</p>
+			{@render source(14)}
+			<p>
+				The backdrop ID matches <code>data-portal-trigger</code> on a native link. Mark one
+				shared child with <code>data-portal-item</code> and give it the same intrinsic size and
+				key on both pages. The stage captures all four corners including hover and moves one
+				inert copy independently of the lens. Avoid interactive children inside the travelling item.
+			</p>
+			<p>
+				Choose a <code>focus</code> point in logical pixels and its final <code>anchor</code>
+				as a fraction of the frame. Extend the artwork beyond the viewBox for the final crop.
+				The camera approaches the panel, straightens its horizontal profile and covers the viewport.
+				The shared frame keeps that projection across navigation. On the destination,
+				use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
+				to move individual layers with the pointer.
+			</p>
+			<p>
+				Back or a direct link to the previous hero reverses a completed flight. A direct visit
+				shows the finished hero. Reduced motion, a missing display, a collapsed hero and
+				portrait layouts retain normal navigation. Resizing stops the flight and reveals
+				the routed page. The display must face forward and all its strips must be visible at launch.
 			</p>
 		</div>
 	</Section>

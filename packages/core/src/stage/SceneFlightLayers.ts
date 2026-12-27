@@ -219,6 +219,24 @@ export class SceneFlightLayers {
 		group.style.height = height + 'px';
 		group.style.opacity = incoming ? '0' : '1';
 		for (const { element } of registration.surfaces.entries.values()) {
+			// SVG strips reference a shared definition. Preserve it once, including
+			// local paint servers, when the original hero leaves the document.
+			if (element.hasAttribute('data-backdrop-strip')) {
+				const source = element.closest<HTMLElement>('[data-spatial-backdrop]');
+				if (source && element.dataset.backdropStrip === '0') {
+					const backdrop = source.cloneNode(true) as HTMLElement;
+					for (const node of backdrop.querySelectorAll('[id]')) {
+						const id = node.id;
+						node.id = 'flight-' + id;
+						for (const ref of backdrop.querySelectorAll('[href],[fill]')) {
+							if (ref.getAttribute('href') === '#' + id) ref.setAttribute('href', '#' + node.id);
+							if (ref.getAttribute('fill') === 'url(#' + id + ')') ref.setAttribute('fill', 'url(#' + node.id + ')');
+						}
+					}
+					group.append(backdrop);
+				}
+				continue;
+			}
 			if (element.hidden) continue;
 			const clone = copy(element);
 			clone.removeAttribute('data-spatial-surface');

@@ -35,6 +35,9 @@
 		if (surface) return;
 		const config = layout;
 		const resize = () => {
+			// While the hero opens or closes, the journey owns the crop. A normal
+			// resize here would re-centre the artwork before the next paint.
+			if (frame.hasAttribute('data-portal-crop')) return;
 			const { width, height } = host.getBoundingClientRect();
 			if (width && height) frame.style.transform = backdropTransform(backdropPose(config, width, height));
 		};

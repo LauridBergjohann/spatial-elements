@@ -1,6 +1,7 @@
 import { Euler, Matrix4, Vector3, type Mesh, type Object3D } from 'three/webgpu';
 import type { SpatialSurfaceBinding, SpatialSurfaceOptions } from '../spatial-element/spatialHero.js';
 import { getMeshMaterials, isMesh } from './stageSceneUtils.js';
+import type { PortalLens } from './PortalLens.js';
 
 function findDisplay(root: Object3D, target: NonNullable<SpatialSurfaceOptions['target']>) {
 	if (typeof target === 'string') {
@@ -85,7 +86,7 @@ export class SurfaceProjector {
 		this.cache = new WeakMap();
 	}
 
-	project(binding: SpatialSurfaceBinding, root: Object3D | undefined, view: Matrix4, width: number, height: number) {
+	project(binding: SpatialSurfaceBinding, root: Object3D | undefined, view: Matrix4, width: number, height: number, lens?: PortalLens) {
 		const { options, element } = binding;
 		if (!root || options.visible === false || (options.opacity ?? 1) <= 0) return visible(binding, false);
 		let pose = this.cache.get(binding);
@@ -106,6 +107,7 @@ export class SurfaceProjector {
 			if (!node.visible) return visible(binding, false);
 		pose.parent.updateWorldMatrix(true, false);
 		this.world.multiplyMatrices(pose.parent.matrixWorld, pose.local);
+		lens?.plane(binding, this.world);
 		const clip = this.clip.multiplyMatrices(view, this.world);
 		const [w, h] = options.resolution;
 		const [a, b, c, d] = this.corners;

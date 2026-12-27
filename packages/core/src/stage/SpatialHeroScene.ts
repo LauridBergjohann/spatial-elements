@@ -1,5 +1,7 @@
 import { HeroGeometryFade } from './HeroGeometryFade.js';
 import { SurfaceProjector } from './SurfaceProjector.js';
+import { PortalLens } from './PortalLens.js';
+import { portalCameras } from './portalGeometry.js';
 import { HighlightMotion } from './highlightMotion.js';
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
@@ -81,6 +83,7 @@ const previewOrbits = new WeakMap<SpatialHeroRegistration, SceneOrbit>();
 export class SpatialHeroScene {
 	private scene = new THREE.Scene();
 	private surfaces = new SurfaceProjector();
+	private portal?: PortalLens;
 	private camera = new THREE.PerspectiveCamera(36, 1, 0.001, 1000);
 	private readonly roomCamera = new THREE.PerspectiveCamera();
 	private target?: THREE.CanvasTarget;
@@ -370,6 +373,40 @@ export class SpatialHeroScene {
 		}
 		if (registration.preview) return this.bindPreview();
 		const canvas = registration.canvas;
+		portalCameras.set(canvas, (id, cover, viewport) => {
+			if (!this.ready || this.frozen || this.portal || !registration.surfaces) return;
+			const strips = Array.from(registration.surfaces.entries.values())
+				.filter(entry => entry.element.closest('[data-spatial-backdrop]')?.getAttribute('data-spatial-backdrop') === id)
+				.sort((a,b) => Number(a.element.dataset.backdropStrip) - Number(b.element.dataset.backdropStrip));
+			if (!strips.length || strips.some(strip => !strip.worldMatrix)) return;
+			const lens = this.portal = new PortalLens(this.camera, strips, cover, viewport, registration.frame().height);
+			this.frozen = true;
+			this.pendingPointer = undefined;
+			this.stopFade();
+			return {
+				present: t => new Promise<void>(resolve => {
+					if (this.portal !== lens) return resolve();
+					lens.t = t;
+					lens.submitted = resolve;
+					this.dirty = true;
+					this.invalidate();
+				}),
+				release: () => {
+					if (this.portal !== lens) return;
+					this.portal = undefined;
+					this.frozen = false;
+					lens.submitted?.();
+					this.dirty = true;
+					this.invalidate();
+				}
+			};
+		});
+		this.inputReleases.push(() => {
+			portalCameras.delete(canvas);
+			this.portal?.submitted?.();
+			if (this.portal) this.frozen = false;
+			this.portal = undefined;
+		});
 		if (registration.read().camera.orbit !== false) {
 			const controls = this.controls = heroControls(registration, this.orbit,
 				() => this.presented && !this.held && !this.frozen && !this.entrance &&
@@ -913,7 +950,7 @@ export class SpatialHeroScene {
 				const placement = binding.options.placementId;
 				const root = placement === undefined ? this.scene : this.models.find(({ index }) =>
 					this.configuration.elements[index].placementId === placement)?.root;
-				this.surfaces.project(binding, root, view, width, height);
+				this.surfaces.project(binding, root, view, width, this.portal?.height ?? height, this.portal);
 			}
 		}
 		for (const model of this.models) {
@@ -991,7 +1028,8 @@ export class SpatialHeroScene {
 				this.invalidate();
 			}
 		}
-		const { width, height } = frame;
+		const { width } = frame;
+		const height = this.portal?.height ?? frame.height;
 		if (!width || !height) return;
 		const portraitMix = frame.portraitMix ?? Number(width / height < 1);
 		const portrait = portraitMix === 1;
@@ -1003,7 +1041,7 @@ export class SpatialHeroScene {
 		const { yaw, pitch, distance: dolly, x, y } = this.orbit.pose;
 		const manualKey = this.orbit.adjusted ? `/${manualWeight}/${yaw}/${pitch}/${dolly}/${x}/${y}` : '';
 		const surfaces = this.registration.surfaces;
-		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${frame.progress < 0.4}` : '';
+		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${frame.progress < 0.4}/${this.portal?.t ?? ''}` : '';
 		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}${manualKey}${surfaceKey}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
@@ -1073,7 +1111,7 @@ export class SpatialHeroScene {
 		// pose. Manual orbits, zoom and flights retain a live camera throughout.
 		// Decide from the whole input range, so moving to an edge cannot
 		// switch capture modes mid-gesture on a custom, high-gain camera.
-		const anchored = this.world?.value.focus && !flightFrame && !this.orbit.adjusted &&
+		const anchored = !this.portal && this.world?.value.focus && !flightFrame && !this.orbit.adjusted &&
 			this.camera.fov >= 32 && Math.abs(gain) * 2.6 <= 3.2;
 		if (anchored) {
 			this.roomCamera.copy(this.camera);
@@ -1081,6 +1119,10 @@ export class SpatialHeroScene {
 		}
 		this.orbit.apply(this.camera, look, radius, manualWeight,
 			offsetX * gain * 0.026, offsetY * gain * 0.014, shift);
+		if (this.portal) {
+			this.portal.sample(this.camera);
+			this.canvas.closest<HTMLElement>('[data-spatial-hero]')?.style.setProperty('--portal-height', height + 'px');
+		}
 		// Camera-only portrait changes do not move shadow casters.
 		const placementMix =
 			portraitMix && config.elements.some((item) => item.portrait) ? portraitMix : 0;
@@ -1145,12 +1187,15 @@ export class SpatialHeroScene {
 				renderer.setOutputRenderTarget(null);
 				// Quantize only backing storage. The lens always follows the true CSS aspect.
 				const preview = !!this.registration.preview && !frame.flight;
-				const ratio = Math.min(1, Math.sqrt((preview ? 245760 : 2073600) / (width * height)));
+				// Keep the GPU allocation stable as the CSS height opens up. The
+				// physical lens and the DOM both project into the changing CSS box.
+				const bufferHeight = this.portal ? frame.height : height;
+				const ratio = Math.min(1, Math.sqrt((preview ? 245760 : 2073600) / (width * bufferHeight)));
 				const step = preview ? 16 : 1;
 				const pixels = (v: number) => Math.max(step, Math.round((v * ratio) / step) * step);
 				const buffer = this.entrance?.flight.buffer;
 				const w = buffer?.width ?? (preview ? pixels(width) : width);
-				const h = buffer?.height ?? (preview ? pixels(height) : height);
+				const h = buffer?.height ?? (preview ? pixels(height) : bufferHeight);
 				const size = w + '/' + h;
 				if (size !== this.size) {
 					renderer.setPixelRatio(preview || buffer ? 1 : ratio);
@@ -1256,7 +1301,10 @@ export class SpatialHeroScene {
 			renderer.shadowMap.type = shadowType;
 			renderer.setOutputRenderTarget(output);
 		}
-		if (!flightFrame) {
+		if (this.portal) {
+			this.portal.submitted?.();
+			this.portal.submitted = undefined;
+		} else if (!flightFrame) {
 			this.registration.onReady(true, this.syncLinks);
 			if (this.revealGeometry) {
 				this.revealGeometry = false;

@@ -377,6 +377,50 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'BackdropLayout',
+		id: 'backdrop-layout',
+		kind: 'type',
+		description:
+			'Logical illustration coordinates. Anchor is the desired fractional viewport position.',
+		declaration:
+			'interface BackdropLayout {\n\tresolution: readonly [number, number];\n\tfocus: readonly [number, number];\n\tanchor: readonly [number, number];\n\t/** Extra scale after covering the frame, e.g. 1.08 for an inset mask. */\n\tscale?: number;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'resolution',
+						id: 'backdrop-layout-resolution',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'focus',
+						id: 'backdrop-layout-focus',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'anchor',
+						id: 'backdrop-layout-anchor',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'backdrop-layout-scale',
+						type: 'number',
+						optional: true,
+						description: 'Extra scale after covering the frame, e.g. 1.08 for an inset mask.'
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialEnvironment',
 		id: 'spatial-environment',
 		kind: 'type',
@@ -7651,6 +7695,13 @@ export const reference: ReferenceEntry[] = [
 				label: 'Fields',
 				fields: [
 					{
+						name: 'backdrop',
+						id: 'spatial-hero-section-backdrop',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
 						name: 'surfaces',
 						id: 'spatial-hero-section-surfaces',
 						type: 'Snippet',
@@ -7955,6 +8006,55 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'children',
 						id: 'spatial-surface-children',
+						type: 'Snippet',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialBackdrop',
+		id: 'spatial-backdrop',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialBackdrop component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-backdrop-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'layout',
+						id: 'spatial-backdrop-layout',
+						type: 'BackdropLayout',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface',
+						id: 'spatial-backdrop-surface',
+						type: "Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'segments',
+						id: 'spatial-backdrop-segments',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'children',
+						id: 'spatial-backdrop-children',
 						type: 'Snippet',
 						optional: false,
 						description: ''

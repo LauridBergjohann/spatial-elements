@@ -613,6 +613,16 @@
 	.surfaces[inert] {
 		visibility: hidden;
 	}
+	.spatial-hero:global([data-portal-room]),
+	.spatial-hero:global([data-portal-room]) .scene {
+		height: var(--portal-height, var(--hero-full-height)) !important;
+	}
+	.spatial-hero:global([data-portal-room]) :is(.copy, .scroll, .scan) {
+		opacity: var(--portal-copy, 1) !important;
+	}
+	.spatial-hero:global([data-portal-room]) .surfaces > :global([data-spatial-surface]) {
+		opacity: var(--portal-copy, 1) !important;
+	}
 	picture,
 	img,
 	canvas {

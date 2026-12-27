@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { HeroResolver, HeroTransitionEvent } from './heroNavigation.js';
 	import { HeroNavigation } from './heroNavigation.js';
+	import { PortalNavigation } from './portalJourney.js';
 	import { withSharedPanelShadow, observePanelShadowStyles } from './panelShadowStyle.js';
 	import { isSpaceMouseDesktop, type SpaceMouseState } from '@spatial-elements/core/stage/spaceMousePlatform';
 	import { hasUsableWebGPU } from '@spatial-elements/core/stage/webgpuSupport';
@@ -208,6 +209,7 @@
 	function canWarmHero() {
 		return !document.hidden && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 	}
+	const portals = new PortalNavigation();
 	const heroNavigation = new HeroNavigation(
 		() => ({ resolveHero, onHeroTransition, diagnostics }),
 		(scene, url) => {
@@ -222,6 +224,10 @@
 			const a = event.target.closest('a');
 			if (!(a instanceof HTMLAnchorElement) || !a.href || a.download || a.hasAttribute('download') ||
 				(a.target && a.target !== '_self') || (event instanceof MouseEvent && event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) return;
+			if (a.dataset.portalTrigger && a.origin === location.origin) {
+				void preloadData(a.href).catch(() => {});
+				return;
+			}
 			heroNavigation.prepare(new URL(location.href), new URL(a.href));
 		};
 		const events = ['pointerover', 'pointerdown', 'focusin'];
@@ -229,6 +235,7 @@
 		return () => {
 			for (const type of events) document.removeEventListener(type, intent);
 			heroNavigation.register();
+			portals.cancel();
 			heroNavigation.end(false);
 		};
 	});
@@ -677,6 +684,7 @@
 	}
 	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
+		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
@@ -701,6 +709,7 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
@@ -734,7 +743,7 @@
 		earlyTransition = candidate;
 		return candidate?.handle;
 	}
-	function captureNavigation(navigation: OnNavigate, anchor?: HTMLAnchorElement): Promise<void> | undefined {
+	function captureNavigation(navigation: OnNavigate, anchor?: HTMLAnchorElement, portal = false): Promise<void> | undefined {
 		try {
 			if (navigation.from && !destroyed) recordNavigationPage(navigation.from.url);
 			navigationTimings = { dataReady: performance.now(), captured: 0, restoring: 0, bound: 0 };
@@ -781,7 +790,7 @@
 				if (!travelling) experience?.cancelHeroJourney();
 				else if (!history) heroPair = { from: from.href, to: to.href, id: travelling, inward: route.inward };
 			}
-			if (custom || travelling ||
+			if (portal || custom || travelling ||
 				(experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
 				((back || shellReturn) && experience.captureSceneReturn(history ? back?.occurrence : undefined))))) {
 				if (forward) sceneOrigin = forward;
@@ -1162,13 +1171,25 @@
 		onCapture={(navigation, anchor) => {
 			const { from, to, type } = navigation;
 			if (!from || !to) return captureNavigation(navigation, anchor);
+			const portal = portals.capture(stage, { from: from.url, to: to.url, type, anchor }, navigation.complete);
+			if (portal) {
+				navigationFeedback?.end();
+				transition?.cancel();
+				const generation = navigationGeneration;
+				return portal.then(() => {
+					if (generation === navigationGeneration && !destroyed) return captureNavigation(navigation, anchor, true);
+				});
+			}
 			return heroNavigation.capture(to.url, !!heroRoute(from.url, to.url, type, anchor),
 				() => captureNavigation(navigation, anchor));
 		}}
 		onSupersede={supersedeNavigation}
 		onInterrupt={interruptNavigation}
 		onInterruptCommitted={interruptCommittedNavigation}
-		onRestored={restoreNavigation}
+		onRestored={async () => {
+			await restoreNavigation();
+			await portals.restore();
+		}}
 	/>
 {/if}
 
@@ -1218,6 +1239,9 @@
 </div>
 
 <style>
+	:global(html[data-spatial-portal] :is(.ps-navigation, .breadcrumbs)) {
+		opacity: var(--portal-nav, 1) !important;
+	}
 	.stage-meter {
 		position: fixed; bottom: 1rem; left: 1rem; z-index: 2147483646;
 		display: grid; gap: .15rem; max-width: min(27rem, 90vw);
