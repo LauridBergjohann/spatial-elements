@@ -12,6 +12,42 @@ export type RegisterReturn = (room: SpatialScene) => () => void;
 
 type Pair = { home: string; destination: string; id: string; item: string; width: number; height: number };
 
+// Retain just the visible rows under the outgoing hero. Reuse the page's
+// grid scope so responsive columns and themed backgrounds survive the swap.
+function copyBelow(stage: HTMLElement) {
+	const placeholder = stage.querySelector<HTMLElement>('[data-spatial-hero-placeholder]');
+	if (!placeholder?.parentElement) return;
+	const scope = placeholder.parentElement;
+	const bounds = scope.getBoundingClientRect();
+	const layer = scope.cloneNode(false) as HTMLElement;
+	for (let row = placeholder.nextElementSibling; row; row = row.nextElementSibling) {
+		const rect = row.getBoundingClientRect();
+		if (rect.top >= innerHeight) break;
+		if (rect.bottom <= 0 || !rect.width) continue;
+		const copy = row.cloneNode(true) as HTMLElement;
+		Object.assign(copy.style, {
+			position: 'absolute', top: rect.top - bounds.top + 'px', left: rect.left - bounds.left + 'px',
+			width: rect.width + 'px', margin: '0'
+		});
+		layer.append(copy);
+	}
+	if (!layer.children.length) return;
+	layer.inert = true;
+	layer.setAttribute('aria-hidden', 'true');
+	layer.dataset.portalContent = '';
+	layer.removeAttribute('id');
+	for (const el of layer.querySelectorAll('[id],a[href]')) {
+		el.removeAttribute('id');
+		el.removeAttribute('href');
+	}
+	Object.assign(layer.style, {
+		position: 'fixed', top: bounds.top+'px', left: bounds.left+'px', width: bounds.width+'px',
+		height: Math.max(0, innerHeight - bounds.top)+'px', overflow: 'clip', pointerEvents: 'none',
+		zIndex: '18', margin: '0', padding: '0'
+	});
+	return layer;
+}
+
 const exitDuration = 240;
 function departures(scene: HTMLElement) {
 	return Array.from(scene.querySelectorAll<HTMLElement>('[data-portal-exit]'), node => {
@@ -177,6 +213,7 @@ class PortalJourney {
 	private overlay = document.createElement('div');
 	private actor: HTMLElement;
 	private source: View;
+	private below?: HTMLElement;
 	private origin: Quad;
 	private camera?: PortalCamera;
 	private exits: Animation[] = [];
@@ -204,6 +241,7 @@ class PortalJourney {
 			bounds.bottom <= 0 || bounds.top >= innerHeight)
 			throw new Error('Offscreen shared item');
 		this.source = copyHero(view, pair);
+		this.below = copyBelow(stage);
 		// Inert copies lose :hover. Preserve the actual scale at the click
 		// until the independent editor takes its place.
 		const trigger = view.item.closest<HTMLElement>('[data-portal-trigger]');
@@ -249,12 +287,24 @@ class PortalJourney {
 		// Only guard against a lost renderer. Route latency and frame time
 		// must never act as deadlines for the visible shot.
 		this.timer = setTimeout(finish, this.manual ? 90000 : 15000);
+		if (reverse) {
+			// A live renderer may take over its snapshot until cancellation or
+			// arrival. Its owning route can already unmount during preparation.
+			const copies = this.source.hero.querySelectorAll('canvas[data-portal-snapshot]');
+			view.hero.querySelectorAll('canvas[data-portal-snapshot]').forEach((canvas, i) => {
+				canvas.dispatchEvent(new CustomEvent('spatialportaltransfer', {
+					detail: { target: copies[i], signal: this.abort.signal }
+				}));
+			});
+		}
 	}
 
 	// Freeze the source once. Routing, image decode and renderer preparation
 	// are outside the animation clock, including on the very first visit.
 	present() {
-		required(this.stage, '.stage-dom-layer').append(this.source.hero);
+		const layer = required(this.stage, '.stage-dom-layer');
+		if (this.below) layer.append(this.below);
+		layer.append(this.source.hero);
 	}
 
 	prepare(started: () => void) {
@@ -383,9 +433,9 @@ class PortalJourney {
 		// Scrub all tracks from the submitted camera frame. In particular,
 		// a delayed frame must not let an independent fade run to completion.
 		const animations: Animation[] = [];
-		const play = (node: HTMLElement, keys: Keyframe[]) => {
+		const play = (node: HTMLElement, keys: Keyframe[], backwards = reverse) => {
 			const animation = node.animate(keys, {
-				duration: portalDuration, direction: reverse ? 'reverse' : 'normal', fill: 'both'
+				duration: portalDuration, direction: backwards ? 'reverse' : 'normal', fill: 'both'
 			});
 			animations.push(animation);
 			animation.pause();
@@ -394,7 +444,18 @@ class PortalJourney {
 		play(this.actor, Array.from({ length: 61 }, (_, i) => ({
 			transform: transform(portalProgress(portalDuration * i / 60))
 		})));
-		for (const node of scene.querySelectorAll<HTMLElement>(':scope > [data-portal-reveal]:not([data-portal-reveal=""])')) {
+		// Always crossfade the text rows in travel order, even going home.
+		// No independent CSS clock may reveal the target while routing stalls.
+		if (this.below) play(this.below, [
+			{ opacity: 1 }, { opacity: 1, offset: 0.53 }, { opacity: 0, offset: 0.86 }, { opacity: 0 }
+		], false);
+		for (const row of this.stage.querySelectorAll<HTMLElement>('[data-spatial-hero-placeholder] ~ *')) {
+			if (row.getBoundingClientRect().top >= innerHeight) break;
+			play(row, [
+				{ opacity: 0 }, { opacity: 0, offset: 0.76 }, { opacity: 1 }
+			], false);
+		}
+		for (const node of scene.querySelectorAll<HTMLElement>('[data-portal-reveal]:not([data-portal-reveal=""])')) {
 			const [from, to] = node.dataset.portalReveal!.trim().split(/\s+/).map(Number);
 			if (!(0 <= from && from < to && to <= 1)) continue;
 			play(node, [
@@ -433,7 +494,7 @@ class PortalJourney {
 				bezel(clamp((1 - p) * 3));
 				// Start the stagger with the measured path in both directions.
 				stagger(reverse ? 1 - t : t);
-				if (!reverse) scene.dispatchEvent(new CustomEvent('spatialportalframe', { detail: t }));
+				scene.dispatchEvent(new CustomEvent(reverse ? 'spatialportalreturn' : 'spatialportalframe', { detail: t }));
 				if (reverse) {
 					for (const node of [scene, room.backdrop]) {
 						node.style.setProperty('--backdrop-x', String(this.depth[0] * p));
@@ -469,6 +530,7 @@ class PortalJourney {
 		if (!this.plan.reverse && this.overlay.parentElement) {
 			this.overlay.parentElement.dispatchEvent(new CustomEvent('spatialportalframe', { detail: 1 }));
 		}
+		this.below?.remove();
 		this.source.hero.remove();
 		this.overlay.remove();
 		this.driver.closePortal(retain && !this.plan.reverse);

@@ -163,7 +163,8 @@
 				as a fraction of the frame. Extend the artwork beyond the viewBox for the final crop.
 				The stage keeps the source still while the destination mounts. The camera and fades
 				then share a 900 ms timeline in portrait and landscape. Slow frames can extend the flight.
-				A menu link to the same path uses the projected window too.
+				The sections below the hero crossfade near arrival. A menu link to the same path
+				uses the projected window too.
 				Set <code>data-portal-exit="right"</code> on a neighbouring window inside its
 				surface to slide and fade it away as the zoom begins.
 				The route can be used as soon as it loads. Mark siblings in the destination
@@ -174,7 +175,9 @@
 				and <code>displayResolution</code> for a different panel aspect ratio.
 				Use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
 				to move layers and sibling windows with the pointer or with tilt when the shell enables
-				<code>deviceOrientation</code>. To stagger the windows,
+				<code>deviceOrientation</code>. The pointer controls the backdrop within the hero
+				and leaving the hero returns the view to centre. Group artwork inside its surface
+				link to share the hover transform. To stagger the windows,
 				give each wrapper its own interval. <code>data-portal-reveal="0.7 0.9"</code> fades a window
 				in from 70% to 90% of the journey and reverses the fade on Back.
 			</p>

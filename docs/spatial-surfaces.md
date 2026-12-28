@@ -113,8 +113,18 @@ receives `--portal-time` without an automatic fade. The enclosing `.scene`
 emits `spatialportalframe` with the forward fraction as `detail` and
 `spatialbackdropmove` with the damped pointer or tilt coordinates `{x,y}`.
 Use `data-portal-snapshot` on a canvas with a retained frame to copy its
-pixels for the return. Only the live destination receives input. The last display
-projection coincides with the independent hero artwork.
+pixels for the return. A renderer that needs a distinct departure path can listen
+for `spatialportaltransfer` on that canvas. Replace `event.detail.target` with
+the live canvas, subscribe to `spatialportalreturn` on its new `.scene` and
+dispose the renderer when `event.detail.signal` aborts. The return event
+reports elapsed time from 0 to 1, even though reveal intervals run backwards.
+
+The hero measures pointer positions locally and eases back to centre at its
+edge. Keep an illustration and its surrounding panel inside the same linked
+surface for shared hover, focus and parallax. A timed reveal can target a
+nested panel independently. The outgoing page keeps its visible rows until
+the second half of the shot, then fades into the incoming rows near arrival.
+The last display projection coincides with the independent hero artwork.
 
 Set `displayResolution` when the panel and artwork have different logical
 sizes. An optional `compose(width, height, progress)` returns uniform

@@ -1279,6 +1279,11 @@
 	:global([data-portal-flight]), :global([data-portal-flight] *) {
 		pointer-events: none !important;
 	}
+	/* Suppress incoming content even on the first frame of the route swap.
+	   The portal timeline overrides this opacity only near arrival. */
+	:global(html[data-spatial-portal] .stage-dom-layer [data-spatial-hero-placeholder] ~ *) {
+		opacity: 0;
+	}
 	/* Keep the destination measurable while the inert source holds the frame. */
 	:global(html[data-spatial-portal] [data-spatial-hero]:not([data-portal-copy],[data-portal-room],[data-portal-destination])) {
 		opacity: 0 !important;

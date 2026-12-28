@@ -78,6 +78,7 @@
 		if (surface) return;
 		// The artwork and its sibling windows share a single pointer sample.
 		const scene = host.closest<HTMLElement>('.scene') ?? host;
+		const hero = scene.closest<HTMLElement>('[data-spatial-hero]') ?? scene;
 		const media = matchMedia('(prefers-reduced-motion: reduce)');
 		let frame = 0, last = 0, x = 0, y = 0, goalX = 0, goalY = 0;
 		const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -108,14 +109,20 @@
 			}
 		};
 		const move = (event: PointerEvent) => {
-			if (event.pointerType === 'mouse') aim(event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1);
+			if (event.pointerType !== 'mouse') return;
+			const rect = hero.getBoundingClientRect();
+			if (rect.width && rect.height) aim(
+				(event.clientX - rect.left) / rect.width * 2 - 1,
+				(event.clientY - rect.top) / rect.height * 2 - 1
+			);
 		};
 		const reset = () => aim(0, 0);
 		const release = stage?.deviceOrientation ? retainListDeviceOrientation(host, () => {}) : undefined;
 		const unsubscribe = release && subscribeListDeviceYaw(() =>
 			aim(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch())));
-		window.addEventListener('pointermove', move, { passive: true });
-		document.addEventListener('pointerleave', reset);
+		hero.addEventListener('pointermove', move, { passive: true });
+		hero.addEventListener('pointerleave', reset);
+		hero.addEventListener('pointercancel', reset);
 		media.addEventListener('change', reset);
 		return () => {
 			unsubscribe?.();
@@ -123,8 +130,9 @@
 			cancelAnimationFrame(frame);
 			scene.style.removeProperty('--backdrop-x');
 			scene.style.removeProperty('--backdrop-y');
-			window.removeEventListener('pointermove', move);
-			document.removeEventListener('pointerleave', reset);
+			hero.removeEventListener('pointermove', move);
+			hero.removeEventListener('pointerleave', reset);
+			hero.removeEventListener('pointercancel', reset);
 			media.removeEventListener('change', reset);
 		};
 	});
@@ -161,6 +169,8 @@
 		pointer-events: none;
 	}
 	[data-spatial-backdrop] { overflow: clip; }
+	/* Match the hit area of a hero canvas. The projected display stays passive. */
+	[data-spatial-backdrop]:not([data-display]) { pointer-events: auto; }
 	[data-backdrop-strip] {
 		/* Preserve the subpixel overlap between adjacent chords. */
 		contain: layout;
