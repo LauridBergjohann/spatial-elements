@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import type { SpatialSurfaceBinding } from '../spatial-element/spatialHero.js';
 import { PortalLens } from './PortalLens.js';
-import { advancePortal, interpolateQuad, portalDuration, portalPathDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
+import { advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
 
 describe('portal projection', () => {
 	it('uses elapsed time and the same continuous path, even when frames are dropped', () => {
@@ -16,13 +16,11 @@ describe('portal projection', () => {
 			expect(next).toBeCloseTo(portalProgress(900 - ms, true), 10);
 		}
 	});
-	it.each([0, 120, 310, 600, 1250, 4000])('retains the path after %i ms of preparation', lead => {
-		const duration = portalPathDuration(lead);
-		expect(duration).toBe(900 - Math.min(180, lead));
-		let elapsed = advancePortal(0, 1100, duration);
+	it('does not skip the shot after a blocked frame', () => {
+		let elapsed = advancePortal(0, 1100);
 		expect(elapsed).toBeLessThan(60);
-		expect(advancePortal(elapsed, -1, duration)).toBe(elapsed);
-		for (let ms = 45; ms < duration; ms += 15) elapsed = advancePortal(elapsed, 15, duration);
+		expect(advancePortal(elapsed, -1)).toBe(elapsed);
+		for (let ms = 45; ms < portalDuration; ms += 15) elapsed = advancePortal(elapsed, 15);
 		expect(elapsed).toBeCloseTo(portalDuration);
 		expect(portalProgress(elapsed, true)).toBeCloseTo(0);
 	});

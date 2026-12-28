@@ -7,6 +7,12 @@
 	import { portalReturnContext, type RegisterReturn } from '../stage/portalJourney.js';
 	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
 
+	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
+	import { heroSensorTarget } from '@spatial-elements/core/stage/HeroHighlight';
+	import {
+		getListDevicePitch, getListDeviceYaw, retainListDeviceOrientation, subscribeListDeviceYaw
+	} from '@spatial-elements/core/catalog/listDeviceOrientation';
+
 	interface Props {
 		id: string;
 		layout: BackdropLayout;
@@ -22,6 +28,7 @@
 	}
 
 	let { id, layout, surface, returnScene, compose, displayResolution, segments = 1, children }: Props = $props();
+	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const register = getContext<RegisterSurface>(surfaceContext);
 	const registerReturn = getContext<RegisterReturn | undefined>(portalReturnContext);
 	$effect(() => {
@@ -89,22 +96,30 @@
 			} else frame = requestAnimationFrame(draw);
 			scene.style.setProperty('--backdrop-x', String(x));
 			scene.style.setProperty('--backdrop-y', String(y));
+			scene.dispatchEvent(new CustomEvent('spatialbackdropmove', { detail: { x, y } }));
 		};
-		const move = (event?: PointerEvent) => {
+		const aim = (u: number, v: number) => {
 			if (document.documentElement.hasAttribute('data-spatial-portal')) return;
-			const active = !media.matches && event?.pointerType === 'mouse';
-			goalX = active ? clamp(event.clientX / innerWidth * 2 - 1) : 0;
-			goalY = active ? clamp(event.clientY / innerHeight * 2 - 1) : 0;
+			goalX = media.matches ? 0 : clamp(u);
+			goalY = media.matches ? 0 : clamp(v);
 			if (!frame && (goalX !== x || goalY !== y)) {
 				last = performance.now() - 12;
 				frame = requestAnimationFrame(draw);
 			}
 		};
-		const reset = () => move();
+		const move = (event: PointerEvent) => {
+			if (event.pointerType === 'mouse') aim(event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1);
+		};
+		const reset = () => aim(0, 0);
+		const release = stage?.deviceOrientation ? retainListDeviceOrientation(host, () => {}) : undefined;
+		const unsubscribe = release && subscribeListDeviceYaw(() =>
+			aim(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch())));
 		window.addEventListener('pointermove', move, { passive: true });
 		document.addEventListener('pointerleave', reset);
 		media.addEventListener('change', reset);
 		return () => {
+			unsubscribe?.();
+			release?.();
 			cancelAnimationFrame(frame);
 			scene.style.removeProperty('--backdrop-x');
 			scene.style.removeProperty('--backdrop-y');

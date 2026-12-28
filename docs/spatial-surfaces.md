@@ -84,31 +84,36 @@ An anchor with `data-portal-trigger` names the backdrop. A single child with
 Use the same intrinsic dimensions and typography at both ends.
 
 The stage matches the monitor link by origin and path. A menu link or
-browser Forward to that path uses the same window. The browser starts a
-zoom while Kit navigates. Add `data-portal-exit="right"` to the content
-inside a neighbouring surface to slide it aside and fade it out in 240 ms.
-Back reverses that movement. The stage measures the four corners without
-the launch zoom and transfers the current magnification to the live lens.
+browser Forward to that path uses the same window. The stage captures
+the original view once, lets Kit mount the destination and measures the
+four corners before moving the lens. Add `data-portal-exit="right"` to
+a neighbouring surface's content to slide it aside and fade it out in
+the first 240 ms of the shot. Back reverses that movement.
 If the poster is still visible on the first click, it supplies the room
 while the window travels to the measured destination.
 
-The shot targets 900 ms. The launch accounts for up to 180 ms of that
-time. A slow mount or a long frame extends the trip so the camera and
-the fades can finish together. Before measuring the
+The shot targets 900 ms in portrait and landscape. Slow frames can
+extend the trip so the camera and fades finish together. Before measuring the
 return position, it commits the projected windows and removes the poster crop.
 The camera interpolates
 inverse depth, the curved strips flatten into the measured hero and the
 bezel follows the same edges. The CSS aspect changes independently of
 the GPU buffer size. The inert item follows its four projected corners on
-the compositor. The launch zoom affects its starting pose only, so the
-window grows steadily even if the new route takes several frames to mount.
+the compositor.
 Mark destination siblings with `data-portal-reveal` to fade them in with
 the intro. Set `data-portal-reveal="0.7 0.9"` to fade between 70% and 90%
 of the measured path on the same timeline as the moving window. Give each
 sibling its own interval to stagger them. The time runs backwards on return.
 For a custom curve, keep the attribute empty and use `--portal-time`
 in a CSS expression for `--portal-reveal`.
-Only the live destination receives input. The last display
+To prepare async artwork, set `data-portal-ready="false"` on the destination
+node until the first frame is available. The stage allows up to 1.8 s for
+optional assets before using the fallback. A sibling with `data-portal-motion`
+receives `--portal-time` without an automatic fade. The enclosing `.scene`
+emits `spatialportalframe` with the forward fraction as `detail` and
+`spatialbackdropmove` with the damped pointer or tilt coordinates `{x,y}`.
+Use `data-portal-snapshot` on a canvas with a retained frame to copy its
+pixels for the return. Only the live destination receives input. The last display
 projection coincides with the independent hero artwork.
 
 Set `displayResolution` when the panel and artwork have different logical
@@ -124,7 +129,7 @@ a minute. For a detail page with its own return link, pass the desk as
 return route. The stage keeps that scene available while the backdrop is
 mounted and can prepare it on direct visits, even after a reload. Navigation, input,
 focus changes, resize, a theme change or leaving the tab release the
-visuals. Portrait, reduced motion, missing endpoints and a scrolled or
+visuals. Reduced motion, missing endpoints and a scrolled or
 changed layout bypass the effect. Keep a regular link outside the hero.
 The current profile assumes a front-facing horizontal curve and an
 unobstructed panel with all its strips visible.

@@ -232,13 +232,14 @@
 						Math.max(Math.min(fullHeight * 0.38, showBreadcrumbs ? 136 : 106), fullHeight * 0.19)
 					);
 			visual.toggleAttribute('data-short', fullHeight < 460);
+			const shrink = pinTitle ? progress : 0;
 			visual.style.setProperty(
 				'--hero-title-y',
 				docked ? '50%' : `${titleY * (1 - progress) + (compactHeight / 2) * progress}px`
 			);
 			visual.style.setProperty(
 				'--hero-font-size',
-				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - progress) + 24 * progress}px`
+				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - shrink) + 24 * shrink}px`
 			);
 		}
 		function measure() {
@@ -273,15 +274,15 @@
 				const rendered = heading.getBoundingClientRect();
 				const slack = title.width * (1 - ink.width / Math.max(1, rendered.width));
 				const direction = contentAlignment === 'left' ? 1 : contentAlignment === 'right' ? -1 : 0;
-				visual.style.setProperty('--hero-indent', `${direction * slack / 2}px`);
+				visual.style.setProperty('--hero-indent', pinTitle ? `${direction * slack / 2}px` : '0px');
 				const scale = Math.min(
 					reducedMotion ? 1 : 24 / size,
 					(compactHeight - 8) / Math.max(1, title.height),
 					Math.max(1, width - 96) / Math.max(1, title.width)
 				);
-				visual.style.setProperty('--hero-dx', `${width / 2 - x}px`);
+				visual.style.setProperty('--hero-dx', pinTitle ? `${width / 2 - x}px` : '0px');
 				visual.style.setProperty('--hero-dy', `${compactHeight / 2 - y}px`);
-				visual.style.setProperty('--hero-shrink', String(1 - scale));
+				visual.style.setProperty('--hero-shrink', pinTitle ? String(1 - scale) : '0');
 			} else {
 				fullHeight = rect.height + nav;
 			}

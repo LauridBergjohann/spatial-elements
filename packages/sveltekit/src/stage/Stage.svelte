@@ -226,7 +226,7 @@
 		const driver = experience, room = returnRoom;
 		const url = new URL(returnRoom.href, location.href);
 		if (url.origin !== location.origin) return;
-		const allowed = matchMedia('(min-width: 720px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)');
+		const allowed = matchMedia('(prefers-reduced-motion: no-preference)');
 		const prepare = () => {
 			if (!allowed.matches || !canWarmHero()) return;
 			if (!document.documentElement.hasAttribute('data-spatial-portal'))
@@ -263,13 +263,9 @@
 			}
 			if (resolveHero) heroNavigation.prepare(new URL(location.href), new URL(a.href));
 		};
-		const host = stage;
-		const activate = (event: MouseEvent) => { if (isEnhanced) portals.activate(event, host); };
-		host.addEventListener('click', activate, true);
 		const events = ['pointerover', 'pointerdown', 'focusin'];
 		for (const type of events) document.addEventListener(type, intent);
 		return () => {
-			host.removeEventListener('click', activate, true);
 			for (const type of events) document.removeEventListener(type, intent);
 			heroNavigation.register();
 			portals.cancel();
@@ -367,6 +363,7 @@
 	let modelSequenceState = $state<{ key?: string; state?: import('@spatial-elements/core').SpatialModelSequenceState }>({});
 	const sequenceOptions = () => activeElement?.modelSequence ? { ...activeElement.modelSequence, key: `${catalog?.brandId}:${activeElement.id}` } : undefined;
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
+		get deviceOrientation() { return deviceOrientation; },
 		registerScenePreview(registration) {
 			return experience?.registerScenePreview(registration) ?? (() => {});
 		},
@@ -746,7 +743,7 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
-		portals.cancel(destination);
+		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
@@ -1190,8 +1187,7 @@
 			experience?.cancelHeroHighlight();
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
-				if (portals.begin({ from: from.url, to: to.url, type, anchor,
-					time: navigation.type === 'link' ? navigation.event.timeStamp : performance.now() }, stage)) {
+				if (portals.begin({ from: from.url, to: to.url, type }, stage)) {
 					navigationFeedback?.end();
 					transition?.cancel();
 					return;
@@ -1216,7 +1212,7 @@
 			if (!from || !to) return captureNavigation(navigation, anchor);
 			if (portals.capture(stage, experience ?? undefined, navigation.complete)) {
 				captureNavigation(navigation, anchor, true);
-				return portals.firstPaint;
+				return;
 			}
 			return heroNavigation.capture(to.url, !!heroRoute(from.url, to.url, type, anchor),
 				() => captureNavigation(navigation, anchor));
@@ -1225,8 +1221,9 @@
 		onInterrupt={interruptNavigation}
 		onInterruptCommitted={interruptCommittedNavigation}
 		onRestored={async () => {
-			portals.restore();
+			const generation = navigationGeneration;
 			await restoreNavigation();
+			if (!destroyed && generation === navigationGeneration) portals.restore();
 		}}
 	/>
 {/if}
@@ -1281,6 +1278,10 @@
 	:global([data-portal-copy]), :global([data-portal-copy] *),
 	:global([data-portal-flight]), :global([data-portal-flight] *) {
 		pointer-events: none !important;
+	}
+	/* Keep the destination measurable while the inert source holds the frame. */
+	:global(html[data-spatial-portal] [data-spatial-hero]:not([data-portal-copy],[data-portal-room],[data-portal-destination])) {
+		opacity: 0 !important;
 	}
 	:global([data-spatial-hero][data-portal-copy]) {
 		z-index: 21 !important;

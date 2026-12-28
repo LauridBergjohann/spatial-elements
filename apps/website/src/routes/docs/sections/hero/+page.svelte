@@ -161,7 +161,8 @@
 			<p>
 				Choose a <code>focus</code> point in logical pixels and its final <code>anchor</code>
 				as a fraction of the frame. Extend the artwork beyond the viewBox for the final crop.
-				The stage aims for 900 ms and gives the camera more time on slow frames.
+				The stage keeps the source still while the destination mounts. The camera and fades
+				then share a 900 ms timeline in portrait and landscape. Slow frames can extend the flight.
 				A menu link to the same path uses the projected window too.
 				Set <code>data-portal-exit="right"</code> on a neighbouring window inside its
 				surface to slide and fade it away as the zoom begins.
@@ -172,7 +173,8 @@
 				For layered artwork, use <code>compose</code> to position named SVG groups
 				and <code>displayResolution</code> for a different panel aspect ratio.
 				Use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
-				to move layers and sibling windows with the pointer. To stagger the windows,
+				to move layers and sibling windows with the pointer or with tilt when the shell enables
+				<code>deviceOrientation</code>. To stagger the windows,
 				give each wrapper its own interval. <code>data-portal-reveal="0.7 0.9"</code> fades a window
 				in from 70% to 90% of the journey and reverses the fade on Back.
 			</p>
@@ -180,8 +182,8 @@
 				To support a return link after a direct visit, set <code>returnScene</code> on
 				the detail backdrop. Its <code>href</code> must match the desk route. The stage
 				prepares that scene in the background so a breadcrumb can reverse the flight.
-				Reduced motion, a missing display, a collapsed hero and
-				portrait layouts retain normal navigation. Resizing stops the flight and reveals
+				Reduced motion, a missing display and a collapsed hero retain normal navigation.
+				Resizing stops the flight and reveals
 				the routed page. The display must face forward and all its strips must be visible at launch.
 			</p>
 		</div>
@@ -225,7 +227,7 @@
 			</p>
 			<p>
 				The supporting text moves up with the heading and fades as the heading centres in the compact header.
-				To shrink the scene and title completely while the menu stays pinned, use
+				To keep the menu pinned while the scene collapses and the title fades in its original column, use
 				<code>scrollHeader=&#123;&#123; sticky: false &#125;&#125;</code>.
 				Set <code>scrollHeader=&#123;false&#125;</code> to scroll the whole scene away. Omit both alignment
 				props to keep the original high, centred heading and the compact landscape layout that hides supporting

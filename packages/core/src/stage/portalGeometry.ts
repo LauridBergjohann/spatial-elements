@@ -4,16 +4,10 @@ export const portalDuration = 900;
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// A route can take longer to mount than the entire shot. Credit only the
-// visible lead-in, never network latency or a blocked rendering thread.
-export function portalPathDuration(lead: number) {
-	return portalDuration - Math.min(portalDuration / 5, Math.max(0, lead));
-}
-
 // Keep the lens, artwork and window fades together after a missed frame.
 // The clock is in nominal shot milliseconds, including in frame-step mode.
-export function advancePortal(elapsed: number, delta: number, duration: number) {
-	return Math.min(portalDuration, elapsed + Math.min(45, Math.max(0, delta)) * portalDuration / duration);
+export function advancePortal(elapsed: number, delta: number) {
+	return Math.min(portalDuration, elapsed + Math.min(45, Math.max(0, delta)));
 }
 
 export function portalProgress(elapsed: number, reverse = false) {
