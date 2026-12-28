@@ -429,7 +429,7 @@
 		style:--hero-progress={progress}
 		style:--spatial-docked-default-shadow={shadow}
 	>
-		<div class="scene" style:filter={`blur(${progress * 5}px)`}>
+		<div class="scene" style:filter={progress ? `blur(${progress * 5}px)` : undefined}>
 			{#if backdrop}
 				{@render backdrop()}
 			{:else if darkFallbackImage}

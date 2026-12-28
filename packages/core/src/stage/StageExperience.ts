@@ -252,7 +252,37 @@ export class StageExperience {
 	private portalScene?: SpatialHeroScene;
 	private parkedPortal?: SpatialHeroScene;
 	private portalExpiry?: ReturnType<typeof setTimeout>;
+	private retainPortalRoom = false;
 	private portalUpdate?: (now: number) => void;
+
+	/** A backdrop can be the first URL in the tab. Load its return room
+	 * without attaching input handlers or borrowing the page's canvas. */
+	preparePortal(config: ReturnType<SpatialHeroRegistration['read']>) {
+		this.retainPortalRoom = true;
+		clearTimeout(this.portalExpiry);
+		if (this.disposed || !this.environments || this.spatialHero || this.portalScene || this.parkedPortal) return;
+		const registration: SpatialHeroRegistration = {
+			canvas: document.createElement('canvas'), read: () => config,
+			frame: () => ({ width: innerWidth, height: innerHeight, progress: 0, reducedMotion: false }),
+			onReady() {}, onHover() {}
+		};
+		const scene = new SpatialHeroScene(registration, () => this.scheduleRender(), this.assets, this.environments,
+			this.interactionTheme, this.deviceOrientationEnabled, this.isDarkRoom, new Set());
+		this.parkedPortal = scene;
+		void scene.loaded.then(() => {
+			if (scene !== this.parkedPortal || this.disposed || !this.renderer.initialized || document.hidden) return;
+			try {
+				scene.render(this.renderer);
+			} catch {
+				if (scene === this.parkedPortal) this.closePortal(false);
+			}
+		});
+	}
+
+	releasePortalRoom() {
+		this.retainPortalRoom = false;
+		if (this.parkedPortal) this.closePortal(false);
+	}
 
 	detachPortal(copy: HTMLElement) {
 		if (!this.spatialHero?.detachPortal(copy)) return false;
@@ -289,7 +319,7 @@ export class StageExperience {
 		if (retain && scene.suspend()) {
 			this.parkedPortal = scene;
 			// A bounded return cache holds no DOM, controls or drawing target.
-			this.portalExpiry = setTimeout(() => {
+			if (!this.retainPortalRoom) this.portalExpiry = setTimeout(() => {
 				if (this.parkedPortal === scene) this.closePortal(false);
 			}, 60000);
 		} else scene.dispose();

@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { HeroResolver, HeroTransitionEvent } from './heroNavigation.js';
 	import { HeroNavigation } from './heroNavigation.js';
-	import { PortalNavigation } from './portalJourney.js';
+	import { PortalNavigation, portalReturnContext, type RegisterReturn } from './portalJourney.js';
+	import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { withSharedPanelShadow, observePanelShadowStyles } from './panelShadowStyle.js';
 	import { isSpaceMouseDesktop, type SpaceMouseState } from '@spatial-elements/core/stage/spaceMousePlatform';
 	import { hasUsableWebGPU } from '@spatial-elements/core/stage/webgpuSupport';
@@ -215,6 +216,33 @@
 		return !document.hidden && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 	}
 	const portals = new PortalNavigation();
+	let returnRoom = $state.raw<SpatialScene>();
+	setContext<RegisterReturn>(portalReturnContext, (room) => {
+		returnRoom = room;
+		return () => { if (returnRoom === room) returnRoom = undefined; };
+	});
+	$effect(() => {
+		if (!isEnhanced || !experience || !returnRoom?.href) return;
+		const driver = experience, room = returnRoom;
+		const url = new URL(returnRoom.href, location.href);
+		if (url.origin !== location.origin) return;
+		const allowed = matchMedia('(min-width: 720px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)');
+		const prepare = () => {
+			if (!allowed.matches || !canWarmHero()) return;
+			if (!document.documentElement.hasAttribute('data-spatial-portal'))
+				void preloadData(url.href).catch(() => {});
+			driver.preparePortal(spatialHeroFrom(room));
+		};
+		prepare();
+		allowed.addEventListener('change', prepare);
+		document.addEventListener('visibilitychange', prepare);
+		return () => {
+			allowed.removeEventListener('change', prepare);
+			document.removeEventListener('visibilitychange', prepare);
+			// A synchronous route commit gets first pick of the prepared room.
+			queueMicrotask(() => { if (!returnRoom) driver.releasePortalRoom(); });
+		};
+	});
 	const heroNavigation = new HeroNavigation(
 		() => ({ resolveHero, onHeroTransition, diagnostics }),
 		(scene, url) => {
@@ -235,9 +263,13 @@
 			}
 			if (resolveHero) heroNavigation.prepare(new URL(location.href), new URL(a.href));
 		};
+		const host = stage;
+		const activate = (event: MouseEvent) => { if (isEnhanced) portals.activate(event); };
+		host.addEventListener('click', activate, true);
 		const events = ['pointerover', 'pointerdown', 'focusin'];
 		for (const type of events) document.addEventListener(type, intent);
 		return () => {
+			host.removeEventListener('click', activate, true);
 			for (const type of events) document.removeEventListener(type, intent);
 			heroNavigation.register();
 			portals.cancel();
@@ -714,7 +746,7 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
-		portals.cancel();
+		portals.cancel(destination);
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
@@ -1159,7 +1191,7 @@
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
 				if (portals.begin({ from: from.url, to: to.url, type, anchor,
-					time: navigation.type === 'link' ? navigation.event.timeStamp : performance.now() })) {
+					time: navigation.type === 'link' ? navigation.event.timeStamp : performance.now() }, stage)) {
 					navigationFeedback?.end();
 					transition?.cancel();
 					return;
@@ -1182,8 +1214,10 @@
 		onCapture={(navigation, anchor) => {
 			const { from, to, type } = navigation;
 			if (!from || !to) return captureNavigation(navigation, anchor);
-			if (portals.capture(stage, experience ?? undefined, navigation.complete))
-				return captureNavigation(navigation, anchor, true);
+			if (portals.capture(stage, experience ?? undefined, navigation.complete)) {
+				captureNavigation(navigation, anchor, true);
+				return portals.firstPaint;
+			}
 			return heroNavigation.capture(to.url, !!heroRoute(from.url, to.url, type, anchor),
 				() => captureNavigation(navigation, anchor));
 		}}

@@ -8069,6 +8069,13 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'returnScene',
+						id: 'spatial-backdrop-return-scene',
+						type: 'SpatialScene',
+						optional: true,
+						description: 'A display scene to prepare for navigation back from a direct visit.'
+					},
+					{
 						name: 'displayResolution',
 						id: 'spatial-backdrop-display-resolution',
 						type: 'readonly [number, number]',

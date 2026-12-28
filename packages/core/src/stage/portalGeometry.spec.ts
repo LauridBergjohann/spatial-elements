@@ -16,7 +16,7 @@ describe('portal projection', () => {
 			expect(next).toBeCloseTo(portalProgress(900 - ms, true), 10);
 		}
 	});
-	it.each([40, 120, 310])('preserves the first pose after a %i ms mount without moving the deadline', mountedAt => {
+	it.each([40, 120, 310, 520, 600])('preserves the first pose after a %i ms mount without moving the deadline', mountedAt => {
 		for (const reverse of [false, true]) {
 			expect(portalProgress(mountedAt, reverse, mountedAt)).toBe(reverse ? 1 : 0);
 			expect(portalProgress((mountedAt + 900) / 2, reverse, mountedAt)).toBeCloseTo(portalProgress(450, reverse));

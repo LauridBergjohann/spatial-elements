@@ -75,13 +75,13 @@ An anchor with `data-portal-trigger` names the backdrop. A single child with
 `data-portal-item` names the corresponding non-interactive visual on both pages.
 Use the same intrinsic dimensions and typography at both ends.
 
-The clock starts at activation. Kit navigates immediately. When the data
-is available within 160 ms of Kit starting navigation, the bridge retains the submitted room, lens
-and display strips and takes four DOM measurements of the hovered item.
-It reads the real destination hero before the first moving frame. If the
-layout is still unavailable halfway through the time budget, navigation finishes normally.
-For slower mounts the first frame preserves the source pose. The camera travels
-the full path in the remaining time before the original deadline.
+On activation the browser starts a compositor zoom while Kit navigates.
+When the data is available within 160 ms of Kit starting navigation, the
+bridge retains the submitted room, lens and display strips. It measures
+the four corners of the hovered item without the extra zoom. After the
+destination mounts, the camera takes over from the current magnification
+and keeps the original deadline. If less than 300 ms remain for the
+measured camera path, navigation finishes normally.
 
 The stage samples one 900 ms curve in its render loop. The camera interpolates
 inverse depth, the curved strips flatten into the measured hero and the
@@ -101,7 +101,11 @@ function on both pages. Progress is zero on the display and one on the
 detail page. Keep positions proportional to the frame, including any
 overscan for parallax. Use a single group for layers that move together.
 
-Back or a link to the original page can reuse one parked desk for up to a minute. Navigation, input,
+Back or a link to the original page can reuse one parked desk for up to
+a minute. For a detail page with its own return link, pass the desk as
+`returnScene` to the detail backdrop. Its same-origin `href` identifies the
+return route. The stage keeps that scene available while the backdrop is
+mounted and can prepare it on direct visits, even after a reload. Navigation, input,
 focus changes, resize, a theme change or leaving the tab release the
 visuals. Portrait, reduced motion, incomplete assets and a scrolled or
 changed layout bypass the effect. Keep a regular link outside the hero.

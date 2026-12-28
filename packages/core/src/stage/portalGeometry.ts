@@ -1,12 +1,15 @@
 export type Point = { x: number; y: number };
 export type Quad = [Point, Point, Point, Point]; // clockwise from top left
 export const portalDuration = 900;
+// Keep at least a third of the shot for the measured camera path, even
+// on a cold mount. Until then the compositor is already moving the room.
+export const portalMountLimit = portalDuration * 2 / 3;
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // One clock for the entire shot. No second ease at the former route boundary.
 export function portalProgress(elapsed: number, reverse = false, mountedAt = 0) {
-	const offset = Math.min(mountedAt, portalDuration / 2);
+	const offset = Math.min(mountedAt, portalMountLimit);
 	const t = clamp((elapsed - offset) / (portalDuration - offset));
 	const u = reverse ? 1 - t : t;
 	return 1 - (1 - u) ** 2 * (1 + 1.35 * u);
@@ -47,6 +50,7 @@ export interface PortalCamera {
 	release(): void;
 }
 export interface PortalDriver {
+	readonly spatialHeroReady?: Promise<void>;
 	detachPortal(copy: HTMLElement): boolean;
 	openPortal(id: string, goal: Point, reverse: boolean): PortalCamera | undefined;
 	animatePortal(update: (now: number) => void): () => void;

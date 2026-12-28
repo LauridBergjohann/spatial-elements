@@ -3,6 +3,8 @@
 	import type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
 	import { type BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
 	import { backdropProjection, compositions, type BackdropComposition } from './backdropProjection.js';
+	import type { SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
+	import { portalReturnContext, type RegisterReturn } from '../stage/portalJourney.js';
 	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
 
 	interface Props {
@@ -10,6 +12,8 @@
 		layout: BackdropLayout;
 		surface?: Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>;
 		segments?: number;
+		/** A display scene to prepare for navigation back from a direct visit. */
+		returnScene?: SpatialScene;
 		/** Logical width and height of the visible panel when these differ from the artwork. */
 		displayResolution?: readonly [number, number];
 		/** Resolve named SVG groups to proportional poses for the current crop and portal progress. */
@@ -17,8 +21,12 @@
 		children: Snippet;
 	}
 
-	let { id, layout, surface, compose, displayResolution, segments = 1, children }: Props = $props();
+	let { id, layout, surface, returnScene, compose, displayResolution, segments = 1, children }: Props = $props();
 	const register = getContext<RegisterSurface>(surfaceContext);
+	const registerReturn = getContext<RegisterReturn | undefined>(portalReturnContext);
+	$effect(() => {
+		if (!surface && returnScene) return registerReturn?.(returnScene);
+	});
 	const uid = $props.id();
 	const symbol = 'art-' + uid;
 	const count = $derived(Math.min(48, Math.max(1, Math.floor(segments))));
@@ -64,17 +72,40 @@
 		// The artwork and its sibling windows share a single pointer sample.
 		const scene = host.closest<HTMLElement>('.scene') ?? host;
 		const media = matchMedia('(prefers-reduced-motion: reduce)');
+		let frame = 0, last = 0, x = 0, y = 0, goalX = 0, goalY = 0;
+		const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+		const draw = (now: number) => {
+			frame = 0;
+			if (document.documentElement.hasAttribute('data-spatial-portal')) return;
+			// A single damped camera avoids relative drift between independently
+			// transitioning windows. Store its actual pose for a reverse flight.
+			const weight = media.matches ? 1 : 1 - Math.exp(-Math.min(50, Math.max(1, now - last)) / 74);
+			last = now;
+			x += (goalX - x) * weight;
+			y += (goalY - y) * weight;
+			if (Math.abs(goalX - x) + Math.abs(goalY - y) < 0.001) {
+				x = goalX;
+				y = goalY;
+			} else frame = requestAnimationFrame(draw);
+			scene.style.setProperty('--backdrop-x', String(x));
+			scene.style.setProperty('--backdrop-y', String(y));
+		};
 		const move = (event?: PointerEvent) => {
 			if (document.documentElement.hasAttribute('data-spatial-portal')) return;
 			const active = !media.matches && event?.pointerType === 'mouse';
-			scene.style.setProperty('--backdrop-x', String(active ? event.clientX / innerWidth * 2 - 1 : 0));
-			scene.style.setProperty('--backdrop-y', String(active ? event.clientY / innerHeight * 2 - 1 : 0));
+			goalX = active ? clamp(event.clientX / innerWidth * 2 - 1) : 0;
+			goalY = active ? clamp(event.clientY / innerHeight * 2 - 1) : 0;
+			if (!frame && (goalX !== x || goalY !== y)) {
+				last = performance.now() - 12;
+				frame = requestAnimationFrame(draw);
+			}
 		};
 		const reset = () => move();
 		window.addEventListener('pointermove', move, { passive: true });
 		document.addEventListener('pointerleave', reset);
 		media.addEventListener('change', reset);
 		return () => {
+			cancelAnimationFrame(frame);
 			scene.style.removeProperty('--backdrop-x');
 			scene.style.removeProperty('--backdrop-y');
 			window.removeEventListener('pointermove', move);
@@ -85,6 +116,7 @@
 </script>
 
 <div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)}
+	data-portal-home={surface ? undefined : returnScene?.href}
 	data-display={surface ? '' : undefined} aria-hidden="true">
 	<div bind:this={frame} data-backdrop-frame style:width={width + 'px'} style:height={height + 'px'}
 		style:--initial-crop={surface || compose ? undefined : initial}
