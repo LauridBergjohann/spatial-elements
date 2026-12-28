@@ -280,7 +280,7 @@ export const reference: ReferenceEntry[] = [
 		description:
 			'A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer.',
 		declaration:
-			"interface SpatialSurfaceOptions {\n\tid: string;\n\t/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */\n\tprojection?: 'world' | 'backdrop';\n\t/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */\n\ttarget?: string | { material: string };\n\tplacementId?: string;\n\t/** Left, top, width and height as fractions of the display. */\n\tregion?: readonly [number, number, number, number];\n\t/** Offset from the region centre, placement origin or world origin, respectively. */\n\tposition?: SpatialHeroVector;\n\t/** Local XYZ Euler angles in radians. */\n\trotation?: SpatialHeroVector;\n\t/** Physical dimensions. Defaults to the target region. Required in world space without a target. */\n\tsize?: readonly [number, number];\n\tresolution: readonly [number, number];\n\tvisible?: boolean;\n\topacity?: number;\n\tinteractive?: boolean;\n\t/** Hide the surface below this projected width in CSS pixels. */\n\tminWidth?: number;\n}",
+			"interface SpatialSurfaceOptions {\n\tid: string;\n\t/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */\n\tprojection?: 'world' | 'backdrop';\n\t/** Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready. */\n\tposter?: boolean;\n\t/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */\n\ttarget?: string | { material: string };\n\tplacementId?: string;\n\t/** Left, top, width and height as fractions of the display. */\n\tregion?: readonly [number, number, number, number];\n\t/** Offset from the region centre, placement origin or world origin, respectively. */\n\tposition?: SpatialHeroVector;\n\t/** Local XYZ Euler angles in radians. */\n\trotation?: SpatialHeroVector;\n\t/** Physical dimensions. Defaults to the target region. Required in world space without a target. */\n\tsize?: readonly [number, number];\n\tresolution: readonly [number, number];\n\tvisible?: boolean;\n\topacity?: number;\n\tinteractive?: boolean;\n\t/** Hide the surface below this projected width in CSS pixels. */\n\tminWidth?: number;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -299,6 +299,14 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh.'
+					},
+					{
+						name: 'poster',
+						id: 'spatial-surface-options-poster',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready.'
 					},
 					{
 						name: 'target',
@@ -1087,7 +1095,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroScene {\n\t/** Explicit composition identity. Omit for standalone heroes. */\n\tsceneId?: string;\n\t/** Opt into a brief silhouette sweep on interactive models. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
+			'interface SpatialHeroScene {\n\t/** Explicit composition identity. Omit for standalone heroes. */\n\tsceneId?: string;\n\t/** Opt into a brief outline sweep on interactive models and surfaces. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -1104,7 +1112,7 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-scene-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
 						optional: true,
-						description: 'Opt into a brief silhouette sweep on interactive models.'
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
 					},
 					{
 						name: 'environment',
@@ -1299,7 +1307,7 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-section-options-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
 						optional: true,
-						description: 'Opt into a brief silhouette sweep on interactive models.'
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
 					},
 					{
 						name: 'environment',
@@ -7873,7 +7881,7 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-section-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
 						optional: true,
-						description: 'Opt into a brief silhouette sweep on interactive models.'
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
 					},
 					{
 						name: 'environment',
@@ -7938,6 +7946,14 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh.'
+					},
+					{
+						name: 'poster',
+						id: 'spatial-surface-poster',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready.'
 					},
 					{
 						name: 'target',

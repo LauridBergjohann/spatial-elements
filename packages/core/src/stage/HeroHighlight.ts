@@ -4,6 +4,13 @@ const duration = 900;
 const stagger = 100;
 const cancelDuration = 140;
 const sensorGain = 3;
+type Target = number | HTMLElement;
+
+function clearSurface(element: HTMLElement) {
+	if (!element.hasAttribute('data-surface-scan')) return;
+	element.removeAttribute('data-surface-scan');
+	element.style.removeProperty('--surface-scan');
+}
 
 export function heroSensorTarget(yaw: number, pitch: number) {
 	const project = (angle: number) => Math.max(-1.5, Math.min(1.5, (angle * sensorGain) / 10));
@@ -29,7 +36,7 @@ export class HeroHighlight {
 		start: number;
 		last: number;
 		initialProgress: number;
-		order: number[];
+		order: Target[];
 		still: boolean;
 		fade?: number;
 	};
@@ -43,7 +50,7 @@ export class HeroHighlight {
 	constructor(
 		private read: () => HighlightFrame,
 		private invalidate: () => void,
-		private visible: () => number[]
+		private visible: () => Target[]
 	) {}
 
 	present(option: SpatialHeroScene['highlight']) {
@@ -82,6 +89,9 @@ export class HeroHighlight {
 		clearTimeout(this.timer);
 		this.timer = undefined;
 		if (this.run) {
+			for (const target of this.run.order) {
+				if (typeof target !== 'number') clearSurface(target);
+			}
 			this.run = undefined;
 			this.invalidate();
 		}
@@ -106,12 +116,24 @@ export class HeroHighlight {
 			this.cancel();
 			return;
 		}
+		// Native windows follow the same clock, ordering and cancellation as
+		// the mesh outlines. Leave hover and keyboard focus to the browser.
+		for (const target of run.order) {
+			if (typeof target === 'number') continue;
+			const light = this.sample(target, now, frame.progress);
+			if (light) {
+				const t = light.phase;
+				const strength = t === undefined ? 1 : Math.min(1, t * 7, (1 - t) * 5);
+				target.toggleAttribute('data-surface-scan', true);
+				target.style.setProperty('--surface-scan', (100 * strength * light.opacity).toFixed(1) + '%');
+			} else clearSurface(target);
+		}
 		if (!run.still || run.fade !== undefined) this.invalidate();
 		// Count the static hold from the first stage frame, even on a cold GPU.
 		else this.timer ??= setTimeout(() => this.cancel(), 1400);
 	}
 
-	sample(index: number, now: number, progress: number): HighlightSample | undefined {
+	sample(index: Target, now: number, progress: number): HighlightSample | undefined {
 		const run = this.run;
 		if (!run) return;
 		const rank = run.order.indexOf(index);

@@ -4,8 +4,9 @@
 	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
 
 	let { children, ...options }: SpatialSurfaceOptions & { children: Snippet } = $props();
-	const register = getContext<RegisterSurface>(surfaceContext);
+	const register = getContext<RegisterSurface | undefined>(surfaceContext);
 	const backdrop = $derived(options.projection === 'backdrop');
+	const initial = $derived((backdrop || !!options.poster) && options.visible !== false && (options.opacity ?? 1) > 0);
 	let element: HTMLDivElement;
 	let binding: SpatialSurfaceBinding | undefined;
 
@@ -15,7 +16,7 @@
 	}
 
 	$effect(() => {
-		if (backdrop) return;
+		if (!register) return;
 		const current = { element, options: { ...options } };
 		binding = current;
 		const release = register(current);
@@ -29,13 +30,14 @@
 <div
 	bind:this={element}
 	data-spatial-surface={options.id}
+	data-surface-poster={options.poster ? '' : undefined}
 	class:backdrop
 	style:width={backdrop ? '100%' : options.resolution[0] + 'px'}
 	style:height={backdrop ? undefined : options.resolution[1] + 'px'}
 	style:aspect-ratio={backdrop ? options.resolution.join(' / ') : undefined}
 	style:opacity={options.opacity ?? 1}
-	hidden={!backdrop || options.visible === false}
-	inert={!backdrop || !options.interactive}
+	hidden={!initial}
+	inert={!initial || !options.interactive}
 >
 	{@render children()}
 </div>
@@ -59,6 +61,11 @@
 		pointer-events: none;
 	}
 	/* Outline the content so its border radius and hover transform are preserved. */
+	div:not([inert]):global([data-surface-scan]) > :global(*) {
+		outline: var(--surface-stroke, 3px) solid
+			color-mix(in srgb, var(--spatial-surface-ink, #7db7ff) var(--surface-scan), transparent);
+		outline-offset: 0;
+	}
 	div:not([inert]):has(:focus-visible) > :global(*) {
 		outline: var(--surface-stroke, 3px) solid var(--spatial-surface-ink, #7db7ff);
 		outline-offset: 0;

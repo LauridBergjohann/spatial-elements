@@ -128,6 +128,14 @@
 				to world coordinates.
 			</p>
 			<p>
+				To show a native link before WebGPU loads, add <code>poster</code> and
+				<code>interactive</code> to the surface. Position it in CSS using
+				<code>[data-ready='false'] [data-spatial-surface='map']</code>, replacing
+				<code>map</code> with your surface ID. Match the crop of each poster and hide
+				small targets with media queries. The same link receives the live projection
+				and keeps its focus. Use a regular <code>href</code> for navigation without JavaScript.
+			</p>
+			<p>
 				The stage reuses its camera matrices and updates a CSS transform on render. HTML stays live
 				without a texture upload or a second animation loop. Each rectangle is flat. On a
 				horizontally curved monitor, use a separate region for each window so its edges follow the
@@ -190,6 +198,7 @@
 			/>
 			{@render source(1)}
 			<p>
+				The scan includes visible interactive surfaces, even in a backdrop without models.
 				Omit the option to disable scanning. Hover and focus take priority. Reduced motion skips the
 				automatic sweep and uses a static outline for manual replay.
 			</p>

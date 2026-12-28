@@ -8,6 +8,8 @@ export interface SpatialSurfaceOptions {
 	id: string;
 	/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */
 	projection?: 'world' | 'backdrop';
+	/** Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready. */
+	poster?: boolean;
 	/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */
 	target?: string | { material: string };
 	placementId?: string;
@@ -281,7 +283,7 @@ export interface SpatialHeroHighlightOptions {
 export interface SpatialHeroScene {
 	/** Explicit composition identity. Omit for standalone heroes. */
 	sceneId?: string;
-	/** Opt into a brief silhouette sweep on interactive models. */
+	/** Opt into a brief outline sweep on interactive models and surfaces. */
 	highlight?: boolean | SpatialHeroHighlightOptions;
 	environment: SpatialEnvironment;
 	elements: readonly SpatialHeroElement[];

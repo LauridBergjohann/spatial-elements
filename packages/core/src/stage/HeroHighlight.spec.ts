@@ -32,6 +32,36 @@ it('consumes repeated ready signals once and staggers the projected order', () =
 	vi.advanceTimersByTime(2000);
 	expect(sweep.starts).toBe(1);
 });
+it('staggers native surfaces with models and clears them on expiry or cancellation', () => {
+	const frame = { progress: 0, reducedMotion: false };
+	const attributes = new Set<string>();
+	const style = new Map<string, string>();
+	const surface = {
+		toggleAttribute: (name: string) => attributes.add(name),
+		hasAttribute: (name: string) => attributes.has(name),
+		removeAttribute: (name: string) => attributes.delete(name),
+		style: { setProperty: style.set.bind(style), removeProperty: style.delete.bind(style) }
+	} as unknown as HTMLElement;
+	const sweep = new HeroHighlight(() => frame, () => {}, () => [2, surface, 1]);
+	sweep.play();
+	sweep.tick(frame, 70);
+	expect(attributes.size).toBe(0);
+	for (let t = 140; t < 1050; t += 70) {
+		sweep.tick(frame, t);
+		expect(attributes.has('data-surface-scan')).toBe(true);
+	}
+	sweep.tick(frame, 1050);
+	expect(attributes.size).toBe(0);
+	expect(style.size).toBe(0);
+	frame.reducedMotion = true;
+	sweep.play();
+	sweep.tick(frame, performance.now());
+	expect(style.get('--surface-scan')).toBe('65.0%');
+	sweep.cancel();
+	expect(attributes.size).toBe(0);
+	expect(style.size).toBe(0);
+});
+
 it('keeps the first band on screen when the first GPU frame arrives late', () => {
 	const { sweep, frame } = setup();
 	sweep.play();

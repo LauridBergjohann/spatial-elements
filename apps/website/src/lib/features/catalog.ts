@@ -222,7 +222,7 @@ export const features = {
 		'Discover interactive products',
 		[
 			'Place individual Spatial Objects in the scene to give each product its own link. Selecting the watch opens its detail page, while the display plinth remains part of the setting.',
-			'A brief sweep of light reveals the selectable products when the scene opens. Use the scan button to repeat it. Hovering over a product outlines its shape and shows its name.'
+			'A brief sweep of light reveals the selectable products when the scene opens. Use the scan button to repeat it. The scan also outlines links and controls on interactive Spatial Surfaces. Hovering over a product outlines its shape and shows its name.'
 		],
 		'scan',
 		demo('/showcase/exclusive/', 'Find the watch and fragrance'),

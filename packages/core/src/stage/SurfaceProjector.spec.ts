@@ -69,6 +69,25 @@ describe('surface projection', () => {
 		projector.reset(entries);
 		for (const entry of entries.values()) expect(entry.element.hidden).toBe(true);
 	});
+	it('restores opted-in poster links to their authored CSS when the scene unbinds', () => {
+		const entry = binding({ interactive: true, poster: true, size: [2, 1] });
+		entry.element.style.removeProperty = (name) => {
+			Reflect.deleteProperty(entry.element.style, name);
+			return '';
+		};
+		const projector = new SurfaceProjector();
+		projector.project(entry, new Group(), view, 800, 400);
+		expect(entry.worldMatrix).toBeDefined();
+		projector.reset(new Map([[entry.options.id, entry]]));
+		expect(entry.worldMatrix).toBeUndefined();
+		expect(entry.element.style.transform).toBe('');
+		expect(entry.element.hidden).toBe(false);
+		expect(entry.element.inert).toBe(false);
+		entry.options.opacity = 0;
+		projector.reset(new Map([[entry.options.id, entry]]));
+		expect(entry.element.hidden).toBe(true);
+		expect(entry.element.inert).toBe(true);
+	});
 	it('uses local offsets and the centre of a free surface', () => {
 		const entry = binding({ size: [1, 1], position: [1, 2, 3], rotation: [0, 1, 0] });
 		const centre = new Vector3(200, 100, 0).applyMatrix4(surfacePlane(entry.options)!);

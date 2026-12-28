@@ -24,7 +24,7 @@ import {
 	placeContact,
 	pose as applyPose
 } from './SpatialEnvironmentWorld.js';
-import { heroScanEnabled, resolveHeroLink, type SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
+import { resolveHeroLink, type SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 import { heroResource, projectedLevel, resolveSpatialElementGeometry } from '../spatial-element/spatialElementGeometry.js';
 import type {
 	SpatialElementAssetManager,
@@ -338,24 +338,30 @@ export class SpatialHeroScene {
 		this.target = new THREE.CanvasTarget(registration.canvas);
 		// A speculative scene has no live controls, sensors or DOM anchors.
 		if (this.preloadSharedIds) return;
-		if (heroScanEnabled(registration.read()) && this.theme) {
+		if (registration.read().highlight && this.theme) {
 			this.highlight ??= new HeroHighlight(
 				() => this.registration.frame(),
 				() => {
 					this.dirty = true;
 					if (this.binding && !this.dead) this.invalidate();
 				},
-				() =>
-					this.models
-						.filter(
-							({ index, projected: { min, max } }) =>
-								resolveHeroLink(this.registration.read().elements[index]) && min.x < 1 && max.x > -1 && min.y < 1 && max.y > -1
-						)
-						.sort(
-							(a, b) =>
-								a.projected.min.x + a.projected.max.x - b.projected.min.x - b.projected.max.x
-						)
-						.map((model) => model.index)
+				() => {
+					const targets: { target: number | HTMLElement; x: number }[] = [];
+					const { elements } = this.registration.read();
+					const { width } = this.registration.frame();
+					for (const { index, projected: { min, max } } of this.models) {
+						if (resolveHeroLink(elements[index]) && min.x < 1 && max.x > -1 && min.y < 1 && max.y > -1)
+							targets.push({ target: index, x: (2 + min.x + max.x) * width / 4 });
+					}
+					// Read DOM positions only once per sweep, including the actual
+					// perspective of a curved display. Decorative strips are inert.
+					for (const { element, options } of this.registration.surfaces?.entries.values() ?? []) {
+						if (!options.interactive || element.hidden || element.inert) continue;
+						const bounds = element.getBoundingClientRect();
+						if (bounds.width && bounds.height) targets.push({ target: element, x: bounds.left + bounds.width / 2 });
+					}
+					return targets.sort((a, b) => a.x - b.x).map(({ target }) => target);
+				}
 			);
 			registration.onHighlightControls?.({
 				present: () => {
@@ -965,6 +971,7 @@ export class SpatialHeroScene {
 		if (surfaces?.entries.size && changed && progress < 0.4) {
 			const { width, height } = this.registration.frame();
 			for (const binding of surfaces.entries.values()) {
+				if (binding.options.projection === 'backdrop') continue;
 				const placement = binding.options.placementId;
 				const root = placement === undefined ? this.scene : this.models.find(({ index }) =>
 					this.configuration.elements[index].placementId === placement)?.root;

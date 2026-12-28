@@ -37,7 +37,13 @@ The frame, light and camera are clear of the inset windows. Check the plant
 at both yaw limits. Place surfaces away from foreground geometry and avoid
 overlapping surfaces. DOM paint order determines overlap, with no arbitrary
 per-pixel depth test. A hidden parent, missing target, rear view or invalid
-projection disables the surface. The poster and scene cards stay static.
+projection disables the surface. Scene cards stay static. A surface with
+`poster` uses its authored CSS placement before WebGPU is ready, including
+on the server. Match the crop of the poster and use native links. The same
+element receives the live transform. Without this option, world surfaces
+stay hidden until their first valid projection. Backdrop surfaces use
+their parent layout directly. A hero with `highlight` includes visible,
+interactive surfaces in its left-to-right scan.
 A hero journey carries inert DOM copies with the crop of each cached room.
 Shared models that move independently need a dedicated attachment during
 flight. The frozen copies fade near the endpoints.
@@ -80,8 +86,10 @@ When the data is available within 160 ms of Kit starting navigation, the
 bridge retains the submitted room, lens and display strips. It measures
 the four corners of the hovered item without the extra zoom. After the
 destination mounts, the camera takes over from the current magnification
-and keeps the original deadline. If less than 300 ms remain for the
-measured camera path, navigation finishes normally.
+and keeps the original deadline. The return trip has no initial zoom.
+It can use the full preparation budget for restoring the page. In either
+direction, if less than 300 ms remain for the measured camera path,
+navigation finishes normally.
 
 The stage samples one 900 ms curve in its render loop. The camera interpolates
 inverse depth, the curved strips flatten into the measured hero and the

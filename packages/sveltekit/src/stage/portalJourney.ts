@@ -169,7 +169,11 @@ export class PortalNavigation {
 		this.releasePress();
 		this.plan = undefined;
 		if (!plan) return false;
-		if (!driver || plan.skip || performance.now() - plan.requested > 160) return true;
+		// The click zoom has a short handoff window. History restoration
+		// has no running zoom to interrupt, so it can use the full mount
+		// budget while still reserving 300 ms for the return camera.
+		const deadline = plan.reverse ? plan.start + portalMountLimit : plan.requested + 160;
+		if (!driver || plan.skip || performance.now() > deadline) return true;
 		try {
 			const source = mounted(stage, plan.pair);
 			if (source.hero.dataset.progress !== '0.000' || !source.item.getClientRects().length ||

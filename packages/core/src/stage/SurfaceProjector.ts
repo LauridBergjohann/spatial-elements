@@ -83,7 +83,14 @@ export class SurfaceProjector {
 	private corners = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
 
 	reset(entries?: Map<string, SpatialSurfaceBinding>) {
-		if (entries) for (const binding of entries.values()) visible(binding, false);
+		if (entries) for (const binding of entries.values()) {
+			visible(binding, false);
+			if (binding.options.poster && binding.options.visible !== false && (binding.options.opacity ?? 1) > 0) {
+				binding.element.style.transform = '';
+				binding.element.style.removeProperty('--surface-stroke');
+				visible(binding, true);
+			}
+		}
 		this.cache = new WeakMap();
 	}
 

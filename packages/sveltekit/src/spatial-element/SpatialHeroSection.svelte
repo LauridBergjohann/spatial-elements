@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ScanSearch from '@lucide/svelte/icons/scan-search';
+	import { HeroHighlight } from '@spatial-elements/core/stage/HeroHighlight';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
@@ -77,16 +78,22 @@
 	}: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const displays: NonNullable<SpatialHeroRegistration['surfaces']> = { entries: new Map(), revision: 0 };
+	let interactive = $state(0);
+	function refreshSurfaces() {
+		displays.revision++;
+		interactive = Array.from(displays.entries.values()).filter(({ options }) =>
+			options.interactive && options.visible !== false && options.opacity !== 0
+		).length;
+		if (!backdrop) stage?.refreshHero?.();
+	}
 	setContext<RegisterSurface>(surfaceContext, (binding) => {
 		const { id } = binding.options;
 		if (!id || displays.entries.has(id)) throw new Error('Expected a unique SpatialSurface id: ' + id);
 		displays.entries.set(id, binding);
-		displays.revision++;
-		stage?.refreshHero?.();
+		refreshSurfaces();
 		return () => {
 			displays.entries.delete(id);
-			displays.revision++;
-			stage?.refreshHero?.();
+			refreshSurfaces();
 		};
 	});
 	const { prepare, prepareScene } = useCatalogNavigation();
@@ -106,11 +113,12 @@
 		progress = $state(0);
 	let controls: Parameters<NonNullable<SpatialHeroRegistration['onHighlightControls']>>[0];
 	const scanLabel = $derived(
-		(typeof highlight === 'object' && highlight.label) || 'Highlight interactive models'
+		(typeof highlight === 'object' && highlight.label) ||
+			(interactive ? 'Highlight interactive elements' : 'Highlight interactive models')
 	);
 	const showScan = $derived(
-		ready &&
-			heroScanEnabled({ elements, highlight }) &&
+		(ready || !!backdrop) &&
+			(heroScanEnabled({ elements, highlight }) || (!!highlight && interactive > 0)) &&
 			(typeof highlight !== 'object' || highlight.button !== false)
 	);
 	let hovered: HTMLAnchorElement | undefined;
@@ -199,6 +207,7 @@
 				else parent.append(visual);
 			}
 			progress = sample.progress;
+			if (backdrop && progress) controls?.cancel();
 			contentTop = Math.max(0, top + sample.height);
 			const enhanced = !docked && stageElement?.classList.contains('stage-virtual-scroll-active');
 			visual.style.position = enhanced ? 'absolute' : 'fixed';
@@ -247,7 +256,9 @@
 				const title = titleBox.getBoundingClientRect();
 				fullHeight = area.height;
 				placeholder.style.height = `${fullHeight - nav}px`;
-				const x = rect.left - frame.left + title.left - area.left + title.width / 2;
+				// Full-bleed copy can opt out of the page's grid inset. Measure
+				// the unscaled title in the hero that actually contains it.
+				const x = title.left - visual.getBoundingClientRect().left + title.width / 2;
 				const y = title.top - area.top + title.height / 2;
 				const size = parseFloat(getComputedStyle(titleBox).fontSize);
 				// Balanced lines can occupy less than the column. Centre the
@@ -299,7 +310,7 @@
 		observeLayout();
 		let firstPaint = 0;
 		function present() {
-			if (!controls || !ready || !stageElement) return;
+			if (!controls || (!ready && !backdrop) || !stageElement) return;
 			if (document.hidden || progress > 0) {
 				controls.cancel();
 				return;
@@ -343,6 +354,31 @@
 		}
 		document.addEventListener('pointerover', prepareLinkedHero);
 		document.addEventListener('focusin', prepareLinkedHero);
+		// A backdrop has no 3D render loop. Drive the same scan only while
+		// it is visible, including the static hold for reduced motion.
+		let scanFrame = 0;
+		if (backdrop && highlight) {
+			const frame = () => ({ progress, reducedMotion: query.matches });
+			const sweep = new HeroHighlight(frame, () => {
+				if (scanFrame || !sweep.active) return;
+				scanFrame = requestAnimationFrame(() => {
+					scanFrame = 0;
+					sweep.tick(frame(), performance.now());
+				});
+			}, () => Array.from(displays.entries.values())
+				.filter(({ options, element }) => options.interactive && options.opacity !== 0 && !element.inert)
+				.map(({ element }) => ({ element, rect: element.getBoundingClientRect() }))
+				.filter(({ rect }) => rect.width && rect.height)
+				.sort((a,b) => a.rect.left - b.rect.left)
+				.map(({ element }) => element));
+			controls = {
+				present: () => sweep.present(highlight),
+				play: () => sweep.play(),
+				cancel: () => sweep.cancel(),
+				focus() {}
+			};
+			firstPaint = requestAnimationFrame(() => { firstPaint = 0; present(); });
+		}
 		const release = backdrop ? undefined : stage?.registerHero?.({
 			canvas,
 			surfaces: displays,
@@ -375,6 +411,8 @@
 			document.removeEventListener('focusin', prepareLinkedHero);
 			visual.removeEventListener('click', activateTitle);
 			release?.();
+			if (backdrop) controls?.cancel();
+			cancelAnimationFrame(scanFrame);
 			cancelAnimationFrame(resizeFrame);
 			resize.disconnect();
 			layout.disconnect();
@@ -452,7 +490,7 @@
 			{/if}
 			{#if !backdrop}<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>{/if}
 			{#if surfaces}
-				<div class="surfaces" style:opacity={contentOpacity} inert={!ready || contentOpacity === 0}>
+				<div class="surfaces" style:opacity={contentOpacity} inert={contentOpacity === 0}>
 					{@render surfaces()}
 				</div>
 			{/if}
@@ -610,7 +648,8 @@
 		inset: 0;
 		pointer-events: none;
 	}
-	.surfaces[inert] {
+	.surfaces[inert],
+	[data-ready='false'] .surfaces:not(:has(> :global([data-surface-poster]))) {
 		visibility: hidden;
 	}
 	.spatial-hero:global([data-portal-room]),
@@ -708,6 +747,7 @@
 		);
 	}
 	.withTrail .copy {
+		--hero-min-y: 136px;
 		width: calc(100% - 44px);
 	}
 	.model-links:has(a:focus-visible) {
@@ -752,7 +792,7 @@
 	}
 	.copy {
 		position: absolute;
-		top: var(--hero-title-y, 140px);
+		top: var(--hero-title-y, clamp(var(--hero-min-y, 106px), calc(var(--hero-open-height) * .19), 160px));
 		left: 50%;
 		width: calc(100% - 112px);
 		max-width: 1050px;
