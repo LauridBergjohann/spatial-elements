@@ -1283,6 +1283,13 @@
 	:global(html[data-spatial-portal] [data-spatial-hero]:not([data-portal-copy],[data-portal-room],[data-portal-destination])) {
 		opacity: 0 !important;
 	}
+	/* At exact zero Chromium culls the destination, deferring raster and
+	   shader compilation to each individual reveal. Prime it over the
+	   frozen source at less than one alpha step, then scrub from zero. */
+	:global(html[data-portal-direction="forward"] [data-spatial-hero]:not([data-portal-copy],[data-portal-room],[data-portal-destination])) {
+		opacity: 0.003 !important;
+		z-index: 23 !important;
+	}
 	:global([data-spatial-hero][data-portal-copy]) {
 		z-index: 21 !important;
 		background: transparent !important;

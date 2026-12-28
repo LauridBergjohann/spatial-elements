@@ -264,14 +264,20 @@ class PortalJourney {
 			observer.disconnect();
 			clearTimeout(timeout);
 			if (this.disposed) return;
-			// Give layout and the compositor a complete frame at the resting pose.
-			let frame = requestAnimationFrame(() => {
-				frame = requestAnimationFrame(() => {
-					try {
-						if (this.start()) started();
-					} catch { this.dispose(false); }
-				});
-			});
+			// Let the destination reach the compositor before the lens starts.
+			// A cold raster can span multiple queued frames. The return already
+			// has a painted source and only needs the measured layout.
+			let pendingFrames = this.plan.reverse || !target.hero.querySelector('[data-portal-reveal]') ? 2 : 6;
+			const submit = () => {
+				if (--pendingFrames > 0) {
+					frame = requestAnimationFrame(submit);
+					return;
+				}
+				try {
+					if (this.start()) started();
+				} catch { this.dispose(false); }
+			};
+			let frame = requestAnimationFrame(submit);
 			this.cleanups.push(() => cancelAnimationFrame(frame));
 		};
 		const observer = new MutationObserver(() => { if (!pending()) begin(); });
