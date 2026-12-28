@@ -113,7 +113,6 @@ export class SpatialHeroScene {
 	private motion = new THREE.Vector2();
 	private aim = new THREE.Vector2();
 	private lastMotion = 0;
-	private detailTimer?: ReturnType<typeof setTimeout>;
 	private orbit = new SceneOrbit();
 	private blend?: EnvironmentBlend;
 	private warmup?: number;
@@ -1076,17 +1075,6 @@ export class SpatialHeroScene {
 		// An outline repaint does not change the cached background.
 		if (this.lastFrame !== key) {
 			this.roomRevision++;
-			// A full-size supersampled room is expensive during continuous
-			// motion. Settle once after input stops, without a second RAF loop.
-			if ((config.camera.renderScale ?? 1) > 1 && !this.registration.preview &&
-				!this.portal && !frame.flight && !projectionOnly) {
-				clearTimeout(this.detailTimer);
-				this.detailTimer = setTimeout(() => {
-					this.detailTimer = undefined;
-					this.dirty = true;
-					this.invalidate();
-				}, 160);
-			}
 			if (this.geometryFade && !this.revealGeometry)
 				this.stopFade();
 		}
@@ -1232,8 +1220,10 @@ export class SpatialHeroScene {
 				const bufferHeight = this.portal ? frame.height : height;
 				// Only the surrounding room needs a moving GPU buffer. The
 				// artwork and text keep their full CSS resolution throughout.
-				const moving = frame.flight || flightFrame || this.detailTimer !== undefined || frame.progress >= 0.4;
-				const ratio = heroPixelRatio(width * bufferHeight, moving ? 1 : config.camera.renderScale, preview, !!this.portal);
+				// Mouse and orientation samples can arrive continuously. Keep their
+				// sampling density stable, even if the device never comes to rest.
+				const compact = frame.flight || flightFrame || frame.progress >= 0.4;
+				const ratio = heroPixelRatio(width * bufferHeight, compact ? 1 : config.camera.renderScale, preview, !!this.portal);
 				const step = preview ? 16 : 1;
 				const pixels = (v: number) => Math.max(step, Math.round((v * ratio) / step) * step);
 				const buffer = this.entrance?.flight.buffer;
@@ -1577,8 +1567,6 @@ export class SpatialHeroScene {
 		);
 	};
 	private unbind() {
-		clearTimeout(this.detailTimer);
-		this.detailTimer = undefined;
 		this.portal = undefined;
 		this.stopFade();
 		this.refining = undefined;

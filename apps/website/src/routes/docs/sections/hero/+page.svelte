@@ -187,8 +187,8 @@
 				Use <code>projection="backdrop"</code> for a surface inside a positioned parent.
 				Its resolution sets the aspect ratio and its links work without WebGPU.
 				For small labels and fine detail in a 3D hero, set <code>camera.renderScale</code> to a value
-				between 1 and 2. Try 1.5 first. The higher resolution takes effect when the camera settles. Portal flights and
-				card previews keep their usual resolution.
+				between 1 and 2. Try 1.5 first. The same resolution applies during pointer and device motion.
+				Portal flights, collapsed headers and card previews keep their usual resolution.
 			</p>
 			<p>
 				For layered artwork, use <code>compose</code> to position named SVG groups

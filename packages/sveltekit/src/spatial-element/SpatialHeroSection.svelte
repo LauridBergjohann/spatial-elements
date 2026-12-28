@@ -1127,6 +1127,8 @@
 		margin-inline: auto;
 		position: absolute;
 		width: auto;
+		/* Let pointer motion through the full-width breadcrumb gutter. Links opt back in below. */
+		pointer-events: none;
 		z-index: 21;
 	}
 	/* The fixed hero moves outside the page frame. Its placeholder retains the tone. */

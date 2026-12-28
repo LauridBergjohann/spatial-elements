@@ -138,11 +138,21 @@
 			);
 		};
 		const reset = () => aim(0, 0);
+		const leave = (event: PointerEvent) => {
+			// A link or menu overlay can take the pointer while it is still
+			// over the scene. Hold the pose as the 3D hero does on canvas exit.
+			const rect = hero.getBoundingClientRect();
+			if (event.relatedTarget && event.clientX >= rect.left && event.clientX < rect.right &&
+				event.clientY >= rect.top && event.clientY < rect.bottom) {
+				goalX = x;
+				goalY = y;
+			} else reset();
+		};
 		const release = stage?.deviceOrientation ? retainListDeviceOrientation(host, () => {}) : undefined;
 		const unsubscribe = release && subscribeListDeviceYaw(() =>
 			aim(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch())));
 		hero.addEventListener('pointermove', move, { passive: true });
-		hero.addEventListener('pointerleave', reset);
+		hero.addEventListener('pointerleave', leave);
 		hero.addEventListener('pointercancel', reset);
 		media.addEventListener('change', reset);
 		return () => {
@@ -153,7 +163,7 @@
 			scene.style.removeProperty('--backdrop-x');
 			scene.style.removeProperty('--backdrop-y');
 			hero.removeEventListener('pointermove', move);
-			hero.removeEventListener('pointerleave', reset);
+			hero.removeEventListener('pointerleave', leave);
 			hero.removeEventListener('pointercancel', reset);
 			media.removeEventListener('change', reset);
 		};
