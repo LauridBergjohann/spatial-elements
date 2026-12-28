@@ -64,42 +64,47 @@ An anchor with `data-portal-trigger` names the backdrop. A single child with
 `data-portal-item` names the corresponding non-interactive visual on both pages.
 Use the same intrinsic dimensions and typography at both ends.
 
-The navigation bridge waits for Kit's route data before taking control.
-Four zero-size DOM probes measure the item with all ancestor transforms.
-A fixed, inert copy follows a four-corner homography. The original anchor
-keeps native routing, focus semantics and modifier keys. At the display,
-each strip projects a reference to the same SVG group onto its own chord.
-The first, middle and last strip supply the panel axes and centre in world
-space. The live camera dollies from its last submitted pose. The last part
-of the dolly interpolates the chords into a common plane with square pixels.
-The stage keeps the backing buffer stable and varies the CSS projection.
+The clock starts at activation. Kit navigates immediately. When the data
+is available within 160 ms, the bridge retains the submitted room, lens
+and display strips and takes four DOM measurements of the hovered item.
+It reads the real destination hero before the first moving frame. If the
+layout is still unavailable halfway through the time budget, navigation finishes normally.
 
-At 0.67 the submitted strips must cover the viewport including a safety
-margin. The full SVG holds that exact crop during the route commit.
-The destination then shrinks to its measured height, introduces depth and
-reveals the content. The return reverses the order, waiting for the desk
-to render under the held image. Moving to a different route clears the
-return context. Missing targets, reduced motion, narrow or portrait layouts,
-resizing, Escape and an eight-second animation guard leave Kit in charge.
-Keep controls out of the backdrop and retain links outside the GPU hero.
-The current profile assumes a horizontal curve, a front-facing XY display
-and no arbitrary foreground occluder. Leave artwork beyond all four edges.
+The stage samples one 900 ms curve in its render loop. The camera interpolates
+inverse depth, the curved strips flatten into the measured hero and the
+bezel follows the same edges. The CSS aspect changes independently of
+the GPU buffer size. The inert item follows its four projected corners.
+Mark destination siblings with `data-portal-reveal` to fade them in with
+the intro. Only the live destination receives input. The last display
+projection coincides with the independent hero artwork.
+
+Set `displayResolution` when the panel and artwork have different logical
+sizes. An optional `compose(width, height, progress)` returns uniform
+poses `{x, y, scale}` keyed by SVG `data-backdrop-plane` names. Use the same
+function on both pages. Progress is zero on the display and one on the
+detail page. Keep positions proportional to the frame, including any
+overscan for parallax. Use a single group for layers that move together.
+
+Back or a link to the original page can reuse one parked desk for up to a minute. Navigation, input,
+focus changes, resize, a theme change or leaving the tab release the
+visuals. Portrait, reduced motion, incomplete assets and a scrolled or
+changed layout bypass the effect. Keep a regular link outside the hero.
+The current profile assumes a front-facing horizontal curve and an
+unobstructed panel with all its strips visible.
 
 ### Comparing identical frames
 
-For a local test in the browser, set the following on the home page before
-activating the marked link. The manual clock has a 90-second safety limit.
+Before activating the link, set the following in a local browser.
 
 ```js
 const root = document.documentElement
 root.dataset.portalTest = ''
-root.dataset.portalStep = '0.37'
+root.dataset.portalStep = '0'
 ```
 
-Set `root.dataset.portalStep = '0.67'` and wait for the element marked
-`data-portal-flight` to report `data-side="room"` and `data-progress="0.67000"`.
-Capture the image. Set `root.dataset.portalSwap = ''` and wait for
-`data-side="hero"` at the same progress before capturing again. Set
-`root.dataset.portalStep = '1'` to finish. Delete `root.dataset.portalSwap`
-before Back, repeat in reverse and finish at zero. Delete both
-`root.dataset.portalStep` and `root.dataset.portalTest` to restore normal timing.
+Set `portalStep` to elapsed milliseconds divided by 900 in either direction.
+Read `data-elapsed` and `data-progress` on `[data-portal-flight]`. At step
+one compare the projected landmarks with the final page after setting
+`root.dataset.portalSwap = ''`. Delete that key and reset the step to zero
+before Back. Delete all three keys to restore real time. The manual
+clock has a 90-second safety limit.

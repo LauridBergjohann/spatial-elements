@@ -220,7 +220,7 @@
 	);
 	onMount(() => {
 		const intent = (event: Event) => {
-			if (!resolveHero || !isEnhanced || !heroRegistration || !canWarmHero() || !(event.target instanceof Element)) return;
+			if (!isEnhanced || !heroRegistration || !canWarmHero() || !(event.target instanceof Element)) return;
 			const a = event.target.closest('a');
 			if (!(a instanceof HTMLAnchorElement) || !a.href || a.download || a.hasAttribute('download') ||
 				(a.target && a.target !== '_self') || (event instanceof MouseEvent && event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) return;
@@ -228,7 +228,7 @@
 				void preloadData(a.href).catch(() => {});
 				return;
 			}
-			heroNavigation.prepare(new URL(location.href), new URL(a.href));
+			if (resolveHero) heroNavigation.prepare(new URL(location.href), new URL(a.href));
 		};
 		const events = ['pointerover', 'pointerdown', 'focusin'];
 		for (const type of events) document.addEventListener(type, intent);
@@ -799,7 +799,7 @@
 				experience?.releasePage();
 				setZoomFocusState(restingZoomFocus);
 				navigationTimings.captured = performance.now();
-				return experience?.firstJourneyPaint;
+				return portal ? undefined : experience?.firstJourneyPaint;
 			}
 			const hero = Boolean(navigation.from && navigation.to &&
 				transition?.isHeroJourney(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link')));
@@ -1153,6 +1153,12 @@
 			experience?.cancelHeroHighlight();
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
+				if (portals.begin({ from: from.url, to: to.url, type, anchor,
+					time: navigation.type === 'link' ? navigation.event.timeStamp : performance.now() })) {
+					navigationFeedback?.end();
+					transition?.cancel();
+					return;
+				}
 				const custom = anchor?.hasAttribute('data-hero-custom');
 				heroNavigation.begin(from.url, to.url, !!heroRoute(from.url, to.url, type, anchor));
 				const route = heroRoute(from.url, to.url, type, anchor);
@@ -1171,15 +1177,8 @@
 		onCapture={(navigation, anchor) => {
 			const { from, to, type } = navigation;
 			if (!from || !to) return captureNavigation(navigation, anchor);
-			const portal = portals.capture(stage, { from: from.url, to: to.url, type, anchor }, navigation.complete);
-			if (portal) {
-				navigationFeedback?.end();
-				transition?.cancel();
-				const generation = navigationGeneration;
-				return portal.then(() => {
-					if (generation === navigationGeneration && !destroyed) return captureNavigation(navigation, anchor, true);
-				});
-			}
+			if (portals.capture(stage, experience ?? undefined, navigation.complete))
+				return captureNavigation(navigation, anchor, true);
 			return heroNavigation.capture(to.url, !!heroRoute(from.url, to.url, type, anchor),
 				() => captureNavigation(navigation, anchor));
 		}}
@@ -1187,8 +1186,8 @@
 		onInterrupt={interruptNavigation}
 		onInterruptCommitted={interruptCommittedNavigation}
 		onRestored={async () => {
+			portals.restore();
 			await restoreNavigation();
-			await portals.restore();
 		}}
 	/>
 {/if}
@@ -1239,8 +1238,31 @@
 </div>
 
 <style>
-	:global(html[data-spatial-portal] :is(.ps-navigation, .breadcrumbs)) {
-		opacity: var(--portal-nav, 1) !important;
+	:global([data-portal-copy]), :global([data-portal-copy] *),
+	:global([data-portal-flight]), :global([data-portal-flight] *) {
+		pointer-events: none !important;
+	}
+	:global([data-spatial-hero][data-portal-copy]) {
+		z-index: 21 !important;
+		background: transparent !important;
+	}
+	:global([data-spatial-hero][data-portal-destination]) {
+		overflow: visible !important;
+		background: transparent !important;
+	}
+	:global([data-spatial-hero][data-portal-copy][data-portal-room]) {
+		z-index: 19 !important;
+	}
+	:global([data-portal-room] > .scene > canvas.loaded) {
+		opacity: var(--portal-bezel, 1) !important;
+	}
+	:global([data-portal-destination] > .copy),
+	:global([data-portal-destination] > .scene > [data-portal-tint]),
+	:global([data-portal-destination] > .scene > [data-portal-reveal]) {
+		opacity: var(--portal-reveal, 0) !important;
+	}
+	:global([data-portal-destination] > .scene > [data-spatial-backdrop]) {
+		visibility: hidden;
 	}
 	.stage-meter {
 		position: fixed; bottom: 1rem; left: 1rem; z-index: 2147483646;

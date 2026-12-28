@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { getContext, onMount, type Snippet } from 'svelte';
 	import type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
-	import { backdropPose, backdropTransform, type BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
+	import { type BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
+	import { backdropProjection, compositions, type BackdropComposition } from './backdropProjection.js';
 	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
 
 	interface Props {
@@ -9,15 +10,17 @@
 		layout: BackdropLayout;
 		surface?: Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>;
 		segments?: number;
+		displayResolution?: readonly [number, number];
+		compose?: BackdropComposition;
 		children: Snippet;
 	}
 
-	let { id, layout, surface, segments = 1, children }: Props = $props();
+	let { id, layout, surface, compose, displayResolution, segments = 1, children }: Props = $props();
 	const register = getContext<RegisterSurface>(surfaceContext);
 	const uid = $props.id();
 	const symbol = 'art-' + uid;
 	const count = $derived(Math.min(48, Math.max(1, Math.floor(segments))));
-	const [width, height] = $derived(layout.resolution);
+	const [width, height] = $derived((surface && displayResolution) || layout.resolution);
 	const span = $derived(width / count);
 	// Match backdropPose on the server-rendered page, before the first
 	// ResizeObserver delivery. Older engines use the measured transform.
@@ -39,19 +42,19 @@
 	});
 
 	$effect(() => {
-		if (surface) return;
-		const config = layout;
+		const project = backdropProjection(host, compose);
+		if (compose) compositions.set(host, compose);
 		const resize = () => {
-			// While the hero opens or closes, the journey owns the crop. A normal
-			// resize here would re-centre the artwork before the next paint.
-			if (frame.hasAttribute('data-portal-crop')) return;
-			const { width, height } = host.getBoundingClientRect();
-			if (width && height) frame.style.transform = backdropTransform(backdropPose(config, width, height));
+			const { width: x, height: y } = host.getBoundingClientRect();
+			if (x && y) project({ x, y }, surface ? 0 : 1);
 		};
 		resize();
 		const observer = new ResizeObserver(resize);
-		observer.observe(host);
-		return () => observer.disconnect();
+		if (!surface) observer.observe(host);
+		return () => {
+			compositions.delete(host);
+			observer.disconnect();
+		};
 	});
 
 	onMount(() => {
@@ -78,7 +81,7 @@
 <div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)}
 	data-display={surface ? '' : undefined} aria-hidden="true">
 	<div bind:this={frame} data-backdrop-frame style:width={width + 'px'} style:height={height + 'px'}
-		style:--initial-crop={surface ? undefined : initial}
+		style:--initial-crop={surface || compose ? undefined : initial}
 		style:visibility={surface ? 'hidden' : undefined}>
 		<svg {width} {height} overflow="visible" aria-hidden="true">
 			<g id={symbol}>{@render children()}</g>

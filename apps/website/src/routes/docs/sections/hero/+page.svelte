@@ -152,13 +152,16 @@
 			<p>
 				Choose a <code>focus</code> point in logical pixels and its final <code>anchor</code>
 				as a fraction of the frame. Extend the artwork beyond the viewBox for the final crop.
-				The camera approaches the panel, straightens its horizontal profile and covers the viewport.
-				The shared frame keeps that projection across navigation. On the destination,
-				use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
+				The stage projects the panel directly into the measured hero over 900 ms.
+				The route can be used as soon as it loads. Mark siblings in the destination
+				backdrop with <code>data-portal-reveal</code> to reveal them with the intro.
+				For layered artwork, use <code>compose</code> to position named SVG groups
+				and <code>displayResolution</code> for a different panel aspect ratio.
+				Use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
 				to move individual layers with the pointer.
 			</p>
 			<p>
-				Back or a direct link to the previous hero reverses a completed flight. A direct visit
+				Back can reverse the flight while the stage still holds the desk. A direct visit
 				shows the finished hero. Reduced motion, a missing display, a collapsed hero and
 				portrait layouts retain normal navigation. Resizing stops the flight and reveals
 				the routed page. The display must face forward and all its strips must be visible at launch.

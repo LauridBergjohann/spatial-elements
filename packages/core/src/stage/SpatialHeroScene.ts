@@ -1,7 +1,8 @@
 import { HeroGeometryFade } from './HeroGeometryFade.js';
 import { SurfaceProjector } from './SurfaceProjector.js';
 import { PortalLens } from './PortalLens.js';
-import { portalCameras } from './portalGeometry.js';
+import type { SpatialSurfaceBinding } from '../spatial-element/spatialHero.js';
+import type { Point } from './portalGeometry.js';
 import { HighlightMotion } from './highlightMotion.js';
 import { CardPointerMotion, cardProximity, setCardProximity, ScenePointerEntry } from '../catalog/cardProximity.js';
 import type { SceneEntrance } from './SceneEntrance.js';
@@ -373,40 +374,6 @@ export class SpatialHeroScene {
 		}
 		if (registration.preview) return this.bindPreview();
 		const canvas = registration.canvas;
-		portalCameras.set(canvas, (id, cover, viewport) => {
-			if (!this.ready || this.frozen || this.portal || !registration.surfaces) return;
-			const strips = Array.from(registration.surfaces.entries.values())
-				.filter(entry => entry.element.closest('[data-spatial-backdrop]')?.getAttribute('data-spatial-backdrop') === id)
-				.sort((a,b) => Number(a.element.dataset.backdropStrip) - Number(b.element.dataset.backdropStrip));
-			if (!strips.length || strips.some(strip => !strip.worldMatrix)) return;
-			const lens = this.portal = new PortalLens(this.camera, strips, cover, viewport, registration.frame().height);
-			this.frozen = true;
-			this.pendingPointer = undefined;
-			this.stopFade();
-			return {
-				present: t => new Promise<void>(resolve => {
-					if (this.portal !== lens) return resolve();
-					lens.t = t;
-					lens.submitted = resolve;
-					this.dirty = true;
-					this.invalidate();
-				}),
-				release: () => {
-					if (this.portal !== lens) return;
-					this.portal = undefined;
-					this.frozen = false;
-					lens.submitted?.();
-					this.dirty = true;
-					this.invalidate();
-				}
-			};
-		});
-		this.inputReleases.push(() => {
-			portalCameras.delete(canvas);
-			this.portal?.submitted?.();
-			if (this.portal) this.frozen = false;
-			this.portal = undefined;
-		});
 		if (registration.read().camera.orbit !== false) {
 			const controls = this.controls = heroControls(registration, this.orbit,
 				() => this.presented && !this.held && !this.frozen && !this.entrance &&
@@ -466,6 +433,57 @@ export class SpatialHeroScene {
 				})
 			);
 		}
+	}
+
+	/** Transfer the submitted canvas and independent surface bindings to the
+	 * visual desk. Kit may now discard every node belonging to the route. */
+	detachPortal(copy: HTMLElement) {
+		const binding = this.binding;
+		const canvas = copy.querySelector('canvas');
+		if (!binding?.surfaces || !canvas || !this.ready || this.frozen || this.entrance) return false;
+		const entries = new Map<string, SpatialSurfaceBinding>();
+		for (const [id, entry] of binding.surfaces.entries) {
+			const attr = entry.element.hasAttribute('data-backdrop-strip') ? 'data-backdrop-strip' : 'data-spatial-surface';
+			const value = entry.element.getAttribute(attr);
+			const element = copy.querySelector<HTMLElement>('[' + attr + '="' + CSS.escape(value ?? '') + '"]');
+			if (element) entries.set(id, { ...entry, element });
+		}
+		const frame = binding.frame(), config = binding.read();
+		canvas.replaceWith(binding.canvas);
+		this.binding = { canvas: binding.canvas, read: () => config, frame: () => frame,
+			surfaces: { entries, revision: 1 }, onReady() {}, onHover() {} };
+		this.frozen = true;
+		this.pendingPointer = undefined;
+		this.stopFade();
+		return true;
+	}
+
+	beginPortal(id: string, goal: Point) {
+		const surfaces = this.binding?.surfaces;
+		if (!surfaces || !this.ready || this.dead || this.portal) return false;
+		const strips = Array.from(surfaces.entries.values())
+			.filter(entry => entry.element.closest('[data-spatial-backdrop]')?.getAttribute('data-spatial-backdrop') === id)
+			.sort((a,b) => Number(a.element.dataset.backdropStrip) - Number(b.element.dataset.backdropStrip));
+		if (!strips.length || strips.some(strip => !strip.worldMatrix)) return false;
+		this.portal = new PortalLens(this.camera, strips, goal, this.registration.frame().height);
+		this.frozen = true;
+		this.pendingPointer = undefined;
+		this.stopFade();
+		return true;
+	}
+
+	drawPortal(renderer: THREE.WebGPURenderer, progress: number) {
+		if (!this.portal || this.dead) throw new Error('Lost portal scene');
+		this.portal.t = progress;
+		this.dirty = true;
+		this.render(renderer);
+	}
+
+	endPortal() {
+		this.portal = undefined;
+		this.frozen = false;
+		this.dirty = true;
+		this.invalidate();
 	}
 
 	/** Keep one warm scene for the detail round trip, never a detached page, input or canvas. */
@@ -1180,7 +1198,10 @@ export class SpatialHeroScene {
 			shadows = renderer.shadowMap.enabled,
 			shadowType = renderer.shadowMap.type,
 			output = renderer.getOutputRenderTarget();
+		// A resumed scene may synchronise its DOM links on the next microtask.
+		const projection = this.portal && this.camera.projectionMatrix.clone();
 		try {
+			this.portal?.alignBezel(this.camera);
 			withRendererState(renderer, () => {
 				renderer.setCanvasTarget(this.target!);
 				renderer.setRenderTarget(null);
@@ -1295,16 +1316,17 @@ export class SpatialHeroScene {
 				this.renderPasses++;
 			});
 		} finally {
+			if (projection) {
+				this.camera.projectionMatrix.copy(projection);
+				this.camera.projectionMatrixInverse.copy(projection).invert();
+			}
 			renderer.autoClear = auto;
 			renderer.toneMappingExposure = exposure;
 			renderer.shadowMap.enabled = shadows;
 			renderer.shadowMap.type = shadowType;
 			renderer.setOutputRenderTarget(output);
 		}
-		if (this.portal) {
-			this.portal.submitted?.();
-			this.portal.submitted = undefined;
-		} else if (!flightFrame) {
+		if (!this.portal && !flightFrame) {
 			this.registration.onReady(true, this.syncLinks);
 			if (this.revealGeometry) {
 				this.revealGeometry = false;
@@ -1533,6 +1555,7 @@ export class SpatialHeroScene {
 		);
 	};
 	private unbind() {
+		this.portal = undefined;
 		this.stopFade();
 		this.refining = undefined;
 		this.refinementReady?.disconnect();

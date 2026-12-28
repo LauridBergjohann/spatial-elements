@@ -5,6 +5,7 @@ import { FrameMeter, type StageDiagnostics } from './stageDiagnostics.js';
 import { HeroJourney } from './HeroJourney.js';
 import { HeroPreload } from './HeroPreload.js';
 import { SpatialHeroScene } from './SpatialHeroScene.js';
+import type { Point } from './portalGeometry.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 import { DetailSectionTimeline, type DetailCameraPose } from './DetailSectionTimeline.js';
 import { DetailSectionCallouts } from './DetailSectionCallouts.js';
@@ -248,6 +249,52 @@ export class StageExperience {
 		this.requestRender();
 	}
 
+	private portalScene?: SpatialHeroScene;
+	private parkedPortal?: SpatialHeroScene;
+	private portalExpiry?: ReturnType<typeof setTimeout>;
+	private portalUpdate?: (now: number) => void;
+
+	detachPortal(copy: HTMLElement) {
+		if (!this.spatialHero?.detachPortal(copy)) return false;
+		this.portalScene = this.spatialHero;
+		this.spatialHero = undefined;
+		return true;
+	}
+
+	openPortal(id: string, goal: Point, reverse: boolean) {
+		const scene = reverse ? this.spatialHero : this.portalScene;
+		if (!scene) return;
+		// Submit the resumed desk once before measuring its new DOM surfaces.
+		if (reverse) scene.render(this.renderer);
+		if (!scene.beginPortal(id, goal)) return;
+		return {
+			draw: (p: number) => scene.drawPortal(this.renderer, p),
+			release: () => scene.endPortal()
+		};
+	}
+
+	animatePortal(update: (now: number) => void) {
+		this.portalUpdate = update;
+		this.scheduleRender();
+		return () => { if (this.portalUpdate === update) this.portalUpdate = undefined; };
+	}
+
+	closePortal(retain: boolean) {
+		const scene = this.portalScene;
+		this.portalScene = undefined;
+		clearTimeout(this.portalExpiry);
+		this.parkedPortal?.dispose();
+		this.parkedPortal = undefined;
+		if (!scene) return;
+		if (retain && scene.suspend()) {
+			this.parkedPortal = scene;
+			// A bounded return cache holds no DOM, controls or drawing target.
+			this.portalExpiry = setTimeout(() => {
+				if (this.parkedPortal === scene) this.closePortal(false);
+			}, 60000);
+		} else scene.dispose();
+	}
+
 	private suspendedHero?: SpatialHeroScene;
 	setSpatialHero(registration?: SpatialHeroRegistration) {
 		const current = this.spatialHero;
@@ -262,7 +309,12 @@ export class StageExperience {
 		if (registration && this.environments) {
 			const preview = this.previews.adopt(registration);
 			if (preview) this.heroPreload.clear();
-			const adopted = preview ?? this.heroPreload.adopt(registration, this.journey, this.isDarkRoom());
+			const parked = this.parkedPortal;
+			this.parkedPortal = undefined;
+			clearTimeout(this.portalExpiry);
+			const resumed = !preview && parked?.resume(registration) ? parked : undefined;
+			if (!resumed) parked?.dispose();
+			const adopted = preview ?? resumed ?? this.heroPreload.adopt(registration, this.journey, this.isDarkRoom());
 			if (adopted) {
 				this.suspendedHero?.dispose();
 				this.spatialHero = adopted;
@@ -663,6 +715,10 @@ export class StageExperience {
 	private unsubscribeDeviceOrientation?: () => void;
 	private readonly render = () => {
 		this.renderRequestId = 0;
+		if (this.portalUpdate) {
+			this.portalUpdate(performance.now());
+			this.scheduleRender();
+		}
 		// The shared callback will draw after updating DOM/dock positions. Avoid
 		// submitting an older camera/scroll frame immediately before that draw.
 		if (this.stopScrollFrames && hasPendingStageScrollFrame()) return;
@@ -1284,6 +1340,8 @@ export class StageExperience {
 	dispose() {
 		this.meter?.dispose();
 		this.meter = undefined;
+		this.portalUpdate = undefined;
+		this.closePortal(false);
 		this.heroPreload?.clear();
 		this.previews?.dispose();
 		this.cancelHeroJourney();

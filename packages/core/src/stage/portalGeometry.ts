@@ -1,23 +1,18 @@
-import { backdropPose, type BackdropLayout, type BackdropPose } from '../spatial-element/backdrop.js';
-
 export type Point = { x: number; y: number };
 export type Quad = [Point, Point, Point, Point]; // clockwise from top left
-export const handoff = 0.67;
-export function ease(value: number) {
-	const t = Math.min(1, Math.max(0, value));
-	return t * t * (3 - 2 * t);
-}
+export const portalDuration = 900;
+export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function portalCover(layout: BackdropLayout, width: number, height: number) {
-	// Keep the entire footprint inside a safety inset, even with a rounded bezel.
-	const inset = Math.max(width, height) * 0.038;
-	const pose = backdropPose(layout, width + inset * 2, height + inset * 2, true);
-	return { x: pose.x - inset, y: pose.y - inset, scale: pose.scale };
+// One clock for the entire shot. No second ease at the former route boundary.
+export function portalProgress(elapsed: number, reverse = false) {
+	const t = clamp(elapsed / portalDuration);
+	const u = reverse ? 1 - t : t;
+	return 1 - (1 - u) ** 2 * (1 + 1.35 * u);
 }
 
-export function interpolateBackdrop(a: BackdropPose, b: BackdropPose, t: number) {
-	return { x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), scale: mix(a.scale, b.scale, t) };
+export function portalSize(display: Point, viewport: Point, progress: number) {
+	return { x: display.x, y: mix(display.y, display.x * viewport.y / viewport.x, progress) };
 }
 
 export function rectQuad(x: number, y: number, w: number, h: number): Quad {
@@ -47,8 +42,12 @@ export function quadMatrix([a, b, c, d]: Quad, width: number, height: number) {
 }
 
 export interface PortalCamera {
-	/** Request a frame from the existing stage. Resolve after submitting its current lens. */
-	present(t: number): Promise<void>;
+	draw(progress: number): void;
 	release(): void;
 }
-export const portalCameras = new WeakMap<HTMLCanvasElement, (id: string, cover: BackdropPose, viewport: Point) => PortalCamera | undefined>();
+export interface PortalDriver {
+	detachPortal(copy: HTMLElement): boolean;
+	openPortal(id: string, goal: Point, reverse: boolean): PortalCamera | undefined;
+	animatePortal(update: (now: number) => void): () => void;
+	closePortal(retain: boolean): void;
+}
