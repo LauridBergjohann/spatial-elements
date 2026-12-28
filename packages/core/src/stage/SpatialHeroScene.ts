@@ -968,7 +968,7 @@ export class SpatialHeroScene {
 		);
 		const transform = new THREE.Matrix4();
 		const surfaces = this.registration.surfaces;
-		if (surfaces?.entries.size && changed && progress < 0.4) {
+		if (surfaces?.entries.size && changed) {
 			const { width, height } = this.registration.frame();
 			for (const binding of surfaces.entries.values()) {
 				if (binding.options.projection === 'backdrop') continue;
@@ -1066,7 +1066,7 @@ export class SpatialHeroScene {
 		const { yaw, pitch, distance: dolly, x, y } = this.orbit.pose;
 		const manualKey = this.orbit.adjusted ? `/${manualWeight}/${yaw}/${pitch}/${dolly}/${x}/${y}` : '';
 		const surfaces = this.registration.surfaces;
-		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${frame.progress < 0.4}/${this.portal?.t ?? ''}` : '';
+		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${this.portal?.t ?? ''}` : '';
 		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}${manualKey}${surfaceKey}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);

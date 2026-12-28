@@ -498,7 +498,11 @@
 			{/if}
 			{#if !backdrop}<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>{/if}
 			{#if surfaces}
-				<div class="surfaces" style:opacity={contentOpacity} inert={contentOpacity === 0}>
+				<!-- A departing hero keeps the complete display until it leaves the
+				     viewport. A pinned title still fades the controls out of its way. -->
+				<div class="surfaces" style:opacity={pinTitle ? contentOpacity : undefined}
+					style:visibility={pinTitle && contentOpacity === 0 ? 'hidden' : undefined}
+					inert={contentOpacity === 0}>
 					{@render surfaces()}
 				</div>
 			{/if}
@@ -656,7 +660,6 @@
 		inset: 0;
 		pointer-events: none;
 	}
-	.surfaces[inert],
 	[data-ready='false'] .surfaces:not(:has(> :global([data-surface-poster]))) {
 		visibility: hidden;
 	}

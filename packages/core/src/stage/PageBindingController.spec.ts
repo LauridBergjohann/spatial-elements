@@ -160,3 +160,18 @@ test('native shell measurements exclude focus transforms and restore paint on fa
 	expect(transform).toBe('translate(0px, -800px) scale(1.4)');
 	expect(priority).toBe('important');
 });
+
+test('a docked shell recovers both original insets when measured during virtual scroll', () => {
+	vi.stubGlobal('window', { getComputedStyle: () => ({ position: 'absolute' }) });
+	const owner = new PageBindingController();
+	const shell = { dataset: { stageScrollCompensation: '300', stageDock: '' }, hasAttribute: () => true };
+	for (const offsetTop of [16, 28]) {
+		const frame = {
+			offsetTop, hasAttribute: () => true,
+			closest: (selector: string) => selector === '[data-stage-scroll-shell]' ? shell : null,
+			getBoundingClientRect: () => ({ left: 20, top: 0, width: 120, height: 40 })
+		} as unknown as HTMLElement;
+		const rect = owner.measure(frame, 0, 300);
+		for (const y of [0, 8, 16, 28, 300]) expect(owner.resolve(rect, 0, y).top).toBe(Math.max(0, offsetTop - y));
+	}
+});
