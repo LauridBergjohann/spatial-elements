@@ -10,7 +10,9 @@
 		layout: BackdropLayout;
 		surface?: Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>;
 		segments?: number;
+		/** Logical width and height of the visible panel when these differ from the artwork. */
 		displayResolution?: readonly [number, number];
+		/** Resolve named SVG groups to proportional poses for the current crop and portal progress. */
 		compose?: BackdropComposition;
 		children: Snippet;
 	}
@@ -108,6 +110,11 @@
 		pointer-events: none;
 	}
 	[data-spatial-backdrop] { overflow: clip; }
+	[data-backdrop-strip] {
+		/* Preserve the subpixel overlap between adjacent chords. */
+		contain: layout;
+		will-change: transform;
+	}
 	[data-spatial-backdrop]:not([data-display]) { container-type: size; }
 	[data-spatial-backdrop]:not([data-display]) [data-backdrop-frame] { transform: var(--initial-crop); }
 	svg { display: block; }

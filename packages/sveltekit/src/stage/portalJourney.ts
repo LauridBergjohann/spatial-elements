@@ -175,7 +175,6 @@ class PortalJourney {
 		if (!reverse && !driver.detachPortal(this.source.hero)) throw new Error('Missing active desk');
 		this.root.dataset.spatialPortal = pair.id;
 		this.root.dataset.portalDirection = this.overlay.dataset.portalFlight;
-		required(stage, '.stage-dom-layer').append(this.source.hero);
 		const finish = () => this.dispose();
 		const opts = { signal: this.abort.signal, capture: true, passive: true };
 		for (const type of ['wheel','touchstart','pointerdown','resize','pagehide','orientationchange'])
@@ -206,6 +205,8 @@ class PortalJourney {
 		const { reverse, pair, start } = this.plan;
 		if (this.disposed) return false;
 		const target = mounted(this.stage, pair);
+		// Avoid laying out a second desk during the route commit.
+		required(this.stage, '.stage-dom-layer').append(this.source.hero);
 		const room = reverse ? target : this.source;
 		const hero = reverse ? this.source : target;
 		const rect = hero.hero.getBoundingClientRect();
@@ -227,8 +228,6 @@ class PortalJourney {
 		const scene = required(hero.hero, '.scene');
 		const backdrop = hero.backdrop;
 		const prior = backdrop.style.visibility;
-		const roomHeight = room.hero.getBoundingClientRect().height;
-		const previous = room.hero.style.getPropertyValue('--portal-height');
 		this.hide(room);
 		this.hide(hero);
 		room.hero.dataset.portalRoom = '';
@@ -239,7 +238,7 @@ class PortalJourney {
 			backdrop.style.visibility = prior;
 			delete room.hero.dataset.portalRoom;
 			delete hero.hero.dataset.portalDestination;
-			room.hero.style.setProperty('--portal-height', previous);
+			room.hero.style.removeProperty('--portal-height');
 			room.hero.style.removeProperty('--portal-copy');
 			room.hero.style.removeProperty('--portal-bezel');
 			hero.hero.style.removeProperty('--portal-reveal');
@@ -262,7 +261,6 @@ class PortalJourney {
 				const roomOpacity = clamp(1 - p / 0.24);
 				room.hero.style.setProperty('--portal-copy', String(roomOpacity));
 				room.hero.style.setProperty('--portal-bezel', String(clamp((1 - p) * 3)));
-				room.hero.style.setProperty('--portal-height', (roomHeight + (goal.y - roomHeight) * p) + 'px');
 				hero.hero.style.setProperty('--portal-reveal', String(reveal));
 				if (reverse) {
 					room.backdrop.style.setProperty('--backdrop-x', String(this.depth[0] * p));

@@ -15,6 +15,9 @@
 		const update = () => {
 			frame = 0;
 			clearText();
+			// A detached room has no live model to pick. Avoid a synchronous
+			// hit test (and a second layout) while the route is being replaced.
+			if (document.documentElement.hasAttribute('data-spatial-portal')) { action = undefined; return; }
 			const target = document.elementFromPoint(x, y);
 			const shell = badge.closest('.brand-stage-shell');
 			if (!target || !shell?.contains(target) || target.closest('[data-catalog-transition]')) { action = undefined; return; }
