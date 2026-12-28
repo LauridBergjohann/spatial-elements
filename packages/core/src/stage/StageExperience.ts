@@ -748,6 +748,10 @@ export class StageExperience {
 		if (this.portalUpdate) {
 			this.portalUpdate(performance.now());
 			this.scheduleRender();
+			// The portal already submitted the hero. Do not follow it with
+			// a second pass for offscreen cards, reflections and pointer hits.
+			// The queued frame restores normal rendering on release.
+			return;
 		}
 		// The shared callback will draw after updating DOM/dock positions. Avoid
 		// submitting an older camera/scroll frame immediately before that draw.

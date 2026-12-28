@@ -198,7 +198,8 @@
 			/>
 			{@render source(1)}
 			<p>
-				The scan includes visible interactive surfaces, even in a backdrop without models.
+				The same light band sweeps across model outlines and the edges of interactive surfaces.
+				It also works in a backdrop without models.
 				Omit the option to disable scanning. Hover and focus take priority. Reduced motion skips the
 				automatic sweep and uses a static outline for manual replay.
 			</p>
@@ -221,7 +222,7 @@
 				beyond the requested height if the copy needs room.
 			</p>
 			<p>
-				Scroll to move the heading to the centre of the compact header. The other content fades out.
+				The supporting text moves up with the heading and fades as the heading centres in the compact header.
 				Set <code>scrollHeader=&#123;false&#125;</code> to scroll the whole scene away. Omit both alignment
 				props to keep the original high, centred heading and the compact landscape layout that hides supporting
 				text below 460px of hero height.

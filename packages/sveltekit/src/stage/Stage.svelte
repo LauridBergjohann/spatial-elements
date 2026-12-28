@@ -1297,9 +1297,11 @@
 		opacity: var(--portal-bezel, 1) !important;
 	}
 	:global([data-portal-destination] > .copy),
+	:global([data-portal-destination] > .scan),
+	:global([data-portal-destination] > .scroll),
 	:global([data-portal-destination] > .scene > [data-portal-tint]),
-	:global([data-portal-destination] > .scene > [data-portal-reveal]) {
-		opacity: var(--portal-reveal, 0) !important;
+	:global([data-portal-destination] > .scene > [data-portal-reveal=""]) {
+		opacity: var(--portal-reveal, var(--portal-amount, 0)) !important;
 	}
 	:global([data-portal-destination] > .scene > [data-spatial-backdrop]) {
 		visibility: hidden;

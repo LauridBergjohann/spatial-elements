@@ -652,9 +652,16 @@
 	[data-ready='false'] .surfaces:not(:has(> :global([data-surface-poster]))) {
 		visibility: hidden;
 	}
-	.spatial-hero:global([data-portal-room]),
+	@property --portal-height {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+	.spatial-hero:global([data-portal-room]) {
+		height: var(--portal-height) !important;
+	}
 	.spatial-hero:global([data-portal-room]) .scene {
-		height: var(--portal-height, var(--hero-full-height)) !important;
+		height: 100% !important;
 	}
 	/* The portal lens already uses the expanding CSS aspect. Cover would crop
 	   the fixed-size drawing buffer again and separate the bezel from the SVG. */
@@ -918,6 +925,12 @@
 	.aligned h1 span {
 		position: relative;
 		left: calc(var(--hero-indent, 0px) * var(--hero-progress));
+	}
+	/* Keep the supporting copy attached to the moving baseline without
+		feeding its translation back into the open layout measurement. */
+	.aligned .support,
+	.aligned .eyebrow {
+		translate: 0 calc(var(--hero-dy, 0px) * var(--hero-progress));
 	}
 	.aligned .support {
 		position: static;

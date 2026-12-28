@@ -222,7 +222,7 @@ export const features = {
 		'Discover interactive products',
 		[
 			'Place individual Spatial Objects in the scene to give each product its own link. Selecting the watch opens its detail page, while the display plinth remains part of the setting.',
-			'A brief sweep of light reveals the selectable products when the scene opens. Use the scan button to repeat it. The scan also outlines links and controls on interactive Spatial Surfaces. Hovering over a product outlines its shape and shows its name.'
+			'A band of light sweeps across the outlines of linked products and interactive Spatial Surfaces. Use the scan button to replay it. Hovering over a product outlines its shape and shows its name.'
 		],
 		'scan',
 		demo('/showcase/exclusive/', 'Find the watch and fragrance'),
@@ -232,7 +232,7 @@ export const features = {
 		'Compact scroll header',
 		[
 			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products.',
-			'Place the text above, beside or below the subject. As you scroll, the title moves to the centre of the header. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
+			'Place the text above, beside or below the subject. As you scroll, the introduction moves up with the title and fades as the title settles in the centre of the header. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',
 		demo(hall, 'Scroll through the industrial collection'),

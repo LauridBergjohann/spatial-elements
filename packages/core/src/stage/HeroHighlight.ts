@@ -6,10 +6,30 @@ const cancelDuration = 140;
 const sensorGain = 3;
 type Target = number | HTMLElement;
 
+// GPU masks and native outlines use the same diagonal band, in units of
+// the target's height. At both ends the soft edge is outside its bounds.
+export const scanBand = { tilt: Math.tan(Math.PI / 18), core: 0.06, edge: 0.265 };
+
+export function scanCenter(phase: number, span: number) {
+	return phase * (span + 2 * scanBand.edge) - scanBand.edge;
+}
+
+function prepareSurface(element: HTMLElement) {
+	const { offsetWidth, offsetHeight, firstElementChild } = element;
+	const span = 1 + scanBand.tilt * offsetWidth / Math.max(1, offsetHeight);
+	const style = element.style;
+	style.setProperty('--scan-unit', 100 / span + '%');
+	style.setProperty('--scan-core', String(scanBand.core));
+	style.setProperty('--scan-edge', String(scanBand.edge));
+	if (firstElementChild)
+		style.setProperty('--scan-radius', getComputedStyle(firstElementChild).borderTopLeftRadius);
+}
+
 function clearSurface(element: HTMLElement) {
 	if (!element.hasAttribute('data-surface-scan')) return;
 	element.removeAttribute('data-surface-scan');
-	element.style.removeProperty('--surface-scan');
+	for (const key of ['--surface-scan', '--scan-unit', '--scan-core', '--scan-edge', '--scan-radius', '--scan-phase'])
+		element.style.removeProperty(key);
 }
 
 export function heroSensorTarget(yaw: number, pitch: number) {
@@ -122,10 +142,12 @@ export class HeroHighlight {
 			if (typeof target === 'number') continue;
 			const light = this.sample(target, now, frame.progress);
 			if (light) {
-				const t = light.phase;
-				const strength = t === undefined ? 1 : Math.min(1, t * 7, (1 - t) * 5);
-				target.toggleAttribute('data-surface-scan', true);
-				target.style.setProperty('--surface-scan', (100 * strength * light.opacity).toFixed(1) + '%');
+				if (!target.hasAttribute('data-surface-scan')) {
+					if (light.phase !== undefined) prepareSurface(target);
+					target.toggleAttribute('data-surface-scan', true);
+				}
+				if (light.phase !== undefined) target.style.setProperty('--scan-phase', String(light.phase));
+				target.style.setProperty('--surface-scan', (100 * light.opacity).toFixed(1) + '%');
 			} else clearSurface(target);
 		}
 		if (!run.still || run.fade !== undefined) this.invalidate();

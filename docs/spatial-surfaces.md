@@ -43,7 +43,9 @@ on the server. Match the crop of the poster and use native links. The same
 element receives the live transform. Without this option, world surfaces
 stay hidden until their first valid projection. Backdrop surfaces use
 their parent layout directly. A hero with `highlight` includes visible,
-interactive surfaces in its left-to-right scan.
+interactive surfaces in its left-to-right scan. A soft diagonal band follows
+the same timing and falloff on the surface border and on the model silhouette.
+Reduced motion keeps a static contour for manual replay.
 A hero journey carries inert DOM copies with the crop of each cached room.
 Shared models that move independently need a dedicated attachment during
 flight. The frozen copies fade near the endpoints.
@@ -91,14 +93,20 @@ It can use the full preparation budget for restoring the page. In either
 direction, if less than 300 ms remain for the measured camera path,
 navigation finishes normally.
 
-The stage samples one 900 ms curve in its render loop. The camera interpolates
+The stage samples one 900 ms curve in its render loop. Before measuring the
+return position, it commits the projected windows and removes the poster crop.
+The camera interpolates
 inverse depth, the curved strips flatten into the measured hero and the
 bezel follows the same edges. The CSS aspect changes independently of
-the GPU buffer size. The inert item follows its four projected corners.
+the GPU buffer size. The inert item follows its four projected corners on
+the compositor. The launch zoom affects its starting pose only, so the
+window grows steadily even if the new route takes several frames to mount.
 Mark destination siblings with `data-portal-reveal` to fade them in with
-the intro. To stagger them, set `--portal-reveal` on each sibling, for
-example `clamp(0, (var(--portal-time, 1) - 0.7) * 5, 1)` to fade between
-70% and 90% of the trip. The time runs backwards on return.
+the intro. Set `data-portal-reveal="0.7 0.9"` to fade between 70% and 90%
+of the measured path on the same timeline as the moving window. Give each
+sibling its own interval to stagger them. The time runs backwards on return.
+For a custom curve, keep the attribute empty and use `--portal-time`
+in a CSS expression for `--portal-reveal`.
 Only the live destination receives input. The last display
 projection coincides with the independent hero artwork.
 

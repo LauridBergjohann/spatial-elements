@@ -37,6 +37,7 @@ it('staggers native surfaces with models and clears them on expiry or cancellati
 	const attributes = new Set<string>();
 	const style = new Map<string, string>();
 	const surface = {
+		offsetWidth: 540, offsetHeight: 366,
 		toggleAttribute: (name: string) => attributes.add(name),
 		hasAttribute: (name: string) => attributes.has(name),
 		removeAttribute: (name: string) => attributes.delete(name),
@@ -49,6 +50,8 @@ it('staggers native surfaces with models and clears them on expiry or cancellati
 	for (let t = 140; t < 1050; t += 70) {
 		sweep.tick(frame, t);
 		expect(attributes.has('data-surface-scan')).toBe(true);
+		expect(Number(style.get('--scan-phase'))).toBeCloseTo((t - 100) / 900);
+		expect(parseFloat(style.get('--scan-unit')!)).toBeCloseTo(100 / (1 + Math.tan(Math.PI / 18) * 540 / 366));
 	}
 	sweep.tick(frame, 1050);
 	expect(attributes.size).toBe(0);
@@ -57,6 +60,7 @@ it('staggers native surfaces with models and clears them on expiry or cancellati
 	sweep.play();
 	sweep.tick(frame, performance.now());
 	expect(style.get('--surface-scan')).toBe('65.0%');
+	expect(style.has('--scan-phase')).toBe(false);
 	sweep.cancel();
 	expect(attributes.size).toBe(0);
 	expect(style.size).toBe(0);

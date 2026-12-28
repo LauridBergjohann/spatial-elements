@@ -12,7 +12,8 @@ export function portalProgress(elapsed: number, reverse = false, mountedAt = 0) 
 	const offset = Math.min(mountedAt, portalMountLimit);
 	const t = clamp((elapsed - offset) / (portalDuration - offset));
 	const u = reverse ? 1 - t : t;
-	return 1 - (1 - u) ** 2 * (1 + 1.35 * u);
+	// Zero velocity at each dock, in both directions.
+	return u * u * (3 - 2 * u);
 }
 
 export function portalSize(display: Point, viewport: Point, progress: number) {

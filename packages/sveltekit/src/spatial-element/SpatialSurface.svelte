@@ -61,10 +61,39 @@
 		pointer-events: none;
 	}
 	/* Outline the content so its border radius and hover transform are preserved. */
-	div:not([inert]):global([data-surface-scan]) > :global(*) {
-		outline: var(--surface-stroke, 3px) solid
-			color-mix(in srgb, var(--spatial-surface-ink, #7db7ff) var(--surface-scan), transparent);
-		outline-offset: 0;
+	@media (prefers-reduced-motion: reduce) {
+		div:not([inert]):global([data-surface-scan]) > :global(*) {
+			outline: var(--surface-stroke, 3px) solid
+				color-mix(in srgb, var(--spatial-surface-ink, #7db7ff) var(--surface-scan), transparent);
+			outline-offset: 0;
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		/* Mask just the ring. The links keep their own clipping and highlights. */
+		div:not([inert]):global([data-surface-scan])::after {
+			--stroke: var(--surface-stroke, 3px);
+			--ink: var(--spatial-surface-ink, #7db7ff);
+			--edge: calc(var(--scan-unit) * var(--scan-edge));
+			--core: calc(var(--scan-unit) * var(--scan-core));
+			--center: calc((100% + 2 * var(--edge)) * var(--scan-phase) - var(--edge));
+			content: '';
+			position: absolute;
+			pointer-events: none;
+			inset: calc(-1 * var(--stroke));
+			border-radius: calc(var(--scan-radius, 0px) + var(--stroke));
+			padding: var(--stroke);
+			opacity: var(--surface-scan);
+			background: linear-gradient(170deg,
+				transparent calc(var(--center) - var(--edge)),
+				color-mix(in srgb, var(--ink) 16%, transparent) calc(var(--center) - .75 * var(--edge) - .25 * var(--core)),
+				color-mix(in srgb, var(--ink) 84%, transparent) calc(var(--center) - .25 * var(--edge) - .75 * var(--core)),
+				var(--ink) calc(var(--center) - var(--core)) calc(var(--center) + var(--core)),
+				color-mix(in srgb, var(--ink) 84%, transparent) calc(var(--center) + .25 * var(--edge) + .75 * var(--core)),
+				color-mix(in srgb, var(--ink) 16%, transparent) calc(var(--center) + .75 * var(--edge) + .25 * var(--core)),
+				transparent calc(var(--center) + var(--edge)));
+			mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+			mask-composite: exclude;
+		}
 	}
 	div:not([inert]):has(:focus-visible) > :global(*) {
 		outline: var(--surface-stroke, 3px) solid var(--spatial-surface-ink, #7db7ff);
