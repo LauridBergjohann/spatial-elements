@@ -161,7 +161,10 @@
 			<p>
 				Choose a <code>focus</code> point in logical pixels and its final <code>anchor</code>
 				as a fraction of the frame. Extend the artwork beyond the viewBox for the final crop.
-				The stage projects the panel directly into the measured hero over 900 ms.
+				The stage aims for 900 ms and gives the camera more time on slow frames.
+				A menu link to the same path uses the projected window too.
+				Set <code>data-portal-exit="right"</code> on a neighbouring window inside its
+				surface to slide and fade it away as the zoom begins.
 				The route can be used as soon as it loads. Mark siblings in the destination
 				backdrop with <code>data-portal-reveal</code> to reveal them with the intro.
 				Use <code>projection="backdrop"</code> for a surface inside a positioned parent.
@@ -170,8 +173,7 @@
 				and <code>displayResolution</code> for a different panel aspect ratio.
 				Use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
 				to move layers and sibling windows with the pointer. To stagger the windows,
-				set <code>--portal-reveal</code> on each wrapper. For example,
-				<code>clamp(0, (var(--portal-time, 1) - 0.7) * 5, 1)</code> fades a window
+				give each wrapper its own interval. <code>data-portal-reveal="0.7 0.9"</code> fades a window
 				in from 70% to 90% of the journey and reverses the fade on Back.
 			</p>
 			<p>
@@ -223,6 +225,8 @@
 			</p>
 			<p>
 				The supporting text moves up with the heading and fades as the heading centres in the compact header.
+				To shrink the scene and title completely while the menu stays pinned, use
+				<code>scrollHeader=&#123;&#123; sticky: false &#125;&#125;</code>.
 				Set <code>scrollHeader=&#123;false&#125;</code> to scroll the whole scene away. Omit both alignment
 				props to keep the original high, centred heading and the compact landscape layout that hides supporting
 				text below 460px of hero height.

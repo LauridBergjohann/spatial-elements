@@ -232,7 +232,7 @@ export const features = {
 		'Compact scroll header',
 		[
 			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products.',
-			'Place the text above, beside or below the subject. As you scroll, the introduction moves up with the title and fades as the title settles in the centre of the header. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
+			'Place the text above, beside or below the subject. The introduction moves up with the title as you scroll. Keep the compact title in view or let it shrink away and pin the main menu instead. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',
 		demo(hall, 'Scroll through the industrial collection'),

@@ -264,7 +264,7 @@
 			if (resolveHero) heroNavigation.prepare(new URL(location.href), new URL(a.href));
 		};
 		const host = stage;
-		const activate = (event: MouseEvent) => { if (isEnhanced) portals.activate(event); };
+		const activate = (event: MouseEvent) => { if (isEnhanced) portals.activate(event, host); };
 		host.addEventListener('click', activate, true);
 		const events = ['pointerover', 'pointerdown', 'focusin'];
 		for (const type of events) document.addEventListener(type, intent);
@@ -1302,9 +1302,6 @@
 	:global([data-portal-destination] > .scene > [data-portal-tint]),
 	:global([data-portal-destination] > .scene > [data-portal-reveal=""]) {
 		opacity: var(--portal-reveal, var(--portal-amount, 0)) !important;
-	}
-	:global([data-portal-destination] > .scene > [data-spatial-backdrop]) {
-		visibility: hidden;
 	}
 	.stage-meter {
 		position: fixed; bottom: 1rem; left: 1rem; z-index: 2147483646;

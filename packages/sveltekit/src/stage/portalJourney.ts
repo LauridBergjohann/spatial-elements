@@ -1,6 +1,6 @@
 import { flushSync } from 'svelte';
 import {
-	clamp, interpolateQuad, portalDuration, portalMountLimit, portalProgress, quadMatrix, rectQuad,
+	advancePortal, clamp, interpolateQuad, portalDuration, portalPathDuration, portalProgress, quadMatrix, rectQuad,
 	type PortalCamera, type PortalDriver, type Quad
 } from '@spatial-elements/core/stage/portalGeometry';
 import { backdropProjection, compositions } from '../spatial-element/backdropProjection.js';
@@ -11,20 +11,46 @@ export const portalReturnContext = Symbol('portal-return');
 export type RegisterReturn = (room: SpatialScene) => () => void;
 
 type Pair = { home: string; destination: string; id: string; item: string; width: number; height: number };
-// The browser can keep changing focal length while Kit mounts the new page.
-// The WebGPU lens takes over the same zoom as the display fills the frame.
-// Bound the launch magnification even if the new route takes several
-// frames to mount. Its derivative eases to zero as the lens takes over.
-const opticalZoom = (elapsed: number, progress = 0) =>
-	1 + 0.2 * (1 - (1 - clamp(elapsed / portalDuration)) ** 3) * (1 - progress) ** 2;
+// The browser can keep moving the desk while Kit fetches and mounts the
+// destination. The live lens takes over at this exact magnification.
+function opticalZoom(elapsed: number, progress = 0) {
+	const ms = Math.min(4 * portalDuration, elapsed);
+	return 1 + 0.65 * ms / (750 + ms) * (1 - progress) ** 2;
+}
 function zoom(scene: HTMLElement, start: number) {
-	const flight = scene.animate([{ scale: '1' }, { scale: String(opticalZoom(portalDuration)) }],
-		{ duration: portalDuration, easing: 'cubic-bezier(.333333,1,.666667,1)', fill: 'both' });
-	flight.startTime = start;
-	return flight;
+	// Continue the same diminishing motion if the first route request
+	// outlasts the nominal shot, without ever zooming through the display.
+	const segment = (delay: number, duration: number) => {
+		const keys = Array.from({ length: 25 }, (_, i) => ({
+			scale: String(opticalZoom(delay + duration * i / 24))
+		}));
+		const flight = scene.animate(keys, { delay, duration, fill: delay ? 'forwards' : 'both' });
+		flight.startTime = start;
+		return flight;
+	};
+	return [segment(0, portalDuration), segment(portalDuration, 3 * portalDuration)];
 }
 
-type Plan = { pair: Pair; reverse: boolean; start: number; requested: number; skip: boolean };
+const exitDuration = 240;
+function departures(scene: HTMLElement, start?: number) {
+	return Array.from(scene.querySelectorAll<HTMLElement>('[data-portal-exit]'), node => {
+		const shift = node.dataset.portalExit === 'right' ? '22%' : '0%';
+		const animation = node.animate([{ opacity: 1, translate: '0%' }, { opacity: 0, translate: shift }],
+			{ duration: exitDuration, easing: 'ease-out', fill: 'both' });
+		if (start === undefined) animation.pause();
+		else animation.startTime = start;
+		return animation;
+	});
+}
+
+// Menu links and history navigation use the same projected window as a
+// direct click. Never treat another origin or a fragment as a portal.
+function triggerFor(stage: HTMLElement, to: URL) {
+	return Array.from(stage.querySelectorAll<HTMLAnchorElement>('[data-spatial-hero]:not([data-portal-copy]) a[data-portal-trigger]'))
+		.find(link => link.origin === to.origin && link.pathname === to.pathname && !link.hash);
+}
+
+type Plan = { pair: Pair; reverse: boolean; start: number; skip: boolean };
 type Route = { from: URL; to: URL; type: string; anchor?: HTMLAnchorElement; time?: number };
 const required = (root: ParentNode, selector: string) => {
 	const node = root.querySelector<HTMLElement>(selector);
@@ -74,7 +100,6 @@ function copyHero(source: View, pair: Pair) {
 	hero.setAttribute('aria-hidden', 'true');
 	hero.removeAttribute('data-catalog-transition-dom');
 	hero.querySelector('.model-links')?.remove();
-	hero.querySelector('[data-portal-prepare]')?.remove();
 	for (const node of hero.querySelectorAll('a,button')) node.removeAttribute('href');
 	// A temporary illustration and the new route can coexist for a frame.
 	const refs = hero.querySelectorAll('[href],[fill]');
@@ -95,31 +120,35 @@ export class PortalNavigation {
 	private pair?: Pair;
 	private plan?: Plan;
 	private active?: PortalJourney;
-	private press?: { anchor: HTMLAnchorElement; animation: Animation; timer: ReturnType<typeof setTimeout> };
+	private press?: { anchor: HTMLAnchorElement; animations: Animation[]; timer: ReturnType<typeof setTimeout> };
 
 	// Run in capture phase, before routing, layout measurement or the next
 	// renderer callback. Do not hijack native navigation or modified clicks.
-	activate(event: MouseEvent) {
+	activate(event: MouseEvent, stage: HTMLElement) {
 		if (event.button || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
 			innerWidth < 720 || innerWidth <= innerHeight || Math.abs(scrollY) > 1 || document.hidden ||
 			document.documentElement.hasAttribute('data-portal-test') ||
 			matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 		const anchor = event.composedPath().find(node => node instanceof HTMLAnchorElement);
-		if (!(anchor instanceof HTMLAnchorElement) || !anchor.dataset.portalTrigger || anchor.origin !== location.origin ||
+		if (!(anchor instanceof HTMLAnchorElement) || anchor.origin !== location.origin ||
 			anchor.hash || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
-		const scene = anchor.closest<HTMLElement>('.scene');
-		if (!scene?.closest('[data-ready="true"][data-progress="0.000"]') ||
-			scene.querySelector('[data-portal-decoded="false"]')) return;
+		const scene = triggerFor(stage, new URL(anchor.href))?.closest<HTMLElement>('.scene');
+		if (!scene?.closest('[data-progress="0.000"]')) return;
+		this.launch(anchor, scene, event.timeStamp || performance.now());
+	}
+
+	private launch(anchor: HTMLAnchorElement, scene: HTMLElement, start: number) {
 		this.releasePress();
-		const animation = zoom(scene, event.timeStamp || performance.now());
-		const timer = setTimeout(() => this.releasePress(), 220);
-		this.press = { anchor, animation, timer };
+		const animations = [...zoom(scene, start), ...departures(scene, start)];
+		// A prevented click may never be claimed by the router.
+		const timer = setTimeout(() => this.releasePress(), 250);
+		this.press = { anchor, animations, timer };
 	}
 
 	private releasePress() {
 		if (!this.press) return;
 		clearTimeout(this.press.timer);
-		this.press.animation.cancel();
+		this.press.animations.forEach(animation => animation.cancel());
 		this.press = undefined;
 	}
 
@@ -133,7 +162,7 @@ export class PortalNavigation {
 	}
 
 	begin({ from, to, type, anchor, time }: Route, stage: HTMLElement) {
-		this.cancel(anchor);
+		this.cancel(to);
 		let pair = this.pair;
 		this.pair = undefined;
 		if (from.origin !== to.origin || to.hash) return false;
@@ -146,7 +175,7 @@ export class PortalNavigation {
 			if (item && id) pair = { home: to.pathname, destination: from.pathname, item, id, width: innerWidth, height: innerHeight };
 		}
 		const reverse = (type === 'popstate' || type === 'link') && !!pair && from.pathname === pair.destination && to.pathname === pair.home;
-		const trigger = type === 'link' && anchor?.href === to.href ? anchor : undefined;
+		const trigger = !reverse && (type === 'link' || type === 'popstate' || type === 'goto') ? triggerFor(stage, to) : undefined;
 		const id = trigger?.dataset.portalTrigger;
 		const item = trigger?.querySelector<HTMLElement>('[data-portal-item]')?.dataset.portalItem;
 		const selected = reverse ? pair : id && item ? {
@@ -156,12 +185,14 @@ export class PortalNavigation {
 		const skip = innerWidth < 720 || innerWidth <= innerHeight || innerWidth !== selected.width ||
 			innerHeight !== selected.height || Math.abs(scrollY) > 1 || document.hidden ||
 			matchMedia('(prefers-reduced-motion: reduce)').matches;
-		// Queueing an input during a busy frame is not a slow route. Keep
-		// the activation deadline but measure data latency from Kit's request.
-		const requested = performance.now();
-		const start = time || requested;
-		this.plan = { pair: selected, reverse, start, requested, skip };
+		const start = time || performance.now();
+		this.plan = { pair: selected, reverse, start, skip };
 		if (skip) this.releasePress();
+		else if (trigger && !document.documentElement.hasAttribute('data-portal-test')) {
+			const scene = trigger.closest<HTMLElement>('.scene');
+			if (!this.press && scene) this.launch(anchor ?? trigger, scene, start);
+			if (this.press) clearTimeout(this.press.timer);
+		}
 		return true;
 	}
 
@@ -172,16 +203,11 @@ export class PortalNavigation {
 		this.releasePress();
 		this.plan = undefined;
 		if (!plan) return false;
-		// The click zoom has a short handoff window. History restoration
-		// has no running zoom to interrupt, so it can use the full mount
-		// budget while still reserving 300 ms for the return camera.
-		const deadline = plan.reverse ? plan.start + portalMountLimit : plan.requested + 160;
-		if (!driver || plan.skip || performance.now() > deadline) return true;
+		if (!driver || plan.skip) return true;
 		try {
 			const source = mounted(stage, plan.pair);
 			if (source.hero.dataset.progress !== '0.000' || !source.item.getClientRects().length ||
-				source.backdrop.querySelector('[data-portal-decoded="false"]') ||
-				(!plan.reverse && (!source.backdrop.hasAttribute('data-display') || source.hero.dataset.ready !== 'true'))) return true;
+				(!plan.reverse && !source.backdrop.hasAttribute('data-display'))) return true;
 			const journey = new PortalJourney(stage, driver, source, plan, () => {
 				if (this.active === journey) this.active = undefined;
 			});
@@ -211,7 +237,9 @@ class PortalJourney {
 	private source: View;
 	private origin: Quad;
 	private camera?: PortalCamera;
-	private zoom?: Animation;
+	private zoom: Animation[] = [];
+	private exits: Animation[] = [];
+	private poster = false;
 	private roomHeight = 0;
 	firstPaint?: Promise<void>;
 	private cleanups: (() => void)[] = [];
@@ -254,7 +282,10 @@ class PortalJourney {
 		this.overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:1';
 		this.overlay.inert = true;
 		this.overlay.append(this.actor);
-		if (!reverse && !driver.detachPortal(this.source.hero)) throw new Error('Missing active desk');
+		if (!reverse) {
+			this.poster = view.hero.dataset.ready !== 'true';
+			if (!this.poster && !driver.detachPortal(this.source.hero)) throw new Error('Missing active desk');
+		}
 		this.root.dataset.spatialPortal = pair.id;
 		this.root.dataset.portalDirection = this.overlay.dataset.portalFlight;
 		const finish = () => this.dispose();
@@ -273,10 +304,9 @@ class PortalJourney {
 		const observer = new MutationObserver(() => { if (theme() !== initialTheme) finish(); });
 		observer.observe(this.root, { attributes: true, attributeFilter: ['data-theme', 'data-ps-theme'] });
 		this.cleanups.push(() => observer.disconnect());
-		// Scroll restoration or a throttled display can suppress the last RAF.
-		// Retire the copy at the same deadline, allowing one frame to dock.
-		this.timer = setTimeout(finish, this.manual ? 90000 :
-			Math.max(0, plan.start + portalDuration + 17 - performance.now()));
+		// Only guard against a lost renderer. Route latency and frame time
+		// must never act as deadlines for the visible shot.
+		this.timer = setTimeout(finish, this.manual ? 90000 : 15000);
 	}
 
 	// Submit one frame of the persistent canvas before synchronous layout
@@ -287,6 +317,7 @@ class PortalJourney {
 		const scene = required(room, '.scene');
 		required(this.stage, '.stage-dom-layer').append(room);
 		this.zoom = zoom(scene, this.plan.start);
+		this.exits = departures(scene, this.plan.start);
 		this.firstPaint = new Promise<void>(resolve => {
 			const deadline = setTimeout(resolve, 50);
 			const frame = requestAnimationFrame(() => setTimeout(resolve, 0));
@@ -308,6 +339,16 @@ class PortalJourney {
 	start(retried = false) {
 		const { reverse, pair, start } = this.plan;
 		if (this.disposed) return false;
+		// Keep the launch on the compositor through Kit's synchronous
+		// layout and focus restoration. Start counting camera frames only
+		// when the browser is actually ready to draw the new page.
+		if (!retried && this.zoom.length) {
+			const frame = requestAnimationFrame(() => {
+				try { this.start(true); } catch { this.dispose(false); }
+			});
+			this.cleanups.push(() => cancelAnimationFrame(frame));
+			return true;
+		}
 		const target = mounted(this.stage, pair);
 		// Avoid laying out a second desk during the route commit.
 		if (!this.source.hero.isConnected) required(this.stage, '.stage-dom-layer').append(this.source.hero);
@@ -316,26 +357,21 @@ class PortalJourney {
 		const rect = hero.hero.getBoundingClientRect();
 		const goal = { x: rect.width, y: rect.height };
 		if (!rect.width || !rect.height || Math.abs(rect.top) > 1 || Math.abs(rect.left) > 1 ||
-			innerWidth !== pair.width || innerHeight !== pair.height || Math.abs(scrollY) > 1 ||
-			(!this.manual && performance.now() - start > portalMountLimit)) {
+			innerWidth !== pair.width || innerHeight !== pair.height || Math.abs(scrollY) > 1) {
 			this.dispose(false);
 			return false;
 		}
-		this.camera = this.driver.openPortal(pair.id, goal, reverse);
+		if (!this.poster) this.camera = this.driver.openPortal(pair.id, goal, reverse);
 		// On a direct visit the desk may still be loading at the first
 		// breadcrumb click. Keep the inert source on top, never block Kit.
 		const ready = this.driver.spatialHeroReady;
 		if (!this.camera && reverse && ready && !retried) {
-			const timeout = this.manual ? undefined :
-				setTimeout(() => this.dispose(false), start + portalMountLimit - performance.now());
-			this.cleanups.push(() => clearTimeout(timeout));
 			void ready.then(() => {
-				clearTimeout(timeout);
 				this.start(true);
 			}).catch(() => this.dispose(false));
 			return false;
 		}
-		if (!this.camera) {
+		if (!this.camera && !this.poster) {
 			this.dispose(false);
 			return false;
 		}
@@ -353,16 +389,17 @@ class PortalJourney {
 		const backdrop = hero.backdrop;
 		const prior = backdrop.style.visibility;
 		const roomScene = required(room.hero, '.scene');
-		this.zoom?.cancel();
+		for (const animation of this.zoom) animation.cancel();
 		this.hide(room);
 		this.hide(hero);
 		room.hero.style.setProperty('--portal-height', this.roomHeight + 'px');
 		room.hero.dataset.portalRoom = '';
 		hero.hero.dataset.portalDestination = '';
-		backdrop.style.visibility = 'hidden';
+		if (this.camera) backdrop.style.visibility = 'hidden';
 		scene.append(this.overlay);
 		this.cleanups.push(() => {
 			backdrop.style.visibility = prior;
+			if (this.poster) backdrop.style.removeProperty('opacity');
 			delete room.hero.dataset.portalRoom;
 			delete hero.hero.dataset.portalDestination;
 			room.hero.style.removeProperty('--portal-height');
@@ -385,20 +422,18 @@ class PortalJourney {
 				for (const node of nodes) node.style.setProperty(key, next);
 			};
 		};
-		const copyOpacity = fade(room.hero, ':scope > :is(.copy,.scroll,.scan), .surfaces > [data-spatial-surface]', '--portal-copy');
+		const copyOpacity = fade(room.hero, ':scope > :is(.copy,.scroll,.scan), .surfaces > [data-spatial-surface]:not(:has([data-portal-exit]))', '--portal-copy');
 		const bezel = fade(roomScene, ':scope > canvas', '--portal-bezel');
 		const reveal = fade(hero.hero, ':scope > :is(.copy,.scroll,.scan), :scope > .scene > :is([data-portal-tint],[data-portal-reveal=""])', '--portal-amount');
 		const stagger = fade(scene, ':scope > [data-portal-reveal=""]', '--portal-time');
-		// The first paint must still show the clicked pose after a cold route
-		// mount. Fit the full path into the remaining activation budget.
-		const mountedAt = this.manual ? 0 : performance.now() - start;
-		if (mountedAt > portalMountLimit) {
-			this.dispose();
-			return false;
-		}
+		if (!this.exits.length) this.exits = departures(roomScene);
+		for (const animation of this.exits) animation.pause();
+		const pathStart = performance.now();
+		const lead = this.zoom.length ? Math.max(0, pathStart - start) : 0;
+		const duration = portalPathDuration(lead);
 		// Bake the launch zoom into the starting quad just once. Applying
 		// a second, changing zoom to the moving editor made it overshoot.
-		const scale = this.zoom ? opticalZoom(mountedAt) : 1;
+		const scale = opticalZoom(lead);
 		const a = reverse ? final : this.origin.map(({ x, y }) => ({
 			x: x + (x - goal.x / 2) * (scale - 1),
 			y: y + (y - this.roomHeight / 2) * (scale - 1)
@@ -407,16 +442,15 @@ class PortalJourney {
 		const width = parseFloat(this.actor.style.width), height = parseFloat(this.actor.style.height);
 		const transform = (p: number) =>
 			'matrix3d(' + quadMatrix(interpolateQuad(a, b, p), width, height).join(',') + ')';
-		// Run the four-corner path and timed reveals on one compositor
-		// timeline. A missed room draw must not skip an entire window fade.
+		// Scrub all tracks from the submitted camera frame. In particular,
+		// a delayed frame must not let an independent fade run to completion.
 		const animations: Animation[] = [];
 		const play = (node: HTMLElement, keys: Keyframe[]) => {
 			const animation = node.animate(keys, {
-				duration: portalDuration - mountedAt, direction: reverse ? 'reverse' : 'normal', fill: 'both'
+				duration: portalDuration, direction: reverse ? 'reverse' : 'normal', fill: 'both'
 			});
 			animations.push(animation);
-			if (this.manual) animation.pause();
-			else animation.startTime = start + mountedAt;
+			animation.pause();
 		};
 		this.cleanups.push(() => animations.forEach(animation => animation.cancel()));
 		play(this.actor, Array.from({ length: 61 }, (_, i) => ({
@@ -430,25 +464,32 @@ class PortalJourney {
 				{ opacity: 1, offset: to }, { opacity: 1 }
 			]);
 		}
-		let last = -1;
+		let previous = pathStart, elapsed = 0;
 		const paint = (now: number) => {
 			if (this.disposed) return;
 			try {
 				const manual = this.manual && this.root.hasAttribute('data-portal-step');
-				const elapsed = manual ? clamp(Number(this.root.dataset.portalStep)) * portalDuration : now - start;
-				if (manual && elapsed === last && !this.root.hasAttribute('data-portal-swap')) return;
-				last = elapsed;
-				const p = portalProgress(elapsed, reverse, mountedAt);
+				const next = manual ? clamp(Number(this.root.dataset.portalStep)) * portalDuration
+					: advancePortal(elapsed, now - previous, duration);
+				if (manual && next === elapsed && previous !== pathStart && !this.root.hasAttribute('data-portal-swap')) return;
+				previous = now;
+				elapsed = next;
+				const p = portalProgress(elapsed, reverse);
 				const complete = elapsed >= portalDuration;
-				if (this.zoom) {
-					const scale = opticalZoom(elapsed, p);
-					roomScene.style.scale = String(scale);
-				}
+				const t = elapsed / portalDuration;
+				const exitTime = reverse ? (1 - t) * duration : lead + t * duration;
+				for (const animation of this.exits) animation.currentTime = Math.min(exitDuration, exitTime);
+				if (this.poster) {
+					// The first click can precede the first WebGPU frame. Carry the
+					// visible poster and the same four window corners through instead.
+					roomScene.style.scale = String(scale + (2.5 - scale) * p);
+					roomScene.style.opacity = String(1 - p);
+					backdrop.style.opacity = String(p);
+				} else if (this.zoom.length) roomScene.style.scale = String(opticalZoom(exitTime, p));
 				reveal(clamp((p - 0.24) / 0.7));
 				copyOpacity(clamp(1 - p / 0.24));
 				bezel(clamp((1 - p) * 3));
 				// Start the stagger with the measured path in both directions.
-				const t = clamp((elapsed - mountedAt) / (portalDuration - mountedAt));
 				stagger(reverse ? 1 - t : t);
 				if (reverse) {
 					for (const node of [scene, room.backdrop]) {
@@ -458,18 +499,18 @@ class PortalJourney {
 				}
 				// The submitted canvas and strips are already at the launch pose.
 				// Keep that frame through mount instead of drawing the desk twice.
-				if (reverse || this.manual || p > 0) {
+				if (camera && (reverse || this.manual || p > 0)) {
 					project(goal, p);
 					camera.draw(p);
 				}
-				if (this.manual) for (const animation of animations) animation.currentTime = elapsed;
+				for (const animation of animations) animation.currentTime = elapsed;
 				this.overlay.dataset.progress = p.toFixed(5);
 				this.overlay.dataset.elapsed = String(Math.round(elapsed));
 				if (complete && (!manual || this.root.hasAttribute('data-portal-swap'))) this.dispose();
 			} catch { this.dispose(false); }
 		};
 		this.cleanups.push(this.driver.animatePortal(paint));
-		paint(start + mountedAt);
+		paint(pathStart);
 		return !this.disposed;
 	}
 
@@ -479,7 +520,8 @@ class PortalJourney {
 		this.onDispose();
 		this.abort.abort();
 		clearTimeout(this.timer);
-		this.zoom?.cancel();
+		for (const animation of this.zoom) animation.cancel();
+		for (const animation of this.exits) animation.cancel();
 		this.camera?.release();
 		for (const cleanup of this.cleanups.reverse()) cleanup();
 		this.source.hero.remove();

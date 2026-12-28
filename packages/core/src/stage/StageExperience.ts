@@ -4071,6 +4071,9 @@ export class StageExperience {
 	}
 
 	private renderFrame(force = false) {
+		// Synchronous page binding and scroll callbacks can also submit a
+		// frame. Only the portal owns the lens until the handoff is done.
+		if (this.portalUpdate) return;
 		if (!this.meter) return this.submitFrame(force);
 		const end = this.meter.begin(this.journey ? 'journey' : this.scrollActive ? 'scroll' :
 			this.viewportTarget ? 'detail' : this.spatialHero ? 'hero' : 'page', this.spatialHero?.diagnostics);

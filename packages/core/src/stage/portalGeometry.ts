@@ -1,16 +1,23 @@
 export type Point = { x: number; y: number };
 export type Quad = [Point, Point, Point, Point]; // clockwise from top left
 export const portalDuration = 900;
-// Keep at least a third of the shot for the measured camera path, even
-// on a cold mount. Until then the compositor is already moving the room.
-export const portalMountLimit = portalDuration * 2 / 3;
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// One clock for the entire shot. No second ease at the former route boundary.
-export function portalProgress(elapsed: number, reverse = false, mountedAt = 0) {
-	const offset = Math.min(mountedAt, portalMountLimit);
-	const t = clamp((elapsed - offset) / (portalDuration - offset));
+// A route can take longer to mount than the entire shot. Credit only the
+// visible lead-in, never network latency or a blocked rendering thread.
+export function portalPathDuration(lead: number) {
+	return portalDuration - Math.min(portalDuration / 5, Math.max(0, lead));
+}
+
+// Keep the lens, artwork and window fades together after a missed frame.
+// The clock is in nominal shot milliseconds, including in frame-step mode.
+export function advancePortal(elapsed: number, delta: number, duration: number) {
+	return Math.min(portalDuration, elapsed + Math.min(45, Math.max(0, delta)) * portalDuration / duration);
+}
+
+export function portalProgress(elapsed: number, reverse = false) {
+	const t = clamp(elapsed / portalDuration);
 	const u = reverse ? 1 - t : t;
 	// Zero velocity at each dock, in both directions.
 	return u * u * (3 - 2 * u);

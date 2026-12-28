@@ -293,6 +293,8 @@ export interface SpatialHeroScene {
 	compactCamera?: SpatialHeroCamera;
 }
 export interface SpatialHeroScrollHeader {
+	/** Keep the compact title pinned. Set false to collapse past it and pin the site navigation instead. */
+	sticky?: boolean;
 	height?: number;
 	backToTopLabel?: string;
 }

@@ -141,13 +141,14 @@
 		spatialHeroCompactHeight(typeof scrollHeader === 'object' ? scrollHeader.height : undefined)
 	);
 	const openHeight = $derived(spatialHeroHeightCSS(height, compactHeight));
+	const pinTitle = $derived(typeof scrollHeader === 'object' ? scrollHeader.sticky !== false : scrollHeader);
 	const topLabel = $derived(
 		typeof scrollHeader === 'object'
 			? (scrollHeader.backToTopLabel ?? 'Back to top')
 			: 'Back to top'
 	);
 	const contentOpacity = $derived(Math.max(0, 1 - progress * 2.5));
-	const returning = $derived(contentOpacity === 0 && !!scrollHeader);
+	const returning = $derived(contentOpacity === 0 && pinTitle);
 	const headingId = $props.id();
 	function activateTitle(event: MouseEvent) {
 		// The heading sits over the full-width control so native selection still works.
@@ -164,21 +165,22 @@
 	}
 	function nextSection() {
 		window.scrollTo({
-			top: start + fullHeight - (scrollHeader ? compactHeight : 0),
+			top: start + fullHeight - (pinTitle ? compactHeight : navigationHeight),
 			behavior: reducedMotion ? 'instant' : 'smooth'
 		});
 	}
 	$effect(() => {
 		const page = placeholder.closest<HTMLElement>('.content-page');
-		if (!page || !scrollHeader) return;
+		if (!page) return;
 		// Native anchors and the virtual document both read the section's scroll margin.
 		const previous = page.style.getPropertyValue('--ps-scroll-offset');
-		page.style.setProperty('--ps-scroll-offset', `${compactHeight}px`);
+		page.style.setProperty('--ps-scroll-offset', pinTitle ? `${compactHeight}px` : 'var(--ps-nav-height, 0px)');
 		return () => {
 			if (previous) page.style.setProperty('--ps-scroll-offset', previous);
 			else page.style.removeProperty('--ps-scroll-offset');
 		};
 	});
+	let navigationHeight = 0;
 	onMount(() => {
 		const host = placeholder.closest<HTMLElement>('.stage-dom-layer');
 		if (!host) return;
@@ -196,7 +198,10 @@
 				? sampleSpatialHero(dy, fullHeight, compactHeight)
 				: { progress: 0, height: fullHeight };
 			const top = scrollHeader ? Math.max(0, -dy) : -dy;
-			const docked = sample.progress === 1;
+			// A non-sticky scene still uses the same camera and title motion.
+			// Let its lower edge follow the next section all the way offscreen.
+			const visibleHeight = pinTitle || !scrollHeader ? sample.height : Math.max(0, fullHeight - Math.max(0, dy));
+			const docked = pinTitle && sample.progress === 1;
 			if (docked && progress === 1 && !force) return;
 
 			// Once docked, keep the same heading outside the translated document.
@@ -208,11 +213,11 @@
 			}
 			progress = sample.progress;
 			if (backdrop && progress) controls?.cancel();
-			contentTop = Math.max(0, top + sample.height);
+			contentTop = Math.max(0, top + visibleHeight);
 			const enhanced = !docked && stageElement?.classList.contains('stage-virtual-scroll-active');
 			visual.style.position = enhanced ? 'absolute' : 'fixed';
 			visual.style.transform = enhanced ? `translateY(${visualScroll}px)` : '';
-			visual.style.height = `${sample.height}px`;
+			visual.style.height = `${visibleHeight}px`;
 			visual.style.top = `${top}px`;
 			visual.style.setProperty('--hero-full-height', `${fullHeight}px`);
 			visual.style.setProperty('--hero-crop', `${-(fullHeight - sample.height) * 0.48}px`);
@@ -242,6 +247,7 @@
 			const frame = host!.getBoundingClientRect();
 			const style = getComputedStyle(placeholder);
 			const nav = parseFloat(style.getPropertyValue('--ps-nav-height')) || 0;
+			navigationHeight = nav;
 			start = Math.max(0, rect.top - frame.top - nav);
 			reducedMotion = query.matches;
 			if (aligned) {
@@ -439,6 +445,7 @@
 	bind:this={placeholder}
 	id={section.id}
 	data-spatial-hero-placeholder
+	data-hero-sticky-menu={!pinTitle ? '' : undefined}
 	data-hero-breadcrumbs={showBreadcrumbs || undefined}
 	data-hero-trail-tone={showBreadcrumbs ? overlayTone : undefined}
 	data-ps-section
@@ -449,14 +456,14 @@
 		bind:this={visual}
 		class="spatial-hero"
 		data-spatial-hero
-		data-stage-fixed-overlay={progress === 1 ? '' : undefined}
+		data-stage-fixed-overlay={pinTitle && progress === 1 ? '' : undefined}
 		data-overlay-tone={overlayTone}
 		class:withTrail={showBreadcrumbs}
 		class:aligned
 		data-align={aligned ? contentAlignment ?? 'center' : undefined}
 		data-vertical={aligned ? contentVerticalAlignment ?? 'center' : undefined}
 		data-trail={showBreadcrumbs || undefined}
-		class:compact={progress >= 0.95}
+		class:compact={pinTitle && progress >= 0.95}
 		class:returning
 		class:compactTitle={titleVisibility === 'compact'}
 		class:noGradient={overlay === 'none'}
@@ -499,7 +506,7 @@
 					aria-label="Models in the scene"
 					class="model-links"
 					style:opacity={contentOpacity}
-					inert={returning}
+					inert={contentOpacity === 0}
 				>
 					{#each elements as placement, index (placement.placementId ?? index)}
 						{@const link = links[index]}
@@ -533,7 +540,7 @@
 				<ChevronUp size={24} aria-hidden="true" />
 			</button>
 		{/if}
-		<div class="copy" bind:this={copy}>
+		<div class="copy" bind:this={copy} style:opacity={pinTitle ? undefined : Math.min(1, (1 - progress) * 2)}>
 			<div class="block" bind:this={block}>
 				{#if aligned && eyebrow}
 					<p class="eyebrow" style:opacity={contentOpacity} inert={contentOpacity === 0}>{eyebrow}</p>
@@ -548,7 +555,7 @@
 				</div>
 			</div>
 		</div>
-		{#if brand}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
+		{#if brand && pinTitle}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
 				{@render brand()}
 			</div>{/if}
 		{#if showScan}

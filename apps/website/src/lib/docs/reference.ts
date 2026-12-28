@@ -1642,11 +1642,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroScrollHeader {\n\theight?: number;\n\tbackToTopLabel?: string;\n}',
+			'interface SpatialHeroScrollHeader {\n\t/** Keep the compact title pinned. Set false to collapse past it and pin the site navigation instead. */\n\tsticky?: boolean;\n\theight?: number;\n\tbackToTopLabel?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'sticky',
+						id: 'spatial-hero-scroll-header-sticky',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Keep the compact title pinned. Set false to collapse past it and pin the site navigation instead.'
+					},
 					{
 						name: 'height',
 						id: 'spatial-hero-scroll-header-height',

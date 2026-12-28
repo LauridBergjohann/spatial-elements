@@ -83,17 +83,18 @@ An anchor with `data-portal-trigger` names the backdrop. A single child with
 `data-portal-item` names the corresponding non-interactive visual on both pages.
 Use the same intrinsic dimensions and typography at both ends.
 
-On activation the browser starts a compositor zoom while Kit navigates.
-When the data is available within 160 ms of Kit starting navigation, the
-bridge retains the submitted room, lens and display strips. It measures
-the four corners of the hovered item without the extra zoom. After the
-destination mounts, the camera takes over from the current magnification
-and keeps the original deadline. The return trip has no initial zoom.
-It can use the full preparation budget for restoring the page. In either
-direction, if less than 300 ms remain for the measured camera path,
-navigation finishes normally.
+The stage matches the monitor link by origin and path. A menu link or
+browser Forward to that path uses the same window. The browser starts a
+zoom while Kit navigates. Add `data-portal-exit="right"` to the content
+inside a neighbouring surface to slide it aside and fade it out in 240 ms.
+Back reverses that movement. The stage measures the four corners without
+the launch zoom and transfers the current magnification to the live lens.
+If the poster is still visible on the first click, it supplies the room
+while the window travels to the measured destination.
 
-The stage samples one 900 ms curve in its render loop. Before measuring the
+The shot targets 900 ms. The launch accounts for up to 180 ms of that
+time. A slow mount or a long frame extends the trip so the camera and
+the fades can finish together. Before measuring the
 return position, it commits the projected windows and removes the poster crop.
 The camera interpolates
 inverse depth, the curved strips flatten into the measured hero and the
@@ -123,7 +124,7 @@ a minute. For a detail page with its own return link, pass the desk as
 return route. The stage keeps that scene available while the backdrop is
 mounted and can prepare it on direct visits, even after a reload. Navigation, input,
 focus changes, resize, a theme change or leaving the tab release the
-visuals. Portrait, reduced motion, incomplete assets and a scrolled or
+visuals. Portrait, reduced motion, missing endpoints and a scrolled or
 changed layout bypass the effect. Keep a regular link outside the hero.
 The current profile assumes a front-facing horizontal curve and an
 unobstructed panel with all its strips visible.

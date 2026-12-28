@@ -89,6 +89,10 @@
 <style>
  .spatial-shell-track { position: relative; z-index: 30; height: calc(var(--ps-nav-height) + var(--ps-sticky-range)); margin-bottom: calc(-1 * var(--ps-sticky-range)); pointer-events: none; }
  .spatial-shell-rack { position: sticky; top: 0; height: var(--ps-nav-height); pointer-events: none; }
+ :global(.stage:has([data-hero-sticky-menu])) .spatial-shell-rack { --spatial-shell-fixed: 1; }
+ :global(.stage:not(.stage-virtual-scroll-active):has([data-hero-sticky-menu])) .spatial-shell-rack {
+  position: fixed; inset: 0 0 auto;
+ }
  .spatial-shell-rack :global(.ps-navigation) { pointer-events: auto; }
  /* Native navigation retains its semantic DOM and shares the spatial material,
   * including the SSR/no-GPU fallback. GPU glass replaces only its surface. */

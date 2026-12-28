@@ -1218,13 +1218,16 @@ export class SpatialHeroScene {
 				// Keep the GPU allocation stable as the CSS height opens up. The
 				// physical lens and the DOM both project into the changing CSS box.
 				const bufferHeight = this.portal ? frame.height : height;
-				const ratio = Math.min(1, Math.sqrt((preview ? 245760 : 2073600) / (width * bufferHeight)));
+				// Only the surrounding room needs a moving GPU buffer. The
+				// artwork and text keep their full CSS resolution throughout.
+				const budget = preview ? 245760 : this.portal ? 1048576 : 2073600;
+				const ratio = Math.min(1, Math.sqrt(budget / (width * bufferHeight)));
 				const step = preview ? 16 : 1;
 				const pixels = (v: number) => Math.max(step, Math.round((v * ratio) / step) * step);
 				const buffer = this.entrance?.flight.buffer;
 				const w = buffer?.width ?? (preview ? pixels(width) : width);
 				const h = buffer?.height ?? (preview ? pixels(height) : bufferHeight);
-				const size = w + '/' + h;
+				const size = w + '/' + h + '/' + ratio;
 				if (size !== this.size) {
 					renderer.setPixelRatio(preview || buffer ? 1 : ratio);
 					renderer.setSize(w, h, false);
