@@ -11,7 +11,7 @@ import {
 	TextureLoader,
 	type WebGPURenderer
 } from 'three/webgpu';
-import { previewDistance, SpatialHeroScene } from './SpatialHeroScene.js';
+import { heroPixelRatio, previewDistance, SpatialHeroScene } from './SpatialHeroScene.js';
 import { SpatialElementAssetManager } from '../catalog/assets/SpatialElementAssetManager.js';
 import type { EnvironmentCache } from '../catalog/EnvironmentCache.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
@@ -424,4 +424,15 @@ it('refines and shrinks an auto mesh only after crossing its hysteresis band', a
 		expect(manager.getStats()).toMatchObject({ activeInstances: 1, activeLeases: 1 });
 	} finally { scene.dispose(); manager.dispose(); }
 	expect(manager.getStats().activeLeases).toBe(0);
+});
+
+it('supersamples detailed heroes within budget without changing preview or portal targets', () => {
+	const area = 1920 * 800;
+	expect(heroPixelRatio(area)).toBe(1);
+	expect(heroPixelRatio(area, 2)).toBe(2);
+	expect(heroPixelRatio(area, NaN)).toBe(1);
+	expect(heroPixelRatio(area, 5)).toBe(2);
+	expect(heroPixelRatio(3840 * 2160, 2) ** 2 * 3840 * 2160).toBeCloseTo(6220800);
+	expect(heroPixelRatio(area, 2, true)).toEqual(heroPixelRatio(area, 1, true));
+	expect(heroPixelRatio(area, 2, false, true)).toEqual(heroPixelRatio(area, 1, false, true));
 });

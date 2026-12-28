@@ -28,10 +28,12 @@
 		compose?: BackdropComposition;
 		/** Shared perspective for centred sibling elements marked data-spatial-plane. */
 		camera?: (width: number, height: number) => BackdropCamera;
+		/** Named SVG layers drawn above sibling windows on the destination. Requires compose. */
+		foreground?: Snippet;
 		children: Snippet;
 	}
 
-	let { id, layout, surface, returnScene, compose, camera, displayResolution, segments = 1, children }: Props = $props();
+	let { id, layout, surface, returnScene, compose, camera, displayResolution, segments = 1, foreground, children }: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const register = getContext<RegisterSurface>(surfaceContext);
 	const registerReturn = getContext<RegisterReturn | undefined>(portalReturnContext);
@@ -160,6 +162,7 @@
 
 <div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)}
 	data-portal-home={surface ? undefined : returnScene?.href}
+	data-layered={foreground && compose && !surface ? '' : undefined}
 	data-display={surface ? '' : undefined} aria-hidden="true">
 	<div bind:this={frame} data-backdrop-frame style:width={width + 'px'} style:height={height + 'px'}
 		style:--initial-crop={surface || compose ? undefined : initial}
@@ -168,6 +171,11 @@
 			<g id={symbol}>{@render children()}</g>
 		</svg>
 	</div>
+	{#if foreground && compose && !surface}
+		<svg data-backdrop-foreground {width} {height} overflow="visible" aria-hidden="true">
+			{@render foreground()}
+		</svg>
+	{/if}
 	{#if surface}
 		{#each Array(count) as _, i (i)}
 			<div data-backdrop-strip={i} style:width={span + 'px'} style:height={height + 'px'} hidden inert>
@@ -196,7 +204,14 @@
 		contain: layout;
 		will-change: transform;
 	}
-	[data-spatial-backdrop]:not([data-display]) { container-type: size; }
+	[data-spatial-backdrop]:not([data-display], [data-layered]) { container-type: size; }
+	/* Leave the host in the scene stacking context so panels can sit between the two SVGs. */
+	[data-backdrop-foreground] {
+		position: absolute;
+		inset: 0;
+		z-index: var(--spatial-foreground-z, 10);
+		pointer-events: none;
+	}
 	[data-spatial-backdrop]:not([data-display]) [data-backdrop-frame] { transform: var(--initial-crop); }
 	svg { display: block; }
 	[data-backdrop-frame] { will-change: transform; }

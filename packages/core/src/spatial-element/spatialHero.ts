@@ -76,6 +76,9 @@ export interface SpatialHeroCamera {
 	previewShift?: number;
 	/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */
 	previewParallax?: number;
+	/** Pixels per CSS pixel when the hero camera is at rest (1–2, default 1). Set on the primary camera.
+	 * The renderer caps the total pixel count and keeps previews and flights at their normal budget. */
+	renderScale?: number;
 	/** Reduce pointer and device travel near a photographic capture point. */
 	parallax?: number;
 	/** Widen the field of view on narrower crops to retain the authored framing. */

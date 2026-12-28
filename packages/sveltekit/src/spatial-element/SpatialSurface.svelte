@@ -60,7 +60,7 @@
 	div[inert] {
 		pointer-events: none;
 	}
-	/* Outline the content so its border radius and hover transform are preserved. */
+	/* Hover and keyboard focus use the same outline without moving the hit area. */
 	@media (prefers-reduced-motion: reduce) {
 		div:not([inert]):global([data-surface-scan]) > :global(*) {
 			outline: var(--surface-stroke, 3px) solid

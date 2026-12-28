@@ -13,8 +13,8 @@ export function backdropPlanes(scene: HTMLElement, camera: BackdropCamera) {
 			.map(Number);
 		if (
 			!node.offsetWidth ||
-			!(depth >= 0 && depth < 1) ||
-			![yaw, pitch, roll].every(Number.isFinite)
+			depth >= 1 ||
+			![depth, yaw, pitch, roll].every(Number.isFinite)
 		)
 			return;
 		const project = backdropPlane(

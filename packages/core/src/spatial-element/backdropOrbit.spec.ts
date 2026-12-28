@@ -6,14 +6,15 @@ const camera = { target: [400, 300], distance: 1000, orbit: [5, 2.5] } as const;
 test('one orbit preserves the pivot, scales at rest and produces depth-dependent parallax', () => {
 	const rest = backdropView(camera, 0, 0);
 	const orbit = backdropView(camera, 1, 0);
-	let previous = -1;
-	for (const depth of [0, 0.1, 0.25, 0.4]) {
+	let previous = -Infinity;
+	for (const depth of [-0.4, -0.12, 0, 0.1, 0.25, 0.4]) {
 		const project = backdropPlane(camera, 400, 300, 200, depth, 0, 0, 0);
 		const base = project(rest);
 		expect(base.matrix[0] / base.matrix[15]).toBeCloseTo(1);
 		const moved = project(orbit);
 		const shift = moved.matrix[12] / moved.matrix[15];
 		if (!depth) expect(shift).toBeCloseTo(0);
+		else expect(Math.sign(shift)).toBe(Math.sign(depth));
 		expect(shift).toBeGreaterThan(previous);
 		previous = shift;
 		expect(moved.neutral).toEqual(base.eye);

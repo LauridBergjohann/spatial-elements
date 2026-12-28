@@ -1561,7 +1561,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Pixels per CSS pixel when the hero camera is at rest (1–2, default 1). Set on the primary camera.\n\t * The renderer caps the total pixel count and keeps previews and flights at their normal budget. */\n\trenderScale?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -1596,6 +1596,14 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Orbit multiplier for the card camera. Blends back to parallax during the hero flight.'
+					},
+					{
+						name: 'renderScale',
+						id: 'spatial-hero-camera-render-scale',
+						type: 'number',
+						optional: true,
+						description:
+							'Pixels per CSS pixel when the hero camera is at rest (1–2, default 1). Set on the primary camera.\nThe renderer caps the total pixel count and keeps previews and flights at their normal budget.'
 					},
 					{
 						name: 'parallax',
@@ -8122,6 +8130,14 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Shared perspective for centred sibling elements marked data-spatial-plane.'
+					},
+					{
+						name: 'foreground',
+						id: 'spatial-backdrop-foreground',
+						type: 'Snippet',
+						optional: true,
+						description:
+							'Named SVG layers drawn above sibling windows on the destination. Requires compose.'
 					},
 					{
 						name: 'children',

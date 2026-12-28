@@ -243,14 +243,6 @@ class PortalJourney {
 			throw new Error('Offscreen shared item');
 		this.source = copyHero(view, pair);
 		this.below = copyBelow(stage);
-		// Inert copies lose :hover. Preserve the actual scale at the click
-		// until the independent editor takes its place.
-		const trigger = view.item.closest<HTMLElement>('[data-portal-trigger]');
-		const copy = this.source.item.closest<HTMLElement>('[data-portal-trigger]');
-		if (copy && trigger) {
-			copy.style.transition = 'none';
-			copy.style.transform = getComputedStyle(trigger).transform;
-		}
 		this.actor = item.cloneNode(true) as HTMLElement;
 		const font = getComputedStyle(item);
 		Object.assign(this.actor.style, {
@@ -389,17 +381,25 @@ class PortalJourney {
 		const backdrop = hero.backdrop;
 		const planes = reverse && backdrop.dataset.backdropCamera
 			? backdropPlanes(scene, JSON.parse(backdrop.dataset.backdropCamera)) : undefined;
-		const prior = backdrop.style.visibility;
+		// Foreground artwork travels in destination pixels, in front of the
+		// flying item. Only the background travels through the monitor.
+		const foreground = this.camera && this.composed
+			? backdrop.querySelector<SVGSVGElement>('[data-backdrop-foreground]') : null;
+		const front = foreground ? backdropProjection(backdrop, this.composed) : undefined;
+		const background = front ? required(backdrop, '[data-backdrop-frame]') : backdrop;
+		const prior = background.style.visibility;
 		const roomScene = required(room.hero, '.scene');
 		this.hide(room);
 		this.hide(hero);
 		room.hero.style.setProperty('--portal-height', this.roomHeight + 'px');
 		room.hero.dataset.portalRoom = '';
 		hero.hero.dataset.portalDestination = '';
-		if (this.camera) backdrop.style.visibility = 'hidden';
+		if (this.camera) background.style.visibility = 'hidden';
 		scene.append(this.overlay);
 		this.cleanups.push(() => {
-			backdrop.style.visibility = prior;
+			background.style.visibility = prior;
+			front?.(goal, 1, true);
+			foreground?.style.removeProperty('opacity');
 			if (this.poster) backdrop.style.removeProperty('opacity');
 			delete room.hero.dataset.portalRoom;
 			delete hero.hero.dataset.portalDestination;
@@ -509,6 +509,13 @@ class PortalJourney {
 				// The first renderer tick starts the clock only after that warm-up.
 				if (camera) {
 					project(goal, p);
+					if (foreground && front) {
+						// Keep the foreground off the desk until the display fills
+						// the view, then reveal it in front of the travelling panel.
+						const amount = clamp((p - 0.54) / 0.34);
+						foreground.style.opacity = String(amount * amount * (3 - 2 * amount));
+						if (amount) front(goal, p, true);
+					}
 					camera.draw(p);
 				}
 				for (const animation of animations) animation.currentTime = elapsed;

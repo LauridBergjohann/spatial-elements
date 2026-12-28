@@ -10,20 +10,21 @@ export function backdropProjection(host: HTMLElement, compose?: BackdropComposit
 	// Each chord references the artwork through <use>. Mutating the original
 	// SVG on each tick would rebuild every shadow tree. Set up inheritance
 	// once and vary only the matrices on the common host.
-	const planes = Array.from(frame.querySelectorAll<SVGGElement>('[data-backdrop-plane]'), (node, i) => {
+	const planes = Array.from(host.querySelectorAll<SVGGElement>('[data-backdrop-plane]'), (node, i) => {
 		const key = '--spatial-plane-' + i;
 		if (compose) node.style.transform = 'var(' + key + ')';
-		return { name: node.dataset.backdropPlane!, key };
+		return { name: node.dataset.backdropPlane!, key, front: !!node.closest('[data-backdrop-foreground]') };
 	});
 	const layout = JSON.parse(host.dataset.layout!) as BackdropLayout;
 	const display = { x: frame.offsetWidth || parseFloat(frame.style.width), y: frame.offsetHeight || parseFloat(frame.style.height) };
 	const panel = host.hasAttribute('data-display');
-	return (goal: Point, progress: number) => {
+	return (goal: Point, progress: number, foregroundOnly = false) => {
 		const box = panel ? portalSize(display, goal, progress) : goal;
 		const correction = panel ? display.y / box.y : 1;
 		if (compose) {
 			const poses = compose(box.x, box.y, progress);
-			for (const { name, key } of planes) {
+			for (const { name, key, front } of planes) {
+				if (foregroundOnly && !front) continue;
 				const pose = poses[name];
 				if (!pose) continue;
 				const { x, y, scale } = pose;

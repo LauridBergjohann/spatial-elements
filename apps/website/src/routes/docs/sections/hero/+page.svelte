@@ -162,13 +162,15 @@
 				Return a target in pixels, a camera distance in pixels and two orbit limits in degrees.
 				Place each sibling by its centre. Begin its fallback transform with <code>translate(-50%, -50%)</code>.
 				For example, <code>data-spatial-plane="0.25 -14 -4 2"</code> places a window a quarter
-				of the way towards the viewer with fixed Y, X and Z rotations. Use a child for hover
-				transforms. Keep links and stacking order in the HTML.
+				of the way towards the viewer with fixed Y, X and Z rotations. Use a negative depth
+				to place it behind the orbit target. With <code>compose</code>, put named SVG groups
+				that cover windows in the destination's <code>foreground</code> snippet. Leave them out
+				of the monitor. Control stacking with <code>--spatial-foreground-z</code> (default 10).
 			</p>
 			<p>
 				The backdrop ID matches <code>data-portal-trigger</code> on a native link. Mark one
 				shared child with <code>data-portal-item</code> and give it the same intrinsic size and
-				key on both pages. The stage captures all four corners including hover and moves one
+				key on both pages. The stage captures all four corners and moves one
 				inert copy independently of the lens. Avoid interactive children inside the travelling item.
 			</p>
 			<p>
@@ -184,13 +186,18 @@
 				backdrop with <code>data-portal-reveal</code> to reveal them with the intro.
 				Use <code>projection="backdrop"</code> for a surface inside a positioned parent.
 				Its resolution sets the aspect ratio and its links work without WebGPU.
+				For small labels and fine detail in a 3D hero, set <code>camera.renderScale</code> to a value
+				between 1 and 2. Try 1.5 first. The higher resolution takes effect when the camera settles. Portal flights and
+				card previews keep their usual resolution.
+			</p>
+			<p>
 				For layered artwork, use <code>compose</code> to position named SVG groups
 				and <code>displayResolution</code> for a different panel aspect ratio.
 				Use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
 				to move layers and sibling windows with the pointer or with tilt when the shell enables
 				<code>deviceOrientation</code>. The pointer controls the backdrop within the hero
 				and leaving the hero returns the view to centre. Group artwork inside its surface
-				link to share the hover transform. To stagger the windows,
+				link to share a stable outline on hover and keyboard focus. To stagger the windows,
 				give each wrapper its own interval. <code>data-portal-reveal="0.7 0.9"</code> fades a window
 				in from 70% to 90% of the journey and reverses the fade on Back.
 			</p>

@@ -21,8 +21,14 @@ test('the desk switches products, projects on orbit and releases its links', asy
 	const link = display.locator('a');
 	const first = await link.getAttribute('href');
 	const next = display.getByRole('button');
-	await next.hover();
 	const content = display.locator(':scope > div');
+	// Inspect local transforms: the parent's projection moves with the pointer.
+	const pose = () => content.evaluate(el => {
+		const { transform, scale, translate } = getComputedStyle(el);
+		return [transform, scale, translate];
+	});
+	const rest = await pose();
+	await next.hover();
 	await expect(content).toHaveCSS('outline-style', 'solid');
 	const stroke = await content.evaluate(el => {
 		const css = getComputedStyle(el);
@@ -30,6 +36,7 @@ test('the desk switches products, projects on orbit and releases its links', asy
 	});
 	expect(stroke).toBeGreaterThan(2.4);
 	expect(stroke).toBeLessThan(3.6);
+	expect(await pose()).toEqual(rest);
 	await next.click();
 	const href = await link.getAttribute('href');
 	expect(href).not.toBe(first);
@@ -41,6 +48,8 @@ test('the desk switches products, projects on orbit and releases its links', asy
 	await next.focus();
 	await page.keyboard.press('Shift+Tab');
 	await expect(link).toBeFocused();
+	await expect(content).toHaveCSS('outline-style', 'solid');
+	expect(await pose()).toEqual(rest);
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(href!);
 	await expect(display).toHaveCount(0);

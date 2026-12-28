@@ -70,7 +70,7 @@ in container units and enable `interactive` for native links. This mode
 works without WebGPU. Mesh, world pose and projected size limits apply
 only in the default `world` mode. Wrap a window in a single child with
 its own border radius. The stage outlines that child on hover and keyboard
-focus, compensating for display scale in world mode. Both artwork and
+focus without enlarging it, compensating for display scale in world mode. Both artwork and
 windows can translate with the scene's unitless `--backdrop-x` and
 `--backdrop-y` values (−1 to 1, zero for reduced motion).
 
@@ -79,8 +79,11 @@ To place a group of live windows in a shared perspective, pass
 to the destination backdrop. Place the centre of each absolute sibling with `left` and
 `top`. Begin its fallback transform with `translate(-50%, -50%)`. Set `data-spatial-plane="0.25 -14 -4 2"`
 to lift its centre a quarter of the way from target to camera, then rotate
-it by fixed Y, X and Z angles in degrees. Keep depth in [0, 1). Declare
-stacking order with CSS and apply hover styles on a child. Use the same
+it by fixed Y, X and Z angles in degrees. Depth must be less than 1. Negative depths put a window behind the pivot.
+Use CSS for stacking. With `compose`, put named SVG groups that should
+occlude the windows in the destination's `foreground` snippet. It fades in during
+the second half of the approach, above the windows at `--spatial-foreground-z`
+(default 10). Omit those groups from the display artwork. Use the same
 layout for server rendering. The stage takes over the transform on mount.
 
 For a child renderer, add `data-spatial-eye` to that sibling and listen
