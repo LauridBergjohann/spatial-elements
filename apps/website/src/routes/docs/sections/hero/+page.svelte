@@ -144,6 +144,11 @@
 				and keyboard focus outline follows its rounded corners. Check both the visible
 				and clickable area at the limits of the camera orbit.
 			</p>
+			<p>
+				With <code>scrollHeader={'{{ sticky: false }}'}</code>, the navigation docks at the top
+				as the whole hero scrolls away. The display stays visible on its mesh, and its controls
+				leave the tab order when the supporting text fades out.
+			</p>
 			<h3>Moving through a display</h3>
 			<p>
 				Use the same <a href="/docs/reference/components/#spatial-backdrop">SpatialBackdrop</a>
@@ -152,6 +157,14 @@
 				<code>detail</code> on the destination page. Keep the regular link elsewhere on the page too.
 			</p>
 			{@render source(14)}
+			<p>
+				For perspective on the destination, pass a <code>camera</code> function to the backdrop.
+				Return a target in pixels, a camera distance in pixels and two orbit limits in degrees.
+				Place each sibling by its centre. Begin its fallback transform with <code>translate(-50%, -50%)</code>.
+				For example, <code>data-spatial-plane="0.25 -14 -4 2"</code> places a window a quarter
+				of the way towards the viewer with fixed Y, X and Z rotations. Use a child for hover
+				transforms. Keep links and stacking order in the HTML.
+			</p>
 			<p>
 				The backdrop ID matches <code>data-portal-trigger</code> on a native link. Mark one
 				shared child with <code>data-portal-item</code> and give it the same intrinsic size and

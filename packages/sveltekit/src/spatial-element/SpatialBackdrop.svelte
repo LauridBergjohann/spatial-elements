@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { getContext, onMount, type Snippet } from 'svelte';
 	import type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
+	import type { BackdropCamera } from '@spatial-elements/core/spatial-element/backdropOrbit';
+	import { backdropPlanes } from './backdropPlanes.js';
 	import { type BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
 	import { backdropProjection, compositions, type BackdropComposition } from './backdropProjection.js';
 	import type { SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
@@ -24,10 +26,12 @@
 		displayResolution?: readonly [number, number];
 		/** Resolve named SVG groups to proportional poses for the current crop and portal progress. */
 		compose?: BackdropComposition;
+		/** Shared perspective for centred sibling elements marked data-spatial-plane. */
+		camera?: (width: number, height: number) => BackdropCamera;
 		children: Snippet;
 	}
 
-	let { id, layout, surface, returnScene, compose, displayResolution, segments = 1, children }: Props = $props();
+	let { id, layout, surface, returnScene, compose, camera, displayResolution, segments = 1, children }: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const register = getContext<RegisterSurface>(surfaceContext);
 	const registerReturn = getContext<RegisterReturn | undefined>(portalReturnContext);
@@ -81,6 +85,20 @@
 		const hero = scene.closest<HTMLElement>('[data-spatial-hero]') ?? scene;
 		const media = matchMedia('(prefers-reduced-motion: reduce)');
 		let frame = 0, last = 0, x = 0, y = 0, goalX = 0, goalY = 0;
+		let project: ReturnType<typeof backdropPlanes> | undefined;
+		const resize = () => {
+			if (!camera || !scene.clientWidth || !scene.clientHeight) return;
+			const lens = camera(scene.clientWidth, scene.clientHeight);
+			host.dataset.backdropCamera = JSON.stringify(lens);
+			project = backdropPlanes(scene, lens);
+			project(x, y);
+		};
+		const observer = camera && new ResizeObserver(resize);
+		if (observer) {
+			resize();
+			observer.observe(scene);
+			for (const node of scene.querySelectorAll('[data-spatial-plane]')) observer.observe(node);
+		}
 		const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 		const draw = (now: number) => {
 			frame = 0;
@@ -97,6 +115,7 @@
 			} else frame = requestAnimationFrame(draw);
 			scene.style.setProperty('--backdrop-x', String(x));
 			scene.style.setProperty('--backdrop-y', String(y));
+			project?.(x, y);
 			scene.dispatchEvent(new CustomEvent('spatialbackdropmove', { detail: { x, y } }));
 		};
 		const aim = (u: number, v: number) => {
@@ -125,6 +144,7 @@
 		hero.addEventListener('pointercancel', reset);
 		media.addEventListener('change', reset);
 		return () => {
+			observer?.disconnect();
 			unsubscribe?.();
 			release?.();
 			cancelAnimationFrame(frame);

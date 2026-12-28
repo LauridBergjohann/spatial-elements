@@ -3,6 +3,7 @@ import {
 	advancePortal, clamp, interpolateQuad, portalDuration, portalProgress, quadMatrix, rectQuad,
 	type PortalCamera, type PortalDriver, type Quad
 } from '@spatial-elements/core/stage/portalGeometry';
+import { backdropPlanes } from '../spatial-element/backdropPlanes.js';
 import { backdropProjection, compositions } from '../spatial-element/backdropProjection.js';
 
 import type { SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
@@ -386,6 +387,8 @@ class PortalJourney {
 		const project = backdropProjection(room.backdrop, this.composed);
 		const scene = required(hero.hero, '.scene');
 		const backdrop = hero.backdrop;
+		const planes = reverse && backdrop.dataset.backdropCamera
+			? backdropPlanes(scene, JSON.parse(backdrop.dataset.backdropCamera)) : undefined;
 		const prior = backdrop.style.visibility;
 		const roomScene = required(room.hero, '.scene');
 		this.hide(room);
@@ -494,6 +497,7 @@ class PortalJourney {
 				bezel(clamp((1 - p) * 3));
 				// Start the stagger with the measured path in both directions.
 				stagger(reverse ? 1 - t : t);
+				planes?.(this.depth[0] * p, this.depth[1] * p);
 				scene.dispatchEvent(new CustomEvent(reverse ? 'spatialportalreturn' : 'spatialportalframe', { detail: t }));
 				if (reverse) {
 					for (const node of [scene, room.backdrop]) {

@@ -8116,6 +8116,14 @@ export const reference: ReferenceEntry[] = [
 							'Resolve named SVG groups to proportional poses for the current crop and portal progress.'
 					},
 					{
+						name: 'camera',
+						id: 'spatial-backdrop-camera',
+						type: '(width: number, height: number) => BackdropCamera',
+						optional: true,
+						description:
+							'Shared perspective for centred sibling elements marked data-spatial-plane.'
+					},
+					{
 						name: 'children',
 						id: 'spatial-backdrop-children',
 						type: 'Snippet',

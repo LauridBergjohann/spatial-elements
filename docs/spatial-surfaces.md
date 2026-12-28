@@ -74,6 +74,26 @@ focus, compensating for display scale in world mode. Both artwork and
 windows can translate with the scene's unitless `--backdrop-x` and
 `--backdrop-y` values (−1 to 1, zero for reduced motion).
 
+To place a group of live windows in a shared perspective, pass
+`camera={(w,h) => ({ target: [w/2, h/2], distance: w, orbit: [5, 2.5] })}`
+to the destination backdrop. Place the centre of each absolute sibling with `left` and
+`top`. Begin its fallback transform with `translate(-50%, -50%)`. Set `data-spatial-plane="0.25 -14 -4 2"`
+to lift its centre a quarter of the way from target to camera, then rotate
+it by fixed Y, X and Z angles in degrees. Keep depth in [0, 1). Declare
+stacking order with CSS and apply hover styles on a child. Use the same
+layout for server rendering. The stage takes over the transform on mount.
+
+For a child renderer, add `data-spatial-eye` to that sibling and listen
+for `spatialplaneview` on it. The event provides `detail.eye` and
+`detail.neutral` as XYZ triples in panel widths, relative to its centre
+with Y up and Z towards the viewer. Use the neutral value for layout only.
+For an off-axis view, project from eye through the panel at Z = 0. For
+example the left frustum edge is (left − eye.x) × near / eye.z. The CSS
+transform then maps the panel into the same view as all other windows.
+The stage reuses the same pose for reverse transitions.
+When the title is unpinned, monitor surfaces stay with the model but their links become
+inert when the supporting copy has faded.
+
 The [hero guide](../apps/website/src/routes/docs/sections/hero/+page.svelte)
 includes a two-route example. Within the same persistent stage, use the same
 `SpatialBackdrop` ID, SVG, logical resolution and focal point on both pages.
