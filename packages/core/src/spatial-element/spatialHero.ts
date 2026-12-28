@@ -6,6 +6,8 @@ export type SpatialHeroVector = readonly [number, number, number];
 /** A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer. */
 export interface SpatialSurfaceOptions {
 	id: string;
+	/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */
+	projection?: 'world' | 'backdrop';
 	/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */
 	target?: string | { material: string };
 	placementId?: string;
@@ -15,7 +17,7 @@ export interface SpatialSurfaceOptions {
 	position?: SpatialHeroVector;
 	/** Local XYZ Euler angles in radians. */
 	rotation?: SpatialHeroVector;
-	/** Physical dimensions. Defaults to the target region. Required without a target. */
+	/** Physical dimensions. Defaults to the target region. Required in world space without a target. */
 	size?: readonly [number, number];
 	resolution: readonly [number, number];
 	visible?: boolean;

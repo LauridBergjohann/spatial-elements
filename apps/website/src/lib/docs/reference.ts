@@ -280,7 +280,7 @@ export const reference: ReferenceEntry[] = [
 		description:
 			'A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer.',
 		declaration:
-			'interface SpatialSurfaceOptions {\n\tid: string;\n\t/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */\n\ttarget?: string | { material: string };\n\tplacementId?: string;\n\t/** Left, top, width and height as fractions of the display. */\n\tregion?: readonly [number, number, number, number];\n\t/** Offset from the region centre, placement origin or world origin, respectively. */\n\tposition?: SpatialHeroVector;\n\t/** Local XYZ Euler angles in radians. */\n\trotation?: SpatialHeroVector;\n\t/** Physical dimensions. Defaults to the target region. Required without a target. */\n\tsize?: readonly [number, number];\n\tresolution: readonly [number, number];\n\tvisible?: boolean;\n\topacity?: number;\n\tinteractive?: boolean;\n\t/** Hide the surface below this projected width in CSS pixels. */\n\tminWidth?: number;\n}',
+			"interface SpatialSurfaceOptions {\n\tid: string;\n\t/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */\n\tprojection?: 'world' | 'backdrop';\n\t/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */\n\ttarget?: string | { material: string };\n\tplacementId?: string;\n\t/** Left, top, width and height as fractions of the display. */\n\tregion?: readonly [number, number, number, number];\n\t/** Offset from the region centre, placement origin or world origin, respectively. */\n\tposition?: SpatialHeroVector;\n\t/** Local XYZ Euler angles in radians. */\n\trotation?: SpatialHeroVector;\n\t/** Physical dimensions. Defaults to the target region. Required in world space without a target. */\n\tsize?: readonly [number, number];\n\tresolution: readonly [number, number];\n\tvisible?: boolean;\n\topacity?: number;\n\tinteractive?: boolean;\n\t/** Hide the surface below this projected width in CSS pixels. */\n\tminWidth?: number;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -291,6 +291,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'projection',
+						id: 'spatial-surface-options-projection',
+						type: "'world' | 'backdrop'",
+						optional: true,
+						description:
+							'Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh.'
 					},
 					{
 						name: 'target',
@@ -335,7 +343,7 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly [number, number]',
 						optional: true,
 						description:
-							'Physical dimensions. Defaults to the target region. Required without a target.'
+							'Physical dimensions. Defaults to the target region. Required in world space without a target.'
 					},
 					{
 						name: 'resolution',
@@ -7924,6 +7932,14 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'projection',
+						id: 'spatial-surface-projection',
+						type: "'world' | 'backdrop'",
+						optional: true,
+						description:
+							'Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh.'
+					},
+					{
 						name: 'target',
 						id: 'spatial-surface-target',
 						type: 'string | { material: string }',
@@ -7966,7 +7982,7 @@ export const reference: ReferenceEntry[] = [
 						type: 'readonly [number, number]',
 						optional: true,
 						description:
-							'Physical dimensions. Defaults to the target region. Required without a target.'
+							'Physical dimensions. Defaults to the target region. Required in world space without a target.'
 					},
 					{
 						name: 'resolution',
@@ -8051,6 +8067,22 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'displayResolution',
+						id: 'spatial-backdrop-display-resolution',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Logical width and height of the visible panel when these differ from the artwork.'
+					},
+					{
+						name: 'compose',
+						id: 'spatial-backdrop-compose',
+						type: 'BackdropComposition',
+						optional: true,
+						description:
+							'Resolve named SVG groups to proportional poses for the current crop and portal progress.'
 					},
 					{
 						name: 'children',

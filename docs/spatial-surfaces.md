@@ -55,6 +55,13 @@ the showcase on port 5174 without restarting the library watchers.
 
 ## Display portals
 
+The hero's `backdrop` snippet also accepts `SpatialSurface` siblings with
+`projection="backdrop"`. A positioned parent sets each window's width
+and perspective. Its resolution sets the aspect ratio. Size the content
+in container units and enable `interactive` for native links. This mode
+works without WebGPU. Mesh, world pose and projected size limits apply
+only in the default `world` mode.
+
 The [hero guide](../apps/website/src/routes/docs/sections/hero/+page.svelte)
 includes a two-route example. Within the same persistent stage, use the same
 `SpatialBackdrop` ID, SVG, logical resolution and focal point on both pages.

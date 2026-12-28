@@ -5,6 +5,7 @@
 
 	let { children, ...options }: SpatialSurfaceOptions & { children: Snippet } = $props();
 	const register = getContext<RegisterSurface>(surfaceContext);
+	const backdrop = $derived(options.projection === 'backdrop');
 	let element: HTMLDivElement;
 	let binding: SpatialSurfaceBinding | undefined;
 
@@ -14,6 +15,7 @@
 	}
 
 	$effect(() => {
+		if (backdrop) return;
 		const current = { element, options: { ...options } };
 		binding = current;
 		const release = register(current);
@@ -27,11 +29,13 @@
 <div
 	bind:this={element}
 	data-spatial-surface={options.id}
-	style:width={options.resolution[0] + 'px'}
-	style:height={options.resolution[1] + 'px'}
+	class:backdrop
+	style:width={backdrop ? '100%' : options.resolution[0] + 'px'}
+	style:height={backdrop ? undefined : options.resolution[1] + 'px'}
+	style:aspect-ratio={backdrop ? options.resolution.join(' / ') : undefined}
 	style:opacity={options.opacity ?? 1}
-	hidden
-	inert
+	hidden={!backdrop || options.visible === false}
+	inert={!backdrop || !options.interactive}
 >
 	{@render children()}
 </div>
@@ -43,6 +47,10 @@
 		left: 0;
 		transform-origin: 0 0;
 		pointer-events: auto;
+	}
+	.backdrop {
+		position: relative;
+		container-type: inline-size;
 	}
 	div[hidden] {
 		display: none;
