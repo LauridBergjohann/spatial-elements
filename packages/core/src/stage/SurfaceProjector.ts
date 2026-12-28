@@ -1,3 +1,4 @@
+import { hoverWidth } from './outlineStroke.js';
 import { Euler, Matrix4, Vector3, type Mesh, type Object3D } from 'three/webgpu';
 import type { SpatialSurfaceBinding, SpatialSurfaceOptions } from '../spatial-element/spatialHero.js';
 import { getMeshMaterials, isMesh } from './stageSceneUtils.js';
@@ -124,10 +125,11 @@ export class SurfaceProjector {
 			point.x = (1 + point.x) * width / 2;
 			point.y = (1 - point.y) * height / 2;
 		}
+		const projectedWidth = Math.hypot(b.x - a.x, b.y - a.y);
 		if ((b.x - a.x) * (c.y - a.y) <= (b.y - a.y) * (c.x - a.x) ||
 			Math.max(a.x, b.x, c.x, d.x) <= 0 || Math.min(a.x, b.x, c.x, d.x) >= width ||
 			Math.max(a.y, b.y, c.y, d.y) <= 0 || Math.min(a.y, b.y, c.y, d.y) >= height ||
-			Math.hypot(b.x - a.x, b.y - a.y) < (options.minWidth ?? 1)) return visible(binding, false);
+			projectedWidth < (options.minWidth ?? 1)) return visible(binding, false);
 
 		// Preserve clip W for perspective-correct native hit testing. Flatten
 		// depth in CSS so stacking stays within the hero's existing DOM layer.
@@ -142,7 +144,11 @@ export class SurfaceProjector {
 		const transform = 'matrix3d(' + css.join(',') + ')';
 		// Browser CSS serialization rounds coefficients. Comparing with the
 		// serialized style would rewrite it on every highlight-only repaint.
-		if (pose.transform !== transform) element.style.transform = pose.transform = transform;
+		if (pose.transform !== transform) {
+			element.style.transform = pose.transform = transform;
+			// Compensate for the display projection so the stroke matches the mesh outline.
+			if (options.interactive) element.style.setProperty('--surface-stroke', hoverWidth * w / projectedWidth + 'px');
+		}
 		if (!binding.worldMatrix || !this.world.elements.every((v, i) => v === binding.worldMatrix![i]))
 			binding.worldMatrix = this.world.toArray();
 		visible(binding, true);

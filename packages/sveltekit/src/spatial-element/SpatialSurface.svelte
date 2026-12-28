@@ -58,4 +58,15 @@
 	div[inert] {
 		pointer-events: none;
 	}
+	/* Outline the content so its border radius and hover transform are preserved. */
+	div:not([inert]):has(:focus-visible) > :global(*) {
+		outline: var(--surface-stroke, 3px) solid var(--spatial-surface-ink, #7db7ff);
+		outline-offset: 0;
+	}
+	@media (hover: hover) {
+		:global(html:not([data-spatial-portal])) div:not([inert]):hover > :global(*) {
+			outline: var(--surface-stroke, 3px) solid var(--spatial-surface-ink, #7db7ff);
+			outline-offset: 0;
+		}
+	}
 </style>

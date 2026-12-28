@@ -133,6 +133,11 @@
 	);
 	const activePage = $derived(readPage?.());
 	const resolvedPageBackground = $derived(activePage?.kind === 'content' ? activePage.background ?? pageBackground : pageBackground);
+	const surfaceInk = $derived.by(() => {
+		const color = interactionTheme?.outlineColor;
+		if (typeof color === 'number') return '#' + color.toString(16).padStart(6, '0');
+		return typeof color === 'string' ? color : color?.getStyle();
+	});
 	const activeElement = $derived(activePage?.kind === 'detail' ? activePage.element : undefined);
 	const activeScene = $derived(activeElement ? getSpatialElementScene(activeElement) : undefined);
 	const catalog = $derived<CatalogPage | undefined>(
@@ -1208,6 +1213,7 @@
 <div
 	bind:this={stage}
 	style:--stage-page-background={resolvedPageBackground}
+	style:--spatial-surface-ink={surfaceInk}
 	class="stage"
 	class:stage-enhanced={isEnhanced}
 	class:stage-fallback={isFallback}

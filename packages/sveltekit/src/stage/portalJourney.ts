@@ -5,7 +5,7 @@ import {
 import { backdropProjection, compositions } from '../spatial-element/backdropProjection.js';
 
 type Pair = { home: string; destination: string; id: string; item: string; width: number; height: number };
-type Plan = { pair: Pair; reverse: boolean; start: number; skip: boolean };
+type Plan = { pair: Pair; reverse: boolean; start: number; requested: number; skip: boolean };
 type Route = { from: URL; to: URL; type: string; anchor?: HTMLAnchorElement; time?: number };
 const required = (root: ParentNode, selector: string) => {
 	const node = root.querySelector<HTMLElement>(selector);
@@ -55,12 +55,14 @@ function copyHero(source: View, pair: Pair) {
 	hero.setAttribute('aria-hidden', 'true');
 	hero.removeAttribute('data-catalog-transition-dom');
 	hero.querySelector('.model-links')?.remove();
+	hero.querySelector('[data-portal-prepare]')?.remove();
 	for (const node of hero.querySelectorAll('a,button')) node.removeAttribute('href');
 	// A temporary illustration and the new route can coexist for a frame.
+	const refs = hero.querySelectorAll('[href],[fill]');
 	for (const node of hero.querySelectorAll('[id]')) {
 		const old = node.id;
 		node.id = 'portal-' + old;
-		for (const ref of hero.querySelectorAll('[href],[fill]')) {
+		for (const ref of refs) {
 			if (ref.getAttribute('href') === '#' + old) ref.setAttribute('href', '#' + node.id);
 			if (ref.getAttribute('fill') === 'url(#' + old + ')') ref.setAttribute('fill', 'url(#' + node.id + ')');
 		}
@@ -97,7 +99,10 @@ export class PortalNavigation {
 		const skip = innerWidth < 720 || innerWidth <= innerHeight || innerWidth !== selected.width ||
 			innerHeight !== selected.height || Math.abs(scrollY) > 1 || document.hidden ||
 			matchMedia('(prefers-reduced-motion: reduce)').matches;
-		this.plan = { pair: selected, reverse, start: time || performance.now(), skip };
+		// Queueing an input during a busy frame is not a slow route. Keep
+		// the activation deadline but measure data latency from Kit's request.
+		const requested = performance.now();
+		this.plan = { pair: selected, reverse, start: time || requested, requested, skip };
 		return true;
 	}
 
@@ -107,7 +112,7 @@ export class PortalNavigation {
 		const plan = this.plan;
 		this.plan = undefined;
 		if (!plan) return false;
-		if (!driver || plan.skip || performance.now() - plan.start > 160) return true;
+		if (!driver || plan.skip || performance.now() - plan.requested > 160) return true;
 		try {
 			const source = mounted(stage, plan.pair);
 			if (source.hero.dataset.progress !== '0.000' || !source.item.getClientRects().length ||
@@ -242,11 +247,15 @@ class PortalJourney {
 			room.hero.style.removeProperty('--portal-copy');
 			room.hero.style.removeProperty('--portal-bezel');
 			hero.hero.style.removeProperty('--portal-reveal');
+			hero.hero.style.removeProperty('--portal-time');
 			room.backdrop.style.removeProperty('--backdrop-x');
 			room.backdrop.style.removeProperty('--backdrop-y');
 			if (reverse) project(goal, 0);
 		});
 		const camera = this.camera;
+		// The first paint must still show the clicked pose after a cold route
+		// mount. Fit the full path into the remaining activation budget.
+		const mountedAt = this.manual ? 0 : performance.now() - start;
 		let last = -1;
 		const paint = (now: number) => {
 			if (this.disposed) return;
@@ -255,16 +264,21 @@ class PortalJourney {
 				const elapsed = manual ? clamp(Number(this.root.dataset.portalStep)) * portalDuration : now - start;
 				if (manual && elapsed === last && !this.root.hasAttribute('data-portal-swap')) return;
 				last = elapsed;
-				const p = portalProgress(elapsed, reverse);
+				const p = portalProgress(elapsed, reverse, mountedAt);
 				const complete = elapsed >= portalDuration;
 				const reveal = clamp((p - 0.18) / 0.76);
 				const roomOpacity = clamp(1 - p / 0.24);
 				room.hero.style.setProperty('--portal-copy', String(roomOpacity));
 				room.hero.style.setProperty('--portal-bezel', String(clamp((1 - p) * 3)));
 				hero.hero.style.setProperty('--portal-reveal', String(reveal));
+				// Staggered reveals use elapsed time, independent of the camera easing.
+				const t = clamp(elapsed / portalDuration);
+				hero.hero.style.setProperty('--portal-time', String(reverse ? 1 - t : t));
 				if (reverse) {
-					room.backdrop.style.setProperty('--backdrop-x', String(this.depth[0] * p));
-					room.backdrop.style.setProperty('--backdrop-y', String(this.depth[1] * p));
+					for (const node of [scene, room.backdrop]) {
+						node.style.setProperty('--backdrop-x', String(this.depth[0] * p));
+						node.style.setProperty('--backdrop-y', String(this.depth[1] * p));
+					}
 				}
 				project(goal, p);
 				camera.draw(p);

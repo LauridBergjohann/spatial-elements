@@ -61,18 +61,22 @@
 
 	onMount(() => {
 		if (surface) return;
+		// The artwork and its sibling windows share a single pointer sample.
+		const scene = host.closest<HTMLElement>('.scene') ?? host;
 		const media = matchMedia('(prefers-reduced-motion: reduce)');
 		const move = (event?: PointerEvent) => {
 			if (document.documentElement.hasAttribute('data-spatial-portal')) return;
 			const active = !media.matches && event?.pointerType === 'mouse';
-			host.style.setProperty('--backdrop-x', String(active ? event.clientX / innerWidth * 2 - 1 : 0));
-			host.style.setProperty('--backdrop-y', String(active ? event.clientY / innerHeight * 2 - 1 : 0));
+			scene.style.setProperty('--backdrop-x', String(active ? event.clientX / innerWidth * 2 - 1 : 0));
+			scene.style.setProperty('--backdrop-y', String(active ? event.clientY / innerHeight * 2 - 1 : 0));
 		};
 		const reset = () => move();
 		window.addEventListener('pointermove', move, { passive: true });
 		document.addEventListener('pointerleave', reset);
 		media.addEventListener('change', reset);
 		return () => {
+			scene.style.removeProperty('--backdrop-x');
+			scene.style.removeProperty('--backdrop-y');
 			window.removeEventListener('pointermove', move);
 			document.removeEventListener('pointerleave', reset);
 			media.removeEventListener('change', reset);

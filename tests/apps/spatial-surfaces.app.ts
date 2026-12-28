@@ -21,6 +21,15 @@ test('the desk switches products, projects on orbit and releases its links', asy
 	const link = display.locator('a');
 	const first = await link.getAttribute('href');
 	const next = display.getByRole('button');
+	await next.hover();
+	const content = display.locator(':scope > div');
+	await expect(content).toHaveCSS('outline-style', 'solid');
+	const stroke = await content.evaluate(el => {
+		const css = getComputedStyle(el);
+		return parseFloat(css.outlineWidth) * el.getBoundingClientRect().width / el.offsetWidth;
+	});
+	expect(stroke).toBeGreaterThan(2.4);
+	expect(stroke).toBeLessThan(3.6);
 	await next.click();
 	const href = await link.getAttribute('href');
 	expect(href).not.toBe(first);

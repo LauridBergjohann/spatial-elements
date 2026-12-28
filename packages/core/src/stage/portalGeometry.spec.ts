@@ -16,6 +16,13 @@ describe('portal projection', () => {
 			expect(next).toBeCloseTo(portalProgress(900 - ms, true), 10);
 		}
 	});
+	it.each([40, 120, 310])('preserves the first pose after a %i ms mount without moving the deadline', mountedAt => {
+		for (const reverse of [false, true]) {
+			expect(portalProgress(mountedAt, reverse, mountedAt)).toBe(reverse ? 1 : 0);
+			expect(portalProgress((mountedAt + 900) / 2, reverse, mountedAt)).toBeCloseTo(portalProgress(450, reverse));
+			expect(portalProgress(900, reverse, mountedAt)).toBe(reverse ? 0 : 1);
+		}
+	});
 	it('carries four hovered, projected corners in both directions', () => {
 		const initial = [{x:300,y:128},{x:593,y:90},{x:564,y:280},{x:311,y:252}] as ReturnType<typeof rectQuad>;
 		const end = rectQuad(700,300,450,305);

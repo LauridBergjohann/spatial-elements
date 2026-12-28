@@ -5,8 +5,9 @@ export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // One clock for the entire shot. No second ease at the former route boundary.
-export function portalProgress(elapsed: number, reverse = false) {
-	const t = clamp(elapsed / portalDuration);
+export function portalProgress(elapsed: number, reverse = false, mountedAt = 0) {
+	const offset = Math.min(mountedAt, portalDuration / 2);
+	const t = clamp((elapsed - offset) / (portalDuration - offset));
 	const u = reverse ? 1 - t : t;
 	return 1 - (1 - u) ** 2 * (1 + 1.35 * u);
 }

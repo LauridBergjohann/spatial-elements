@@ -60,7 +60,11 @@ The hero's `backdrop` snippet also accepts `SpatialSurface` siblings with
 and perspective. Its resolution sets the aspect ratio. Size the content
 in container units and enable `interactive` for native links. This mode
 works without WebGPU. Mesh, world pose and projected size limits apply
-only in the default `world` mode.
+only in the default `world` mode. Wrap a window in a single child with
+its own border radius. The stage outlines that child on hover and keyboard
+focus, compensating for display scale in world mode. Both artwork and
+windows can translate with the scene's unitless `--backdrop-x` and
+`--backdrop-y` values (−1 to 1, zero for reduced motion).
 
 The [hero guide](../apps/website/src/routes/docs/sections/hero/+page.svelte)
 includes a two-route example. Within the same persistent stage, use the same
@@ -72,17 +76,22 @@ An anchor with `data-portal-trigger` names the backdrop. A single child with
 Use the same intrinsic dimensions and typography at both ends.
 
 The clock starts at activation. Kit navigates immediately. When the data
-is available within 160 ms, the bridge retains the submitted room, lens
+is available within 160 ms of Kit starting navigation, the bridge retains the submitted room, lens
 and display strips and takes four DOM measurements of the hovered item.
 It reads the real destination hero before the first moving frame. If the
 layout is still unavailable halfway through the time budget, navigation finishes normally.
+For slower mounts the first frame preserves the source pose. The camera travels
+the full path in the remaining time before the original deadline.
 
 The stage samples one 900 ms curve in its render loop. The camera interpolates
 inverse depth, the curved strips flatten into the measured hero and the
 bezel follows the same edges. The CSS aspect changes independently of
 the GPU buffer size. The inert item follows its four projected corners.
 Mark destination siblings with `data-portal-reveal` to fade them in with
-the intro. Only the live destination receives input. The last display
+the intro. To stagger them, set `--portal-reveal` on each sibling, for
+example `clamp(0, (var(--portal-time, 1) - 0.7) * 5, 1)` to fade between
+70% and 90% of the trip. The time runs backwards on return.
+Only the live destination receives input. The last display
 projection coincides with the independent hero artwork.
 
 Set `displayResolution` when the panel and artwork have different logical

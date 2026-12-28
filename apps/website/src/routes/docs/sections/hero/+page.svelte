@@ -132,8 +132,9 @@
 				without a texture upload or a second animation loop. Each rectangle is flat. On a
 				horizontally curved monitor, use a separate region for each window so its edges follow the
 				mesh profile. Leave margins around frames and foreground objects. The DOM has no access to
-				the GPU depth buffer. Check both the visible and clickable area at the limits of the camera
-				orbit.
+				the GPU depth buffer. Give each interactive surface a single child so the hover
+				and keyboard focus outline follows its rounded corners. Check both the visible
+				and clickable area at the limits of the camera orbit.
 			</p>
 			<h3>Moving through a display</h3>
 			<p>
@@ -160,7 +161,10 @@
 				For layered artwork, use <code>compose</code> to position named SVG groups
 				and <code>displayResolution</code> for a different panel aspect ratio.
 				Use the unitless CSS variables <code>--backdrop-x</code> and <code>--backdrop-y</code>
-				to move individual layers with the pointer.
+				to move layers and sibling windows with the pointer. To stagger the windows,
+				set <code>--portal-reveal</code> on each wrapper. For example,
+				<code>clamp(0, (var(--portal-time, 1) - 0.7) * 5, 1)</code> fades a window
+				in from 70% to 90% of the journey and reverses the fade on Back.
 			</p>
 			<p>
 				Back can reverse the flight while the stage still holds the desk. A direct visit

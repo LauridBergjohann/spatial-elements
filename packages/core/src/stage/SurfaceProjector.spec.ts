@@ -5,7 +5,7 @@ import { surfacePlane, SurfaceProjector } from './SurfaceProjector.js';
 
 function binding(options: Partial<SpatialSurfaceOptions> = {}): SpatialSurfaceBinding {
 	return {
-		element: { style: {}, hidden: true, inert: true } as HTMLElement,
+		element: { style: { setProperty(name: string, value: string) { Object.assign(this, { [name]: value }); } }, hidden: true, inert: true } as HTMLElement,
 		options: { id: 'notice', resolution: [400, 200], ...options }
 	};
 }
@@ -33,6 +33,10 @@ describe('surface projection', () => {
 			expect(entry.element.hidden).toBe(false);
 			expect(entry.element.inert).toBe(false);
 			const css = new Matrix4().fromArray(entry.element.style.transform.slice(9, -1).split(',').map(Number));
+			const left = new Vector3().applyMatrix4(css);
+			const right = new Vector3(400, 0, 0).applyMatrix4(css);
+			const stroke = parseFloat(Reflect.get(entry.element.style, '--surface-stroke'));
+			expect(stroke * left.distanceTo(right) / 400).toBeCloseTo(3);
 			for (const x of [0, 400]) for (const y of [0, 200]) {
 				const actual = new Vector3(x, y, 0).applyMatrix4(css);
 				const ndc = panel.localToWorld(new Vector3(x / 200 - 1, 0.5 - y / 200, 0)).project(camera);
