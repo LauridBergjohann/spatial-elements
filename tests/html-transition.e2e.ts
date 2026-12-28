@@ -1,0 +1,160 @@
+import { expect, test } from '@playwright/test';
+
+const outcomes = [
+	'complete',
+	'resize',
+	'popstate',
+	'missing',
+	'ambiguous',
+	'rejected',
+	'degenerate',
+	'superseded',
+	'timeout'
+] as const;
+for (const outcome of outcomes) {
+	test('HTML panel transfer / ' + outcome, async ({ page }) => {
+		await page.route('**/sheet.html', (route) =>
+			route.fulfill({ contentType: 'text/html', body: '<body style="margin:0"></body>' })
+		);
+		await page.goto('/sheet.html');
+		if (outcome === 'timeout') await page.clock.install();
+		await page.evaluate(async (outcome) => {
+			const path = '/packages/sveltekit/src/stage/htmlTransition.ts';
+			const { HtmlNavigation, htmlTransition } = (await import(
+				path
+			)) as typeof import('../packages/sveltekit/src/stage/htmlTransition.js');
+			const nav = new HtmlNavigation();
+			const root = document.documentElement;
+			if (outcome !== 'timeout') {
+				root.dataset.portalTest = '';
+				root.dataset.portalStep = '0';
+			}
+			document.body.innerHTML = `
+				<div data-spatial-hero data-ready="true" data-progress="0.000" style="height:600px">
+					<div data-display data-spatial-backdrop="sample" data-layout='{"resolution":[800,400],"focus":[400,200],"anchor":[0.5,0.5]}'>
+						<div data-backdrop-frame style="width:800px;height:400px"><svg><g/></svg></div>
+					</div>
+					<canvas></canvas>
+					<div class="surfaces"><div data-spatial-surface="card">
+						<div class="paper" style="position:absolute;top:110px;left:160px;width:210px;height:140px;background:#fff;transform:perspective(500px) rotateY(12deg)">
+							<a href="/sheet.html">Notes</a>
+						</div>
+					</div></div>
+				</div>
+				<a id="outside" href="/sheet.html">Notes</a>`;
+			const hero = document.querySelector<HTMLElement>('[data-spatial-hero]')!;
+			const link = hero.querySelector('a')!;
+			const paper = link.parentElement!;
+			const reg = htmlTransition(link, {
+				target: 'notes',
+				backdrop: 'sample',
+				preview: (a) => a.parentElement!
+			});
+			const route = {
+				event: new Event('click'),
+				type: 'link',
+				to: { url: new URL(location.href) },
+				...Promise.withResolvers<void>()
+			};
+			const request = { ...route, complete: route.promise };
+			let tick: (now: number) => void = () => {};
+			let active = 0,
+				closed = 0,
+				disposed = 0;
+			const driver = {
+				detachPortal: () => true,
+				openPortal: () => ({ draw: () => {}, release: () => {} }),
+				animatePortal: (callback: typeof tick) => {
+					tick = callback;
+					active++;
+					let done = false;
+					return () => {
+						if (!done) active--;
+						done = true;
+					};
+				},
+				closePortal: () => {
+					closed++;
+				}
+			};
+			if (nav.begin(request, document.querySelector<HTMLAnchorElement>('#outside')!, driver))
+				throw Error('Same URL without registration');
+			if (nav.begin({ ...request, type: 'popstate' }, link, driver))
+				throw Error('History traversal');
+			if (outcome === 'degenerate') paper.style.transform = 'scale(0)';
+			const started = nav.begin(request, link, driver);
+			if (started === (outcome === 'degenerate')) throw Error('Unexpected activation');
+			if (started !== nav.capture(request, document.body, driver))
+				throw Error('Capture did not match activation');
+			reg.destroy();
+			hero.remove();
+			nav.releaseStage(() => {
+				disposed++;
+			});
+			const count = outcome === 'missing' ? 0 : outcome === 'ambiguous' ? 2 : 1;
+			for (let i = 0; i < count; i++)
+				document.body.insertAdjacentHTML(
+					'beforeend',
+					'<section style="margin:100px;width:780px;height:2800px;background:white;opacity:0.91" data-spatial-html-target="notes">Long notes</section>'
+				);
+			const sample = () => {
+				root.dataset.active = String(active);
+				root.dataset.closed = String(closed);
+				root.dataset.disposed = String(disposed);
+			};
+			document.addEventListener('sample', sample);
+			if (outcome === 'superseded') nav.begin({ ...request, type: 'goto' }, undefined, driver);
+			if (outcome === 'rejected') route.reject(new Error('cancelled'));
+			else if (outcome !== 'timeout') route.resolve();
+			tick(performance.now());
+			document.addEventListener('step', () => tick(performance.now()));
+		}, outcome);
+		const flight = page.locator('[data-spatial-html-flight]');
+		if (outcome === 'timeout') await page.clock.fastForward(6100);
+		if (outcome === 'complete' || outcome === 'resize' || outcome === 'popstate') {
+			await expect(flight).toHaveAttribute('data-elapsed', '0');
+			await expect(flight).toHaveAttribute('inert', '');
+			await expect(flight.locator('a[href]')).toHaveCount(0);
+			const step = (p: number) =>
+				page.evaluate((p) => {
+					document.documentElement.dataset.portalStep = String(p);
+					document.dispatchEvent(new Event('step'));
+				}, p);
+			const before = await flight.locator('.paper').boundingBox();
+			await step(0.4);
+			await expect(flight).toHaveAttribute('data-html-handoff', '');
+			const after = await flight.locator('.paper').boundingBox();
+			for (const key of ['x', 'y', 'width', 'height'] as const)
+				expect(Math.abs(after![key] - before![key])).toBeLessThan(0.25);
+			await step(0.83);
+			await expect(page.locator('section')).toHaveCSS('opacity', '1');
+			if (outcome === 'complete') {
+				await step(1);
+				const panel = await flight.locator('.paper').locator('..').boundingBox();
+				const box = await page.locator('section').boundingBox();
+				expect(panel).toMatchObject({ width: 780, height: 900 - box!.y, x: box!.x, y: box!.y });
+				await page.evaluate(() => (document.documentElement.dataset.portalSwap = ''));
+				await step(1);
+			} else await page.evaluate((type) => window.dispatchEvent(new Event(type)), outcome);
+		}
+		await expect(flight).toHaveCount(0);
+		const result = await page.evaluate(() => {
+			document.dispatchEvent(new Event('sample'));
+			const { active, closed, disposed } = document.documentElement.dataset;
+			return {
+				active,
+				closed,
+				disposed,
+				restored: [...document.querySelectorAll('section')].every(
+					(el) => el.style.opacity === '0.91' && !el.style.transform && !el.style.clipPath
+				)
+			};
+		});
+		expect(result).toEqual({
+			active: '0',
+			closed: outcome === 'degenerate' ? '0' : '1',
+			disposed: '1',
+			restored: true
+		});
+	});
+}

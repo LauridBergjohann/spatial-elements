@@ -23,7 +23,7 @@ export class PortalLens {
 
 	constructor(
 		camera: PerspectiveCamera, strips: SpatialSurfaceBinding[],
-		private viewport: Point, height: number
+		private viewport: Point, height: number, private focus?: Point
 	) {
 		this.origin = camera.clone();
 		this.initialHeight = height;
@@ -80,6 +80,13 @@ export class PortalLens {
 		camera.aspect = this.viewport.x / this.height;
 		camera.updateProjectionMatrix();
 		for (const i of [8, 9]) camera.projectionMatrix.elements[i] = this.origin.projectionMatrix.elements[i] * (1-t);
+		// Shift the principal point towards the selected sub-surface during
+		// the dive. Both docks and the full display route retain their lens.
+		if (this.focus) {
+			const weight = 4 * t * (1 - t);
+			camera.projectionMatrix.elements[8] += weight * this.focus.x;
+			camera.projectionMatrix.elements[9] -= weight * this.focus.y;
+		}
 		camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
 		camera.updateMatrixWorld();
 	}

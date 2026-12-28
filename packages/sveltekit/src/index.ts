@@ -12,3 +12,5 @@ export { getSpatialThemeStyle } from './spatial-element/spatialThemeStyle.js';
 
 export type { HeroResolver, HeroTransitionEvent } from './stage/heroNavigation.js';
 export type { StageDiagnostics } from '@spatial-elements/core';
+
+export { htmlTransition, type HtmlTransitionOptions } from './stage/htmlTransition.js';

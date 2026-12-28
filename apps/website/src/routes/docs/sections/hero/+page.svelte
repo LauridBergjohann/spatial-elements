@@ -59,6 +59,10 @@
 		{
 			language: 'svelte',
 			code: "\u003cscript lang=\"ts\">\n  import { SpatialHeroSection, SpatialSurface, SpatialBackdrop, spatialHeroFrom } from '@spatial-elements/sveltekit'\n  import { desk } from '$lib/desk'\n  let { detail = false } = $props()\n  const layout = { resolution: [1200, 500], focus: [740, 160], anchor: [0.55, 0.32] } as const\n  const screen = { target: { material: 'Dusk' } }\n\u003c/script>\n\n{#snippet sky()}\n  \u003csvg width=\"1200\" height=\"500\" overflow=\"visible\">\n    \u003crect x=\"-600\" y=\"-300\" width=\"2400\" height=\"1200\" fill=\"#435372\" />\n    \u003ccircle cx=\"740\" cy=\"160\" r=\"52\" fill=\"#ffe1a0\" />\n  \u003c/svg>\n{/snippet}\n{#snippet card()}\n  \u003cdiv data-portal-item=\"map\" style=\"width:300px;height:180px;background:white;color:black\">Trail map\u003c/div>\n{/snippet}\n{#snippet backdrop()}\n  \u003cSpatialBackdrop id=\"lake\" {layout} returnScene={desk} children={sky} />\n  \u003cdiv style=\"position:absolute;right:6%;top:48%\">{@render card()}\u003c/div>\n  \u003cdiv data-portal-reveal style=\"position:absolute;right:6%;top:25%;width:180px\">\n    \u003cSpatialSurface id=\"guide\" projection=\"backdrop\" resolution={[180,60]} interactive>\n      \u003ca href=\"/trails/#guide\">Open guide\u003c/a>\n    \u003c/SpatialSurface>\n  \u003c/div>\n{/snippet}\n{#snippet surfaces()}\n  \u003cSpatialBackdrop id=\"lake\" {layout} surface={screen} segments={12} children={sky} />\n  \u003cSpatialSurface id=\"trail\" {...screen} region={[0.06,0.2,0.4,0.58]} resolution={[300,180]} interactive>\n    \u003ca href=\"/trails/\" data-portal-trigger=\"lake\">{@render card()}\u003c/a>\n  \u003c/SpatialSurface>\n{/snippet}\n\u003cSpatialHeroSection {...spatialHeroFrom(desk)} section={{ id: 'hero', title: detail ? 'Trails' : 'Desk' }}\n  backdrop={detail ? backdrop : undefined} surfaces={detail ? undefined : surfaces}\n  contentAlignment=\"left\" overlay=\"none\" />"
+		},
+		{
+			language: 'svelte',
+			code: "\u003cscript lang=\"ts\">\n  import { htmlTransition, SpatialBackdrop, SpatialSurface } from '@spatial-elements/sveltekit'\n  // Keep the layout, screen and sky from the previous example.\n\u003c/script>\n\n{#snippet surfaces()}\n  \u003cSpatialBackdrop id=\"lake\" {layout} surface={screen} segments={12} children={sky} />\n  \u003cSpatialSurface id=\"trail\" {...screen} region={[0.06,0.2,0.4,0.58]}\n    resolution={[300,180]} interactive>\n    \u003ca href=\"/trails/\" style=\"display:block;width:300px;height:180px;background:white;color:black\"\n      use:htmlTransition={{ backdrop: 'lake', target: 'guide' }}>Trail guide\u003c/a>\n  \u003c/SpatialSurface>\n{/snippet}\n\n\u003c!-- On /trails/ -->\n\u003csection data-spatial-html-target=\"guide\" style=\"background:white;color:black\">\n  \u003ch2>Trail guide\u003c/h2>\n  \u003cp>Follow the shore to the north pier.\u003c/p>\n\u003c/section>"
 		}
 	];
 </script>
@@ -208,6 +212,22 @@
 				Reduced motion, a missing display and a collapsed hero retain normal navigation.
 				Resizing stops the flight and reveals
 				the routed page. The display must face forward and all its strips must be visible at launch.
+			</p>
+			<h3>Opening an HTML panel</h3>
+			<p>
+				To open an ordinary article instead, replace the surfaces snippet above and
+				import <code>htmlTransition</code>. Only the registered link starts the flight.
+				The receiving route needs one visible, opaque panel with the matching
+				<code>data-spatial-html-target</code> value. Keep the ID stable across languages.
+				The panel can be longer than the viewport and needs no stage or canvas.
+			</p>
+			{@render source(15)}
+			<p>
+				If the link is a title bar, set <code>preview: link =&gt; link.parentElement!</code>
+				in the action options to carry its whole window. The preview must contain
+				the link and stay inside the surface. The action measures the four corners,
+				then reveals the real panel after SvelteKit positions the page. Back, reduced motion,
+				an unready hero or an ambiguous target use ordinary navigation.
 			</p>
 		</div>
 	</Section>

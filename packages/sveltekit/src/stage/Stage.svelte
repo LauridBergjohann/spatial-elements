@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { HeroResolver, HeroTransitionEvent } from './heroNavigation.js';
 	import { HeroNavigation } from './heroNavigation.js';
+	import { HtmlNavigation, hasHtmlTransition } from './htmlTransition.js';
 	import { PortalNavigation, portalReturnContext, type RegisterReturn } from './portalJourney.js';
 	import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { withSharedPanelShadow, observePanelShadowStyles } from './panelShadowStyle.js';
@@ -216,6 +217,7 @@
 		return !document.hidden && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 	}
 	const portals = new PortalNavigation();
+	const html = new HtmlNavigation();
 	let returnRoom = $state.raw<SpatialScene>();
 	setContext<RegisterReturn>(portalReturnContext, (room) => {
 		returnRoom = room;
@@ -257,7 +259,7 @@
 			const a = event.target.closest('a');
 			if (!(a instanceof HTMLAnchorElement) || !a.href || a.download || a.hasAttribute('download') ||
 				(a.target && a.target !== '_self') || (event instanceof MouseEvent && event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) return;
-			if (a.dataset.portalTrigger && a.origin === location.origin) {
+			if ((a.dataset.portalTrigger || hasHtmlTransition(a)) && a.origin === location.origin) {
 				void preloadData(a.href).catch(() => {});
 				return;
 			}
@@ -640,7 +642,8 @@
 			document.documentElement.classList.remove('stage-route');
 			document.body.classList.remove('stage-route');
 			disposed = true;
-			experience?.dispose();
+			const retiring = experience;
+			html.releaseStage(() => retiring?.dispose());
 			experience = null;
 			setZoomFocusState(restingZoomFocus);
 			if (window.__stageVisualTest === visualTestController) {
@@ -718,6 +721,7 @@
 	}
 	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
+		html.cancelPending();
 		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
@@ -743,6 +747,7 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		html.cancelPending();
 		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
@@ -1187,7 +1192,8 @@
 			experience?.cancelHeroHighlight();
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
-				if (portals.begin({ from: from.url, to: to.url, type }, stage)) {
+				if (html.begin(navigation, anchor, experience) ||
+					portals.begin({ from: from.url, to: to.url, type }, stage)) {
 					navigationFeedback?.end();
 					transition?.cancel();
 					return;
@@ -1207,6 +1213,8 @@
 			}
 			navigationFeedback?.begin();
 		}}
+		handlesNavigation={(navigation) =>
+			navigation.from?.url.origin === navigation.to?.url.origin && !html.capture(navigation, stage, experience)}
 		onCapture={(navigation, anchor) => {
 			const { from, to, type } = navigation;
 			if (!from || !to) return captureNavigation(navigation, anchor);

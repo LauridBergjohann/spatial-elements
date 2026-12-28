@@ -54,7 +54,7 @@ export interface PortalCamera {
 export interface PortalDriver {
 	readonly spatialHeroReady?: Promise<void>;
 	detachPortal(copy: HTMLElement): boolean;
-	openPortal(id: string, goal: Point, reverse: boolean): PortalCamera | undefined;
+	openPortal(id: string, goal: Point, reverse: boolean, focus?: Point): PortalCamera | undefined;
 	animatePortal(update: (now: number) => void): () => void;
 	closePortal(retain: boolean): void;
 }

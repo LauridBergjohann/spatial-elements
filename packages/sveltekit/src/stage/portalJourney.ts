@@ -15,7 +15,7 @@ type Pair = { home: string; destination: string; id: string; item: string; width
 
 // Retain just the visible rows under the outgoing hero. Reuse the page's
 // grid scope so responsive columns and themed backgrounds survive the swap.
-function copyBelow(stage: HTMLElement) {
+export function copyBelow(stage: HTMLElement) {
 	const placeholder = stage.querySelector<HTMLElement>('[data-spatial-hero-placeholder]');
 	if (!placeholder?.parentElement) return;
 	const scope = placeholder.parentElement;
@@ -111,10 +111,14 @@ function mounted(stage: HTMLElement, pair: Pair) {
 type View = ReturnType<typeof view>;
 
 function copyHero(source: View, pair: Pair) {
-	const hero = source.hero.cloneNode(true) as HTMLElement;
+	return view(copyRoom(source.hero), pair);
+}
+
+export function copyRoom(source: HTMLElement) {
+	const hero = source.cloneNode(true) as HTMLElement;
 	hero.dataset.portalCopy = '';
 	// cloneNode retains a canvas element but never its submitted pixels.
-	const originals = source.hero.querySelectorAll<HTMLCanvasElement>('canvas[data-portal-snapshot]');
+	const originals = source.querySelectorAll<HTMLCanvasElement>('canvas[data-portal-snapshot]');
 	hero.querySelectorAll<HTMLCanvasElement>('canvas[data-portal-snapshot]').forEach((copy, i) => {
 		copy.getContext('2d')?.drawImage(originals[i], 0, 0);
 	});
@@ -133,10 +137,10 @@ function copyHero(source: View, pair: Pair) {
 			if (ref.getAttribute('fill') === 'url(#' + old + ')') ref.setAttribute('fill', 'url(#' + node.id + ')');
 		}
 	}
-	return view(hero, pair);
+	return hero;
 }
 
-const intentKeys = new Set(['Escape','Tab','Enter',' ','PageDown','PageUp','Home','End','ArrowDown','ArrowUp','ArrowLeft','ArrowRight']);
+export const intentKeys = new Set(['Escape','Tab','Enter',' ','PageDown','PageUp','Home','End','ArrowDown','ArrowUp','ArrowLeft','ArrowRight']);
 
 export class PortalNavigation {
 	private pair?: Pair;

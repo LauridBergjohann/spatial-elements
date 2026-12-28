@@ -464,14 +464,14 @@ export class SpatialHeroScene {
 		return true;
 	}
 
-	beginPortal(id: string, goal: Point) {
+	beginPortal(id: string, goal: Point, focus?: Point) {
 		const surfaces = this.binding?.surfaces;
 		if (!surfaces || !this.ready || this.dead || this.portal) return false;
 		const strips = Array.from(surfaces.entries.values())
 			.filter(entry => entry.element.closest('[data-spatial-backdrop]')?.getAttribute('data-spatial-backdrop') === id)
 			.sort((a,b) => Number(a.element.dataset.backdropStrip) - Number(b.element.dataset.backdropStrip));
 		if (!strips.length || strips.some(strip => !strip.worldMatrix)) return false;
-		this.portal = new PortalLens(this.camera, strips, goal, this.registration.frame().height);
+		this.portal = new PortalLens(this.camera, strips, goal, this.registration.frame().height, focus);
 		this.frozen = true;
 		this.pendingPointer = undefined;
 		this.stopFade();

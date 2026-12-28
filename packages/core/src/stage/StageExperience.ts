@@ -291,12 +291,12 @@ export class StageExperience {
 		return true;
 	}
 
-	openPortal(id: string, goal: Point, reverse: boolean) {
+	openPortal(id: string, goal: Point, reverse: boolean, focus?: Point) {
 		const scene = reverse ? this.spatialHero : this.portalScene;
 		if (!scene) return;
 		// Submit the resumed desk once before measuring its new DOM surfaces.
 		if (reverse) scene.render(this.renderer);
-		if (!scene.beginPortal(id, goal)) return;
+		if (!scene.beginPortal(id, goal, focus)) return;
 		return {
 			draw: (p: number) => scene.drawPortal(this.renderer, p),
 			release: () => scene.endPortal()
