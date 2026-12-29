@@ -211,7 +211,7 @@ export const reference: ReferenceEntry[] = [
 		description:
 			'An ordinary link inside a projected SpatialSurface. The receiving page\nmarks a single opaque panel with data-spatial-html-target.',
 		declaration:
-			"interface HtmlTransitionOptions {\n\t/** ID of the SpatialBackdrop on the source display. */\n\tbackdrop: string;\n\t/** Language-independent value of the receiving element's data attribute. */\n\ttarget: string;\n\t/** Defaults to the link. Return its window when only the title bar is a link. */\n\tpreview?: (link: HTMLAnchorElement) => HTMLElement;\n}",
+			"interface HtmlTransitionOptions {\n\t/** ID of the SpatialBackdrop on the source display. */\n\tbackdrop: string;\n\t/** Language-independent value of the receiving element's data attribute. */\n\ttarget: string;\n\t/** Reuse the visible panel on other links and history visits. Pathname\n\t * allows a different query string. Fragments always keep native behaviour. */\n\tmatchLinks?: 'exact' | 'pathname';\n\t/** Defaults to the link. Return its window when only the title bar is a link. */\n\tpreview?: (link: HTMLAnchorElement) => HTMLElement;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -229,6 +229,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: false,
 						description: "Language-independent value of the receiving element's data attribute."
+					},
+					{
+						name: 'matchLinks',
+						id: 'html-transition-options-match-links',
+						type: "'exact' | 'pathname'",
+						optional: true,
+						description:
+							'Reuse the visible panel on other links and history visits. Pathname\nallows a different query string. Fragments always keep native behaviour.'
 					},
 					{
 						name: 'preview',
@@ -1852,7 +1860,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Pixels per CSS pixel including pointer and orientation motion (1–2, default 1). Set on the primary camera.\n\t * The renderer caps the total pixel count and keeps previews and flights at their normal budget. */\n\trenderScale?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Pixels per CSS pixel including pointer and orientation motion (1–2, default 1). Set on the primary camera.\n\t * The renderer caps the total pixel count and keeps previews and flights at their normal budget. */\n\trenderScale?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Device tilt multiplier on the open hero. Defaults to parallax. Zero disables tilt. */\n\tsensorParallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -1902,6 +1910,14 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: 'Reduce pointer and device travel near a photographic capture point.'
+					},
+					{
+						name: 'sensorParallax',
+						id: 'spatial-hero-camera-sensor-parallax',
+						type: 'number',
+						optional: true,
+						description:
+							'Device tilt multiplier on the open hero. Defaults to parallax. Zero disables tilt.'
 					},
 					{
 						name: 'minAspect',
@@ -2031,7 +2047,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroHighlightOptions {\n\t/** Run once after the first visible frame. Defaults to true. */\n\tautoStart?: boolean;\n\t/** Show the replay control in the open hero. Defaults to true. */\n\tbutton?: boolean;\n\t/** Tooltip and accessible label for the replay control. */\n\tlabel?: string;\n}',
+			"interface SpatialHeroHighlightOptions {\n\t/** Run once after the first visible frame. Defaults to true. */\n\tautoStart?: boolean;\n\t/** Show the replay control in the open hero. Defaults to true. */\n\tbutton?: boolean;\n\t/** Bottom corner of the replay button. Defaults to bottom-left. */\n\tbuttonPosition?: 'bottom-left' | 'bottom-right';\n\t/** Tooltip and accessible label for the replay control. */\n\tlabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -2049,6 +2065,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'boolean',
 						optional: true,
 						description: 'Show the replay control in the open hero. Defaults to true.'
+					},
+					{
+						name: 'buttonPosition',
+						id: 'spatial-hero-highlight-options-button-position',
+						type: "'bottom-left' | 'bottom-right'",
+						optional: true,
+						description: 'Bottom corner of the replay button. Defaults to bottom-left.'
 					},
 					{
 						name: 'label',

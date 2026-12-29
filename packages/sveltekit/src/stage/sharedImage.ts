@@ -57,7 +57,7 @@ export function sharedImage(host: HTMLElement, from: HTMLElement, image: HTMLIma
 	if (!image.naturalWidth) return;
 	const ratio = image.naturalWidth / image.naturalHeight;
 	const a = measure(from, image, ratio);
-	const b = measure(image, image, ratio);
+	let b = measure(image, image, ratio);
 	const mask = document.createElement('div');
 	mask.dataset.spatialSharedImage = '';
 	mask.style.cssText =
@@ -90,6 +90,12 @@ export function sharedImage(host: HTMLElement, from: HTMLElement, image: HTMLIma
 			image.style.visibility = saved;
 		},
 		paint(u: number) {
+			// Track late font, scroll and image layout changes on the flight clock.
+			// Only re-read computed styles if the endpoint actually resizes.
+			const box = image.getBoundingClientRect();
+			if (image.offsetWidth !== b.width || image.offsetHeight !== b.height)
+				b = measure(image, image, ratio);
+			else b.quad = rectQuad(box.x, box.y, box.width, box.height);
 			const quad = interpolateQuad(a.quad, b.quad, u);
 			const w = mix(a.width, b.width, u),
 				h = mix(a.height, b.height, u),

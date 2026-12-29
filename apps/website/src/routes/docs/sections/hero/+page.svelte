@@ -233,8 +233,8 @@
 			<p>
 				To open an ordinary article instead, replace the surfaces snippet above and import <code>
 					htmlTransition
-				</code>. Only the registered link starts the flight. The receiving route needs one visible,
-				opaque panel with the matching
+				</code>. By default only the registered link starts the flight. The receiving route needs
+				one visible, opaque panel with the matching
 				<code>data-spatial-html-target</code> value. Keep the ID stable across languages. The panel can
 				be longer than the viewport and needs no stage or canvas.
 			</p>
@@ -246,6 +246,13 @@
 				positions the page. The entire window crossfades between 57% and 86% of the flight. Give both
 				panels a solid background. Keep the text and images visible together and let the stage control
 				opacity.
+			</p>
+			<p>
+				Add <code>matchLinks: 'exact'</code> to reuse this panel for menu links, text links and
+				history visits to the same URL. Use <code>matchLinks: 'pathname'</code> for a filtered
+				overview such as <code>/trails/?region=alps</code>. The requested query stays intact.
+				Matching requires one visible source in the active stage. Fragments, detail pages and
+				external links keep their own navigation.
 			</p>
 			<h3>Returning to the scene</h3>
 			<p>
@@ -260,8 +267,10 @@
 				<code>placementId</code> to the placement ID. Add a full-size child marked
 				<code>data-spatial-photo="/lake.webp"</code>. Cover the original print while the child has
 				<code>data-spatial-lifted</code>. Put an image with that URL in the linked section and
-				include it in <code>images</code> above. The return uses the most visible print. Framed
-				prints take 620 ms and monitor transitions take 900 ms. Both follow the same
+				include it in <code>images</code> above. The stage settles the anchor immediately, respects
+				<code>scroll-margin-top</code> and follows late layout changes during the transfer. The
+				return uses the most visible print. Framed prints take 620 ms and monitor transitions take
+				900 ms. Both follow the same
 				<code>cubic-bezier(0.5, 0, 0.5, 1)</code> curve in either direction. Reduced motion, an unready
 				source or a missing match leave navigation intact.
 			</p>
@@ -312,6 +321,14 @@
 				label="Try the discovery scan on the watch display"
 			/>
 			{@render source(1)}
+			<p>
+				Set <code>highlight.buttonPosition</code> to <code>'bottom-right'</code> to leave a model at
+				the lower left accessible. The default is <code>'bottom-left'</code>. With device
+				orientation enabled, set <code>portraitCamera.sensorParallax</code>
+				to tune tilt separately. For example, a camera with <code>parallax: 0.24</code>
+				and <code>sensorParallax: 0.55</code> responds more strongly to tilt. Omit the latter to share
+				the pointer setting or use zero to disable tilt for this camera.
+			</p>
 			<p>
 				The same light band sweeps across model outlines and the edges of interactive surfaces. It
 				also works in a backdrop without models. Omit the option to disable scanning. Hover and

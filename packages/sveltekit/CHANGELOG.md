@@ -1,5 +1,16 @@
 # @spatial-elements/sveltekit
 
+## 1.4.0
+
+### Minor Changes
+
+- Allow other links to open the same projected HTML panel, align photo transfers with the final anchor position even on smooth-scrolling sites, and follow late image layout changes. Tune sensor parallax separately from pointer motion on hero cameras and choose a bottom corner for the highlight control.
+
+### Patch Changes
+
+- Updated dependencies
+  - @spatial-elements/core@1.4.0
+
 ## 1.3.0
 
 ### Minor Changes

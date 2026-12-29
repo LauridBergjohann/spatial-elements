@@ -574,6 +574,7 @@
 			<button
 				type="button"
 				class="scan"
+				data-position={typeof highlight === 'object' ? highlight.buttonPosition : undefined}
 				style:--scan-tint={scanTint}
 				style:--scan-opacity={`${(scanPanel.tintOpacity ?? 0.65) * 100}%`}
 				style:--scan-blur={`${scanPanel.backdropBlur ?? 8}px`}
@@ -1052,6 +1053,10 @@
 		background: color-mix(in srgb, var(--scan-tint, var(--paper)) var(--scan-opacity), transparent);
 		backdrop-filter: blur(var(--scan-blur));
 		box-shadow: var(--ps-panel-shadow, var(--scan-shadow));
+	}
+	.scan[data-position='bottom-right'] {
+		left: auto;
+		right: max(18px, env(safe-area-inset-right));
 	}
 	@media (hover: hover) {
 		.scan:hover {

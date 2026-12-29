@@ -81,6 +81,8 @@ export interface SpatialHeroCamera {
 	renderScale?: number;
 	/** Reduce pointer and device travel near a photographic capture point. */
 	parallax?: number;
+	/** Device tilt multiplier on the open hero. Defaults to parallax. Zero disables tilt. */
+	sensorParallax?: number;
 	/** Widen the field of view on narrower crops to retain the authored framing. */
 	minAspect?: number;
 	position: SpatialHeroVector;
@@ -293,6 +295,8 @@ export interface SpatialHeroHighlightOptions {
 	autoStart?: boolean;
 	/** Show the replay control in the open hero. Defaults to true. */
 	button?: boolean;
+	/** Bottom corner of the replay button. Defaults to bottom-left. */
+	buttonPosition?: 'bottom-left' | 'bottom-right';
 	/** Tooltip and accessible label for the replay control. */
 	label?: string;
 }

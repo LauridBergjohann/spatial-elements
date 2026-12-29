@@ -1195,7 +1195,7 @@
 			experience?.cancelHeroHighlight();
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
-				const htmlFlight = html.begin(navigation, anchor, experience);
+				const htmlFlight = html.begin(navigation, anchor, experience, stage);
 				if (htmlFlight ||
 					portals.begin({ from: from.url, to: to.url, type }, stage)) {
 					if (htmlFlight || portals.reserved) reserveNavigation(navigation, htmlFlight ? 'html' : 'portal');
