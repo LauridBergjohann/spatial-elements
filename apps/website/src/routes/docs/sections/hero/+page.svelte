@@ -63,6 +63,10 @@
 		{
 			language: 'svelte',
 			code: "\u003cscript lang=\"ts\">\n  import { htmlTransition, SpatialBackdrop, SpatialSurface } from '@spatial-elements/sveltekit'\n  // Keep the layout, screen and sky from the previous example.\n\u003c/script>\n\n{#snippet surfaces()}\n  \u003cSpatialBackdrop id=\"lake\" {layout} surface={screen} segments={12} children={sky} />\n  \u003cSpatialSurface id=\"trail\" {...screen} region={[0.06,0.2,0.4,0.58]}\n    resolution={[300,180]} interactive>\n    \u003ca href=\"/trails/\" style=\"display:block;width:300px;height:180px;background:white;color:black\"\n      use:htmlTransition={{ backdrop: 'lake', target: 'guide' }}>Trail guide\u003c/a>\n  \u003c/SpatialSurface>\n{/snippet}\n\n\u003c!-- On /trails/ -->\n\u003csection data-spatial-html-target=\"guide\" style=\"background:white;color:black\">\n  \u003ch2>Trail guide\u003c/h2>\n  \u003cp>Follow the shore to the north pier.\u003c/p>\n\u003c/section>"
+		},
+		{
+			language: 'svelte',
+			code: "\u003cscript lang=\"ts\">\n  // Shared +layout.svelte\n  import { onNavigate } from '$app/navigation'\n  import { returnToSpatial } from '@spatial-elements/sveltekit'\n\n  onNavigate((navigation) => {\n    if (navigation.to?.url.pathname !== '/') return\n    const main = document.querySelector('main')\n    if (!main) return\n    returnToSpatial(navigation, {\n      layers: [main],\n      panel: main.querySelector\u003cHTMLElement>('[data-spatial-html-target]'),\n      images: Array.from(main.querySelectorAll\u003cHTMLImageElement>('figure img'))\n    })\n  })\n\u003c/script>"
 		}
 	];
 </script>
@@ -226,8 +230,26 @@
 				If the link is a title bar, set <code>preview: link =&gt; link.parentElement!</code>
 				in the action options to carry its whole window. The preview must contain
 				the link and stay inside the surface. The action measures the four corners,
-				then reveals the real panel after SvelteKit positions the page. Back, reduced motion,
-				an unready hero or an ambiguous target use ordinary navigation.
+				then reveals the real panel after SvelteKit positions the page. Use a centred image with
+				the same URL in both views. Mark the two image wrappers with
+				<code>data-spatial-html-image</code> to carry the image while the text fades.
+			</p>
+			<h3>Returning to the scene</h3>
+			<p>
+				In a shared layout, call <code>returnToSpatial</code> for navigation to your scene.
+				Include the outgoing layers in paint order. The helper also handles browser Back.
+				If it returns true, skip other view transitions for this navigation.
+				SvelteKit still owns history, focus and scroll restoration.
+			</p>
+			{@render source(16)}
+			<p>
+				For a framed print, link a placement to a section such as <code>/trails/#lake</code>.
+				Align a non-interactive surface with the print and set its <code>id</code> and
+				<code>placementId</code> to the placement ID. Add a full-size child marked
+				<code>data-spatial-photo="/lake.webp"</code>. Cover the original print while the child
+				has <code>data-spatial-lifted</code>. Put an image with that URL in the linked section
+				and include it in <code>images</code> above. The return uses the most visible print.
+				Reduced motion, an unready source or a missing match leave navigation intact.
 			</p>
 		</div>
 	</Section>
@@ -360,7 +382,9 @@
 				<p>
 					For fixed poses, pack contact shadows into one row in <code>surface.shadowAtlas</code>.
 					Assign one <code>shadowTile</code> per placement and disable the matching light shadow. Keep
-					product orientation and light direction consistent.
+					product orientation and light direction consistent. For separate light and dark shadows,
+					set <code>themeRows</code> to true and stack two equal rows in the texture, light above dark.
+					Both rows use the same tile indices.
 				</p>
 			</details>
 		</div>

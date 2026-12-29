@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { HeroResolver, HeroTransitionEvent } from './heroNavigation.js';
 	import { HeroNavigation } from './heroNavigation.js';
-	import { HtmlNavigation, hasHtmlTransition } from './htmlTransition.js';
+	import { HtmlNavigation, hasHtmlTransition, registerHtmlStage } from './htmlTransition.js';
 	import { PortalNavigation, portalReturnContext, type RegisterReturn } from './portalJourney.js';
 	import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { withSharedPanelShadow, observePanelShadowStyles } from './panelShadowStyle.js';
@@ -218,6 +218,7 @@
 	}
 	const portals = new PortalNavigation();
 	const html = new HtmlNavigation();
+	onMount(() => registerHtmlStage(stage, () => experience));
 	let returnRoom = $state.raw<SpatialScene>();
 	setContext<RegisterReturn>(portalReturnContext, (room) => {
 		returnRoom = room;

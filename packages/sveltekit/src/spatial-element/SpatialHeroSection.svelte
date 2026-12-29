@@ -521,6 +521,7 @@
 								data-hero-custom={!link.detail || undefined}
 								data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
 								data-hero-link={index}
+								data-hero-placement={placement.placementId}
 								onpointerenter={() => prepareModel(index)}
 								onfocusin={(event) => {
 									if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {

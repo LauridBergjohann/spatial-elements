@@ -140,6 +140,7 @@ export class SpatialHeroScene {
 	private shadowPortrait?: number;
 	private entrance?: { flight: SceneEntrance; destination: SpatialHeroRegistration };
 	private frozen = false;
+	private detachedDark?: boolean;
 	private geometryFade?: HeroGeometryFade;
 	private refining?: SpatialHeroRegistration;
 	private revealGeometry = false;
@@ -455,6 +456,8 @@ export class SpatialHeroScene {
 			if (element) entries.set(id, { ...entry, element });
 		}
 		const frame = binding.frame(), config = binding.read();
+		// The page's theme ancestor disappears before the detached camera finishes.
+		this.detachedDark = this.isDark();
 		canvas.replaceWith(binding.canvas);
 		this.binding = { canvas: binding.canvas, read: () => config, frame: () => frame,
 			surfaces: { entries, revision: 1 }, onReady() {}, onHover() {} };
@@ -513,6 +516,7 @@ export class SpatialHeroScene {
 			this.preloadSharedIds = undefined;
 		}
 		this.frozen = false;
+		this.detachedDark = undefined;
 		if (parked) this.preloadSharedIds = new Set();
 		this.bind(registration);
 		this.size = '';
@@ -1062,7 +1066,7 @@ export class SpatialHeroScene {
 			!frame.reducedMotion && !portrait && config.compactCamera ? frame.progress : 0;
 		const offsetX = this.motion.x * weight,
 			offsetY = this.motion.y * weight;
-		const dark = this.isDark();
+		const dark = this.detachedDark ?? this.isDark();
 		const { yaw, pitch, distance: dolly, x, y } = this.orbit.pose;
 		const manualKey = this.orbit.adjusted ? `/${manualWeight}/${yaw}/${pitch}/${dolly}/${x}/${y}` : '';
 		const surfaces = this.registration.surfaces;

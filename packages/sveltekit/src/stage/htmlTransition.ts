@@ -1,3 +1,4 @@
+import { matchingImage, sharedImage, visibleArea } from './sharedImage.js';
 import {
 	advancePortal,
 	clamp,
@@ -41,27 +42,29 @@ export function htmlTransition(link: HTMLAnchorElement, options: HtmlTransitionO
 export const hasHtmlTransition = (link: HTMLAnchorElement) => sources.has(link);
 
 type Route = { type: string; event?: Event; to: { url: URL } | null; complete: Promise<unknown> };
-type Source = { hero: HTMLElement; panel: HTMLElement; backdrop: HTMLElement; target: string };
+type Source = {
+	hero: HTMLElement;
+	panel: HTMLElement;
+	backdrop?: HTMLElement;
+	target: string;
+	photo?: string;
+};
 
 function identify(link: HTMLAnchorElement, url: URL): Source | undefined {
 	const options = sources.get(link);
 	if (
-		!options?.target ||
-		!options.backdrop ||
+		(!options && !link.dataset.heroPlacement) ||
 		link.href !== url.href ||
-		url.hash ||
+		(options && url.hash) ||
 		link.origin !== location.origin ||
 		link.hasAttribute('download') ||
 		(link.target && link.target !== '_self')
 	)
 		return;
 	const hero = link.closest<HTMLElement>('[data-spatial-hero]');
-	const backdrop = hero?.querySelector<HTMLElement>(
-		'[data-display][data-spatial-backdrop="' + CSS.escape(options.backdrop) + '"]'
-	);
+
 	if (
 		!hero ||
-		!backdrop ||
 		hero.dataset.ready !== 'true' ||
 		hero.dataset.progress !== '0.000' ||
 		hero.hasAttribute('data-portal-copy') ||
@@ -70,6 +73,19 @@ function identify(link: HTMLAnchorElement, url: URL): Source | undefined {
 		matchMedia('(prefers-reduced-motion: reduce)').matches
 	)
 		return;
+	if (!options) {
+		const target = link.dataset.heroPlacement!;
+		const panel = hero.querySelector<HTMLElement>(
+			'[data-spatial-surface="' + CSS.escape(target) + '"] [data-spatial-photo]'
+		);
+		if (!panel?.dataset.spatialPhoto || !visibleArea(panel)) return;
+		projection(panel);
+		return { hero, panel, target, photo: new URL(panel.dataset.spatialPhoto, location.href).href };
+	}
+	const backdrop = hero.querySelector<HTMLElement>(
+		'[data-display][data-spatial-backdrop="' + CSS.escape(options.backdrop) + '"]'
+	);
+	if (!options.target || !backdrop) return;
 	const panel = options.preview?.(link) ?? link;
 	if (
 		!panel.contains(link) ||
@@ -202,16 +218,21 @@ export class HtmlNavigation {
 	}
 }
 
-class HtmlFlight {
+function pageColor() {
+	for (const node of [document.body, document.documentElement]) {
+		const color = getComputedStyle(node).backgroundColor;
+		if (color !== 'rgba(0, 0, 0, 0)' && color !== 'transparent') return color;
+	}
+	return 'Canvas';
+}
+
+class Flight {
 	readonly cleanup: (() => void)[] = [];
-	private abort = new AbortController();
-	private host = document.createElement('div');
-	private root = document.documentElement;
-	private manual = this.root.hasAttribute('data-portal-test');
-	constructor(
-		private driver: PortalDriver,
-		private done: () => void
-	) {}
+	protected abort = new AbortController();
+	protected host = document.createElement('div');
+	protected root = document.documentElement;
+	protected manual = this.root.hasAttribute('data-portal-test');
+	constructor(protected done: () => void) {}
 
 	finish = () => {
 		if (this.abort.signal.aborted) return;
@@ -227,26 +248,9 @@ class HtmlFlight {
 		this.host.remove();
 	};
 
-	capture(stage: HTMLElement, source: Source, url: URL, complete: Promise<unknown>) {
-		const { hero, backdrop, panel, target } = source;
-		const before = new Set(targets(target));
-		const rect = hero.getBoundingClientRect();
-		const goal = { x: document.documentElement.clientWidth, y: innerHeight };
-		if (Math.abs(rect.top) > 1 || Math.abs(rect.left) > 1 || rect.width < 1) return this.finish();
-		const room = copyRoom(hero);
-		const display = room.querySelector<HTMLElement>(
-			'[data-display][data-spatial-backdrop="' +
-				CSS.escape(backdrop.dataset.spatialBackdrop!) +
-				'"]'
-		)!;
-		// Use a path through element children, not a document-wide selector.
-		const indices: number[] = [];
-		for (let el = panel; el !== hero; el = el.parentElement!)
-			indices.unshift(Array.prototype.indexOf.call(el.parentElement!.children, el));
-		const preview = indices.reduce((el, i) => el.children[i] as HTMLElement, room);
-		if (!preview || !preview.closest('[data-spatial-surface]')) return this.finish();
-		const below = copyBelow(stage);
+	open(hero: HTMLElement, target: string) {
 		const host = this.host;
+		const release = this.finish;
 		host.inert = true;
 		host.setAttribute('aria-hidden', 'true');
 		host.dataset.spatialHtmlFlight = target;
@@ -257,21 +261,142 @@ class HtmlFlight {
 		host.style.fontFamily = inherited.fontFamily;
 		for (const key of inherited)
 			if (key.startsWith('--')) host.style.setProperty(key, inherited.getPropertyValue(key));
+		guard(this.abort.signal, release);
+		const timeout = setTimeout(release, this.manual ? 90000 : 6000);
+		this.cleanup.push(() => clearTimeout(timeout));
+
+		return host;
+	}
+
+	play(
+		driver: PortalDriver,
+		url: URL,
+		destination: HTMLElement,
+		reverse: boolean,
+		paint: (t: number, p: number) => void
+	) {
+		const release = this.finish,
+			host = this.host;
+		let elapsed = 0,
+			last: number | undefined;
+
+		const draw = (now: number) => {
+			try {
+				if (location.href !== url.href || !destination.isConnected) return release();
+				const manual = this.manual && this.root.hasAttribute('data-portal-step');
+				const next = manual
+					? clamp(Number(this.root.dataset.portalStep)) * portalDuration
+					: advancePortal(elapsed, last === undefined ? 0 : now - last);
+				if (
+					last !== undefined &&
+					manual &&
+					next === elapsed &&
+					!this.root.hasAttribute('data-portal-swap')
+				)
+					return;
+				last = now;
+				elapsed = next;
+				const t = elapsed / portalDuration;
+
+				paint(reverse ? 1 - t : t, portalProgress(elapsed, reverse));
+				host.dataset.elapsed = String(Math.round(elapsed));
+				if (t === 1 && (!manual || this.root.hasAttribute('data-portal-swap'))) release();
+			} catch {
+				release();
+			}
+		};
+		this.cleanup.unshift(driver.animatePortal(draw));
+		draw(performance.now());
+	}
+
+	protected wall(
+		driver: PortalDriver,
+		url: URL,
+		frame: HTMLElement,
+		image: HTMLImageElement,
+		old: HTMLElement[],
+		reverse: boolean
+	) {
+		// Ease the two text layers through the page colour so they never
+		// compete with the photograph at the midpoint.
+		const wash = document.createElement('div');
+		wash.style.cssText = 'position:absolute;inset:0;z-index:24';
+		// A projected surface can be transparent. Use the actual document
+		// colour from the HTML endpoint for both directions.
+		wash.style.backgroundColor = reverse ? old[0].style.backgroundColor : pageColor();
+		this.host.append(wash);
+		const picture = sharedImage(this.host, frame, image, true);
+		if (!picture) return this.finish();
+		this.cleanup.push(picture.reset);
+		this.host.dataset.htmlHandoff = '';
+		this.play(driver, url, image, reverse, (t, p) => {
+			picture.paint(p);
+			wash.style.opacity = String(0.58 * Math.sin(Math.PI * p) ** 2);
+			for (const node of old) node.style.opacity = String(ramp(reverse ? t : 1 - t, 0.08, 0.92));
+		});
+	}
+}
+class HtmlFlight extends Flight {
+	constructor(
+		private driver: PortalDriver,
+		done: () => void
+	) {
+		super(done);
+	}
+	capture(stage: HTMLElement, source: Source, url: URL, complete: Promise<unknown>) {
+		const { hero, backdrop, panel, target } = source;
+		const before = new Set(targets(target));
+		const rect = hero.getBoundingClientRect();
+		const goal = { x: document.documentElement.clientWidth, y: innerHeight };
+		if (Math.abs(rect.top) > 1 || Math.abs(rect.left) > 1 || rect.width < 1) return this.finish();
+		const room = copyRoom(hero);
+		const display =
+			backdrop &&
+			room.querySelector<HTMLElement>(
+				'[data-display][data-spatial-backdrop="' +
+					CSS.escape(backdrop.dataset.spatialBackdrop!) +
+					'"]'
+			)!;
+		// Use a path through element children, not a document-wide selector.
+		const indices: number[] = [];
+		for (let el = panel; el !== hero; el = el.parentElement!)
+			indices.unshift(Array.prototype.indexOf.call(el.parentElement!.children, el));
+		const preview = indices.reduce((el, i) => el.children[i] as HTMLElement, room);
+		if (!preview || !preview.closest('[data-spatial-surface]')) return this.finish();
+		const below = copyBelow(stage);
+		const host = this.open(hero, target);
 		room.style.setProperty('--portal-height', px(rect.height));
 		room.dataset.portalRoom = '';
 		if (below) host.append(below);
 		host.append(room);
 		document.body.append(host);
 		const release = this.finish;
-		guard(this.abort.signal, release);
-		const timeout = setTimeout(release, this.manual ? 90000 : 6000);
-		this.cleanup.push(() => clearTimeout(timeout));
 		if (!this.driver.detachPortal(room)) return release();
 		this.cleanup.push(() => this.driver.closePortal(false));
 		// Freeze the copy until the real page can be measured. Kit may now
 		// destroy Stage, including its original canvas and its scroll bridge.
 		const hold = this.driver.animatePortal(() => {});
 		this.cleanup.unshift(hold);
+		if (!backdrop || !display) {
+			void complete
+				.then(async () => {
+					// Let hash scrolling and any application afterNavigate hooks settle.
+					await new Promise(requestAnimationFrame);
+					if (this.abort.signal.aborted || location.href !== url.href) return release();
+					const section = url.hash
+						? document.getElementById(decodeURIComponent(url.hash.slice(1)))
+						: document;
+					const image = section && matchingImage(section, source.photo!);
+					if (!image) return release();
+					await image.decode();
+					if (this.abort.signal.aborted || location.href !== url.href || !image.isConnected)
+						return release();
+					hold();
+					this.wall(this.driver, url, preview, image, below ? [room, below] : [room], false);
+				})
+				.catch(release);
+			return;
+		}
 		const rect0 = panel.getBoundingClientRect();
 		const focus = {
 			x: clamp((rect0.left + rect0.width / 2) / rect.width) - 0.5,
@@ -321,52 +446,27 @@ class HtmlFlight {
 				destination.style.opacity = '0';
 				destination.style.transformOrigin = '0 0';
 				const canvas = room.querySelector('canvas')!;
-				let elapsed = 0,
-					last: number | undefined;
+
 				let handoff: ReturnType<typeof lift> | undefined;
-				const draw = (now: number) => {
-					try {
-						if (location.href !== url.href || !destination.isConnected) return release();
-						const manual = this.manual && this.root.hasAttribute('data-portal-step');
-						const next = manual
-							? clamp(Number(this.root.dataset.portalStep)) * portalDuration
-							: advancePortal(elapsed, last === undefined ? 0 : now - last);
-						if (
-							last !== undefined &&
-							manual &&
-							next === elapsed &&
-							!this.root.hasAttribute('data-portal-swap')
-						)
-							return;
-						last = now;
-						elapsed = next;
-						const t = elapsed / portalDuration;
-						const p = portalProgress(elapsed);
-						display.style.setProperty('--spatial-html-progress', String(p));
-						project(goal, p);
-						camera.draw(p);
-						const fade = String(1 - ramp(t, 0, 0.26));
-						for (const node of others)
-							if (node !== surface) node.style.setProperty('--portal-copy', fade);
-						canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
-						if (below) {
-							below.style.translate = '0 ' + px(p * (goal.y - rect.height));
-							below.style.opacity = String(1 - ramp(t, 0.45, 0.68));
-						}
-						room.style.opacity = String(1 - ramp(t, 0.55, 0.72));
-						if (!handoff && t >= 0.32) {
-							handoff = lift(host, preview, final, end, p);
-							this.cleanup.push(handoff.reset);
-						}
-						if (handoff) handoff.paint(p, t, destination, box);
-						host.dataset.elapsed = String(Math.round(elapsed));
-						if (t === 1 && (!manual || this.root.hasAttribute('data-portal-swap'))) release();
-					} catch {
-						release();
+				this.play(this.driver, url, destination, false, (t, p) => {
+					display.style.setProperty('--spatial-html-progress', String(p));
+					project(goal, p);
+					camera.draw(p);
+					const fade = String(1 - ramp(t, 0, 0.26));
+					for (const node of others)
+						if (node !== surface) node.style.setProperty('--portal-copy', fade);
+					canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
+					if (below) {
+						below.style.translate = '0 ' + px(p * (goal.y - rect.height));
+						below.style.opacity = String(1 - ramp(t, 0.45, 0.68));
 					}
-				};
-				this.cleanup.unshift(this.driver.animatePortal(draw));
-				draw(performance.now());
+					room.style.opacity = String(1 - ramp(t, 0.55, 0.72));
+					if (!handoff && t >= 0.32) {
+						handoff = lift(host, preview, final, end, p, destination);
+						this.cleanup.push(handoff.reset);
+					}
+					if (handoff) handoff.paint(p, t, destination, box);
+				});
 			})
 			.catch(release);
 	}
@@ -379,7 +479,9 @@ function lift(
 	preview: HTMLElement,
 	final: Quad,
 	end: { radius: string; color: string; shadow: string },
-	start: number
+	start: number,
+	panel: HTMLElement,
+	reverse = false
 ) {
 	const origin = projection(preview);
 	const width = preview.offsetWidth,
@@ -399,6 +501,7 @@ function lift(
 	outline.pause();
 	const background = source.backgroundColor;
 	host.append(shell);
+	if (reverse) preview = preview.cloneNode(true) as HTMLElement;
 	shell.append(preview);
 	Object.assign(preview.style, {
 		position: 'absolute',
@@ -411,13 +514,22 @@ function lift(
 		borderRadius: '0',
 		boxShadow: 'none',
 		backgroundColor: background,
-		transition: 'none'
+		transition: 'none',
+		transform: 'none'
 	});
+	const thumb = preview.querySelector<HTMLElement>('[data-spatial-html-image]');
+	const art = panel.querySelector<HTMLElement>('[data-spatial-html-image]');
+	const picture = thumb && art && visibleArea(art) ? sharedImage(host, thumb, art) : undefined;
 	host.dataset.htmlHandoff = '';
 	return {
-		reset: () => outline.cancel(),
+		reset: () => {
+			outline.cancel();
+			picture?.reset();
+			shell.remove();
+		},
 		paint(p: number, t: number, destination: HTMLElement, box: DOMRect) {
 			const u = start >= 1 ? 1 : ramp(p, start, 1);
+
 			const quad = interpolateQuad(origin, final, u);
 			// Retain the exact 4-corner transform during the lift. The local
 			// surface expands to CSS pixels as its perspective disappears.
@@ -425,16 +537,27 @@ function lift(
 			const h = mix(height, final[2].y - final[0].y, u);
 			shell.style.width = px(w);
 			shell.style.height = px(h);
-			shell.style.transform = 'matrix3d(' + quadMatrix(quad, w, h).join(',') + ')';
+			const matrix = quadMatrix(quad, w, h);
+			shell.style.transform = 'matrix3d(' + matrix.join(',') + ')';
 			outline.currentTime = u * 1000;
-			preview.style.transform = 'scale(' + Math.max(w / width, h / height) + ')';
-			preview.style.opacity = String(1 - ramp(t, 0.54, 0.744));
+			const zoom = box.width < box.height ? w / width : Math.max(w / width, h / height);
+			const scale = (quad[1].x - quad[0].x) / box.width;
+			preview.style.transform = 'scale(' + zoom + ')';
+			if (picture) {
+				const phase = ramp(t, 0.56, 0.84);
+				const current = new DOMMatrix()
+					.translate(quad[0].x, quad[0].y)
+					.scale(scale)
+					.translate(-box.x, -box.y);
+				picture.paint(phase * phase * (3 - 2 * phase), new DOMMatrix(matrix), zoom, current);
+			}
+			preview.style.opacity = String(1 - ramp(t, picture ? 0.5 : 0.54, picture ? 0.657 : 0.744));
 			// At reveal the lens is frontal. Keep the real panel in normal
 			// flow and expose only a viewport's worth of its top rows.
 			const amount = ramp(t, 0.714, 0.89);
 			shell.style.opacity = String(1 - amount);
+			if (!amount) destination.style.opacity = '0';
 			if (amount > 0) {
-				const scale = (quad[1].x - quad[0].x) / box.width;
 				const clip = Math.max(0, box.height - (quad[3].y - quad[0].y) / scale);
 				destination.style.clipPath = 'inset(0 0 ' + px(clip) + ' 0 round ' + end.radius + ')';
 				destination.style.transform =
@@ -450,4 +573,265 @@ function lift(
 			}
 		}
 	};
+}
+
+// A regular document has no Stage. The shared layout opts into a return
+// before Kit unmounts that document. Resolve the incoming renderer only
+// after navigation, without constructing a hidden second scene.
+export function registerHtmlStage(node: HTMLElement, get: () => PortalDriver | null) {
+	returning?.mount(node, get);
+	return () => returning?.unmount(node);
+}
+
+export interface HtmlReturnOptions {
+	/** Positioned siblings to retain until the scene is ready, back to front. */
+	layers: HTMLElement[];
+	/** A marked panel, or the document images that correspond to projected prints. */
+	panel?: HTMLElement | null;
+	images?: HTMLImageElement[];
+}
+
+let returning: ReturnFlight | undefined;
+
+export function returnToSpatial(navigation: Route, options: HtmlReturnOptions): boolean {
+	returning?.finish();
+	const { to, type } = navigation;
+	if (
+		!to ||
+		(type !== 'link' && type !== 'popstate') ||
+		to.url.origin !== location.origin ||
+		to.url.hash ||
+		document.hidden ||
+		!('gpu' in navigator) ||
+		!navigator.gpu ||
+		matchMedia('(prefers-reduced-motion: reduce)').matches
+	)
+		return false;
+	const panel = options.panel;
+	const target = panel?.dataset.spatialHtmlTarget;
+	const photo = options.images
+		?.filter((img) => img.naturalWidth && visibleArea(img))
+		.sort(
+			(a, b) =>
+				visibleArea(b) - visibleArea(a) ||
+				Number(!!b.closest(':target')) - Number(!!a.closest(':target'))
+		)[0];
+	if (!options.layers.length || (!photo && (!target || !panel))) return false;
+	const flight = (returning = new ReturnFlight(() => {
+		returning = undefined;
+	}));
+	try {
+		flight.capture(navigation.complete, to.url, options.layers, target, photo);
+		return true;
+	} catch {
+		flight.finish();
+		return false;
+	}
+}
+
+class ReturnFlight extends Flight {
+	private scene?: { stage: HTMLElement; driver: () => PortalDriver | null };
+
+	mount(stage: HTMLElement, driver: () => PortalDriver | null) {
+		this.scene = { stage, driver };
+
+		// Keep the live navigation above the snapshot, in its own stacking context.
+		const layer = stage.querySelector<HTMLElement>('.stage-dom-layer');
+		if (layer && this.host.isConnected) {
+			this.host.style.zIndex = '29';
+			this.host.style.height = '100dvh';
+			layer.append(this.host);
+			// Kit can restore the scroll position after mounting. Counter the
+			// virtual scroll translation until the desk is in its resting pose.
+			const pin = () => {
+				const transform = layer.style.transform;
+				const m = transform && transform !== 'none' ? new DOMMatrix(transform) : null;
+				this.host.style.translate = m ? px(-m.m41) + ' ' + px(-m.m42) : '';
+			};
+			pin();
+			const observer = new MutationObserver(pin);
+			observer.observe(layer, { attributes: true, attributeFilter: ['style'] });
+			this.cleanup.push(() => observer.disconnect());
+		}
+	}
+	unmount(node: HTMLElement) {
+		if (this.scene?.stage === node) this.finish();
+	}
+	capture(
+		complete: Promise<unknown>,
+		url: URL,
+		layers: HTMLElement[],
+		target?: string,
+		photo?: HTMLImageElement
+	) {
+		const host = this.open(photo ?? layers[layers.length - 1], target ?? 'image');
+		host.dataset.htmlReturn = '';
+		const old = document.createElement('div');
+		old.style.cssText = 'position:absolute;inset:0;overflow:hidden';
+		old.style.backgroundColor = pageColor();
+		host.append(old);
+		const snapshot = document.createElement('div');
+		old.append(snapshot);
+		for (const layer of layers) {
+			const box = layer.getBoundingClientRect();
+			const copy = layer.cloneNode(true) as HTMLElement;
+			Object.assign(copy.style, {
+				position: 'absolute',
+				inset: 'auto',
+				left: px(box.left),
+				top: px(box.top),
+				width: px(box.width),
+				margin: '0'
+			});
+			snapshot.append(copy);
+		}
+		document.body.append(host);
+		// Restore the overview's first row in the snapshot only. Kit keeps
+		// the actual history entry (including its original scroll position).
+		const rewind =
+			target && scrollY > 0
+				? snapshot.animate(
+						[{ transform: 'translateY(0)' }, { transform: 'translateY(' + px(scrollY) + ')' }],
+						{ duration: Math.min(360, 150 + scrollY * 0.2), easing: 'ease-out', fill: 'forwards' }
+					)
+				: undefined;
+		if (rewind) this.cleanup.push(() => rewind.cancel());
+		const endpoint = photo
+			? matchingImage(old, photo.src)
+			: old.querySelector<HTMLElement>('[data-spatial-html-target="' + CSS.escape(target!) + '"]');
+		if (!endpoint) return this.finish();
+		const release = this.finish;
+		let request = 0;
+		this.cleanup.push(() => cancelAnimationFrame(request));
+		const ready = () => {
+			if (this.abort.signal.aborted || location.href !== url.href) return release();
+			try {
+				const stage = this.scene?.stage;
+				if (stage?.dataset.stageState === 'fallback') return release();
+				const hero = stage?.querySelector<HTMLElement>(
+					'[data-spatial-hero][data-ready="true"]:not([data-portal-copy])'
+				);
+				const driver = this.scene?.driver();
+				if (!hero || !driver || !hero.querySelector('canvas.loaded')) {
+					request = requestAnimationFrame(ready);
+					return;
+				}
+				if (hero.dataset.progress !== '0.000' || Math.abs(hero.getBoundingClientRect().top) > 1)
+					return release();
+				if (endpoint instanceof HTMLImageElement) {
+					const frame = Array.from(hero.querySelectorAll<HTMLElement>('[data-spatial-photo]')).find(
+						(el) =>
+							new URL(el.dataset.spatialPhoto!, location.href).href === endpoint.src &&
+							visibleArea(el)
+					);
+					if (!frame) return release();
+					return this.wall(driver, url, frame, endpoint, [old], true);
+				}
+				const link = Array.from(hero.querySelectorAll('a')).find(
+					(link) => sources.get(link)?.target === target
+				);
+				const source = link && identify(link, new URL(link.href));
+				if (!source?.backdrop) return release();
+				this.dock(driver, url, old, endpoint, source.hero, source.panel, source.backdrop);
+			} catch {
+				release();
+			}
+		};
+		void Promise.all([complete, rewind?.finished]).then(() => {
+			if (!this.abort.signal.aborted) request = requestAnimationFrame(ready);
+		}, release);
+	}
+
+	private dock(
+		driver: PortalDriver,
+		url: URL,
+		old: HTMLElement,
+		destination: HTMLElement,
+		hero: HTMLElement,
+		preview: HTMLElement,
+		display: HTMLElement
+	) {
+		const goal = { x: document.documentElement.clientWidth, y: innerHeight };
+		const box = destination.getBoundingClientRect();
+		const height = Math.min(box.height, innerHeight - box.top);
+		if (box.top < 0 || height <= 0 || !box.width) return this.finish();
+		const style = getComputedStyle(destination);
+		const end = {
+			radius: style.borderTopLeftRadius,
+			color: style.backgroundColor,
+			shadow: style.boxShadow
+		};
+		const rect = hero.getBoundingClientRect();
+		const area = preview.getBoundingClientRect();
+		const camera = driver.openPortal(display.dataset.spatialBackdrop!, goal, true, {
+			x: clamp((area.left + area.width / 2) / rect.width) - 0.5,
+			y: clamp((area.top + area.height / 2) / rect.height) - 0.5
+		});
+		if (!camera) return this.finish();
+		this.cleanup.unshift(() => camera.release());
+		const project = backdropProjection(display, compositions.get(display));
+		const surface = preview.closest('[data-spatial-surface]');
+		const others = Array.from(
+			hero.querySelectorAll<HTMLElement>('.copy,.scan,.scroll,.surfaces > [data-spatial-surface]')
+		).filter((n) => n !== surface);
+		const canvas = hero.querySelector('canvas')!;
+		const below = Array.from(
+			hero.closest('.stage')!.querySelectorAll<HTMLElement>('[data-spatial-hero-placeholder] ~ *')
+		).filter((n) => n.getBoundingClientRect().top < innerHeight);
+		for (const row of below) {
+			const { translate, opacity } = row.style;
+			this.cleanup.push(() => Object.assign(row.style, { translate, opacity }));
+		}
+		hero.dataset.portalRoom = '';
+		const saved = preview.style.visibility;
+		this.cleanup.push(() => {
+			if (hero.isConnected) project(goal, 0);
+			delete hero.dataset.portalRoom;
+			hero.style.removeProperty('--portal-height');
+			display.style.removeProperty('--spatial-html-progress');
+			canvas.style.removeProperty('--portal-bezel');
+			for (const node of others) node.style.removeProperty('--portal-copy');
+			preview.style.visibility = saved;
+		});
+		// Project once at the same lens position where the forward
+		// animation lifts. The final few frames use the real surface.
+		const start = portalProgress(0.32 * portalDuration);
+		camera.draw(start);
+		const handoff = lift(
+			this.host,
+			preview,
+			rectQuad(box.x, box.y, box.width, height),
+			end,
+			start,
+			destination,
+			true
+		);
+		delete this.host.dataset.htmlHandoff;
+		let docked = false;
+		this.cleanup.push(() => {
+			if (!docked) handoff.reset();
+		});
+		preview.style.visibility = 'hidden';
+		destination.style.transformOrigin = '0 0';
+		this.play(driver, url, destination, true, (t, p) => {
+			display.style.setProperty('--spatial-html-progress', String(p));
+			project(goal, p);
+			camera.draw(p);
+			for (const node of others)
+				node.style.setProperty('--portal-copy', String(1 - ramp(t, 0, 0.26)));
+			canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
+			old.style.opacity = String(ramp(t, 0.55, 0.72));
+			for (const row of below) {
+				row.style.translate = '0 ' + px(p * (goal.y - rect.height));
+				row.style.opacity = String(1 - ramp(t, 0.45, 0.68));
+			}
+			if (!docked && t < 0.32) {
+				docked = true;
+				handoff.reset();
+				this.host.dataset.htmlHandoff = '';
+				preview.style.visibility = saved;
+			}
+			if (!docked) handoff.paint(p, t, destination, box);
+		});
+	}
 }
