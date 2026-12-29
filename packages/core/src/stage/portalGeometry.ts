@@ -1,4 +1,6 @@
-export { heroMotion } from '../catalog/transitionTiming.js';
+import { heroMotion } from '../catalog/transitionTiming.js';
+
+export { heroMotion };
 export type Point = { x: number; y: number };
 export type Quad = [Point, Point, Point, Point]; // clockwise from top left
 export const portalDuration = 900;
@@ -14,9 +16,7 @@ export function advancePortal(elapsed: number, delta: number, duration = portalD
 
 export function portalProgress(elapsed: number, reverse = false) {
 	const t = clamp(elapsed / portalDuration);
-	const u = reverse ? 1 - t : t;
-	// Zero velocity at each dock, in both directions.
-	return u * u * (3 - 2 * u);
+	return heroMotion(reverse ? 1 - t : t);
 }
 
 export function portalSize(display: Point, viewport: Point, progress: number) {

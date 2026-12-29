@@ -5,10 +5,13 @@ import { PortalLens } from './PortalLens.js';
 import { heroMotion, photoDuration, advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
 
 describe('portal projection', () => {
-	it('uses a shorter, symmetric acceleration for framed photos', () => {
+	it('shares the hero curve between monitor and photo flights of different lengths', () => {
 		expect(photoDuration).toBeLessThan(portalDuration);
 		expect(advancePortal(photoDuration - 5, 32, photoDuration)).toBe(photoDuration);
-		expect(heroMotion(0.25)).toBeLessThan(portalProgress(portalDuration / 4));
+		for (const time of [0, 0.125, 0.25, 0.32, 0.5, 0.75, 0.875, 1]) {
+			expect(portalProgress(time * portalDuration)).toBeCloseTo(heroMotion(time), 10);
+			expect(portalProgress(time * portalDuration, true)).toBeCloseTo(heroMotion(1 - time), 10);
+		}
 		expect(heroMotion(0.5)).toBe(0.5);
 		expect(heroMotion(0.75)).toBeCloseTo(1 - heroMotion(0.25), 10);
 	});

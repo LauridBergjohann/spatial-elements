@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { heroMotion } from '../packages/core/src/catalog/transitionTiming.js';
 
 const outcomes = [
 	'complete',
@@ -134,6 +135,13 @@ for (const outcome of outcomes) {
 					document.documentElement.dataset.portalStep = String(p);
 					document.dispatchEvent(new Event('step'));
 				}, p);
+			await step(0.25);
+			const motion = await flight
+				.locator('[data-display]')
+				.evaluate((node) =>
+					Number((node as HTMLElement).style.getPropertyValue('--spatial-html-progress'))
+				);
+			expect(motion).toBeCloseTo(heroMotion(0.25), 6);
 			const before = await flight.locator('.paper').boundingBox();
 			await step(0.4);
 			await expect(flight).toHaveAttribute('data-html-handoff', '');

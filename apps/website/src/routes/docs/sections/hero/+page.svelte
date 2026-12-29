@@ -247,6 +247,8 @@
 				<code>data-spatial-photo="/lake.webp"</code>. Cover the original print while the child
 				has <code>data-spatial-lifted</code>. Put an image with that URL in the linked section
 				and include it in <code>images</code> above. The return uses the most visible print.
+				Framed prints take 620 ms and monitor transitions take 900 ms. Both follow the
+				same <code>cubic-bezier(0.5, 0, 0.5, 1)</code> curve in either direction.
 				Reduced motion, an unready source or a missing match leave navigation intact.
 			</p>
 		</div>

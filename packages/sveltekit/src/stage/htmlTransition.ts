@@ -303,7 +303,7 @@ class Flight {
 				const t = elapsed / duration;
 				const time = reverse ? 1 - t : t;
 
-				paint(time, photo ? heroMotion(time) : portalProgress(elapsed, reverse));
+				paint(time, heroMotion(time));
 				host.dataset.elapsed = String(Math.round(elapsed));
 				if (t === 1 && (!manual || this.root.hasAttribute('data-portal-swap'))) release();
 			} catch {
