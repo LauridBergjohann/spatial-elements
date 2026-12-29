@@ -89,6 +89,7 @@ export interface StageViewportRegistration {
 }
 
 export interface StageContext {
+	readonly deviceOrientation?: boolean;
 	registerScenePreview?(registration: import('../spatial-element/spatialHero.js').SpatialHeroRegistration): () => void;
 	registerHero?(registration: import('../spatial-element/spatialHero.js').SpatialHeroRegistration): () => void;
 	prepareHeroLink?(href: string): void;

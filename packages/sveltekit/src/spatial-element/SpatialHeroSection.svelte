@@ -1,9 +1,11 @@
 <script lang="ts">
 	import ScanSearch from '@lucide/svelte/icons/scan-search';
+	import { HeroHighlight } from '@spatial-elements/core/stage/HeroHighlight';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { tooltip } from '@page-sections/svelte';
-	import { getContext, onMount, tick, untrack, type Snippet } from 'svelte';
+	import { getContext, setContext, onMount, tick, untrack, type Snippet } from 'svelte';
+	import { surfaceContext, type RegisterSurface } from './surfaceContext.js';
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import {
 		subscribeStageScrollFrame,
@@ -38,6 +40,8 @@
 	);
 
 	interface Props extends SpatialHeroSectionOptions {
+		backdrop?: Snippet;
+		surfaces?: Snippet;
 		actions?: Snippet;
 		brand?: Snippet;
 	}
@@ -67,10 +71,31 @@
 		overlay = 'gradient',
 		scrollHeader = true,
 		scrollIndicatorLabel = 'Explore the examples',
+		backdrop,
+		surfaces,
 		actions,
 		brand
 	}: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
+	const displays: NonNullable<SpatialHeroRegistration['surfaces']> = { entries: new Map(), revision: 0 };
+	let interactive = $state(0);
+	function refreshSurfaces() {
+		displays.revision++;
+		interactive = Array.from(displays.entries.values()).filter(({ options }) =>
+			options.interactive && options.visible !== false && options.opacity !== 0
+		).length;
+		if (!backdrop) stage?.refreshHero?.();
+	}
+	setContext<RegisterSurface>(surfaceContext, (binding) => {
+		const { id } = binding.options;
+		if (!id || displays.entries.has(id)) throw new Error('Expected a unique SpatialSurface id: ' + id);
+		displays.entries.set(id, binding);
+		refreshSurfaces();
+		return () => {
+			displays.entries.delete(id);
+			refreshSurfaces();
+		};
+	});
 	const { prepare, prepareScene } = useCatalogNavigation();
 	const links = $derived(elements.map(resolveHeroLink));
 	function prepareModel(index: number) {
@@ -83,16 +108,17 @@
 			else stage?.prepareHeroLink?.(link.href);
 		}
 	}
-	let placeholder: HTMLElement, visual: HTMLDivElement, canvas: HTMLCanvasElement;
+	let placeholder: HTMLElement, visual: HTMLDivElement, canvas = $state<HTMLCanvasElement>()!;
 	let ready = $state(false),
 		progress = $state(0);
 	let controls: Parameters<NonNullable<SpatialHeroRegistration['onHighlightControls']>>[0];
 	const scanLabel = $derived(
-		(typeof highlight === 'object' && highlight.label) || 'Highlight interactive models'
+		(typeof highlight === 'object' && highlight.label) ||
+			(interactive ? 'Highlight interactive elements' : 'Highlight interactive models')
 	);
 	const showScan = $derived(
-		ready &&
-			heroScanEnabled({ elements, highlight }) &&
+		(ready || !!backdrop) &&
+			(heroScanEnabled({ elements, highlight }) || (!!highlight && interactive > 0)) &&
 			(typeof highlight !== 'object' || highlight.button !== false)
 	);
 	let hovered: HTMLAnchorElement | undefined;
@@ -115,13 +141,14 @@
 		spatialHeroCompactHeight(typeof scrollHeader === 'object' ? scrollHeader.height : undefined)
 	);
 	const openHeight = $derived(spatialHeroHeightCSS(height, compactHeight));
+	const pinTitle = $derived(typeof scrollHeader === 'object' ? scrollHeader.sticky !== false : scrollHeader);
 	const topLabel = $derived(
 		typeof scrollHeader === 'object'
 			? (scrollHeader.backToTopLabel ?? 'Back to top')
 			: 'Back to top'
 	);
 	const contentOpacity = $derived(Math.max(0, 1 - progress * 2.5));
-	const returning = $derived(contentOpacity === 0 && !!scrollHeader);
+	const returning = $derived(contentOpacity === 0 && pinTitle);
 	const headingId = $props.id();
 	function activateTitle(event: MouseEvent) {
 		// The heading sits over the full-width control so native selection still works.
@@ -138,21 +165,22 @@
 	}
 	function nextSection() {
 		window.scrollTo({
-			top: start + fullHeight - (scrollHeader ? compactHeight : 0),
+			top: start + fullHeight - (pinTitle ? compactHeight : navigationHeight),
 			behavior: reducedMotion ? 'instant' : 'smooth'
 		});
 	}
 	$effect(() => {
 		const page = placeholder.closest<HTMLElement>('.content-page');
-		if (!page || !scrollHeader) return;
+		if (!page) return;
 		// Native anchors and the virtual document both read the section's scroll margin.
 		const previous = page.style.getPropertyValue('--ps-scroll-offset');
-		page.style.setProperty('--ps-scroll-offset', `${compactHeight}px`);
+		page.style.setProperty('--ps-scroll-offset', pinTitle ? `${compactHeight}px` : 'var(--ps-nav-height, 0px)');
 		return () => {
 			if (previous) page.style.setProperty('--ps-scroll-offset', previous);
 			else page.style.removeProperty('--ps-scroll-offset');
 		};
 	});
+	let navigationHeight = 0;
 	onMount(() => {
 		const host = placeholder.closest<HTMLElement>('.stage-dom-layer');
 		if (!host) return;
@@ -170,7 +198,10 @@
 				? sampleSpatialHero(dy, fullHeight, compactHeight)
 				: { progress: 0, height: fullHeight };
 			const top = scrollHeader ? Math.max(0, -dy) : -dy;
-			const docked = sample.progress === 1;
+			// A non-sticky scene still uses the same camera and title motion.
+			// Let its lower edge follow the next section all the way offscreen.
+			const visibleHeight = pinTitle || !scrollHeader ? sample.height : Math.max(0, fullHeight - Math.max(0, dy));
+			const docked = pinTitle && sample.progress === 1;
 			if (docked && progress === 1 && !force) return;
 
 			// Once docked, keep the same heading outside the translated document.
@@ -181,11 +212,12 @@
 				else parent.append(visual);
 			}
 			progress = sample.progress;
-			contentTop = Math.max(0, top + sample.height);
+			if (backdrop && progress) controls?.cancel();
+			contentTop = Math.max(0, top + visibleHeight);
 			const enhanced = !docked && stageElement?.classList.contains('stage-virtual-scroll-active');
 			visual.style.position = enhanced ? 'absolute' : 'fixed';
 			visual.style.transform = enhanced ? `translateY(${visualScroll}px)` : '';
-			visual.style.height = `${sample.height}px`;
+			visual.style.height = `${visibleHeight}px`;
 			visual.style.top = `${top}px`;
 			visual.style.setProperty('--hero-full-height', `${fullHeight}px`);
 			visual.style.setProperty('--hero-crop', `${-(fullHeight - sample.height) * 0.48}px`);
@@ -200,13 +232,14 @@
 						Math.max(Math.min(fullHeight * 0.38, showBreadcrumbs ? 136 : 106), fullHeight * 0.19)
 					);
 			visual.toggleAttribute('data-short', fullHeight < 460);
+			const shrink = pinTitle ? progress : 0;
 			visual.style.setProperty(
 				'--hero-title-y',
 				docked ? '50%' : `${titleY * (1 - progress) + (compactHeight / 2) * progress}px`
 			);
 			visual.style.setProperty(
 				'--hero-font-size',
-				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - progress) + 24 * progress}px`
+				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - shrink) + 24 * shrink}px`
 			);
 		}
 		function measure() {
@@ -215,6 +248,7 @@
 			const frame = host!.getBoundingClientRect();
 			const style = getComputedStyle(placeholder);
 			const nav = parseFloat(style.getPropertyValue('--ps-nav-height')) || 0;
+			navigationHeight = nav;
 			start = Math.max(0, rect.top - frame.top - nav);
 			reducedMotion = query.matches;
 			if (aligned) {
@@ -229,7 +263,9 @@
 				const title = titleBox.getBoundingClientRect();
 				fullHeight = area.height;
 				placeholder.style.height = `${fullHeight - nav}px`;
-				const x = rect.left - frame.left + title.left - area.left + title.width / 2;
+				// Full-bleed copy can opt out of the page's grid inset. Measure
+				// the unscaled title in the hero that actually contains it.
+				const x = title.left - visual.getBoundingClientRect().left + title.width / 2;
 				const y = title.top - area.top + title.height / 2;
 				const size = parseFloat(getComputedStyle(titleBox).fontSize);
 				// Balanced lines can occupy less than the column. Centre the
@@ -238,15 +274,15 @@
 				const rendered = heading.getBoundingClientRect();
 				const slack = title.width * (1 - ink.width / Math.max(1, rendered.width));
 				const direction = contentAlignment === 'left' ? 1 : contentAlignment === 'right' ? -1 : 0;
-				visual.style.setProperty('--hero-indent', `${direction * slack / 2}px`);
+				visual.style.setProperty('--hero-indent', pinTitle ? `${direction * slack / 2}px` : '0px');
 				const scale = Math.min(
 					reducedMotion ? 1 : 24 / size,
 					(compactHeight - 8) / Math.max(1, title.height),
 					Math.max(1, width - 96) / Math.max(1, title.width)
 				);
-				visual.style.setProperty('--hero-dx', `${width / 2 - x}px`);
+				visual.style.setProperty('--hero-dx', pinTitle ? `${width / 2 - x}px` : '0px');
 				visual.style.setProperty('--hero-dy', `${compactHeight / 2 - y}px`);
-				visual.style.setProperty('--hero-shrink', String(1 - scale));
+				visual.style.setProperty('--hero-shrink', pinTitle ? String(1 - scale) : '0');
 			} else {
 				fullHeight = rect.height + nav;
 			}
@@ -281,7 +317,7 @@
 		observeLayout();
 		let firstPaint = 0;
 		function present() {
-			if (!controls || !ready || !stageElement) return;
+			if (!controls || (!ready && !backdrop) || !stageElement) return;
 			if (document.hidden || progress > 0) {
 				controls.cancel();
 				return;
@@ -325,8 +361,34 @@
 		}
 		document.addEventListener('pointerover', prepareLinkedHero);
 		document.addEventListener('focusin', prepareLinkedHero);
-		const release = stage?.registerHero?.({
+		// A backdrop has no 3D render loop. Drive the same scan only while
+		// it is visible, including the static hold for reduced motion.
+		let scanFrame = 0;
+		if (backdrop && highlight) {
+			const frame = () => ({ progress, reducedMotion: query.matches });
+			const sweep = new HeroHighlight(frame, () => {
+				if (scanFrame || !sweep.active) return;
+				scanFrame = requestAnimationFrame(() => {
+					scanFrame = 0;
+					sweep.tick(frame(), performance.now());
+				});
+			}, () => Array.from(displays.entries.values())
+				.filter(({ options, element }) => options.interactive && options.opacity !== 0 && !element.inert)
+				.map(({ element }) => ({ element, rect: element.getBoundingClientRect() }))
+				.filter(({ rect }) => rect.width && rect.height)
+				.sort((a,b) => a.rect.left - b.rect.left)
+				.map(({ element }) => element));
+			controls = {
+				present: () => sweep.present(highlight),
+				play: () => sweep.play(),
+				cancel: () => sweep.cancel(),
+				focus() {}
+			};
+			firstPaint = requestAnimationFrame(() => { firstPaint = 0; present(); });
+		}
+		const release = backdrop ? undefined : stage?.registerHero?.({
 			canvas,
+			surfaces: displays,
 			destinations: () => preloadScenes,
 			read: () => ({ sceneId, environment, elements, camera, portraitCamera, compactCamera, highlight }),
 			onHighlightControls: (value) => {
@@ -356,6 +418,8 @@
 			document.removeEventListener('focusin', prepareLinkedHero);
 			visual.removeEventListener('click', activateTitle);
 			release?.();
+			if (backdrop) controls?.cancel();
+			cancelAnimationFrame(scanFrame);
 			cancelAnimationFrame(resizeFrame);
 			resize.disconnect();
 			layout.disconnect();
@@ -382,6 +446,7 @@
 	bind:this={placeholder}
 	id={section.id}
 	data-spatial-hero-placeholder
+	data-hero-sticky-menu={!pinTitle ? '' : undefined}
 	data-hero-breadcrumbs={showBreadcrumbs || undefined}
 	data-hero-trail-tone={showBreadcrumbs ? overlayTone : undefined}
 	data-ps-section
@@ -392,14 +457,14 @@
 		bind:this={visual}
 		class="spatial-hero"
 		data-spatial-hero
-		data-stage-fixed-overlay={progress === 1 ? '' : undefined}
+		data-stage-fixed-overlay={pinTitle && progress === 1 ? '' : undefined}
 		data-overlay-tone={overlayTone}
 		class:withTrail={showBreadcrumbs}
 		class:aligned
 		data-align={aligned ? contentAlignment ?? 'center' : undefined}
 		data-vertical={aligned ? contentVerticalAlignment ?? 'center' : undefined}
 		data-trail={showBreadcrumbs || undefined}
-		class:compact={progress >= 0.95}
+		class:compact={pinTitle && progress >= 0.95}
 		class:returning
 		class:compactTitle={titleVisibility === 'compact'}
 		class:noGradient={overlay === 'none'}
@@ -410,8 +475,10 @@
 		style:--hero-progress={progress}
 		style:--spatial-docked-default-shadow={shadow}
 	>
-		<div class="scene" style:filter={`blur(${progress * 5}px)`}>
-			{#if darkFallbackImage}
+		<div class="scene" style:filter={progress ? `blur(${progress * 5}px)` : undefined}>
+			{#if backdrop}
+				{@render backdrop()}
+			{:else if darkFallbackImage}
 				<!-- CSS selects just one resource, including during server-rendered startup. -->
 				<div
 					class="poster"
@@ -429,13 +496,22 @@
 					<img src={fallbackImage} alt="" fetchpriority="high" />
 				</picture>
 			{/if}
-			<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>
+			{#if !backdrop}<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>{/if}
+			{#if surfaces}
+				<!-- A departing hero keeps the complete display until it leaves the
+				     viewport. A pinned title still fades the controls out of its way. -->
+				<div class="surfaces" style:opacity={pinTitle ? contentOpacity : undefined}
+					style:visibility={pinTitle && contentOpacity === 0 ? 'hidden' : undefined}
+					inert={contentOpacity === 0}>
+					{@render surfaces()}
+				</div>
+			{/if}
 			{#if ready}
 				<nav
 					aria-label="Models in the scene"
 					class="model-links"
 					style:opacity={contentOpacity}
-					inert={returning}
+					inert={contentOpacity === 0}
 				>
 					{#each elements as placement, index (placement.placementId ?? index)}
 						{@const link = links[index]}
@@ -445,6 +521,7 @@
 								data-hero-custom={!link.detail || undefined}
 								data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
 								data-hero-link={index}
+								data-hero-placement={placement.placementId}
 								onpointerenter={() => prepareModel(index)}
 								onfocusin={(event) => {
 									if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
@@ -469,7 +546,7 @@
 				<ChevronUp size={24} aria-hidden="true" />
 			</button>
 		{/if}
-		<div class="copy" bind:this={copy}>
+		<div class="copy" bind:this={copy} style:opacity={pinTitle ? undefined : Math.min(1, (1 - progress) * 2)}>
 			<div class="block" bind:this={block}>
 				{#if aligned && eyebrow}
 					<p class="eyebrow" style:opacity={contentOpacity} inert={contentOpacity === 0}>{eyebrow}</p>
@@ -484,7 +561,7 @@
 				</div>
 			</div>
 		</div>
-		{#if brand}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
+		{#if brand && pinTitle}<div class="brand" style:opacity={progress} inert={progress < 0.95}>
 				{@render brand()}
 			</div>{/if}
 		{#if showScan}
@@ -579,6 +656,36 @@
 		height: var(--hero-full-height, var(--hero-open-height, 100svh));
 		transform: translateY(var(--hero-crop, 0px));
 	}
+	.surfaces {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+	[data-ready='false'] .surfaces:not(:has(> :global([data-surface-poster]))) {
+		visibility: hidden;
+	}
+	@property --portal-height {
+		syntax: '<length>';
+		inherits: false;
+		initial-value: 0px;
+	}
+	.spatial-hero:global([data-portal-room]) {
+		height: var(--portal-height) !important;
+	}
+	.spatial-hero:global([data-portal-room]) .scene {
+		height: 100% !important;
+	}
+	/* The portal lens already uses the expanding CSS aspect. Cover would crop
+	   the fixed-size drawing buffer again and separate the bezel from the SVG. */
+	.spatial-hero:global([data-portal-room]) canvas {
+		object-fit: fill;
+	}
+	.spatial-hero:global([data-portal-room]) :is(.copy, .scroll, .scan) {
+		opacity: var(--portal-copy, 1) !important;
+	}
+	.spatial-hero:global([data-portal-room]) .surfaces > :global([data-spatial-surface]) {
+		opacity: var(--portal-copy, 1) !important;
+	}
 	picture,
 	img,
 	canvas {
@@ -659,6 +766,7 @@
 		);
 	}
 	.withTrail .copy {
+		--hero-min-y: 136px;
 		width: calc(100% - 44px);
 	}
 	.model-links:has(a:focus-visible) {
@@ -703,7 +811,7 @@
 	}
 	.copy {
 		position: absolute;
-		top: var(--hero-title-y, 140px);
+		top: var(--hero-title-y, clamp(var(--hero-min-y, 106px), calc(var(--hero-open-height) * .19), 160px));
 		left: 50%;
 		width: calc(100% - 112px);
 		max-width: 1050px;
@@ -829,6 +937,12 @@
 	.aligned h1 span {
 		position: relative;
 		left: calc(var(--hero-indent, 0px) * var(--hero-progress));
+	}
+	/* Keep the supporting copy attached to the moving baseline without
+		feeding its translation back into the open layout measurement. */
+	.aligned .support,
+	.aligned .eyebrow {
+		translate: 0 calc(var(--hero-dy, 0px) * var(--hero-progress));
 	}
 	.aligned .support {
 		position: static;
@@ -1014,6 +1128,8 @@
 		margin-inline: auto;
 		position: absolute;
 		width: auto;
+		/* Let pointer motion through the full-width breadcrumb gutter. Links opt back in below. */
+		pointer-events: none;
 		z-index: 21;
 	}
 	/* The fixed hero moves outside the page frame. Its placeholder retains the tone. */

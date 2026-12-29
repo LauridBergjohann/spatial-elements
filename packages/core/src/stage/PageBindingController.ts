@@ -10,7 +10,7 @@ export interface CachedStageRect {
 	width: number;
 	sticky?: { inset: number; boundaryBottom: number };
 	/** Persistent shell panels share the DOM rack's bounded scroll rule. */
-	shell?: { fixed: boolean };
+	shell?: { fixed: boolean; dock?: boolean };
 }
 
 /** Page-local registrations only. Never owns element leases or a renderer. */
@@ -119,23 +119,26 @@ export class PageBindingController {
 			Boolean(popover && window.getComputedStyle(popover).position === 'fixed');
 		const shell = !fixed ? element.closest?.<HTMLElement>('[data-stage-scroll-shell]') : undefined;
 		const compensation = shell ? Number(shell.dataset.stageScrollCompensation) || 0 : 0;
+		// offsetTop is the untransformed inset of a menu or satellite, even
+		// when measured after the virtual rack has already docked.
+		const dock = shell?.dataset.stageDock !== undefined && element.hasAttribute('data-stage-panel-native-content');
 		const sticky = style.position === 'sticky' && element.parentElement && style.top !== 'auto'
 			? { inset: Number.parseFloat(style.top) || 0, boundaryBottom: element.parentElement.getBoundingClientRect().bottom + scrollY }
 			: undefined;
 		return {
 			fixed,
 			left: rect.left + (fixed ? 0 : scrollX),
-			top: rect.top + (fixed ? 0 : scrollY) - compensation,
+			top: dock ? element.offsetTop : rect.top + (fixed ? 0 : scrollY) - compensation,
 			width: rect.width,
 			height: rect.height,
 			...(sticky ? { sticky } : {}),
-			...(shell ? { shell: { fixed: shell.hasAttribute('data-stage-scroll-shell-fixed') } } : {})
+			...(shell ? { shell: { fixed: shell.hasAttribute('data-stage-scroll-shell-fixed'), dock } } : {})
 		};
 	}
 
 	resolve(rect: CachedStageRect, scrollX: number, scrollY: number) {
 		const left = rect.left - (rect.fixed ? 0 : scrollX);
-		const top = rect.shell ? rect.top + resolveMenuOffset(scrollY, rect.shell.fixed) : rect.sticky
+		const top = rect.shell?.dock ? Math.max(0, rect.top - scrollY) : rect.shell ? rect.top + resolveMenuOffset(scrollY, rect.shell.fixed) : rect.sticky
 			? getStickyPanelTop(rect.top, rect.height, rect.sticky.boundaryBottom, rect.sticky.inset, scrollY)
 			: rect.top - (rect.fixed ? 0 : scrollY);
 		return {

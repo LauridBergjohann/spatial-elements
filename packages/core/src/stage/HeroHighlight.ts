@@ -4,6 +4,33 @@ const duration = 900;
 const stagger = 100;
 const cancelDuration = 140;
 const sensorGain = 3;
+type Target = number | HTMLElement;
+
+// GPU masks and native outlines use the same diagonal band, in units of
+// the target's height. At both ends the soft edge is outside its bounds.
+export const scanBand = { tilt: Math.tan(Math.PI / 18), core: 0.06, edge: 0.265 };
+
+export function scanCenter(phase: number, span: number) {
+	return phase * (span + 2 * scanBand.edge) - scanBand.edge;
+}
+
+function prepareSurface(element: HTMLElement) {
+	const { offsetWidth, offsetHeight, firstElementChild } = element;
+	const span = 1 + scanBand.tilt * offsetWidth / Math.max(1, offsetHeight);
+	const style = element.style;
+	style.setProperty('--scan-unit', 100 / span + '%');
+	style.setProperty('--scan-core', String(scanBand.core));
+	style.setProperty('--scan-edge', String(scanBand.edge));
+	if (firstElementChild)
+		style.setProperty('--scan-radius', getComputedStyle(firstElementChild).borderTopLeftRadius);
+}
+
+function clearSurface(element: HTMLElement) {
+	if (!element.hasAttribute('data-surface-scan')) return;
+	element.removeAttribute('data-surface-scan');
+	for (const key of ['--surface-scan', '--scan-unit', '--scan-core', '--scan-edge', '--scan-radius', '--scan-phase'])
+		element.style.removeProperty(key);
+}
 
 export function heroSensorTarget(yaw: number, pitch: number) {
 	const project = (angle: number) => Math.max(-1.5, Math.min(1.5, (angle * sensorGain) / 10));
@@ -29,7 +56,7 @@ export class HeroHighlight {
 		start: number;
 		last: number;
 		initialProgress: number;
-		order: number[];
+		order: Target[];
 		still: boolean;
 		fade?: number;
 	};
@@ -43,7 +70,7 @@ export class HeroHighlight {
 	constructor(
 		private read: () => HighlightFrame,
 		private invalidate: () => void,
-		private visible: () => number[]
+		private visible: () => Target[]
 	) {}
 
 	present(option: SpatialHeroScene['highlight']) {
@@ -82,6 +109,9 @@ export class HeroHighlight {
 		clearTimeout(this.timer);
 		this.timer = undefined;
 		if (this.run) {
+			for (const target of this.run.order) {
+				if (typeof target !== 'number') clearSurface(target);
+			}
 			this.run = undefined;
 			this.invalidate();
 		}
@@ -106,12 +136,26 @@ export class HeroHighlight {
 			this.cancel();
 			return;
 		}
+		// Native windows follow the same clock, ordering and cancellation as
+		// the mesh outlines. Leave hover and keyboard focus to the browser.
+		for (const target of run.order) {
+			if (typeof target === 'number') continue;
+			const light = this.sample(target, now, frame.progress);
+			if (light) {
+				if (!target.hasAttribute('data-surface-scan')) {
+					if (light.phase !== undefined) prepareSurface(target);
+					target.toggleAttribute('data-surface-scan', true);
+				}
+				if (light.phase !== undefined) target.style.setProperty('--scan-phase', String(light.phase));
+				target.style.setProperty('--surface-scan', (100 * light.opacity).toFixed(1) + '%');
+			} else clearSurface(target);
+		}
 		if (!run.still || run.fade !== undefined) this.invalidate();
 		// Count the static hold from the first stage frame, even on a cold GPU.
 		else this.timer ??= setTimeout(() => this.cancel(), 1400);
 	}
 
-	sample(index: number, now: number, progress: number): HighlightSample | undefined {
+	sample(index: Target, now: number, progress: number): HighlightSample | undefined {
 		const run = this.run;
 		if (!run) return;
 		const rank = run.order.indexOf(index);

@@ -35,6 +35,12 @@ export type { ContentGridSize, ContentSpan, SpatialCardSize } from '@spatial-ele
 export { default as SpatialCarouselSection } from './SpatialCarouselSection.svelte';
 export { default as SpatialCardGridSection } from './SpatialCardGridSection.svelte';
 export { default as SpatialHeroSection } from './SpatialHeroSection.svelte';
+export { default as SpatialSurface } from './SpatialSurface.svelte';
+export { default as SpatialBackdrop } from './SpatialBackdrop.svelte';
+export type { BackdropComposition } from './backdropProjection.js';
+export type { BackdropCamera } from '@spatial-elements/core/spatial-element/backdropOrbit';
+export type { BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
+export type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
 export type { SpatialHeroContentAlignment, SpatialHeroContentVerticalAlignment, SpatialHeroHeight, SpatialHeroHighlightOptions, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment, SpatialEnvironmentVariant, SpatialSurfaceLight, SpatialEnvironmentOptions, SpatialPlacement, SpatialDetailEnvironment } from '@spatial-elements/core/spatial-element/spatialHero';
 export type { ContentPageData } from '@spatial-elements/core/spatial-element/types';
 

@@ -2,6 +2,9 @@ import { expect, it, vi } from 'vitest';
 import {
 	BoxGeometry,
 	Mesh,
+	MeshBasicMaterial,
+	PlaneGeometry,
+	Texture,
 	PerspectiveCamera,
 	Scene,
 	Group,
@@ -179,3 +182,32 @@ it.each([true, false])(
 		expect(y(a)).toBeCloseTo(start, 6);
 	}
 );
+
+it('crossfades two baked shadows in the tracked pose and restores both rooms', () => {
+	const make = (opacity: number) => {
+		const contact = new Group();
+		const patch = new Mesh(new PlaneGeometry(), new MeshBasicMaterial({
+			map: new Texture(), transparent: true, opacity
+		}));
+		contact.add(patch);
+		return { root: new Group(), contact, patch };
+	};
+	const a = make(0.8), b = make(0.6);
+	const eye = new PerspectiveCamera();
+	const box = { top: 0, left: 0, width: 900, height: 600 };
+	const path = trackHeroPair(a, b, eye, box);
+	const copy = a.contact.children[1] as typeof b.patch;
+	expect(copy.geometry).toBe(b.patch.geometry);
+	expect(copy.material.map).toBe(b.patch.material.map);
+	const release = vi.spyOn(copy.material, 'dispose');
+	for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+		path.sample(t, eye, box, eye, box);
+		expect(a.patch.material.opacity).toBeCloseTo((1 - t) * 0.8);
+		expect(copy.material.opacity).toBeCloseTo(t * 0.6);
+		expect(b.patch.material.opacity).toBe(0.6);
+	}
+	path.reset();
+	expect(release).toHaveBeenCalledOnce();
+	expect(a.contact.children).toEqual([a.patch]);
+	expect(a.patch.material.opacity).toBe(0.8);
+});

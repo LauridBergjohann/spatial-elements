@@ -3,7 +3,10 @@
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext, tick } from 'svelte';
 	import { useSpatialMessages } from './messagesContext.js';
-	import { ArrowBigLeft, ArrowBigRight, Layers, Layers2 } from '@lucide/svelte';
+	import ArrowBigLeft from '@lucide/svelte/icons/arrow-big-left';
+	import ArrowBigRight from '@lucide/svelte/icons/arrow-big-right';
+	import Layers from '@lucide/svelte/icons/layers';
+	import Layers2 from '@lucide/svelte/icons/layers-2';
 	import { resolveSpatialThemeRadii } from '@spatial-elements/core/spatial-element/spatialTheme';
 	import { STAGE_CONTEXT_KEY, STAGE_PANEL_LAYOUT_EVENT, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { mouseHover } from '@spatial-elements/core/stage/mouseHover';

@@ -1,5 +1,22 @@
 # @spatial-elements/sveltekit
 
+## 1.2.0
+
+### Minor Changes
+
+- b145a40: Add SpatialSurface for live, interactive HTML in SpatialHeroSection. Attach a Svelte component to a display mesh or place it in scene coordinates. The hero keeps its perspective in sync with the camera and preserves the poster fallback.
+
+  Share an SVG backdrop across a display and a destination hero. A marked link carries a shared item through a reversible camera transition and keeps native navigation available.
+
+  Open an ordinary HTML panel with htmlTransition or carry a framed photo to its section. Use returnToSpatial to reverse the trip on Back or a link. The whole preview blends into the page on the same clock as the camera. Monitor and photo transitions share the hero acceleration curve.
+
+  Select baked contact shadows for the active lighting and blend them between hero scenes.
+
+### Patch Changes
+
+- Updated dependencies [b145a40]
+  - @spatial-elements/core@1.2.0
+
 ## 1.1.0
 
 ### Minor Changes

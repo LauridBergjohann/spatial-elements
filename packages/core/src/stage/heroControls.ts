@@ -56,8 +56,11 @@ export function heroControls(
 		changed();
 	};
 	const input = new WheelZoomInput();
+	const display = canvas.parentElement?.querySelector<HTMLElement>('.surfaces');
 	const disconnect = input.connect(window, (delta, x, y) => {
-		if (pinch || !enabled() || document.elementFromPoint(x, y) !== canvas) return false;
+		if (pinch || !enabled()) return false;
+		const target = document.elementFromPoint(x, y);
+		if (target !== canvas && !display?.contains(target)) return false;
 		applyWheel(normalizeWheelZoomDelta(delta, 0, true), x, y);
 		return true;
 	});
@@ -100,7 +103,7 @@ export function heroControls(
 	}
 	function stop() {
 		pinch = undefined;
-		canvas.removeEventListener('touchmove', move);
+		surface.removeEventListener('touchmove', move);
 	}
 	function contacts(event: TouchEvent) {
 		stop();
@@ -111,8 +114,12 @@ export function heroControls(
 		event.preventDefault();
 		drag.cancel();
 		pinch = sample(event.targetTouches);
-		canvas.addEventListener('touchmove', move, { passive: false });
+		surface.addEventListener('touchmove', move, { passive: false });
 	}
+	display?.addEventListener('wheel', wheel, { passive: false });
+	display?.addEventListener('touchstart', contacts, { passive: false });
+	display?.addEventListener('touchend', contacts);
+	display?.addEventListener('touchcancel', stop);
 	canvas.addEventListener('wheel', wheel, { passive: false });
 	canvas.addEventListener('contextmenu', context);
 	canvas.addEventListener('touchstart', contacts, { passive: false });
@@ -128,6 +135,10 @@ export function heroControls(
 			stop();
 			drag.dispose();
 			disconnect();
+			display?.removeEventListener('wheel', wheel);
+			display?.removeEventListener('touchstart', contacts);
+			display?.removeEventListener('touchend', contacts);
+			display?.removeEventListener('touchcancel', stop);
 			canvas.removeEventListener('wheel', wheel);
 			canvas.removeEventListener('contextmenu', context);
 			canvas.removeEventListener('touchstart', contacts);

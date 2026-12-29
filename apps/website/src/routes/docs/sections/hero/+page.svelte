@@ -47,6 +47,26 @@
 		{
 			language: 'ts',
 			code: "const environment: SpatialEnvironment = {\n  fit: 'camera-orbit', padding: 0.25,\n  objects: [\n    { layer: 'room', resource: walls, baked: true },\n    { layer: 'room', resource: shelves,\n      lightMap: { texture: '/shelves-light.webp', channel: 1 } }\n  ]\n}"
+		},
+		{
+			language: 'svelte',
+			code: "\u003cscript lang=\"ts\">\n  import { SpatialHeroSection, SpatialSurface, spatialHeroFrom } from '@spatial-elements/sveltekit'\n  import { desk } from '$lib/desk'\n  let count = $state(0)\n\u003c/script>\n\n\u003cSpatialHeroSection section={{ id: 'hero', title: desk.title }} {...spatialHeroFrom(desk)}>\n  {#snippet surfaces()}\n    \u003cSpatialSurface id=\"counter\" target={{ material: 'Dusk' }}\n      region={[0.2, 0.3, 0.6, 0.4]} resolution={[720, 200]} minWidth={180} interactive>\n      \u003cbutton style=\"width:100%;height:100%;font-size:56px\"\n        onclick={() => count++}>Count {count}\u003c/button>\n    \u003c/SpatialSurface>\n  {/snippet}\n\u003c/SpatialHeroSection>"
+		},
+		{
+			language: 'svelte',
+			code: '\u003cSpatialSurface id="sign" position={[0, 1.2, 0]} rotation={[0, 0.2, 0]}\n  size={[1.2, 0.6]} resolution={[1200, 600]}>\n  \u003cp style="font-size:80px">Welcome\u003c/p>\n\u003c/SpatialSurface>'
+		},
+		{
+			language: 'svelte',
+			code: '\u003cscript lang="ts">\n  import { SpatialHeroSection, SpatialSurface, SpatialBackdrop, spatialHeroFrom } from \'@spatial-elements/sveltekit\'\n  import { desk } from \'$lib/desk\'\n  let { detail = false } = $props()\n  const layout = { resolution: [1200, 500], focus: [740, 160], anchor: [0.55, 0.32] } as const\n  const screen = { target: { material: \'Dusk\' } }\n\u003c/script>\n\n{#snippet sky()}\n  \u003csvg width="1200" height="500" overflow="visible">\n    \u003crect x="-600" y="-300" width="2400" height="1200" fill="#435372" />\n    \u003ccircle cx="740" cy="160" r="52" fill="#ffe1a0" />\n  \u003c/svg>\n{/snippet}\n{#snippet card()}\n  \u003cdiv data-portal-item="map" style="width:300px;height:180px;background:white;color:black">Trail map\u003c/div>\n{/snippet}\n{#snippet backdrop()}\n  \u003cSpatialBackdrop id="lake" {layout} returnScene={desk} children={sky} />\n  \u003cdiv style="position:absolute;right:6%;top:48%">{@render card()}\u003c/div>\n  \u003cdiv data-portal-reveal style="position:absolute;right:6%;top:25%;width:180px">\n    \u003cSpatialSurface id="guide" projection="backdrop" resolution={[180,60]} interactive>\n      \u003ca href="/trails/#guide">Open guide\u003c/a>\n    \u003c/SpatialSurface>\n  \u003c/div>\n{/snippet}\n{#snippet surfaces()}\n  \u003cSpatialBackdrop id="lake" {layout} surface={screen} segments={12} children={sky} />\n  \u003cSpatialSurface id="trail" {...screen} region={[0.06,0.2,0.4,0.58]} resolution={[300,180]} interactive>\n    \u003ca href="/trails/" data-portal-trigger="lake">{@render card()}\u003c/a>\n  \u003c/SpatialSurface>\n{/snippet}\n\u003cSpatialHeroSection {...spatialHeroFrom(desk)} section={{ id: \'hero\', title: detail ? \'Trails\' : \'Desk\' }}\n  backdrop={detail ? backdrop : undefined} surfaces={detail ? undefined : surfaces}\n  contentAlignment="left" overlay="none" />'
+		},
+		{
+			language: 'svelte',
+			code: '\u003cscript lang="ts">\n  import { htmlTransition, SpatialBackdrop, SpatialSurface } from \'@spatial-elements/sveltekit\'\n  // Keep the layout, screen and sky from the previous example.\n\u003c/script>\n\n{#snippet surfaces()}\n  \u003cSpatialBackdrop id="lake" {layout} surface={screen} segments={12} children={sky} />\n  \u003cSpatialSurface id="trail" {...screen} region={[0.06,0.2,0.4,0.58]}\n    resolution={[300,180]} interactive>\n    \u003ca href="/trails/" style="display:block;width:300px;height:180px;background:white;color:black"\n      use:htmlTransition={{ backdrop: \'lake\', target: \'guide\' }}>Trail guide\u003c/a>\n  \u003c/SpatialSurface>\n{/snippet}\n\n\u003c!-- On /trails/ -->\n\u003csection data-spatial-html-target="guide" style="background:white;color:black">\n  \u003ch2>Trail guide\u003c/h2>\n  \u003cp>Follow the shore to the north pier.\u003c/p>\n\u003c/section>'
+		},
+		{
+			language: 'svelte',
+			code: "\u003cscript lang=\"ts\">\n  // Shared +layout.svelte\n  import { onNavigate } from '$app/navigation'\n  import { returnToSpatial } from '@spatial-elements/sveltekit'\n\n  onNavigate((navigation) => {\n    if (navigation.to?.url.pathname !== '/') return\n    const main = document.querySelector('main')\n    if (!main) return\n    returnToSpatial(navigation, {\n      layers: [main],\n      panel: main.querySelector\u003cHTMLElement>('[data-spatial-html-target]'),\n      images: Array.from(main.querySelectorAll\u003cHTMLImageElement>('figure img'))\n    })\n  })\n\u003c/script>"
 		}
 	];
 </script>
@@ -79,6 +99,162 @@
 			{@render source(0)}
 		</div>
 	</Section>
+	<Section section={topic('spatial-surfaces', 'Spatial Surfaces')}>
+		<div class="prose">
+			<p>
+				Put live HTML or a Svelte component on a display. Open the
+				<a href="/showcase/consumer/">home office</a> on a wide screen and use the monitor arrow to change
+				the product. A native link opens the selection. Keep the same destinations in the page below for
+				visitors who only see the poster.
+			</p>
+			<p>
+				In a <code>ContentPage</code>, pass a <code>surfaces</code> snippet to the hero. This
+				counter uses the desk scene’s display material. Give each
+				<a href="/docs/reference/components/#spatial-surface">SpatialSurface</a> a unique
+				<code>id</code> and a logical width and height in CSS pixels.
+			</p>
+			{@render source(12)}
+			<p>
+				Use a mesh name for <code>target</code> or select a primitive by material. The first match
+				wins. Set <code>placementId</code> to select a particular copy. The display must span its
+				local X and Y axes and face positive Z.
+				<code>region</code> gives left, top, width and height as fractions of its bounds. Parent transforms
+				apply to the whole rectangle.
+			</p>
+			<p>
+				For a free sign, omit the target and specify <code>size</code> in scene units. Position the centre
+				in world space, relative to a placement, or as an offset from the selected region. Rotations use
+				XYZ radians.
+			</p>
+			{@render source(13)}
+			<p>
+				Add <code>interactive</code> to enable native focus, touch and pointer events. Provide
+				visible focus styles. Use <code>minWidth</code> to hide controls that project too small to
+				use. Hidden, transparent and back-facing displays leave the tab order. See
+				<a href="/docs/reference/types/#spatial-surface-options">all display options</a>. A
+				component reference exposes <code>getWorldMatrix()</code> for the current transform from DOM pixels
+				to world coordinates.
+			</p>
+			<p>
+				To show a native link before WebGPU loads, add <code>poster</code> and
+				<code>interactive</code> to the surface. Position it in CSS using
+				<code>[data-ready='false'] [data-spatial-surface='map']</code>, replacing
+				<code>map</code> with your surface ID. Match the crop of each poster and hide small targets
+				with media queries. The same link receives the live projection and keeps its focus. Use a
+				regular <code>href</code> for navigation without JavaScript.
+			</p>
+			<p>
+				The stage reuses its camera matrices and updates a CSS transform on render. HTML stays live
+				without a texture upload or a second animation loop. Each rectangle is flat. On a
+				horizontally curved monitor, use a separate region for each window so its edges follow the
+				mesh profile. Leave margins around frames and foreground objects. The DOM has no access to
+				the GPU depth buffer. Give each interactive surface a single child so the hover and keyboard
+				focus outline follows its rounded corners. Check both the visible and clickable area at the
+				limits of the camera orbit.
+			</p>
+			<p>
+				With <code>scrollHeader={'{{ sticky: false }}'}</code>, the navigation docks at the top as
+				the whole hero scrolls away. The display stays visible on its mesh, and its controls leave
+				the tab order when the supporting text fades out.
+			</p>
+			<h3>Moving through a display</h3>
+			<p>
+				Use the same <a href="/docs/reference/components/#spatial-backdrop">SpatialBackdrop</a>
+				on both pages inside one stage shell. The first page projects SVG artwork onto a display. The
+				second renders the same layers in the hero’s <code>backdrop</code> snippet. Set
+				<code>detail</code> on the destination page. Keep the regular link elsewhere on the page too.
+			</p>
+			{@render source(14)}
+			<p>
+				For perspective on the destination, pass a <code>camera</code> function to the backdrop.
+				Return a target in pixels, a camera distance in pixels and two orbit limits in degrees.
+				Place each sibling by its centre. Begin its fallback transform with
+				<code>translate(-50%, -50%)</code>. For example,
+				<code>data-spatial-plane="0.25 -14 -4 2"</code>
+				places a window a quarter of the way towards the viewer with fixed Y, X and Z rotations. Use a
+				negative depth to place it behind the orbit target. With <code>compose</code>, put named SVG
+				groups that cover windows in the destination's <code>foreground</code> snippet. Leave them
+				out of the monitor. Control stacking with <code>--spatial-foreground-z</code> (default 10).
+			</p>
+			<p>
+				The backdrop ID matches <code>data-portal-trigger</code> on a native link. Mark one shared
+				child with <code>data-portal-item</code> and give it the same intrinsic size and key on both pages.
+				The stage captures all four corners and moves one inert copy independently of the lens. Avoid
+				interactive children inside the travelling item.
+			</p>
+			<p>
+				Choose a <code>focus</code> point in logical pixels and its final <code>anchor</code>
+				as a fraction of the frame. Extend the artwork beyond the viewBox for the final crop. The stage
+				keeps the source still while the destination mounts. The camera and fades then share a 900 ms
+				timeline in portrait and landscape. Slow frames can extend the flight. The sections below the
+				hero crossfade near arrival. A menu link to the same path uses the projected window too. Set
+				<code>data-portal-exit="right"</code>
+				on a neighbouring window inside its surface to slide and fade it away as the zoom begins. The
+				route can be used as soon as it loads. Mark siblings in the destination backdrop with
+				<code>data-portal-reveal</code>
+				to reveal them with the intro. Use <code>projection="backdrop"</code> for a surface inside a
+				positioned parent. Its resolution sets the aspect ratio and its links work without WebGPU.
+				For small labels and fine detail in a 3D hero, set <code>camera.renderScale</code> to a value
+				between 1 and 2. Try 1.5 first. The same resolution applies during pointer and device motion.
+				Portal flights, collapsed headers and card previews keep their usual resolution.
+			</p>
+			<p>
+				For layered artwork, use <code>compose</code> to position named SVG groups and
+				<code>displayResolution</code>
+				for a different panel aspect ratio. Use the unitless CSS variables <code>--backdrop-x</code>
+				and <code>--backdrop-y</code>
+				to move layers and sibling windows with the pointer or with tilt when the shell enables
+				<code>deviceOrientation</code>. The pointer controls the backdrop within the hero and
+				leaving the hero returns the view to centre. Group artwork inside its surface link to share
+				a stable outline on hover and keyboard focus. To stagger the windows, give each wrapper its
+				own interval. <code>data-portal-reveal="0.7 0.9"</code> fades a window in from 70% to 90% of the
+				journey and reverses the fade on Back.
+			</p>
+			<p>
+				To support a return link after a direct visit, set <code>returnScene</code> on the detail
+				backdrop. Its <code>href</code> must match the desk route. The stage prepares that scene in the
+				background so a breadcrumb can reverse the flight. Reduced motion, a missing display and a collapsed
+				hero retain normal navigation. Resizing stops the flight and reveals the routed page. The display
+				must face forward and all its strips must be visible at launch.
+			</p>
+			<h3>Opening an HTML panel</h3>
+			<p>
+				To open an ordinary article instead, replace the surfaces snippet above and import <code>
+					htmlTransition
+				</code>. Only the registered link starts the flight. The receiving route needs one visible,
+				opaque panel with the matching
+				<code>data-spatial-html-target</code> value. Keep the ID stable across languages. The panel can
+				be longer than the viewport and needs no stage or canvas.
+			</p>
+			{@render source(15)}
+			<p>
+				If the link is a title bar, set <code>preview: link =&gt; link.parentElement!</code>
+				in the action options to carry its whole window. The preview must contain the link and stay inside
+				the surface. The action measures the four corners, then reveals the real panel after SvelteKit
+				positions the page. The entire window crossfades between 57% and 86% of the flight. Give both
+				panels a solid background. Keep the text and images visible together and let the stage control
+				opacity.
+			</p>
+			<h3>Returning to the scene</h3>
+			<p>
+				In a shared layout, call <code>returnToSpatial</code> for navigation to your scene. Include the
+				outgoing layers in paint order. The helper also handles browser Back. If it returns true, skip
+				other view transitions for this navigation. SvelteKit still owns history, focus and scroll restoration.
+			</p>
+			{@render source(16)}
+			<p>
+				For a framed print, link a placement to a section such as <code>/trails/#lake</code>. Align
+				a non-interactive surface with the print and set its <code>id</code> and
+				<code>placementId</code> to the placement ID. Add a full-size child marked
+				<code>data-spatial-photo="/lake.webp"</code>. Cover the original print while the child has
+				<code>data-spatial-lifted</code>. Put an image with that URL in the linked section and
+				include it in <code>images</code> above. The return uses the most visible print. Framed
+				prints take 620 ms and monitor transitions take 900 ms. Both follow the same
+				<code>cubic-bezier(0.5, 0, 0.5, 1)</code> curve in either direction. Reduced motion, an unready
+				source or a missing match leave navigation intact.
+			</p>
+		</div>
+	</Section>
 	<Section section={topic('highlight', 'Product highlights')}>
 		<div class="prose">
 			<p>
@@ -93,8 +269,10 @@
 			/>
 			{@render source(1)}
 			<p>
-				Omit the option to disable scanning. Hover and focus take priority. Reduced motion skips the
-				automatic sweep and uses a static outline for manual replay.
+				The same light band sweeps across model outlines and the edges of interactive surfaces. It
+				also works in a backdrop without models. Omit the option to disable scanning. Hover and
+				focus take priority. Reduced motion skips the automatic sweep and uses a static outline for
+				manual replay.
 			</p>
 		</div>
 	</Section>
@@ -115,8 +293,11 @@
 				beyond the requested height if the copy needs room.
 			</p>
 			<p>
-				Scroll to move the heading to the centre of the compact header. The other content fades out.
-				Set <code>scrollHeader=&#123;false&#125;</code> to scroll the whole scene away. Omit both alignment
+				The supporting text moves up with the heading and fades as the heading centres in the
+				compact header. To keep the menu pinned while the scene collapses and the title fades in its
+				original column, use
+				<code>scrollHeader=&#123;&#123; sticky: false &#125;&#125;</code>. Set
+				<code>scrollHeader=&#123;false&#125;</code> to scroll the whole scene away. Omit both alignment
 				props to keep the original high, centred heading and the compact landscape layout that hides supporting
 				text below 460px of hero height.
 			</p>
@@ -203,8 +384,10 @@
 				</p>
 				<p>
 					For fixed poses, pack contact shadows into one row in <code>surface.shadowAtlas</code>.
-					Assign one <code>shadowTile</code> per placement and disable the matching light shadow. Keep
-					product orientation and light direction consistent.
+					Assign one <code>shadowTile</code> per placement and disable the matching light shadow.
+					Keep product orientation and light direction consistent. For separate light and dark
+					shadows, set <code>themeRows</code> to true and stack two equal rows in the texture, light above
+					dark. Both rows use the same tile indices.
 				</p>
 			</details>
 		</div>

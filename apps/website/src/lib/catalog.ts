@@ -20,7 +20,7 @@ export const documents = [
 	{
 		title: 'Spatial Hero',
 		href: '/docs/sections/hero/',
-		description: 'Position a scene’s text and move its title into the compact header.',
+		description: 'Place text, interactive displays and a compact header in a scene.',
 		group: 'Content pages'
 	},
 	{

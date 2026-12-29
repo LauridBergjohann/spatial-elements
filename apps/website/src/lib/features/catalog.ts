@@ -199,10 +199,12 @@ export const features = {
 		'Explore the scene from different angles',
 		[
 			'Light, shadows and the surrounding space help visitors judge scale and distance. A keyboard in front of a monitor, for example, gives a sense of how much desk space is left.',
-			'Move the pointer across the scene or tilt a phone with motion access enabled to see a subtle change in perspective. Drag with a mouse or start a horizontal swipe on a touchscreen to turn the view.'
+			'Move the pointer across the scene or tilt a phone with motion access enabled to see a subtle change in perspective. Drag with a mouse or start a horizontal swipe on a touchscreen to turn the view.',
+			'On a wide screen, use the arrow on the desk monitor to browse the collection. The Spatial Surface outlines the window when you hover over it or Tab to its product link or button.'
 		],
 		'hover',
 		demo(desk, 'Look around the home office'),
+		doc('sections/hero/#spatial-surfaces', 'Add a Spatial Surface'),
 		demo(hall, 'Explore the industrial hall'),
 		doc('sections/hero/#environment', 'Set up lighting and surroundings')
 	),
@@ -220,7 +222,7 @@ export const features = {
 		'Discover interactive products',
 		[
 			'Place individual Spatial Objects in the scene to give each product its own link. Selecting the watch opens its detail page, while the display plinth remains part of the setting.',
-			'A brief sweep of light reveals the selectable products when the scene opens. Use the scan button to repeat it. Hovering over a product outlines its shape and shows its name.'
+			'A band of light sweeps across the outlines of linked products and interactive Spatial Surfaces. Use the scan button to replay it. Hovering over a product outlines its shape and shows its name.'
 		],
 		'scan',
 		demo('/showcase/exclusive/', 'Find the watch and fragrance'),
@@ -230,7 +232,7 @@ export const features = {
 		'Compact scroll header',
 		[
 			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products.',
-			'Place the text above, beside or below the subject. As you scroll, the title moves to the centre of the header. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
+			'Place the text above, beside or below the subject. The introduction moves up with the title as you scroll. Keep a compact title in view or let it fade in its original column and pin the main menu. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',
 		demo(hall, 'Scroll through the industrial collection'),

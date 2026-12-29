@@ -31,6 +31,8 @@
 		rack.style.setProperty('--spatial-shell-scroll-compensation', `${compensation}px`);
 		// PageBinding removes precisely this DOM compensation before caching document coordinates.
 		rack.dataset.stageScrollCompensation = String(compensation);
+		rack.toggleAttribute('data-stage-dock', enhancedScroll && fixedDetail && satellitesVisible);
+		if (fixedDetail && satellitesVisible) rack.style.setProperty('--dock-scroll', `${Math.max(0, scrollY)}px`);
 		rack.toggleAttribute('data-stage-scroll-shell-fixed', fixedDetail);
 	}
 	function updateMode() {
@@ -89,6 +91,10 @@
 <style>
  .spatial-shell-track { position: relative; z-index: 30; height: calc(var(--ps-nav-height) + var(--ps-sticky-range)); margin-bottom: calc(-1 * var(--ps-sticky-range)); pointer-events: none; }
  .spatial-shell-rack { position: sticky; top: 0; height: var(--ps-nav-height); pointer-events: none; }
+ :global(.stage:has([data-hero-sticky-menu])) .spatial-shell-rack { --spatial-shell-fixed: 1; }
+ :global(.stage:not(.stage-virtual-scroll-active):has([data-hero-sticky-menu])) .spatial-shell-rack {
+  position: fixed; inset: 0 0 auto;
+ }
  .spatial-shell-rack :global(.ps-navigation) { pointer-events: auto; }
  /* Native navigation retains its semantic DOM and shares the spatial material,
   * including the SSR/no-GPU fallback. GPU glass replaces only its surface. */
@@ -104,5 +110,19 @@
   .spatial-shell-rack :global(.satellite .ps-button-group) { border-radius: var(--spatial-element-control-radius); }
  :global(.stage-virtual-scroll-active) .spatial-shell-rack { position: relative; transform: translateY(var(--spatial-shell-scroll-compensation, 0px)); }
  [data-spatial-navigation-glass] :global([data-stage-panel-bound]) { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* A native fixed header already has a sticky track. Give it the page as
+   containing block. Virtual scrolling instead moves each control to y=0. */
+ @media (min-width: 1600px) {
+  :global(.stage:not(.stage-virtual-scroll-active):has([data-hero-sticky-menu])) .spatial-shell-track:has(:global(.ps-header[data-scroll='fixed'])),
+  :global(.stage:not(.stage-virtual-scroll-active):has([data-hero-sticky-menu])) .spatial-shell-rack:has(:global(.ps-header[data-scroll='fixed'])) {
+   display: contents;
+  }
+  .spatial-shell-rack:global([data-stage-dock]) :global(.ps-navigation > .header) {
+   translate: 0 calc(-1 * min(var(--ps-menu-top), var(--dock-scroll)));
+  }
+  .spatial-shell-rack:global([data-stage-dock]) :global(.ps-navigation > .satellite) {
+   translate: 0 calc(-1 * min(var(--ps-satellite-top), var(--dock-scroll)));
+  }
+ }
 @media (width < 1600px) { .spatial-shell-rack :global(.header) { border-radius: 0; } }
 </style>

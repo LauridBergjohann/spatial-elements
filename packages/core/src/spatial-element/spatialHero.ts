@@ -3,6 +3,38 @@ import type { SpatialElementSectionDefinition, SpatialListItem } from './types.j
 import type { SpatialElementAssetResource } from '../catalog/spatialElementAssets.js';
 
 export type SpatialHeroVector = readonly [number, number, number];
+/** A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer. */
+export interface SpatialSurfaceOptions {
+	id: string;
+	/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */
+	projection?: 'world' | 'backdrop';
+	/** Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready. */
+	poster?: boolean;
+	/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */
+	target?: string | { material: string };
+	placementId?: string;
+	/** Left, top, width and height as fractions of the display. */
+	region?: readonly [number, number, number, number];
+	/** Offset from the region centre, placement origin or world origin, respectively. */
+	position?: SpatialHeroVector;
+	/** Local XYZ Euler angles in radians. */
+	rotation?: SpatialHeroVector;
+	/** Physical dimensions. Defaults to the target region. Required in world space without a target. */
+	size?: readonly [number, number];
+	resolution: readonly [number, number];
+	visible?: boolean;
+	opacity?: number;
+	interactive?: boolean;
+	/** Hide the surface below this projected width in CSS pixels. */
+	minWidth?: number;
+}
+
+export interface SpatialSurfaceBinding {
+	element: HTMLElement;
+	options: SpatialSurfaceOptions;
+	/** Column-major transform from logical CSS pixels to world space. */
+	worldMatrix?: readonly number[];
+}
 /** Positions use the authored model units; rotations are radians. */
 export interface SpatialHeroPose {
 	position?: SpatialHeroVector;
@@ -44,6 +76,9 @@ export interface SpatialHeroCamera {
 	previewShift?: number;
 	/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */
 	previewParallax?: number;
+	/** Pixels per CSS pixel including pointer and orientation motion (1–2, default 1). Set on the primary camera.
+	 * The renderer caps the total pixel count and keeps previews and flights at their normal budget. */
+	renderScale?: number;
 	/** Reduce pointer and device travel near a photographic capture point. */
 	parallax?: number;
 	/** Widen the field of view on narrower crops to retain the authored framing. */
@@ -150,8 +185,13 @@ export interface SpatialEnvironment {
 	surface?: {
 		/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */
 		kind?: 'tabletop' | 'floor';
-		/** A single row of RGBA contact shadows for static product poses. */
-		shadowAtlas?: { texture: string; columns: number };
+		/** RGBA contact shadows for static product poses. Defaults to one row. */
+		shadowAtlas?: {
+			texture: string;
+			columns: number;
+			/** Two equally sized rows, with light contacts above dark contacts. */
+			themeRows?: boolean;
+		};
 		size: readonly [number, number];
 		/** A solid slab below the specified top. All lengths are scene units. */
 		thickness?: number;
@@ -251,7 +291,7 @@ export interface SpatialHeroHighlightOptions {
 export interface SpatialHeroScene {
 	/** Explicit composition identity. Omit for standalone heroes. */
 	sceneId?: string;
-	/** Opt into a brief silhouette sweep on interactive models. */
+	/** Opt into a brief outline sweep on interactive models and surfaces. */
 	highlight?: boolean | SpatialHeroHighlightOptions;
 	environment: SpatialEnvironment;
 	elements: readonly SpatialHeroElement[];
@@ -261,6 +301,8 @@ export interface SpatialHeroScene {
 	compactCamera?: SpatialHeroCamera;
 }
 export interface SpatialHeroScrollHeader {
+	/** Keep the compact title pinned. Set false to collapse past it and pin the site navigation instead. */
+	sticky?: boolean;
 	height?: number;
 	backToTopLabel?: string;
 }
@@ -362,6 +404,7 @@ export function linkedHero(
 /** Runtime registration contains only DOM and authoring data, never a renderer. */
 export interface SpatialHeroRegistration {
 	canvas: HTMLCanvasElement;
+	surfaces?: { entries: Map<string, SpatialSurfaceBinding>; revision: number };
 	/** A preview shares world resources but does not bind product interaction. */
 	preview?: { occurrence: string; hitArea: HTMLElement };
 	read(): SpatialHeroScene;

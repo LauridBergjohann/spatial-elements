@@ -5,7 +5,7 @@ import { format, resolveConfig } from 'prettier';
 
 // The field tables follow the actual declarations, including inherited and nested fields.
 const root = resolve(import.meta.dirname, '..');
-const componentNames = ['BrandStageShell', 'ContentPage', 'SpatialElementPage', 'SpatialCardGridSection', 'SpatialCarouselSection', 'SpatialHeroSection', 'SpatialFeatureSection', 'SpatialAssemblySection', 'SpatialInspectionSection', 'Section'];
+const componentNames = ['BrandStageShell', 'ContentPage', 'SpatialElementPage', 'SpatialCardGridSection', 'SpatialCarouselSection', 'SpatialHeroSection', 'SpatialSurface', 'SpatialBackdrop', 'SpatialFeatureSection', 'SpatialAssemblySection', 'SpatialInspectionSection', 'Section'];
 const virtual = new Map(componentNames.map(name => {
  const file = resolve(root, `packages/sveltekit/src/spatial-element/${name}.svelte`);
  const script = readFileSync(file, 'utf8').replaceAll('\r\n', '\n').match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
@@ -36,7 +36,7 @@ for (const file of program.getSourceFiles()) {
  for (const node of file.statements) if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) definitions.set(node.name.text, node);
 }
 const names = [
- 'HeroResolver', 'HeroTransitionEvent', 'StageDiagnostics', 'SpatialAsset',
+ 'HeroResolver', 'HeroTransitionEvent', 'StageDiagnostics', 'SpatialAsset', 'SpatialSurfaceOptions', 'BackdropLayout',
  'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
  'SpatialElement', 'SpatialObject', 'SpatialScene', 'SpatialScenePlacement', 'SpatialListing', 'SpatialCollectionEntry',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',

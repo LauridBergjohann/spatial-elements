@@ -8,18 +8,26 @@ export const easeOutQuad = (t: number) => 1 - (1 - t) ** 2;
 export const easeOutQuadCss = 'cubic-bezier(0.3333333333,0.6666666667,0.6666666667,1)';
 export const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
-/** Hero-to-hero only. A prepared first paint already shows a hint of motion. */
-export function heroJourneyTiming(elapsed: number, prewarmed = false) {
-	const time = clampProgress(elapsed / 900);
-	const progress = prewarmed ? 0.05 + 0.95 * time : time;
+// Nominal travel times in ms. See docs/spatial-surfaces.md before changing.
+export const heroDuration = 900;
+export const framedPhotoDuration = 620;
+
+/** Shared acceleration for a travelling model or photograph. */
+export function heroMotion(progress: number) {
 	// cubic-bezier(.5, 0, .5, 1). Invert x(u) with three Newton steps.
-	// Its derivative is at least 0.75, even in the fast middle of the flight.
 	let u = progress;
 	for (let i = 0; i < 3; i++) {
 		const x = u * (1.5 + u * (u - 1.5));
 		u -= (x - progress) / (1.5 - 3 * u * (1 - u));
 	}
-	const motion = u * u * (3 - 2 * u);
+	return u * u * (3 - 2 * u);
+}
+
+/** Hero-to-hero only. A prepared first paint already shows a hint of motion. */
+export function heroJourneyTiming(elapsed: number, prewarmed = false) {
+	const time = clampProgress(elapsed / heroDuration);
+	const progress = prewarmed ? 0.05 + 0.95 * time : time;
+	const motion = heroMotion(progress);
 	// Let the reveal start immediately at the pick while it follows the acceleration.
 	return { progress, motion, reveal: (progress + motion) / 2 };
 }

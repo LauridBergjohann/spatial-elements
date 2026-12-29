@@ -60,8 +60,6 @@
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
-    "@page-sections/core": "file:tooling/page-sections/page-sections-core-0.13.0.tgz",
-    "@page-sections/svelte": "file:tooling/page-sections/page-sections-svelte-0.13.0.tgz",
     "@playwright/test": "1.65.1",
     "@sveltejs/adapter-auto": "^9.0.0",
     "@sveltejs/kit": "3.4.0",

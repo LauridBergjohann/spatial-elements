@@ -274,12 +274,175 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'SpatialSurfaceOptions',
+		id: 'spatial-surface-options',
+		kind: 'type',
+		description:
+			'A logical DOM rectangle in a live hero. Local +X is right, +Y up, +Z faces the viewer.',
+		declaration:
+			"interface SpatialSurfaceOptions {\n\tid: string;\n\t/** Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh. */\n\tprojection?: 'world' | 'backdrop';\n\t/** Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready. */\n\tposter?: boolean;\n\t/** Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId. */\n\ttarget?: string | { material: string };\n\tplacementId?: string;\n\t/** Left, top, width and height as fractions of the display. */\n\tregion?: readonly [number, number, number, number];\n\t/** Offset from the region centre, placement origin or world origin, respectively. */\n\tposition?: SpatialHeroVector;\n\t/** Local XYZ Euler angles in radians. */\n\trotation?: SpatialHeroVector;\n\t/** Physical dimensions. Defaults to the target region. Required in world space without a target. */\n\tsize?: readonly [number, number];\n\tresolution: readonly [number, number];\n\tvisible?: boolean;\n\topacity?: number;\n\tinteractive?: boolean;\n\t/** Hide the surface below this projected width in CSS pixels. */\n\tminWidth?: number;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-surface-options-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'projection',
+						id: 'spatial-surface-options-projection',
+						type: "'world' | 'backdrop'",
+						optional: true,
+						description:
+							'Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh.'
+					},
+					{
+						name: 'poster',
+						id: 'spatial-surface-options-poster',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready.'
+					},
+					{
+						name: 'target',
+						id: 'spatial-surface-options-target',
+						type: 'string | { material: string }',
+						optional: true,
+						description:
+							'Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId.'
+					},
+					{
+						name: 'placementId',
+						id: 'spatial-surface-options-placement-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'region',
+						id: 'spatial-surface-options-region',
+						type: 'readonly [number, number, number, number]',
+						optional: true,
+						description: 'Left, top, width and height as fractions of the display.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-surface-options-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description:
+							'Offset from the region centre, placement origin or world origin, respectively.'
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-surface-options-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local XYZ Euler angles in radians.'
+					},
+					{
+						name: 'size',
+						id: 'spatial-surface-options-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Physical dimensions. Defaults to the target region. Required in world space without a target.'
+					},
+					{
+						name: 'resolution',
+						id: 'spatial-surface-options-resolution',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'visible',
+						id: 'spatial-surface-options-visible',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'opacity',
+						id: 'spatial-surface-options-opacity',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'interactive',
+						id: 'spatial-surface-options-interactive',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'minWidth',
+						id: 'spatial-surface-options-min-width',
+						type: 'number',
+						optional: true,
+						description: 'Hide the surface below this projected width in CSS pixels.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'BackdropLayout',
+		id: 'backdrop-layout',
+		kind: 'type',
+		description:
+			'Logical illustration coordinates. Anchor is the desired fractional viewport position.',
+		declaration:
+			'interface BackdropLayout {\n\tresolution: readonly [number, number];\n\tfocus: readonly [number, number];\n\tanchor: readonly [number, number];\n\t/** Extra scale after covering the frame, e.g. 1.08 for an inset mask. */\n\tscale?: number;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'resolution',
+						id: 'backdrop-layout-resolution',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'focus',
+						id: 'backdrop-layout-focus',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'anchor',
+						id: 'backdrop-layout-anchor',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'backdrop-layout-scale',
+						type: 'number',
+						optional: true,
+						description: 'Extra scale after covering the frame, e.g. 1.08 for an inset mask.'
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialEnvironment',
 		id: 'spatial-environment',
 		kind: 'type',
 		description: 'A reusable environment, independent of the interactive elements.',
 		declaration:
-			"interface SpatialEnvironment {\n\t/** Expand unowned room geometry around the world origin to contain the camera orbit. */\n\tfit?: 'camera-orbit';\n\t/** Clearance beyond the near plane, in world units. */\n\tpadding?: number;\n\t/** Optional inner wall radius for irregular shells. Defaults to the nearest X/Z bound. */\n\troomRadius?: number;\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\t/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** A complete baked colour pass. Skip dynamic BRDF and shadows for static opaque props. */\n\t\tbaked?: boolean;\n\t\t/** Linear irradiance for standard materials with a separate UV set. GLB orientation. */\n\t\tlightMap?: { texture: string; channel?: 0 | 1 | 2 | 3; intensity?: number };\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** A single row of RGBA contact shadows for static product poses. */\n\t\tshadowAtlas?: { texture: string; columns: number };\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
+			"interface SpatialEnvironment {\n\t/** Expand unowned room geometry around the world origin to contain the camera orbit. */\n\tfit?: 'camera-orbit';\n\t/** Clearance beyond the near plane, in world units. */\n\tpadding?: number;\n\t/** Optional inner wall radius for irregular shells. Defaults to the nearest X/Z bound. */\n\troomRadius?: number;\n\t/** Uses the resolved PageShell mode. Only a missing dark variant applies legacy dimming. */\n\tthemes?: Partial<Record<'light' | 'dark', SpatialEnvironmentVariant>>;\n\troomMaterials?: SpatialEnvironmentVariant['roomMaterials'];\n\ttaskLights?: boolean;\n\t/** @deprecated Retained for compatibility. Silhouettes adapt to local contrast. */\n\toutlineKeyline?: boolean;\n\thdr?: string;\n\tintensity?: number;\n\trotation?: number;\n\t/** Local image, or use the HDR panorama as the visible background. */\n\tbackground?: string | 'hdr';\n\tbackgroundBlur?: number;\n\t/** Linear brightness of the visible backdrop, independent of lighting. */\n\tbackgroundIntensity?: number;\n\t/** Project the visible HDR onto a sphere. Height above the origin and radius use scene units. */\n\tpanoramaProjection?: { height: number; radius: number };\n\t/** Dark theme multiplier for image-based and directional lighting. */\n\tdarkLightIntensity?: number;\n\t/** Multiplier for the backdrop and support in a dark Page Sections theme. */\n\tdarkBackgroundIntensity?: number;\n\t/** Keep products sharp, blur the distant floor and unowned architecture.\n\t * Near/far are view distances. Radius is a fraction of the shorter viewport side. */\n\tdepthOfField?: {\n\t\tnear: number;\n\t\tfar: number;\n\t\tradius: number;\n\t\t/** Minimum long edge of the blurred room capture in cards (pixels, capped at 384). */\n\t\tpreviewResolution?: number;\n\t};\n\t/** Project the panorama onto a floor at Y = 0 instead of using a solid surface. */\n\tgroundProjection?: SpatialGroundProjection;\n\texposure?: number;\n\tlights?: readonly {\n\t\tposition: SpatialHeroVector;\n\t\tcolor?: string;\n\t\tintensity?: number;\n\t\tcastShadow?: boolean;\n\t}[];\n\tobjects?: readonly (SpatialHeroPose & {\n\t\tresource: SpatialElementAssetResource;\n\t\t/** A complete baked colour pass. Skip dynamic BRDF and shadows for static opaque props. */\n\t\tbaked?: boolean;\n\t\t/** Linear irradiance for standard materials with a separate UV set. GLB orientation. */\n\t\tlightMap?: { texture: string; channel?: 0 | 1 | 2 | 3; intensity?: number };\n\t\t/** Render architecture in the depth-of-field pass, independently of a fading\n\t\t * tabletop. Defaults to room for unowned floor props and support otherwise. */\n\t\tlayer?: 'room' | 'support';\n\t\t/** Optional accessory owner. Only this product keeps the object on detail. */\n\t\tspatialElementId?: string;\n\t\tcastShadow?: boolean;\n\t\treceiveShadow?: boolean;\n\t})[];\n\t/** Lightweight real geometry for a tabletop or ground plane. */\n\tsurface?: {\n\t\t/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */\n\t\tkind?: 'tabletop' | 'floor';\n\t\t/** RGBA contact shadows for static product poses. Defaults to one row. */\n\t\tshadowAtlas?: {\n\t\t\ttexture: string;\n\t\t\tcolumns: number;\n\t\t\t/** Two equally sized rows, with light contacts above dark contacts. */\n\t\t\tthemeRows?: boolean;\n\t\t};\n\t\tsize: readonly [number, number];\n\t\t/** A solid slab below the specified top. All lengths are scene units. */\n\t\tthickness?: number;\n\t\tbevel?: number;\n\t\tedgeLayers?: number;\n\t\tinset?: { margin: number; color: string };\n\t\tposition?: SpatialHeroVector;\n\t\t/** In-plane rotation in radians, applied to all material layers together. */\n\t\trotation?: number;\n\t\tcolor?: string;\n\t\ttexture?: string;\n\t\t/** Interpret texture as a shared light and overlay mask instead of sRGB. */\n\t\tbakedLight?: SpatialSurfaceLight;\n\t\treflectionIntensity?: number;\n\t\t/** Lower-resolution equivalents only used while a scene is a card.\n\t\t * Missing previews fall back to the full map. */\n\t\tpreviewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string };\n\t\t/** Tiled, neutral grey detail map applied over the base colour. */\n\t\tdetailMap?: { texture: string; size: number };\n\t\ttextureRepeat?: readonly [number, number];\n\t\t/** Tangent-space OpenGL normal texture and uniform relief strength. */\n\t\tnormalMap?: string;\n\t\tnormalScale?: number;\n\t\t/** Linear green channel, multiplied by roughness. */\n\t\troughnessMap?: string;\n\t\troughness?: number;\n\t\t/** Use the visible HDR panorama for surface lighting at this intensity. */\n\t\tpanoramaIntensity?: number;\n\t};\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -483,7 +646,7 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface',
 						id: 'spatial-environment-surface',
-						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; bakedLight?: SpatialSurfaceLight; reflectionIntensity?: number; previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string }; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
+						type: "{ kind?: 'tabletop' | 'floor'; shadowAtlas?: { texture: string; columns: number; themeRows?: boolean; }; size: readonly [number, number]; thickness?: number; bevel?: number; edgeLayers?: number; inset?: { margin: number; color: string }; position?: SpatialHeroVector; rotation?: number; color?: string; texture?: string; bakedLight?: SpatialSurfaceLight; reflectionIntensity?: number; previewMaps?: { texture?: string; normalMap?: string; roughnessMap?: string }; detailMap?: { texture: string; size: number }; textureRepeat?: readonly [number, number]; normalMap?: string; normalScale?: number; roughnessMap?: string; roughness?: number; panoramaIntensity?: number; }",
 						optional: true,
 						description: 'Lightweight real geometry for a tabletop or ground plane.'
 					},
@@ -498,9 +661,9 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'surface.shadowAtlas',
 						id: 'spatial-environment-surface-shadow-atlas',
-						type: '{ texture: string; columns: number }',
+						type: '{ texture: string; columns: number; themeRows?: boolean; }',
 						optional: true,
-						description: 'A single row of RGBA contact shadows for static product poses.'
+						description: 'RGBA contact shadows for static product poses. Defaults to one row.'
 					},
 					{
 						name: 'surface.shadowAtlas.texture',
@@ -515,6 +678,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: false,
 						description: ''
+					},
+					{
+						name: 'surface.shadowAtlas.themeRows',
+						id: 'spatial-environment-surface-shadow-atlas-theme-rows',
+						type: 'boolean',
+						optional: true,
+						description: 'Two equally sized rows, with light contacts above dark contacts.'
 					},
 					{
 						name: 'surface.size',
@@ -932,7 +1102,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroScene {\n\t/** Explicit composition identity. Omit for standalone heroes. */\n\tsceneId?: string;\n\t/** Opt into a brief silhouette sweep on interactive models. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
+			'interface SpatialHeroScene {\n\t/** Explicit composition identity. Omit for standalone heroes. */\n\tsceneId?: string;\n\t/** Opt into a brief outline sweep on interactive models and surfaces. */\n\thighlight?: boolean | SpatialHeroHighlightOptions;\n\tenvironment: SpatialEnvironment;\n\telements: readonly SpatialHeroElement[];\n\tcamera: SpatialHeroCamera;\n\tportraitCamera?: SpatialHeroCamera;\n\t/** Optional subtle camera movement; ignored with reduced motion. */\n\tcompactCamera?: SpatialHeroCamera;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -949,7 +1119,7 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-scene-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
 						optional: true,
-						description: 'Opt into a brief silhouette sweep on interactive models.'
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
 					},
 					{
 						name: 'environment',
@@ -1144,7 +1314,7 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-section-options-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
 						optional: true,
-						description: 'Opt into a brief silhouette sweep on interactive models.'
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
 					},
 					{
 						name: 'environment',
@@ -1398,7 +1568,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
+			'interface SpatialHeroCamera {\n\t/** Optional limits relative to the authored shot. Omit angular limits\n\t * for continuous rotation on both axes. Angles in degrees, zoom as a factor,\n\t * pan as a fraction of the frame. Set on the primary camera. */\n\torbit?: false | {\n\t\tyaw?: number;\n\t\tpitch?: number;\n\t\tmaxZoom?: number;\n\t\tpan?: number;\n\t\tpreviewYaw?: number;\n\t\tpreviewPitch?: number;\n\t};\n\t/** Scene card distance relative to the hero target distance. Values below 1 move closer.\n\t * Omit for the default pullback. Interpolates to 1 during the live hero flight. */\n\tpreviewDistance?: number;\n\t/** Shift the card crop down by a fraction of its height. Defaults to zero. */\n\tpreviewShift?: number;\n\t/** Orbit multiplier for the card camera. Blends back to parallax during the hero flight. */\n\tpreviewParallax?: number;\n\t/** Pixels per CSS pixel including pointer and orientation motion (1–2, default 1). Set on the primary camera.\n\t * The renderer caps the total pixel count and keeps previews and flights at their normal budget. */\n\trenderScale?: number;\n\t/** Reduce pointer and device travel near a photographic capture point. */\n\tparallax?: number;\n\t/** Widen the field of view on narrower crops to retain the authored framing. */\n\tminAspect?: number;\n\tposition: SpatialHeroVector;\n\ttarget: SpatialHeroVector;\n\tfov?: number;\n}',
 		variants: [
 			{
 				label: 'Fields',
@@ -1433,6 +1603,14 @@ export const reference: ReferenceEntry[] = [
 						optional: true,
 						description:
 							'Orbit multiplier for the card camera. Blends back to parallax during the hero flight.'
+					},
+					{
+						name: 'renderScale',
+						id: 'spatial-hero-camera-render-scale',
+						type: 'number',
+						optional: true,
+						description:
+							'Pixels per CSS pixel including pointer and orientation motion (1–2, default 1). Set on the primary camera.\nThe renderer caps the total pixel count and keeps previews and flights at their normal budget.'
 					},
 					{
 						name: 'parallax',
@@ -1479,11 +1657,19 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			'interface SpatialHeroScrollHeader {\n\theight?: number;\n\tbackToTopLabel?: string;\n}',
+			'interface SpatialHeroScrollHeader {\n\t/** Keep the compact title pinned. Set false to collapse past it and pin the site navigation instead. */\n\tsticky?: boolean;\n\theight?: number;\n\tbackToTopLabel?: string;\n}',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'sticky',
+						id: 'spatial-hero-scroll-header-sticky',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Keep the compact title pinned. Set false to collapse past it and pin the site navigation instead.'
+					},
 					{
 						name: 'height',
 						id: 'spatial-hero-scroll-header-height',
@@ -7548,6 +7734,20 @@ export const reference: ReferenceEntry[] = [
 				label: 'Fields',
 				fields: [
 					{
+						name: 'backdrop',
+						id: 'spatial-hero-section-backdrop',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'surfaces',
+						id: 'spatial-hero-section-surfaces',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
 						name: 'actions',
 						id: 'spatial-hero-section-actions',
 						type: 'Snippet',
@@ -7704,7 +7904,7 @@ export const reference: ReferenceEntry[] = [
 						id: 'spatial-hero-section-highlight',
 						type: 'boolean | SpatialHeroHighlightOptions',
 						optional: true,
-						description: 'Opt into a brief silhouette sweep on interactive models.'
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
 					},
 					{
 						name: 'environment',
@@ -7740,6 +7940,218 @@ export const reference: ReferenceEntry[] = [
 						type: 'SpatialHeroCamera',
 						optional: true,
 						description: 'Optional subtle camera movement; ignored with reduced motion.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialSurface',
+		id: 'spatial-surface',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialSurface component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-surface-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'projection',
+						id: 'spatial-surface-projection',
+						type: "'world' | 'backdrop'",
+						optional: true,
+						description:
+							'Use the positioned parent and resolution aspect ratio in the hero backdrop, without a mesh.'
+					},
+					{
+						name: 'poster',
+						id: 'spatial-surface-poster',
+						type: 'boolean',
+						optional: true,
+						description:
+							'Show this surface with author-provided CSS positioning on the hero poster before WebGPU is ready.'
+					},
+					{
+						name: 'target',
+						id: 'spatial-surface-target',
+						type: 'string | { material: string }',
+						optional: true,
+						description:
+							'Mesh name, or a material for unnamed glTF primitives. Scope repeated names with placementId.'
+					},
+					{
+						name: 'placementId',
+						id: 'spatial-surface-placement-id',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'region',
+						id: 'spatial-surface-region',
+						type: 'readonly [number, number, number, number]',
+						optional: true,
+						description: 'Left, top, width and height as fractions of the display.'
+					},
+					{
+						name: 'position',
+						id: 'spatial-surface-position',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description:
+							'Offset from the region centre, placement origin or world origin, respectively.'
+					},
+					{
+						name: 'rotation',
+						id: 'spatial-surface-rotation',
+						type: 'SpatialHeroVector',
+						optional: true,
+						description: 'Local XYZ Euler angles in radians.'
+					},
+					{
+						name: 'size',
+						id: 'spatial-surface-size',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Physical dimensions. Defaults to the target region. Required in world space without a target.'
+					},
+					{
+						name: 'resolution',
+						id: 'spatial-surface-resolution',
+						type: 'readonly [number, number]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'visible',
+						id: 'spatial-surface-visible',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'opacity',
+						id: 'spatial-surface-opacity',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'interactive',
+						id: 'spatial-surface-interactive',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'minWidth',
+						id: 'spatial-surface-min-width',
+						type: 'number',
+						optional: true,
+						description: 'Hide the surface below this projected width in CSS pixels.'
+					},
+					{
+						name: 'children',
+						id: 'spatial-surface-children',
+						type: 'Snippet',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialBackdrop',
+		id: 'spatial-backdrop',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialBackdrop component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-backdrop-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'layout',
+						id: 'spatial-backdrop-layout',
+						type: 'BackdropLayout',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'surface',
+						id: 'spatial-backdrop-surface',
+						type: "Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'segments',
+						id: 'spatial-backdrop-segments',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'returnScene',
+						id: 'spatial-backdrop-return-scene',
+						type: 'SpatialScene',
+						optional: true,
+						description: 'A display scene to prepare for navigation back from a direct visit.'
+					},
+					{
+						name: 'displayResolution',
+						id: 'spatial-backdrop-display-resolution',
+						type: 'readonly [number, number]',
+						optional: true,
+						description:
+							'Logical width and height of the visible panel when these differ from the artwork.'
+					},
+					{
+						name: 'compose',
+						id: 'spatial-backdrop-compose',
+						type: 'BackdropComposition',
+						optional: true,
+						description:
+							'Resolve named SVG groups to proportional poses for the current crop and portal progress.'
+					},
+					{
+						name: 'camera',
+						id: 'spatial-backdrop-camera',
+						type: '(width: number, height: number) => BackdropCamera',
+						optional: true,
+						description:
+							'Shared perspective for centred sibling elements marked data-spatial-plane.'
+					},
+					{
+						name: 'foreground',
+						id: 'spatial-backdrop-foreground',
+						type: 'Snippet',
+						optional: true,
+						description:
+							'Named SVG layers drawn above sibling windows on the destination. Requires compose.'
+					},
+					{
+						name: 'children',
+						id: 'spatial-backdrop-children',
+						type: 'Snippet',
+						optional: false,
+						description: ''
 					}
 				]
 			}

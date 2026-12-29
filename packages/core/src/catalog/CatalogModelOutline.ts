@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { float, Fn, texture, uniform, uv } from 'three/tsl';
 import { hoverStroke, partStroke } from '../stage/outlineStroke.js';
+import { scanBand, scanCenter } from '../stage/HeroHighlight.js';
 import { OutlineInk } from '../stage/OutlineInk.js';
 import { isOutlineMesh } from '../stage/interactionOutline.js';
 import { isMesh } from '../stage/stageSceneUtils.js';
@@ -80,7 +81,7 @@ export class CatalogModelOutline {
 			if (hero) {
 				const band = this.band = createBand();
 				const distance = uv().x.mul(band.x).add(uv().y.mul(band.y)).add(band.z).abs();
-				weight = weight.mul(distance.smoothstep(0.06, 0.265).oneMinus());
+				weight = weight.mul(distance.smoothstep(scanBand.core, scanBand.edge).oneMinus());
 			}
 			this.material.fragmentNode = hero ? Fn(() => {
 				const edge = partStroke(dir => mask.sample(uv().add(this.texel.mul(dir))).level(float(0)).rg);
@@ -93,9 +94,9 @@ export class CatalogModelOutline {
 		if (this.band) {
 			if (hero?.phase === undefined) this.band.value.set(0, 0, 0);
 			else {
-				const tilt = Math.tan(Math.PI / 18);
-				const span = bounds.height + tilt * bounds.width;
-				const center = hero.phase * (span + 0.53 * bounds.height) - 0.265 * bounds.height;
+				const tilt = scanBand.tilt;
+				const span = 1 + tilt * bounds.width / bounds.height;
+				const center = scanCenter(hero.phase, span) * bounds.height;
 				this.band.value.set(width * tilt / bounds.height, height / bounds.height,
 					(top - bounds.top + tilt * (left - bounds.left) - center) / bounds.height);
 			}

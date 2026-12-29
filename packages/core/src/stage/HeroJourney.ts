@@ -69,6 +69,34 @@ function track(node: THREE.Group, end: THREE.Group) {
 
 type Traveller = { root: THREE.Group; contact?: THREE.Group };
 
+// Baked contact patches can have different lighting and UV tiles at
+// each end. Carry both on the same transform without touching the live
+// destination or owning its atlas. Ordinary multi-foot contacts stay as-is.
+function blendPatches(from?: THREE.Group, to?: THREE.Group) {
+	if (!from || !to || from.children.length !== 1 || to.children.length !== 1) return;
+	const [a] = from.children, [b] = to.children;
+	if (!(a instanceof THREE.Mesh) || !(b instanceof THREE.Mesh) ||
+		!(a.material instanceof THREE.MeshBasicMaterial) ||
+		!(b.material instanceof THREE.MeshBasicMaterial) ||
+		!a.material.map || !b.material.map || a.material.map === b.material.map) return;
+	const incoming = b.clone();
+	incoming.material = b.material.clone();
+	const start = a.material.opacity, end = b.material.opacity;
+	incoming.material.opacity = 0;
+	from.add(incoming);
+	return {
+		sample(t: number) {
+			a.material.opacity = start * (1 - t);
+			incoming.material.opacity = end * t;
+		},
+		reset() {
+			a.material.opacity = start;
+			incoming.removeFromParent();
+			incoming.material.dispose();
+		}
+	};
+}
+
 /** A changing lens can turn even a straight world-space path into an arc.
  * Follow the same point on the model in viewport Y, retaining the authored
  * depth, horizontal travel and rotation. Both groups live at scene level. */
@@ -80,6 +108,7 @@ export function trackHeroPair(
 ) {
 	const move = track(from.root, to.root);
 	const contact = from.contact && to.contact ? track(from.contact, to.contact) : undefined;
+	const patches = blendPatches(from.contact, to.contact);
 	const bounds = new THREE.Box3().setFromObject(from.root);
 	const centre = from.root.worldToLocal(bounds.getCenter(new THREE.Vector3()));
 	const point = new THREE.Vector3();
@@ -96,10 +125,12 @@ export function trackHeroPair(
 		reset() {
 			move(0);
 			contact?.(0);
+			patches?.reset();
 		},
 		sample(t: number, eye: THREE.PerspectiveCamera, box: Box, target: THREE.PerspectiveCamera, end: Box) {
 			move(t);
 			contact?.(t);
+			patches?.sample(t);
 			if (t === 0 || t === 1 || !Number.isFinite(y0) || box.height <= 0) return;
 			const y1 = screenY(to.root, target, end);
 			const y = screenY(from.root, eye, box);
@@ -331,6 +362,7 @@ export class HeroJourney {
 		this.canvas = from.registration.canvas;
 		this.start = this.canvas.getBoundingClientRect();
 		this.layers = new SceneFlightLayers(from.registration);
+		this.layers.holdSurfaces(from.registration);
 		this.layers.holdVisibleSections(this.canvas, this.start.top + this.start.height);
 		this.canvas.dataset.heroJourney = pick.id;
 		this.canvas.dataset.heroDirection = inward ? 'in' : 'out';
@@ -381,6 +413,7 @@ export class HeroJourney {
 			height: box.height + 'px'
 		});
 		this.layers.sampleHero(box, t);
+		this.layers.sampleSurfaces(box, t, this.inward, this.pick.origin);
 		return box;
 	}
 
@@ -577,9 +610,9 @@ export class HeroJourney {
 		this.canvas.remove();
 		this.prepared?.composite.dispose();
 		this.composite?.dispose();
+		// Also release transient shadow materials on cancellation.
+		for (const move of this.tracks) move.reset();
 		if (finished && this.attached && this.arrived && this.config.sceneId) {
-			// Restore both the object and its contact patch before parking the source.
-			for (const move of this.tracks) move.reset();
 			this.from.scene.add(...this.borrowed);
 			if (this.source.suspend())
 				return { hero: this.source, config: this.config, frame: this.originalFrame };

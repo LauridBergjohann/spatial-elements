@@ -1,6 +1,9 @@
 <script lang="ts">
 	import type { HeroResolver, HeroTransitionEvent } from './heroNavigation.js';
 	import { HeroNavigation } from './heroNavigation.js';
+	import { HtmlNavigation, hasHtmlTransition, registerHtmlStage } from './htmlTransition.js';
+	import { PortalNavigation, portalReturnContext, type RegisterReturn } from './portalJourney.js';
+	import { spatialHeroFrom, type SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { withSharedPanelShadow, observePanelShadowStyles } from './panelShadowStyle.js';
 	import { isSpaceMouseDesktop, type SpaceMouseState } from '@spatial-elements/core/stage/spaceMousePlatform';
 	import { hasUsableWebGPU } from '@spatial-elements/core/stage/webgpuSupport';
@@ -132,6 +135,11 @@
 	);
 	const activePage = $derived(readPage?.());
 	const resolvedPageBackground = $derived(activePage?.kind === 'content' ? activePage.background ?? pageBackground : pageBackground);
+	const surfaceInk = $derived.by(() => {
+		const color = interactionTheme?.outlineColor;
+		if (typeof color === 'number') return '#' + color.toString(16).padStart(6, '0');
+		return typeof color === 'string' ? color : color?.getStyle();
+	});
 	const activeElement = $derived(activePage?.kind === 'detail' ? activePage.element : undefined);
 	const activeScene = $derived(activeElement ? getSpatialElementScene(activeElement) : undefined);
 	const catalog = $derived<CatalogPage | undefined>(
@@ -208,6 +216,36 @@
 	function canWarmHero() {
 		return !document.hidden && !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 	}
+	const portals = new PortalNavigation();
+	const html = new HtmlNavigation();
+	onMount(() => registerHtmlStage(stage, () => experience));
+	let returnRoom = $state.raw<SpatialScene>();
+	setContext<RegisterReturn>(portalReturnContext, (room) => {
+		returnRoom = room;
+		return () => { if (returnRoom === room) returnRoom = undefined; };
+	});
+	$effect(() => {
+		if (!isEnhanced || !experience || !returnRoom?.href) return;
+		const driver = experience, room = returnRoom;
+		const url = new URL(returnRoom.href, location.href);
+		if (url.origin !== location.origin) return;
+		const allowed = matchMedia('(prefers-reduced-motion: no-preference)');
+		const prepare = () => {
+			if (!allowed.matches || !canWarmHero()) return;
+			if (!document.documentElement.hasAttribute('data-spatial-portal'))
+				void preloadData(url.href).catch(() => {});
+			driver.preparePortal(spatialHeroFrom(room));
+		};
+		prepare();
+		allowed.addEventListener('change', prepare);
+		document.addEventListener('visibilitychange', prepare);
+		return () => {
+			allowed.removeEventListener('change', prepare);
+			document.removeEventListener('visibilitychange', prepare);
+			// A synchronous route commit gets first pick of the prepared room.
+			queueMicrotask(() => { if (!returnRoom) driver.releasePortalRoom(); });
+		};
+	});
 	const heroNavigation = new HeroNavigation(
 		() => ({ resolveHero, onHeroTransition, diagnostics }),
 		(scene, url) => {
@@ -218,17 +256,22 @@
 	);
 	onMount(() => {
 		const intent = (event: Event) => {
-			if (!resolveHero || !isEnhanced || !heroRegistration || !canWarmHero() || !(event.target instanceof Element)) return;
+			if (!isEnhanced || !heroRegistration || !canWarmHero() || !(event.target instanceof Element)) return;
 			const a = event.target.closest('a');
 			if (!(a instanceof HTMLAnchorElement) || !a.href || a.download || a.hasAttribute('download') ||
 				(a.target && a.target !== '_self') || (event instanceof MouseEvent && event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) return;
-			heroNavigation.prepare(new URL(location.href), new URL(a.href));
+			if ((a.dataset.portalTrigger || hasHtmlTransition(a)) && a.origin === location.origin) {
+				void preloadData(a.href).catch(() => {});
+				return;
+			}
+			if (resolveHero) heroNavigation.prepare(new URL(location.href), new URL(a.href));
 		};
 		const events = ['pointerover', 'pointerdown', 'focusin'];
 		for (const type of events) document.addEventListener(type, intent);
 		return () => {
 			for (const type of events) document.removeEventListener(type, intent);
 			heroNavigation.register();
+			portals.cancel();
 			heroNavigation.end(false);
 		};
 	});
@@ -323,6 +366,7 @@
 	let modelSequenceState = $state<{ key?: string; state?: import('@spatial-elements/core').SpatialModelSequenceState }>({});
 	const sequenceOptions = () => activeElement?.modelSequence ? { ...activeElement.modelSequence, key: `${catalog?.brandId}:${activeElement.id}` } : undefined;
 	setContext<StageContext>(STAGE_CONTEXT_KEY, {
+		get deviceOrientation() { return deviceOrientation; },
 		registerScenePreview(registration) {
 			return experience?.registerScenePreview(registration) ?? (() => {});
 		},
@@ -599,7 +643,8 @@
 			document.documentElement.classList.remove('stage-route');
 			document.body.classList.remove('stage-route');
 			disposed = true;
-			experience?.dispose();
+			const retiring = experience;
+			html.releaseStage(() => retiring?.dispose());
 			experience = null;
 			setZoomFocusState(restingZoomFocus);
 			if (window.__stageVisualTest === visualTestController) {
@@ -677,6 +722,8 @@
 	}
 	let sceneOrigin: { listing: string; hero: string; occurrence: string } | undefined;
 	function interruptNavigation() {
+		html.cancelPending();
+		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
@@ -701,6 +748,8 @@
 	}
 
 	function supersedeNavigation(destination: URL) {
+		html.cancelPending();
+		portals.cancel();
 		heroNavigation.end(false);
 		experience?.cancelHeroJourney();
 		experience?.cancelScenePreview();
@@ -734,7 +783,7 @@
 		earlyTransition = candidate;
 		return candidate?.handle;
 	}
-	function captureNavigation(navigation: OnNavigate, anchor?: HTMLAnchorElement): Promise<void> | undefined {
+	function captureNavigation(navigation: OnNavigate, anchor?: HTMLAnchorElement, portal = false): Promise<void> | undefined {
 		try {
 			if (navigation.from && !destroyed) recordNavigationPage(navigation.from.url);
 			navigationTimings = { dataReady: performance.now(), captured: 0, restoring: 0, bound: 0 };
@@ -781,7 +830,7 @@
 				if (!travelling) experience?.cancelHeroJourney();
 				else if (!history) heroPair = { from: from.href, to: to.href, id: travelling, inward: route.inward };
 			}
-			if (custom || travelling ||
+			if (portal || custom || travelling ||
 				(experience && ((forward && experience.captureScenePreview(forward.occurrence)) ||
 				((back || shellReturn) && experience.captureSceneReturn(history ? back?.occurrence : undefined))))) {
 				if (forward) sceneOrigin = forward;
@@ -790,7 +839,7 @@
 				experience?.releasePage();
 				setZoomFocusState(restingZoomFocus);
 				navigationTimings.captured = performance.now();
-				return experience?.firstJourneyPaint;
+				return portal ? undefined : experience?.firstJourneyPaint;
 			}
 			const hero = Boolean(navigation.from && navigation.to &&
 				transition?.isHeroJourney(navigation.from.url, navigation.to.url, navigation.type, anchor?.hasAttribute('data-hero-link')));
@@ -1144,6 +1193,12 @@
 			experience?.cancelHeroHighlight();
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
+				if (html.begin(navigation, anchor, experience) ||
+					portals.begin({ from: from.url, to: to.url, type }, stage)) {
+					navigationFeedback?.end();
+					transition?.cancel();
+					return;
+				}
 				const custom = anchor?.hasAttribute('data-hero-custom');
 				heroNavigation.begin(from.url, to.url, !!heroRoute(from.url, to.url, type, anchor));
 				const route = heroRoute(from.url, to.url, type, anchor);
@@ -1159,16 +1214,26 @@
 			}
 			navigationFeedback?.begin();
 		}}
+		handlesNavigation={(navigation) =>
+			navigation.from?.url.origin === navigation.to?.url.origin && !html.capture(navigation, stage, experience)}
 		onCapture={(navigation, anchor) => {
 			const { from, to, type } = navigation;
 			if (!from || !to) return captureNavigation(navigation, anchor);
+			if (portals.capture(stage, experience ?? undefined, navigation.complete)) {
+				captureNavigation(navigation, anchor, true);
+				return;
+			}
 			return heroNavigation.capture(to.url, !!heroRoute(from.url, to.url, type, anchor),
 				() => captureNavigation(navigation, anchor));
 		}}
 		onSupersede={supersedeNavigation}
 		onInterrupt={interruptNavigation}
 		onInterruptCommitted={interruptCommittedNavigation}
-		onRestored={restoreNavigation}
+		onRestored={async () => {
+			const generation = navigationGeneration;
+			await restoreNavigation();
+			if (!destroyed && generation === navigationGeneration) portals.restore();
+		}}
 	/>
 {/if}
 
@@ -1188,6 +1253,7 @@
 <div
 	bind:this={stage}
 	style:--stage-page-background={resolvedPageBackground}
+	style:--spatial-surface-ink={surfaceInk}
 	class="stage"
 	class:stage-enhanced={isEnhanced}
 	class:stage-fallback={isFallback}
@@ -1218,6 +1284,47 @@
 </div>
 
 <style>
+	:global([data-portal-copy]), :global([data-portal-copy] *),
+	:global([data-portal-flight]), :global([data-portal-flight] *) {
+		pointer-events: none !important;
+	}
+	/* Suppress incoming content even on the first frame of the route swap.
+	   The portal timeline overrides this opacity only near arrival. */
+	:global(html[data-spatial-portal] .stage-dom-layer [data-spatial-hero-placeholder] ~ *) {
+		opacity: 0;
+	}
+	/* Keep the destination measurable while the inert source holds the frame. */
+	:global(html[data-spatial-portal] [data-spatial-hero]:not([data-portal-copy],[data-portal-room],[data-portal-destination])) {
+		opacity: 0 !important;
+	}
+	/* At exact zero Chromium culls the destination, deferring raster and
+	   shader compilation to each individual reveal. Prime it over the
+	   frozen source at less than one alpha step, then scrub from zero. */
+	:global(html[data-portal-direction="forward"] [data-spatial-hero]:not([data-portal-copy],[data-portal-room],[data-portal-destination])) {
+		opacity: 0.003 !important;
+		z-index: 23 !important;
+	}
+	:global([data-spatial-hero][data-portal-copy]) {
+		z-index: 21 !important;
+		background: transparent !important;
+	}
+	:global([data-spatial-hero][data-portal-destination]) {
+		overflow: visible !important;
+		background: transparent !important;
+	}
+	:global([data-spatial-hero][data-portal-copy][data-portal-room]) {
+		z-index: 19 !important;
+	}
+	:global([data-portal-room] > .scene > canvas.loaded) {
+		opacity: var(--portal-bezel, 1) !important;
+	}
+	:global([data-portal-destination] > .copy),
+	:global([data-portal-destination] > .scan),
+	:global([data-portal-destination] > .scroll),
+	:global([data-portal-destination] > .scene > [data-portal-tint]),
+	:global([data-portal-destination] > .scene > [data-portal-reveal=""]) {
+		opacity: var(--portal-reveal, var(--portal-amount, 0)) !important;
+	}
 	.stage-meter {
 		position: fixed; bottom: 1rem; left: 1rem; z-index: 2147483646;
 		display: grid; gap: .15rem; max-width: min(27rem, 90vw);

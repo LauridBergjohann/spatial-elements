@@ -253,6 +253,9 @@ export class SpatialEnvironmentWorld {
 	private setLighting(next: EnvironmentLighting) {
 		if (next === this.active) return;
 		this.active = next;
+		if (this.shadowAtlas && this.env.surface?.shadowAtlas?.themeRows) {
+			this.shadowAtlas.map.offset.y = next === this.variants[1] ? 0 : 0.5;
+		}
 		this.setLights(next.lights);
 		for (const [material, base] of this.finishes) {
 			const tint = next.roomMaterials[material.name];
@@ -489,6 +492,10 @@ export class SpatialEnvironmentWorld {
 						const map = loader.load(texture, () => resolve(), undefined, reject);
 						map.colorSpace = THREE.SRGBColorSpace;
 						map.anisotropy = 4;
+						if (surface.shadowAtlas?.themeRows) {
+							map.repeat.y = 0.5;
+							map.offset.y = this.active === this.variants[1] ? 0 : 0.5;
+						}
 						this.shadowAtlas = { map, columns };
 						this.owned.push(map);
 					})
