@@ -230,9 +230,7 @@
 				If the link is a title bar, set <code>preview: link =&gt; link.parentElement!</code>
 				in the action options to carry its whole window. The preview must contain
 				the link and stay inside the surface. The action measures the four corners,
-				then reveals the real panel after SvelteKit positions the page. Use a centred image with
-				the same URL in both views. Mark the two image wrappers with
-				<code>data-spatial-html-image</code> to carry the image while the text fades.
+				then reveals the real panel after SvelteKit positions the page. The whole preview crossfades into the panel, including all images and text.
 			</p>
 			<h3>Returning to the scene</h3>
 			<p>

@@ -2,9 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import type { SpatialSurfaceBinding } from '../spatial-element/spatialHero.js';
 import { PortalLens } from './PortalLens.js';
-import { advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
+import { heroMotion, photoDuration, advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
 
 describe('portal projection', () => {
+	it('uses a shorter, symmetric acceleration for framed photos', () => {
+		expect(photoDuration).toBeLessThan(portalDuration);
+		expect(advancePortal(photoDuration - 5, 32, photoDuration)).toBe(photoDuration);
+		expect(heroMotion(0.25)).toBeLessThan(portalProgress(portalDuration / 4));
+		expect(heroMotion(0.5)).toBe(0.5);
+		expect(heroMotion(0.75)).toBeCloseTo(1 - heroMotion(0.25), 10);
+	});
 	it('uses elapsed time and the same continuous path, even when frames are dropped', () => {
 		expect(portalDuration).toBe(900);
 		expect(portalProgress(0)).toBe(0);

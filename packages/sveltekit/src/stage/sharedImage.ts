@@ -53,15 +53,11 @@ function measure(frame: HTMLElement, image: HTMLImageElement, ratio: number) {
 	};
 }
 
-export function sharedImage(host: HTMLElement, from: HTMLElement, to: HTMLElement, wall = false) {
-	const image = to instanceof HTMLImageElement ? to : to.querySelector('img');
-	const original = from.querySelector('img');
-	if (!image || (!wall && (!original || original.src !== image.src))) return;
-	const loaded = image.naturalWidth ? image : original;
-	if (!loaded?.naturalWidth) return;
-	const ratio = loaded.naturalWidth / loaded.naturalHeight;
-	const a = measure(from, image === to ? image : original!, ratio);
-	const b = measure(to, image, ratio);
+export function sharedImage(host: HTMLElement, from: HTMLElement, image: HTMLImageElement) {
+	if (!image.naturalWidth) return;
+	const ratio = image.naturalWidth / image.naturalHeight;
+	const a = measure(from, image, ratio);
+	const b = measure(image, image, ratio);
 	const mask = document.createElement('div');
 	mask.dataset.spatialSharedImage = '';
 	mask.style.cssText =
@@ -82,32 +78,19 @@ export function sharedImage(host: HTMLElement, from: HTMLElement, to: HTMLElemen
 		fill: 'both'
 	});
 	light.pause();
-	const saved = [from.style.visibility, to.style.visibility];
-	if (wall) from.setAttribute('data-spatial-lifted', '');
-	else from.style.visibility = 'hidden';
-	to.style.visibility = 'hidden';
+	const saved = image.style.visibility;
+	from.setAttribute('data-spatial-lifted', '');
+	image.style.visibility = 'hidden';
 	return {
 		reset() {
 			tint.cancel();
 			light.cancel();
 			mask.remove();
-			if (wall) from.removeAttribute('data-spatial-lifted');
-			else from.style.visibility = saved[0];
-			to.style.visibility = saved[1];
+			from.removeAttribute('data-spatial-lifted');
+			image.style.visibility = saved;
 		},
-		paint(u: number, matrix?: DOMMatrix, scale = 1, panel?: DOMMatrix) {
-			// While the preview is in motion, follow its plane exactly. Measure
-			// once, then use the same perspective divisor as the window.
-			const origin = matrix
-				? (a.quad.map(({ x, y }) => {
-						const q = matrix.transformPoint({ x: x * scale, y: y * scale });
-						return { x: q.x / q.w, y: q.y / q.w };
-					}) as Quad)
-				: a.quad;
-			const target = panel
-				? (b.quad.map<Quad[number]>((point) => panel.transformPoint(point)) as Quad)
-				: b.quad;
-			const quad = interpolateQuad(origin, target, u);
+		paint(u: number) {
+			const quad = interpolateQuad(a.quad, b.quad, u);
 			const w = mix(a.width, b.width, u),
 				h = mix(a.height, b.height, u),
 				bitmap = mix(a.bitmap, b.bitmap, u);

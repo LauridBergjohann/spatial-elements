@@ -52,7 +52,7 @@ for (const outcome of outcomes) {
 				);
 			const sampleImage = (
 				width: number
-			) => `<div data-spatial-html-image style="width:${width}px;height:${width / 2}px;overflow:hidden">
+			) => `<div data-sample-image style="width:${width}px;height:${width / 2}px;overflow:hidden">
 				<img src="${url}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`;
 			paper.insertAdjacentHTML('beforeend', sampleImage(80));
 			await paper.querySelector('img')!.decode();
@@ -135,22 +135,20 @@ for (const outcome of outcomes) {
 					document.dispatchEvent(new Event('step'));
 				}, p);
 			const before = await flight.locator('.paper').boundingBox();
-			const start = await flight.locator('[data-spatial-html-image]').boundingBox();
-			const travel = flight.locator('[data-spatial-shared-image]');
 			await step(0.4);
 			await expect(flight).toHaveAttribute('data-html-handoff', '');
 			const after = await flight.locator('.paper').boundingBox();
-			const carried = await travel.boundingBox();
-			for (const key of ['x', 'y', 'width', 'height'] as const)
-				expect(Math.abs(carried![key] - start![key])).toBeLessThan(0.25);
+			await expect(flight.locator('[data-spatial-shared-image]')).toHaveCount(0);
 			for (const key of ['x', 'y', 'width', 'height'] as const)
 				expect(Math.abs(after![key] - before![key])).toBeLessThan(0.25);
+			await step(0.715);
+			await expect(flight.locator('.paper')).toHaveCSS('opacity', '1');
+			await expect(flight.locator('.paper').locator('..')).toHaveCSS('opacity', '0.5');
+			await expect(page.locator('section')).toHaveCSS('opacity', '1');
 			await step(0.83);
 			await expect(page.locator('section')).toHaveCSS('opacity', '1');
 			if (outcome === 'complete') {
 				await step(1);
-				const art = await page.locator('section [data-spatial-html-image]').boundingBox();
-				expect(await travel.boundingBox()).toEqual(art);
 				const panel = await flight.locator('.paper').locator('..').boundingBox();
 				const box = await page.locator('section').boundingBox();
 				expect(panel).toMatchObject({ width: 780, height: 900 - box!.y, x: box!.x, y: box!.y });
@@ -160,7 +158,7 @@ for (const outcome of outcomes) {
 		}
 		await expect(flight).toHaveCount(0);
 		await expect(
-			page.locator('section [data-spatial-html-image][style*="visibility: hidden"]')
+			page.locator('section [data-sample-image][style*="visibility: hidden"]')
 		).toHaveCount(0);
 		const result = await page.evaluate(() => {
 			document.dispatchEvent(new Event('sample'));

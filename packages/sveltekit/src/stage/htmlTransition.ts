@@ -1,6 +1,8 @@
 import { matchingImage, sharedImage, visibleArea } from './sharedImage.js';
 import {
 	advancePortal,
+	heroMotion,
+	photoDuration,
 	clamp,
 	interpolateQuad,
 	mix,
@@ -273,10 +275,12 @@ class Flight {
 		url: URL,
 		destination: HTMLElement,
 		reverse: boolean,
-		paint: (t: number, p: number) => void
+		paint: (t: number, p: number) => void,
+		photo = false
 	) {
 		const release = this.finish,
 			host = this.host;
+		const duration = photo ? photoDuration : portalDuration;
 		let elapsed = 0,
 			last: number | undefined;
 
@@ -285,8 +289,8 @@ class Flight {
 				if (location.href !== url.href || !destination.isConnected) return release();
 				const manual = this.manual && this.root.hasAttribute('data-portal-step');
 				const next = manual
-					? clamp(Number(this.root.dataset.portalStep)) * portalDuration
-					: advancePortal(elapsed, last === undefined ? 0 : now - last);
+					? clamp(Number(this.root.dataset.portalStep)) * duration
+					: advancePortal(elapsed, last === undefined ? 0 : now - last, duration);
 				if (
 					last !== undefined &&
 					manual &&
@@ -296,9 +300,10 @@ class Flight {
 					return;
 				last = now;
 				elapsed = next;
-				const t = elapsed / portalDuration;
+				const t = elapsed / duration;
+				const time = reverse ? 1 - t : t;
 
-				paint(reverse ? 1 - t : t, portalProgress(elapsed, reverse));
+				paint(time, photo ? heroMotion(time) : portalProgress(elapsed, reverse));
 				host.dataset.elapsed = String(Math.round(elapsed));
 				if (t === 1 && (!manual || this.root.hasAttribute('data-portal-swap'))) release();
 			} catch {
@@ -325,15 +330,22 @@ class Flight {
 		// colour from the HTML endpoint for both directions.
 		wash.style.backgroundColor = reverse ? old[0].style.backgroundColor : pageColor();
 		this.host.append(wash);
-		const picture = sharedImage(this.host, frame, image, true);
+		const picture = sharedImage(this.host, frame, image);
 		if (!picture) return this.finish();
 		this.cleanup.push(picture.reset);
 		this.host.dataset.htmlHandoff = '';
-		this.play(driver, url, image, reverse, (t, p) => {
-			picture.paint(p);
-			wash.style.opacity = String(0.58 * Math.sin(Math.PI * p) ** 2);
-			for (const node of old) node.style.opacity = String(ramp(reverse ? t : 1 - t, 0.08, 0.92));
-		});
+		this.play(
+			driver,
+			url,
+			image,
+			reverse,
+			(t, p) => {
+				picture.paint(p);
+				wash.style.opacity = String(0.58 * Math.sin(Math.PI * p) ** 2);
+				for (const node of old) node.style.opacity = String(ramp(reverse ? t : 1 - t, 0.08, 0.92));
+			},
+			true
+		);
 	}
 }
 class HtmlFlight extends Flight {
@@ -462,7 +474,7 @@ class HtmlFlight extends Flight {
 					}
 					room.style.opacity = String(1 - ramp(t, 0.55, 0.72));
 					if (!handoff && t >= 0.32) {
-						handoff = lift(host, preview, final, end, p, destination);
+						handoff = lift(host, preview, final, end, p);
 						this.cleanup.push(handoff.reset);
 					}
 					if (handoff) handoff.paint(p, t, destination, box);
@@ -480,7 +492,6 @@ function lift(
 	final: Quad,
 	end: { radius: string; color: string; shadow: string },
 	start: number,
-	panel: HTMLElement,
 	reverse = false
 ) {
 	const origin = projection(preview);
@@ -517,14 +528,10 @@ function lift(
 		transition: 'none',
 		transform: 'none'
 	});
-	const thumb = preview.querySelector<HTMLElement>('[data-spatial-html-image]');
-	const art = panel.querySelector<HTMLElement>('[data-spatial-html-image]');
-	const picture = thumb && art && visibleArea(art) ? sharedImage(host, thumb, art) : undefined;
 	host.dataset.htmlHandoff = '';
 	return {
 		reset: () => {
 			outline.cancel();
-			picture?.reset();
 			shell.remove();
 		},
 		paint(p: number, t: number, destination: HTMLElement, box: DOMRect) {
@@ -543,18 +550,10 @@ function lift(
 			const zoom = box.width < box.height ? w / width : Math.max(w / width, h / height);
 			const scale = (quad[1].x - quad[0].x) / box.width;
 			preview.style.transform = 'scale(' + zoom + ')';
-			if (picture) {
-				const phase = ramp(t, 0.56, 0.84);
-				const current = new DOMMatrix()
-					.translate(quad[0].x, quad[0].y)
-					.scale(scale)
-					.translate(-box.x, -box.y);
-				picture.paint(phase * phase * (3 - 2 * phase), new DOMMatrix(matrix), zoom, current);
-			}
-			preview.style.opacity = String(1 - ramp(t, picture ? 0.5 : 0.54, picture ? 0.657 : 0.744));
-			// At reveal the lens is frontal. Keep the real panel in normal
-			// flow and expose only a viewport's worth of its top rows.
-			const amount = ramp(t, 0.714, 0.89);
+			// Composite the entire opaque preview over the real panel. Only
+			// the top layer fades, so the two contributions always sum to one.
+			const phase = ramp(t, 0.64, 0.79);
+			const amount = phase * phase * (3 - 2 * phase);
 			shell.style.opacity = String(1 - amount);
 			if (!amount) destination.style.opacity = '0';
 			if (amount > 0) {
@@ -803,7 +802,6 @@ class ReturnFlight extends Flight {
 			rectQuad(box.x, box.y, box.width, height),
 			end,
 			start,
-			destination,
 			true
 		);
 		delete this.host.dataset.htmlHandoff;
@@ -820,7 +818,7 @@ class ReturnFlight extends Flight {
 			for (const node of others)
 				node.style.setProperty('--portal-copy', String(1 - ramp(t, 0, 0.26)));
 			canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
-			old.style.opacity = String(ramp(t, 0.55, 0.72));
+			old.style.opacity = String(ramp(t, 0.5, 0.64));
 			for (const row of below) {
 				row.style.translate = '0 ' + px(p * (goal.y - rect.height));
 				row.style.opacity = String(1 - ramp(t, 0.45, 0.68));

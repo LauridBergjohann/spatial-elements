@@ -1,13 +1,15 @@
+export { heroMotion } from '../catalog/transitionTiming.js';
 export type Point = { x: number; y: number };
 export type Quad = [Point, Point, Point, Point]; // clockwise from top left
 export const portalDuration = 900;
+export const photoDuration = 620;
 export const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // Keep the lens, artwork and window fades together after a missed frame.
 // The clock is in nominal shot milliseconds, including in frame-step mode.
-export function advancePortal(elapsed: number, delta: number) {
-	return Math.min(portalDuration, elapsed + Math.min(45, Math.max(0, delta)));
+export function advancePortal(elapsed: number, delta: number, duration = portalDuration) {
+	return Math.min(duration, elapsed + Math.min(45, Math.max(0, delta)));
 }
 
 export function portalProgress(elapsed: number, reverse = false) {
