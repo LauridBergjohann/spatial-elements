@@ -1,4 +1,7 @@
 ﻿<script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().navigation);
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -56,7 +59,7 @@
 	{#if before}<button
 			class="before"
 			type="button"
-			aria-label={`Previous ${label}`}
+			aria-label={label === 'sections' ? copyLabels.previousSections : copyLabels.previousMedia}
 			onclick={() => move(-1)}
 			tabindex={hidden ? -1 : 0}
 		>
@@ -65,7 +68,7 @@
 	{#if after}<button
 			class="after"
 			type="button"
-			aria-label={`Next ${label}`}
+			aria-label={label === 'sections' ? copyLabels.nextSections : copyLabels.nextMedia}
 			onclick={() => move(1)}
 			tabindex={hidden ? -1 : 0}
 		>

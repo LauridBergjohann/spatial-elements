@@ -27,13 +27,17 @@
 		footer?: Snippet;
 		showContentMenu?: boolean;
 		contentMenuLabel?: string;
+		/** Language of this page, including the unhydrated main element. */
+		lang?: string;
+		/** Accessible name of the breadcrumb navigation. Inherits Page Sections messages. */
+		breadcrumbLabel?: string;
 		/** Home destination for the shared breadcrumb; defaults to the application's base route. */
 		breadcrumbHomeHref?: string;
 		/** Accessible label for the icon-only Home link. */
 		breadcrumbHomeLabel?: string;
 	}
 	// Libraries cannot assume the consuming application's generated route union.
-	let { page, hdr, background, children, leftSidebar, pageEnd, footer, showContentMenu = false, contentMenuLabel, breadcrumbHomeHref = resolve(...(['/'] as unknown as Parameters<typeof resolve>)), breadcrumbHomeLabel }: Props = $props();
+	let { page, hdr, background, children, leftSidebar, pageEnd, footer, showContentMenu = false, contentMenuLabel, lang, breadcrumbLabel, breadcrumbHomeHref = resolve(...(['/'] as unknown as Parameters<typeof resolve>)), breadcrumbHomeLabel }: Props = $props();
 	const backgroundId = $props.id();
 	const backgroundScope = backgroundId.replace(/[^a-zA-Z0-9_-]/g, '_');
 	onMount(() => {
@@ -62,7 +66,7 @@
 </script>
 
 {#if background}<svelte:element this={'style'}>{backgroundRules}</svelte:element>{/if}
-<PageContent {page} {leftSidebar} pageEnd={pageEnd ?? footer} {showContentMenu} {contentMenuLabel} {breadcrumbHomeHref} {breadcrumbHomeLabel} class="content-page" data-catalog-list data-brand-id={brand.id}
+<PageContent {page} {lang} {breadcrumbLabel} {leftSidebar} pageEnd={pageEnd ?? footer} {showContentMenu} {contentMenuLabel} {breadcrumbHomeHref} {breadcrumbHomeLabel} class="content-page" data-catalog-list data-brand-id={brand.id}
  data-spatial-content-page={backgroundScope} data-spatial-page-background={background ? backgroundScope : undefined}>
  {@render children?.()}
 </PageContent>

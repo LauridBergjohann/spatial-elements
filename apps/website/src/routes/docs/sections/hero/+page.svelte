@@ -67,6 +67,18 @@
 		{
 			language: 'svelte',
 			code: "\u003cscript lang=\"ts\">\n  // Shared +layout.svelte\n  import { onNavigate } from '$app/navigation'\n  import { returnToSpatial } from '@spatial-elements/sveltekit'\n\n  onNavigate((navigation) => {\n    if (navigation.to?.url.pathname !== '/') return\n    const main = document.querySelector('main')\n    if (!main) return\n    returnToSpatial(navigation, {\n      layers: [main],\n      panel: main.querySelector\u003cHTMLElement>('[data-spatial-html-target]'),\n      images: Array.from(main.querySelectorAll\u003cHTMLImageElement>('figure img'))\n    })\n  })\n\u003c/script>"
+		},
+		{
+			language: 'ts',
+			code: "// A placement inside desk.placements\nconst print = {\n  id: 'lake',\n  object: frame,\n  href: '/trails/#lake',\n  transition: { type: 'shared-image', target: 'lake', mediaId: 'alpine-lake' }\n} as const"
+		},
+		{
+			language: 'svelte',
+			code: '\u003c!-- Destination page -->\n\u003cmain data-spatial-return-layer>\n  \u003csection id="lake">\n    \u003cimg data-spatial-media-id="alpine-lake"\n      src="/lake-wide.webp" alt="Lake below the pass" />\n  \u003c/section>\n\u003c/main>'
+		},
+		{
+			language: 'svelte',
+			code: "\u003c!-- Shared +layout.svelte -->\n\u003cscript lang=\"ts\">\n  import { onNavigate } from '$app/navigation'\n  import { BrandStageShell, createHeroResolver, returnToSpatial,\n    spatialNavigationKind } from '@spatial-elements/sveltekit'\n  import { theme } from '$lib/theme'\n  import { desk } from '$lib/desk'\n  import { bench } from '$lib/bench'\n  let { children } = $props()\n\n  // Page load returns sceneId for each connected hero.\n  const resolveHero = createHeroResolver({\n    accepts: url => url.pathname === '/desk/' || url.pathname === '/bench/',\n    scene: data => data.sceneId === desk.id ? desk : data.sceneId === bench.id ? bench : undefined\n  })\n\n  onNavigate(nav => {\n    if (spatialNavigationKind(nav)) return\n    if (nav.to?.url.pathname === '/desk/' && returnToSpatial(nav)) return\n    // Apply the site's ordinary fade here if desired.\n  })\n\u003c/script>\n\u003cBrandStageShell {theme} {resolveHero}>{@render children()}\u003c/BrandStageShell>"
 		}
 	];
 </script>
@@ -253,6 +265,38 @@
 				<code>cubic-bezier(0.5, 0, 0.5, 1)</code> curve in either direction. Reduced motion, an unready
 				source or a missing match leave navigation intact.
 			</p>
+			<h3>Matching different image sizes</h3>
+			<p>
+				Keep the same scene placement and measured surface. When the destination uses a different
+				image URL, add a stable reference to the placement. Match <code>target</code> to the section
+				ID and <code>mediaId</code> to one visible image or its wrapper. Keep the same crop and aspect
+				ratio across renditions.
+			</p>
+			{@render source(17)}
+			{@render source(18)}
+			<p>
+				Mark outgoing sibling layers in paint order with <code>data-spatial-return-layer</code>.
+				Call <code>returnToSpatial(nav)</code> only for the route that holds the original scene. Explicit
+				layers, images and panel options still work. Missing or ambiguous matches fall back to the native
+				link.
+			</p>
+			<h3>Preparing artwork and receiving frames</h3>
+			<p>
+				Pass <code>decodeBackdropImages</code> from the SvelteKit package as the
+				<code>prepare</code> prop of <code>SpatialBackdrop</code> to decode raster images. A custom callback
+				takes the host element and an abort signal. Read the theme before awaiting work and ignore results
+				after cancellation. A rejection releases the wait. After 1.8 seconds the portal can proceed with
+				fallback artwork.
+			</p>
+			<p>
+				Use <code>onSpatialPortal(node, name, listener)</code> on the emitting node. Return its
+				disposer from an effect. The listener receives the typed detail directly.
+				<code>spatialportaltransfer</code> hands a snapshot canvas and lifetime signal to a
+				renderer.
+				<code>spatialportalframe</code> and <code>spatialportalreturn</code> report travel from zero
+				to one. The backdrop emits <code>spatialbackdropmove</code> for pointer offsets. An
+				eye-tracked plane emits <code>spatialplaneview</code> with current and neutral eye vectors.
+			</p>
 		</div>
 	</Section>
 	<Section section={topic('highlight', 'Product highlights')}>
@@ -277,6 +321,12 @@
 		</div>
 	</Section>
 	<Section section={topic('alignment', 'Text position')}>
+		<p>
+			Set <code>--spatial-hero-title-size</code>, <code>--spatial-hero-compact-size</code> and
+			<code>--spatial-hero-title-leading</code> on the surrounding page. Use
+			<code>--spatial-hero-text-size</code> and <code>--spatial-hero-text-leading</code> for supporting
+			copy.
+		</p>
 		<div class="prose">
 			<p>
 				Open the <a href="/docs/sections/playground/">collection playground</a> to try all nine
@@ -480,6 +530,21 @@
 				<code>finish</code>, <code>cancel</code> or <code>skip</code>. A skip includes a reason. The
 				shell’s <code>diagnostics</code> option logs skipped transitions. A collapsed hero and reduced
 				motion keep ordinary navigation.
+			</p>
+			<h3>Using SvelteKit page data</h3>
+			<p>
+				Use <code>createHeroResolver</code> when route data selects the scene. Keep the path check
+				synchronous so unrelated pages can take their own transition. In <code>onNavigate</code>,
+				<code>spatialNavigationKind</code> reports a reservation for this navigation only. A late failure
+				can still fall back to ordinary navigation.
+			</p>
+			{@render source(19)}
+			<p>
+				Use <code>preloadSpatialRoute(href)</code> to share an in-flight Kit request with the stage.
+				Query strings stay distinct. Redirects, unsuccessful responses and abandoned selections
+				never supply a hero. For a page that receives parent-only props during exit, call
+				<code>retainSpatialPage(() =&gt; data, 'scene')</code> during setup and read the returned getter.
+				Start with complete data and choose a field that is present on every valid update.
 			</p>
 			<p>For a small static pair you can still supply the destinations directly.</p>
 			{@render source(8)}

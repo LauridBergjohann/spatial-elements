@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().navigation);
  import { catalogViewLink } from '@spatial-elements/core/catalog/catalogViewLink';
  import type { SpatialSummaryContext } from './spatialSummary.js';
  import type { Snippet } from "svelte";
@@ -52,7 +55,7 @@
 
 			{#if spatialElement.features.length}<ul
 				class="feature-list"
-				aria-label="SpatialElement highlights"
+				aria-label={copyLabels.highlights}
 				use:catalogEndpoint={address('features')}
 				data-catalog-rich-shared="features"
 				data-catalog-semantic={JSON.stringify(spatialElement.features)}

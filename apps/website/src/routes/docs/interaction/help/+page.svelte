@@ -2,7 +2,7 @@
 	export const examples: Array<{ language: string; code: string }> = [
 		{
 			language: 'svelte',
-			code: "\u003cscript lang=\"ts\">\n  import { BrandStageShell, type SpatialMessagesInput } from '@spatial-elements/sveltekit';\n  import { theme } from '#lib/theme.ts';\n\n  let { children } = $props();\n  const messages = {\n    controls: {\n      help: '3D-Steuerung',\n      closeHelp: 'Hilfe schließen',\n      detailView: 'Detailansicht',\n      fullscreen: 'Vollbild'\n    },\n    interactionHelp: {\n      title: 'In 3D erkunden',\n      rotate: 'Drehen',\n      zoom: 'Zoomen',\n      pan: 'Verschieben',\n      mouseRotate: 'Mit gedrückter linker Maustaste ziehen',\n      mouseZoom: 'Strg + Mausrad: Zoomen',\n      mousePan: 'Mit gedrückter rechter Maustaste ziehen',\n      mouseNavigationHint: 'Nutzen Sie alternativ eine {spacemouse} zur Navigation.',\n      touchRotate: 'Mit einem Finger ziehen',\n      touchZoom: 'Zwei Finger auseinander- oder zusammenziehen',\n      touchPan: 'Zwei Finger gemeinsam bewegen',\n      touchHint: '3D · Mit einem Finger drehen',\n      touchScrollHint: 'Außerhalb des Modells berühren, um die Seite zu scrollen.'\n    }\n  } satisfies SpatialMessagesInput;\n\u003c/script>\n\n\u003cBrandStageShell {theme} {messages}>\n  {@render children?.()}\n\u003c/BrandStageShell>\n"
+			code: "\u003cscript lang=\"ts\">\n  import { BrandStageShell, type SpatialMessagesInput } from '@spatial-elements/sveltekit';\n  import { theme } from '#lib/theme.ts';\n\n  let { children } = $props();\n  const messages = {\n    assembly: { stepValue: 'Schritt {step} von {total}' },\n    navigation: { media: 'Medien', overview: 'Übersicht' },\n    carousel: { select: '{title} auswählen' },\n    hero: { top: 'Nach oben' },\n    controls: {\n      help: '3D-Steuerung',\n      closeHelp: 'Hilfe schließen',\n      detailView: 'Detailansicht',\n      fullscreen: 'Vollbild'\n    },\n    interactionHelp: {\n      title: 'In 3D erkunden',\n      rotate: 'Drehen',\n      zoom: 'Zoomen',\n      pan: 'Verschieben',\n      mouseRotate: 'Mit gedrückter linker Maustaste ziehen',\n      mouseZoom: 'Strg + Mausrad: Zoomen',\n      mousePan: 'Mit gedrückter rechter Maustaste ziehen',\n      mouseNavigationHint: 'Nutzen Sie alternativ eine {spacemouse} zur Navigation.',\n      touchRotate: 'Mit einem Finger ziehen',\n      touchZoom: 'Zwei Finger auseinander- oder zusammenziehen',\n      touchPan: 'Zwei Finger gemeinsam bewegen',\n      touchHint: '3D · Mit einem Finger drehen',\n      touchScrollHint: 'Außerhalb des Modells berühren, um die Seite zu scrollen.'\n    }\n  } satisfies SpatialMessagesInput;\n\u003c/script>\n\n\u003cBrandStageShell {theme} {messages}>\n  {@render children?.()}\n\u003c/BrandStageShell>\n"
 		}
 	];
 </script>
@@ -41,6 +41,20 @@
 	</Section>
 	<Section section={topic('available-strings', 'Message keys')}>
 		<div class="prose">
+			<p>
+				The <code>assembly</code> group covers previous and next actions, accessible labels, step
+				counts and fallback help. Keep <code>{'{step}'}</code>, <code>{'{total}'}</code>
+				and <code>{'{title}'}</code> in translated templates. Use <code>navigation</code> for
+				section and media controls, <code>carousel</code> for product selection and
+				<code>hero</code> for scene links and highlights.
+			</p>
+			<p>
+				On <code>ContentPage</code> and <code>SpatialElementPage</code>, pass
+				<code>
+					lang="de" breadcrumbHomeHref="/de/" breadcrumbHomeLabel="Startseite"
+					breadcrumbLabel="Seitenpfad"
+				</code>. Omit the labels to inherit Page Sections defaults.
+			</p>
 			<TableRegion label="Available strings">
 				<table>
 					<thead>

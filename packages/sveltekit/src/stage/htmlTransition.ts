@@ -1,7 +1,8 @@
-import { matchingImage, sharedImage, visibleArea } from './sharedImage.js';
+import { reserveNavigation } from './navigationState.js';
+import { spatialMotion, flightTiming, motionInterval, smoothFade } from '@spatial-elements/core/catalog/transitionTiming';
+import { mediaId, matchingImage, sharedImage, visibleArea } from './sharedImage.js';
 import {
 	advancePortal,
-	heroMotion,
 	photoDuration,
 	clamp,
 	interpolateQuad,
@@ -29,9 +30,7 @@ export interface HtmlTransitionOptions {
 
 // Forward fractions of the same clock in both directions. Keep the
 // outgoing page opaque behind the panel throughout the crossfade.
-const panelLift = 0.32;
-const blendStart = 0.57;
-const blendEnd = 0.86;
+const panelLift = spatialMotion.panel.lift;
 
 const sources = new WeakMap<HTMLAnchorElement, HtmlTransitionOptions>();
 
@@ -56,7 +55,28 @@ type Source = {
 	backdrop?: HTMLElement;
 	target: string;
 	photo?: string;
+	mediaId?: string;
+	sectionId?: string;
 };
+
+function printFrame(hero: HTMLElement, placement: string) {
+	const surface = hero.querySelector<HTMLElement>('[data-spatial-surface="' + CSS.escape(placement) + '"]');
+	return surface?.querySelector<HTMLElement>('[data-spatial-photo]') ?? surface;
+}
+
+function returnFrame(hero: HTMLElement, photo: HTMLImageElement) {
+	const id = mediaId(photo);
+	if (id) {
+		const links = Array.from(hero.querySelectorAll<HTMLAnchorElement>('a[data-hero-placement][data-spatial-image-target]'))
+			.filter((a) => a.dataset.spatialMediaId === id);
+		if (links.length === 1) return printFrame(hero, links[0].dataset.heroPlacement!);
+		if (links.length) return;
+	}
+	const matches = Array.from(hero.querySelectorAll<HTMLElement>('[data-spatial-photo]')).filter(
+		(el) => el.dataset.spatialPhoto && new URL(el.dataset.spatialPhoto, location.href).href === photo.src && visibleArea(el)
+	);
+	return matches.length === 1 ? matches[0] : undefined;
+}
 
 function identify(link: HTMLAnchorElement, url: URL): Source | undefined {
 	const options = sources.get(link);
@@ -83,10 +103,15 @@ function identify(link: HTMLAnchorElement, url: URL): Source | undefined {
 		return;
 	if (!options) {
 		const target = link.dataset.heroPlacement!;
-		const panel = hero.querySelector<HTMLElement>(
-			'[data-spatial-surface="' + CSS.escape(target) + '"] [data-spatial-photo]'
-		);
-		if (!panel?.dataset.spatialPhoto || !visibleArea(panel)) return;
+		const panel = printFrame(hero, target);
+		if (!panel || !visibleArea(panel)) return;
+		const { spatialMediaId: mediaId, spatialImageTarget: sectionId } = link.dataset;
+		if (mediaId && sectionId) {
+			if (url.hash && decodeURIComponent(url.hash.slice(1)) !== sectionId) return;
+			projection(panel);
+			return { hero, panel, target, mediaId, sectionId };
+		}
+		if (!panel.dataset.spatialPhoto) return;
 		projection(panel);
 		return { hero, panel, target, photo: new URL(panel.dataset.spatialPhoto, location.href).href };
 	}
@@ -130,7 +155,6 @@ function targets(id: string) {
 	);
 }
 
-const ramp = (t: number, from: number, to: number) => clamp((t - from) / (to - from));
 const px = (value: number) => value + 'px';
 
 function guard(signal: AbortSignal, finish: () => void) {
@@ -306,10 +330,8 @@ class Flight {
 					return;
 				last = now;
 				elapsed = next;
-				const t = elapsed / duration;
-				const time = reverse ? 1 - t : t;
-
-				paint(time, heroMotion(time));
+				const { travel: t, time, motion } = flightTiming(elapsed, duration, reverse);
+				paint(time, motion);
 				host.dataset.elapsed = String(Math.round(elapsed));
 				if (t === 1 && (!manual || this.root.hasAttribute('data-portal-swap'))) release();
 			} catch {
@@ -347,8 +369,8 @@ class Flight {
 			reverse,
 			(t, p) => {
 				picture.paint(p);
-				wash.style.opacity = String(0.58 * Math.sin(Math.PI * p) ** 2);
-				for (const node of old) node.style.opacity = String(ramp(reverse ? t : 1 - t, 0.08, 0.92));
+				wash.style.opacity = String(spatialMotion.photo.wash * Math.sin(Math.PI * p) ** 2);
+				for (const node of old) node.style.opacity = String(motionInterval(reverse ? t : 1 - t, spatialMotion.photo.copy));
 			},
 			true
 		);
@@ -401,10 +423,12 @@ class HtmlFlight extends Flight {
 					// Let hash scrolling and any application afterNavigate hooks settle.
 					await new Promise(requestAnimationFrame);
 					if (this.abort.signal.aborted || location.href !== url.href) return release();
-					const section = url.hash
-						? document.getElementById(decodeURIComponent(url.hash.slice(1)))
-						: document;
-					const image = section && matchingImage(section, source.photo!);
+					const id = url.hash ? decodeURIComponent(url.hash.slice(1)) : source.sectionId;
+					const section = id ? document.getElementById(id) : document;
+					// Kit's anchor scroll can precede the stage releasing its scroll lock.
+					if (url.hash && section instanceof HTMLElement && !visibleArea(section))
+						section.scrollIntoView({ behavior: 'instant' });
+					const image = section && matchingImage(section, source.photo, source.mediaId);
 					if (!image) return release();
 					await image.decode();
 					if (this.abort.signal.aborted || location.href !== url.href || !image.isConnected)
@@ -470,15 +494,15 @@ class HtmlFlight extends Flight {
 					display.style.setProperty('--spatial-html-progress', String(p));
 					project(goal, p);
 					camera.draw(p);
-					const fade = String(1 - ramp(t, 0, 0.26));
+					const fade = String(1 - motionInterval(t, spatialMotion.panel.copy));
 					for (const node of others)
 						if (node !== surface) node.style.setProperty('--portal-copy', fade);
-					canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
+					canvas.style.setProperty('--portal-bezel', String(1 - motionInterval(t, spatialMotion.panel.bezel)));
 					if (below) {
 						below.style.translate = '0 ' + px(p * (goal.y - rect.height));
-						below.style.opacity = String(1 - ramp(t, 0.45, 0.68));
+						below.style.opacity = String(1 - motionInterval(t, spatialMotion.panel.below));
 					}
-					room.style.opacity = String(1 - ramp(t, 0.55, 0.72));
+					room.style.opacity = String(1 - motionInterval(t, spatialMotion.panel.room));
 					if (!handoff && t >= panelLift) {
 						handoff = lift(host, preview, final, end, p);
 						this.cleanup.push(handoff.reset);
@@ -541,7 +565,7 @@ function lift(
 			shell.remove();
 		},
 		paint(p: number, t: number, destination: HTMLElement, box: DOMRect) {
-			const u = start >= 1 ? 1 : ramp(p, start, 1);
+			const u = start >= 1 ? 1 : motionInterval(p, [start, 1]);
 
 			const quad = interpolateQuad(origin, final, u);
 			// Retain the exact 4-corner transform during the lift. The local
@@ -558,8 +582,7 @@ function lift(
 			preview.style.transform = 'scale(' + zoom + ')';
 			// Composite the entire opaque preview over the real panel. Only
 			// the top layer fades, so the two contributions always sum to one.
-			const phase = ramp(t, blendStart, blendEnd);
-			const amount = phase * phase * (3 - 2 * phase);
+			const amount = smoothFade(t, spatialMotion.panel.crossfade);
 			shell.style.opacity = String(1 - amount);
 			if (!amount) destination.style.opacity = '0';
 			if (amount > 0) {
@@ -590,7 +613,7 @@ export function registerHtmlStage(node: HTMLElement, get: () => PortalDriver | n
 
 export interface HtmlReturnOptions {
 	/** Positioned siblings to retain until the scene is ready, back to front. */
-	layers: HTMLElement[];
+	layers?: HTMLElement[];
 	/** A marked panel, or the document images that correspond to projected prints. */
 	panel?: HTMLElement | null;
 	images?: HTMLImageElement[];
@@ -598,7 +621,7 @@ export interface HtmlReturnOptions {
 
 let returning: ReturnFlight | undefined;
 
-export function returnToSpatial(navigation: Route, options: HtmlReturnOptions): boolean {
+export function returnToSpatial(navigation: Route, options: HtmlReturnOptions = {}): boolean {
 	returning?.finish();
 	const { to, type } = navigation;
 	if (
@@ -612,21 +635,28 @@ export function returnToSpatial(navigation: Route, options: HtmlReturnOptions): 
 		matchMedia('(prefers-reduced-motion: reduce)').matches
 	)
 		return false;
-	const panel = options.panel;
+	const layers = options.layers ?? Array.from(document.querySelectorAll<HTMLElement>('[data-spatial-return-layer]'));
+	const panel = options.panel === undefined
+		? layers.map(layer => layer.matches('[data-spatial-html-target]') ? layer : layer.querySelector<HTMLElement>('[data-spatial-html-target]')).find(Boolean)
+		: options.panel;
 	const target = panel?.dataset.spatialHtmlTarget;
-	const photo = options.images
-		?.filter((img) => img.naturalWidth && visibleArea(img))
+	const images = options.images ?? layers.flatMap(layer =>
+		Array.from(layer.querySelectorAll<HTMLImageElement>('img[data-spatial-media-id], [data-spatial-media-id] img'))
+	);
+	const photo = images
+		.filter((img) => img.naturalWidth && visibleArea(img))
 		.sort(
 			(a, b) =>
 				visibleArea(b) - visibleArea(a) ||
 				Number(!!b.closest(':target')) - Number(!!a.closest(':target'))
 		)[0];
-	if (!options.layers.length || (!photo && (!target || !panel))) return false;
+	if (!layers.length || (!photo && (!target || !panel))) return false;
 	const flight = (returning = new ReturnFlight(() => {
 		returning = undefined;
 	}));
 	try {
-		flight.capture(navigation.complete, to.url, options.layers, target, photo);
+		if (!flight.capture(navigation.complete, to.url, layers, photo ? undefined : target, photo)) return false;
+		reserveNavigation(navigation, 'return');
 		return true;
 	} catch {
 		flight.finish();
@@ -697,14 +727,17 @@ class ReturnFlight extends Flight {
 			target && scrollY > 0
 				? snapshot.animate(
 						[{ transform: 'translateY(0)' }, { transform: 'translateY(' + px(scrollY) + ')' }],
-						{ duration: Math.min(360, 150 + scrollY * 0.2), easing: 'ease-out', fill: 'forwards' }
+						{ duration: spatialMotion.panel.rewind(scrollY), easing: 'ease-out', fill: 'forwards' }
 					)
 				: undefined;
 		if (rewind) this.cleanup.push(() => rewind.cancel());
 		const endpoint = photo
-			? matchingImage(old, photo.src)
+			? matchingImage(old, photo.src, mediaId(photo))
 			: old.querySelector<HTMLElement>('[data-spatial-html-target="' + CSS.escape(target!) + '"]');
-		if (!endpoint) return this.finish();
+		if (!endpoint) {
+			this.finish();
+			return false;
+		}
 		const release = this.finish;
 		let request = 0;
 		this.cleanup.push(() => cancelAnimationFrame(request));
@@ -724,12 +757,8 @@ class ReturnFlight extends Flight {
 				if (hero.dataset.progress !== '0.000' || Math.abs(hero.getBoundingClientRect().top) > 1)
 					return release();
 				if (endpoint instanceof HTMLImageElement) {
-					const frame = Array.from(hero.querySelectorAll<HTMLElement>('[data-spatial-photo]')).find(
-						(el) =>
-							new URL(el.dataset.spatialPhoto!, location.href).href === endpoint.src &&
-							visibleArea(el)
-					);
-					if (!frame) return release();
+					const frame = returnFrame(hero, endpoint);
+					if (!frame || !visibleArea(frame)) return release();
 					return this.wall(driver, url, frame, endpoint, [old], true);
 				}
 				const link = Array.from(hero.querySelectorAll('a')).find(
@@ -745,6 +774,7 @@ class ReturnFlight extends Flight {
 		void Promise.all([complete, rewind?.finished]).then(() => {
 			if (!this.abort.signal.aborted) request = requestAnimationFrame(ready);
 		}, release);
+		return true;
 	}
 
 	private dock(
@@ -822,12 +852,12 @@ class ReturnFlight extends Flight {
 			project(goal, p);
 			camera.draw(p);
 			for (const node of others)
-				node.style.setProperty('--portal-copy', String(1 - ramp(t, 0, 0.26)));
-			canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
-			old.style.opacity = String(ramp(t, blendStart - 0.14, blendStart));
+				node.style.setProperty('--portal-copy', String(1 - motionInterval(t, spatialMotion.panel.copy)));
+			canvas.style.setProperty('--portal-bezel', String(1 - motionInterval(t, spatialMotion.panel.bezel)));
+			old.style.opacity = String(motionInterval(t, spatialMotion.panel.returnPage));
 			for (const row of below) {
 				row.style.translate = '0 ' + px(p * (goal.y - rect.height));
-				row.style.opacity = String(1 - ramp(t, 0.45, 0.68));
+				row.style.opacity = String(1 - motionInterval(t, spatialMotion.panel.below));
 			}
 			if (!docked && t < panelLift) {
 				docked = true;

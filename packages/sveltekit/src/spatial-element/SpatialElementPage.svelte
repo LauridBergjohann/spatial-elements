@@ -42,12 +42,20 @@
 	import { STAGE_CONTEXT_KEY, type StageContext } from '@spatial-elements/core/stage/panelContext';
 	import { getPanelFocusProgress } from '@spatial-elements/core/stage/panelFocusMath';
 
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
 	const SPATIAL_ELEMENT_OVERVIEW_SECTION = {
 		id: 'overview',
-		title: 'Übersicht'
+		get title() { return readMessages().navigation.overview; }
 	} satisfies SpatialElementSectionNavigationItem;
 
 	interface Props {
+		/** Language of this page, including the unhydrated main element. */
+		lang?: string;
+		/** Accessible name of the breadcrumb navigation. Inherits Page Sections messages. */
+		breadcrumbLabel?: string;
+		breadcrumbHomeHref?: string;
+		breadcrumbHomeLabel?: string;
 		/** Complete element document from this page's load function. Registers assets with the enclosing shell. */
 		spatialElement: SpatialElementData;
 		/** Optional compact controls beside the action in both scroll and 3XL pane headers. */
@@ -57,7 +65,7 @@
 		/** Detail sections; sections with headingLevel 2 populate the tab navigation. */
 		children?: Snippet;
 	}
-	let { spatialElement: element, children, headerDetails, actionIcon }: Props = $props();
+	let { spatialElement: element, lang, breadcrumbLabel, breadcrumbHomeHref, breadcrumbHomeLabel, children, headerDetails, actionIcon }: Props = $props();
 	const readTheme = useSpatialTheme();
 	const brand = $derived(readTheme());
 	const spatialElement = $derived.by(() => {
@@ -470,6 +478,7 @@
 </svelte:head>
 
 <main
+	{lang}
 	bind:this={mainElement}
 	id={SPATIAL_ELEMENT_OVERVIEW_SECTION.id}
 	data-stage-scroll-top
@@ -487,7 +496,7 @@
 	style:--spatial-detail-content-blur={contentFocus > 0 ? `blur(${contentFocus * 4}px)` : 'none'}
 >
 	<div class="spatial-element-pane-heading" data-spatial-detail-pane-header data-spatial-detail-fixed data-spatial-element-handoff-header>
-		<SpatialElementBreadcrumbs items={spatialElement.breadcrumbs} focusReactive={!splitPane} />
+		<SpatialElementBreadcrumbs homeHref={breadcrumbHomeHref} homeLabel={breadcrumbHomeLabel} label={breadcrumbLabel} items={spatialElement.breadcrumbs} focusReactive={!splitPane} />
 		<div class="spatial-element-pane-title-row">
 			<div class="spatial-element-pane-copy">
 			<p class="spatial-element-pane-title">{spatialElement.title}</p>

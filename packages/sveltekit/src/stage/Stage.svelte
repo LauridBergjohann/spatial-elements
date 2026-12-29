@@ -70,7 +70,9 @@
 		hasSpatialElementScene
 	} from '@spatial-elements/core/spatial-element/spatialElementScene';
 	import { SPATIAL_PAGE } from '../spatial-element/spatialPageContext.js';
-	import { preloadData, type OnNavigate } from '$app/navigation';
+	import { reserveNavigation } from './navigationState.js';
+	import { preloadSpatialRoute, loadsRouteData } from './preload.js';
+	import type { OnNavigate } from '$app/navigation';
 	import {
 		STAGE_CONTEXT_KEY,
 		STAGE_PANEL_LAYOUT_EVENT,
@@ -233,7 +235,7 @@
 		const prepare = () => {
 			if (!allowed.matches || !canWarmHero()) return;
 			if (!document.documentElement.hasAttribute('data-spatial-portal'))
-				void preloadData(url.href).catch(() => {});
+				void preloadSpatialRoute(url.href).catch(() => {});
 			driver.preparePortal(spatialHeroFrom(room));
 		};
 		prepare();
@@ -250,7 +252,7 @@
 		() => ({ resolveHero, onHeroTransition, diagnostics }),
 		(scene, url) => {
 			if (!canWarmHero()) return;
-			void preloadData(url.href).catch(() => {});
+			if (!loadsRouteData(resolveHero)) void preloadSpatialRoute(url.href).catch(() => {});
 			experience?.prefetchHero(scene);
 		}
 	);
@@ -261,7 +263,7 @@
 			if (!(a instanceof HTMLAnchorElement) || !a.href || a.download || a.hasAttribute('download') ||
 				(a.target && a.target !== '_self') || (event instanceof MouseEvent && event.relatedTarget instanceof Node && a.contains(event.relatedTarget))) return;
 			if ((a.dataset.portalTrigger || hasHtmlTransition(a)) && a.origin === location.origin) {
-				void preloadData(a.href).catch(() => {});
+				void preloadSpatialRoute(a.href).catch(() => {});
 				return;
 			}
 			if (resolveHero) heroNavigation.prepare(new URL(location.href), new URL(a.href));
@@ -1193,14 +1195,17 @@
 			experience?.cancelHeroHighlight();
 			if (navigation?.from && navigation.to) {
 				const { from, to, type } = navigation;
-				if (html.begin(navigation, anchor, experience) ||
+				const htmlFlight = html.begin(navigation, anchor, experience);
+				if (htmlFlight ||
 					portals.begin({ from: from.url, to: to.url, type }, stage)) {
+					if (htmlFlight || portals.reserved) reserveNavigation(navigation, htmlFlight ? 'html' : 'portal');
 					navigationFeedback?.end();
 					transition?.cancel();
 					return;
 				}
 				const custom = anchor?.hasAttribute('data-hero-custom');
-				heroNavigation.begin(from.url, to.url, !!heroRoute(from.url, to.url, type, anchor));
+				if (heroNavigation.begin(from.url, to.url, !!heroRoute(from.url, to.url, type, anchor)))
+					reserveNavigation(navigation, 'hero');
 				const route = heroRoute(from.url, to.url, type, anchor);
 				if (route && experience?.rememberHeroPick(route.index, route.id)) {
 					const generation = navigationGeneration;

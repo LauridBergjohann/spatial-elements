@@ -36,6 +36,7 @@
 		(event.currentTarget as HTMLAnchorElement).click();
 	}
 	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().navigation);
 	const overviewLabel = $derived(readMessages().controls.overview ?? 'To overview');
 </script>
 
@@ -48,7 +49,7 @@
 	data-spatial-element-sticky-header
 	data-spatial-element-handoff-header
 	data-catalog-transition-dom="enter"
-	aria-label="Current element"
+	aria-label={copyLabels.current}
 	aria-hidden="true"
 	inert
 >

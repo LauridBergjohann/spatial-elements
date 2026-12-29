@@ -34,6 +34,35 @@ link. An absent target, missing WebGPU or reduced motion must leave a usable
 page. Keep temporary copies inert, release every listener and restore inline
 styles on completion, interruption, route failure and timeout.
 
+### Navigation and asset handoff
+
+The site chooses connected paths, native links, artwork and fallback page fades.
+Use `createHeroResolver` for routes that expose a scene through Kit data.
+Check eligibility synchronously. An asynchronous resolver reserves the navigation
+while it is pending. Share speculative route loads via `preloadSpatialRoute`.
+Never persist that data in a second cache. Keep an outgoing page's last complete
+props with `retainSpatialPage` only if Kit supplies parent-only updates on exit.
+
+In the shared layout's `onNavigate`, check `spatialNavigationKind(navigation)`
+before starting any generic effect. It reports a reservation tied to that Kit
+navigation, including when a later readiness check skips the animation. Invoke
+`returnToSpatial` only for navigation to the matching room. For declarative
+discovery, mark outgoing siblings with `data-spatial-return-layer` in paint
+order. Use one opaque panel or visible image matches inside these layers.
+
+Use a placement's `transition: { type: 'shared-image', target, mediaId }`
+when renditions differ. The target is a section ID without #, also used in the
+link fragment. Apply `data-spatial-media-id` to the destination image or wrapper.
+Use the same placement and surface ID. A marked child can narrow the projected
+area. Keep one visible match in each direction and the same aspect ratio.
+Never guess from filenames. Without a mapping, keep matching the literal URL.
+
+Use `SpatialBackdrop.prepare` for asynchronous artwork. Observe the supplied
+signal when committing a result. Theme changes abort the previous task. Failed
+or slow loads must leave usable fallback artwork. Listen on the actual node
+via `onSpatialPortal` and dispose subscriptions on unmount. Snapshot renderers
+must stop on the transfer signal even when a navigation is interrupted.
+
 ### Changing motion
 
 1. Edit [transitionTiming.ts](../packages/core/src/catalog/transitionTiming.ts)
@@ -42,9 +71,15 @@ styles on completion, interruption, route failure and timeout.
    exposes those durations and caps portal clock steps at 45 ms. Slow frames
    can extend wall time. Route preparation and the failure timeout are separate.
 2. Use the same normalized time for the camera, DOM, shadow and reveal layers.
-   Use `heroMotion(t)` for distance and the linear fraction `t` for fade
-   intervals. On return sample the same path at `1 - t`. Keep the lift and
-   blend thresholds in [htmlTransition.ts](../packages/sveltekit/src/stage/htmlTransition.ts).
+   Call `flightTiming` once per frame. Its `travel` increases in either direction.
+   Its `time` runs backwards on return and `motion` is the eased camera position.
+   Keep every authored interval in `spatialMotion` in Core. Use `motionInterval`
+   for linear fades and `smoothFade` for the opaque panel overlap. Sample the
+   portal's copy, reveal, bezel and foreground by position. Sample the panel
+   and print by forward time. Only the two document rows follow travel order.
+   The environment uses the hero-to-detail position for lighting and support.
+   A hidden tray fades between 8% and 86% on this path. Scrolling a snapshot
+   back to the first row is a separate preparation step capped at 360 ms.
    Reserve local CSS for decoration. Avoid a second clock or a second easing
    function on a moving layer. Catalog reveals and hover feedback are separate
    interactions and retain their own timings.

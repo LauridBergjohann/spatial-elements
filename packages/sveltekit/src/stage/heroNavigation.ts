@@ -92,11 +92,15 @@ export class HeroNavigation {
 
 	begin(from: URL, to: URL, known: boolean) {
 		this.end(false);
+		if (this.lookup && this.lookup.url !== to.href) this.clear();
 		if (!this.registration || to.hash || from.origin !== to.origin || from.pathname === to.pathname) return;
 		if (!known && !this.options().resolveHero && !this.registration.destinations?.()?.length) return;
 		if (!known || this.lookup?.url !== to.href) this.prepare(from, to);
 		this.active = { from, to };
 		this.emit({ from, to, phase: 'resolving' });
+		const frame = this.registration.frame();
+		return !frame.reducedMotion && frame.progress === 0 &&
+			(known || !!this.lookup?.done || !!this.lookup?.scene);
 	}
 
 	/** Preserve synchronous capture for prepared routes. A cold tap may use

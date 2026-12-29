@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
+	import { messageText } from './messagesContext.js';
+	const copyLabels = $derived(readMessages().carousel);
 	import { tooltip } from '@page-sections/svelte';
 	import { resolveSpatialCollection, type SpatialCollectionEntry } from '@spatial-elements/core/spatial-element/spatialContent';
 	import { getContext, onMount, tick, untrack } from 'svelte';
@@ -529,7 +533,7 @@
 				<div
 					class="carousel-arrows"
 					role="group"
-					aria-label="Carousel navigation"
+					aria-label={copyLabels.navigation}
 					style:opacity={arrowOpacity}
 					inert={arrowOpacity < 0.05}
 				>
@@ -537,7 +541,7 @@
 						type="button"
 						class="previous"
 						hidden={selected === keys[0]}
-						aria-label="Previous product" use:tooltip={'Previous product'}
+						aria-label={copyLabels.previous} use:tooltip={copyLabels.previous}
 						aria-controls={`carousel-ring-${section.id}`}
 						onclick={() => select(stepCarouselSelection(keys, selected, -1))}
 					>
@@ -547,7 +551,7 @@
 						type="button"
 						class="next"
 						hidden={selected === keys.at(-1)}
-						aria-label="Next product" use:tooltip={'Next product'}
+						aria-label={copyLabels.next}
 						aria-controls={`carousel-ring-${section.id}`}
 						onclick={() => select(stepCarouselSelection(keys, selected, 1))}
 					>
@@ -557,7 +561,7 @@
 			{/if}
 		</div>
 		{#if list.length > 0}
-			<div class="controls" role="group" aria-label={`${section.title}: element selection`}>
+			<div class="controls" role="group" aria-label={messageText(copyLabels.selection, { title: section.title })}>
 				{#if list.length > 1}
 					{#each list as spatialElement (carouselKey(spatialElement))}
 						{#if interactive}

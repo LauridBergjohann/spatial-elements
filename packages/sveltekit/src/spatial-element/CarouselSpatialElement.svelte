@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
+	import { messageText } from './messagesContext.js';
+	const copyLabels = $derived(readMessages().carousel);
 	import { tooltip as pageTooltip } from '@page-sections/svelte';
 	import { catalogViewLink } from '@spatial-elements/core/catalog/catalogViewLink';
 	import { focusCatalogLink, isCatalogActivationFocus } from '@spatial-elements/core/catalog/catalogActivationFocus';
@@ -158,7 +162,7 @@
 			hidden={interactive && !pose.visible}
 			href={spatialElement.href ? href(spatialElement.href) : undefined}
 			role={interactive && !selected ? 'button' : undefined}
-			aria-label={interactive && !selected ? `Select ${tooltip}` : `More information: ${tooltip}`}
+			aria-label={messageText(interactive && !selected ? copyLabels.select : copyLabels.more, { title: tooltip })}
 			aria-pressed={interactive && !selected ? false : undefined}
 			aria-busy={selected && busy || undefined}
 			data-catalog-focus-key={`catalog-geometry:${occurrence}`}

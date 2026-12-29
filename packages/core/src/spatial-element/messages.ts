@@ -1,5 +1,42 @@
 /** Package-owned interface copy. Product content remains part of SpatialElementData. */
 export interface SpatialMessages {
+	assembly?: {
+		group: string;
+		previous: string;
+		next: string;
+		previousLabel: string;
+		nextLabel: string;
+		step: string;
+		stepValue: string;
+		overview: string;
+		unavailable: string;
+	};
+	navigation?: {
+		current: string;
+		overview: string;
+		sections: string;
+		media: string;
+		highlights: string;
+		previousMedia: string;
+		nextMedia: string;
+		previousSections: string;
+		nextSections: string;
+	};
+	carousel?: {
+		navigation: string;
+		previous: string;
+		next: string;
+		selection: string;
+		select: string;
+		more: string;
+	};
+	hero?: {
+		models: string;
+		interactive: string;
+		highlight: string;
+		top: string;
+		scroll: string;
+	};
 	controls: {
 		help: string;
 		overview?: string;
@@ -41,12 +78,49 @@ export interface SpatialMessages {
 }
 
 /** Override individual strings; omitted groups/keys use the English defaults. */
-export type SpatialMessagesInput = { [K in keyof SpatialMessages]?: Partial<SpatialMessages[K]> };
+export type SpatialMessagesInput = { [K in keyof SpatialMessages]?: Partial<NonNullable<SpatialMessages[K]>> };
 
 export const defaultSpatialMessages: Readonly<{
-	[K in keyof SpatialMessages]: Readonly<SpatialMessages[K]>;
+	[K in keyof SpatialMessages]-?: Readonly<NonNullable<SpatialMessages[K]>>;
 }> = Object.freeze({
-	controls: Object.freeze({ help: '3D controls', overview: 'To overview', closeHelp: 'Close help', detailView: 'Detail view', fullscreen: 'Fullscreen', stepFocus: 'Fokus on new parts', fullMaterial: 'Full Material' }),
+	assembly: Object.freeze({
+		group: '{title}: building steps',
+		previous: 'Previous',
+		next: 'Next',
+		previousLabel: 'Previous building step',
+		nextLabel: 'Next building step',
+		step: 'Building step',
+		stepValue: 'Step {step} of {total}',
+		overview: 'Assembly overview',
+		unavailable: 'The building controls become available with the interactive 3D view.'
+	}),
+	navigation: Object.freeze({
+		current: 'Current element',
+		overview: 'Overview',
+		sections: 'Element sections',
+		media: 'Product media',
+		highlights: 'SpatialElement highlights',
+		previousMedia: 'Previous media',
+		nextMedia: 'Next media',
+		previousSections: 'Previous sections',
+		nextSections: 'Next sections'
+	}),
+	carousel: Object.freeze({
+		navigation: 'Carousel navigation',
+		previous: 'Previous product',
+		next: 'Next product',
+		selection: '{title}: element selection',
+		select: 'Select {title}',
+		more: 'More information: {title}'
+	}),
+	hero: Object.freeze({
+		models: 'Models in the scene',
+		interactive: 'Highlight interactive elements',
+		highlight: 'Highlight interactive models',
+		top: 'Back to top',
+		scroll: 'Explore the examples'
+	}),
+	controls: Object.freeze({ help: '3D controls', overview: 'To overview', closeHelp: 'Close help', detailView: 'Detail view', fullscreen: 'Fullscreen', stepFocus: 'Focus on new parts', fullMaterial: 'Full Material' }),
 	interactionHelp: Object.freeze({
 		title: 'Explore in 3D',
 		rotate: 'Rotate',
@@ -77,7 +151,7 @@ export const defaultSpatialMessages: Readonly<{
 	})
 });
 
-export function resolveSpatialMessages(input: SpatialMessagesInput = {}): SpatialMessages {
+export function resolveSpatialMessages(input: SpatialMessagesInput = {}): Required<SpatialMessages> {
 	const merge = <T extends object>(defaults: T, overrides?: Partial<T>): T => {
 		const result = { ...defaults };
 		for (const key of Object.keys(defaults) as (keyof T)[]) {
@@ -87,6 +161,10 @@ export function resolveSpatialMessages(input: SpatialMessagesInput = {}): Spatia
 		return result;
 	};
 	return {
+		assembly: merge(defaultSpatialMessages.assembly, input.assembly),
+		navigation: merge(defaultSpatialMessages.navigation, input.navigation),
+		carousel: merge(defaultSpatialMessages.carousel, input.carousel),
+		hero: merge(defaultSpatialMessages.hero, input.hero),
 		controls: merge(defaultSpatialMessages.controls, input.controls),
 		interactionHelp: merge(defaultSpatialMessages.interactionHelp, input.interactionHelp)
 	};

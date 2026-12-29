@@ -149,13 +149,14 @@ test('tutorial downloads, linked examples and searchable props work together', a
 		expect((await response.body()).length).toBeGreaterThan(1000);
 	}
 	await page.goto('/docs/sections/hero/');
-	await expect(page.locator('main .ps-code-block')).toHaveCount(17);
+	await expect(page.locator('main .ps-code-block')).toHaveCount(20);
 	const surfaces = page.locator('#spatial-surfaces .ps-code-block');
-	await expect(surfaces).toHaveCount(5);
-	for (const marker of ['data-portal-trigger', 'use:htmlTransition', 'returnToSpatial(']) {
+	await expect(surfaces).toHaveCount(7);
+	for (const marker of ['data-portal-trigger', 'use:htmlTransition', 'returnToSpatial(', 'shared-image', 'data-spatial-media-id']) {
 		await expect(surfaces.filter({ hasText: marker })).toHaveCount(1);
 	}
-	await expect(page.locator('main .ps-code-block').filter({ hasText: 'resolveHero' })).toHaveCount(1);
+	await expect(page.locator('main .ps-code-block').filter({ hasText: 'resolveHero' })).toHaveCount(2);
+	await expect(page.locator('#reusable-scenes .ps-code-block').filter({ hasText: 'createHeroResolver' })).toHaveCount(1);
 	await expect(page.locator('main .ps-code-block').filter({ hasText: 'preloadScenes' })).toHaveCount(1);
 	await page.goto('/docs/reference/components/');
 	const index = page.locator('#index');

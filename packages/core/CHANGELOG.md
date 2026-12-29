@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.3.0
+
+### Minor Changes
+
+- Validate serialized model resources and scene references through an optional entry point. Identify shared images independently of their resolution or URL. Use consistent timing for forward and reverse transitions and provide translatable controls for scenes and assembly steps.
+
 ## 1.2.0
 
 ### Minor Changes

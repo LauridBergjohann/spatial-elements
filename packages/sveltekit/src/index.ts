@@ -14,3 +14,9 @@ export type { HeroResolver, HeroTransitionEvent } from './stage/heroNavigation.j
 export type { StageDiagnostics } from '@spatial-elements/core';
 
 export { htmlTransition, returnToSpatial, type HtmlTransitionOptions, type HtmlReturnOptions } from './stage/htmlTransition.js';
+
+export { spatialNavigationKind, type SpatialNavigationKind } from './stage/navigationState.js';
+export { createHeroResolver, preloadSpatialRoute, type HeroResolverOptions } from './stage/preload.js';
+export { retainSpatialPage } from './stage/retainSpatialPage.svelte.js';
+export { onSpatialPortal, type SpatialPortalEvents } from './stage/portalEvents.js';
+export { decodeBackdropImages } from './spatial-element/backdropReady.js';

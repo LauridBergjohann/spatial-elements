@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().hero);
 	import ScanSearch from '@lucide/svelte/icons/scan-search';
 	import { HeroHighlight } from '@spatial-elements/core/stage/HeroHighlight';
 	import ChevronUp from '@lucide/svelte/icons/chevron-up';
@@ -70,7 +73,7 @@
 		titleVisibility = 'always',
 		overlay = 'gradient',
 		scrollHeader = true,
-		scrollIndicatorLabel = 'Explore the examples',
+		scrollIndicatorLabel = copyLabels.scroll,
 		backdrop,
 		surfaces,
 		actions,
@@ -114,7 +117,7 @@
 	let controls: Parameters<NonNullable<SpatialHeroRegistration['onHighlightControls']>>[0];
 	const scanLabel = $derived(
 		(typeof highlight === 'object' && highlight.label) ||
-			(interactive ? 'Highlight interactive elements' : 'Highlight interactive models')
+			(interactive ? copyLabels.interactive : copyLabels.highlight)
 	);
 	const showScan = $derived(
 		(ready || !!backdrop) &&
@@ -144,8 +147,8 @@
 	const pinTitle = $derived(typeof scrollHeader === 'object' ? scrollHeader.sticky !== false : scrollHeader);
 	const topLabel = $derived(
 		typeof scrollHeader === 'object'
-			? (scrollHeader.backToTopLabel ?? 'Back to top')
-			: 'Back to top'
+			? (scrollHeader.backToTopLabel ?? copyLabels.top)
+			: copyLabels.top
 	);
 	const contentOpacity = $derived(Math.max(0, 1 - progress * 2.5));
 	const returning = $derived(contentOpacity === 0 && pinTitle);
@@ -237,6 +240,7 @@
 				'--hero-title-y',
 				docked ? '50%' : `${titleY * (1 - progress) + (compactHeight / 2) * progress}px`
 			);
+			visual.style.setProperty('--hero-type-progress', String(shrink));
 			visual.style.setProperty(
 				'--hero-font-size',
 				`${reducedMotion ? 28 : Math.min(shortLandscape ? 28 : 64, Math.max(26, fullHeight * 0.093), Math.max(36, width * 0.045)) * (1 - shrink) + 24 * shrink}px`
@@ -508,7 +512,7 @@
 			{/if}
 			{#if ready}
 				<nav
-					aria-label="Models in the scene"
+					aria-label={copyLabels.models}
 					class="model-links"
 					style:opacity={contentOpacity}
 					inert={contentOpacity === 0}
@@ -522,6 +526,8 @@
 								data-hero-target={!link.detail ? preloadScenes?.find(scene => scene.href === link.href)?.id : undefined}
 								data-hero-link={index}
 								data-hero-placement={placement.placementId}
+						data-spatial-image-target={placement.transition?.target}
+						data-spatial-media-id={placement.transition?.mediaId}
 								onpointerenter={() => prepareModel(index)}
 								onfocusin={(event) => {
 									if (!event.currentTarget.hasAttribute('data-catalog-restoring-focus')) {
@@ -820,8 +826,8 @@
 	}
 	h1 {
 		margin: 0;
-		font-size: var(--hero-font-size, clamp(36px, 4.5vw, 64px));
-		line-height: 1.1;
+		font-size: calc(var(--spatial-hero-title-size, var(--hero-font-size, clamp(36px, 4.5vw, 64px))) * (1 - var(--hero-type-progress, 0)) + var(--spatial-hero-compact-size, var(--hero-font-size, 24px)) * var(--hero-type-progress, 0));
+		line-height: var(--spatial-hero-title-leading, 1.1);
 		font-weight: 650;
 		letter-spacing: -0.035em;
 		text-wrap: balance;
@@ -831,8 +837,8 @@
 		top: 100%;
 		width: 100%;
 		padding-top: 20px;
-		font-size: clamp(14px, 1.35vw, 20px);
-		line-height: 1.5;
+		font-size: var(--spatial-hero-text-size, clamp(14px, 1.35vw, 20px));
+		line-height: var(--spatial-hero-text-leading, 1.5);
 	}
 	p {
 		margin: 0 auto;
@@ -920,11 +926,11 @@
 		display: block;
 		width: fit-content;
 		max-width: 100%;
-		font-size: clamp(32px, min(4.5vw, var(--hero-open-height) * 0.093), 64px);
+		font-size: var(--spatial-hero-title-size, clamp(32px, min(4.5vw, var(--hero-open-height) * 0.093), 64px));
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.aligned .title {
-			font-size: 28px;
+			font-size: var(--spatial-hero-title-size, 28px);
 		}
 	}
 	.aligned h1 {

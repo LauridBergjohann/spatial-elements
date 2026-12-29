@@ -8,6 +8,7 @@
 	import type { SpatialElementSectionNavigationItem } from '@spatial-elements/core/spatial-element/types';
 
 	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().navigation);
 	const overviewLabel = $derived(readMessages().controls.overview ?? 'To overview');
 	interface Props {
 		element?: HTMLElement;
@@ -134,7 +135,7 @@
 	use:mouseHover
 	class="spatial-element-tab-list"
 	data-spatial-element-tab-list={variant}
-	aria-label="Elementbereiche"
+	aria-label={copyLabels.sections}
 >
 	<div bind:this={linksElement} class="spatial-element-tab-links" data-spatial-element-tab-links>
 		<span class="spatial-element-tab-selection" data-spatial-element-tab-selection aria-hidden="true"></span>

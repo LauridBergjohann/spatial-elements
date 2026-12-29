@@ -25,6 +25,35 @@ export const reference: ReferenceEntry[] = [
 		variants: [{ label: 'Fields', fields: [] }]
 	},
 	{
+		name: 'HeroResolverOptions',
+		id: 'hero-resolver-options',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface HeroResolverOptions {\n\t/** Synchronous eligibility check. The site owns its route graph. */\n\taccepts: (url: URL) => boolean;\n\tscene: (data: Record<string, unknown>, url: URL) => SpatialScene | null | undefined;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'accepts',
+						id: 'hero-resolver-options-accepts',
+						type: '(url: URL) => boolean',
+						optional: false,
+						description: 'Synchronous eligibility check. The site owns its route graph.'
+					},
+					{
+						name: 'scene',
+						id: 'hero-resolver-options-scene',
+						type: '(data: Record<string, unknown>, url: URL) => SpatialScene | null | undefined',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'HeroTransitionEvent',
 		id: 'hero-transition-event',
 		kind: 'type',
@@ -68,6 +97,247 @@ export const reference: ReferenceEntry[] = [
 						id: 'hero-transition-event-reason',
 						type: "'no-destination' | 'different-path' | 'same-scene' | 'no-shared-object' | 'resolver-failed' | 'timeout' | 'reduced-motion' | 'collapsed' | 'unavailable'",
 						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialNavigationKind',
+		id: 'spatial-navigation-kind',
+		kind: 'type',
+		description:
+			'A pending flight has first choice of this particular Kit navigation.\nA reservation is not a guarantee of animation if the destination falls back.',
+		declaration: "type SpatialNavigationKind = 'hero' | 'portal' | 'html' | 'return';",
+		variants: [{ label: 'Fields', fields: [] }]
+	},
+	{
+		name: 'SpatialPortalEvents',
+		id: 'spatial-portal-events',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialPortalEvents {\n\tspatialportaltransfer: { target: HTMLCanvasElement; signal: AbortSignal };\n\tspatialportalframe: number;\n\tspatialportalreturn: number;\n\tspatialbackdropmove: { x: number; y: number };\n\tspatialplaneview: { eye: SpatialHeroVector; neutral: SpatialHeroVector };\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'spatialportaltransfer',
+						id: 'spatial-portal-events-spatialportaltransfer',
+						type: '{ target: HTMLCanvasElement; signal: AbortSignal }',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialportaltransfer.target',
+						id: 'spatial-portal-events-spatialportaltransfer-target',
+						type: 'HTMLCanvasElement',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialportaltransfer.signal',
+						id: 'spatial-portal-events-spatialportaltransfer-signal',
+						type: 'AbortSignal',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialportalframe',
+						id: 'spatial-portal-events-spatialportalframe',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialportalreturn',
+						id: 'spatial-portal-events-spatialportalreturn',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialbackdropmove',
+						id: 'spatial-portal-events-spatialbackdropmove',
+						type: '{ x: number; y: number }',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialbackdropmove.x',
+						id: 'spatial-portal-events-spatialbackdropmove-x',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialbackdropmove.y',
+						id: 'spatial-portal-events-spatialbackdropmove-y',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialplaneview',
+						id: 'spatial-portal-events-spatialplaneview',
+						type: '{ eye: SpatialHeroVector; neutral: SpatialHeroVector }',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialplaneview.eye',
+						id: 'spatial-portal-events-spatialplaneview-eye',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'spatialplaneview.neutral',
+						id: 'spatial-portal-events-spatialplaneview-neutral',
+						type: 'SpatialHeroVector',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'HtmlTransitionOptions',
+		id: 'html-transition-options',
+		kind: 'type',
+		description:
+			'An ordinary link inside a projected SpatialSurface. The receiving page\nmarks a single opaque panel with data-spatial-html-target.',
+		declaration:
+			"interface HtmlTransitionOptions {\n\t/** ID of the SpatialBackdrop on the source display. */\n\tbackdrop: string;\n\t/** Language-independent value of the receiving element's data attribute. */\n\ttarget: string;\n\t/** Defaults to the link. Return its window when only the title bar is a link. */\n\tpreview?: (link: HTMLAnchorElement) => HTMLElement;\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'backdrop',
+						id: 'html-transition-options-backdrop',
+						type: 'string',
+						optional: false,
+						description: 'ID of the SpatialBackdrop on the source display.'
+					},
+					{
+						name: 'target',
+						id: 'html-transition-options-target',
+						type: 'string',
+						optional: false,
+						description: "Language-independent value of the receiving element's data attribute."
+					},
+					{
+						name: 'preview',
+						id: 'html-transition-options-preview',
+						type: '(link: HTMLAnchorElement) => HTMLElement',
+						optional: true,
+						description:
+							'Defaults to the link. Return its window when only the title bar is a link.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'HtmlReturnOptions',
+		id: 'html-return-options',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface HtmlReturnOptions {\n\t/** Positioned siblings to retain until the scene is ready, back to front. */\n\tlayers?: HTMLElement[];\n\t/** A marked panel, or the document images that correspond to projected prints. */\n\tpanel?: HTMLElement | null;\n\timages?: HTMLImageElement[];\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'layers',
+						id: 'html-return-options-layers',
+						type: 'HTMLElement[]',
+						optional: true,
+						description: 'Positioned siblings to retain until the scene is ready, back to front.'
+					},
+					{
+						name: 'panel',
+						id: 'html-return-options-panel',
+						type: 'HTMLElement | null',
+						optional: true,
+						description:
+							'A marked panel, or the document images that correspond to projected prints.'
+					},
+					{
+						name: 'images',
+						id: 'html-return-options-images',
+						type: 'HTMLImageElement[]',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialValidationIssue',
+		id: 'spatial-validation-issue',
+		kind: 'type',
+		description: '',
+		declaration:
+			'interface SpatialValidationIssue {\n\tpath: (string | number)[];\n\tcode: string;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'path',
+						id: 'spatial-validation-issue-path',
+						type: '(string | number)[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'code',
+						id: 'spatial-validation-issue-code',
+						type: 'string',
+						optional: false,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialImageTransition',
+		id: 'spatial-image-transition',
+		kind: 'type',
+		description: '',
+		declaration:
+			"interface SpatialImageTransition {\n\t/** Stable destination element ID, without the fragment marker. */\n\ttarget: string;\n\tmediaId: string;\n\ttype: 'shared-image';\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'target',
+						id: 'spatial-image-transition-target',
+						type: 'string',
+						optional: false,
+						description: 'Stable destination element ID, without the fragment marker.'
+					},
+					{
+						name: 'mediaId',
+						id: 'spatial-image-transition-media-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'type',
+						id: 'spatial-image-transition-type',
+						type: "'shared-image'",
+						optional: false,
 						description: ''
 					}
 				]
@@ -930,11 +1200,18 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** A small emissive fixture in normalized model space. Range is in world units. */\n\ttaskLight?: {\n\t\tposition: SpatialHeroVector;\n\t\tsize: SpatialHeroVector;\n\t\t/** Local direction of the centre of the beam. Defaults to straight down. */\n\t\tdirection?: SpatialHeroVector;\n\t\tcolor: string;\n\t\tintensity: number;\n\t\trange: number;\n\t};\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { /** Model yaw at bake time, in radians. */ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
+			"interface SpatialPlacement extends SpatialHeroPose {\n\t/** Map a projected print to a document image independent of its URL. */\n\ttransition?: SpatialImageTransition;\n\t/** A small emissive fixture in normalized model space. Range is in world units. */\n\ttaskLight?: {\n\t\tposition: SpatialHeroVector;\n\t\tsize: SpatialHeroVector;\n\t\t/** Local direction of the centre of the beam. Defaults to straight down. */\n\t\tdirection?: SpatialHeroVector;\n\t\tcolor: string;\n\t\tintensity: number;\n\t\trange: number;\n\t};\n\t/** Align the lowest vertex to the placement's Y coordinate after rotation. */\n\trestOnSurface?: boolean;\n\t/** Optional individual foot pads [x, z, diameter] in model-frame units. */\n\tcontacts?: readonly (readonly [number, number, number])[];\n\t/** Zero-based tile, width and depth in model units and world-aligned X/Z offset.\n\t * Overrides contact pads when the shared atlas is available. */\n\tshadowTile?: { /** Model yaw at bake time, in radians. */ bakedYaw?: number; index: number; size: number; offset: readonly [number, number] };\n\t/** Explicit composition for portrait viewports, preserving physical scale. */\n\tportrait?: SpatialHeroPose;\n}",
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'transition',
+						id: 'spatial-placement-transition',
+						type: 'SpatialImageTransition',
+						optional: true,
+						description: 'Map a projected print to a document image independent of its URL.'
+					},
 					{
 						name: 'taskLight',
 						id: 'spatial-placement-task-light',
@@ -1393,6 +1670,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: 'Link and tooltip text. Blank labels use the object title.'
+					},
+					{
+						name: 'transition',
+						id: 'spatial-hero-element-transition',
+						type: 'SpatialImageTransition',
+						optional: true,
+						description: 'Map a projected print to a document image independent of its URL.'
 					},
 					{
 						name: 'taskLight',
@@ -2520,6 +2804,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string',
 						optional: true,
 						description: 'Link and tooltip text. Blank labels use the object title.'
+					},
+					{
+						name: 'transition',
+						id: 'spatial-scene-placement-transition',
+						type: 'SpatialImageTransition',
+						optional: true,
+						description: 'Map a projected print to a document image independent of its URL.'
 					},
 					{
 						name: 'taskLight',
@@ -4692,6 +4983,21 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'introductionContent',
+						id: 'spatial-element-section-definition-introduction-content',
+						type: 'RichTextContentData',
+						optional: true,
+						description:
+							'Rich alternative to introduction. Takes precedence when both are supplied.'
+					},
+					{
+						name: 'reading',
+						id: 'spatial-element-section-definition-reading',
+						type: 'boolean',
+						optional: true,
+						description: 'Align headings, prose and media copy on a shared reading column.'
+					},
+					{
 						name: 'headingLevel',
 						id: 'spatial-element-section-definition-heading-level',
 						type: 'HeadingLevel',
@@ -6530,11 +6836,242 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: 'Override individual strings; omitted groups/keys use the English defaults.',
 		declaration:
-			'type SpatialMessagesInput = { [K in keyof SpatialMessages]?: Partial<SpatialMessages[K]> };',
+			'type SpatialMessagesInput = { [K in keyof SpatialMessages]?: Partial<NonNullable<SpatialMessages[K]>> };',
 		variants: [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'assembly',
+						id: 'spatial-messages-input-assembly',
+						type: '{ group: string; previous: string; next: string; previousLabel: string; nextLabel: string; step: string; stepValue: string; overview: string; unavailable: string; }',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'assembly.group',
+						id: 'spatial-messages-input-assembly-group',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.previous',
+						id: 'spatial-messages-input-assembly-previous',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.next',
+						id: 'spatial-messages-input-assembly-next',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.previousLabel',
+						id: 'spatial-messages-input-assembly-previous-label',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.nextLabel',
+						id: 'spatial-messages-input-assembly-next-label',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.step',
+						id: 'spatial-messages-input-assembly-step',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.stepValue',
+						id: 'spatial-messages-input-assembly-step-value',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.overview',
+						id: 'spatial-messages-input-assembly-overview',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'assembly.unavailable',
+						id: 'spatial-messages-input-assembly-unavailable',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation',
+						id: 'spatial-messages-input-navigation',
+						type: '{ current: string; overview: string; sections: string; media: string; highlights: string; previousMedia: string; nextMedia: string; previousSections: string; nextSections: string; }',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'navigation.current',
+						id: 'spatial-messages-input-navigation-current',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.overview',
+						id: 'spatial-messages-input-navigation-overview',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.sections',
+						id: 'spatial-messages-input-navigation-sections',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.media',
+						id: 'spatial-messages-input-navigation-media',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.highlights',
+						id: 'spatial-messages-input-navigation-highlights',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.previousMedia',
+						id: 'spatial-messages-input-navigation-previous-media',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.nextMedia',
+						id: 'spatial-messages-input-navigation-next-media',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.previousSections',
+						id: 'spatial-messages-input-navigation-previous-sections',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'navigation.nextSections',
+						id: 'spatial-messages-input-navigation-next-sections',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'carousel',
+						id: 'spatial-messages-input-carousel',
+						type: '{ navigation: string; previous: string; next: string; selection: string; select: string; more: string; }',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'carousel.navigation',
+						id: 'spatial-messages-input-carousel-navigation',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'carousel.previous',
+						id: 'spatial-messages-input-carousel-previous',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'carousel.next',
+						id: 'spatial-messages-input-carousel-next',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'carousel.selection',
+						id: 'spatial-messages-input-carousel-selection',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'carousel.select',
+						id: 'spatial-messages-input-carousel-select',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'carousel.more',
+						id: 'spatial-messages-input-carousel-more',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hero',
+						id: 'spatial-messages-input-hero',
+						type: '{ models: string; interactive: string; highlight: string; top: string; scroll: string; }',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'hero.models',
+						id: 'spatial-messages-input-hero-models',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hero.interactive',
+						id: 'spatial-messages-input-hero-interactive',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hero.highlight',
+						id: 'spatial-messages-input-hero-highlight',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hero.top',
+						id: 'spatial-messages-input-hero-top',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'hero.scroll',
+						id: 'spatial-messages-input-hero-scroll',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
 					{
 						name: 'controls',
 						id: 'spatial-messages-input-controls',
@@ -7502,6 +8039,21 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'lang',
+						id: 'content-page-lang',
+						type: 'string',
+						optional: true,
+						description: 'Language of this page, including the unhydrated main element.'
+					},
+					{
+						name: 'breadcrumbLabel',
+						id: 'content-page-breadcrumb-label',
+						type: 'string',
+						optional: true,
+						description:
+							'Accessible name of the breadcrumb navigation. Inherits Page Sections messages.'
+					},
+					{
 						name: 'breadcrumbHomeHref',
 						id: 'content-page-breadcrumb-home-href',
 						type: 'string',
@@ -7530,6 +8082,35 @@ export const reference: ReferenceEntry[] = [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'lang',
+						id: 'spatial-element-page-lang',
+						type: 'string',
+						optional: true,
+						description: 'Language of this page, including the unhydrated main element.'
+					},
+					{
+						name: 'breadcrumbLabel',
+						id: 'spatial-element-page-breadcrumb-label',
+						type: 'string',
+						optional: true,
+						description:
+							'Accessible name of the breadcrumb navigation. Inherits Page Sections messages.'
+					},
+					{
+						name: 'breadcrumbHomeHref',
+						id: 'spatial-element-page-breadcrumb-home-href',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'breadcrumbHomeLabel',
+						id: 'spatial-element-page-breadcrumb-home-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
 					{
 						name: 'spatialElement',
 						id: 'spatial-element-page-spatial-element',
@@ -8079,6 +8660,14 @@ export const reference: ReferenceEntry[] = [
 			{
 				label: 'Fields',
 				fields: [
+					{
+						name: 'prepare',
+						id: 'spatial-backdrop-prepare',
+						type: '(host: HTMLElement, signal: AbortSignal) => Promise<void>',
+						optional: true,
+						description:
+							'A pending task holds the portal at its poster, up to the normal readiness deadline.'
+					},
 					{
 						name: 'id',
 						id: 'spatial-backdrop-id',
