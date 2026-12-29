@@ -254,7 +254,7 @@ export class SpatialHeroScene {
 						if (!coasting) {
 							previewOrbits.set(registration, this.orbit);
 							this.aim.copy(this.motion);
-		this.tiltAim.copy(this.tiltMotion);
+							this.tiltAim.copy(this.tiltMotion);
 							this.invalidate();
 						}
 						return this.orbit.turn(dx, dy, width, height, limits, true);
