@@ -77,6 +77,9 @@ must stop on the transfer signal even when a navigation is interrupted.
    for linear fades and `smoothFade` for the opaque panel overlap. Sample the
    portal's copy, reveal, bezel and foreground by position. Sample the panel
    and print by forward time. Only the two document rows follow travel order.
+   The environment uses the hero-to-detail position for lighting and support.
+   A hidden tray fades between 8% and 86% on this path. Scrolling a snapshot
+   back to the first row is a separate preparation step capped at 360 ms.
    Reserve local CSS for decoration. Avoid a second clock or a second easing
    function on a moving layer. Catalog reveals and hover feedback are separate
    interactions and retain their own timings.

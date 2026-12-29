@@ -123,3 +123,12 @@ it('reverses nominal time before easing and keeps the HTML overlap in both direc
 	expect(motionInterval(0.5, photo.copy)).toBeCloseTo(0.5);
 	expect(flightTiming(1, 0, true).motion).toBe(0);
 });
+
+it('keeps the tray visible at departure and fades it continuously before landing', () => {
+	const { tray } = spatialMotion.environment;
+	expect(smoothFade(0.08, tray)).toBe(0);
+	expect(smoothFade(0.47, tray)).toBeCloseTo(0.5);
+	expect(smoothFade(0.86, tray)).toBe(1);
+	expect(spatialMotion.panel.rewind(250)).toBe(200);
+	expect(spatialMotion.panel.rewind(2000)).toBe(360);
+});

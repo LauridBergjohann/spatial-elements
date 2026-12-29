@@ -33,7 +33,7 @@ The subpage MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a s
 | room-flight | consumer | Hover M750, open it and use Back | 1440 × 716 | 8.20 | 1391 |
 | adaptive-minimap | workbench/zyklop-speed | Ctrl-wheel over head, select map to reset | 1440 × 820 | 6.97 | 3319 |
 | comparison-rail | industrial | Focus dot, right to workstation, left to shelving | 1440 × 712 | 5.73 | 326 |
-| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2395 |
+| build-return | playground/brick-police-maxi | Start, 22, Parts list, back to 22 | 1916 × 740 | 9.07 | 2266 |
 | part-history | playground/brick-police-maxi | Hover left door at 22, select at 19, return via keys | 896 × 556 | 7.43 | 259 |
 | linked-inventory | Kraftform Kompakt, workstation and FKP003 | Select in 3D and in the list, then turn the controller towards the selected inputs | 1440 × 650 | 15.40 | 1022 |
 | properties | workbench | Increase the quantity in the carousel, open the tool set and reduce the quantity before returning | 1440 × 796 | 10.50 | 1451 |
@@ -41,7 +41,7 @@ The subpage MP4s are silent H.264, 30 fps, yuv420p with fast start. Each has a s
 | docking | exclusive/chronograph | Follow the controls into the header as the submenu docks and highlights the current section | 1440 × 792 | 7.57 | 1052 |
 | part-outlines | playground/brick-police-maxi | Select the hidden hitch, turn the car and clear the selection from the rear | 1440 × 650 | 12.70 | 3715 |
 | guided-features | workbench/zyklop-speed | Scroll between lock and sleeve, return | 1440 × 762 | 5.67 | 851 |
-| guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.90 | 458 |
+| guided-build | playground/brick-police-maxi | Next to 19, select door, move slider | 1640 × 800 | 6.90 | 457 |
 
 ### Additional recordings
 

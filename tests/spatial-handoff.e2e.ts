@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('a late decode and parent-only props cannot replace the last complete page', async ({ page }) => {
 	await page.goto('/proof/spatial-handoff');
 	const backdrop = page.locator('[data-spatial-backdrop="lake"]');
-	const click = (name: string) => page.getByRole('button', { name }).click();
+	const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
 	await expect(backdrop).toHaveAttribute('data-portal-ready', 'false');
 	await click('Change model');
 	await expect(page.getByRole('heading')).toHaveText('Workshop');

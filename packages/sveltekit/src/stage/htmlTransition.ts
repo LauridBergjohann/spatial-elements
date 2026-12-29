@@ -655,7 +655,7 @@ export function returnToSpatial(navigation: Route, options: HtmlReturnOptions = 
 		returning = undefined;
 	}));
 	try {
-		flight.capture(navigation.complete, to.url, layers, photo ? undefined : target, photo);
+		if (!flight.capture(navigation.complete, to.url, layers, photo ? undefined : target, photo)) return false;
 		reserveNavigation(navigation, 'return');
 		return true;
 	} catch {
@@ -727,14 +727,17 @@ class ReturnFlight extends Flight {
 			target && scrollY > 0
 				? snapshot.animate(
 						[{ transform: 'translateY(0)' }, { transform: 'translateY(' + px(scrollY) + ')' }],
-						{ duration: Math.min(360, 150 + scrollY * 0.2), easing: 'ease-out', fill: 'forwards' }
+						{ duration: spatialMotion.panel.rewind(scrollY), easing: 'ease-out', fill: 'forwards' }
 					)
 				: undefined;
 		if (rewind) this.cleanup.push(() => rewind.cancel());
 		const endpoint = photo
 			? matchingImage(old, photo.src, mediaId(photo))
 			: old.querySelector<HTMLElement>('[data-spatial-html-target="' + CSS.escape(target!) + '"]');
-		if (!endpoint) return this.finish();
+		if (!endpoint) {
+			this.finish();
+			return false;
+		}
 		const release = this.finish;
 		let request = 0;
 		this.cleanup.push(() => cancelAnimationFrame(request));
@@ -771,6 +774,7 @@ class ReturnFlight extends Flight {
 		void Promise.all([complete, rewind?.finished]).then(() => {
 			if (!this.abort.signal.aborted) request = requestAnimationFrame(ready);
 		}, release);
+		return true;
 	}
 
 	private dock(

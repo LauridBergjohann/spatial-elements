@@ -5,11 +5,15 @@ const interval = (from: number, to: number) => Object.freeze([from, to] as const
 export const spatialMotion = Object.freeze({
 	catalog: Object.freeze({ duration: 400, exit: 140, reveal: 300 }),
 	hero: Object.freeze({ duration: 900, warmStart: 0.05 }),
+	environment: Object.freeze({
+		mix: interval(0.06, 0.48), support: interval(0, 0.2),
+		tray: interval(0.08, 0.86), exposure: interval(0, 1)
+	}),
 	photo: Object.freeze({ duration: 620, copy: interval(0.08, 0.92), wash: 0.58 }),
 	panel: Object.freeze({
 		lift: 0.32, crossfade: interval(0.57, 0.86), returnPage: interval(0.43, 0.57),
 		copy: interval(0, 0.26), bezel: interval(0.66, 0.92), below: interval(0.45, 0.68),
-		room: interval(0.55, 0.72)
+		room: interval(0.55, 0.72), rewind: (pixels: number) => Math.min(360, 150 + pixels * 0.2)
 	}),
 	portal: Object.freeze({
 		siblingExit: 240, rowsOut: interval(0.53, 0.86), rowsIn: interval(0.76, 1),

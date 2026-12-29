@@ -1,3 +1,4 @@
+import { smoothFade, spatialMotion } from '../catalog/transitionTiming.js';
 import * as THREE from 'three/webgpu';
 import type {
 	SpatialGeometryCapture,
@@ -236,7 +237,8 @@ export class LiveEnvironmentFlight {
 		eye.updateMatrixWorld(true);
 		const relocating = pa.elements.some((value, i) => Math.abs(pb.elements[i] - value) > 1e-5);
 		const amount = this.forward ? t : 1 - t;
-		const mix = THREE.MathUtils.smoothstep(amount, 0.06, 0.48);
+		const timing = spatialMotion.environment;
+		const mix = smoothFade(amount, timing.mix);
 		const pivot = new THREE.Vector3().setFromMatrixPosition(placed);
 		const focus = eye.position
 			.clone()
@@ -250,14 +252,14 @@ export class LiveEnvironmentFlight {
 		);
 		// A return from underneath must cross the plane before the table can
 		// reappear. Let only the final hero pose override the grazing-angle rule.
-		const heroWeight = 1 - THREE.MathUtils.smoothstep(amount, 0, 0.2);
+		const heroWeight = 1 - smoothFade(amount, timing.support);
 		const heroSupport = this.source.heroSupport ?? 1;
 		// An intentionally hidden tray belongs only to the hero. Let it dissolve
 		// across the move even before the first measured detail frame is ready.
 		const tray = detail.options.surfaceVisibility === 'hidden';
 		const visibility = {
 			support: tray
-				? heroSupport * (1 - THREE.MathUtils.smoothstep(amount, 0.08, 0.86))
+				? heroSupport * (1 - smoothFade(amount, timing.tray))
 				: Math.min(
 						1 + (this.detailVisibility.support - 1) * amount,
 						THREE.MathUtils.lerp(view.support, heroSupport, heroWeight)
@@ -325,7 +327,7 @@ export class LiveEnvironmentFlight {
 				// Match both endpoints, including frames that blend siblings.
 				renderer.toneMappingExposure = THREE.MathUtils.lerp(
 					detail.lease.value.lighting.exposure, exposure,
-					THREE.MathUtils.smoothstep(amount, 0, 1)
+					smoothFade(amount, timing.exposure)
 				);
 				renderer.autoClear = false;
 				renderer.setClearColor(0x302a22, 1);
