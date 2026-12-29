@@ -185,8 +185,13 @@ export interface SpatialEnvironment {
 	surface?: {
 		/** A floor stays visible at eye level and uses room-scale shadows. Defaults to tabletop. */
 		kind?: 'tabletop' | 'floor';
-		/** A single row of RGBA contact shadows for static product poses. */
-		shadowAtlas?: { texture: string; columns: number };
+		/** RGBA contact shadows for static product poses. Defaults to one row. */
+		shadowAtlas?: {
+			texture: string;
+			columns: number;
+			/** Two equally sized rows, with light contacts above dark contacts. */
+			themeRows?: boolean;
+		};
 		size: readonly [number, number];
 		/** A solid slab below the specified top. All lengths are scene units. */
 		thickness?: number;
