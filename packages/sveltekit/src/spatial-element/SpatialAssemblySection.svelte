@@ -111,20 +111,21 @@
 			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
 			<div class="view-space" class:standalone class:split={context.composition() === 'split'}>
-				{#if started && active}
-					{@const focusLabel = labels.stepFocus ?? 'Focus on new parts'}
-					{@const fullLabel = labels.fullMaterial ?? 'Full Material'}
-					<div class="focus-frame">
-						<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
+				<!-- Stage measures the panel set at page entry, before a step is selected. -->
+				<div class="focus-frame" hidden={!started || !active}>
+					<AssemblyControlPanel {radius} visible={visible && started && active} opacity={presentationOpacity}>
+						{#if started && active}
+							{@const focusLabel = labels.stepFocus ?? 'Focus on new parts'}
+							{@const fullLabel = labels.fullMaterial ?? 'Full Material'}
 							<button class="focus-mode" use:mouseHover type="button" aria-label={focusLabel} aria-pressed={stepFocus}
 								use:tooltip={stepFocus ? fullLabel : focusLabel}
 								onclick={() => fullMaterialFor = stepFocus ? sequence?.key : undefined}>
 								{#if stepFocus}<Layers size={19} />{:else}<Layers2 size={19} />{/if}
 								<span>{focusLabel}</span>
 							</button>
-						</AssemblyControlPanel>
-					</div>
-				{/if}
+						{/if}
+					</AssemblyControlPanel>
+				</div>
 			</div>
 			<div class="assembly-navigation">
 				<div class="assembly-button">

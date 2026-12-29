@@ -70,6 +70,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 1000
   await page.keyboard.press('Home'); await expect(previous).toBeDisabled();
   await expect.poll(panelAligned).toBeLessThan(2);
   if (viewport.width === 1440) {
+   // Returning from the overview must restore the focus panel in the renderer.
+   await expect.poll(() => controls.locator('.focus-frame .assembly-control-panel').evaluate(node =>
+    Boolean(window.__stageVisualTest!.getPanelRect(node as HTMLElement)))).toBe(true);
    let low = 0, high = 1;
    for (let i = 0; i < 10; i++) {
     const zoom = (low + high) / 2;

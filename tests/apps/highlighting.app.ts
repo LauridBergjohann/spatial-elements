@@ -416,8 +416,16 @@ test('a mouse pick on an installed door opens its own step and keeps the selecte
 	await expect
 		.poll(async () => (await view(page)).targets.filter((t) => t.tinted).map((t) => t.id))
 		.toEqual([door.id]);
-	await page.evaluate(() => window.scrollBy(0, 110));
-	await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y + 90);
+	// Stay inside the 10% assembly hold. Beyond it a pause completes
+	// the exit to the parts list and the previous button is no longer active.
+	const offset = await page.evaluate(() => {
+		const anchors = window.__stageVisualTest!.getDetailPose()!.anchors!;
+		const here = anchors.findIndex((a) => a.id === 'assembly-instructions');
+		return Math.floor((anchors[here + 1].scrollY - anchors[here].scrollY) * 0.08);
+	});
+	expect(offset).toBeGreaterThan(1);
+	await page.evaluate((dy) => window.scrollBy(0, dy), offset);
+	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y + offset, 0);
 	await page.getByRole('button', { name: 'Previous building step' }).click();
 	await expect(slider(page)).toHaveValue('18');
 	await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0);
