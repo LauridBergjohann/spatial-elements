@@ -222,7 +222,15 @@ export interface SpatialEnvironment {
 		panoramaIntensity?: number;
 	};
 }
+export interface SpatialImageTransition {
+	/** Stable destination element ID, without the fragment marker. */
+	target: string;
+	mediaId: string;
+	type: 'shared-image';
+}
 export interface SpatialPlacement extends SpatialHeroPose {
+	/** Map a projected print to a document image independent of its URL. */
+	transition?: SpatialImageTransition;
 	/** A small emissive fixture in normalized model space. Range is in world units. */
 	taskLight?: {
 		position: SpatialHeroVector;

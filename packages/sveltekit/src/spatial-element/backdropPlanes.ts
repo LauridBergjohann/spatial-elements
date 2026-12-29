@@ -1,3 +1,4 @@
+import { emitPortal } from '../stage/portalEvents.js';
 import {
 	backdropPlane,
 	backdropView,
@@ -43,7 +44,7 @@ export function backdropPlanes(scene: HTMLElement, camera: BackdropCamera) {
 			node.style.setProperty('--plane-side-x', String(eye[0] / eye[2]));
 			node.style.setProperty('--plane-side-y', String(-eye[1] / eye[2]));
 			if (node.hasAttribute('data-spatial-eye')) {
-				node.dispatchEvent(new CustomEvent('spatialplaneview', { detail: { eye, neutral } }));
+				emitPortal(node, 'spatialplaneview', { eye, neutral });
 			}
 		}
 	};

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { useSpatialMessages } from './messagesContext.js';
+	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().navigation);
 	import { arrowShortcut } from './arrowShortcut.js';
 	import { getContext, onMount } from 'svelte';
 	import { Tween, prefersReducedMotion } from 'svelte/motion';
@@ -130,7 +133,7 @@
 		class:focused
 		data-spatial-element-media-rail
 		inert={sectionMode || getPanelFocusOpacity(stage.getZoomUiFocus?.() ?? 0) < 0.12 || (stage.isFullscreen?.() ?? false)}
-		aria-label="Product media"
+		aria-label={copyLabels.media}
 	>
 		{#each spatialElement.media as media (media.id)}
 			{@const active = selectedId ? selectedId === media.id : media.kind === 'minimap'}

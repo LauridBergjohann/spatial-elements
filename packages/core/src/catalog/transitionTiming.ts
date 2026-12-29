@@ -1,6 +1,26 @@
 export type TransitionMode = 'synchronous' | 'asynchronous';
-export const MOTION_DURATION = 400;
-export const ASYNC_REVEAL_DURATION = 300;
+// One nominal clock per flight. The intervals below use forward fractions,
+// except for the two document rows that always fade in travel order.
+const interval = (from: number, to: number) => Object.freeze([from, to] as const);
+export const spatialMotion = Object.freeze({
+	catalog: Object.freeze({ duration: 400, exit: 140, reveal: 300 }),
+	hero: Object.freeze({ duration: 900, warmStart: 0.05 }),
+	photo: Object.freeze({ duration: 620, copy: interval(0.08, 0.92), wash: 0.58 }),
+	panel: Object.freeze({
+		lift: 0.32, crossfade: interval(0.57, 0.86), returnPage: interval(0.43, 0.57),
+		copy: interval(0, 0.26), bezel: interval(0.66, 0.92), below: interval(0.45, 0.68),
+		room: interval(0.55, 0.72)
+	}),
+	portal: Object.freeze({
+		siblingExit: 240, rowsOut: interval(0.53, 0.86), rowsIn: interval(0.76, 1),
+		// Spatial reveals follow the eased camera position.
+		copy: interval(0, 0.24), reveal: interval(0.24, 0.94), bezel: interval(2 / 3, 1),
+		foreground: interval(0.54, 0.88)
+	})
+});
+
+export const MOTION_DURATION = spatialMotion.catalog.duration;
+export const ASYNC_REVEAL_DURATION = spatialMotion.catalog.reveal;
 const SYNC_REVEAL_START = 0;
 export const clampProgress = (value: number) => Math.min(1, Math.max(0, value));
 // With equally spaced x controls the cubic evaluates exactly to 2t - t².
@@ -9,8 +29,24 @@ export const easeOutQuadCss = 'cubic-bezier(0.3333333333,0.6666666667,0.66666666
 export const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 // Nominal travel times in ms. See docs/spatial-surfaces.md before changing.
-export const heroDuration = 900;
-export const framedPhotoDuration = 620;
+export const heroDuration = spatialMotion.hero.duration;
+export const framedPhotoDuration = spatialMotion.photo.duration;
+
+export function motionInterval(t: number, [start, end]: readonly [number, number]) {
+	return end > start ? clampProgress((t - start) / (end - start)) : Number(t >= start);
+}
+
+export function smoothFade(t: number, range: readonly [number, number]) {
+	const u = motionInterval(t, range);
+	return u * u * (3 - 2 * u);
+}
+
+/** Normalized forward time and camera motion, reversing time before easing. */
+export function flightTiming(elapsed: number, duration: number, reverse = false) {
+	const travel = duration > 0 ? clampProgress(elapsed / duration) : 1;
+	const time = reverse ? 1 - travel : travel;
+	return { travel, time, motion: heroMotion(time) };
+}
 
 /** Shared acceleration for a travelling model or photograph. */
 export function heroMotion(progress: number) {
@@ -26,7 +62,7 @@ export function heroMotion(progress: number) {
 /** Hero-to-hero only. A prepared first paint already shows a hint of motion. */
 export function heroJourneyTiming(elapsed: number, prewarmed = false) {
 	const time = clampProgress(elapsed / heroDuration);
-	const progress = prewarmed ? 0.05 + 0.95 * time : time;
+	const progress = prewarmed ? spatialMotion.hero.warmStart + (1 - spatialMotion.hero.warmStart) * time : time;
 	const motion = heroMotion(progress);
 	// Let the reveal start immediately at the pick while it follows the acceleration.
 	return { progress, motion, reveal: (progress + motion) / 2 };
@@ -53,7 +89,7 @@ export function transitionTiming(
 	const reveal = easeInOutSine(clampProgress((elapsed - revealStart) / revealDuration));
 	return {
 		motion: easeOutQuad(clampProgress(elapsed / MOTION_DURATION)),
-		exit: (1 - clampProgress(elapsed / 140)) ** 2,
+		exit: (1 - clampProgress(elapsed / spatialMotion.catalog.exit)) ** 2,
 		enter: reveal,
 		background: backgroundPrepared
 			? easeInOutSine(

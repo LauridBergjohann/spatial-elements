@@ -197,3 +197,44 @@ for (const outcome of outcomes) {
 		});
 	});
 }
+
+test('stable media IDs bridge different URLs after the stage releases fragment scroll', async ({ page }) => {
+	await page.route('**/print.html', route => route.fulfill({ contentType: 'text/html', body: '<body style="margin:0"></body>' }));
+	await page.goto('/print.html');
+	await page.evaluate(async () => {
+		const path = '/packages/sveltekit/src/stage/htmlTransition.ts';
+		const { HtmlNavigation } = await import(path) as typeof import('../packages/sveltekit/src/stage/htmlTransition.js');
+		const nav = new HtmlNavigation();
+		const root = document.documentElement;
+		root.dataset.portalTest = '';
+		root.dataset.portalStep = '0.5';
+		document.body.innerHTML = `
+			<div data-spatial-hero data-ready="true" data-progress="0.000" style="height:600px">
+				<canvas></canvas>
+				<div class="surfaces"><div data-spatial-surface="boat">
+					<div data-spatial-photo="/thumb.webp" style="width:160px;height:80px"></div>
+				</div></div>
+				<a data-hero-placement="boat" data-spatial-image-target="lake" data-spatial-media-id="regatta" href="#lake">Lake</a>
+			</div>`;
+		const link = document.querySelector('a')!;
+		const load = Promise.withResolvers<void>();
+		const request = { event: new Event('click'), type: 'link', to: { url: new URL(link.href) }, complete: load.promise };
+		const driver = {
+			detachPortal: () => true,
+			openPortal: () => ({ draw() {}, release() {} }),
+			animatePortal: () => () => {},
+			closePortal() {}
+		};
+		if (!nav.begin(request, link, driver) || !nav.capture(request, document.body, driver)) throw Error('Missing capture');
+		history.replaceState({}, '', link.href);
+		document.querySelector('[data-spatial-hero]')!.remove();
+		const url = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"></svg>');
+		document.body.insertAdjacentHTML('beforeend', `<div style="height:2200px"></div>
+			<section id="lake"><img src="${url}" alt="Decoy" width="40" height="20">
+			<figure data-spatial-media-id="regatta"><img src="${url}" alt="Regatta" width="600" height="300"></figure></section>`);
+		load.resolve();
+	});
+	await expect(page.locator('#lake')).toBeInViewport();
+	await expect(page.locator('[data-spatial-html-flight]')).toHaveAttribute('data-elapsed', '310');
+	await expect(page.locator('[data-spatial-shared-image] img')).toHaveAttribute('src', /^data:image/);
+});

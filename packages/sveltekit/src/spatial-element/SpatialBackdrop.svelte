@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { emitPortal } from '../stage/portalEvents.js';
 	import { getContext, onMount, type Snippet } from 'svelte';
 	import type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
 	import type { BackdropCamera } from '@spatial-elements/core/spatial-element/backdropOrbit';
@@ -16,6 +17,8 @@
 	} from '@spatial-elements/core/catalog/listDeviceOrientation';
 
 	interface Props {
+		/** A pending task holds the portal at its poster, up to the normal readiness deadline. */
+		prepare?: (host: HTMLElement, signal: AbortSignal) => Promise<void>;
 		id: string;
 		layout: BackdropLayout;
 		surface?: Pick<SpatialSurfaceOptions, 'target' | 'placementId' | 'position'>;
@@ -33,7 +36,7 @@
 		children: Snippet;
 	}
 
-	let { id, layout, surface, returnScene, compose, camera, displayResolution, segments = 1, foreground, children }: Props = $props();
+	let { id, prepare, layout, surface, returnScene, compose, camera, displayResolution, segments = 1, foreground, children }: Props = $props();
 	const stage = getContext<StageContext | undefined>(STAGE_CONTEXT_KEY);
 	const register = getContext<RegisterSurface>(surfaceContext);
 	const registerReturn = getContext<RegisterReturn | undefined>(portalReturnContext);
@@ -53,6 +56,19 @@
 		`translate(${-layout.focus[0]}px, ${-layout.focus[1]}px)`
 	);
 	let host: HTMLDivElement, frame: HTMLDivElement;
+	let pending = $state(false);
+	$effect(() => {
+		const task = prepare;
+		pending = !!task;
+		if (!task) return;
+		const controller = new AbortController();
+		const { signal } = controller;
+		const settle = () => { if (!signal.aborted) pending = false; };
+		// Read reactive theme inputs synchronously. A failed decode keeps the poster.
+		try { void task(host, signal).then(settle, settle); }
+		catch { settle(); }
+		return () => controller.abort();
+	});
 
 	$effect(() => {
 		if (!surface) return;
@@ -118,7 +134,7 @@
 			scene.style.setProperty('--backdrop-x', String(x));
 			scene.style.setProperty('--backdrop-y', String(y));
 			project?.(x, y);
-			scene.dispatchEvent(new CustomEvent('spatialbackdropmove', { detail: { x, y } }));
+			emitPortal(scene, 'spatialbackdropmove', { x, y });
 		};
 		const aim = (u: number, v: number) => {
 			if (document.documentElement.hasAttribute('data-spatial-portal')) return;
@@ -170,7 +186,7 @@
 	});
 </script>
 
-<div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)}
+<div bind:this={host} data-spatial-backdrop={id} data-layout={JSON.stringify(layout)} data-portal-ready={prepare ? String(!pending) : undefined}
 	data-portal-home={surface ? undefined : returnScene?.href}
 	data-layered={foreground && compose && !surface ? '' : undefined}
 	data-display={surface ? '' : undefined} aria-hidden="true">

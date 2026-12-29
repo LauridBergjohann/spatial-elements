@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { messageText } from './messagesContext.js';
 	import { arrowShortcut } from './arrowShortcut.js';
 	import { tooltip } from '@page-sections/svelte';
 	import { getContext, tick } from 'svelte';
@@ -51,6 +52,7 @@
 	const readTheme = useSpatialTheme();
 	const radius = $derived(resolveSpatialThemeRadii(readTheme()).control);
 	const readMessages = useSpatialMessages();
+	const copyLabels = $derived(readMessages().assembly);
 	const labels = $derived(readMessages().controls);
 	let fullMaterialFor = $state<string>();
 	const stepFocus = $derived(fullMaterialFor !== sequence?.key);
@@ -105,12 +107,12 @@
 
 <SpatialSectionFrame {...frame} assembly={{ selectedStep, stepFocus: started && stepFocus, overview: !started, parts: session }}>
 	{#snippet controls()}
-		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={`${frame.title}: building steps`} inert={zoomOpacity * presentationOpacity < 0.12}
+		<div class="assembly-controls" data-spatial-assembly-controls data-presentation-opacity={presentationOpacity} aria-label={messageText(copyLabels.group, { title: frame.title })} inert={zoomOpacity * presentationOpacity < 0.12}
 			style:visibility={zoomOpacity * presentationOpacity < 0.001 ? 'hidden' : undefined}
 			style:--assembly-control-radius={`${radius}px`} style:--assembly-step-progress={progress}>
 			<div class="view-space" class:standalone class:split={context.composition() === 'split'}>
 				{#if started && active}
-					{@const focusLabel = labels.stepFocus ?? 'Fokus on new parts'}
+					{@const focusLabel = labels.stepFocus ?? 'Focus on new parts'}
 					{@const fullLabel = labels.fullMaterial ?? 'Full Material'}
 					<div class="focus-frame">
 						<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
@@ -127,9 +129,9 @@
 			<div class="assembly-navigation">
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
-						<button use:mouseHover type="button" aria-label="Previous building step" use:tooltip={'Previous building step'}
+						<button use:mouseHover type="button" aria-label={copyLabels.previousLabel} use:tooltip={copyLabels.previousLabel}
 							disabled={!active || !ready || position <= 1} onclick={() => setStep(position - 1)}>
-							<ArrowBigLeft size={20} strokeWidth={1.5} aria-hidden="true" /><span>Previous</span>
+							<ArrowBigLeft size={20} strokeWidth={1.5} aria-hidden="true" /><span>{copyLabels.previous}</span>
 						</button>
 					</AssemblyControlPanel>
 				</div>
@@ -139,19 +141,19 @@
 					</div>
 					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} opacity={presentationOpacity} /></div>
 					<input id={`${frame.id}-step`} type="range" aria-keyshortcuts="ArrowLeft ArrowRight" min="1" max={overview} step="1" value={position}
-						disabled={!active || !ready} aria-label="Building step" aria-valuetext={started ? `Step ${selectedStep} of ${contentState.steps}` : 'Assembly overview'}
+						disabled={!active || !ready} aria-label={copyLabels.step} aria-valuetext={started ? messageText(copyLabels.stepValue, { step: selectedStep, total: contentState.steps }) : copyLabels.overview}
 						oninput={event => { setStep(event.currentTarget.valueAsNumber, false); event.currentTarget.value = String(position); }} />
 				</div>
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>
-						<button use:mouseHover type="button" aria-label="Next building step" use:tooltip={'Next building step'}
+						<button use:mouseHover type="button" aria-label={copyLabels.nextLabel} use:tooltip={copyLabels.nextLabel}
 							disabled={!active || !ready || position >= overview} onclick={() => setStep(position + 1)}>
-							<span>Next</span><ArrowBigRight size={20} strokeWidth={1.5} aria-hidden="true" />
+							<span>{copyLabels.next}</span><ArrowBigRight size={20} strokeWidth={1.5} aria-hidden="true" />
 						</button>
 					</AssemblyControlPanel>
 				</div>
 			</div>
-			{#if !ready}<p>The building controls become available with the interactive 3D view.</p>{/if}
+			{#if !ready}<p>{copyLabels.unavailable}</p>{/if}
 		</div>
 	{/snippet}
 	{@render children(contentState)}

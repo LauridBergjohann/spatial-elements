@@ -11,6 +11,10 @@
 		{
 			language: 'ts',
 			code: "// scripts/models.mjs\nimport { defineSpatialAsset } from '@spatial-elements/core/assets'\nimport { writeFile } from 'node:fs/promises'\n\nconst low = await defineSpatialAsset('static/truck-low.glb', '/truck-low.glb')\nconst high = await defineSpatialAsset('static/truck.glb', '/truck.glb')\nconst geometry = { low, high, heroLod: 'auto', heroLodPixels: 320 }\nawait writeFile('src/lib/truck.json', JSON.stringify(geometry))"
+		},
+		{
+			language: 'ts',
+			code: "import { isSpatialResource, validateSpatialResource, validateSpatialScene }\n  from '@spatial-elements/core/spatial-element/validation'\n\nexport function readModel(json: string) {\n  const model: unknown = JSON.parse(json)\n  if (isSpatialResource(model)) return model\n  throw new Error(JSON.stringify(validateSpatialResource(model)))\n}\n\nexport function reviewScene(json: string) {\n  return validateSpatialScene(JSON.parse(json))\n}"
 		}
 	];
 </script>
@@ -55,6 +59,19 @@
 				<li>Keep the pivot and scale identical so the model stays still when detail arrives.</li>
 				<li>Reuse the same lighting URL across views. Start with a 1K environment.</li>
 			</ol>
+			<h3>Checking a saved manifest</h3>
+			<p>
+				Before passing JSON to the renderer, check each resource for URL, format, revision, required
+				decoders and optional metadata bounds. Each issue includes a field path and a code. The
+				optional module runs without Node, network requests or a GPU.
+			</p>
+			<CodeBlock wrap {...examples[3]} highlighted={data.highlights[3]} />
+			<p>
+				The scene check also covers camera vectors, placement IDs, image references and environment
+				objects. Verify linked pages and media against your own content index. Use <code>
+					defineSpatialAsset
+				</code> at build time to inspect actual GLB bytes.
+			</p>
 		</div>
 	</Section>
 	<Section section={topic('introduction', 'Pixel budget')}>

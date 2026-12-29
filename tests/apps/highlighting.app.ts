@@ -89,7 +89,7 @@ test.describe('assembly on touch', () => {
 	}) => {
 		test.skip(!process.env.SPATIAL_GPU);
 		const pair = await open(page);
-		const mode = page.getByRole('button', { name: 'Fokus on new parts', exact: true });
+		const mode = page.getByRole('button', { name: 'Focus on new parts', exact: true });
 		const pose = () =>
 			page.evaluate(() => {
 				const { position, target, fov } = window.__stageVisualTest!.getDetailPose()!;
@@ -352,7 +352,7 @@ test('3XL Layers leaves the persistent view toggle reachable with step focus on 
 	const fullscreen = page.getByRole('button', { name: 'Fullscreen', exact: true }).last();
 	for (const active of ['true', 'false']) {
 		await expect(mode).toHaveAttribute('aria-pressed', active);
-		await expect(mode).toHaveText('Fokus on new parts');
+		await expect(mode).toHaveText('Focus on new parts');
 		const layers = (await mode.boundingBox())!,
 			bar = (await tools.boundingBox())!;
 		expect(layers.x + layers.width).toBeLessThanOrEqual(bar.x);

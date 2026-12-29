@@ -1,5 +1,6 @@
 /// <reference types="node" />
 /** Node-only GLB inspection for build scripts. No renderer or mesh decoder is loaded. */
+import { resourceDecoders } from './spatial-element/resourceDecoders.js';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { Box3, Matrix4, Quaternion, Vector3 } from 'three';
@@ -38,12 +39,6 @@ export async function defineSpatialAsset(file: string | URL, url: string): Promi
 	const doc = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12))) as Document;
 	if (doc.asset?.version !== '2.0') throw new Error('Expected glTF 2.0 metadata.');
 	const extensions = [...new Set([...(doc.extensionsUsed ?? []), ...(doc.extensionsRequired ?? [])])].sort();
-	const decoders = new Set<'draco' | 'ktx2' | 'meshopt'>();
-	for (const ext of extensions) {
-		if (ext === 'KHR_draco_mesh_compression') decoders.add('draco');
-		if (ext === 'KHR_texture_basisu') decoders.add('ktx2');
-		if (ext === 'EXT_meshopt_compression' || ext === 'KHR_meshopt_compression') decoders.add('meshopt');
-	}
 	const bounds = new Box3();
 	let complete = true, triangles = 0;
 	const visited = new Set<number>();
@@ -78,7 +73,7 @@ export async function defineSpatialAsset(file: string | URL, url: string): Promi
 	for (const root of doc.scenes?.[doc.scene ?? 0]?.nodes ?? []) visit(root, new Matrix4());
 	return {
 		url, format: 'glb', revision: createHash('sha256').update(bytes).digest('hex'),
-		requirements: { extensions, decoders: [...decoders].sort() },
+		requirements: { extensions, decoders: resourceDecoders(extensions) },
 		metadata: {
 			bytes: bytes.length, triangles, materials: doc.materials?.length ?? 0,
 			bounds: complete && !bounds.isEmpty() ? { min: bounds.min.toArray(), max: bounds.max.toArray() } : undefined

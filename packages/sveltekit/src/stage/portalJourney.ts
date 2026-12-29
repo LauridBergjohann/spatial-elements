@@ -1,3 +1,5 @@
+import { emitPortal } from './portalEvents.js';
+import { spatialMotion, flightTiming, motionInterval, smoothFade } from '@spatial-elements/core/catalog/transitionTiming';
 import { flushSync } from 'svelte';
 import {
 	advancePortal, clamp, interpolateQuad, portalDuration, portalProgress, quadMatrix, rectQuad,
@@ -49,7 +51,8 @@ export function copyBelow(stage: HTMLElement) {
 	return layer;
 }
 
-const exitDuration = 240;
+const timing = spatialMotion.portal;
+const exitDuration = timing.siblingExit;
 function departures(scene: HTMLElement) {
 	return Array.from(scene.querySelectorAll<HTMLElement>('[data-portal-exit]'), node => {
 		const shift = node.dataset.portalExit === 'right' ? '22%' : '0%';
@@ -145,6 +148,7 @@ export const intentKeys = new Set(['Escape','Tab','Enter',' ','PageDown','PageUp
 export class PortalNavigation {
 	private pair?: Pair;
 	private plan?: Plan;
+	get reserved() { return !!this.plan && !this.plan.skip; }
 	private active?: PortalJourney;
 
 	cancel() {
@@ -289,9 +293,9 @@ class PortalJourney {
 			// arrival. Its owning route can already unmount during preparation.
 			const copies = this.source.hero.querySelectorAll('canvas[data-portal-snapshot]');
 			view.hero.querySelectorAll('canvas[data-portal-snapshot]').forEach((canvas, i) => {
-				canvas.dispatchEvent(new CustomEvent('spatialportaltransfer', {
-					detail: { target: copies[i], signal: this.abort.signal }
-				}));
+				const target = copies[i];
+				if (target instanceof HTMLCanvasElement)
+					emitPortal(canvas, 'spatialportaltransfer', { target, signal: this.abort.signal });
 			});
 		}
 	}
@@ -454,12 +458,12 @@ class PortalJourney {
 		// Always crossfade the text rows in travel order, even going home.
 		// No independent CSS clock may reveal the target while routing stalls.
 		if (this.below) play(this.below, [
-			{ opacity: 1 }, { opacity: 1, offset: 0.53 }, { opacity: 0, offset: 0.86 }, { opacity: 0 }
+			{ opacity: 1 }, { opacity: 1, offset: timing.rowsOut[0] }, { opacity: 0, offset: timing.rowsOut[1] }, { opacity: 0 }
 		], false);
 		for (const row of this.stage.querySelectorAll<HTMLElement>('[data-spatial-hero-placeholder] ~ *')) {
 			if (row.getBoundingClientRect().top >= innerHeight) break;
 			play(row, [
-				{ opacity: 0 }, { opacity: 0, offset: 0.76 }, { opacity: 1 }
+				{ opacity: 0 }, { opacity: 0, offset: timing.rowsIn[0] }, { opacity: 1 }
 			], false);
 		}
 		for (const node of scene.querySelectorAll<HTMLElement>('[data-portal-reveal]:not([data-portal-reveal=""])')) {
@@ -484,9 +488,8 @@ class PortalJourney {
 				if (manual && next === elapsed && previous !== undefined && !this.root.hasAttribute('data-portal-swap')) return;
 				if (!warmup || manual) previous = now;
 				elapsed = next;
-				const p = portalProgress(elapsed, reverse);
+				const { motion: p, travel: t, time } = flightTiming(elapsed, portalDuration, reverse);
 				const complete = elapsed >= portalDuration;
-				const t = elapsed / portalDuration;
 				const exitTime = reverse ? portalDuration - elapsed : elapsed;
 				for (const animation of this.exits) animation.currentTime = Math.min(exitDuration, exitTime);
 				if (this.poster) {
@@ -496,13 +499,13 @@ class PortalJourney {
 					roomScene.style.opacity = String(1 - p);
 					backdrop.style.opacity = String(p);
 				}
-				reveal(clamp((p - 0.24) / 0.7));
-				copyOpacity(clamp(1 - p / 0.24));
-				bezel(clamp((1 - p) * 3));
+				reveal(motionInterval(p, timing.reveal));
+				copyOpacity(1 - motionInterval(p, timing.copy));
+				bezel(1 - motionInterval(p, timing.bezel));
 				// Start the stagger with the measured path in both directions.
-				stagger(reverse ? 1 - t : t);
+				stagger(time);
 				planes?.(this.depth[0] * p, this.depth[1] * p);
-				scene.dispatchEvent(new CustomEvent(reverse ? 'spatialportalreturn' : 'spatialportalframe', { detail: t }));
+				emitPortal(scene, reverse ? 'spatialportalreturn' : 'spatialportalframe', t);
 				if (reverse) {
 					for (const node of [scene, room.backdrop]) {
 						node.style.setProperty('--backdrop-x', String(this.depth[0] * p));
@@ -516,8 +519,8 @@ class PortalJourney {
 					if (foreground && front) {
 						// Keep the foreground off the desk until the display fills
 						// the view, then reveal it in front of the travelling panel.
-						const amount = clamp((p - 0.54) / 0.34);
-						foreground.style.opacity = String(amount * amount * (3 - 2 * amount));
+						const amount = smoothFade(p, timing.foreground);
+						foreground.style.opacity = String(amount);
 						if (amount) front(goal, p, true);
 					}
 					camera.draw(p);
@@ -543,7 +546,7 @@ class PortalJourney {
 		this.camera?.release();
 		for (const cleanup of this.cleanups.reverse()) cleanup();
 		if (!this.plan.reverse && this.overlay.parentElement) {
-			this.overlay.parentElement.dispatchEvent(new CustomEvent('spatialportalframe', { detail: 1 }));
+			emitPortal(this.overlay.parentElement, 'spatialportalframe', 1);
 		}
 		this.below?.remove();
 		this.source.hero.remove();

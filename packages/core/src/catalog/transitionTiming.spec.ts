@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { heroJourneyTiming, transitionTiming } from './transitionTiming.js';
+import { flightTiming, smoothFade, spatialMotion, motionInterval, heroJourneyTiming, transitionTiming } from './transitionTiming.js';
 import { PreparationGate } from './PreparationGate.js';
 
 it('accelerates shared heroes through the middle and settles symmetrically in 900 ms', () => {
@@ -106,4 +106,20 @@ it('does not resume expensive work until motion releases it and discards cancell
 	gate.setPaused(false);
 	await active;
 	expect(applied).toBe(true);
+});
+
+it('reverses nominal time before easing and keeps the HTML overlap in both directions', () => {
+	const { hero, panel, photo } = spatialMotion;
+	for (const duration of [hero.duration, photo.duration]) {
+		for (const t of [0, 0.08, 0.32, 0.57, 0.715, 0.86, 1]) {
+			const back = flightTiming((1 - t) * duration, duration, true);
+			expect(back.motion).toBeCloseTo(heroJourneyTiming(t * 900).motion, 9);
+			expect(back.time).toBeCloseTo(t);
+		}
+	}
+	expect(smoothFade(0.57, panel.crossfade)).toBe(0);
+	expect(smoothFade(0.715, panel.crossfade)).toBeCloseTo(0.5);
+	expect(smoothFade(0.86, panel.crossfade)).toBe(1);
+	expect(motionInterval(0.5, photo.copy)).toBeCloseTo(0.5);
+	expect(flightTiming(1, 0, true).motion).toBe(0);
 });

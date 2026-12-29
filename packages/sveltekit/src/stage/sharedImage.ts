@@ -105,9 +105,13 @@ export function sharedImage(host: HTMLElement, from: HTMLElement, image: HTMLIma
 	};
 }
 
-export function matchingImage(root: ParentNode, src: string) {
+export function mediaId(img: HTMLImageElement) {
+	return img.closest<HTMLElement>('[data-spatial-media-id]')?.dataset.spatialMediaId;
+}
+
+export function matchingImage(root: ParentNode, src?: string, id?: string) {
 	const matches = Array.from(root.querySelectorAll('img')).filter(
-		(img) => img.src === src && visibleArea(img)
+		(img) => (id ? mediaId(img) === id : img.src === src) && visibleArea(img)
 	);
 	return matches.length === 1 ? matches[0] : undefined;
 }
