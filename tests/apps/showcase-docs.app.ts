@@ -149,7 +149,12 @@ test('tutorial downloads, linked examples and searchable props work together', a
 		expect((await response.body()).length).toBeGreaterThan(1000);
 	}
 	await page.goto('/docs/sections/hero/');
-	await expect(page.locator('main .ps-code-block')).toHaveCount(12);
+	await expect(page.locator('main .ps-code-block')).toHaveCount(17);
+	const surfaces = page.locator('#spatial-surfaces .ps-code-block');
+	await expect(surfaces).toHaveCount(5);
+	for (const marker of ['data-portal-trigger', 'use:htmlTransition', 'returnToSpatial(']) {
+		await expect(surfaces.filter({ hasText: marker })).toHaveCount(1);
+	}
 	await expect(page.locator('main .ps-code-block').filter({ hasText: 'resolveHero' })).toHaveCount(1);
 	await expect(page.locator('main .ps-code-block').filter({ hasText: 'preloadScenes' })).toHaveCount(1);
 	await page.goto('/docs/reference/components/');
