@@ -142,7 +142,12 @@
 					<div class="slider-thumb" aria-hidden="true"><AssemblyControlPanel radius={14} {visible} opacity={presentationOpacity} /></div>
 					<input id={`${frame.id}-step`} type="range" aria-keyshortcuts="ArrowLeft ArrowRight" min="1" max={overview} step="1" value={position}
 						disabled={!active || !ready} aria-label={copyLabels.step} aria-valuetext={started ? messageText(copyLabels.stepValue, { step: selectedStep, total: contentState.steps }) : copyLabels.overview}
-						oninput={event => { setStep(event.currentTarget.valueAsNumber, false); event.currentTarget.value = String(position); }} />
+						oninput={event => {
+							// The range is fixed in split view. Keep the resized instructions
+							// centred there, but never scroll an in-flow thumb under the pointer.
+							setStep(event.currentTarget.valueAsNumber, context.composition() === 'split');
+							event.currentTarget.value = String(position);
+						}} />
 				</div>
 				<div class="assembly-button">
 					<AssemblyControlPanel {radius} {visible} opacity={presentationOpacity}>

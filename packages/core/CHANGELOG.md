@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- Use Page Sections 0.14.0, localize assembly and navigation controls and style hero copy through CSS variables. Coordinate route preparation, backdrop readiness and reversible transitions with shared timing, typed events and stable media IDs. Validate serialized model resources and scene references before rendering.
+- Validate serialized model resources and scene references through an optional entry point. Identify shared images independently of their resolution or URL. Use consistent timing for forward and reverse transitions and provide translatable controls for scenes and assembly steps.
 
 ## 1.2.0
 

@@ -23,6 +23,10 @@ async function open(page: Page) {
 	await expect
 		.poll(() => page.evaluate(() => window.__stageVisualTest!.getSequence()?.assembly?.id))
 		.toBe('assembly-instructions');
+	await expect(page.locator('[data-spatial-element-root]')).not.toHaveAttribute(
+		'data-spatial-element-tab-navigation-active',
+		''
+	);
 	await slider(page).fill('22');
 	await expect.poll(async () => (await view(page))?.ready).toBe(true);
 	return page.locator('[data-build-part]').filter({ hasText: '2×' }).first();
@@ -74,7 +78,10 @@ test('step focus preserves the current pair, keyboard activation and replacement
 	);
 	await page.mouse.click(page.viewportSize()!.width - 65, t.y);
 	await expect(page.locator('[data-build-part][aria-pressed=true]')).toHaveCount(0);
+	// The completed overview follows the last step, which still has its own highlights.
 	await slider(page).fill('45');
+	await expect(mode).toBeVisible();
+	await slider(page).fill('46');
 	await expect(mode).toHaveCount(0);
 });
 test.describe('assembly on touch', () => {
@@ -159,7 +166,7 @@ test.describe('assembly on touch', () => {
 		await expect(slider(page)).toHaveValue('23');
 		await expect(mode).toHaveAttribute('aria-pressed', 'false');
 		await expect.poll(async () => (await view(page)).selectedItemId).toBeFalsy();
-		await slider(page).fill('45');
+		await slider(page).fill('46');
 		await expect(mode).toHaveCount(0);
 	});
 	test('tap toggles current group, drag and pinch do not', async ({ page }) => {
@@ -346,6 +353,17 @@ test('3XL Layers leaves the persistent view toggle reachable with step focus on 
 	test.skip(!process.env.SPATIAL_GPU);
 	await page.setViewportSize({ width: 2754, height: 1040 });
 	await open(page);
+	// The overview is taller than step 22. Check the controls after the pane has realigned.
+	await expect
+		.poll(() =>
+			page.evaluate(() => {
+				const anchor = window
+					.__stageVisualTest!.getDetailPose()!
+					.anchors!.find((a) => a.id === 'assembly-instructions')!;
+				return Math.abs(scrollY - anchor.scrollY);
+			})
+		)
+		.toBeLessThan(1);
 	const mode = page.locator('.focus-mode');
 	const tools = page.locator('[data-spatial-element-tools]').first();
 	// ButtonGroup is portalled to the stage's fixed control layer.
@@ -386,7 +404,7 @@ test('a mouse pick on an installed door opens its own step and keeps the selecte
 	const door = (await view(page)).targets.find((t) => t.itemId === '92262.dat:272' && t.pickable)!;
 	expect(door).toBeDefined();
 	await page.mouse.move(door.x, door.y);
-	await expect(page.getByRole('tooltip')).toHaveText('Door 1 × 3 × 2 Left · Step 19');
+	await expect(page.getByRole('tooltip')).toHaveText('Door 1 × 3 × 2 Left - Open… · Step 19');
 	await expect(slider(page)).toHaveValue('22');
 	await expect(pair).toHaveAttribute('aria-pressed', 'true');
 	await page.mouse.click(door.x, door.y);
@@ -465,7 +483,7 @@ test('the completed assembly opens a picked part’s step on first visit and aft
 		.evaluate((n) => (n as HTMLElement).click());
 	await expect(slider(page)).toBeEnabled({ timeout: 60000 });
 	for (let visit = 0; visit < 2; visit++) {
-		await expect(slider(page)).toHaveValue('45');
+		await expect(slider(page)).toHaveValue('46');
 		await expect.poll(async () => (await view(page))?.ready).toBe(true);
 		await page.evaluate(() => window.__stageVisualTest!.settle(16));
 		const door = (await view(page)).targets.find(
@@ -473,7 +491,7 @@ test('the completed assembly opens a picked part’s step on first visit and aft
 		)!;
 		expect(door).toBeDefined();
 		await page.mouse.move(door.x, door.y);
-		await expect(page.getByRole('tooltip')).toHaveText('Door 1 × 3 × 2 Left · Step 19');
+		await expect(page.getByRole('tooltip')).toHaveText('Door 1 × 3 × 2 Left - Open… · Step 19');
 		await page.mouse.click(door.x, door.y);
 		await expect(slider(page)).toHaveValue('19');
 		await expect(page.locator('[data-build-part="92262.dat:272"]')).toHaveAttribute(
@@ -481,6 +499,6 @@ test('the completed assembly opens a picked part’s step on first visit and aft
 			'true'
 		);
 		await page.mouse.move(1, 1);
-		await slider(page).fill('45');
+		await slider(page).fill('46');
 	}
 });

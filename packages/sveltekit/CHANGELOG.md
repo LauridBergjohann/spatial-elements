@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- Use Page Sections 0.14.0, localize assembly and navigation controls and style hero copy through CSS variables. Coordinate route preparation, backdrop readiness and reversible transitions with shared timing, typed events and stable media IDs. Validate serialized model resources and scene references before rendering.
+- Use Page Sections 0.14.0, localize assembly and navigation controls and style hero copy through CSS variables. Coordinate route preparation, backdrop readiness and reversible transitions with shared timing, typed events and stable media IDs. Keep the controls available as assembly instructions resize in split view.
 
 ### Patch Changes
 
