@@ -93,6 +93,33 @@ for (const outcome of outcomes) {
 				throw Error('Same URL without registration');
 			if (nav.begin({ ...request, type: 'popstate' }, link, driver))
 				throw Error('History traversal');
+			if (outcome === 'complete') {
+				const outside = document.querySelector<HTMLAnchorElement>('#outside')!;
+				const matches = (url: string, type = 'link') => {
+					outside.href = url;
+					const started = nav.begin({ ...request, type, to: { url: new URL(outside.href) } },
+						type === 'link' ? outside : undefined, driver, document.body);
+					nav.cancelPending();
+					return started;
+				};
+				const options = { target: 'notes', backdrop: 'sample', preview: () => paper } as const;
+				if (matches('/sheet.html')) throw Error('Route matching must be opt-in');
+				reg.update({ ...options, matchLinks: 'exact' });
+				if (!matches('/sheet.html') || matches('/sheet.html?a=1')) throw Error('Exact link matching');
+				reg.update({ ...options, matchLinks: 'pathname' });
+				if (!matches('/sheet.html?a=1&a=2') || !matches('/sheet.html', 'popstate') ||
+					matches('/sheet.html#section') || matches('/sheet.html/story') || matches('https://example.org/sheet.html'))
+					throw Error('Incorrect panel route');
+				const other = link.cloneNode(true) as HTMLAnchorElement;
+				paper.append(other);
+				const duplicate = htmlTransition(other, { ...options, matchLinks: 'pathname' });
+				if (matches('/sheet.html')) throw Error('Ambiguous panel route');
+				duplicate.destroy();
+				other.remove();
+				paper.style.visibility = 'hidden';
+				if (matches('/sheet.html')) throw Error('Hidden panel');
+				paper.style.visibility = '';
+			}
 			if (outcome === 'degenerate') paper.style.transform = 'scale(0)';
 			const started = nav.begin(request, link, driver);
 			if (started === (outcome === 'degenerate')) throw Error('Unexpected activation');
@@ -229,12 +256,13 @@ test('stable media IDs bridge different URLs after the stage releases fragment s
 		history.replaceState({}, '', link.href);
 		document.querySelector('[data-spatial-hero]')!.remove();
 		const url = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"></svg>');
-		document.body.insertAdjacentHTML('beforeend', `<div style="height:2200px"></div>
+		document.body.insertAdjacentHTML('beforeend', `<style>html { scroll-behavior:smooth } #lake {scroll-margin-top:68px}</style>
+			<div style="height:480px"></div>
 			<section id="lake"><img src="${url}" alt="Decoy" width="40" height="20">
-			<figure data-spatial-media-id="regatta"><img src="${url}" alt="Regatta" width="600" height="300"></figure></section>`);
+			<figure data-spatial-media-id="regatta"><img src="${url}" alt="Regatta" width="600" height="300"></figure></section><div style="height:1400px"></div>`);
 		load.resolve();
 	});
-	await expect(page.locator('#lake')).toBeInViewport();
+	await expect.poll(() => page.locator('#lake').evaluate((node) => node.getBoundingClientRect().top)).toBe(68);
 	await expect(page.locator('[data-spatial-html-flight]')).toHaveAttribute('data-elapsed', '310');
 	await expect(page.locator('[data-spatial-shared-image] img')).toHaveAttribute('src', /^data:image/);
 });

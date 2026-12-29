@@ -18,6 +18,22 @@ SvelteKit owns URL history, scrolling and focus.
 | An ordinary HTML list or article | Register `htmlTransition` on the link and give one opaque panel the matching `data-spatial-html-target` | 900 ms |
 | A photo inside a section | Match the placement, `data-spatial-photo` and section image URL | 620 ms |
 
+By default only the registered surface link opens its panel. Opt in with
+`matchLinks: 'exact'` to include navigation links and history visits to the
+same URL. Use `'pathname'` when queries select filters within one overview.
+Pass the original URL through SvelteKit, including repeated parameters. Require
+one visible source in the active stage. Leave fragments to anchor navigation.
+
+A print may already be visible during smooth scrolling. Settle the anchor
+immediately before measuring, using its scroll margin, and track its bounds
+during flight. Check the last frame against the visible image after cleanup
+on both narrow and wide layouts. Include a late layout shift in the test.
+
+For touch layouts, choose `highlight.buttonPosition` to leave the nearest
+link clear even at maximum tilt. Use camera `sensorParallax` when the tilt
+range needs to differ from pointer `parallax`. Check the poster at the same
+crop with WebGPU off, then check tilt and reduced motion in the enhanced scene.
+
 For a list, pass the whole window as the preview. Keep its images, background
 and text together. Give both panels opaque backgrounds. At 32% of the forward
 timeline the window leaves the projected surface at its current four corners.

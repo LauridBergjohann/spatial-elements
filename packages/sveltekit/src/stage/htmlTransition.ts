@@ -24,6 +24,9 @@ export interface HtmlTransitionOptions {
 	backdrop: string;
 	/** Language-independent value of the receiving element's data attribute. */
 	target: string;
+	/** Reuse the visible panel on other links and history visits. Pathname
+	 * allows a different query string. Fragments always keep native behaviour. */
+	matchLinks?: 'exact' | 'pathname';
 	/** Defaults to the link. Return its window when only the title bar is a link. */
 	preview?: (link: HTMLAnchorElement) => HTMLElement;
 }
@@ -76,6 +79,22 @@ function returnFrame(hero: HTMLElement, photo: HTMLImageElement) {
 		(el) => el.dataset.spatialPhoto && new URL(el.dataset.spatialPhoto, location.href).href === photo.src && visibleArea(el)
 	);
 	return matches.length === 1 ? matches[0] : undefined;
+}
+
+// A menu or prose link can share a registered panel without a synthetic click.
+function panelFor(stage: HTMLElement, url: URL) {
+	if (url.hash || url.origin !== location.origin) return;
+	let match: Source | undefined;
+	for (const anchor of stage.querySelectorAll<HTMLAnchorElement>('[data-spatial-hero] [data-spatial-surface] a[href]')) {
+		const mode = sources.get(anchor)?.matchLinks;
+		if (!mode || anchor.hash || anchor.pathname !== url.pathname ||
+			(mode === 'exact' && anchor.search !== url.search) || !anchor.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+		const source = identify(anchor, new URL(anchor.href));
+		if (!source) continue;
+		if (match) return;
+		match = source;
+	}
+	return match;
 }
 
 function identify(link: HTMLAnchorElement, url: URL): Source | undefined {
@@ -195,12 +214,16 @@ export class HtmlNavigation {
 		this.pending?.clear();
 	}
 
-	begin(route: Route, link: HTMLAnchorElement | undefined, driver: PortalDriver | null) {
+	begin(route: Route, link: HTMLAnchorElement | undefined, driver: PortalDriver | null, stage?: HTMLElement) {
 		this.cancelPending();
 		this.flight?.finish();
-		if (!driver || !link || route.type !== 'link' || !route.event || !route.to) return false;
+		if (!driver || !route.to || !route.event || (route.type !== 'link' && route.type !== 'popstate')) return false;
+		if (route.type === 'link' && (!link || link.href !== route.to.url.href || link.hasAttribute('download') ||
+			(link.target && link.target !== '_self'))) return false;
 		try {
-			const source = identify(link, route.to.url);
+			const source = route.type === 'link' && link && (sources.has(link) || link.dataset.heroPlacement)
+				? identify(link, route.to.url)
+				: stage && panelFor(stage, route.to.url);
 			if (!source) return false;
 			// Hold the last submitted pose while Kit loads the route. No goto,
 			// competing transition, or wait on navigation.complete.
@@ -425,14 +448,18 @@ class HtmlFlight extends Flight {
 					if (this.abort.signal.aborted || location.href !== url.href) return release();
 					const id = url.hash ? decodeURIComponent(url.hash.slice(1)) : source.sectionId;
 					const section = id ? document.getElementById(id) : document;
-					// Kit's anchor scroll can precede the stage releasing its scroll lock.
-					if (url.hash && section instanceof HTMLElement && !visibleArea(section))
+					// A partly visible section may still be scrolling. Settle the
+					// destination before matching the image, respecting scroll-margin.
+					if (url.hash && section instanceof HTMLElement)
 						section.scrollIntoView({ behavior: 'instant' });
 					const image = section && matchingImage(section, source.photo, source.mediaId);
 					if (!image) return release();
 					await image.decode();
 					if (this.abort.signal.aborted || location.href !== url.href || !image.isConnected)
 						return release();
+					// Decoding can change the height of content preceding this anchor.
+					if (url.hash && section instanceof HTMLElement)
+						section.scrollIntoView({ behavior: 'instant' });
 					hold();
 					this.wall(this.driver, url, preview, image, below ? [room, below] : [room], false);
 				})

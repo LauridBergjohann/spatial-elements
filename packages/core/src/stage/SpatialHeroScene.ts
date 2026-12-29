@@ -112,6 +112,10 @@ export class SpatialHeroScene {
 	private readonly interactionInk = new HighlightMotion<number>();
 	private motion = new THREE.Vector2();
 	private aim = new THREE.Vector2();
+	// Damp the sensor contribution alongside the combined input. Switching
+	// to a mouse must not rescale the pose already visible on screen.
+	private tiltAim = new THREE.Vector2();
+	private tiltMotion = new THREE.Vector2();
 	private lastMotion = 0;
 	private orbit = new SceneOrbit();
 	private blend?: EnvironmentBlend;
@@ -191,6 +195,7 @@ export class SpatialHeroScene {
 		this.leave();
 		this.frozen = true;
 		this.aim.copy(this.motion);
+		this.tiltAim.copy(this.tiltMotion);
 		for (const stop of this.inputReleases.splice(0)) stop();
 	}
 
@@ -249,6 +254,7 @@ export class SpatialHeroScene {
 						if (!coasting) {
 							previewOrbits.set(registration, this.orbit);
 							this.aim.copy(this.motion);
+		this.tiltAim.copy(this.tiltMotion);
 							this.invalidate();
 						}
 						return this.orbit.turn(dx, dy, width, height, limits, true);
@@ -436,7 +442,8 @@ export class SpatialHeroScene {
 					)
 						return;
 					this.aim.set(...heroSensorTarget(getListDeviceYaw(), getListDevicePitch())).multiplyScalar(1.25);
-					if (this.aim.distanceToSquared(this.motion) > 0.0004) this.invalidate();
+					this.tiltAim.copy(this.aim);
+					if (this.aim.distanceToSquared(this.motion) > 0.0004 || this.tiltAim.distanceToSquared(this.tiltMotion) > 0.0004) this.invalidate();
 				})
 			);
 		}
@@ -1043,17 +1050,22 @@ export class SpatialHeroScene {
 				}
 			}
 			if (frame.reducedMotion) this.aim.set(0, 0);
+			if (frame.reducedMotion || this.binding.preview) this.tiltAim.set(0, 0);
 			this.controls?.advance(now, frame.reducedMotion);
 			this.cardDrag?.advance(now, frame.reducedMotion);
 			if (this.orbit.step(now, frame.reducedMotion)) this.invalidate();
 			const dt = Math.min(32, now - this.lastMotion);
 			this.lastMotion = now;
-			if (frame.reducedMotion || this.motion.distanceToSquared(this.aim) < 0.0001)
+			if (frame.reducedMotion || (this.motion.distanceToSquared(this.aim) < 0.0001 &&
+				this.tiltMotion.distanceToSquared(this.tiltAim) < 0.0001)) {
 				this.motion.copy(this.aim);
-			else {
+				this.tiltMotion.copy(this.tiltAim);
+			} else {
 				const card = !!this.previewPointer.lengthSq() && !!this.binding.preview?.hitArea.matches('.ps-card');
 				const speed = this.trackingHero ? this.heroSpeed.response(now) : cardResponse;
-				this.motion.lerp(this.aim, this.entry.blend(now, dt, speed, this.trackingHero || card));
+				const blend = this.entry.blend(now, dt, speed, this.trackingHero || card);
+				this.motion.lerp(this.aim, blend);
+				this.tiltMotion.lerp(this.tiltAim, blend);
 				this.invalidate();
 			}
 		}
@@ -1071,7 +1083,7 @@ export class SpatialHeroScene {
 		const manualKey = this.orbit.adjusted ? `/${manualWeight}/${yaw}/${pitch}/${dolly}/${x}/${y}` : '';
 		const surfaces = this.registration.surfaces;
 		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${this.portal?.t ?? ''}` : '';
-		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}${manualKey}${surfaceKey}`;
+		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}/${this.tiltMotion.x}/${this.tiltMotion.y}${manualKey}${surfaceKey}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
@@ -1102,6 +1114,7 @@ export class SpatialHeroScene {
 						target: vector('target'),
 						fov: lerp(a.fov ?? 36, b.fov ?? 36),
 						parallax: lerp(a.parallax ?? 1, b.parallax ?? 1),
+						sensorParallax: lerp(a.sensorParallax ?? a.parallax ?? 1, b.sensorParallax ?? b.parallax ?? 1),
 						minAspect: lerp(a.minAspect ?? 0, b.minAspect ?? 0)
 					};
 		const end = !frame.reducedMotion && !portrait ? (config.compactCamera ?? pose) : pose;
@@ -1131,6 +1144,8 @@ export class SpatialHeroScene {
 		this.camera.lookAt(look);
 		const baseGain = pose.parallax ?? 1;
 		const gain = THREE.MathUtils.lerp(baseGain, config.camera.previewParallax ?? baseGain, previewWeight);
+		const tiltGain = pose.sensorParallax ?? baseGain;
+		const extraTilt = (tiltGain - baseGain) * weight * (1 - previewWeight);
 		// Ease the card distance back to the authored pose, including reverse flights.
 		const travel =
 			config.environment.groundProjection || config.environment.panoramaProjection ? 0.012 : 0.045;
@@ -1141,13 +1156,13 @@ export class SpatialHeroScene {
 		// Decide from the whole input range, so moving to an edge cannot
 		// switch capture modes mid-gesture on a custom, high-gain camera.
 		const anchored = !this.portal && this.world?.value.focus && !flightFrame && !this.orbit.adjusted &&
-			this.camera.fov >= 32 && Math.abs(gain) * 2.6 <= 3.2;
+			this.camera.fov >= 32 && Math.max(Math.abs(gain), Math.abs(tiltGain)) * 2.6 <= 3.2;
 		if (anchored) {
 			this.roomCamera.copy(this.camera);
 			this.orbit.apply(this.roomCamera, look, radius, manualWeight, 0, 0, shift);
 		}
 		this.orbit.apply(this.camera, look, radius, manualWeight,
-			offsetX * gain * 0.026, offsetY * gain * 0.014, shift);
+			(offsetX * gain + this.tiltMotion.x * extraTilt) * 0.026, (offsetY * gain + this.tiltMotion.y * extraTilt) * 0.014, shift);
 		if (this.portal) {
 			this.portal.sample(this.camera);
 			this.canvas.closest<HTMLElement>('[data-spatial-hero]')?.style.setProperty('--portal-height', height + 'px');
@@ -1478,6 +1493,7 @@ export class SpatialHeroScene {
 	private trackHero(x: number, y: number) {
 		this.entry.update(1, performance.now());
 		this.trackingHero = true;
+		this.tiltAim.set(0, 0);
 		this.aim.set(x, y).clampScalar(-1, 1).multiplyScalar(2.1);
 	}
 	private enterCanvas = (event: PointerEvent) => {
@@ -1528,6 +1544,7 @@ export class SpatialHeroScene {
 		this.pendingPointer = undefined;
 		// Freeze the last submitted pose, even midway through damping.
 		this.aim.copy(this.motion);
+		this.tiltAim.copy(this.tiltMotion);
 		if (this.hovered !== undefined) {
 			this.hover();
 			this.dirty = true;
@@ -1599,6 +1616,8 @@ export class SpatialHeroScene {
 		this.support = 1;
 		this.aim.set(0, 0);
 		this.motion.set(0, 0);
+		this.tiltMotion.set(0, 0);
+		this.tiltAim.set(0, 0);
 		this.activated = undefined;
 		for (const model of this.models) model.anchor = undefined;
 		this.target?.dispose();
