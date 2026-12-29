@@ -6,7 +6,7 @@ import { heroMotion, photoDuration, advancePortal, interpolateQuad, portalDurati
 
 describe('portal projection', () => {
 	it('shares the hero curve between monitor and photo flights of different lengths', () => {
-		expect(photoDuration).toBeLessThan(portalDuration);
+		expect(photoDuration).toBe(620);
 		expect(advancePortal(photoDuration - 5, 32, photoDuration)).toBe(photoDuration);
 		for (const time of [0, 0.125, 0.25, 0.32, 0.5, 0.75, 0.875, 1]) {
 			expect(portalProgress(time * portalDuration)).toBeCloseTo(heroMotion(time), 10);

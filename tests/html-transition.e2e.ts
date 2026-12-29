@@ -149,11 +149,20 @@ for (const outcome of outcomes) {
 			await expect(flight.locator('[data-spatial-shared-image]')).toHaveCount(0);
 			for (const key of ['x', 'y', 'width', 'height'] as const)
 				expect(Math.abs(after![key] - before![key])).toBeLessThan(0.25);
+			const preview = flight.locator('.paper').locator('..');
+			// Check both shoulders outside the old 64-79% blend window.
+			const opacity = () => preview.evaluate((el) => Number(getComputedStyle(el).opacity));
+			await step(0.62);
+			expect(await opacity()).toBeCloseTo(0.92, 2);
+			await expect(page.locator('section')).toHaveCSS('opacity', '1');
 			await step(0.715);
 			await expect(flight.locator('.paper')).toHaveCSS('opacity', '1');
-			await expect(flight.locator('.paper').locator('..')).toHaveCSS('opacity', '0.5');
+			await expect(preview).toHaveCSS('opacity', '0.5');
 			await expect(page.locator('section')).toHaveCSS('opacity', '1');
-			await step(0.83);
+			await step(0.81);
+			expect(await opacity()).toBeCloseTo(0.08, 2);
+			await step(0.87);
+			await expect(preview).toHaveCSS('opacity', '0');
 			await expect(page.locator('section')).toHaveCSS('opacity', '1');
 			if (outcome === 'complete') {
 				await step(1);

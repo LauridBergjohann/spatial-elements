@@ -1,5 +1,13 @@
 # @spatial-elements/core
 
+## 1.2.0
+
+### Minor Changes
+
+- b145a40: Project live HTML surfaces onto hero meshes and scene planes. Share backdrop geometry between a display and a destination and drive forward and return travel with a common camera curve.
+
+  Select baked contact shadows for the active lighting and blend them between hero scenes.
+
 ## 1.1.1
 
 ### Patch Changes

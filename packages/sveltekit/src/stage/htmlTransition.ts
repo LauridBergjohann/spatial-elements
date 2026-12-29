@@ -27,6 +27,12 @@ export interface HtmlTransitionOptions {
 	preview?: (link: HTMLAnchorElement) => HTMLElement;
 }
 
+// Forward fractions of the same clock in both directions. Keep the
+// outgoing page opaque behind the panel throughout the crossfade.
+const panelLift = 0.32;
+const blendStart = 0.57;
+const blendEnd = 0.86;
+
 const sources = new WeakMap<HTMLAnchorElement, HtmlTransitionOptions>();
 
 export function htmlTransition(link: HTMLAnchorElement, options: HtmlTransitionOptions) {
@@ -473,7 +479,7 @@ class HtmlFlight extends Flight {
 						below.style.opacity = String(1 - ramp(t, 0.45, 0.68));
 					}
 					room.style.opacity = String(1 - ramp(t, 0.55, 0.72));
-					if (!handoff && t >= 0.32) {
+					if (!handoff && t >= panelLift) {
 						handoff = lift(host, preview, final, end, p);
 						this.cleanup.push(handoff.reset);
 					}
@@ -552,7 +558,7 @@ function lift(
 			preview.style.transform = 'scale(' + zoom + ')';
 			// Composite the entire opaque preview over the real panel. Only
 			// the top layer fades, so the two contributions always sum to one.
-			const phase = ramp(t, 0.64, 0.79);
+			const phase = ramp(t, blendStart, blendEnd);
 			const amount = phase * phase * (3 - 2 * phase);
 			shell.style.opacity = String(1 - amount);
 			if (!amount) destination.style.opacity = '0';
@@ -794,7 +800,7 @@ class ReturnFlight extends Flight {
 		});
 		// Project once at the same lens position where the forward
 		// animation lifts. The final few frames use the real surface.
-		const start = portalProgress(0.32 * portalDuration);
+		const start = portalProgress(panelLift * portalDuration);
 		camera.draw(start);
 		const handoff = lift(
 			this.host,
@@ -818,12 +824,12 @@ class ReturnFlight extends Flight {
 			for (const node of others)
 				node.style.setProperty('--portal-copy', String(1 - ramp(t, 0, 0.26)));
 			canvas.style.setProperty('--portal-bezel', String(1 - ramp(t, 0.66, 0.92)));
-			old.style.opacity = String(ramp(t, 0.5, 0.64));
+			old.style.opacity = String(ramp(t, blendStart - 0.14, blendStart));
 			for (const row of below) {
 				row.style.translate = '0 ' + px(p * (goal.y - rect.height));
 				row.style.opacity = String(1 - ramp(t, 0.45, 0.68));
 			}
-			if (!docked && t < 0.32) {
+			if (!docked && t < panelLift) {
 				docked = true;
 				handoff.reset();
 				this.host.dataset.htmlHandoff = '';

@@ -42,6 +42,8 @@ Configure a trusted publisher for each package with owner `LauridBergjohann`, re
 
 Before a release, review the diff from the last published revision. Include these checks in the PR or release report.
 
+For changes to navigation or motion, use the [transition guidelines](spatial-surfaces.md#transition-guidelines) and record forward, return and fallback checks in the PR.
+
 1. For each changed public component, prop, default or interaction, locate the relevant guide, showcase and feature in `apps/website/src/lib/features/catalog.ts`. Check the example at phone and desktop sizes and with WebGPU disabled. Give one reason for leaving a related page unchanged.
 2. Run `npm run docs:types` after API changes. Keep one name for a heading and its menu entry. Run `node scripts/tutorial.mjs --write` after editing the starter. Check the text and all four downloads against the sample. A change to this example needs a fresh install and a visit to both routes.
 3. Compare visible behaviour with the clip, poster, comparison, feature overview and home trailer. Check the action, label, order and chapter timing. Replace affected media using [the recording guide](../tooling/features/README.md). For workstation changes regenerate the [print guide and previews](../tooling/asset-pipeline/README.md#ergonomic-workstation-item-a1002006243).

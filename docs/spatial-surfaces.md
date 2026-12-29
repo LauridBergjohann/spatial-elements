@@ -4,6 +4,59 @@ Use the [hero guide](../apps/website/src/routes/docs/sections/hero/+page.svelte)
 and the [consumer desk](../apps/website/src/lib/showcase/DeskDisplay.svelte)
 as working examples.
 
+## Transition guidelines
+
+Choose one owner for each navigation. The application supplies routes, stable
+IDs and artwork. Keep native links and a complete server-rendered destination.
+The stage takes care of projection, temporary layers and their disposal.
+SvelteKit owns URL history, scrolling and focus.
+
+| Destination | Connection | Timing |
+| --- | --- | --- |
+| Another hero with shared models | Match the placement IDs in one persistent stage | 900 ms, including the prewarmed start |
+| A backdrop containing the same artwork | Match `data-portal-trigger`, backdrop ID and `data-portal-item` | 900 ms |
+| An ordinary HTML list or article | Register `htmlTransition` on the link and give one opaque panel the matching `data-spatial-html-target` | 900 ms |
+| A photo inside a section | Match the placement, `data-spatial-photo` and section image URL | 620 ms |
+
+For a list, pass the whole window as the preview. Keep its images, background
+and text together. Give both panels opaque backgrounds. At 32% of the forward
+timeline the window leaves the projected surface at its current four corners.
+Between 57% and 86% (513 to 774 ms), fade the preview over the fully opaque
+destination with smoothstep. Fading both layers exposes the page background.
+A framed print has a different purpose. Keep that photograph at full opacity
+while the surrounding page changes.
+
+On the return to a scene, call `returnToSpatial` once from the shared layout's
+`onNavigate`. Pass the outgoing layers in paint order and the matching panel
+or candidate images. Let the helper choose the most visible image. If it claims
+the navigation, skip the generic page transition. Test Back and a normal home
+link. An absent target, missing WebGPU or reduced motion must leave a usable
+page. Keep temporary copies inert, release every listener and restore inline
+styles on completion, interruption, route failure and timeout.
+
+### Changing motion
+
+1. Edit [transitionTiming.ts](../packages/core/src/catalog/transitionTiming.ts)
+   for the shared travel curve `heroMotion` (cubic-bezier(0.5, 0, 0.5, 1)) and
+   nominal travel times. [portalGeometry.ts](../packages/core/src/stage/portalGeometry.ts)
+   exposes those durations and caps portal clock steps at 45 ms. Slow frames
+   can extend wall time. Route preparation and the failure timeout are separate.
+2. Use the same normalized time for the camera, DOM, shadow and reveal layers.
+   Use `heroMotion(t)` for distance and the linear fraction `t` for fade
+   intervals. On return sample the same path at `1 - t`. Keep the lift and
+   blend thresholds in [htmlTransition.ts](../packages/sveltekit/src/stage/htmlTransition.ts).
+   Reserve local CSS for decoration. Avoid a second clock or a second easing
+   function on a moving layer. Catalog reveals and hover feedback are separate
+   interactions and retain their own timings.
+3. Check `portalGeometry.spec.ts`, `HeroJourney.spec.ts`, `tests/html-transition.e2e.ts`
+   and `tests/apps/spatial-surfaces.app.ts`. Compare the first frame, lift,
+   both sides of the blend, midpoint and final swap in both directions. Check
+   a cold load, portrait and landscape, keyboard, touch, scroll, resize,
+   rapid Back/Forward, reduced motion and a poster without WebGPU.
+4. Update this table, the [hero guide](../apps/website/src/routes/docs/sections/hero/+page.svelte)
+   and affected recordings together. Document any deliberate timing difference
+   and the interaction it serves in the release review.
+
 ## Rendering
 
 A surface belongs to a mounted hero. Svelte owns the DOM and its event
@@ -177,7 +230,9 @@ root.dataset.portalTest = ''
 root.dataset.portalStep = '0'
 ```
 
-Set `portalStep` to elapsed milliseconds divided by 900 in either direction.
+Set `portalStep` to elapsed milliseconds divided by the nominal duration
+in either direction. HTML and photo flights report `data-elapsed` on
+`[data-spatial-html-flight]`.
 Read `data-elapsed` and `data-progress` on `[data-portal-flight]`. At step
 one compare the projected landmarks with the final page after setting
 `root.dataset.portalSwap = ''`. Delete that key and reset the step to zero

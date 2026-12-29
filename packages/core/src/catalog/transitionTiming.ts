@@ -8,6 +8,10 @@ export const easeOutQuad = (t: number) => 1 - (1 - t) ** 2;
 export const easeOutQuadCss = 'cubic-bezier(0.3333333333,0.6666666667,0.6666666667,1)';
 export const easeInOutSine = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
+// Nominal travel times in ms. See docs/spatial-surfaces.md before changing.
+export const heroDuration = 900;
+export const framedPhotoDuration = 620;
+
 /** Shared acceleration for a travelling model or photograph. */
 export function heroMotion(progress: number) {
 	// cubic-bezier(.5, 0, .5, 1). Invert x(u) with three Newton steps.
@@ -21,7 +25,7 @@ export function heroMotion(progress: number) {
 
 /** Hero-to-hero only. A prepared first paint already shows a hint of motion. */
 export function heroJourneyTiming(elapsed: number, prewarmed = false) {
-	const time = clampProgress(elapsed / 900);
+	const time = clampProgress(elapsed / heroDuration);
 	const progress = prewarmed ? 0.05 + 0.95 * time : time;
 	const motion = heroMotion(progress);
 	// Let the reveal start immediately at the pick while it follows the acceleration.
