@@ -170,6 +170,12 @@ for (const outcome of outcomes) {
 				);
 			expect(motion).toBeCloseTo(heroMotion(0.25), 6);
 			const before = await flight.locator('.paper').boundingBox();
+			if (outcome === 'complete') {
+				// The monitor image may still be decoding after cloning the surface.
+				await flight.locator('.paper img').evaluate(img => Object.defineProperties(img, {
+					complete: { value: false }, naturalWidth: { value: 0 }
+				}));
+			}
 			await step(0.4);
 			await expect(flight).toHaveAttribute('data-html-handoff', '');
 			await expect(flight.locator('[data-spatial-part]')).toHaveCount(2);

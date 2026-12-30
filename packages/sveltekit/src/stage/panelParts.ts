@@ -69,7 +69,9 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 		if (Math.min(a.width, a.height, b.width, b.height) <= 0) continue;
 		const media = node.matches('img') ? node as HTMLImageElement : node.querySelector('img');
 		const picture = end.matches('img,video') ? end : end.querySelector('img,video');
-		if (media && (!media.naturalWidth || !picture)) continue;
+		// Cloned images can still be loading even when their original is
+		// already visible. The measured wrapper supplies both dimensions.
+		if (media && (!picture || media.hidden || !media.src || (media.complete && !media.naturalWidth))) continue;
 		if (!media && (picture || !node.textContent?.trim() || !end.textContent?.trim())) continue;
 
 		const part = document.createElement('div');
