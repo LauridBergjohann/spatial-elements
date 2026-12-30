@@ -119,6 +119,9 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 		layer.append(part);
 		tracks.push(u => {
 			const rect = panelPartRect(a, b, u, bend);
+			// When media changes sides, move it across before it expands
+			// over the arriving text. Both directions use the same path.
+			if (bend) rect.x = mix(a.x, b.x, 1 - (1 - u) ** 2);
 			part.style.transform = 'translate(' + px(rect.x) + ',' + px(rect.y) + ')';
 			part.style.width = px(rect.width);
 			part.style.height = px(rect.height);
