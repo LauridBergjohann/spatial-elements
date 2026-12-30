@@ -184,12 +184,14 @@ function guard(signal: AbortSignal, finish: () => void) {
 		'wheel',
 		'pointerdown',
 		'touchstart',
-		'resize',
 		'orientationchange',
 		'popstate',
 		'hashchange'
 	])
 		window.addEventListener(type, finish, opts);
+	// A video reports its intrinsic size when metadata arrives. Capturing that
+	// resize on window would abort the handoff to an article with a teaser.
+	window.addEventListener('resize', finish, { signal });
 	window.addEventListener(
 		'keydown',
 		(e) => {

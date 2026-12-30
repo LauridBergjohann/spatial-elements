@@ -38,7 +38,7 @@ for (const outcome of outcomes) {
 					<canvas></canvas>
 					<div class="surfaces"><div data-spatial-surface="card">
 						<div class="paper" style="position:absolute;top:110px;left:160px;width:210px;height:140px;background:#fff;transform:perspective(500px) rotateY(12deg)">
-							<a href="/sheet.html">Notes</a>
+							<a href="/sheet.html"><span data-spatial-transition-key="title">Notes</span></a>
 						</div>
 					</div></div>
 				</div>
@@ -53,7 +53,7 @@ for (const outcome of outcomes) {
 				);
 			const sampleImage = (
 				width: number
-			) => `<div data-sample-image style="width:${width}px;height:${width / 2}px;overflow:hidden">
+			) => `<div data-sample-image data-spatial-transition-key="cover" style="width:${width}px;height:${width / 2}px;overflow:hidden">
 				<img src="${url}" alt="" style="width:100%;height:100%;object-fit:cover"></div>`;
 			paper.insertAdjacentHTML('beforeend', sampleImage(80));
 			await paper.querySelector('img')!.decode();
@@ -134,7 +134,7 @@ for (const outcome of outcomes) {
 			for (let i = 0; i < count; i++)
 				document.body.insertAdjacentHTML(
 					'beforeend',
-					'<section style="margin:100px;width:780px;height:2800px;background:white;opacity:0.91" data-spatial-html-target="notes">Long notes' +
+					'<section style="margin:100px;width:780px;height:2800px;background:white;opacity:0.91" data-spatial-html-target="notes"><h1 data-spatial-transition-key="title">Long notes</h1>' +
 						sampleImage(400) +
 						'</section>'
 				);
@@ -172,6 +172,13 @@ for (const outcome of outcomes) {
 			const before = await flight.locator('.paper').boundingBox();
 			await step(0.4);
 			await expect(flight).toHaveAttribute('data-html-handoff', '');
+			await expect(flight.locator('[data-spatial-part]')).toHaveCount(2);
+			await page.locator('section').evaluate((section) => {
+				const video = document.createElement('video');
+				section.append(video);
+				video.dispatchEvent(new Event('resize'));
+				video.remove();
+			});
 			const after = await flight.locator('.paper').boundingBox();
 			await expect(flight.locator('[data-spatial-shared-image]')).toHaveCount(0);
 			for (const key of ['x', 'y', 'width', 'height'] as const)
@@ -204,6 +211,7 @@ for (const outcome of outcomes) {
 		await expect(
 			page.locator('section [data-sample-image][style*="visibility: hidden"]')
 		).toHaveCount(0);
+		await expect(page.locator('section [data-spatial-transition-key][style*="opacity: 0"]')).toHaveCount(0);
 		const result = await page.evaluate(() => {
 			document.dispatchEvent(new Event('sample'));
 			const { active, closed, disposed } = document.documentElement.dataset;
