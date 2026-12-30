@@ -34,6 +34,17 @@ export function interpolateQuad(a: Quad, b: Quad, t: number, bend = 0): Quad {
 	})) as Quad;
 }
 
+export interface PanelPartRect { x: number; y: number; width: number; height: number }
+
+/** Interpolate in panel-local pixels before applying its perspective transform. */
+export function panelPartRect(a: PanelPartRect, b: PanelPartRect, progress: number, bend = 0): PanelPartRect {
+	const u = clamp(progress);
+	return {
+		x: mix(a.x, b.x, u), y: mix(a.y, b.y, u) + 4 * u * (1 - u) * bend,
+		width: mix(a.width, b.width, u), height: mix(a.height, b.height, u)
+	};
+}
+
 // Map the four corners exactly. A bounding rectangle would lose the shear,
 // foreshortening and perspective divisor of a hovered DOM surface.
 export function quadMatrix([a, b, c, d]: Quad, width: number, height: number) {

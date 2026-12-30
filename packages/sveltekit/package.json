@@ -1,6 +1,6 @@
 {
   "name": "@spatial-elements/sveltekit",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "SvelteKit components and navigation for Spatial Elements.",
   "license": "MPL-2.0",
   "type": "module",
@@ -43,7 +43,7 @@
     "@lucide/svelte": "1.77.0",
     "@page-sections/core": "0.14.0",
     "@page-sections/svelte": "0.14.0",
-    "@spatial-elements/core": "^1.4.0"
+    "@spatial-elements/core": "^1.5.0"
   },
   "peerDependencies": {
     "@sveltejs/kit": "^3.4.0",

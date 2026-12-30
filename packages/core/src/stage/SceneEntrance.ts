@@ -41,6 +41,7 @@ export function sceneFrame(from: Box, to: Box, shift: number, t: number) {
 export class SceneEntrance {
 	private readonly box: DOMRect;
 	private readonly shift: number;
+	private readonly initial: Frame;
 	private radius: number;
 	private readonly canvas: HTMLCanvasElement;
 	private readonly origin: HTMLElement;
@@ -63,7 +64,8 @@ export class SceneEntrance {
 		this.layers = new SceneFlightLayers(source);
 		this.origin = source.canvas.parentElement!;
 		this.box = this.canvas.getBoundingClientRect();
-		this.shift = source.frame().shift ?? 0;
+		this.initial = source.frame();
+		this.shift = this.initial.shift ?? 0;
 		const container =
 			this.origin.closest<HTMLElement>('.media-viewport,.spatial-element-target') ?? this.origin;
 		const style = getComputedStyle(container);
@@ -176,6 +178,15 @@ export class SceneEntrance {
 		const next = this.returning
 			? sceneFrame(rect, this.box, frame.shift ?? 0, 1 - motion)
 			: sceneFrame(this.box, rect, this.shift, motion);
+		const hero = this.returning ? this.initial : frame;
+		const weight = 1 - next.previewWeight;
+		const result: Frame = next;
+		result.viewScale = 1 + ((hero.viewScale ?? 1) - 1) * weight;
+		next.shift += (hero.shift ?? 0) * weight;
+		if (hero.portraitMix !== undefined) {
+			const card = this.returning ? rect : this.box;
+			next.portraitMix = Number(card.width < card.height) * next.previewWeight + hero.portraitMix * weight;
+		}
 		if (this.returning) next.progress = this.scroll * (1 - next.previewWeight);
 		this.position(next, motion);
 		return next;

@@ -79,6 +79,14 @@
 		{
 			language: 'svelte',
 			code: "\u003c!-- Shared +layout.svelte -->\n\u003cscript lang=\"ts\">\n  import { onNavigate } from '$app/navigation'\n  import { BrandStageShell, createHeroResolver, returnToSpatial,\n    spatialNavigationKind } from '@spatial-elements/sveltekit'\n  import { theme } from '$lib/theme'\n  import { desk } from '$lib/desk'\n  import { bench } from '$lib/bench'\n  let { children } = $props()\n\n  // Page load returns sceneId for each connected hero.\n  const resolveHero = createHeroResolver({\n    accepts: url => url.pathname === '/desk/' || url.pathname === '/bench/',\n    scene: data => data.sceneId === desk.id ? desk : data.sceneId === bench.id ? bench : undefined\n  })\n\n  onNavigate(nav => {\n    if (spatialNavigationKind(nav)) return\n    if (nav.to?.url.pathname === '/desk/' && returnToSpatial(nav)) return\n    // Apply the site's ordinary fade here if desired.\n  })\n\u003c/script>\n\u003cBrandStageShell {theme} {resolveHero}>{@render children()}\u003c/BrandStageShell>"
+		},
+		{
+			language: 'svelte',
+			code: "\u003cSpatialHeroSection\n  {...hero}\n  contentAlignment=\"left\"\n  layout={{\n    mode: 'auto', stackPortrait: true,\n    sceneAspectRatio: 1.8, minSceneHeight: 200,\n    maxHeight: 'viewport', gap: 'md'\n  }}\n/>"
+		},
+		{
+			language: 'svelte',
+			code: '\u003c!-- In the SpatialSurface, inside the registered window -->\n\u003ca href="/trails/" use:htmlTransition={{ backdrop: \'lake\', target: \'guide\' }}>\n  \u003cspan data-spatial-transition-key="pier-title" style="display:block">North pier\u003c/span>\n  \u003cimg data-spatial-transition-key="pier-photo" src="/pier.webp" alt="North pier" />\n\u003c/a>\n\n\u003c!-- On the receiving page -->\n\u003csection data-spatial-html-target="guide" data-spatial-return-layer style="background:white">\n  \u003ch1 data-spatial-transition-key="pier-title">North pier\u003c/h1>\n  \u003cimg data-spatial-transition-key="pier-photo" src="/pier.webp" alt="North pier" />\n\u003c/section>'
 		}
 	];
 </script>
@@ -243,16 +251,28 @@
 				If the link is a title bar, set <code>preview: link =&gt; link.parentElement!</code>
 				in the action options to carry its whole window. The preview must contain the link and stay inside
 				the surface. The action measures the four corners, then reveals the real panel after SvelteKit
-				positions the page. The entire window crossfades between 57% and 86% of the flight. Give both
-				panels a solid background. Keep the text and images visible together and let the stage control
-				opacity.
+				positions the page. The window background and unmatched content crossfade between 57% and 86%
+				of the flight. Give both panels a solid background. Keep the text and images visible together
+				and let the stage control opacity.
 			</p>
 			<p>
 				Add <code>matchLinks: 'exact'</code> to reuse this panel for menu links, text links and
 				history visits to the same URL. Use <code>matchLinks: 'pathname'</code> for a filtered
 				overview such as <code>/trails/?region=alps</code>. The requested query stays intact.
-				Matching requires one visible source in the active stage. Fragments, detail pages and
-				external links keep their own navigation.
+				Matching requires one visible source in the active stage. Fragments, unregistered detail
+				pages and external links keep their own navigation.
+			</p>
+			<h3>Keep images and text together</h3>
+			<p>
+				Match individual elements with a unique <code>data-spatial-transition-key</code> in each panel.
+				Choose stable content IDs so filtering or reordering a list keeps the right pairs together. Images
+				travel inside the moving window. Text follows the same path and blends between line breaks. Unmatched
+				content keeps the panel fade.
+			</p>
+			{@render source(21)}
+			<p>
+				Give each article link its own target and use <code>preview</code> to select the containing window.
+				A video can take over from a thumbnail that matches its poster.
 			</p>
 			<h3>Returning to the scene</h3>
 			<p>
@@ -383,6 +403,19 @@
 				compact height.
 			</p>
 			{@render source(2)}
+			<h3>Fit the scene below the text</h3>
+			<p>
+				Pass <code>layout</code> to measure the expanded text and reserve space for controls. Auto
+				switches from split to stacked below 840 pixels. Set <code>stackPortrait</code>
+				to stack on tall tablets too. You can also choose overlay, split or stacked directly.
+			</p>
+			{@render source(20)}
+			<p>
+				Use <code>--spatial-scene-height</code> to size a backdrop below the copy. For a portrait
+				camera, set <code>subject</code> with fractional top and bottom bounds in the original shot. The
+				poster and camera trim spare space above the subject together. Large text and the minimum scene
+				height can extend the page beyond the viewport.
+			</p>
 			<p>
 				At 900px, two thirds gives 600px. With an 80px header, the scene collapses over 520px of
 				scrolling.

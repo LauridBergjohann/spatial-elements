@@ -321,6 +321,62 @@ export interface SpatialHeroScrollHeader {
 export type SpatialHeroContentAlignment = 'left' | 'center' | 'right';
 export type SpatialHeroContentVerticalAlignment = 'top' | 'center' | 'bottom';
 
+/** Responsive layout never shortens readable copy. Pixel limits apply to the open hero. */
+export interface SpatialHeroLayout {
+	mode?: 'auto' | 'split' | 'stacked' | 'overlay';
+	/** Stack below this width (840 by default). */
+	stackBelow?: number;
+	/** Also stack on taller viewports, independently of width. */
+	stackPortrait?: boolean;
+	maxHeight?: 'viewport' | number;
+	gap?: 'sm' | 'md' | 'lg' | number;
+	reserveControls?: boolean;
+	/** Preferred width / height of the area below the copy. */
+	sceneAspectRatio?: number;
+	minSceneHeight?: number;
+	maxSceneHeight?: number;
+	/** Vertical bounds in the authored camera frame. Crop unused space above the subject. */
+	subject?: { top: number; bottom: number; minHeight?: number };
+}
+
+export function heroLayoutMode(layout: SpatialHeroLayout, width: number, viewport: number) {
+	if (layout.mode && layout.mode !== 'auto') return layout.mode;
+	return width < (layout.stackBelow ?? 840) || (layout.stackPortrait && width <= viewport) ? 'stacked' : 'split';
+}
+
+export function fitHeroLayout(layout: SpatialHeroLayout, box: {
+	width: number; viewport: number; preferred: number; copyEnd: number; controls: number;
+}) {
+	const { width, viewport, preferred, copyEnd } = box;
+	const mode = heroLayoutMode(layout, width, viewport);
+	const gap = typeof layout.gap === 'number' ? Math.max(0, layout.gap) :
+		({ sm: 12, md: 24, lg: 40 })[layout.gap ?? 'md'];
+	const limit = Math.min(viewport, typeof layout.maxHeight === 'number' ? layout.maxHeight : Infinity);
+	const safe = layout.reserveControls === false ? 0 : box.controls;
+	const subject = mode === 'stacked' && layout.subject;
+	let height = Math.min(preferred, limit);
+	let shift = 0, scale = 1;
+	if (subject && subject.top >= 0 && subject.bottom > subject.top && subject.bottom <= 1) {
+		// Preserve the lower edge when only the unused upper band needs trimming.
+		// A shorter viewport can also shrink the projected subject uniformly.
+		const room = Math.max(1, limit - copyEnd - gap);
+		const reference = Math.min(preferred, room / (1 - subject.top),
+			Math.max(1, room - safe) / (subject.bottom - subject.top));
+		const tail = Math.max(safe, reference * (1 - subject.bottom));
+		const fitted = copyEnd + gap + (subject.bottom - subject.top) * reference + tail;
+		height = Math.max(Math.min(height, subject.minHeight ?? 0), fitted);
+		scale = reference / height;
+		shift = (reference * (subject.bottom - 0.5) + tail) / height - 0.5;
+	} else if (mode === 'stacked') {
+		const min = Math.max(0, layout.minSceneHeight ?? 160);
+		const ideal = Math.min(layout.maxSceneHeight ?? Infinity, width / Math.max(0.01, layout.sceneAspectRatio ?? 1.6));
+		height = Math.max(copyEnd + gap + min + safe, Math.min(limit, copyEnd + gap + ideal + safe));
+	} else {
+		height = Math.max(height, copyEnd + safe);
+	}
+	return { mode, height, shift, scale, sceneHeight: Math.max(0, height - copyEnd - gap - safe) };
+}
+
 export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */
 	preloadScenes?: readonly SpatialScene[];
@@ -334,6 +390,8 @@ export interface SpatialHeroSectionOptions extends SpatialHeroScene {
 	/** Position the entire block between the navigation and the bottom controls. */
 	contentVerticalAlignment?: SpatialHeroContentVerticalAlignment;
 	height?: string | SpatialHeroHeight;
+	/** Opt into automatic fitting of the open hero. */
+	layout?: SpatialHeroLayout;
 	/** Keep the enclosing page's breadcrumb trail over the open hero. */
 	showBreadcrumbs?: boolean;
 	/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */
@@ -428,6 +486,8 @@ export interface SpatialHeroRegistration {
 		/** Positive shifts move the product composition up, leaving space for copy. */
 		shift?: number;
 		portraitMix?: number;
+		/** Ratio of the authored to visible vertical field, in tangent space. */
+		viewScale?: number;
 		previewWeight?: number;
 		flight?: boolean;
 		progress: number;

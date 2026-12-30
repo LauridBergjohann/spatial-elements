@@ -20,6 +20,8 @@
 		heroScanEnabled,
 		spatialHeroCompactHeight,
 		spatialHeroHeightCSS,
+		fitHeroLayout,
+		heroLayoutMode,
 		sampleSpatialHero,
 		type SpatialHeroRegistration,
 		type SpatialHeroSectionOptions
@@ -58,6 +60,7 @@
 		contentAlignment,
 		contentVerticalAlignment,
 		height,
+		layout: recipe,
 		showBreadcrumbs = false,
 		highlight = false,
 		environment,
@@ -133,7 +136,7 @@
 				: (visual.querySelector<HTMLAnchorElement>(`[data-hero-link="${index}"]`) ?? undefined);
 		hovered?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
 	}
-	const aligned = $derived(contentAlignment !== undefined || contentVerticalAlignment !== undefined);
+	const aligned = $derived(!!recipe || contentAlignment !== undefined || contentVerticalAlignment !== undefined);
 	let copy: HTMLDivElement, block: HTMLDivElement, titleBox: HTMLDivElement, heading: HTMLHeadingElement;
 	let contentTop = 0,
 		start = 0,
@@ -184,6 +187,8 @@
 		};
 	});
 	let navigationHeight = 0;
+	let probe: HTMLDivElement;
+	let fit: ReturnType<typeof fitHeroLayout> | undefined;
 	onMount(() => {
 		const host = placeholder.closest<HTMLElement>('.stage-dom-layer');
 		if (!host) return;
@@ -263,6 +268,27 @@
 				visual.style.setProperty('--hero-gap', style.getPropertyValue('--ps-grid-gap'));
 				// Measure the open layout, never the transformed heading. Neither
 				// the column nor the title box changes size while the hero collapses.
+				if (recipe) {
+					const viewport = Math.min(innerHeight, probe.offsetWidth || innerHeight);
+					visual.dataset.composition = heroLayoutMode(recipe, width, viewport);
+					const copyEnd = parseFloat(getComputedStyle(copy).paddingTop) + block.getBoundingClientRect().height;
+					fit = fitHeroLayout(recipe, {
+						width, viewport, preferred: probe.offsetHeight, copyEnd,
+						controls: (highlight || scrollIndicatorLabel) ? parseFloat(getComputedStyle(probe).paddingBottom) : 0
+					});
+					visual.style.setProperty('--spatial-scene-height', fit.sceneHeight + 'px');
+					visual.style.setProperty('--spatial-frame-height', fit.height * fit.scale + 'px');
+					visual.style.setProperty('--spatial-frame-offset', -fit.height * fit.shift + 'px');
+					copy.style.minHeight = fit.height + 'px';
+					copy.style.paddingBottom = fit.mode === 'stacked' ? '0px' : '';
+				} else if (fit) {
+					fit = undefined;
+					delete visual.dataset.composition;
+					copy.style.removeProperty('min-height');
+					copy.style.removeProperty('padding-bottom');
+					for (const key of ['scene-height','frame-height','frame-offset'])
+						visual.style.removeProperty('--spatial-' + key);
+				}
 				const area = copy.getBoundingClientRect();
 				const title = titleBox.getBoundingClientRect();
 				fullHeight = area.height;
@@ -311,12 +337,13 @@
 			measure();
 		}
 
+		resize.observe(probe);
 		resize.observe(placeholder);
 		resize.observe(host);
 		const layout = new MutationObserver(observeLayout);
 		layout.observe(visual, {
 			attributes: true,
-			attributeFilter: ['data-align', 'data-vertical', 'data-trail']
+			attributeFilter: ['data-align', 'data-vertical', 'data-trail', 'data-hero-layout']
 		});
 		observeLayout();
 		let firstPaint = 0;
@@ -400,7 +427,11 @@
 				// Registration runs inside the stage effect. Scrolling must not rebind the scene.
 				if (document.hidden || untrack(() => progress) > 0) controls?.cancel();
 			},
-			frame: () => ({ width, height: fullHeight, contentTop, progress, reducedMotion }),
+			frame: () => ({
+				width, height: fullHeight, contentTop, progress, reducedMotion,
+				shift: fit?.shift, viewScale: fit?.scale,
+				portraitMix: fit && fit.mode !== 'overlay' ? Number(fit.mode === 'stacked') : undefined
+			}),
 			onReady: (value, syncLinks) => {
 				if (value && !ready && syncLinks) void tick().then(syncLinks);
 				if (value !== ready && controls) {
@@ -461,6 +492,7 @@
 		bind:this={visual}
 		class="spatial-hero"
 		data-spatial-hero
+		data-hero-layout={recipe && JSON.stringify(recipe)}
 		data-stage-fixed-overlay={pinTitle && progress === 1 ? '' : undefined}
 		data-overlay-tone={overlayTone}
 		class:withTrail={showBreadcrumbs}
@@ -545,6 +577,7 @@
 				</nav>
 			{/if}
 		</div>
+		<div class="measure" aria-hidden="true" bind:this={probe}></div>
 		<div class="shade"></div>
 		{#if returning}
 			<button type="button" class="top" aria-label={topLabel} onclick={toTop}>
@@ -874,6 +907,27 @@
 	}
 	section > .aligned .scene {
 		height: 100%;
+	}
+	.measure {
+		display: none;
+		position: absolute;
+		visibility: hidden;
+		pointer-events: none;
+		box-sizing: border-box;
+		width: 100svh;
+		height: var(--spatial-hero-preferred-height, var(--hero-open-height));
+		padding-bottom: max(76px, calc(env(safe-area-inset-bottom) + 56px));
+	}
+	[data-hero-layout] > .measure { display: block; }
+	.spatial-hero:global([data-composition='stacked']) .copy { justify-content: flex-start; }
+	.spatial-hero:global([data-composition='stacked']) .block { width: 100%; }
+	.spatial-hero:global([data-composition='split']) .block { width: 44%; }
+	.spatial-hero:global([data-composition='split']):not([data-align='right']) .copy { align-items: flex-start; }
+	.spatial-hero:global([data-composition='overlay']) .block { width: min(100%, 1050px); }
+	.spatial-hero:global([data-composition='stacked']) :is(picture, .poster) {
+		inset: calc(50% + var(--spatial-frame-offset, 0px)) 0 auto;
+		height: var(--spatial-frame-height, 100%);
+		translate: 0 -50%;
 	}
 	.aligned .copy {
 		--trail: 0px;

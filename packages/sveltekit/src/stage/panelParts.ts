@@ -1,0 +1,136 @@
+import { mix, panelPartRect, type PanelPartRect } from '@spatial-elements/core/stage/portalGeometry';
+import { smoothFade, spatialMotion } from '@spatial-elements/core/catalog/transitionTiming';
+
+const key = 'data-spatial-transition-key';
+const px = (value: number) => value + 'px';
+
+// A key is local to one window or panel. Never guess between duplicates.
+function index(root: HTMLElement) {
+	const entries = new Map<string, HTMLElement | null>();
+	for (const el of root.querySelectorAll<HTMLElement>('[' + key + ']')) {
+		const id = el.getAttribute(key);
+		if (id) entries.set(id, entries.has(id) ? null : el);
+	}
+	return entries;
+}
+
+function relative(node: HTMLElement, panel: DOMRect): PanelPartRect {
+	const box = node.getBoundingClientRect();
+	return { x: box.x - panel.x, y: box.y - panel.y, width: box.width, height: box.height };
+}
+
+function textFace(node: HTMLElement, box: PanelPartRect) {
+	const style = getComputedStyle(node);
+	const face = document.createElement('div');
+	// Leave links, media controls, IDs and focus on the real document.
+	face.textContent = node.textContent?.trim() ?? '';
+	face.style.cssText = 'position:absolute;inset:0 auto auto 0;transform-origin:0 0;overflow:hidden;margin:0;padding:0';
+	for (const property of ['font-family','font-size','font-weight','font-style','font-variation-settings',
+		'line-height','letter-spacing','word-spacing','text-align','text-wrap','text-transform','direction',
+		'overflow-wrap','hyphens','white-space','color','-webkit-line-clamp','-webkit-box-orient']) {
+		face.style.setProperty(property, style.getPropertyValue(property));
+	}
+	if (style.webkitLineClamp !== 'none') face.style.display = '-webkit-box';
+	face.style.width = px(box.width);
+	face.style.height = px(box.height);
+	return { face, size: parseFloat(style.fontSize), opacity: Number(style.opacity) };
+}
+
+/** A sibling clip follows the exact same four corners as the opaque shell.
+ * It carries only matched faces, independent of the shell's crossfade. */
+export function panelParts(host: HTMLElement, preview: HTMLElement, destination: HTMLElement, shell: HTMLElement) {
+	const from = index(preview), to = index(destination);
+	if (!from.size || !to.size) return;
+	const source = preview.getBoundingClientRect(), target = destination.getBoundingClientRect();
+	const layer = document.createElement('div');
+	layer.style.cssText = shell.style.cssText;
+	layer.style.background = 'transparent';
+	layer.style.boxShadow = 'none';
+	layer.dataset.spatialParts = '';
+	const tracks: ((u: number) => void)[] = [];
+	const restore: (() => void)[] = [];
+	const matched = new Set<HTMLElement>();
+	const hide = (node: HTMLElement) => {
+		const opacity = node.style.opacity;
+		node.style.opacity = '0';
+		restore.push(() => { node.style.opacity = opacity; });
+	};
+	for (const [id, node] of from) {
+		const end = to.get(id);
+		if (!node || !end) continue;
+		const a = relative(node, source), b = relative(end, target);
+		if (Math.min(a.width, a.height, b.width, b.height) <= 0) continue;
+		const media = node.matches('img') ? node as HTMLImageElement : node.querySelector('img');
+		const picture = end.matches('img,video') ? end : end.querySelector('img,video');
+		if (media && (!media.naturalWidth || !picture)) continue;
+		if (!media && (picture || !node.textContent?.trim() || !end.textContent?.trim())) continue;
+
+		const part = document.createElement('div');
+		part.dataset.spatialPart = id;
+		part.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;overflow:clip';
+		const crossing = Math.abs((a.x + a.width / 2) / source.width - (b.x + b.width / 2) / target.width) > 0.4;
+		const bend = crossing ? Math.min(88, target.height * 0.18) * (media ? 1 : -0.5) : 0;
+		let face: (u: number, box: PanelPartRect) => void;
+		if (media && picture) {
+			part.style.zIndex = '1';
+			const img = document.createElement('img');
+			img.src = media.currentSrc || media.src;
+			img.alt = '';
+			img.style.cssText = 'display:block;width:100%;height:100%;max-width:none;object-fit:cover';
+			const r0 = parseFloat(getComputedStyle(node).borderRadius) || 0;
+			const r1 = parseFloat(getComputedStyle(end).borderRadius) || 0;
+			const tint = img.animate([{ filter: getComputedStyle(media).filter }, { filter: getComputedStyle(picture).filter }],
+				{ duration: 1000, fill: 'both' });
+			tint.pause();
+			restore.push(() => tint.cancel());
+			part.append(img);
+			face = u => {
+				tint.currentTime = u * 1000;
+				part.style.borderRadius = px(mix(r0, r1, u));
+			};
+		} else {
+			const first = textFace(node, a), last = textFace(end, b);
+			part.append(first.face, last.face);
+			face = (u, rect) => {
+				const size = mix(first.size, last.size, u);
+				const fade = smoothFade(u, spatialMotion.panel.text);
+				first.face.style.opacity = String(first.opacity * (1 - fade));
+				last.face.style.opacity = String(last.opacity * fade);
+				first.face.style.transform = 'scale(' + Math.min(size / first.size, rect.width / a.width) + ')';
+				last.face.style.transform = 'scale(' + Math.min(size / last.size, rect.width / b.width) + ')';
+			};
+		}
+		layer.append(part);
+		tracks.push(u => {
+			const rect = panelPartRect(a, b, u, bend);
+			part.style.transform = 'translate(' + px(rect.x) + ',' + px(rect.y) + ')';
+			part.style.width = px(rect.width);
+			part.style.height = px(rect.height);
+			face(u, rect);
+		});
+		matched.add(node);
+		hide(node);
+		hide(end);
+	}
+	if (!tracks.length) return;
+	for (const node of from.values()) {
+		if (!node || matched.has(node)) continue;
+		const saved = node.style.opacity, opacity = Number(getComputedStyle(node).opacity);
+		tracks.push(u => { node.style.opacity = String(opacity * (1 - smoothFade(u, spatialMotion.panel.siblings))); });
+		restore.push(() => { node.style.opacity = saved; });
+	}
+	host.append(layer);
+	return {
+		paint(u: number, radius: string) {
+			layer.style.width = shell.style.width;
+			layer.style.height = shell.style.height;
+			layer.style.transform = shell.style.transform;
+			layer.style.borderRadius = radius;
+			for (const track of tracks) track(u);
+		},
+		reset() {
+			layer.remove();
+			for (const release of restore) release();
+		}
+	};
+}

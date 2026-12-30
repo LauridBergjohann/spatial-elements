@@ -1,3 +1,4 @@
+import { panelParts } from './panelParts.js';
 import { reserveNavigation } from './navigationState.js';
 import { spatialMotion, flightTiming, motionInterval, smoothFade } from '@spatial-elements/core/catalog/transitionTiming';
 import { mediaId, matchingImage, sharedImage, visibleArea } from './sharedImage.js';
@@ -531,7 +532,7 @@ class HtmlFlight extends Flight {
 					}
 					room.style.opacity = String(1 - motionInterval(t, spatialMotion.panel.room));
 					if (!handoff && t >= panelLift) {
-						handoff = lift(host, preview, final, end, p);
+						handoff = lift(host, preview, destination, final, end, p);
 						this.cleanup.push(handoff.reset);
 					}
 					if (handoff) handoff.paint(p, t, destination, box);
@@ -546,6 +547,7 @@ class HtmlFlight extends Flight {
 function lift(
 	host: HTMLElement,
 	preview: HTMLElement,
+	destination: HTMLElement,
 	final: Quad,
 	end: { radius: string; color: string; shadow: string },
 	start: number,
@@ -567,6 +569,7 @@ function lift(
 		{ duration: 1000, fill: 'both' }
 	);
 	outline.pause();
+	const startRadius = source.borderTopLeftRadius;
 	const background = source.backgroundColor;
 	host.append(shell);
 	if (reverse) preview = preview.cloneNode(true) as HTMLElement;
@@ -585,9 +588,11 @@ function lift(
 		transition: 'none',
 		transform: 'none'
 	});
+	const parts = panelParts(host, preview, destination, shell);
 	host.dataset.htmlHandoff = '';
 	return {
 		reset: () => {
+			parts?.reset();
 			outline.cancel();
 			shell.remove();
 		},
@@ -604,6 +609,7 @@ function lift(
 			const matrix = quadMatrix(quad, w, h);
 			shell.style.transform = 'matrix3d(' + matrix.join(',') + ')';
 			outline.currentTime = u * 1000;
+			parts?.paint(u, px(mix(parseFloat(startRadius) || 0, parseFloat(end.radius) || 0, u)));
 			const zoom = box.width < box.height ? w / width : Math.max(w / width, h / height);
 			const scale = (quad[1].x - quad[0].x) / box.width;
 			preview.style.transform = 'scale(' + zoom + ')';
@@ -862,6 +868,7 @@ class ReturnFlight extends Flight {
 		const handoff = lift(
 			this.host,
 			preview,
+			destination,
 			rectQuad(box.x, box.y, box.width, height),
 			end,
 			start,

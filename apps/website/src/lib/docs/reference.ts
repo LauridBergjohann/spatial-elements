@@ -1451,7 +1451,7 @@ export const reference: ReferenceEntry[] = [
 		kind: 'type',
 		description: '',
 		declaration:
-			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\t/** Align the open text block, text and actions. Either axis opts into block layout.\n\t * An omitted axis centres the block. Omit both to keep the original high title. */\n\tcontentAlignment?: SpatialHeroContentAlignment;\n\t/** Position the entire block between the navigation and the bottom controls. */\n\tcontentVerticalAlignment?: SpatialHeroContentVerticalAlignment;\n\theight?: string | SpatialHeroHeight;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\t/** Keep the accessible heading but show it visually only in the compact header. */\n\ttitleVisibility?: 'always' | 'compact';\n\t/** Omit the open hero's gradient without affecting the compact header. */\n\toverlay?: 'gradient' | 'none';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
+			"interface SpatialHeroSectionOptions extends SpatialHeroScene {\n\t/** Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene. */\n\tpreloadScenes?: readonly SpatialScene[];\n\tsection: SpatialElementSectionDefinition;\n\ttitle?: string;\n\teyebrow?: string;\n\tdescription?: string;\n\t/** Align the open text block, text and actions. Either axis opts into block layout.\n\t * An omitted axis centres the block. Omit both to keep the original high title. */\n\tcontentAlignment?: SpatialHeroContentAlignment;\n\t/** Position the entire block between the navigation and the bottom controls. */\n\tcontentVerticalAlignment?: SpatialHeroContentVerticalAlignment;\n\theight?: string | SpatialHeroHeight;\n\t/** Opt into automatic fitting of the open hero. */\n\tlayout?: SpatialHeroLayout;\n\t/** Keep the enclosing page's breadcrumb trail over the open hero. */\n\tshowBreadcrumbs?: boolean;\n\t/** Shade and text contrast. Auto follows the shell color scheme. Defaults to dark. */\n\toverlayTone?: 'dark' | 'light' | 'auto';\n\t/** Keep the accessible heading but show it visually only in the compact header. */\n\ttitleVisibility?: 'always' | 'compact';\n\t/** Omit the open hero's gradient without affecting the compact header. */\n\toverlay?: 'gradient' | 'none';\n\tscrollHeader?: boolean | SpatialHeroScrollHeader;\n\tfallbackImage: string;\n\t/** Alternative composition for the static portrait fallback. */\n\tportraitFallbackImage?: string;\n\t/** Optional dark posters for the same hero shot, before the first live frame. */\n\tdarkFallbackImage?: string;\n\tdarkPortraitFallbackImage?: string;\n\tscrollIndicatorLabel?: string;\n}",
 		variants: [
 			{
 				label: 'Fields',
@@ -1513,6 +1513,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string | SpatialHeroHeight',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'layout',
+						id: 'spatial-hero-section-options-layout',
+						type: 'SpatialHeroLayout',
+						optional: true,
+						description: 'Opt into automatic fitting of the open hero.'
 					},
 					{
 						name: 'showBreadcrumbs',
@@ -2036,6 +2043,114 @@ export const reference: ReferenceEntry[] = [
 						type: 'number',
 						optional: true,
 						description: 'Optional positive upper bound in CSS pixels.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialHeroLayout',
+		id: 'spatial-hero-layout',
+		kind: 'type',
+		description:
+			'Responsive layout never shortens readable copy. Pixel limits apply to the open hero.',
+		declaration:
+			"interface SpatialHeroLayout {\n\tmode?: 'auto' | 'split' | 'stacked' | 'overlay';\n\t/** Stack below this width (840 by default). */\n\tstackBelow?: number;\n\t/** Also stack on taller viewports, independently of width. */\n\tstackPortrait?: boolean;\n\tmaxHeight?: 'viewport' | number;\n\tgap?: 'sm' | 'md' | 'lg' | number;\n\treserveControls?: boolean;\n\t/** Preferred width / height of the area below the copy. */\n\tsceneAspectRatio?: number;\n\tminSceneHeight?: number;\n\tmaxSceneHeight?: number;\n\t/** Vertical bounds in the authored camera frame. Crop unused space above the subject. */\n\tsubject?: { top: number; bottom: number; minHeight?: number };\n}",
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'mode',
+						id: 'spatial-hero-layout-mode',
+						type: "'auto' | 'split' | 'stacked' | 'overlay'",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'stackBelow',
+						id: 'spatial-hero-layout-stack-below',
+						type: 'number',
+						optional: true,
+						description: 'Stack below this width (840 by default).'
+					},
+					{
+						name: 'stackPortrait',
+						id: 'spatial-hero-layout-stack-portrait',
+						type: 'boolean',
+						optional: true,
+						description: 'Also stack on taller viewports, independently of width.'
+					},
+					{
+						name: 'maxHeight',
+						id: 'spatial-hero-layout-max-height',
+						type: "'viewport' | number",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'gap',
+						id: 'spatial-hero-layout-gap',
+						type: "'sm' | 'md' | 'lg' | number",
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'reserveControls',
+						id: 'spatial-hero-layout-reserve-controls',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'sceneAspectRatio',
+						id: 'spatial-hero-layout-scene-aspect-ratio',
+						type: 'number',
+						optional: true,
+						description: 'Preferred width / height of the area below the copy.'
+					},
+					{
+						name: 'minSceneHeight',
+						id: 'spatial-hero-layout-min-scene-height',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'maxSceneHeight',
+						id: 'spatial-hero-layout-max-scene-height',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'subject',
+						id: 'spatial-hero-layout-subject',
+						type: '{ top: number; bottom: number; minHeight?: number }',
+						optional: true,
+						description:
+							'Vertical bounds in the authored camera frame. Crop unused space above the subject.'
+					},
+					{
+						name: 'subject.top',
+						id: 'spatial-hero-layout-subject-top',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'subject.bottom',
+						id: 'spatial-hero-layout-subject-bottom',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'subject.minHeight',
+						id: 'spatial-hero-layout-subject-min-height',
+						type: 'number',
+						optional: true,
+						description: ''
 					}
 				]
 			}
@@ -8422,6 +8537,13 @@ export const reference: ReferenceEntry[] = [
 						type: 'string | SpatialHeroHeight',
 						optional: true,
 						description: ''
+					},
+					{
+						name: 'layout',
+						id: 'spatial-hero-section-layout',
+						type: 'SpatialHeroLayout',
+						optional: true,
+						description: 'Opt into automatic fitting of the open hero.'
 					},
 					{
 						name: 'showBreadcrumbs',

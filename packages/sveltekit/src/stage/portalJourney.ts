@@ -10,6 +10,40 @@ import { backdropProjection, compositions } from '../spatial-element/backdropPro
 
 import type { SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 
+function continuousBackdrop(frame: HTMLElement, display: HTMLElement, strips: HTMLElement[], goal: { x: number; y: number }) {
+	const first = strips[0], last = strips[strips.length - 1];
+	const width = parseFloat(last.style.width), height = parseFloat(last.style.height);
+	const css = frame.style.cssText, saved = display.style.opacity;
+	Object.assign(frame.style, {
+		width: goal.x + 'px', height: goal.y + 'px', overflow: 'clip',
+		opacity: '0', transformOrigin: '0 0'
+	});
+	// Read submitted matrices, without a synchronous layout on every frame.
+	const edge = (node: HTMLElement, x: number, y: number) => {
+		const v = new DOMMatrixReadOnly(node.style.transform).transformPoint({ x, y });
+		return { x: v.x / v.w, y: v.y / v.w };
+	};
+	return {
+		paint(p: number) {
+			const amount = smoothFade(p, spatialMotion.portal.sheet);
+			if (amount && !first.hidden && !last.hidden) {
+				const quad: Quad = [edge(first, 0, 0), edge(last, width, 0),
+					edge(last, width, height), edge(first, 0, height)];
+				frame.style.transform = 'matrix3d(' + quadMatrix(quad, goal.x, goal.y).join(',') + ')';
+				frame.style.opacity = String(amount);
+				display.style.opacity = amount === 1 ? '0' : saved;
+			} else {
+				frame.style.opacity = '0';
+				display.style.opacity = saved;
+			}
+		},
+		reset() {
+			frame.style.cssText = css;
+			display.style.opacity = saved;
+		}
+	};
+}
+
 export const portalReturnContext = Symbol('portal-return');
 export type RegisterReturn = (room: SpatialScene) => () => void;
 
@@ -396,17 +430,23 @@ class PortalJourney {
 		const front = foreground ? backdropProjection(backdrop, this.composed) : undefined;
 		const background = front ? required(backdrop, '[data-backdrop-frame]') : backdrop;
 		const prior = background.style.visibility;
+		// Once the curved screen flattens, draw the full destination panorama
+		// through its four corners. Keep the foreground in destination space.
+		const strips = Array.from(room.backdrop.querySelectorAll<HTMLElement>('[data-backdrop-strip]'));
+		const sheet = front && strips.length > 1 && backdrop.dataset.portalReady !== 'false'
+			? continuousBackdrop(background, room.backdrop, strips, goal) : undefined;
+		if (sheet) this.cleanups.push(sheet.reset);
 		const roomScene = required(room.hero, '.scene');
 		this.hide(room);
 		this.hide(hero);
 		room.hero.style.setProperty('--portal-height', this.roomHeight + 'px');
 		room.hero.dataset.portalRoom = '';
 		hero.hero.dataset.portalDestination = '';
-		if (this.camera) background.style.visibility = 'hidden';
+		if (this.camera && !sheet) background.style.visibility = 'hidden';
 		scene.append(this.overlay);
 		this.cleanups.push(() => {
 			background.style.visibility = prior;
-			front?.(goal, 1, true);
+			front?.(goal, 1);
 			foreground?.style.removeProperty('opacity');
 			if (this.poster) backdrop.style.removeProperty('opacity');
 			delete room.hero.dataset.portalRoom;
@@ -515,15 +555,16 @@ class PortalJourney {
 				// Allocate the moving room buffer and submit its first pass at rest.
 				// The first renderer tick starts the clock only after that warm-up.
 				if (camera) {
-					project(goal, p);
+					if (!sheet || p < timing.sheet[1]) project(goal, p);
 					if (foreground && front) {
 						// Keep the foreground off the desk until the display fills
 						// the view, then reveal it in front of the travelling panel.
 						const amount = smoothFade(p, timing.foreground);
 						foreground.style.opacity = String(amount);
-						if (amount) front(goal, p, true);
+						if (amount) front(goal, p, !sheet);
 					}
 					camera.draw(p);
+					sheet?.paint(p);
 				}
 				for (const animation of animations) animation.currentTime = elapsed;
 				this.overlay.dataset.progress = p.toFixed(5);

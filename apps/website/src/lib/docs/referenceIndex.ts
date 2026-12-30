@@ -28,6 +28,7 @@ export const referenceTargets: Record<string, string> = {
 	SpatialHeroContentVerticalAlignment:
 		'/docs/reference/types/#spatial-hero-content-vertical-alignment',
 	SpatialHeroHeight: '/docs/reference/types/#spatial-hero-height',
+	SpatialHeroLayout: '/docs/reference/types/#spatial-hero-layout',
 	SpatialHeroHighlightOptions: '/docs/reference/types/#spatial-hero-highlight-options',
 	SpatialGroundProjection: '/docs/reference/types/#spatial-ground-projection',
 	SpatialElement: '/docs/reference/types/#spatial-element',
@@ -294,6 +295,13 @@ export const referenceDocuments = [
 		title: 'SpatialHeroHeight',
 		href: '/docs/reference/types/#spatial-hero-height',
 		description: 'Fields and declaration of SpatialHeroHeight',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialHeroLayout',
+		href: '/docs/reference/types/#spatial-hero-layout',
+		description:
+			'Responsive layout never shortens readable copy. Pixel limits apply to the open hero.',
 		group: 'Reference'
 	},
 	{
