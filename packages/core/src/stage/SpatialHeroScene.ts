@@ -1083,7 +1083,7 @@ export class SpatialHeroScene {
 		const manualKey = this.orbit.adjusted ? `/${manualWeight}/${yaw}/${pitch}/${dolly}/${x}/${y}` : '';
 		const surfaces = this.registration.surfaces;
 		const surfaceKey = surfaces?.entries.size ? `/${surfaces.revision}/${this.portal?.t ?? ''}` : '';
-		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}/${this.tiltMotion.x}/${this.tiltMotion.y}${manualKey}${surfaceKey}`;
+		const key = `${previewWeight}/${portraitMix}/${frame.shift}/${frame.viewScale}/${dark}/${width}/${height}/${cameraProgress}/${offsetX}/${offsetY}/${this.tiltMotion.x}/${this.tiltMotion.y}${manualKey}${surfaceKey}`;
 		const time = performance.now();
 		this.highlight?.tick(frame, time);
 		const changed = this.dirty || key !== this.lastFrame;
@@ -1134,10 +1134,12 @@ export class SpatialHeroScene {
 		// A 1 mm near plane loses most of the depth precision at tabletop distance.
 		// Scale with the shot, keeping close-up scenes and the distant panorama in range.
 		this.camera.near = THREE.MathUtils.clamp(distance * 0.04, 0.001, 0.05);
-		if (pose.minAspect && pose.minAspect > this.camera.aspect) {
+		const viewScale = frame.viewScale ?? 1;
+		const fit = Math.max(1 / viewScale, (pose.minAspect ?? 0) / this.camera.aspect);
+		if (fit !== 1) {
 			const half = THREE.MathUtils.degToRad(this.camera.fov / 2);
 			this.camera.fov = THREE.MathUtils.radToDeg(
-				2 * Math.atan((Math.tan(half) * pose.minAspect) / this.camera.aspect)
+				2 * Math.atan(Math.tan(half) * fit)
 			);
 		}
 		this.lookAtPoint.copy(look);

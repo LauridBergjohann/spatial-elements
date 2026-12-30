@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import type { SpatialSurfaceBinding } from '../spatial-element/spatialHero.js';
 import { PortalLens } from './PortalLens.js';
-import { heroMotion, photoDuration, advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
+import { panelPartRect, heroMotion, photoDuration, advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
 
 describe('portal projection', () => {
+	it('carries keyed rectangles through the same bounded arc in reverse', () => {
+		const a = { x: 16, y: 80, width: 136, height: 83 }, b = { x: 520, y: 14, width: 620, height: 348 };
+		expect(panelPartRect(a, b, -1, 84)).toEqual(a);
+		expect(panelPartRect(a, b, 2, 84)).toEqual(b);
+		expect(panelPartRect(a, b, 0.25, 84)).toEqual(panelPartRect(b, a, 0.75, 84));
+	});
 	it('shares the hero curve between monitor and photo flights of different lengths', () => {
 		expect(photoDuration).toBe(620);
 		expect(advancePortal(photoDuration - 5, 32, photoDuration)).toBe(photoDuration);

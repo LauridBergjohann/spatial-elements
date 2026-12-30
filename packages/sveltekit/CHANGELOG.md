@@ -1,5 +1,16 @@
 # @spatial-elements/sveltekit
 
+## 1.5.0
+
+### Minor Changes
+
+- Fit hero content and camera framing to the available space, hand curved displays over to a continuous backdrop, and carry matching images and text between projected windows and HTML pages in both directions.
+
+### Patch Changes
+
+- Updated dependencies
+  - @spatial-elements/core@1.5.0
+
 ## 1.4.0
 
 ### Minor Changes

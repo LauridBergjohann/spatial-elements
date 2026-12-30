@@ -149,10 +149,12 @@ test('tutorial downloads, linked examples and searchable props work together', a
 		expect((await response.body()).length).toBeGreaterThan(1000);
 	}
 	await page.goto('/docs/sections/hero/');
-	await expect(page.locator('main .ps-code-block')).toHaveCount(20);
+	await expect(page.locator('main .ps-code-block')).toHaveCount(22);
+	await expect(page.locator('main .ps-code-block').filter({ hasText: 'stackPortrait' })).toHaveCount(1);
 	const surfaces = page.locator('#spatial-surfaces .ps-code-block');
-	await expect(surfaces).toHaveCount(7);
-	for (const marker of ['data-portal-trigger', 'use:htmlTransition', 'returnToSpatial(', 'shared-image', 'data-spatial-media-id']) {
+	await expect(surfaces).toHaveCount(8);
+	await expect(surfaces.filter({ hasText: 'use:htmlTransition' })).toHaveCount(2);
+	for (const marker of ['data-portal-trigger', 'data-spatial-transition-key', 'returnToSpatial(', 'shared-image', 'data-spatial-media-id']) {
 		await expect(surfaces.filter({ hasText: marker })).toHaveCount(1);
 	}
 	await expect(page.locator('main .ps-code-block').filter({ hasText: 'resolveHero' })).toHaveCount(2);

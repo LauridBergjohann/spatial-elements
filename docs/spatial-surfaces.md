@@ -165,6 +165,12 @@ in the package and watch the desk update. Stop the consumer before running
 `npm run dev -w @spatial-elements/website` in a third terminal to view
 the showcase on port 5174 without restarting the library watchers.
 
+## Matching parts inside an HTML panel
+
+Use the [responsive hero guidelines](responsive-heroes.md) to settle the open layout first. Place a unique `data-spatial-transition-key` on each corresponding pair of image boxes or plain text blocks within the preview and destination. Use stable IDs and roles, for example `pier-title`. Avoid translated text, list indices, nested marked boxes and dataset-wide selectors. A video can receive its own poster. Use an ordinary anchor for each route. If a row links to a detail page, register its own target and return the containing window from `preview`. Mark the outgoing page as a return layer and call `returnToSpatial` in the shared layout.
+
+Keep both opaque panels. Project each matched rectangle inside the same clipping window, sample faces from the panel clock and hand off to the real document at the measured position. The panel crossfade continues for unmatched content. Duplicate or missing keys leave the normal fade intact. Test filtered and reordered lists, a partially visible last row, new line breaks and a one-column destination. Check keyboard, touch, Back and direct entry. Interruption must restore the live content and remove temporary faces.
+
 ## Display portals
 
 The hero's `backdrop` snippet also accepts `SpatialSurface` siblings with
@@ -251,6 +257,8 @@ edge. Keep an illustration and its surrounding panel inside the same linked
 surface for shared hover, focus and parallax. A timed reveal can target a
 nested panel independently. The outgoing page keeps its visible rows until
 the second half of the shot, then fades into the incoming rows near arrival.
+For a layered panorama on a curved display, the destination background takes over between 69% and 85% of eased travel. It follows the outer projected corners. Keep the strips underneath until the sheet is opaque, and leave the foreground in destination coordinates. Use the same interval on return. Check intermediate pixels as well as geometry, especially on cold mobile visits.
+
 The last display projection coincides with the independent hero artwork.
 
 Set `displayResolution` when the panel and artwork have different logical

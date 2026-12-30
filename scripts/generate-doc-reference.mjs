@@ -37,7 +37,7 @@ for (const file of program.getSourceFiles()) {
 }
 const names = [
  'HeroResolver', 'HeroResolverOptions', 'HeroTransitionEvent', 'SpatialNavigationKind', 'SpatialPortalEvents', 'HtmlTransitionOptions', 'HtmlReturnOptions', 'SpatialValidationIssue', 'SpatialImageTransition', 'StageDiagnostics', 'SpatialAsset', 'SpatialSurfaceOptions', 'BackdropLayout',
- 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
+ 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroLayout', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
  'SpatialElement', 'SpatialObject', 'SpatialScene', 'SpatialScenePlacement', 'SpatialListing', 'SpatialCollectionEntry',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',

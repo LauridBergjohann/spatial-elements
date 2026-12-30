@@ -41,7 +41,7 @@ export type { BackdropComposition } from './backdropProjection.js';
 export type { BackdropCamera } from '@spatial-elements/core/spatial-element/backdropOrbit';
 export type { BackdropLayout } from '@spatial-elements/core/spatial-element/backdrop';
 export type { SpatialSurfaceOptions } from '@spatial-elements/core/spatial-element/spatialHero';
-export type { SpatialImageTransition, SpatialHeroContentAlignment, SpatialHeroContentVerticalAlignment, SpatialHeroHeight, SpatialHeroHighlightOptions, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment, SpatialEnvironmentVariant, SpatialSurfaceLight, SpatialEnvironmentOptions, SpatialPlacement, SpatialDetailEnvironment } from '@spatial-elements/core/spatial-element/spatialHero';
+export type { SpatialImageTransition, SpatialHeroContentAlignment, SpatialHeroContentVerticalAlignment, SpatialHeroHeight, SpatialHeroLayout, SpatialHeroHighlightOptions, SpatialGroundProjection, SpatialHeroSectionOptions, SpatialHeroScene, SpatialHeroCamera, SpatialHeroElement, SpatialHeroPose, SpatialHeroVector, SpatialHeroScrollHeader, SpatialEnvironment, SpatialEnvironmentVariant, SpatialSurfaceLight, SpatialEnvironmentOptions, SpatialPlacement, SpatialDetailEnvironment } from '@spatial-elements/core/spatial-element/spatialHero';
 export type { ContentPageData } from '@spatial-elements/core/spatial-element/types';
 
 export type { CarouselPresentation } from '@spatial-elements/core/catalog/catalogPose';
