@@ -44,6 +44,28 @@ function noiseTexture() {
 	return map;
 }
 
+// Same texel centres, bilinear filtering and repeat wrapping as the RedFormat sampler.
+// Only the small bounding region containing actual DOM surfaces needs a CPU contour.
+function sample(x: number, y: number) {
+	const u = x * 256 - 0.5,
+		v = y * 256 - 0.5;
+	const i = Math.floor(u),
+		j = Math.floor(v),
+		a = u - i,
+		b = v - j;
+	const l = i & 255,
+		r = (i + 1) & 255,
+		t = (j & 255) << 8,
+		d = ((j + 1) & 255) << 8;
+	const map = field!;
+	return (
+		((1 - b) * ((1 - a) * map[t + l] + a * map[t + r]) +
+			b * ((1 - a) * map[d + l] + a * map[d + r])) /
+			255 -
+		0.5
+	);
+}
+
 export class HeroDissolve {
 	readonly from = new THREE.RenderTarget(1, 1, { type: THREE.HalfFloatType });
 	readonly to = new THREE.RenderTarget(1, 1, { type: THREE.HalfFloatType });
@@ -133,6 +155,22 @@ export class HeroDissolve {
 		this.progress.value = motion;
 		this.sourceGain.value = fromExposure / exposure;
 		this.targetGain.value = toExposure / exposure;
+	}
+	// Positive values are on the destination side of the shader's luminous seam.
+	// Keep this paired with background(), including the reversed drift.
+	coverage(u: number, v: number) {
+		const x = (u - this.centre.value.x) * this.shape.value.x;
+		const y = (v - this.centre.value.y) * this.shape.value.y;
+		const distance = Math.sqrt(x * x + y * y);
+		const direction = this.inward.value ? -1 : 1;
+		const edge = this.sweep.value - distance;
+		if (Math.abs(edge) > 0.43) return edge * direction;
+		const drift = (this.progress.value * direction + this.inward.value) * 0.078;
+		const coarse = sample(x * 0.27 + 0.31, y * 0.27 + drift);
+		const curl = sample(x * 0.62 - drift + coarse * 0.043, y * 0.62 - 0.23 + coarse * 0.043);
+		const lace = sample(x * 1.75 + drift + curl * 0.045, y * 1.75 + 0.54 + curl * 0.045);
+		const noise = coarse * 0.42 + curl * 0.23 + lace * 0.095;
+		return (edge - noise * THREE.MathUtils.smoothstep(distance, 0, 0.21)) * direction;
 	}
 	dispose() {
 		this.from.dispose();

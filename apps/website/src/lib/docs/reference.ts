@@ -7962,6 +7962,14 @@ export const reference: ReferenceEntry[] = [
 						description: 'Resolve a local hero lazily on intent or during a cold navigation.'
 					},
 					{
+						name: 'retainsStage',
+						id: 'brand-stage-shell-retains-stage',
+						type: '(url: URL, routeId: string | null) => boolean',
+						optional: true,
+						description:
+							'Return false for non-spatial destinations that unmount this shell. Kit then owns scrolling.'
+					},
+					{
 						name: 'onHeroTransition',
 						id: 'brand-stage-shell-on-hero-transition',
 						type: '(event: HeroTransitionEvent) => void',

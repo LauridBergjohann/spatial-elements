@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.6.0
+
+### Minor Changes
+
+- Reveal projected surfaces together with the scene, keep monitor content visible during HTML transfers, and delegate scroll restoration when leaving the stage. Compact hero titles now act as controls without selecting text.
+
 ## 1.5.0
 
 ### Minor Changes

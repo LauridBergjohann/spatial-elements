@@ -297,3 +297,10 @@ one compare the projected landmarks with the final page after setting
 `root.dataset.portalSwap = ''`. Delete that key and reset the step to zero
 before Back. Delete all three keys to restore real time. The manual
 clock has a 90-second safety limit.
+
+## Keep the display continuous
+
+- Use the live display for content. Bake only the matching empty wallpaper into the model, for each theme. Do not maintain a second list of articles or a snapshot of user data.
+- In shared-object flights, sample the same origin, crop, drift and noise texture in HeroDissolve.background and HeroDissolve.coverage. The latter follows the boundary in the frozen surface's coordinates. The narrow luminous edge belongs to the room, so the incoming text stays behind it. Check both directions and different room heights after any shader change.
+- During a panel zoom, preserve the projected corners when changing from curved strips to a flat sheet. Tune spatialMotion.panel.sheet in eased camera space. The opaque shell and the matching faces follow the same clock, including Back. Confirm the whole window stays readable with cached and delayed images.
+- For conditional layouts, use retainsStage to give regular page scroll, fragment targets and history restoration to SvelteKit. Keep the title selectable only until it acts as the return control.

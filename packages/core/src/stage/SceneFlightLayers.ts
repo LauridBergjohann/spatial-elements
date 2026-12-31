@@ -1,3 +1,4 @@
+import type { HeroDissolve } from './HeroDissolve.js';
 import type { SpatialHeroRegistration } from '../spatial-element/spatialHero.js';
 
 type Box = Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>;
@@ -62,6 +63,55 @@ function copy(source: HTMLElement, deep = true) {
 		el.style.setProperty(name, style.getPropertyValue(name));
 	}
 	return el;
+}
+
+// A single compound path per room, in the unscaled local CSS coordinates of the
+// frozen surfaces. Preserve holes and disconnected islands in the organic edge.
+// No canvas readbacks, image encoding, async mask loads or per-frame layout.
+function surfaceClip(
+	bounds: Box,
+	projected: { left: number; top: number; scale: number },
+	box: Box,
+	incoming: boolean,
+	dissolve: HeroDissolve
+) {
+	const sx = projected.scale / box.width,
+		sy = projected.scale / box.height;
+	const dx = (projected.left - box.left) / box.width,
+		dy = (projected.top - box.top) / box.height;
+	const x0 = Math.max(bounds.left, -dx / sx),
+		x1 = Math.min(bounds.left + bounds.width, (1 - dx) / sx);
+	const y0 = Math.max(bounds.top, -dy / sy),
+		y1 = Math.min(bounds.top + bounds.height, (1 - dy) / sy);
+	if (x1 <= x0 || y1 <= y0) return 'inset(100%)';
+	const stride = Math.max(2, (x1 - x0) / 220, (y1 - y0) / 150);
+	const step = Math.ceil(stride);
+	let path = '',
+		full = true;
+	const direction = incoming ? 1 : -1;
+	for (let y = y0; y < y1; y += step) {
+		const v = dy + (y + step / 2) * sy;
+		let start = -1;
+		for (let x = x0; x < x1; x += step) {
+			const show = direction * dissolve.coverage(dx + (x + step / 2) * sx, v) >= 0.045;
+			if (!show) full = false;
+			if (show && start < 0) start = x;
+			if (start >= 0 && (!show || x + step >= x1)) {
+				const w = Math.round(Math.min(x1, show ? x + step : x) - start);
+				path += 'M' + Math.round(start) + ' ' + Math.round(y) + 'h' + w + 'v' + step + 'h-' + w + 'Z';
+				start = -1;
+			}
+		}
+	}
+	if (
+		full &&
+		x0 === bounds.left &&
+		y0 === bounds.top &&
+		x1 === bounds.left + bounds.width &&
+		y1 === bounds.top + bounds.height
+	)
+		return 'none';
+	return path ? 'path("' + path + '")' : 'inset(100%)';
 }
 
 /** Only visible DOM and the last presented surfaces survive the route swap.
@@ -205,8 +255,10 @@ export class SceneFlightLayers {
 
 	private incoming?: HTMLElement;
 	private incomingTrail?: HTMLElement;
-	private displays: { node: HTMLElement; width: number; height: number; incoming: boolean }[] = [];
+	private displays: { node: HTMLElement; width: number; height: number; incoming: boolean; bounds: Box }[] =
+		[];
 	private disabledDisplays: HTMLElement[] = [];
+	private landingCanvas?: HTMLCanvasElement;
 
 	/** Freeze only the DOM on the cached room. The original component can now unmount. */
 	holdSurfaces(registration: SpatialHeroRegistration, incoming = false) {
@@ -247,21 +299,45 @@ export class SceneFlightLayers {
 			}
 		}
 		this.overlay.append(group);
-		this.displays.push({ node: group, width, height, incoming });
+		const base = group.getBoundingClientRect();
+		const rects = Array.from(
+			group.querySelectorAll<HTMLElement>(':scope > :not([data-spatial-backdrop]),[data-backdrop-strip]'),
+			(node) => node.getBoundingClientRect()
+		).filter((r) => r.width && r.height);
+		if (!rects.length) return;
+		const left = Math.floor(Math.min(...rects.map((r) => r.left)) - base.left) - 4;
+		const top = Math.floor(Math.min(...rects.map((r) => r.top)) - base.top) - 4;
+		const bounds = {
+			left,
+			top,
+			width: Math.ceil(Math.max(...rects.map((r) => r.right)) - base.left) - left + 4,
+			height: Math.ceil(Math.max(...rects.map((r) => r.bottom)) - base.top) - top + 4
+		};
+		this.displays.push({ node: group, width, height, incoming, bounds });
+		if (incoming) this.landingCanvas = registration.canvas;
 	}
 
 	// Invert the crop and zoom in HeroDissolve.background for each frozen room.
-	sampleSurfaces(box: Box, t: number, inward: boolean, origin: { x: number; y: number }) {
-		for (const { node, width, height, incoming } of this.displays) {
+	sampleSurfaces(
+		box: Box,
+		t: number,
+		inward: boolean,
+		origin: { x: number; y: number },
+		dissolve?: HeroDissolve
+	) {
+		for (const { node, width, height, incoming, bounds } of this.displays) {
 			const amount = (incoming ? 1 - t : t) * 0.06;
 			const centre = incoming === inward ? origin : { x: 0.5, y: 0.5 };
 			const scale = Math.max(box.width / width, box.height / height) / (1 - amount);
-			const left = box.left + (box.width - width * scale) / 2 +
-				(0.5 - centre.x) * box.width * amount / (1 - amount);
-			const top = box.top + (box.height - height * scale) / 2 +
-				(0.5 - centre.y) * box.height * amount / (1 - amount);
+			const left =
+				box.left + (box.width - width * scale) / 2 + ((0.5 - centre.x) * box.width * amount) / (1 - amount);
+			const top =
+				box.top + (box.height - height * scale) / 2 + ((0.5 - centre.y) * box.height * amount) / (1 - amount);
 			node.style.transform = `translate3d(${left}px,${top}px,0) scale(${scale})`;
-			node.style.opacity = String(incoming ? smooth(t, 0.8, 1) : 1 - smooth(t, 0, 0.2));
+			if (dissolve) {
+				node.style.clipPath = surfaceClip(bounds, { left, top, scale }, box, incoming, dissolve);
+				node.style.opacity = '1';
+			}
 		}
 	}
 
@@ -476,7 +552,27 @@ export class SceneFlightLayers {
 		for (const element of this.disabledDisplays) if (element.isConnected && !element.hidden) element.inert = false;
 		for (const { canvas, parent } of this.moved) if (parent.isConnected) parent.append(canvas);
 		this.scrollObserver?.disconnect();
-		this.overlay?.remove();
+		const landing = finished && this.displays.find((display) => display.incoming);
+		const overlay = this.overlay;
+		if (overlay && landing && this.landingCanvas?.isConnected && !document.hidden) {
+			// Keep only the inert, projected display over the first live submission.
+			// The renderer and Svelte both commit synchronously after close(). Give
+			// the browser a paint before retiring their cover, including on Android.
+			const rect = this.landingCanvas.getBoundingClientRect();
+			const node = landing.node;
+			node.style.transform = 'translate3d(' + rect.left + 'px,' + rect.top + 'px,0)';
+			node.style.clipPath = 'none';
+			node.style.opacity = '1';
+			for (const child of Array.from(overlay.children)) if (child !== node) child.remove();
+			const release = () => overlay.remove();
+			const timeout = setTimeout(release, 250);
+			requestAnimationFrame(() =>
+				requestAnimationFrame(() => {
+					clearTimeout(timeout);
+					release();
+				})
+			);
+		} else overlay?.remove();
 		if (this.foreground) this.foreground.style.clipPath = this.previousClip;
 		for (const hidden of this.hidden) hidden.cancel();
 		this.enteringPage?.cancel();

@@ -1,4 +1,5 @@
-import { panelParts } from './panelParts.js';
+import { panelBackdrop } from './continuousBackdrop.js';
+import { panelParts, preparePanel } from './panelParts.js';
 import { reserveNavigation } from './navigationState.js';
 import { spatialMotion, flightTiming, motionInterval, smoothFade } from '@spatial-elements/core/catalog/transitionTiming';
 import { mediaId, matchingImage, sharedImage, visibleArea } from './sharedImage.js';
@@ -306,6 +307,12 @@ class Flight {
 		this.host.remove();
 	};
 
+	private watchdog?: ReturnType<typeof setTimeout>;
+	private watch() {
+		clearTimeout(this.watchdog);
+		this.watchdog = setTimeout(this.finish, this.manual ? 90000 : 6000);
+	}
+
 	open(hero: HTMLElement, target: string) {
 		const host = this.host;
 		const release = this.finish;
@@ -320,8 +327,8 @@ class Flight {
 		for (const key of inherited)
 			if (key.startsWith('--')) host.style.setProperty(key, inherited.getPropertyValue(key));
 		guard(this.abort.signal, release);
-		const timeout = setTimeout(release, this.manual ? 90000 : 6000);
-		this.cleanup.push(() => clearTimeout(timeout));
+		this.watch();
+		this.cleanup.push(() => clearTimeout(this.watchdog));
 
 		return host;
 	}
@@ -336,7 +343,9 @@ class Flight {
 	) {
 		const release = this.finish,
 			host = this.host;
-		const duration = photo ? photoDuration : portalDuration;
+		// Route loading and GPU warm-up must not consume the flight's own deadline.
+  this.watch();
+  const duration = photo ? photoDuration : portalDuration;
 		let elapsed = 0,
 			last: number | undefined;
 
@@ -475,7 +484,7 @@ class HtmlFlight extends Flight {
 			y: clamp((rect0.top + rect0.height / 2) / rect.height) - 0.5
 		};
 		const compose = compositions.get(backdrop);
-		void complete
+		void Promise.all([complete, preparePanel(preview)])
 			.then(() => {
 				if (this.abort.signal.aborted || location.href !== url.href) return release();
 				const matches = targets(target).filter((node) => !before.has(node));
@@ -495,6 +504,8 @@ class HtmlFlight extends Flight {
 				if (!camera) return release();
 				this.cleanup.unshift(() => camera.release());
 				const project = backdropProjection(display, compose);
+				const sheet = panelBackdrop(display);
+				if (sheet) this.cleanup.push(sheet.reset);
 				const surface = preview.closest<HTMLElement>('[data-spatial-surface]')!;
 				const others = room.querySelectorAll<HTMLElement>(
 					'.copy,.scan,.scroll,.surfaces > [data-spatial-surface]'
@@ -524,6 +535,7 @@ class HtmlFlight extends Flight {
 					display.style.setProperty('--spatial-html-progress', String(p));
 					project(goal, p);
 					camera.draw(p);
+					sheet?.paint(p);
 					const fade = String(1 - motionInterval(t, spatialMotion.panel.copy));
 					for (const node of others)
 						if (node !== surface) node.style.setProperty('--portal-copy', fade);
@@ -801,7 +813,13 @@ class ReturnFlight extends Flight {
 				);
 				const source = link && identify(link, new URL(link.href));
 				if (!source?.backdrop) return release();
-				this.dock(driver, url, old, endpoint, source.hero, source.panel, source.backdrop);
+				const display = source.backdrop;
+				void preparePanel(source.panel)
+					.then(() => {
+						if (this.abort.signal.aborted || location.href !== url.href || !hero.isConnected) return release();
+						this.dock(driver, url, old, endpoint, source.hero, source.panel, display);
+					})
+					.catch(release);
 			} catch {
 				release();
 			}
@@ -840,6 +858,8 @@ class ReturnFlight extends Flight {
 		if (!camera) return this.finish();
 		this.cleanup.unshift(() => camera.release());
 		const project = backdropProjection(display, compositions.get(display));
+		const sheet = panelBackdrop(display);
+		if (sheet) this.cleanup.push(sheet.reset);
 		const surface = preview.closest('[data-spatial-surface]');
 		const others = Array.from(
 			hero.querySelectorAll<HTMLElement>('.copy,.scan,.scroll,.surfaces > [data-spatial-surface]')
@@ -887,6 +907,7 @@ class ReturnFlight extends Flight {
 			display.style.setProperty('--spatial-html-progress', String(p));
 			project(goal, p);
 			camera.draw(p);
+			sheet?.paint(p);
 			for (const node of others)
 				node.style.setProperty('--portal-copy', String(1 - motionInterval(t, spatialMotion.panel.copy)));
 			canvas.style.setProperty('--portal-bezel', String(1 - motionInterval(t, spatialMotion.panel.bezel)));

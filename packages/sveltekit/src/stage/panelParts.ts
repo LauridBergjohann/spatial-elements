@@ -4,6 +4,24 @@ import { smoothFade, spatialMotion } from '@spatial-elements/core/catalog/transi
 const key = 'data-spatial-transition-key';
 const px = (value: number) => value + 'px';
 
+/** Decode matched media on the existing window while the route settles.
+ * Network misses must never hold up a navigation indefinitely. */
+export async function preparePanel(preview: HTMLElement) {
+	const images = preview.querySelectorAll<HTMLImageElement>('img[' + key + '],[' + key + '] img');
+	if (!images.length) return;
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	try {
+		await Promise.race([
+			Promise.allSettled(Array.from(images, (image) => image.decode())),
+			new Promise<void>((resolve) => {
+				timer = setTimeout(resolve, 160);
+			})
+		]);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
 // A key is local to one window or panel. Never guess between duplicates.
 function index(root: HTMLElement) {
 	const entries = new Map<string, HTMLElement | null>();
@@ -82,13 +100,19 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 		let face: (u: number, box: PanelPartRect) => void;
 		if (media && picture) {
 			part.style.zIndex = '1';
-			const img = document.createElement('img');
-			img.src = media.currentSrc || media.src;
+			// The preview is disposable in both directions. Keep its decoded
+			// image and a silent layout placeholder so the remaining keys don't move.
+			const img = media;
+			const slot = img.cloneNode(false) as HTMLImageElement;
+			slot.style.visibility = 'hidden';
+			const sourceFilter = getComputedStyle(img).filter;
+			const r0 = parseFloat(getComputedStyle(node).borderRadius) || 0;
+			img.replaceWith(slot);
+			img.loading = 'eager';
 			img.alt = '';
 			img.style.cssText = 'display:block;width:100%;height:100%;max-width:none;object-fit:cover';
-			const r0 = parseFloat(getComputedStyle(node).borderRadius) || 0;
 			const r1 = parseFloat(getComputedStyle(end).borderRadius) || 0;
-			const tint = img.animate([{ filter: getComputedStyle(media).filter }, { filter: getComputedStyle(picture).filter }],
+			const tint = img.animate([{ filter: sourceFilter }, { filter: getComputedStyle(picture).filter }],
 				{ duration: 1000, fill: 'both' });
 			tint.pause();
 			restore.push(() => tint.cancel());
@@ -110,10 +134,10 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 					last.face.style.opacity = String(mix(first.opacity, last.opacity, u));
 					return;
 				}
-				// Avoid drawing two different sentences on top of each other.
+				// Keep the total weight stable while switching line breaks.
 				const fade = smoothFade(u, spatialMotion.panel.text);
-				first.face.style.opacity = String(first.opacity * Math.max(0, 1 - fade * 1.8));
-				last.face.style.opacity = String(last.opacity * Math.max(0, 1 - (1 - fade) * 1.8));
+				first.face.style.opacity = String(first.opacity * (1 - fade));
+				last.face.style.opacity = String(last.opacity * fade);
 				first.face.style.transform = 'scale(' + Math.min(size / first.size, rect.width / a.width) + ')';
 				last.face.style.transform = 'scale(' + Math.min(size / last.size, rect.width / b.width) + ')';
 			};
@@ -129,7 +153,7 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 			part.style.height = px(rect.height);
 			face(u, rect);
 		});
-		hide(node);
+		if (node !== media) hide(node);
 		hide(end);
 	}
 	if (!tracks.length) return;

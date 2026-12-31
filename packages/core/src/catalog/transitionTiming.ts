@@ -14,7 +14,7 @@ export const spatialMotion = Object.freeze({
 		text: interval(0.35, 0.72), siblings: interval(0, 0.35),
 		lift: 0.32, crossfade: interval(0.57, 0.86), returnPage: interval(0.43, 0.57),
 		copy: interval(0, 0.26), bezel: interval(0.66, 0.92), below: interval(0.45, 0.68),
-		room: interval(0.55, 0.72), rewind: (pixels: number) => Math.min(360, 150 + pixels * 0.2)
+		sheet: interval(0.14, 0.36), room: interval(0.55, 0.72), rewind: (pixels: number) => Math.min(360, 150 + pixels * 0.2)
 	}),
 	portal: Object.freeze({
 		siblingExit: 240, rowsOut: interval(0.53, 0.86), rowsIn: interval(0.76, 1),

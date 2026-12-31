@@ -237,6 +237,12 @@
 				hero retain normal navigation. Resizing stops the flight and reveals the routed page. The display
 				must face forward and all its strips must be visible at launch.
 			</p>
+			<p>
+				During a shared-object flight, the stage clips projected HTML to the moving edge of its
+				room. Keep dynamic window content in a <code>SpatialSurface</code> and use the same wallpaper
+				in the model and the display. The wallpaper covers a late tile without duplicating live content.
+				Avoid adding a separate opacity transition to the surface.
+			</p>
 			<h3>Opening an HTML panel</h3>
 			<p>
 				To open an ordinary article instead, replace the surfaces snippet above and import <code>
@@ -247,6 +253,14 @@
 				be longer than the viewport and needs no stage or canvas.
 			</p>
 			{@render source(15)}
+			<p>
+				If ordinary routes unmount your <code>BrandStageShell</code>, set <code>retainsStage</code>
+				to a function that returns true for destinations using the same shell. It receives the URL and
+				SvelteKit route ID. For example, use
+				<code>retainsStage=&#123;(url) =&gt; url.pathname.startsWith('/gallery/')&#125;</code>
+				for a gallery layout. SvelteKit restores scrolling on other pages, including Back and fragment
+				links. Registered panel and photo transitions still take priority.
+			</p>
 			<p>
 				If the link is a title bar, set <code>preview: link =&gt; link.parentElement!</code>
 				in the action options to carry its whole window. The preview must contain the link and stay inside
@@ -637,7 +651,9 @@
 				<code>overlayTone="light"</code> puts dark text on a light shade. <code>"dark"</code>
 				reverses it. <code>"auto"</code> follows the theme. Choose <code>overlay="none"</code> to
 				omit the open gradient. <code>titleVisibility="compact"</code> keeps the heading available to
-				assistive technology and shows it visually in the collapsed header.
+				assistive technology and shows it visually in the collapsed header. The open title allows text
+				selection. When the title becomes a return control, a tap scrolls to the top without selecting
+				its text.
 			</p>
 		</div>
 	</Section>

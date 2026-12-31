@@ -84,6 +84,8 @@
 	interface Props {
 		/** Resolve a local hero lazily on intent or during a cold navigation. */
 		resolveHero?: HeroResolver;
+		/** Return false for non-spatial destinations that unmount this shell. Kit then owns scrolling. */
+		retainsStage?: (url: URL, routeId: string | null) => boolean;
 		/** Observe resolution and the lifetime of a shared-object flight. */
 		onHeroTransition?: (event: HeroTransitionEvent) => void;
 		/** Show frame statistics and explain skipped hero transitions in the console. */
@@ -113,7 +115,7 @@
 		deviceOrientation = false,
 		brandId,
 		ariaLabel = 'WebGPU 3D stage',
-		renderSettings, resolveHero, onHeroTransition, diagnostics,
+		renderSettings, resolveHero, retainsStage, onHeroTransition, diagnostics,
 		dracoDecoderPath,
 		pageBackground = '#ffffff',
 		background: standaloneBackground,
@@ -1220,7 +1222,8 @@
 			navigationFeedback?.begin();
 		}}
 		handlesNavigation={(navigation) =>
-			navigation.from?.url.origin === navigation.to?.url.origin && !html.capture(navigation, stage, experience)}
+			navigation.from?.url.origin === navigation.to?.url.origin && !html.capture(navigation, stage, experience) &&
+			!!navigation.to && (retainsStage?.(navigation.to.url, navigation.to.route.id) ?? true)}
 		onCapture={(navigation, anchor) => {
 			const { from, to, type } = navigation;
 			if (!from || !to) return captureNavigation(navigation, anchor);

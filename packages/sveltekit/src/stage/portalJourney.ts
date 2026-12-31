@@ -10,39 +10,7 @@ import { backdropProjection, compositions } from '../spatial-element/backdropPro
 
 import type { SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 
-function continuousBackdrop(frame: HTMLElement, display: HTMLElement, strips: HTMLElement[], goal: { x: number; y: number }) {
-	const first = strips[0], last = strips[strips.length - 1];
-	const width = parseFloat(last.style.width), height = parseFloat(last.style.height);
-	const css = frame.style.cssText, saved = display.style.opacity;
-	Object.assign(frame.style, {
-		width: goal.x + 'px', height: goal.y + 'px', overflow: 'clip',
-		opacity: '0', transformOrigin: '0 0'
-	});
-	// Read submitted matrices, without a synchronous layout on every frame.
-	const edge = (node: HTMLElement, x: number, y: number) => {
-		const v = new DOMMatrixReadOnly(node.style.transform).transformPoint({ x, y });
-		return { x: v.x / v.w, y: v.y / v.w };
-	};
-	return {
-		paint(p: number) {
-			const amount = smoothFade(p, spatialMotion.portal.sheet);
-			if (amount && !first.hidden && !last.hidden) {
-				const quad: Quad = [edge(first, 0, 0), edge(last, width, 0),
-					edge(last, width, height), edge(first, 0, height)];
-				frame.style.transform = 'matrix3d(' + quadMatrix(quad, goal.x, goal.y).join(',') + ')';
-				frame.style.opacity = String(amount);
-				display.style.opacity = amount === 1 ? '0' : saved;
-			} else {
-				frame.style.opacity = '0';
-				display.style.opacity = saved;
-			}
-		},
-		reset() {
-			frame.style.cssText = css;
-			display.style.opacity = saved;
-		}
-	};
-}
+import { continuousBackdrop } from './continuousBackdrop.js';
 
 export const portalReturnContext = Symbol('portal-return');
 export type RegisterReturn = (room: SpatialScene) => () => void;
