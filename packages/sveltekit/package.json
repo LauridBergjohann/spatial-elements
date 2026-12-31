@@ -41,8 +41,8 @@
   },
   "dependencies": {
     "@lucide/svelte": "1.77.0",
-    "@page-sections/core": "0.14.0",
-    "@page-sections/svelte": "0.14.0",
+    "@page-sections/core": "0.15.0",
+    "@page-sections/svelte": "0.15.0",
     "@spatial-elements/core": "^1.6.0"
   },
   "peerDependencies": {
