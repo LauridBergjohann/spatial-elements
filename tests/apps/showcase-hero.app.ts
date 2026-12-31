@@ -58,6 +58,7 @@ for (const viewport of [
 				});
 			}
 			await expect(page.locator('[data-spatial-shell-menu]')).not.toBeInViewport();
+			await expect(page.locator('h1')).toHaveCSS('user-select', 'none');
 			await expect(hero).toHaveCSS('position', 'fixed');
 			await expect(hero).toHaveCSS('transform', 'none');
 			if (process.env.SPATIAL_GPU) {
@@ -74,6 +75,7 @@ for (const viewport of [
 			}
 			await page.mouse.click(colorScheme === 'light' ? 16 : viewport.width / 2, 40);
 			await expect(hero).toHaveAttribute('data-progress', '0.000');
+			await expect(page.locator('h1')).toHaveCSS('user-select', 'text');
 			await page.setViewportSize({ width: viewport.height, height: viewport.width });
 			await expect.poll(async () => (await hero.boundingBox())!.height).toBe(viewport.width);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(

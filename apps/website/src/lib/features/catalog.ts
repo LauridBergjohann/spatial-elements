@@ -211,7 +211,7 @@ export const features = {
 	'hero-journey': topic(
 		'Move between two scenes',
 		[
-			'Follow the police pickup from the desk into the Playground. The truck picks up speed, then slows as it reaches its new position. The room opens out from the spot you picked.',
+			'Follow the police pickup from the desk into the Playground. The truck picks up speed, then slows as it reaches its new position. The room opens out from the spot you picked. Content on the monitor follows the same moving edge.',
 			'Hover over the pickup or focus its link to start loading the Playground. Finer details appear once the camera settles. Use Back to watch the room close around the truck on the desk. A menu link between the two scenes follows the same path.'
 		],
 		'hero-journey',
@@ -231,7 +231,7 @@ export const features = {
 	'compact-hero': topic(
 		'Compact scroll header',
 		[
-			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products.',
+			'A large scene helps visitors recognise a collection but leaves little room for reading. A compact scroll header shrinks the hero as the article comes into view. It keeps a visual landmark and a shortcut back to the products. Tap the compact title to return to the top without selecting the text.',
 			'Place the text above, beside or below the subject. The introduction moves up with the title as you scroll. Keep a compact title in view or let it fade in its original column and pin the main menu. Responsive heroes can reserve space for the scene below the text on small screens. The same layout works with a poster. Without JavaScript the poster scrolls away with the page.'
 		],
 		'compact-header',

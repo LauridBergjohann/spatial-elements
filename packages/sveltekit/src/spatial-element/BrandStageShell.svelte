@@ -21,6 +21,8 @@
 	interface Props {
 		/** Resolve a local hero lazily on intent or during a cold navigation. */
 		resolveHero?: HeroResolver;
+		/** Return false for non-spatial destinations that unmount this shell. Kit then owns scrolling. */
+		retainsStage?: (url: URL, routeId: string | null) => boolean;
 		/** Observe resolution and the lifetime of a shared-object flight. */
 		onHeroTransition?: (event: HeroTransitionEvent) => void;
 		/** Show frame statistics and explain skipped hero transitions in the console. */
@@ -56,7 +58,7 @@
 		right?: Snippet;
 	}
 
-	let { theme, colorScheme, messages, renderSettings, resolveHero, onHeroTransition, diagnostics, dracoDecoderPath, children, footer, menu, navigation, items, brand, tools, summary, left, right, deviceOrientation = false }: Props = $props();
+	let { theme, colorScheme, messages, renderSettings, resolveHero, retainsStage, onHeroTransition, diagnostics, dracoDecoderPath, children, footer, menu, navigation, items, brand, tools, summary, left, right, deviceOrientation = false }: Props = $props();
 	let shell = $state<HTMLDivElement>();
 	let footerHost = $state<HTMLDivElement>();
 	let footerSpace = $state<HTMLDivElement>();
@@ -140,6 +142,7 @@
 		brandId={theme.id}
 		{renderSettings}
 		{resolveHero}
+		{retainsStage}
 		{onHeroTransition}
 		{diagnostics}
 		{dracoDecoderPath}

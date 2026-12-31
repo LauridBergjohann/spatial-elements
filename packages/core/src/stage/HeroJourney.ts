@@ -368,7 +368,7 @@ export class HeroJourney {
 		this.canvas.dataset.heroDirection = inward ? 'in' : 'out';
 		this.canvas.style.cssText =
 			'position:fixed;inset:auto;pointer-events:none;z-index:2;display:block;object-fit:fill;max-width:none;transform:none;opacity:1;visibility:visible';
-		this.position(0);
+		this.layers.sampleSurfaces(this.position(0), 0, this.inward, this.pick.origin);
 		(this.layers.overlay ?? document.body).append(this.canvas);
 		this.timeout = setTimeout(cancel, 10000);
 		const { innerWidth: width, innerHeight: height } = window;
@@ -413,7 +413,6 @@ export class HeroJourney {
 			height: box.height + 'px'
 		});
 		this.layers.sampleHero(box, t);
-		this.layers.sampleSurfaces(box, t, this.inward, this.pick.origin);
 		return box;
 	}
 
@@ -568,6 +567,7 @@ export class HeroJourney {
 			this.inward,
 			this.dark
 		);
+		this.layers.sampleSurfaces(box, t, this.inward, this.pick.origin, dissolve);
 		withHeroOutput(renderer, this.from, () => {
 			if (!this.primed) {
 				renderer.setPixelRatio(1);

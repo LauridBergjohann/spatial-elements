@@ -846,7 +846,11 @@
 		outline: none;
 		box-shadow: none;
 	}
-	.returning h1 {
+	.returning .copy h1,
+	.returning .copy h1 span {
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
 		cursor: pointer;
 	}
 	.copy {
