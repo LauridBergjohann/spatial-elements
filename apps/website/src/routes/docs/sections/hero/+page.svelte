@@ -303,8 +303,9 @@
 			<p>
 				Match individual elements with a unique <code>data-spatial-transition-key</code> in each panel.
 				Choose stable content IDs so filtering or reordering a list keeps the right pairs together. Images
-				travel inside the moving window. Text follows the same path and blends between line breaks. Unmatched
-				content keeps the panel fade.
+				travel inside the moving window. Text blends between line breaks. When one thumbnail sits beside
+				the text and moves above it on a narrow screen, the text moves around the image. Unmatched content
+				keeps the panel fade.
 			</p>
 			{@render source(21)}
 			<p>
