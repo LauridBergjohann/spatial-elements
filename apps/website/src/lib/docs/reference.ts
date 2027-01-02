@@ -1382,6 +1382,218 @@ export const reference: ReferenceEntry[] = [
 		]
 	},
 	{
+		name: 'CompositionBox',
+		id: 'composition-box',
+		kind: 'type',
+		description:
+			'Centre and width in percent of the scene. Bottom-anchored layouts use the reserved scene height.',
+		declaration:
+			'interface CompositionBox {\n\tx: number;\n\t/** Offset from x as a percentage of the scene height, capped at the given width fraction. */\n\thorizontalShift?: readonly [width: number, height: number];\n\ty: number;\n\twidth: number;\n\t/** Optional width limit in percent of the scene height. */\n\theightLimit?: number;\n\t/** Upper width limit in CSS pixels. */\n\tmaxWidth?: number;\n\t/** Measure y upwards from the bottom of the reserved scene. */\n\tfromBottom?: boolean;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{ name: 'x', id: 'composition-box-x', type: 'number', optional: false, description: '' },
+					{
+						name: 'horizontalShift',
+						id: 'composition-box-horizontal-shift',
+						type: 'readonly [width: number, height: number]',
+						optional: true,
+						description:
+							'Offset from x as a percentage of the scene height, capped at the given width fraction.'
+					},
+					{ name: 'y', id: 'composition-box-y', type: 'number', optional: false, description: '' },
+					{
+						name: 'width',
+						id: 'composition-box-width',
+						type: 'number',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'heightLimit',
+						id: 'composition-box-height-limit',
+						type: 'number',
+						optional: true,
+						description: 'Optional width limit in percent of the scene height.'
+					},
+					{
+						name: 'maxWidth',
+						id: 'composition-box-max-width',
+						type: 'number',
+						optional: true,
+						description: 'Upper width limit in CSS pixels.'
+					},
+					{
+						name: 'fromBottom',
+						id: 'composition-box-from-bottom',
+						type: 'boolean',
+						optional: true,
+						description: 'Measure y upwards from the bottom of the reserved scene.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'CompositionMotion',
+		id: 'composition-motion',
+		kind: 'type',
+		description:
+			'Start pose relative to the resting plane. Path x and y are percentages of its size, z is in CSS pixels.',
+		declaration:
+			'interface CompositionMotion {\n\tinterval: CompositionInterval;\n\tpath?: CompositionPath;\n\tscale?: number;\n\trotate?: number;\n\tfade?: boolean;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'interval',
+						id: 'composition-motion-interval',
+						type: 'CompositionInterval',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'path',
+						id: 'composition-motion-path',
+						type: 'CompositionPath',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'scale',
+						id: 'composition-motion-scale',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'rotate',
+						id: 'composition-motion-rotate',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'fade',
+						id: 'composition-motion-fade',
+						type: 'boolean',
+						optional: true,
+						description: ''
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialCompositionLayer',
+		id: 'spatial-composition-layer',
+		kind: 'type',
+		description:
+			'A named plane. Applications register renderers by name and own their media and links.',
+		declaration:
+			'interface SpatialCompositionLayer {\n\tid: string;\n\trenderer?: string;\n\timage?: { src: string; alt: string };\n\tbox: CompositionBox;\n\tportrait?: CompositionBox;\n\ttablet?: CompositionBox;\n\t/** Relative depth, yaw, pitch and roll in degrees. */\n\tpose?: readonly [number, number, number, number];\n\torder?: number;\n\t/** Forward interval. Returning plays it in reverse unless exit is set. */\n\tenter?: CompositionMotion;\n\t/** Measured from the start of the return trip. */\n\texit?: CompositionMotion;\n\t/** Let an embedded renderer receive local camera samples. */\n\teye?: boolean;\n}',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'id',
+						id: 'spatial-composition-layer-id',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'renderer',
+						id: 'spatial-composition-layer-renderer',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'image',
+						id: 'spatial-composition-layer-image',
+						type: '{ src: string; alt: string }',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'image.src',
+						id: 'spatial-composition-layer-image-src',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'image.alt',
+						id: 'spatial-composition-layer-image-alt',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'box',
+						id: 'spatial-composition-layer-box',
+						type: 'CompositionBox',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portrait',
+						id: 'spatial-composition-layer-portrait',
+						type: 'CompositionBox',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'tablet',
+						id: 'spatial-composition-layer-tablet',
+						type: 'CompositionBox',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'pose',
+						id: 'spatial-composition-layer-pose',
+						type: 'readonly [number, number, number, number]',
+						optional: true,
+						description: 'Relative depth, yaw, pitch and roll in degrees.'
+					},
+					{
+						name: 'order',
+						id: 'spatial-composition-layer-order',
+						type: 'number',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'enter',
+						id: 'spatial-composition-layer-enter',
+						type: 'CompositionMotion',
+						optional: true,
+						description: 'Forward interval. Returning plays it in reverse unless exit is set.'
+					},
+					{
+						name: 'exit',
+						id: 'spatial-composition-layer-exit',
+						type: 'CompositionMotion',
+						optional: true,
+						description: 'Measured from the start of the return trip.'
+					},
+					{
+						name: 'eye',
+						id: 'spatial-composition-layer-eye',
+						type: 'boolean',
+						optional: true,
+						description: 'Let an embedded renderer receive local camera samples.'
+					}
+				]
+			}
+		]
+	},
+	{
 		name: 'SpatialHeroScene',
 		id: 'spatial-hero-scene',
 		kind: 'type',
@@ -8468,6 +8680,13 @@ export const reference: ReferenceEntry[] = [
 						description: ''
 					},
 					{
+						name: 'planes',
+						id: 'spatial-hero-section-planes',
+						type: 'Snippet',
+						optional: true,
+						description: 'Named foreground layers, also available above the live 3D canvas.'
+					},
+					{
 						name: 'surfaces',
 						id: 'spatial-hero-section-surfaces',
 						type: 'Snippet',
@@ -8671,6 +8890,243 @@ export const reference: ReferenceEntry[] = [
 					{
 						name: 'compactCamera',
 						id: 'spatial-hero-section-compact-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: 'Optional subtle camera movement; ignored with reduced motion.'
+					}
+				]
+			}
+		]
+	},
+	{
+		name: 'SpatialCompositionHero',
+		id: 'spatial-composition-hero',
+		kind: 'component',
+		description: '',
+		declaration: 'SpatialCompositionHero component properties',
+		variants: [
+			{
+				label: 'Fields',
+				fields: [
+					{
+						name: 'layers',
+						id: 'spatial-composition-hero-layers',
+						type: 'readonly SpatialCompositionLayer[]',
+						optional: false,
+						description: 'A responsive stack of named HTML, image or custom rendering planes.'
+					},
+					{
+						name: 'background',
+						id: 'spatial-composition-hero-background',
+						type: 'Snippet',
+						optional: true,
+						description:
+							'The backdrop may include a SpatialBackdrop with a shared camera and foreground.'
+					},
+					{
+						name: 'renderers',
+						id: 'spatial-composition-hero-renderers',
+						type: 'Record<string, Snippet<[SpatialCompositionLayer]>>',
+						optional: true,
+						description: 'Register trusted renderers locally. Only their names belong in content.'
+					},
+					{
+						name: 'actions',
+						id: 'spatial-composition-hero-actions',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'brand',
+						id: 'spatial-composition-hero-brand',
+						type: 'Snippet',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'preloadScenes',
+						id: 'spatial-composition-hero-preload-scenes',
+						type: 'readonly SpatialScene[]',
+						optional: true,
+						description:
+							'Local hero destinations for placement, menu and ordinary links. Hover or focus prepares the matching scene.'
+					},
+					{
+						name: 'section',
+						id: 'spatial-composition-hero-section',
+						type: 'SpatialElementSectionDefinition',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'title',
+						id: 'field-spatial-composition-hero-title',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'eyebrow',
+						id: 'spatial-composition-hero-eyebrow',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'description',
+						id: 'spatial-composition-hero-description',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'contentAlignment',
+						id: 'spatial-composition-hero-content-alignment',
+						type: 'SpatialHeroContentAlignment',
+						optional: true,
+						description:
+							'Align the open text block, text and actions. Either axis opts into block layout.\nAn omitted axis centres the block. Omit both to keep the original high title.'
+					},
+					{
+						name: 'contentVerticalAlignment',
+						id: 'spatial-composition-hero-content-vertical-alignment',
+						type: 'SpatialHeroContentVerticalAlignment',
+						optional: true,
+						description: 'Position the entire block between the navigation and the bottom controls.'
+					},
+					{
+						name: 'height',
+						id: 'spatial-composition-hero-height',
+						type: 'string | SpatialHeroHeight',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'layout',
+						id: 'spatial-composition-hero-layout',
+						type: 'SpatialHeroLayout',
+						optional: true,
+						description: 'Opt into automatic fitting of the open hero.'
+					},
+					{
+						name: 'showBreadcrumbs',
+						id: 'spatial-composition-hero-show-breadcrumbs',
+						type: 'boolean',
+						optional: true,
+						description: "Keep the enclosing page's breadcrumb trail over the open hero."
+					},
+					{
+						name: 'overlayTone',
+						id: 'spatial-composition-hero-overlay-tone',
+						type: "'dark' | 'light' | 'auto'",
+						optional: true,
+						description:
+							'Shade and text contrast. Auto follows the shell color scheme. Defaults to dark.'
+					},
+					{
+						name: 'titleVisibility',
+						id: 'spatial-composition-hero-title-visibility',
+						type: "'always' | 'compact'",
+						optional: true,
+						description:
+							'Keep the accessible heading but show it visually only in the compact header.'
+					},
+					{
+						name: 'overlay',
+						id: 'spatial-composition-hero-overlay',
+						type: "'gradient' | 'none'",
+						optional: true,
+						description: "Omit the open hero's gradient without affecting the compact header."
+					},
+					{
+						name: 'scrollHeader',
+						id: 'spatial-composition-hero-scroll-header',
+						type: 'boolean | SpatialHeroScrollHeader',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'fallbackImage',
+						id: 'spatial-composition-hero-fallback-image',
+						type: 'string',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitFallbackImage',
+						id: 'spatial-composition-hero-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: 'Alternative composition for the static portrait fallback.'
+					},
+					{
+						name: 'darkFallbackImage',
+						id: 'spatial-composition-hero-dark-fallback-image',
+						type: 'string',
+						optional: true,
+						description:
+							'Optional dark posters for the same hero shot, before the first live frame.'
+					},
+					{
+						name: 'darkPortraitFallbackImage',
+						id: 'spatial-composition-hero-dark-portrait-fallback-image',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'scrollIndicatorLabel',
+						id: 'spatial-composition-hero-scroll-indicator-label',
+						type: 'string',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'sceneId',
+						id: 'spatial-composition-hero-scene-id',
+						type: 'string',
+						optional: true,
+						description: 'Explicit composition identity. Omit for standalone heroes.'
+					},
+					{
+						name: 'highlight',
+						id: 'spatial-composition-hero-highlight',
+						type: 'boolean | SpatialHeroHighlightOptions',
+						optional: true,
+						description: 'Opt into a brief outline sweep on interactive models and surfaces.'
+					},
+					{
+						name: 'environment',
+						id: 'spatial-composition-hero-environment',
+						type: 'SpatialEnvironment',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'elements',
+						id: 'spatial-composition-hero-elements',
+						type: 'readonly SpatialHeroElement[]',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'camera',
+						id: 'spatial-composition-hero-camera',
+						type: 'SpatialHeroCamera',
+						optional: false,
+						description: ''
+					},
+					{
+						name: 'portraitCamera',
+						id: 'spatial-composition-hero-portrait-camera',
+						type: 'SpatialHeroCamera',
+						optional: true,
+						description: ''
+					},
+					{
+						name: 'compactCamera',
+						id: 'spatial-composition-hero-compact-camera',
 						type: 'SpatialHeroCamera',
 						optional: true,
 						description: 'Optional subtle camera movement; ignored with reduced motion.'

@@ -17,6 +17,9 @@ export const referenceTargets: Record<string, string> = {
 	SpatialEnvironmentOptions: '/docs/reference/types/#spatial-environment-options',
 	SpatialPlacement: '/docs/reference/types/#spatial-placement',
 	SpatialDetailEnvironment: '/docs/reference/types/#spatial-detail-environment',
+	CompositionBox: '/docs/reference/types/#composition-box',
+	CompositionMotion: '/docs/reference/types/#composition-motion',
+	SpatialCompositionLayer: '/docs/reference/types/#spatial-composition-layer',
 	SpatialHeroScene: '/docs/reference/types/#spatial-hero-scene',
 	SpatialHeroSectionOptions: '/docs/reference/types/#spatial-hero-section-options',
 	SpatialHeroElement: '/docs/reference/types/#spatial-hero-element',
@@ -103,6 +106,7 @@ export const referenceTargets: Record<string, string> = {
 	SpatialCardGridSection: '/docs/reference/components/#spatial-card-grid-section',
 	SpatialCarouselSection: '/docs/reference/components/#spatial-carousel-section',
 	SpatialHeroSection: '/docs/reference/components/#spatial-hero-section',
+	SpatialCompositionHero: '/docs/reference/components/#spatial-composition-hero',
 	SpatialSurface: '/docs/reference/components/#spatial-surface',
 	SpatialBackdrop: '/docs/reference/components/#spatial-backdrop',
 	SpatialFeatureSection: '/docs/reference/components/#spatial-feature-section',
@@ -235,6 +239,27 @@ export const referenceDocuments = [
 		title: 'SpatialDetailEnvironment',
 		href: '/docs/reference/types/#spatial-detail-environment',
 		description: 'Fields and declaration of SpatialDetailEnvironment',
+		group: 'Reference'
+	},
+	{
+		title: 'CompositionBox',
+		href: '/docs/reference/types/#composition-box',
+		description:
+			'Centre and width in percent of the scene. Bottom-anchored layouts use the reserved scene height.',
+		group: 'Reference'
+	},
+	{
+		title: 'CompositionMotion',
+		href: '/docs/reference/types/#composition-motion',
+		description:
+			'Start pose relative to the resting plane. Path x and y are percentages of its size, z is in CSS pixels.',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialCompositionLayer',
+		href: '/docs/reference/types/#spatial-composition-layer',
+		description:
+			'A named plane. Applications register renderers by name and own their media and links.',
 		group: 'Reference'
 	},
 	{
@@ -749,6 +774,12 @@ export const referenceDocuments = [
 		title: 'SpatialHeroSection',
 		href: '/docs/reference/components/#spatial-hero-section',
 		description: 'Fields and declaration of SpatialHeroSection',
+		group: 'Reference'
+	},
+	{
+		title: 'SpatialCompositionHero',
+		href: '/docs/reference/components/#spatial-composition-hero',
+		description: 'Fields and declaration of SpatialCompositionHero',
 		group: 'Reference'
 	},
 	{

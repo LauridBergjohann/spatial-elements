@@ -1,3 +1,4 @@
+import { compositionPose, type SpatialCompositionLayer } from '@spatial-elements/core/spatial-element/composition';
 import { emitPortal } from './portalEvents.js';
 import { spatialMotion, flightTiming, motionInterval, smoothFade } from '@spatial-elements/core/catalog/transitionTiming';
 import { flushSync } from 'svelte';
@@ -10,7 +11,8 @@ import { backdropProjection, compositions } from '../spatial-element/backdropPro
 
 import type { SpatialScene } from '@spatial-elements/core/spatial-element/spatialContent';
 
-import { continuousBackdrop } from './continuousBackdrop.js';
+import { preparePanel } from './panelParts.js';
+import { continuousBackdrop, panelBackdrop } from './continuousBackdrop.js';
 
 export const portalReturnContext = Symbol('portal-return');
 export type RegisterReturn = (room: SpatialScene) => () => void;
@@ -55,13 +57,18 @@ export function copyBelow(stage: HTMLElement) {
 
 const timing = spatialMotion.portal;
 const exitDuration = timing.siblingExit;
-function departures(scene: HTMLElement) {
+function departures(scene: HTMLElement, cleanups: (() => void)[]) {
 	return Array.from(scene.querySelectorAll<HTMLElement>('[data-portal-exit]'), node => {
-		const shift = node.dataset.portalExit === 'right' ? '22%' : '0%';
-		const animation = node.animate([{ opacity: 1, translate: '0%' }, { opacity: 0, translate: shift }],
-			{ duration: exitDuration, easing: 'ease-out', fill: 'both' });
-		animation.pause();
-		return animation;
+		const shift = node.dataset.portalExit === 'right' ? 22 : 0;
+		const { opacity, translate } = node.style;
+		cleanups.push(() => Object.assign(node.style, { opacity, translate }));
+		// Avoid cancelling a compositor animation on the same frame the
+		// camera gives the live surface back to the room.
+		return (time: number) => {
+			const u = smoothFade(time / exitDuration, [0.08, 1]);
+			node.style.opacity = String(1 - u);
+			node.style.translate = u ? shift * u + '%' : translate;
+		};
 	});
 }
 
@@ -227,7 +234,6 @@ class PortalJourney {
 	private below?: HTMLElement;
 	private origin: Quad;
 	private camera?: PortalCamera;
-	private exits: Animation[] = [];
 	private poster = false;
 	private roomHeight = 0;
 	private cleanups: (() => void)[] = [];
@@ -330,7 +336,10 @@ class PortalJourney {
 					if (this.start()) started();
 				} catch { this.dispose(false); }
 			};
-			let frame = requestAnimationFrame(submit);
+			let frame = 0;
+			const queue = () => { if (!this.disposed) frame = requestAnimationFrame(submit); };
+			if (this.plan.reverse) void preparePanel(target.hero).then(queue, queue);
+			else queue();
 			this.cleanups.push(() => cancelAnimationFrame(frame));
 		};
 		const observer = new MutationObserver(() => { if (!pending()) begin(); });
@@ -404,6 +413,8 @@ class PortalJourney {
 		const sheet = front && strips.length > 1 && backdrop.dataset.portalReady !== 'false'
 			? continuousBackdrop(background, room.backdrop, strips, goal) : undefined;
 		if (sheet) this.cleanups.push(sheet.reset);
+		const roomSheet = this.camera && panelBackdrop(room.backdrop);
+		if (roomSheet) this.cleanups.push(roomSheet.reset);
 		const roomScene = required(room.hero, '.scene');
 		this.hide(room);
 		this.hide(hero);
@@ -443,7 +454,21 @@ class PortalJourney {
 		const bezel = fade(roomScene, ':scope > canvas', '--portal-bezel');
 		const reveal = fade(hero.hero, ':scope > :is(.copy,.scroll,.scan), :scope > .scene > :is([data-portal-tint],[data-portal-reveal=""])', '--portal-amount');
 		const stagger = fade(scene, ':scope > [data-portal-reveal=""], :scope > [data-portal-motion]', '--portal-time');
-		this.exits = departures(roomScene);
+		// Scrub declarative motion even on a cloned return where no Svelte effects remain.
+		const tracks = Array.from(scene.querySelectorAll<HTMLElement>('[data-composition-motion]'), node => {
+			const motion: Pick<SpatialCompositionLayer, 'enter' | 'exit'> = JSON.parse(node.dataset.compositionMotion!);
+			const { opacity, translate, scale, rotate } = node.style;
+			this.cleanups.push(() => Object.assign(node.style, { opacity, translate, scale, rotate }));
+			return (travel: number) => {
+				const pose = compositionPose(motion, travel, reverse);
+				const [x, y, z] = pose.position;
+				node.style.opacity = String(pose.opacity);
+				if (x || y || z || node.style.translate) node.style.translate = x + '% ' + y + '% ' + z + 'px';
+				if (pose.scale !== 1 || node.style.scale) node.style.scale = String(pose.scale);
+				if (pose.rotate || node.style.rotate) node.style.rotate = pose.rotate + 'deg';
+			};
+		});
+		const exits = departures(roomScene, this.cleanups);
 		const a = reverse ? final : this.origin;
 		const b = reverse ? this.origin : final;
 		const width = parseFloat(this.actor.style.width), height = parseFloat(this.actor.style.height);
@@ -474,7 +499,7 @@ class PortalJourney {
 				{ opacity: 0 }, { opacity: 0, offset: timing.rowsIn[0] }, { opacity: 1 }
 			], false);
 		}
-		for (const node of scene.querySelectorAll<HTMLElement>('[data-portal-reveal]:not([data-portal-reveal=""])')) {
+		for (const node of scene.querySelectorAll<HTMLElement>('[data-portal-reveal]:not([data-portal-reveal=""],[data-composition-motion])')) {
 			const [from, to] = node.dataset.portalReveal!.trim().split(/\s+/).map(Number);
 			if (!(0 <= from && from < to && to <= 1)) continue;
 			play(node, [
@@ -499,7 +524,7 @@ class PortalJourney {
 				const { motion: p, travel: t, time } = flightTiming(elapsed, portalDuration, reverse);
 				const complete = elapsed >= portalDuration;
 				const exitTime = reverse ? portalDuration - elapsed : elapsed;
-				for (const animation of this.exits) animation.currentTime = Math.min(exitDuration, exitTime);
+				for (const exit of exits) exit(exitTime);
 				if (this.poster) {
 					// The first click can precede the first WebGPU frame. Carry the
 					// visible poster and the same four window corners through instead.
@@ -512,6 +537,7 @@ class PortalJourney {
 				bezel(1 - motionInterval(p, timing.bezel));
 				// Start the stagger with the measured path in both directions.
 				stagger(time);
+				for (const track of tracks) track(t);
 				planes?.(this.depth[0] * p, this.depth[1] * p);
 				emitPortal(scene, reverse ? 'spatialportalreturn' : 'spatialportalframe', t);
 				if (reverse) {
@@ -532,6 +558,7 @@ class PortalJourney {
 						if (amount) front(goal, p, !sheet);
 					}
 					camera.draw(p);
+					roomSheet?.paint(p);
 					sheet?.paint(p);
 				}
 				for (const animation of animations) animation.currentTime = elapsed;
@@ -551,7 +578,6 @@ class PortalJourney {
 		this.onDispose();
 		this.abort.abort();
 		clearTimeout(this.timer);
-		for (const animation of this.exits) animation.cancel();
 		this.camera?.release();
 		for (const cleanup of this.cleanups.reverse()) cleanup();
 		if (!this.plan.reverse && this.overlay.parentElement) {

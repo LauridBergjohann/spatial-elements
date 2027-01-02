@@ -12,7 +12,7 @@ export const spatialMotion = Object.freeze({
 	photo: Object.freeze({ duration: 620, copy: interval(0.08, 0.92), wash: 0.58 }),
 	panel: Object.freeze({
 		text: interval(0.35, 0.72), siblings: interval(0, 0.35),
-		lift: 0.32, crossfade: interval(0.57, 0.86), returnPage: interval(0.43, 0.57),
+		lift: 0.32, dock: 0.235, crossfade: interval(0.57, 0.86), returnPage: interval(0.43, 0.57),
 		copy: interval(0, 0.26), bezel: interval(0.66, 0.92), below: interval(0.45, 0.68),
 		sheet: interval(0.14, 0.36), room: interval(0.55, 0.72), rewind: (pixels: number) => Math.min(360, 150 + pixels * 0.2)
 	}),

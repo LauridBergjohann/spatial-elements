@@ -205,6 +205,7 @@ export const features = {
 		'hover',
 		demo(desk, 'Look around the home office'),
 		doc('sections/hero/#spatial-surfaces', 'Add a Spatial Surface'),
+		doc('sections/hero/#composition', 'Arrange responsive layers'),
 		demo(hall, 'Explore the industrial hall'),
 		doc('sections/hero/#environment', 'Set up lighting and surroundings')
 	),
