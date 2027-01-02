@@ -257,7 +257,7 @@ edge. Keep an illustration and its surrounding panel inside the same linked
 surface for shared hover, focus and parallax. A timed reveal can target a
 nested panel independently. The outgoing page keeps its visible rows until
 the second half of the shot, then fades into the incoming rows near arrival.
-For a layered panorama on a curved display, the destination background takes over between 69% and 85% of eased travel. It follows the outer projected corners. Keep the strips underneath until the sheet is opaque, and leave the foreground in destination coordinates. Use the same interval on return. Check intermediate pixels as well as geometry, especially on cold mobile visits.
+For a layered panorama on a curved display, the destination background takes over between 69% and 85% of eased travel. It follows the outer projected corners. Keep the continuous room projection underneath until the destination sheet is opaque, and leave the foreground in destination coordinates. Use the same interval on return. Check intermediate pixels as well as geometry, especially on cold mobile visits.
 
 The last display projection coincides with the independent hero artwork.
 
@@ -302,5 +302,9 @@ clock has a 90-second safety limit.
 
 - Use the live display for content. Bake only the matching empty wallpaper into the model, for each theme. Do not maintain a second list of articles or a snapshot of user data.
 - In shared-object flights, sample the same origin, crop, drift and noise texture in HeroDissolve.background and HeroDissolve.coverage. The latter follows the boundary in the frozen surface's coordinates. The narrow luminous edge belongs to the room, so the incoming text stays behind it. Check both directions and different room heights after any shader change.
-- During a panel zoom, preserve the projected corners when changing from curved strips to a flat sheet. Tune spatialMotion.panel.sheet in eased camera space. The opaque shell and the matching faces follow the same clock, including Back. Confirm the whole window stays readable with cached and delayed images.
+- A panel zoom uses one continuous projection during camera movement. Never crossfade individual strips against a differently cropped projection. On return restore the live window at spatialMotion.panel.lift and keep the travelling shell on its moving corners until spatialMotion.panel.dock. Test media, text and shadows on both sides of that overlap.
+- Check captions at intermediate widths. If a thumbnail moves above its text, keep each source row aligned with one image so the caption can move around its lower edge.
+- Put the travelling shadow on the portal item itself. Decorative wrappers remain at the dock and must not cast a second shadow.
+- Use SpatialCompositionHero with named local renderers. Keep layer IDs, boxes, order, pose and motion as data. Use the same start fraction for related tracks. Enter paths end at rest, exit paths start at rest. The four control points use plane-relative percentages for X and Y and CSS pixels for Z. The standalone compositionPath helper preserves the caller's units and returns the unnormalised tangent.
+- Sample compositionProgress from spatialportalframe or spatialportalreturn. Travel always advances from 0 to 1. Reverse an enter track once or define an explicit exit in return order. Do not start a parallel timer. A reduced-motion or direct visit must work at rest. Check cancellation, Back, portrait sizing and first paint before changing these timings.
 - For conditional layouts, use retainsStage to give regular page scroll, fragment targets and history restoration to SvelteKit. Keep the title selectable only until it acts as the return control.

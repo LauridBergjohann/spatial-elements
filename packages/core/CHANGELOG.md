@@ -1,5 +1,11 @@
 # @spatial-elements/core
 
+## 1.7.0
+
+### Minor Changes
+
+- Build responsive layered heroes with SpatialCompositionHero, shared portal timing and reusable motion paths. Keep projected windows and text visible through screen handoffs in both directions.
+
 ## 1.6.0
 
 ### Minor Changes

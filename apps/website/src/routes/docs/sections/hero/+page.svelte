@@ -87,6 +87,10 @@
 		{
 			language: 'svelte',
 			code: '\u003c!-- In the SpatialSurface, inside the registered window -->\n\u003ca href="/trails/" use:htmlTransition={{ backdrop: \'lake\', target: \'guide\' }}>\n  \u003cspan data-spatial-transition-key="pier-title" style="display:block">North pier\u003c/span>\n  \u003cimg data-spatial-transition-key="pier-photo" src="/pier.webp" alt="North pier" />\n\u003c/a>\n\n\u003c!-- On the receiving page -->\n\u003csection data-spatial-html-target="guide" data-spatial-return-layer style="background:white">\n  \u003ch1 data-spatial-transition-key="pier-title">North pier\u003c/h1>\n  \u003cimg data-spatial-transition-key="pier-photo" src="/pier.webp" alt="North pier" />\n\u003c/section>'
+		},
+		{
+			language: 'svelte',
+			code: '\u003cSpatialCompositionHero\n  section={{ id: \'studio\', title: \'Studio\' }}\n  environment={{ hdr: \'/studio.hdr\' }}\n  camera={{ position: [0, 0, 1], target: [0, 0, 0] }}\n  elements={[]}\n  fallbackImage="/studio.webp"\n  layers={[{\n    id: \'card\',\n    renderer: \'guide\',\n    box: { x: 70, y: 50, width: 32 },\n    portrait: { x: 50, y: 70, width: 72 },\n    enter: { interval: [0.6, 0.9], scale: 0.9, rotate: -3 }\n  }]}\n  renderers={{ guide }}\n>\n  {#snippet background()}\u003cimg src="/studio.webp" alt="" style="width:100%;height:100%;object-fit:cover" />{/snippet}\n\u003c/SpatialCompositionHero>\n\n{#snippet guide()}\n  \u003ca href="/guide/">Open the guide\u003c/a>\n{/snippet}'
 		}
 	];
 </script>
@@ -117,6 +121,25 @@
 				cars at their relative sizes.
 			</p>
 			{@render source(0)}
+			<h3>Compose a hero from layers</h3>
+			<p>
+				Import <a href="/docs/reference/components/#spatial-composition-hero">
+					SpatialCompositionHero
+				</a>
+				from <code>@spatial-elements/sveltekit</code>. Use an image or a named snippet per layer.
+				Only the renderer name belongs in stored content. With empty <code>elements</code>, the
+				background snippet draws the scene. With model placements, the stage draws it.
+			</p>
+			{@render source(22)}
+			<p>
+				Positions describe the centre in percent. Portrait overrides apply below 720px or in
+				portrait, and tablet overrides apply in portrait from 760px. Use <code>fromBottom</code> to
+				measure from the bottom of a reserved scene. For camera movement, put a SpatialBackdrop in
+				the background. On a portal journey, enter intervals follow travel from zero to one. Back
+				reverses them unless an exit is supplied. Direct visits show the resting layout. Use
+				<code>compositionProgress</code>
+				and <code>compositionPath</code> from <code>@spatial-elements/core</code> for a custom renderer.
+			</p>
 		</div>
 	</Section>
 	<Section section={topic('spatial-surfaces', 'Spatial Surfaces')}>
@@ -280,8 +303,9 @@
 			<p>
 				Match individual elements with a unique <code>data-spatial-transition-key</code> in each panel.
 				Choose stable content IDs so filtering or reordering a list keeps the right pairs together. Images
-				travel inside the moving window. Text follows the same path and blends between line breaks. Unmatched
-				content keeps the panel fade.
+				travel inside the moving window. Text blends between line breaks. When one thumbnail sits beside
+				the text and moves above it on a narrow screen, the text moves around the image. Unmatched content
+				keeps the panel fade.
 			</p>
 			{@render source(21)}
 			<p>

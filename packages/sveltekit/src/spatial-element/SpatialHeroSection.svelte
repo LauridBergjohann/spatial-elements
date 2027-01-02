@@ -46,6 +46,8 @@
 
 	interface Props extends SpatialHeroSectionOptions {
 		backdrop?: Snippet;
+		/** Named foreground layers, also available above the live 3D canvas. */
+		planes?: Snippet;
 		surfaces?: Snippet;
 		actions?: Snippet;
 		brand?: Snippet;
@@ -78,6 +80,7 @@
 		scrollHeader = true,
 		scrollIndicatorLabel = copyLabels.scroll,
 		backdrop,
+		planes,
 		surfaces,
 		actions,
 		brand
@@ -533,6 +536,7 @@
 				</picture>
 			{/if}
 			{#if !backdrop}<canvas bind:this={canvas} aria-hidden="true" class:loaded={ready}></canvas>{/if}
+			{@render planes?.()}
 			{#if surfaces}
 				<!-- A departing hero keeps the complete display until it leaves the
 				     viewport. A pinned title still fades the controls out of its way. -->
@@ -854,6 +858,8 @@
 		cursor: pointer;
 	}
 	.copy {
+		/* Preserve the text layer across the 1 → fractional → 1 opacity boundary. */
+		will-change: opacity;
 		position: absolute;
 		top: var(--hero-title-y, clamp(var(--hero-min-y, 106px), calc(var(--hero-open-height) * .19), 160px));
 		left: 50%;

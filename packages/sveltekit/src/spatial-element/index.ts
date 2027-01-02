@@ -67,3 +67,5 @@ export { default as SpatialInspectionSection } from './SpatialInspectionSection.
 export type { SpatialInspectionDefinition, SpatialInspectionItem, SpatialInspectionTarget, SpatialInspectionContentState } from '@spatial-elements/core/spatial-element/spatialInspection';
 
 export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type SpatialObject, type SpatialScene, type SpatialScenePlacement, type SpatialListing, type SpatialCollectionEntry } from '@spatial-elements/core/spatial-element/spatialContent';
+export { default as SpatialCompositionHero } from './SpatialCompositionHero.svelte';
+export { compositionPath, compositionPose, compositionProgress, type CompositionPath, type CompositionInterval, type CompositionBox, type CompositionMotion, type SpatialCompositionLayer } from '@spatial-elements/core/spatial-element/composition';

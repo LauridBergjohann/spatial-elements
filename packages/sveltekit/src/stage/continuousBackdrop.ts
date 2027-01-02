@@ -26,8 +26,7 @@ export function continuousBackdrop(
 	goal: { x: number; y: number },
 	panel = false
 ) {
-	const first = strips[0],
-		last = strips[strips.length - 1];
+	const last = strips[strips.length - 1];
 	const width = parseFloat(last.style.width),
 		height = parseFloat(last.style.height);
 	const opacity = strips.map((node) => node.style.opacity);
@@ -58,18 +57,26 @@ export function continuousBackdrop(
 	}
 	return {
 		paint(p: number) {
-			const amount = smoothFade(p, panel ? spatialMotion.panel.sheet : spatialMotion.portal.sheet);
-			if (amount && !first.hidden && !last.hidden) {
+			// A curved SVG and its flat projection cannot be blended without
+			// duplicating landmarks. Keep a single owner while the lens moves.
+			const amount = panel ? 1 : smoothFade(p, spatialMotion.portal.sheet);
+			let left = 0, right = strips.length - 1;
+			while (left <= right && strips[left].hidden) left++;
+			while (right >= left && strips[right].hidden) right--;
+			if (amount && left <= right) {
+				// A tight portrait crop may cull the outer chords. Extend the
+				// nearest submitted projection instead of reusing stale matrices.
+				const x0 = -left * width, x1 = (strips.length - right) * width;
 				const quad: Quad = [
-					edge(first, 0, 0),
-					edge(last, width, 0),
-					edge(last, width, height),
-					edge(first, 0, height)
+					edge(strips[left], x0, 0),
+					edge(strips[right], x1, 0),
+					edge(strips[right], x1, height),
+					edge(strips[left], x0, height)
 				];
 				frame.style.transform = 'matrix3d(' + quadMatrix(quad, goal.x, goal.y).join(',') + ')';
 				frame.style.opacity = String(amount);
 				hideStrips(amount === 1);
-			} else {
+			} else if (!amount) {
 				frame.style.opacity = '0';
 				hideStrips(false);
 			}

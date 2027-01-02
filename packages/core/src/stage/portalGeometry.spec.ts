@@ -2,9 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import type { SpatialSurfaceBinding } from '../spatial-element/spatialHero.js';
 import { PortalLens } from './PortalLens.js';
-import { panelPartRect, heroMotion, photoDuration, advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
+import { panelPartRect, stackedCaptionRect, heroMotion, photoDuration, advancePortal, interpolateQuad, portalDuration, portalProgress, portalSize, quadMatrix, rectQuad } from './portalGeometry.js';
 
 describe('portal projection', () => {
+	it('routes a caption around the thumbnail when a list stacks in portrait', () => {
+		const from = { x: 8, y: 58, width: 138, height: 78 };
+		const to = { x: 12, y: 170, width: 360, height: 202 };
+		const a = { x: 158, y: 53, width: 370, height: 30 };
+		const b = { x: 12, y: 400, width: 360, height: 52 };
+		for (let i = 0; i <= 100; i++) {
+			const image = panelPartRect(from, to, i / 100);
+			const title = stackedCaptionRect(a, b, i / 100, { from, to });
+			expect(title.x >= image.x + image.width || title.y >= image.y + image.height).toBe(true);
+			expect(title.width).toBeGreaterThan(0);
+			if (!i || i === 100) expect(title).toEqual(i ? b : a);
+		}
+	});
 	it('carries keyed rectangles through the same bounded arc in reverse', () => {
 		const a = { x: 16, y: 80, width: 136, height: 83 }, b = { x: 520, y: 14, width: 620, height: 348 };
 		expect(panelPartRect(a, b, -1, 84)).toEqual(a);

@@ -25,3 +25,4 @@ export { spatialHeroFrom, resolveSpatialCollection, type SpatialElement, type Sp
 export type { StageDiagnostics } from './stage/stageDiagnostics.js';
 export type { SpatialSurfaceOptions, SpatialImageTransition } from './spatial-element/spatialHero.js';
 export { backdropPose, type BackdropLayout } from './spatial-element/backdrop.js';
+export { compositionPath, compositionPose, compositionProgress, type CompositionPath, type CompositionInterval, type CompositionBox, type CompositionMotion, type SpatialCompositionLayer } from './spatial-element/composition.js';

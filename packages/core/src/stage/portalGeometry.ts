@@ -1,4 +1,4 @@
-import { heroDuration, framedPhotoDuration, heroMotion, flightTiming, clampProgress } from '../catalog/transitionTiming.js';
+import { heroDuration, framedPhotoDuration, heroMotion, flightTiming, clampProgress, smoothFade } from '../catalog/transitionTiming.js';
 
 export { heroMotion };
 export type Point = { x: number; y: number };
@@ -43,6 +43,24 @@ export function panelPartRect(a: PanelPartRect, b: PanelPartRect, progress: numb
 		x: mix(a.x, b.x, u), y: mix(a.y, b.y, u) + 4 * u * (1 - u) * bend,
 		width: mix(a.width, b.width, u), height: mix(a.height, b.height, u)
 	};
+}
+
+/** Route a caption from beside a thumbnail to below it without crossing the image.
+ * Both travel directions sample this same path in forward coordinates. */
+export function stackedCaptionRect(
+	a: PanelPartRect, b: PanelPartRect, progress: number, image: { from: PanelPartRect; to: PanelPartRect }
+): PanelPartRect {
+	const u = clamp(progress);
+	const rect = panelPartRect(a, b, u);
+	const picture = panelPartRect(image.from, image.to, u);
+	// First move down alongside the picture, then release the left edge.
+	const turn = 0.26;
+	const gutter = a.x - image.from.x - image.from.width;
+	const dx = Math.max(0, picture.x + picture.width + gutter - rect.x) * (1 - smoothFade(u, [turn, 0.7]));
+	rect.width = Math.max(1, rect.width - dx);
+	rect.x += dx;
+	rect.y += (image.from.height + Math.max(0, image.from.y - a.y)) * (1 - u) * smoothFade(u, [0, turn]);
+	return rect;
 }
 
 // Map the four corners exactly. A bounding rectangle would lose the shear,

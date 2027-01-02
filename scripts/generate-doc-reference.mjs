@@ -5,7 +5,7 @@ import { format, resolveConfig } from 'prettier';
 
 // The field tables follow the actual declarations, including inherited and nested fields.
 const root = resolve(import.meta.dirname, '..');
-const componentNames = ['BrandStageShell', 'ContentPage', 'SpatialElementPage', 'SpatialCardGridSection', 'SpatialCarouselSection', 'SpatialHeroSection', 'SpatialSurface', 'SpatialBackdrop', 'SpatialFeatureSection', 'SpatialAssemblySection', 'SpatialInspectionSection', 'Section'];
+const componentNames = ['BrandStageShell', 'ContentPage', 'SpatialElementPage', 'SpatialCardGridSection', 'SpatialCarouselSection', 'SpatialHeroSection', 'SpatialCompositionHero', 'SpatialSurface', 'SpatialBackdrop', 'SpatialFeatureSection', 'SpatialAssemblySection', 'SpatialInspectionSection', 'Section'];
 const virtual = new Map(componentNames.map(name => {
  const file = resolve(root, `packages/sveltekit/src/spatial-element/${name}.svelte`);
  const script = readFileSync(file, 'utf8').replaceAll('\r\n', '\n').match(/<script[^>]*>([\s\S]*?)<\/script>/)[1];
@@ -37,7 +37,7 @@ for (const file of program.getSourceFiles()) {
 }
 const names = [
  'HeroResolver', 'HeroResolverOptions', 'HeroTransitionEvent', 'SpatialNavigationKind', 'SpatialPortalEvents', 'HtmlTransitionOptions', 'HtmlReturnOptions', 'SpatialValidationIssue', 'SpatialImageTransition', 'StageDiagnostics', 'SpatialAsset', 'SpatialSurfaceOptions', 'BackdropLayout',
- 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroLayout', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
+ 'SpatialEnvironment', 'SpatialEnvironmentOptions', 'SpatialPlacement', 'SpatialDetailEnvironment', 'CompositionBox', 'CompositionMotion', 'SpatialCompositionLayer', 'SpatialHeroScene', 'SpatialHeroSectionOptions', 'SpatialHeroElement', 'SpatialHeroPose', 'SpatialHeroCamera', 'SpatialHeroScrollHeader', 'SpatialHeroVector', 'SpatialHeroContentAlignment', 'SpatialHeroContentVerticalAlignment', 'SpatialHeroHeight', 'SpatialHeroLayout', 'SpatialHeroHighlightOptions', 'SpatialGroundProjection',
  'SpatialElement', 'SpatialObject', 'SpatialScene', 'SpatialScenePlacement', 'SpatialListing', 'SpatialCollectionEntry',
  'SpatialElementData', 'SpatialListItem', 'ContentPageData', 'SpatialElementGeometry',
  'SpatialModelSequence', 'SpatialModelSequenceState', 'SpatialModelSequenceControls',

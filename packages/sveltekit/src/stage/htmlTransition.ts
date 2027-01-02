@@ -610,10 +610,10 @@ function lift(
 			outline.cancel();
 			shell.remove();
 		},
-		paint(p: number, t: number, destination: HTMLElement, box: DOMRect) {
+		paint(p: number, t: number, destination: HTMLElement, box: DOMRect, dock?: Quad) {
 			const u = start >= 1 ? 1 : motionInterval(p, [start, 1]);
 
-			const quad = interpolateQuad(origin, final, u);
+			const quad = dock ?? interpolateQuad(origin, final, u);
 			// Retain the exact 4-corner transform during the lift. The local
 			// surface expands to CSS pixels as its perspective disappears.
 			const w = mix(width, box.width, u);
@@ -873,7 +873,7 @@ class ReturnFlight extends Flight {
 			this.cleanup.push(() => Object.assign(row.style, { translate, opacity }));
 		}
 		hero.dataset.portalRoom = '';
-		const saved = preview.style.visibility;
+		const saved = preview.style.opacity;
 		this.cleanup.push(() => {
 			if (hero.isConnected) project(goal, 0);
 			delete hero.dataset.portalRoom;
@@ -881,7 +881,7 @@ class ReturnFlight extends Flight {
 			display.style.removeProperty('--spatial-html-progress');
 			canvas.style.removeProperty('--portal-bezel');
 			for (const node of others) node.style.removeProperty('--portal-copy');
-			preview.style.visibility = saved;
+			preview.style.opacity = saved;
 		});
 		// Project once at the same lens position where the forward
 		// animation lifts. The final few frames use the real surface.
@@ -901,7 +901,7 @@ class ReturnFlight extends Flight {
 		this.cleanup.push(() => {
 			if (!docked) handoff.reset();
 		});
-		preview.style.visibility = 'hidden';
+		preview.style.opacity = '0';
 		destination.style.transformOrigin = '0 0';
 		this.play(driver, url, destination, true, (t, p) => {
 			display.style.setProperty('--spatial-html-progress', String(p));
@@ -916,13 +916,18 @@ class ReturnFlight extends Flight {
 				row.style.translate = '0 ' + px(p * (goal.y - rect.height));
 				row.style.opacity = String(1 - motionInterval(t, spatialMotion.panel.below));
 			}
-			if (!docked && t < panelLift) {
+			if (docked) return;
+			// Warm the live window behind the travelling shell. Follow its
+			// projection during the overlap so there is never an empty frame.
+			const landing = t <= panelLift;
+			if (landing) preview.style.opacity = saved;
+			if (t <= spatialMotion.panel.dock) {
 				docked = true;
 				handoff.reset();
 				this.host.dataset.htmlHandoff = '';
-				preview.style.visibility = saved;
+			} else {
+				handoff.paint(p, t, destination, box, landing ? projection(preview) : undefined);
 			}
-			if (!docked) handoff.paint(p, t, destination, box);
 		});
 	}
 }

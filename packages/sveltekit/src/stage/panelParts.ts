@@ -1,4 +1,4 @@
-import { mix, panelPartRect, type PanelPartRect } from '@spatial-elements/core/stage/portalGeometry';
+import { mix, panelPartRect, stackedCaptionRect, type PanelPartRect } from '@spatial-elements/core/stage/portalGeometry';
 import { smoothFade, spatialMotion } from '@spatial-elements/core/catalog/transitionTiming';
 
 const key = 'data-spatial-transition-key';
@@ -68,6 +68,15 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 	const from = index(preview), to = index(destination);
 	if (!from.size || !to.size) return;
 	const source = preview.getBoundingClientRect(), target = destination.getBoundingClientRect();
+	// Read the row geometry once, before moving any decoded images. Only
+	// unambiguous side-by-side to stacked changes need a different route.
+	const pictures: { from: PanelPartRect; to: PanelPartRect }[] = [];
+	for (const [id, node] of from) {
+		const end = to.get(id);
+		if (!node || !end || !(node.matches('img') || node.querySelector('img'))) continue;
+		if (!(end.matches('img,video') || end.querySelector('img,video'))) continue;
+		pictures.push({ from: relative(node, source), to: relative(end, target) });
+	}
 	const layer = document.createElement('div');
 	layer.style.cssText = shell.style.cssText;
 	layer.style.background = 'transparent';
@@ -92,6 +101,11 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 		if (media && (!picture || media.hidden || !media.src || (media.complete && !media.naturalWidth))) continue;
 		if (!media && (picture || !node.textContent?.trim() || !end.textContent?.trim())) continue;
 
+		const beside = media ? [] : pictures.filter(({ from: first, to: last }) =>
+			first.x + first.width <= a.x && first.y < a.y + a.height && a.y < first.y + first.height &&
+			last.y + last.height <= b.y && last.x < b.x + b.width && b.x < last.x + last.width
+		);
+		const anchor = beside.length === 1 ? beside[0] : undefined;
 		const part = document.createElement('div');
 		part.dataset.spatialPart = id;
 		part.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;overflow:clip';
@@ -129,7 +143,7 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 			face = (u, rect) => {
 				const size = mix(first.size, last.size, u);
 				if (sameLine) {
-					const width = mix(first.line, last.line, u);
+					const width = Math.min(rect.width, mix(first.line, last.line, u));
 					last.face.style.transform = 'scale(' + width / last.line + ',' + size / last.size + ')';
 					last.face.style.opacity = String(mix(first.opacity, last.opacity, u));
 					return;
@@ -144,7 +158,7 @@ export function panelParts(host: HTMLElement, preview: HTMLElement, destination:
 		}
 		layer.append(part);
 		tracks.push(u => {
-			const rect = panelPartRect(a, b, u, bend);
+			const rect = anchor ? stackedCaptionRect(a, b, u, anchor) : panelPartRect(a, b, u, bend);
 			// When media changes sides, move it across before it expands
 			// over the arriving text. Both directions use the same path.
 			if (bend) rect.x = mix(a.x, b.x, 1 - (1 - u) ** 2);
